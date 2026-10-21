@@ -2,7 +2,7 @@
 
 ## Ziel und Umfang
 
-Robin und Silvan entwickeln als Zweiergruppe eine erweiterte Snake-Adaption mit eigener Grafik, Gegnern, Power-ups, Spielmodi und Highscore-Datenbank. Das Spiel wird von Grund auf neu entwickelt, ohne ein bestehendes Open-Source-Spiel als Vorlage zu übernehmen. Die KI soll die gesamte Programmierung übernehmen; tatsächliche KI-Beiträge sind transparent auszuweisen. Die menschlichen Zuständigkeiten sind noch offen. Der aktuelle Schritt betrifft die Projektorganisation; Spielfunktionen erst im entsprechenden Implementierungsauftrag programmieren.
+Robin und Silvan entwickeln als Zweiergruppe eine erweiterte Snake-Adaption mit eigener Grafik, Gegnern, Power-ups, Spielmodi und Highscore-Datenbank. Das Spiel wird von Grund auf neu entwickelt, ohne ein bestehendes Open-Source-Spiel als Vorlage zu übernehmen. Die KI soll die gesamte Programmierung übernehmen; tatsächliche KI-Beiträge sind transparent auszuweisen. Robin und Silvan übernehmen gemeinsam die menschliche Prüfung des Grundspiels; weitere Zuständigkeiten sind offen. Aktuell beauftragt ist ausschliesslich das klassische Snake-Grundspiel mit Python und Pygame. Erweiterungen erst nach entsprechendem Folgeauftrag implementieren.
 
 ## Ablauf vor und nach jeder Aufgabe
 
