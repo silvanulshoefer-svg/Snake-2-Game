@@ -1,0 +1,40 @@
+# Arbeitsjournal
+
+Nur nachvollziehbare Angaben verwenden. Keine Beiträge, Entscheidungen, verantwortlichen Personen oder Tests erfinden. Unbekanntes als offen kennzeichnen; Teambeiträge und KI-Unterstützung getrennt nennen.
+
+## Vorlage zum Kopieren
+
+### JJJJ-MM-TT – Titel / TODO-ID / Issue oder PR
+
+- **Verantwortliche Person:** Name oder offen
+- **Mitwirkende und tatsächliche Beiträge:**
+- **Erledigte Arbeiten:**
+- **Entscheidungen und Begründung:** Tatsächliche Entscheidungen; Vorschläge als solche kennzeichnen.
+- **Schwierigkeiten, Fehler und offene Probleme:** Beobachtung, Reproduktion, Auswirkungen und gegebenenfalls Issue-Link.
+- **Prüfungen:** Gegenstand, Methode/Befehl, Ergebnis, relevante Version; nicht ausgeführte Tests und Grenzen ausdrücklich nennen.
+- **KI-Einsatz:** Werkzeug/Modell soweit bekannt, Auftrag, übernommene Ergebnisse und menschliche Prüfung; gegebenenfalls kein Einsatz.
+- **Nächste Schritte:**
+
+## Einträge
+
+Historische Einträge geben den damaligen Stand wieder. Die Anpassung zum Zweierteam und zur KI-Neuentwicklung ist im folgenden Eintrag dokumentiert.
+
+### 2026-10-21 – Zweierteam und KI-Neuentwicklung / V-05
+
+- **Verantwortliche Person:** Offen; Ausführung durch KI (Codex) im Auftrag des Nutzers.
+- **Erledigte Arbeiten:** README, AGENTS und TODO auf Robin und Silvan als Zweierteam angepasst. Übernahme eines Open-Source-Spiels aus der aktiven Planung entfernt; Neuentwicklung mit vollständiger Programmierung durch KI dokumentiert. Historischen Eintrag erhalten.
+- **Entscheidungen:** Nutzer hat Zweierteam, Verzicht auf ein Open-Source-Spiel als Grundlage und vollständige KI-Programmierung vorgegeben. Menschliche Zuständigkeiten wurden nicht zugewiesen.
+- **Schwierigkeiten und offene Probleme:** Technik, Termine, menschliche Zuständigkeiten, Projektlizenz und schulische KI-Vorgaben bleiben offen.
+- **Prüfungen:** Inhalte auf die angeforderten Anpassungen geprüft. PowerShell-Prüfung erfolgreich: aktive Planung ohne frühere Dreiergruppen- oder Spielvorlagen-Annahmen, beide Namen und KI in README/AGENTS/TODO vorhanden, 18 TODO-Zeilen mit korrekten Spalten, lokale README-Linkziele vorhanden. Keine Spieltests ausgeführt, da in diesem Schritt keine Spielfunktionen erstellt wurden.
+- **KI-Einsatz:** Codex hat ausschliesslich die Organisationsdokumente angepasst. Menschliche Prüfung noch offen.
+- **Nächste Schritte:** Technik und Anforderungen für die Implementierung festlegen; offene Rahmenbedingungen ergänzen.
+
+### 2026-10-21 – Projektorganisation / V-01
+
+- **Verantwortliche Person:** Offen; Ausführung durch KI (Codex) im Auftrag des Nutzers.
+- **Erledigte Arbeiten:** Vorhandene README gelesen und sichtbare Projektdateien durchsucht. AGENTS.md, TODO.md und JOURNAL.md erstellt; README erweitert und bisher genannte Namen erhalten. GitHub-Vorgehen vorgeschlagen. Keine Spielfunktionen programmiert.
+- **Entscheidungen:** Gemäss Auftrag ausschliesslich Projektorganisation erstellt. Keine Aufgaben eigenständig Personen zugewiesen; unbekannte Angaben offen gelassen.
+- **Schwierigkeiten und offene Probleme:** Dateisuche zeigte nur README.md; keine Spielvorlage oder Lizenzdatei gefunden. Vollständiges Team, Technik und Termine offen. GitHub-Einstellungen nicht verändert.
+- **Prüfungen:** Inhalte gegen den Nutzerauftrag geprüft. PowerShell-Prüfung erfolgreich: alle vier Dateien vorhanden und nicht leer, 17 TODO-Aufgaben mit konsistenten Tabellenspalten und ohne zugewiesene Person, alle drei lokalen README-Linkziele vorhanden. Abschliessende Dateisuche zeigte ausschliesslich diese vier Markdown-Dateien ausserhalb von `.git`. Keine Spiel-, Laufzeit- oder Datenbanktests ausgeführt, da kein entsprechender Code vorhanden ist.
+- **KI-Einsatz:** Codex untersuchte Dateien und erstellte die Dokumentation. Menschliche Prüfung noch offen; keine menschlichen Entwicklungsbeiträge behauptet.
+- **Nächste Schritte:** Team klärt V-02 und wählt mit Lizenzprüfung die Grundlage (V-03); danach Umgebung planen.
