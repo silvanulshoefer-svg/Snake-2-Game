@@ -19,6 +19,17 @@ Nur nachvollziehbare Angaben verwenden. Keine Beiträge, Entscheidungen, verantw
 
 Historische Einträge geben den damaligen Stand wieder. Die Anpassung zum Zweierteam und zur KI-Neuentwicklung ist im folgenden Eintrag dokumentiert.
 
+### 2026-10-21 – Klassisches Snake-Grundspiel / G-01, G-02, R-00, T-00
+
+- **Verantwortliche Personen:** Robin und Silvan gemeinsam für die menschliche Prüfung, vom Nutzer in diesem Auftrag bestätigt. Programmierung und automatisierte Prüfung durch KI (Codex).
+- **Erledigte Arbeiten:** Klassisches Snake mit Python/Pygame neu implementiert. Spiellogik, Eingabebefehle, Darstellung, Konfiguration und Hauptschleife getrennt. Menü, Punkte, Äpfel, Wachstum, Umkehrsperre, Wand-/Körperkollisionen, Pause und Neustart umgesetzt. requirements.txt, Tests, VS-Code-Startkonfiguration, Testplan und Abhängigkeitshinweise ergänzt. README, TODO und AGENTS aktualisiert. Keine Erweiterungen wie Gegner oder Datenbank implementiert.
+- **Entscheidungen und Begründung:** Python/Pygame gemäss Nutzerauftrag. Für die reproduzierbare Windows-Testumgebung Python 3.13.9 und Pygame 2.6.1 genutzt; das vorhandene Python 3.14 bleibt unverändert. Rasterlogik ohne Pygame erlaubt isolierte Tests. Höchstens ein gültiger Richtungswechsel pro Schritt verhindert unmittelbare Umkehr durch schnelle Tasteneingaben. Vollständig belegtes Brett beendet die Runde erfolgreich, ohne eine endlose Apfelsuche. Die menschliche Prüfung übernehmen beide Teammitglieder gemeinsam; weitere Rollen nicht vergeben.
+- **Schwierigkeiten und Fehler:** Python und Git waren im Sandbox-Suchpfad nicht direkt verfügbar. Python 3.14 war installiert; für Pygame 2.6.1 wurde eine portable Python-3.13-Testumgebung unter dem ignorierten Ordner `.tools` eingerichtet. Ein beim Review erkannter Timingfehler hätte Wartezeit im Menü oder in Pause als Bewegung nach Start/Fortsetzen übernommen. Die Hauptschleife verwirft diese Zeit jetzt; zwei Regressionstests prüfen den tatsächlichen Loop.
+- **Prüfungen:** Gesamtlauf `.\.tools\python\python.exe -m unittest discover -v`: alle 37 Tests erfolgreich (18 Modelltests, 19 Eingabe-/Integrationstests; siehe TESTING.md). Simulierte Tastatur-/Mausereignisse und SDL-Dummy-Anzeige; keine echten Tastendrücke. `main.py` zusätzlich mit echtem Windows-SDL-Treiber in unsichtbarem Fenster gestartet und per synthetischem QUIT sauber beendet. Menü, laufendes Spiel, Pause und Game Over als Bilder gerendert und durch KI visuell geprüft. VS-Code-JSON, lokale Links, TODO-Status und `git diff --check` geprüft. Keine menschliche Spielrunde, keine F5-Prüfung in VS Code und kein zweites Teamgerät getestet.
+- **KI-Einsatz:** Codex erstellte Code, Tests und Dokumentation; parallele KI-Teilaufgaben lieferten Darstellung, Tests und ein unabhängiges Code-Review. Keine menschliche Programmierleistung behauptet. Menschliche Abnahme durch Robin und Silvan noch offen.
+- **Offene Probleme:** Keine offenen Fehler in den ausgeführten Basisprüfungen festgestellt. Manuelle Abnahme, weitere Rahmenbedingungen, Projektlizenz und spätere Erweiterungen bleiben offen. Der lokale Commit ist beauftragt; ein Push ist ausdrücklich nicht beauftragt.
+- **Nächste Schritte:** Robin und Silvan führen die manuelle Checkliste in TESTING.md durch und tragen Ergebnisse ein. Danach nächste Erweiterung gemeinsam festlegen.
+
 ### 2026-10-21 – Zweierteam und KI-Neuentwicklung / V-05
 
 - **Verantwortliche Person:** Offen; Ausführung durch KI (Codex) im Auftrag des Nutzers.
