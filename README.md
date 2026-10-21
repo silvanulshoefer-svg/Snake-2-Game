@@ -4,7 +4,7 @@ Robin und Silvan entwickeln als Zweiergruppe eine grafisch überarbeitete Snake-
 
 ## Ziel und geplante Funktionen
 
-Geplant sind ein stabiles Snake-Grundspiel, eigene Grafik, Gegner, Power-ups, verschiedene Spielmodi und eine Datenbank für Highscores. Aktuell wird ausschliesslich die Projektorganisation eingerichtet; Spielfunktionen sind noch nicht implementiert.
+Geplant sind ein stabiles Snake-Grundspiel, eigene Grafik, Gegner, Power-ups, verschiedene Spielmodi und eine Datenbank für Highscores. Eine geplante Gegner-Mechanik ist, dass die Schlange sich in der Hälfte teilt, damit nicht alles auf einmal verloren geht. Aktuell wird ausschliesslich die Projektorganisation eingerichtet; Spielfunktionen sind noch nicht implementiert.
 
 ## Organisation
 
