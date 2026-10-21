@@ -1,1 +1,1 @@
-# Jump and Run game von Silvan & Robin
+# Snake game mit features, Gegenern etc. von Silvan & Robin
