@@ -1,6 +1,6 @@
 # Snake – Informatik-Schulprojekt
 
-Robin und Silvan entwickeln als Zweiergruppe eine Snake-Adaption. Das Spiel entsteht von Grund auf neu; ein bestehendes Open-Source-Spiel wird nicht übernommen. Die KI übernimmt die Programmierung. Robin und Silvan prüfen das Grundspiel gemeinsam; weitere Zuständigkeiten sind offen. Tatsächliche menschliche Beiträge und KI-Einsatz werden getrennt dokumentiert.
+Robin und Silvan entwickeln als Zweiergruppe eine Snake-Adaption. Die KI übernimmt die Programmierung. Robin und Silvan prüfen das Grundspiel gemeinsam; weitere Zuständigkeiten sind offen. Tatsächliche menschliche Beiträge und KI-Einsatz werden getrennt dokumentiert.
 
 ## Ziel und geplante Funktionen
 
