@@ -19,6 +19,15 @@ Nur nachvollziehbare Angaben verwenden. Keine Beiträge, Entscheidungen, verantw
 
 Historische Einträge geben den damaligen Stand wieder. Neue Einträge stehen jeweils oben.
 
+### 2026-10-22 – Git-Metadaten vor dem Push wiederherstellen / V-07
+
+- **Verantwortliche Person:** Technische Ausführung durch KI (Codex) im Auftrag des Nutzers.
+- **Erledigte Arbeiten:** Fehlende Git-Dateien HEAD und config aus den vorhandenen Dateien HEAD 2 und config 2 wiederhergestellt. Die Kopien zuvor auf den erwarteten Branch und das bekannte GitHub-Repository geprüft; vorhandene Dateien nicht überschrieben.
+- **Schwierigkeiten:** Ohne HEAD wurde fälschlich das übergeordnete Unterrichts-Repository erkannt. Keine Änderungen an diesem übergeordneten Repository vorgenommen. Für folgende Git-Aktionen den Git-Pfad des Snake-Projekts ausdrücklich angegeben.
+- **Prüfungen:** Wiederhergestellte Metadaten zeigen feature/snake-2-menus-highscores, Commit e270836 und origin https://github.com/silvanulshoefer-svg/Game_Silvan-Robin.git; Arbeitsverzeichnis vor diesem Journaleintrag sauber. Keine Spielfunktionen geändert oder erneut getestet.
+- **Entscheidungen und KI-Einsatz:** Bestehende Git-Historie erhalten; Reparatur durch Codex dokumentiert. Keine menschlichen Beiträge behauptet.
+- **Nächste Schritte:** Dokumentationsnachweis committen und den vom Nutzer beauftragten Feature-Branch pushen.
+
 ### 2026-10-22 – Snake 2.0: Arcade-Grafik, Menüs und SQLite / R-01, R-02, D-01, D-02, M-01, T-04
 
 - **Verantwortliche Personen:** Implementierung und technische Prüfung durch KI (Codex). Die bisher vereinbarte menschliche Prüfung durch Robin und Silvan gemeinsam bleibt offen; keine weiteren Rollen zugewiesen.
