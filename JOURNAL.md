@@ -17,7 +17,29 @@ Nur nachvollziehbare Angaben verwenden. Keine Beiträge, Entscheidungen, verantw
 
 ## Einträge
 
-Historische Einträge geben den damaligen Stand wieder. Die Anpassung zum Zweierteam und zur KI-Neuentwicklung ist im folgenden Eintrag dokumentiert.
+Historische Einträge geben den damaligen Stand wieder. Neue Einträge stehen jeweils oben.
+
+### 2026-10-22 – Snake 2.0: Arcade-Grafik, Menüs und SQLite / R-01, R-02, D-01, D-02, M-01, T-04
+
+- **Verantwortliche Personen:** Implementierung und technische Prüfung durch KI (Codex). Die bisher vereinbarte menschliche Prüfung durch Robin und Silvan gemeinsam bleibt offen; keine weiteren Rollen zugewiesen.
+- **Erledigte Arbeiten:** Bestehende Struktur und Regeln analysiert, Basis vor Umbau getestet. Hauptmenü mit Spielen/Highscores/Einstellungen/Beenden, vollständige Pause- und Game-Over-Menüs, Tastaturnavigation und Namenseingabe ergänzt. SQLite-Speicherung mit Top 10, Rekord, UTC-Datum und Validierung integriert. Drei Geschwindigkeiten sowie Arcade-Darstellung mit Interpolation und begrenzten Partikeln umgesetzt. README, TODO, AGENTS, TESTING und Abhängigkeitshinweise aktualisiert. Frühere uncommittete Startprüfungs-Einträge erhalten.
+- **Entscheidungen und Begründung:** Python 3.13/Pygame 2.6.1 beibehalten, keine zusätzliche pip-Abhängigkeit. Rasterregeln in model.py unverändert. Separate Module für Menüzustand, SQLite und rein visuelle Effekte. SQLite öffnet kurze Verbindungen pro Operation, keine Abfragen pro Frame. Spielstände unter data/highscores.sqlite3, Ordner von Git ausgeschlossen. Freiwillige Namen mit 1–16 Zeichen; Speichern pro Runde einmal, alternativ Ergebnis überspringen. Schwierigkeiten gelten für die App-Sitzung und teilen sich eine Rangliste. Kein Sound vorhanden, deshalb kein Lautstärkeregler.
+- **Schwierigkeiten und behobene Fehler:** Beim Review visuellen Rücksprung nach Fortsetzen entdeckt und reproduziert: alte Interpolationspositionen wurden erneut angezeigt. Anzeigehistorie beim Fortsetzen zurückgesetzt und Regressionstest ergänzt. Beschädigte/gesperrte Datenbanken führen zu sichtbaren Meldungen, ohne Daten zurückzusetzen oder das Spiel zu beenden.
+- **Prüfungen:** Vor Umbau alle bisherigen 37 Tests erfolgreich. Nach DB-Schritt 18 Regel- und 18 SQLite-Tests erfolgreich. Nach Integration 75 Tests, nach zusätzlicher Effektprüfung und Resume-Regression abschliessend 83 Tests erfolgreich via `.\.tools\python\python.exe -m unittest discover -q`. Die 83 Tests bestehen aus 18 Regeln, 18 SQLite, 40 App/Eingabe und 7 Darstellung/Effekte. Echte temporäre SQLite-Dateien, Persistenz über neue Instanzen, Sortierung und Fehler/Retry geprüft. main.py zusätzlich mit echtem Windows-Grafiktreiber in unsichtbarem Fenster gestartet und sauber beendet; Standard-DB existiert und ist lesbar. Sechs Ansichten plus Fehlerzustand als Bilder durch KI geprüft. Lokale synthetische Zeichenzeit: kurze Schlange 1,125 ms im Mittel, Extremfall 480 Segmente/80 Partikel 10,656 ms (p95 13,160 ms). Vollständige Methoden und Grenzen in TESTING.md.
+- **KI-Einsatz:** Codex erstellte Implementierung, Tests und Dokumentation. Parallele KI-Arbeit für Datenbank/Tests und Darstellung sowie unabhängiges Code-Review genutzt. Keine menschlichen Programmierbeiträge oder Spieltests behauptet.
+- **Offene Probleme:** Keine offenen Fehler in ausgeführten Prüfungen bekannt. Echte Bedienung, sichtbares Spielgefühl, Windows-Skalierung, F5 und zweites Gerät noch nicht geprüft. Projektlizenz, schulische KI-Regeln, Termine und weitere Aufgabenverteilung offen. Gegner und Power-ups nicht implementiert.
+- **Abschlussprüfung der Projektdateien:** JSON-Konfigurationen, lokale Dokumentationslinks, eindeutige TODO-IDs, Status/Checkbox-Konsistenz und unveränderte requirements.txt erfolgreich geprüft; `git diff --check` ohne Fehler. Datenbankdatei, Laufzeit und QA-Bilder werden von Git ignoriert.
+- **Nächste Schritte:** Lokalen Feature-Commit erstellen, ausdrücklich ohne Push. Robin und Silvan führen die aktualisierte manuelle Checkliste durch und ergänzen echte Ergebnisse.
+
+### 2026-10-21 – Lokale Start- und Bibliotheksprüfung / V-06
+
+- **Verantwortliche Person:** Technische Prüfung durch KI (Codex); menschliche Spielprüfung weiterhin Robin und Silvan gemeinsam.
+- **Erledigte Arbeiten:** Projektstruktur, main.py, requirements.txt und VS-Code-Konfiguration geprüft. Vorhandene lokale Python-Testlaufzeit und Pygame kontrolliert; Startbefehl für das VS-Code-Terminal ermittelt. Keine Installation erforderlich; Spiellogik unverändert.
+- **Entscheidungen:** Zum sofortigen Spielen die vorhandene Laufzeit `.tools/python/python.exe` verwenden. Eine reguläre `.venv` existiert hier noch nicht; sie ist für diesen Startbefehl nicht erforderlich.
+- **Prüfungen:** Python 3.13.9, Pygame 2.6.1 und Import der Spielmodule erfolgreich. SnakeApp mit unsichtbarem Fenster initialisiert, Menü gezeichnet und Pygame beendet; SDL-Treiber `windows`, Fenstergrösse 736 × 720. Kein sichtbares Spiel, kein F5 und keine echte Tastaturbedienung getestet. Die vorhandene Testsuite wurde für diese reine Umgebungsprüfung nicht erneut ausgeführt.
+- **Schwierigkeiten und offene Probleme:** Keine fehlenden Laufzeitbibliotheken in der geprüften lokalen Umgebung festgestellt. `.tools` ist nicht versioniert und muss auf einem anderen Gerät nicht vorhanden sein; dort gilt die Installation aus der README.
+- **KI-Einsatz:** Codex führte die technische Prüfung durch und ergänzte TODO und Journal. Keine menschliche Abnahme behauptet.
+- **Nächste Schritte:** Nutzer startet main.py im VS-Code-Terminal und führt die manuelle Spielprüfung aus TESTING.md durch.
 
 ### 2026-10-21 – Klassisches Snake-Grundspiel / G-01, G-02, R-00, T-00
 

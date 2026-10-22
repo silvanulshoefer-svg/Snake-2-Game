@@ -1,12 +1,12 @@
-# Snake – Informatik-Schulprojekt
+# Snake 2.0 – Informatik-Schulprojekt
 
 Robin und Silvan entwickeln als Zweiergruppe eine Snake-Adaption. Das Spiel entsteht von Grund auf neu; ein bestehendes Open-Source-Spiel wird nicht übernommen. Die KI übernimmt die Programmierung. Robin und Silvan prüfen das Grundspiel gemeinsam; weitere Zuständigkeiten sind offen. Tatsächliche menschliche Beiträge und KI-Einsatz werden getrennt dokumentiert.
 
 ## Ziel und geplante Funktionen
 
-Die erste Version enthält klassisches Snake mit automatischer Bewegung, Äpfeln, Wachstum, Punkten, Kollisionen, Pause und Neustart. Die schlichte 2D-Oberfläche bietet ein dunkles Raster, eine grüne Schlange und einen roten Apfel sowie Start-, Pausen- und Game-Over-Bildschirm.
+Snake 2.0 erweitert das klassische Grundspiel um eine dunkle Arcade-Oberfläche mit Neon-Akzenten, gerundeter Schlange, animierter Darstellung und kleinen Apfelpartikeln. Dazu kommen vollständige Menüs, drei Schwierigkeitsgrade und dauerhaft gespeicherte SQLite-Highscores. Die bisherige Rasterlogik mit Wachstum, Umkehrsperre und Kollisionen bleibt erhalten.
 
-Später geplant: überarbeitete Grafik, Gegner, Power-ups, weitere Spielmodi und Highscore-Datenbank. Diese Erweiterungen sind noch nicht implementiert; Punkte gelten nur für die aktuelle Runde.
+Später geplant: Gegner, Power-ups und weitere Spielmodi. Diese Erweiterungen sind noch nicht implementiert. Sound ist derzeit nicht vorhanden; deshalb gibt es keinen Lautstärkeregler.
 
 ## Organisation
 
@@ -35,9 +35,17 @@ py -3.13 -m venv .venv
 
 Falls `py` nicht verfügbar ist, den Pfad zur installierten Python-3.13-`python.exe` anstelle von `py -3.13` verwenden. Wenn `python --version` bereits 3.13 meldet, funktioniert auch `python -m venv .venv`.
 
-Die Abhängigkeit ist auf `pygame==2.6.1` festgelegt. Die virtuelle Umgebung muss nicht aktiviert werden; die Befehle verwenden ihren Interpreter direkt. Eine Datenbank wird im Grundspiel nicht benötigt. Die Einrichtung einer virtuellen Umgebung ist in der [Python-Dokumentation](https://docs.python.org/3.13/library/venv.html) beschrieben.
+Die einzige zusätzliche Python-Abhängigkeit ist `pygame==2.6.1`. SQLite wird über Pythons mitgeliefertes Modul `sqlite3` verwendet und benötigt keinen Datenbankserver. Die virtuelle Umgebung muss nicht aktiviert werden; die Befehle verwenden ihren Interpreter direkt. Die Einrichtung einer virtuellen Umgebung ist in der [Python-Dokumentation](https://docs.python.org/3.13/library/venv.html) beschrieben.
 
 ## Startanleitung
+
+Auf dem bereits eingerichteten lokalen Rechner ist auch die portable Testlaufzeit vorhanden:
+
+```powershell
+.\.tools\python\python.exe main.py
+```
+
+Diese Laufzeit ist nicht im Git-Repository enthalten. Auf einem anderen Rechner zuerst die obige Installation durchführen und anschliessend starten:
 
 ```powershell
 .\.venv\Scripts\python.exe main.py
@@ -51,15 +59,39 @@ Bei `No module named pygame` die Abhängigkeiten mit genau dem Interpreter insta
 
 ## Spielregeln
 
-- **Play** anklicken oder **Enter/Leertaste** drücken, um zu starten.
-- **Pfeiltasten oder WASD:** Richtung ändern. Die Schlange bewegt sich automatisch alle 120 ms um eine Zelle auf dem 24 × 20 grossen Raster.
+- Im Hauptmenü **Spielen**, **Highscores**, **Einstellungen** oder **Beenden** wählen.
+- Menüs mit der Maus oder **↑/↓, Tab, Umschalt+Tab und Enter/Leertaste** bedienen. **ESC** führt aus Untermenüs zum Hauptmenü zurück; im Pausenmenü setzt ESC die Runde fort.
+- **Pfeiltasten oder WASD:** Richtung ändern. Die Schlange bewegt sich automatisch auf dem 24 × 20 grossen Raster.
 - Direkte Umkehr ist gesperrt. Pro Bewegungsschritt wird höchstens ein gültiger Richtungswechsel angenommen; sehr schnelle weitere Eingaben bis zum nächsten Schritt werden ignoriert.
 - **Roter Apfel:** ein Segment Wachstum und ein Punkt. Der nächste Apfel erscheint ausschliesslich auf einer freien Zelle.
 - Eine Kollision mit Wand oder Körper beendet die Runde. Eine Schwanzzelle darf betreten werden, wenn sie im selben Schritt frei wird.
-- **ESC oder P:** pausieren/fortsetzen; im Pausenbildschirm funktioniert auch der Button oder Enter/Leertaste. Bei Fokusverlust pausiert das Spiel automatisch und muss bewusst fortgesetzt werden.
-- **Restart** oder **Enter/Leertaste** nach Game Over: neue Runde mit drei Segmenten und null Punkten.
+- **ESC oder P:** pausieren/fortsetzen. Das Pausenmenü bietet zusätzlich Neustart und Hauptmenü. Bei Fokusverlust pausiert das Spiel automatisch und muss bewusst fortgesetzt werden.
+- Nach Game Over Namen eingeben und mit **Enter** im Namensfeld oder **Speichern** in die Highscore-Liste eintragen. Danach **Erneut spielen** oder **Hauptmenü** wählen. Erneutes Speichern derselben Runde ist gesperrt. Ungespeicherte Ergebnisse werden beim Verlassen oder Neustart verworfen.
+- Jede neue Runde beginnt mit drei Segmenten und null Punkten.
 - Ist das gesamte Brett gefüllt, endet die Runde erfolgreich und kann neu gestartet werden.
 - Zum Beenden das Fenster schliessen.
+
+## Einstellungen
+
+| Schwierigkeit | Bewegung pro Rasterzelle |
+|---|---|
+| Einfach | 180 ms |
+| Normal | 120 ms |
+| Schwer | 75 ms |
+
+Auswahl im Einstellungsmenü mit Klick oder Enter bestätigen; die Markierung zeigt die gewählte Schwierigkeit. Sie gilt für die folgenden Runden in derselben App-Sitzung. Beim nächsten App-Start ist wieder Normal gewählt. Die Highscore-Liste gilt gemeinsam für alle drei Schwierigkeitsgrade.
+
+## Highscores und Speicherung
+
+Die echte SQLite-Datei entsteht beim ersten Start unter **`data/highscores.sqlite3` im Projektordner**. Der Pfad hängt vom Standort des Projekts ab, nicht vom aktuellen Terminalverzeichnis. Der Ordner `data/` wird von Git ignoriert; persönliche Spielstände werden nicht mit einem Commit veröffentlicht.
+
+- Gespeichert werden freiwillig eingegebener Spielername, Punkte und ein UTC-Zeitstempel. Keine Anmeldung oder Netzwerkverbindung erforderlich.
+- Namen müssen nach Entfernen äusserer Leerzeichen 1–16 Zeichen enthalten. Erlaubt sind Buchstaben, Zahlen, Leerzeichen, Bindestriche und Unterstriche. Leere Namen, Steuerzeichen und andere Zeichen werden abgewiesen.
+- **Highscores** zeigt die besten zehn Einträge: Punkte absteigend, bei Gleichstand älterer UTC-Zeitstempel zuerst; bei identischen Zeitstempeln entscheidet die Einfügereihenfolge. Die Anzeige nennt das Datum in UTC.
+- Während des Spiels und bei Game Over wird der bisher gespeicherte Rekord angezeigt. Ein neuer Rekord zählt dauerhaft erst nach erfolgreichem Speichern.
+- Bei Datenbankfehlern bleibt das Spiel spielbar und zeigt eine Meldung. Fehlerhafte oder gesperrte Datenbanken werden nicht gelöscht oder durch erfundene Einträge ersetzt. Nach Behebung über Highscores oder Speichern erneut versuchen.
+
+Für eine Sicherung das Spiel schliessen und die Datei kopieren. Auf einem zweiten Gerät für die Übernahme die Datei in dessen `data/`-Ordner legen. Eine leere Installation beginnt mit einer leeren Liste.
 
 ## Aufbau
 
@@ -67,16 +99,21 @@ Bei `No module named pygame` die Abhängigkeiten mit genau dem Interpreter insta
 main.py                 Einstiegspunkt
 snake_game/
   model.py              Game, Snake, Direction, GameState; Regeln ohne Pygame
-  controls.py           InputHandler; Ereignisse in Befehle übersetzen
-  app.py                SnakeApp; Fenster, Zustandswechsel und Zeitschritte
-  view.py               GameView; Raster, Schlange, Apfel, Menüs und Buttons
-  settings.py           GameConfig; Brettgrösse, Fenster und Geschwindigkeit
+  controls.py           InputHandler; Spiel-, Menü- und Texteingabe
+  menus.py              Screen und UiState; Navigation, Fokus und Namenseingabe
+  scores.py             ScoreStore; echte SQLite-Speicherung und Validierung
+  app.py                SnakeApp; verbindet Regeln, Menüs, Datenbank und Zeit
+  view.py               GameView; Arcade-Oberfläche und Animationen
+  effects.py            Begrenzte Partikeleffekte ohne Einfluss auf Spielregeln
+  settings.py           GameConfig und Difficulty; Layout und Geschwindigkeiten
 tests/
   test_model.py          Regeltests ohne Grafikabhängigkeit
   test_app.py            Eingabe- und Integrationstests mit SDL-Dummy-Anzeige
+  test_scores.py         SQLite-Dateitests in temporären Verzeichnissen
+  test_view.py           Rendering-Invarianten, Interpolation und Partikelgrenzen
 ```
 
-Die Logik verwendet Rasterkoordinaten; nur die Darstellung rechnet in Pixel um. Die Anwendung rendert mit bis zu 60 Bildern pro Sekunde und steuert die Logik mit festen Zeitschritten. Diese Trennung erlaubt spätere Erweiterungen, ohne jetzt zusätzliche Spielsysteme einzubauen.
+Die Logik verwendet Rasterkoordinaten; nur die Darstellung rechnet in Pixel um und interpoliert zwischen Schritten. Die Anwendung rendert mit bis zu 60 Bildern pro Sekunde und steuert die Logik mit festen Zeitschritten. SQLite-Abfragen finden bei Menü-/Speicheraktionen statt, nicht pro Bild. Diese Trennung erlaubt spätere Erweiterungen, ohne jetzt zusätzliche Spielsysteme einzubauen.
 
 ## Tests
 
@@ -100,6 +137,6 @@ Dies ist ein Vorschlag: Issues, Branches, PRs und GitHub-Einstellungen wurden hi
 ## Noch zu klären
 
 - Weitere Aufgabenverteilung zwischen Robin und Silvan
-- Lizenz des neuen Projektcodes und spätere Datenbanktechnik
+- Lizenz des neuen Projektcodes
 - Schulische Vorgaben zum KI-Einsatz
 - Pflichtumfang, Prioritäten, Abgabetermin und Präsentationsvorgaben
