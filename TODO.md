@@ -15,6 +15,60 @@ Checkbox nur bei `Abgeschlossen` setzen. Prioritäten sind nicht überliefert un
 
 Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ursprünglichen Abschlusskriterien. Frühere Status `Erledigt` werden zu `Abgeschlossen`; `Offen` wird nach dem tatsächlichen Teilstand eingeordnet. Historische Basisaufgaben gelten nicht als aktuelle Endabnahme. Unentschiedene Funktionsbereiche am Ende sind ausdrücklich kein aktiver Umsetzungsauftrag.
 
+## 0. Aktueller Auftrag: Migration nach Godot
+
+### MIG-01 – Bestand analysieren und Migration absichern
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Bestehende Regeln, Oberfläche, Speicherung und Tests als Vorlage erfassen; getrennten Migrationsbranch und Ordner anlegen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet
+- **Abschlusskriterien:** `migration/godot` aktiv, Funktionsvergleich dokumentiert, Pygame-Dateien und Quelldatenbank unverändert, Git-Historie erhalten.
+- **Nachweis:** KI-Ausführung durch Codex; Vergleich in godot/MIGRATION.md, SHA-256-Abgleich der bisherigen Projektdateien. Keine Git-Veröffentlichung.
+- **GitHub Issue:** Keiner verknüpft.
+
+### MIG-02 – Bestehendes Spiel nach Godot 4/GDScript übertragen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Klassische Regeln, sechs Ansichten, Eingaben, drei Geschwindigkeiten und bisherigen visuellen Stil modular übertragen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet
+- **Abschlusskriterien:** Unabhängiger Godot-Start ohne Python; Regeln, Navigation, Pause, Neustart, Namenseingabe und Effekte mit geeigneten automatisierten Prüfungen getestet. Menschliche Abnahme separat.
+- **Nachweis:** KI-Ausführung durch Codex; 18 Regel- und 20 Integrationsfälle erfolgreich. Editorimport, Hauptszenenstart und native Bildschirmbilder geprüft. Siehe godot/TESTING.md; keine zusätzlichen Spielmechaniken.
+- **GitHub Issue:** Keiner verknüpft.
+
+### MIG-03 – SQLite und vorhandene Highscores erhalten
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Native SQLite-Anbindung mit sicherer einmaliger Übernahme in eine separate Godot-Datei.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet
+- **Abschlusskriterien:** Echte Datenbank; Persistenz, Top 10, Gleichstände, Validierung, Fehler/Retry und unveränderte Importquelle getestet; Herkunft/Lizenz dokumentiert; kein Speichertechnologiewechsel.
+- **Nachweis:** KI-Ausführung durch Codex; 19 SQLite-Fälle erfolgreich, ergänzende Integrationsfälle für Speicherung/Neustart/Fehler. Native godot-sqlite v4.8, MIT-Hinweise erhalten. Originaldatei bleibt unverändert.
+- **GitHub Issue:** Keiner verknüpft.
+
+### MIG-04 – Migrationsdokumentation und Abschlussprüfung
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Start, Komponenten, Tests, Grenzen und technische Entscheidung nachvollziehbar dokumentieren.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet
+- **Abschlusskriterien:** README, ROADMAP, TODO, JOURNAL, Godot-Test-/Abhängigkeitshinweise konsistent; Links und Git-Diff geprüft; Pygame-Regressionstest erfolgreich; keine Änderungen an der bisherigen Spiellogik.
+- **Nachweis:** KI-Ausführung durch Codex; acht Dokumente und 33 lokale Links geprüft, 31 eindeutige TODO-IDs und aktive Pflichtfelder/Status konsistent. 83 Pygame-Tests erfolgreich; 21 bisherige Dateien unverändert, Originaljournal erhalten. Alle Godot-Skripte werden von Git erfasst; Cache/Laufzeiten/Spielstände ausgeschlossen. 14 Addon-Dateien stimmen bytegenau mit dem offiziellen Release überein. Unabhängige KI-Prüfung ohne offene Beanstandung; git diff --check erfolgreich. Menschliche Abnahme bleibt MIG-05.
+- **GitHub Issue:** Keiner verknüpft.
+
+### MIG-05 – Godot-Version gemeinsam prüfen und freigeben
+
+Der separate Folgeauftrag vom 23.10.2026 erlaubt Commit und Push der Migration auf `migration/godot`. Die technische Umsetzung bleibt abgeschlossen; die nachfolgende menschliche Abnahme und ein Merge sind damit nicht freigegeben.
+
+- [ ] **Status:** Bereit
+- **Beschreibung:** Menschliche Bedienung und sichtbares Spielgefühl anhand godot/TESTING.md prüfen; Ablösung der Referenz ausdrücklich entscheiden.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Robin und Silvan gemeinsam (bestehende Vereinbarung zur menschlichen Spielprüfung).
+- **Abschlusskriterien:** Godot-Import/F5, echte Tastatur/Maus, Pause/Fokuswechsel, Spielrunden, Schwierigkeit, Speichern über vollständigen Prozessneustart und Darstellung/Performance auf Teamgeräten mit tatsächlichen Ergebnissen dokumentiert; Freigabe oder konkrete Fehler festgehalten.
+- **Nachweis / nächster Schritt:** Noch keine menschliche Godot-Abnahme dokumentiert. Pygame bleibt vollständig erhalten; kein Löschen, Merge oder Push aus dieser Aufgabe ableiten.
+- **GitHub Issue:** Keiner verknüpft.
+
 ## 1. Vorbereitung und Rahmenbedingungen
 
 ### V-01 – Vorbereitung: Projektorganisation
@@ -57,7 +111,7 @@ Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ur
 - **Priorität:** Nicht festgelegt.
 - **Zuständige Person:** Nicht zugeordnet
 - **Abschlusskriterien:** Sprache, Architektur und Datenbanksystem festgelegt; Lizenz für neuen Code geklärt; bei externen Bibliotheken und Assets Herkunft, Lizenzen und erforderliche Hinweise dokumentiert.
-- **Nachweis / Teilstand / Hindernis:** Teilweise erledigt: Python/Pygame, modulare Struktur und SQLite stehen fest; externe Komponenten sind in THIRD_PARTY.md dokumentiert. Blockiert durch ausstehende Lizenzentscheidung des Teams. Kein Technikwechsel beauftragt.
+- **Nachweis / Teilstand / Hindernis:** Teilweise erledigt: ursprüngliche Python/Pygame-Struktur erhalten; am 23.10.2026 Godot-4/GDScript-Migration ausdrücklich beauftragt, SQLite bleibt erhalten. Externe Komponenten in THIRD_PARTY.md und godot/DEPENDENCIES.md dokumentiert. Weiterhin blockiert durch ausstehende Lizenzentscheidung für eigenen Code.
 - **Bisherige Zuordnung (historisch):** Nicht zugewiesen
 - **GitHub Issue:** Keiner verknüpft.
 

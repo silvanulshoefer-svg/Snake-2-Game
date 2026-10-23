@@ -1,0 +1,581 @@
+﻿class_name SnakeMenus
+extends Control
+## Native Godot controls for all six screens. Emits intentions, never game rules.
+
+signal action_requested(action: String)
+signal name_changed(value: String)
+
+const NAVY := Color("080f1c")
+const PANEL := Color("101d2e")
+const BORDER := Color("25384d")
+const TEXT := Color("eff7fd")
+const MUTED := Color("94a9be")
+const MINT := Color("67edb7")
+const CYAN := Color("69cfec")
+const CORAL := Color("ff7785")
+const WINDOW_SIZE := Vector2(736, 720)
+
+var action_buttons: Dictionary = {}
+var name_input: LineEdit
+var _content: Control
+var _focus_controls: Array[Control] = []
+var _screen: String = "main"
+var _data: Dictionary = {}
+var _font: SystemFont
+var _bold_font: SystemFont
+var _hero_style: StyleBoxFlat
+var _time: float = 0.0
+var _updating_name: bool = false
+
+
+func _ready() -> void:
+	_build_theme()
+	_content = Control.new()
+	_content.name = "ScreenContent"
+	_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_content)
+	_content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_hero_style = _style(Color("122334"), 18, BORDER)
+	show_screen(_screen, _data)
+
+
+func show_screen(screen: String, data: Dictionary) -> void:
+	_screen = screen
+	_data = data.duplicate(true)
+	if not is_node_ready():
+		return
+	mouse_filter = Control.MOUSE_FILTER_IGNORE if screen == "playing" else Control.MOUSE_FILTER_STOP
+	for child in _content.get_children():
+		_content.remove_child(child)
+		child.queue_free()
+	action_buttons.clear()
+	_focus_controls.clear()
+	name_input = null
+	match screen:
+		"main":
+			_build_brand()
+			_main_menu()
+		"playing":
+			_hud()
+		"pause":
+			_hud()
+			_pause_menu()
+		"game_over":
+			_hud()
+			_game_over_menu()
+		"highscores":
+			_build_brand()
+			_highscores_menu()
+		"settings":
+			_build_brand()
+			_settings_menu()
+	_database_warning()
+	_footer()
+	_wire_focus()
+	var initial: String = "play"
+	match screen:
+		"pause":
+			initial = "resume"
+		"game_over":
+			initial = "restart" if bool(_data.get("saved", false)) else "name"
+		"highscores":
+			initial = "main"
+		"settings":
+			initial = str(_data.get("difficulty", "normal"))
+	call_deferred("_focus_default", initial, screen)
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	if _screen == "main":
+		_time += minf(delta, 0.1)
+		queue_redraw()
+
+
+func _draw() -> void:
+	if _screen in ["main", "highscores", "settings"]:
+		draw_rect(Rect2(Vector2.ZERO, WINDOW_SIZE), NAVY)
+	elif _screen in ["pause", "game_over"]:
+		draw_rect(Rect2(Vector2.ZERO, WINDOW_SIZE), Color(0.016, 0.039, 0.082, 0.78))
+	if _screen == "main" and _hero_style != null:
+		draw_style_box(_hero_style, Rect2(32, 112, 672, 244))
+		_draw_hero_snake()
+	_draw_brand_icon()
+
+
+func _build_theme() -> void:
+	_font = SystemFont.new()
+	_font.font_names = PackedStringArray(["Segoe UI", "Arial", "sans-serif"])
+	_bold_font = SystemFont.new()
+	_bold_font.font_names = _font.font_names
+	_bold_font.font_weight = 700
+	var ui_theme := Theme.new()
+	ui_theme.default_font = _font
+	ui_theme.default_font_size = 16
+	ui_theme.set_color("font_color", "Label", TEXT)
+	ui_theme.set_color("font_color", "Button", TEXT)
+	ui_theme.set_color("font_hover_color", "Button", TEXT)
+	ui_theme.set_color("font_focus_color", "Button", TEXT)
+	ui_theme.set_color("font_pressed_color", "Button", TEXT)
+	ui_theme.set_color("font_disabled_color", "Button", Color("7792a0"))
+	ui_theme.set_font("font", "Button", _bold_font)
+	ui_theme.set_font_size("font_size", "Button", 18)
+	ui_theme.set_stylebox("normal", "Button", _style(Color("162537"), 12, BORDER))
+	ui_theme.set_stylebox("hover", "Button", _style(Color("1e3044"), 12, CYAN))
+	ui_theme.set_stylebox("pressed", "Button", _style(Color("244b49"), 12, MINT))
+	ui_theme.set_stylebox("disabled", "Button", _style(Color("1e2f3d"), 12, BORDER))
+	var focus_style := _style(Color.TRANSPARENT, 12, MINT, 2)
+	focus_style.draw_center = false
+	ui_theme.set_stylebox("focus", "Button", focus_style)
+	ui_theme.set_color("font_color", "LineEdit", TEXT)
+	ui_theme.set_color("font_uneditable_color", "LineEdit", MUTED)
+	ui_theme.set_color("font_placeholder_color", "LineEdit", MUTED)
+	ui_theme.set_color("caret_color", "LineEdit", MINT)
+	ui_theme.set_color("selection_color", "LineEdit", Color("285f57"))
+	ui_theme.set_font_size("font_size", "LineEdit", 18)
+	ui_theme.set_stylebox("normal", "LineEdit", _style(Color("0a1624"), 10, BORDER))
+	ui_theme.set_stylebox("read_only", "LineEdit", _style(Color("142333"), 10, BORDER))
+	ui_theme.set_stylebox("focus", "LineEdit", _style(Color.TRANSPARENT, 10, MINT, 2))
+	theme = ui_theme
+
+
+func _style(color: Color, radius: int = 12, border: Color = BORDER, border_width: int = 1) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.set_corner_radius_all(radius)
+	style.border_color = border
+	style.set_border_width_all(border_width)
+	style.content_margin_left = 16.0
+	style.content_margin_right = 16.0
+	style.content_margin_top = 8.0
+	style.content_margin_bottom = 8.0
+	return style
+
+
+func _panel(rect: Rect2, color: Color = PANEL) -> Panel:
+	var panel := Panel.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box: StyleBoxFlat = _style(color, 18)
+	box.shadow_color = Color(0, 0, 0, 0.15)
+	box.shadow_size = 8
+	box.shadow_offset = Vector2(0, 5)
+	panel.add_theme_stylebox_override("panel", box)
+	_content.add_child(panel)
+	_place(panel, rect)
+	return panel
+
+
+func _place(control: Control, rect: Rect2) -> void:
+	control.position = rect.position
+	control.size = rect.size
+
+
+func _label(parent: Node, text: String, rect: Rect2, font_size: int = 16,
+		color: Color = TEXT, bold: bool = false, alignment: int = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.horizontal_alignment = alignment
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	if bold:
+		label.add_theme_font_override("font", _bold_font)
+	parent.add_child(label)
+	_place(label, rect)
+	return label
+
+
+func _wrapped(text: String, rect: Rect2, color: Color = MUTED, font_size: int = 13) -> Label:
+	var label: Label = _label(_content, text, rect, font_size, color)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_maximum_size.x = rect.size.x
+	label.add_theme_constant_override("line_spacing", 0)
+	label.max_lines_visible = 2
+	label.clip_text = true
+	label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	# Setting wrapping changes Label's minimum width; restore the intended bounds.
+	_place(label, rect)
+	return label
+
+
+func _vbox(rect: Rect2, separation: int = 12) -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("separation", separation)
+	_content.add_child(box)
+	_place(box, rect)
+	return box
+
+
+func _button(parent: Node, identifier: String, text: String, height: float = 52,
+		primary: bool = false, disabled: bool = false) -> Button:
+	var button := Button.new()
+	button.name = identifier
+	button.text = text
+	button.custom_minimum_size = Vector2(0, height)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.disabled = disabled
+	button.focus_mode = Control.FOCUS_ALL
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.clip_text = true
+	if primary:
+		for item in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+			button.add_theme_color_override(item, Color("082620"))
+		button.add_theme_stylebox_override("normal", _style(MINT, 12, MINT))
+		button.add_theme_stylebox_override("hover", _style(Color("8bf9cc"), 12, Color("d5ffec")))
+		button.add_theme_stylebox_override("pressed", _style(Color("55cda0"), 12, MINT))
+		var focus_style: StyleBoxFlat = _style(Color.TRANSPARENT, 12, Color("d5ffec"), 2)
+		focus_style.draw_center = false
+		button.add_theme_stylebox_override("focus", focus_style)
+	parent.add_child(button)
+	action_buttons[identifier] = button
+	button.pressed.connect(func() -> void: action_requested.emit(identifier))
+	if not disabled:
+		_focus_controls.append(button)
+	return button
+
+
+func _build_brand() -> void:
+	_label(_content, "SNAKE", Rect2(78, 24, 96, 36), 22, TEXT, true)
+	_label(_content, "2.0", Rect2(171, 32, 42, 25), 13, MINT)
+	_label(_content, "ROBIN & SILVAN", Rect2(490, 32, 214, 25), 11, MUTED, true, HORIZONTAL_ALIGNMENT_RIGHT)
+
+
+func _draw_brand_icon() -> void:
+	if _screen not in ["main", "settings", "highscores"]:
+		return
+	draw_style_box(_style(Color("183a37"), 10, Color("183a37"), 0), Rect2(32, 27, 34, 34))
+	var points := PackedVector2Array([Vector2(41, 38), Vector2(55, 38), Vector2(55, 50), Vector2(43, 50)])
+	draw_polyline(points, MINT, 6.0, true)
+	draw_circle(points[0], 3.0, MINT, true, -1.0, true)
+	draw_circle(points[-1], 3.0, MINT, true, -1.0, true)
+	draw_circle(Vector2(42, 49), 1.0, NAVY, true, -1.0, true)
+
+
+func _main_menu() -> void:
+	_label(_content, "KLASSISCHE REGELN. NEUER FLOW.", Rect2(60, 133, 340, 20), 11, CYAN, true)
+	_label(_content, "SNAKE", Rect2(55, 157, 300, 86), 64, TEXT, true)
+	var version_panel: Panel = _panel(Rect2(299, 204, 52, 27), Color("1c443f"))
+	version_panel.add_theme_stylebox_override("panel", _style(Color("1c443f"), 8, Color("1c443f"), 0))
+	_label(_content, "2.0", Rect2(299, 204, 52, 27), 16, MINT, false, HORIZONTAL_ALIGNMENT_CENTER)
+	_wrapped("Ein Apfel. Ein Punkt. Dein nächster Rekord.", Rect2(60, 265, 300, 54), MUTED, 16)
+	_label(_content, "EINFACH STARTEN. IMMER BESSER WERDEN.", Rect2(60, 325, 350, 20), 11, MUTED, true)
+	_label(_content, "TEMPO", Rect2(34, 370, 50, 24), 11, MUTED, true)
+	_label(_content, _difficulty_label(), Rect2(90, 370, 120, 24), 13, MINT)
+	_label(_content, "DEIN REKORD  " + _record_text(), Rect2(470, 370, 232, 24), 13, CYAN, false, HORIZONTAL_ALIGNMENT_RIGHT)
+	var actions: VBoxContainer = _vbox(Rect2(32, 406, 672, 184))
+	_button(actions, "play", "Spielen", 56, true)
+	var pair := HBoxContainer.new()
+	pair.add_theme_constant_override("separation", 16)
+	actions.add_child(pair)
+	_button(pair, "scores", "Highscores")
+	_button(pair, "settings", "Einstellungen")
+	_button(actions, "quit", "Beenden")
+
+
+func _hud() -> void:
+	if str(_data.get("database_error", "")).is_empty():
+		_label(_content, "SNAKE", Rect2(32, 23, 170, 32), 22, TEXT, true)
+		_label(_content, "2.0 / KLASSISCH", Rect2(32, 55, 200, 20), 11, MINT, true)
+	else:
+		_label(_content, "SNAKE 2.0", Rect2(32, 8, 220, 32), 22, TEXT, true)
+	var values: Array = [
+		["PUNKTE", str(int(_data.get("score", 0))), MINT, 126],
+		["REKORD", _record_text(), CYAN, 126],
+		["TEMPO", _difficulty_label(), TEXT, 152],
+	]
+	var x: float = 280.0
+	for entry in values:
+		_panel(Rect2(x, 20, float(entry[3]), 66))
+		_label(_content, str(entry[0]), Rect2(x + 15, 27, 110, 18), 11, MUTED, true)
+		_label(_content, str(entry[1]), Rect2(x + 14, 44, float(entry[3]) - 25, 32), 22, entry[2], true)
+		x += float(entry[3]) + 10.0
+
+
+func _pause_menu() -> void:
+	_panel(Rect2(104, 154, 528, 394))
+	_label(_content, "SPIELPAUSE", Rect2(140, 178, 456, 20), 11, CYAN, true, HORIZONTAL_ALIGNMENT_CENTER)
+	_label(_content, "Kurz durchatmen.", Rect2(120, 209, 496, 50), 36, TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
+	_label(_content, "%s Punkte   ·   Rekord %s" % [int(_data.get("score", 0)), _record_text()],
+		Rect2(140, 266, 456, 32), 16, MUTED, false, HORIZONTAL_ALIGNMENT_CENTER)
+	var actions: VBoxContainer = _vbox(Rect2(144, 320, 448, 180))
+	_button(actions, "resume", "Fortsetzen", 56, true)
+	_button(actions, "restart", "Neu starten", 50)
+	_button(actions, "main", "Hauptmenü", 50)
+	_label(_content, "Deine Runde bleibt genau hier stehen.", Rect2(144, 513, 448, 24),
+		13, MUTED, false, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _game_over_menu() -> void:
+	_panel(Rect2(88, 118, 560, 496))
+	var won: bool = bool(_data.get("won", false))
+	_label(_content, "ALLE FELDER BELEGT" if won else "NEUE RUNDE. NEUE CHANCE.",
+		Rect2(120, 136, 496, 22), 11, MINT if won else CORAL, true, HORIZONTAL_ALIGNMENT_CENTER)
+	_label(_content, "Perfekte Runde!" if won else "Game Over",
+		Rect2(120, 163, 496, 52), 36, TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
+	for entry in [[120, "DEINE PUNKTE", str(int(_data.get("score", 0))), MINT],
+			[376, "BESTLEISTUNG", _record_text(), CYAN]]:
+		var x: float = float(entry[0])
+		_panel(Rect2(x, 228, 240, 73), Color("0b1726"))
+		_label(_content, str(entry[1]), Rect2(x + 16, 236, 210, 20), 11, MUTED, true)
+		_label(_content, str(entry[2]), Rect2(x + 15, 256, 210, 34), 22, entry[3], true)
+	_label(_content, "DEIN NAME FÜR DIE BESTENLISTE", Rect2(120, 310, 496, 24), 11, MUTED, true)
+	name_input = LineEdit.new()
+	name_input.name = "name"
+	name_input.placeholder_text = "Dein Name"
+	name_input.max_length = 16
+	name_input.caret_blink = true
+	name_input.keep_editing_on_text_submit = true
+	name_input.editable = not bool(_data.get("saved", false))
+	_updating_name = true
+	name_input.text = str(_data.get("player_name", ""))
+	_updating_name = false
+	_content.add_child(name_input)
+	_place(name_input, Rect2(120, 338, 496, 52))
+	name_input.text_changed.connect(_on_name_changed)
+	name_input.text_submitted.connect(func(_value: String) -> void: action_requested.emit("save"))
+	name_input.gui_input.connect(_name_gui_input)
+	if name_input.editable:
+		_focus_controls.append(name_input)
+	else:
+		name_input.focus_mode = Control.FOCUS_NONE
+	var save_box: VBoxContainer = _vbox(Rect2(120, 404, 496, 50), 0)
+	var saved: bool = bool(_data.get("saved", false))
+	_button(save_box, "save", "Gespeichert" if saved else "Punktestand speichern", 50, not saved, saved)
+	var message: String = str(_data.get("message", ""))
+	if not message.is_empty():
+		_wrapped(message, Rect2(120, 463, 496, 42), CORAL if bool(_data.get("message_error", false)) else MINT)
+	var pair := HBoxContainer.new()
+	pair.add_theme_constant_override("separation", 16)
+	_content.add_child(pair)
+	_place(pair, Rect2(120, 511, 496, 50))
+	_button(pair, "restart", "Neu starten", 50)
+	_button(pair, "main", "Hauptmenü", 50)
+	var hint: String = "Speichern ist freiwillig. Vor Neustart oder Hauptmenü speichern; sonst wird diese Runde verworfen."
+	if saved:
+		hint = "Dein Ergebnis ist gespeichert. Du kannst neu starten oder zum Hauptmenü zurückkehren."
+	_wrapped(hint, Rect2(120, 575, 496, 38))
+
+
+func _section_title(eyebrow: String, title: String, description: String) -> void:
+	_label(_content, eyebrow, Rect2(33, 97, 670, 20), 11, CYAN, true)
+	_label(_content, title, Rect2(30, 119, 674, 50), 36, TEXT, true)
+	_label(_content, description, Rect2(32, 172, 672, 26), 16, MUTED)
+
+
+func _highscores_menu() -> void:
+	_section_title("DIE BESTEN RUNDEN", "Dein Name. Dein Rekord.",
+		"Die zehn besten Ergebnisse auf diesem Gerät.")
+	_panel(Rect2(32, 210, 672, 320))
+	var table: VBoxContainer = _vbox(Rect2(48, 222, 640, 296), 0)
+	var header: HBoxContainer = _score_row(table, 27)
+	_row_label(header, "PLATZ", 48, 11, MUTED, false)
+	_row_label(header, "NAME", 0, 11, MUTED, true)
+	_row_label(header, "PUNKTE", 90, 11, MUTED, false, HORIZONTAL_ALIGNMENT_RIGHT)
+	_row_label(header, "DATUM (UTC)", 134, 11, MUTED, false, HORIZONTAL_ALIGNMENT_RIGHT)
+	var separator := HSeparator.new()
+	separator.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var separator_style: StyleBoxFlat = _style(BORDER, 0, BORDER, 0)
+	separator_style.content_margin_left = 0.0
+	separator_style.content_margin_right = 0.0
+	separator_style.content_margin_top = 0.0
+	separator_style.content_margin_bottom = 0.0
+	separator.add_theme_stylebox_override("separator", separator_style)
+	separator.add_theme_constant_override("separation", 1)
+	separator.custom_minimum_size.y = 1
+	table.add_child(separator)
+	var scores: Array = _data.get("scores", [])
+	for index in range(mini(10, scores.size())):
+		var score: Dictionary = scores[index]
+		var row: HBoxContainer = _score_row(table, 26)
+		var color: Color = MINT if index == 0 else MUTED
+		_row_label(row, "%02d" % (index + 1), 48, 13, color)
+		_row_label(row, str(score.get("name", "")), 0, 16, TEXT, true)
+		_row_label(row, str(int(score.get("score", 0))), 90, 18, MINT if index == 0 else TEXT,
+			false, HORIZONTAL_ALIGNMENT_RIGHT)
+		_row_label(row, _date(str(score.get("created_at", ""))), 134, 13, MUTED,
+			false, HORIZONTAL_ALIGNMENT_RIGHT)
+	if scores.is_empty():
+		_label(_content, "Die Liste wartet auf dich.", Rect2(64, 322, 608, 44), 22, TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
+		_label(_content, "Beende eine Runde und speichere deinen Namen.", Rect2(64, 370, 608, 30),
+			13, MUTED, false, HORIZONTAL_ALIGNMENT_CENTER)
+	var back: VBoxContainer = _vbox(Rect2(32, 552, 672, 54), 0)
+	_button(back, "main", "Zurück zum Hauptmenü", 54)
+
+
+func _score_row(parent: Node, height: float) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.custom_minimum_size.y = height
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 12)
+	parent.add_child(row)
+	return row
+
+
+func _row_label(parent: Node, text: String, width: float, font_size: int, color: Color,
+		expand: bool = false, alignment: int = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	var label: Label = _label(parent, text, Rect2(0, 0, width, 26), font_size, color, false, alignment)
+	label.custom_minimum_size = Vector2(width, 26)
+	label.clip_text = true
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	if expand:
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return label
+
+
+func _settings_menu() -> void:
+	_section_title("EINSTELLUNGEN", "Finde deinen Rhythmus.",
+		"Wähle das Tempo für deine nächste Runde.")
+	var choices: Array = [
+		["easy", "Einfach", "Mehr Zeit für den nächsten Zug.", "5,6 Schritte / Sek."],
+		["normal", "Normal", "Der klassische Rhythmus.", "8,3 Schritte / Sek."],
+		["hard", "Schwer", "Wenig Zeit. Volle Konzentration.", "13,3 Schritte / Sek."],
+	]
+	var box: VBoxContainer = _vbox(Rect2(32, 228, 672, 282))
+	for choice in choices:
+		var identifier: String = str(choice[0])
+		var active: bool = str(_data.get("difficulty", "normal")) == identifier
+		var button: Button = _button(box, identifier, "", 86)
+		if active:
+			button.add_theme_stylebox_override("normal", _style(Color("18303a"), 14, MINT, 2))
+		var labels := VBoxContainer.new()
+		labels.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		labels.add_theme_constant_override("separation", 2)
+		button.add_child(labels)
+		_place(labels, Rect2(25, 10, 400, 65))
+		var title: Label = _label(labels, str(choice[1]), Rect2(0, 0, 400, 32), 22, MINT if active else TEXT, true)
+		title.custom_minimum_size.y = 32
+		var description: Label = _label(labels, str(choice[2]), Rect2(0, 0, 400, 24), 13, MUTED)
+		description.custom_minimum_size.y = 24
+		_label(button, str(choice[3]) + ("   ●" if active else "   ○"),
+			Rect2(425, 27, 222, 32), 13, MINT if active else MUTED, false, HORIZONTAL_ALIGNMENT_RIGHT)
+	_label(_content, "Ton ist in dieser Version nicht enthalten.", Rect2(34, 521, 670, 26), 13, MUTED)
+	var back: VBoxContainer = _vbox(Rect2(32, 554, 672, 54), 0)
+	_button(back, "main", "Zurück zum Hauptmenü", 54)
+
+
+func _database_warning() -> void:
+	var message: String = str(_data.get("database_error", ""))
+	if message.is_empty():
+		return
+	var playing: bool = _screen == "playing"
+	var rect := Rect2(32, 43, 235, 44) if playing else Rect2(32, 618, 672, 48)
+	var panel: Panel = _panel(rect, Color("301f2b"))
+	panel.add_theme_stylebox_override("panel", _style(Color("301f2b"), 9, Color("6b424d")))
+	_wrapped(message, Rect2(rect.position + Vector2(12, 5), rect.size - Vector2(24, 10)),
+		Color("edb9bb"), 11 if playing else 13)
+
+
+func _footer() -> void:
+	var text: String = "↑ ↓ / Tab  Auswählen     ·     Enter  Bestätigen     ·     ESC  Zurück"
+	match _screen:
+		"main":
+			text = "↑ ↓ / Tab  Auswählen     ·     Enter  Bestätigen"
+		"playing":
+			text = "WASD / Pfeiltasten  Bewegen     ·     ESC / P  Pause"
+		"pause":
+			text = "↑ ↓ / Tab  Auswählen     ·     Enter  Bestätigen     ·     ESC / P  Weiter"
+		"game_over":
+			if bool(_data.get("saved", false)):
+				text = "↑ ↓ / Tab  Auswählen     ·     Enter  Bestätigen     ·     ESC  Menü"
+			else:
+				text = "Name eingeben   ·   Tab  Weiter   ·   Enter  Bestätigen   ·   ESC  Menü"
+	_label(_content, text, Rect2(32, 683, 672, 28), 13, MUTED, false, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _record_text() -> String:
+	var record: int = int(_data.get("record", 0))
+	return "—" if record < 0 or not str(_data.get("database_error", "")).is_empty() else str(record)
+
+
+func _difficulty_label() -> String:
+	match str(_data.get("difficulty", "normal")):
+		"easy":
+			return "Einfach"
+		"hard":
+			return "Schwer"
+	return "Normal"
+
+
+func _date(value: String) -> String:
+	if value.length() < 10 or value.substr(4, 1) != "-" or value.substr(7, 1) != "-":
+		return "—"
+	return value.substr(8, 2) + "." + value.substr(5, 2) + "." + value.substr(0, 4)
+
+
+func _wire_focus() -> void:
+	for index in range(_focus_controls.size()):
+		var current: Control = _focus_controls[index]
+		var previous: Control = _focus_controls[posmod(index - 1, _focus_controls.size())]
+		var next: Control = _focus_controls[(index + 1) % _focus_controls.size()]
+		current.focus_previous = current.get_path_to(previous)
+		current.focus_next = current.get_path_to(next)
+		current.focus_neighbor_top = current.get_path_to(previous)
+		current.focus_neighbor_bottom = current.get_path_to(next)
+
+
+func _focus_default(identifier: String, for_screen: String) -> void:
+	if _screen != for_screen:
+		return
+	var target: Control
+	if identifier == "name":
+		target = name_input
+	else:
+		target = action_buttons.get(identifier)
+	if target != null and is_instance_valid(target) and target.is_visible_in_tree():
+		target.grab_focus()
+		if target is LineEdit:
+			var field := target as LineEdit
+			field.edit()
+			field.caret_column = field.text.length()
+
+
+func _name_gui_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ESCAPE:
+			# LineEdit normally consumes Escape to leave editing; our menu goes back.
+			name_input.accept_event()
+			action_requested.emit("main")
+			return
+		if event.keycode in [KEY_UP, KEY_DOWN]:
+			var offset: int = -1 if event.keycode == KEY_UP else 1
+			var current: int = _focus_controls.find(name_input)
+			if current >= 0 and not _focus_controls.is_empty():
+				var target: Control = _focus_controls[posmod(current + offset, _focus_controls.size())]
+				name_input.accept_event()
+				target.grab_focus()
+
+
+func _on_name_changed(value: String) -> void:
+	if not _updating_name:
+		name_changed.emit(value)
+
+
+func _draw_hero_snake() -> void:
+	var drift: float = sin(_time * 1.5) * 3.0
+	var origin := Vector2(534, 216 + drift)
+	for index in range(3):
+		draw_circle(origin, 108.0 - 26.0 * float(index), Color(0.4, 0.93, 0.72, 0.025), true, -1.0, true)
+	var points := PackedVector2Array([
+		origin + Vector2(-55, 55), origin + Vector2(-20, 55), origin + Vector2(15, 55),
+		origin + Vector2(15, 20), origin + Vector2(15, -15), origin + Vector2(50, -15),
+	])
+	draw_polyline(points, Color("2bb191"), 28.0, true)
+	for index in range(points.size()):
+		draw_style_box(_style(MINT if index == points.size() - 1 else Color("33c099"), 12,
+			Color.TRANSPARENT, 0), Rect2(points[index] - Vector2(17, 17), Vector2(34, 34)))
+	var head: Vector2 = points[-1]
+	for offset in [-7.0, 7.0]:
+		draw_circle(head + Vector2(7, float(offset)), 5.0, Color("ebfff5"), true, -1.0, true)
+		draw_circle(head + Vector2(9, float(offset)), 2.0, Color("092e26"), true, -1.0, true)
+	var apple: Vector2 = origin + Vector2(75, -70)
+	draw_circle(apple + Vector2(0, 3), 10.0, Color("9d334f"), true, -1.0, true)
+	draw_circle(apple + Vector2(-3, 1), 9.0, CORAL, true, -1.0, true)
+	draw_circle(apple + Vector2(3, 1), 9.0, Color("f8687d"), true, -1.0, true)
+	draw_line(apple + Vector2(-5, -3), apple + Vector2(-5, 1), Color("ffcdc9"), 2.0, true)
+	draw_line(apple + Vector2(0, -8), apple + Vector2(1, -15), Color("c49369"), 2.0, true)
+	draw_colored_polygon(PackedVector2Array([
+		apple + Vector2(2, -14), apple + Vector2(7, -16),
+		apple + Vector2(12, -13), apple + Vector2(7, -10),
+	]), MINT)

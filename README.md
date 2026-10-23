@@ -2,7 +2,57 @@
 
 Robin und Silvan entwickeln als Zweiergruppe für den Informatikunterricht eine Snake-Adaption. Das Spiel entsteht von Grund auf neu; ein bestehendes Open-Source-Spiel wird nicht übernommen. OpenAI Codex unterstützt als KI-Agent und übernimmt den grössten Teil der Programmierung. Das Team hat wenig Programmiererfahrung; Aufbau und Änderungen sollen deshalb verständlich und nachvollziehbar bleiben. Robin und Silvan prüfen das Grundspiel gemeinsam; weitere Zuständigkeiten sind offen. Tatsächliche menschliche Beiträge und KI-Einsatz werden getrennt dokumentiert.
 
-## Aktueller Entwicklungsstand
+## Godot-Migration – aktueller Auftrag vom 23.10.2026
+
+Das vorhandene Snake 2.0 ist jetzt zusätzlich in **Godot 4 mit GDScript** unter `godot/` umgesetzt. Der Branch heisst `migration/godot`. Die Python/Pygame-Version, ihre Tests und ihre Datenbank bleiben vollständig erhalten, bis Robin und Silvan die neue Version gemeinsam geprüft und freigegeben haben. Keine Gegner, Power-ups oder neuen Spielmodi wurden ergänzt. Commit und Push sind durch den separaten Folgeauftrag erlaubt; eine menschliche Spielfreigabe oder ein Merge sind damit nicht verbunden.
+
+Übertragen sind klassische Regeln und Steuerung, die sechs Ansichten, Pause/Fokusverlust/Neustart, drei Geschwindigkeiten, Neon-Grafik, Interpolation, Partikel sowie echte SQLite-Highscores. **57 Godot-Tests** und ein separater Beenden-Test bestehen; Editorimport und Hauptszenenstart wurden ausgeführt, neun native Bildschirmbilder geprüft. Echte menschliche Spielrunden, Editor-F5, andere Skalierungen und andere Geräte bleiben offen. Der genaue Funktionsvergleich steht in [godot/MIGRATION.md](godot/MIGRATION.md).
+
+### Godot öffnen und starten
+
+1. **Godot 4.7.2 Standard** verwenden (GDScript; die .NET-Version wird nicht benötigt). Auf diesem Rechner wurde die vorhandene offizielle Download-ZIP nach `.tools/godot/` entpackt. Die Engine ist nicht im Git-Repository enthalten. Auf einem anderen Rechner Godot über das [offizielle Archiv](https://godotengine.org/download/archive/) beziehen.
+2. Im Godot-Projektmanager **Importieren** wählen, `godot/project.godot` öffnen und **Importieren & Bearbeiten** bestätigen. Den ersten Import abwarten.
+3. Im Godot-Editor **F5** beziehungsweise **Projekt ausführen** drücken. Die Hauptszene ist bereits eingestellt. Bei einer Nachfrage zur Rendertechnik **GL Compatibility** beibehalten.
+
+Direkt im VS-Code-Terminal (PowerShell, im Repository-Ordner):
+
+```powershell
+& .\.tools\godot\Godot_v4.7.2-stable_win64.exe --path .\godot
+```
+
+Zum Öffnen im Editor:
+
+```powershell
+& .\.tools\godot\Godot_v4.7.2-stable_win64.exe --editor --path .\godot
+```
+
+Bei einer anderswo installierten Godot-Version den Pfad zur EXE ersetzen. Für Godot braucht ihr **weder Python noch Pygame oder pip**. Die native SQLite-Erweiterung ist unter `godot/addons/godot-sqlite/` mitgeliefert; diesen Ordner mitkopieren. Nur Windows x64 wurde praktisch geprüft; Desktop-Bibliotheken für Linux x64 und macOS sind ebenfalls enthalten, andere Plattformen nicht. Versionen/Lizenzen: [godot/DEPENDENCIES.md](godot/DEPENDENCIES.md).
+
+Bedienung und Spielregeln entsprechen der bisherigen Version: Pfeiltasten/WASD bewegen, ESC/P pausieren, Menüs per Maus oder Tab/↑/↓ und Enter bedienen. Schwierigkeiten: Einfach 180 ms, Normal 120 ms, Schwer 75 ms pro Zelle. Die Auswahl gilt nur während derselben App-Sitzung. Nach Game Over freiwillig einen gültigen Namen mit 1–16 Zeichen eingeben und speichern; Neustart/Hauptmenü ohne Speichern verwirft das Ergebnis. Es gibt weiterhin keinen Sound.
+
+### Godot-Highscores
+
+Godot verwendet weiterhin **SQLite**, jetzt unabhängig unter `user://highscores.sqlite3`. Auf diesem Windows-Rechner ist das **`%APPDATA%\SnakeSilvanRobinGodot\highscores.sqlite3`**. Im Editor findet ihr den Ordner über **Projekt → Benutzerdatenordner öffnen**. Namen, Punkte, UTC-Zeitstempel, Top 10 und Gleichstandsortierung bleiben erhalten.
+
+Vor dem ersten Godot-Start die Pygame-App schliessen. Ist noch keine Godot-Datenbank vorhanden, wird `data/highscores.sqlite3` aus dem Repository **nur lesend** in die neue Datei übernommen. Die Originaldatei wird nicht verändert oder gelöscht. Eine bereits vorhandene Godot-Datei wird nicht überschrieben. Danach entwickeln sich beide Ranglisten unabhängig; es gibt keine automatische Synchronisation. Fehlt die alte Datei, beginnt Godot mit einer leeren Liste. Fehlerhafte Datenbanken werden nicht zurückgesetzt; Spielen bleibt möglich, Speichern kann nach Behebung erneut versucht werden. Für eine Sicherung beide Spiele schliessen und die jeweils gewünschte Datei kopieren.
+
+### Godot-Aufbau und Tests
+
+`scenes/main.tscn` verbindet einen Controller, einen Eingabe-Node, die `Node2D`-Darstellung und native `Control`-Menüs auf einem `CanvasLayer`. Regeln, Brett und Schlange liegen unabhängig von der Oberfläche in `scripts/core/`; `scripts/data/score_store.gd` kapselt SQLite. Architektur und vorgesehene Einbindung späterer Erweiterungen: [godot/MIGRATION.md](godot/MIGRATION.md).
+
+```powershell
+& .\.tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path .\godot --editor --quit
+& .\.tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path .\godot --script res://tests/run_tests.gd
+& .\.tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path .\godot --script res://tests/test_quit.gd
+```
+
+Der Hauptlauf meldet `GODOT TESTS: 57 passed, 0 failed`, der separate Prozess `QUIT_PASS`. Die bewusst beschädigten/gesperrten Testdatenbanken erzeugen erwartete SQLite-`ERROR`-Ausgaben; massgebend sind Testergebnis, keine unerwarteten Skriptfehler und Exit-Code 0. Die Tests verwenden eigene temporäre Dateien. Ausgeführte Prüfungen und gemeinsame manuelle Checkliste: [godot/TESTING.md](godot/TESTING.md).
+
+## Erhaltene Python/Pygame-Referenz
+
+Die folgenden Abschnitte beschreiben die bisherige Version. Ihre Installation, Startbefehle, Datenpfade und Nachweise bleiben gültig; sie sind keine Voraussetzung für Godot.
+
+## Python/Pygame: Entwicklungsstand
 
 Snake 2.0 erweitert das klassische Grundspiel um eine dunkle Arcade-Oberfläche mit Neon-Akzenten, gerundeter Schlange, animierter Darstellung und kleinen Apfelpartikeln. Dazu kommen vollständige Menüs, drei Schwierigkeitsgrade und dauerhaft gespeicherte SQLite-Highscores. Die bisherige Rasterlogik mit Wachstum, Umkehrsperre und Kollisionen bleibt erhalten.
 

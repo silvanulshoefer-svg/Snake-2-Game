@@ -1,0 +1,31 @@
+extends SceneTree
+## Run with: Godot --headless --path godot --script res://tests/run_tests.gd
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	var passed: int = 0
+	var failures: Array[String] = []
+	for path in ["res://tests/test_rules.gd", "res://tests/test_scores.gd", "res://tests/test_app.gd"]:
+		var script = load(path)
+		if script == null or not script.can_instantiate():
+			failures.append("Test suite could not be loaded: " + path)
+			continue
+		var suite = script.new()
+		var result: Dictionary
+		if path.ends_with("test_app.gd"):
+			result = await suite.run(self)
+		else:
+			result = suite.run()
+		passed += int(result.get("passed", 0))
+		for failure in result.get("failures", []):
+			failures.append(String(failure))
+	if failures.is_empty():
+		print("GODOT TESTS: %d passed, 0 failed" % passed)
+		quit(0)
+	else:
+		for failure in failures:
+			printerr("FAILED: ", failure)
+		printerr("GODOT TESTS: %d passed, %d failed" % [passed, failures.size()])
+		quit(1)
