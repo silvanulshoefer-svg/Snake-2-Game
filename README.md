@@ -2,11 +2,25 @@
 
 Robin und Silvan entwickeln als Zweiergruppe für den Informatikunterricht eine Snake-Adaption. Das Spiel entsteht von Grund auf neu; ein bestehendes Open-Source-Spiel wird nicht übernommen. OpenAI Codex unterstützt als KI-Agent und übernimmt den grössten Teil der Programmierung. Das Team hat wenig Programmiererfahrung; Aufbau und Änderungen sollen deshalb verständlich und nachvollziehbar bleiben. Robin und Silvan prüfen das Grundspiel gemeinsam; weitere Zuständigkeiten sind offen. Tatsächliche menschliche Beiträge und KI-Einsatz werden getrennt dokumentiert.
 
-## Godot-Migration – aktueller Auftrag vom 23.10.2026
+## Godot: runde Schlange, Muster und freie Farben
 
-Das vorhandene Snake 2.0 ist jetzt zusätzlich in **Godot 4 mit GDScript** unter `godot/` umgesetzt. Der Branch heisst `migration/godot`. Die Python/Pygame-Version, ihre Tests und ihre Datenbank bleiben vollständig erhalten, bis Robin und Silvan die neue Version gemeinsam geprüft und freigegeben haben. Keine Gegner, Power-ups oder neuen Spielmodi wurden ergänzt. Commit und Push sind durch den separaten Folgeauftrag erlaubt; eine menschliche Spielfreigabe oder ein Merge sind damit nicht verbunden.
+Die Godot-Version zeichnet die Schlange jetzt **ohne Leuchten**, als durchgehenden runden Körper mit weichen Kurven und schmal auslaufendem Schwanz. Beim Fressen öffnet sich das Maul, der Kopf reagiert kurz, Apfelstücke und Saftpartikel erscheinen und eine kleine Verdauungswelle läuft über den Körper. Das neue Schwanzsegment wächst weich. Die bestehende Input-Queue mit maximal drei Richtungswechseln und alle Rasterregeln bleiben erhalten. Nach einer Kollision läuft ungefähr eine Sekunde lang eine Todesanimation; danach erscheint Game Over. Pause friert auch die visuellen Effekte ein.
 
-Übertragen sind klassische Regeln und Steuerung, die sechs Ansichten, Pause/Fokusverlust/Neustart, drei Geschwindigkeiten, Neon-Grafik, Interpolation, Partikel sowie echte SQLite-Highscores. **57 Godot-Tests** und ein separater Beenden-Test bestehen; Editorimport und Hauptszenenstart wurden ausgeführt, neun native Bildschirmbilder geprüft. Echte menschliche Spielrunden, Editor-F5, andere Skalierungen und andere Geräte bleiben offen. Der genaue Funktionsvergleich steht in [godot/MIGRATION.md](godot/MIGRATION.md).
+Unter **Einstellungen** wählt ihr unabhängig voneinander:
+
+- **Farbe:** sechs Farbvorgaben oder **Eigene Farbe wählen …** für eine freie RGB-/Hex-Farbe mit sofortiger Vorschau. Nach dem Schliessen des Farbwählers wird gespeichert.
+- **Muster:** **Einfarbig**, **Bänder**, **Mosaik**, **Botanik** oder **Schuppen**. Einfarbig hat eine durchgehende Grundfarbe; Botanik zeigt helle Blätter, Stiele und Punkte nach eurer Bildreferenz.
+- **Hintergrund:** **Klassisch**, **Sternennacht**, **Abendrot**, **Garten**, **Papier** oder **Lagune** – mit unterschiedlichen Motiven statt bloss anderen Farben.
+
+Maus und Tastatur bedienen die Auswahl; Karten, Markierung und „Aktuell“-Text zeigen das Ergebnis. Farbe, Muster und Hintergrund bleiben in `user://appearance.cfg` gespeichert, hier `%APPDATA%\SnakeSilvanRobinGodot\appearance.cfg`. Alte Design-Dateien bleiben lesbar. Die Schwierigkeit gilt weiterhin nur für die aktuelle Sitzung. Highscores bleiben unverändert in SQLite.
+
+Bei einem Speicherfehler zeigt das Menü eine Meldung; die Auswahl gilt dann nur für die Sitzung. Erneutes Auswählen versucht die Speicherung wieder. Eine beschädigte vorhandene Einstellungsdatei wird nicht überschrieben; nach externer Reparatur das Spiel neu starten. **141 Godot-Tests erfolgreich.** Native Bilder, Farbwähler und Renderbelastung wurden zusätzlich geprüft. Details zu Architektur, Animationen, IDs und Bedienung: [godot/FEATURES.md](godot/FEATURES.md). Testnachweise und manuelle Checkliste: [godot/TESTING.md](godot/TESTING.md). Am 23.10.2026 meldet der Nutzer zur neuen Version: „ich habs getestet, ist alles gut.“ Name, Gerät und einzelne Prüfmethoden wurden für diesen Test nicht gesondert angegeben.
+
+## Godot-Migration – Grundlage vom 23.10.2026
+
+Das vorhandene Snake 2.0 ist jetzt zusätzlich in **Godot 4 mit GDScript** unter `godot/` umgesetzt. Der Branch heisst `migration/godot`. Die Python/Pygame-Version, ihre Tests und ihre Datenbank bleiben vollständig erhalten, bis Robin und Silvan die neue Version gemeinsam geprüft und freigegeben haben. Keine Gegner, Power-ups oder neuen Spielmodi wurden ergänzt. Die ursprüngliche Migration wurde auf separaten Auftrag mit Commit `29b4494` gepusht. Nach erfolgreicher gemeldeter Spielprüfung hat der Nutzer Commit und Push der neuen Grafik-/Animationsversion ausdrücklich beauftragt; kein Merge beauftragt.
+
+Übertragen sind klassische Regeln und Steuerung, die sechs Ansichten, Pause/Fokusverlust/Neustart, drei Geschwindigkeiten, Neon-Grafik, Interpolation, Partikel sowie echte SQLite-Highscores. **57 Godot-Tests** und ein separater Beenden-Test bestehen; Editorimport und Hauptszenenstart wurden ausgeführt, neun native Bildschirmbilder geprüft. Laut Nutzermitteilungen vom 23.10.2026 hat **Silvan alle Funktionen und Menüs geprüft und keine Fehler festgestellt**. Einzelne Prüfmethoden, Skalierungen und andere Geräte sind nicht gesondert dokumentiert. Die Freigabe zur Ablösung der Pygame-Version bleibt separat offen. Der genaue Funktionsvergleich steht in [godot/MIGRATION.md](godot/MIGRATION.md).
 
 ### Godot öffnen und starten
 
@@ -28,7 +42,7 @@ Zum Öffnen im Editor:
 
 Bei einer anderswo installierten Godot-Version den Pfad zur EXE ersetzen. Für Godot braucht ihr **weder Python noch Pygame oder pip**. Die native SQLite-Erweiterung ist unter `godot/addons/godot-sqlite/` mitgeliefert; diesen Ordner mitkopieren. Nur Windows x64 wurde praktisch geprüft; Desktop-Bibliotheken für Linux x64 und macOS sind ebenfalls enthalten, andere Plattformen nicht. Versionen/Lizenzen: [godot/DEPENDENCIES.md](godot/DEPENDENCIES.md).
 
-Bedienung und Spielregeln entsprechen der bisherigen Version: Pfeiltasten/WASD bewegen, ESC/P pausieren, Menüs per Maus oder Tab/↑/↓ und Enter bedienen. Schwierigkeiten: Einfach 180 ms, Normal 120 ms, Schwer 75 ms pro Zelle. Die Auswahl gilt nur während derselben App-Sitzung. Nach Game Over freiwillig einen gültigen Namen mit 1–16 Zeichen eingeben und speichern; Neustart/Hauptmenü ohne Speichern verwirft das Ergebnis. Es gibt weiterhin keinen Sound.
+Pfeiltasten/WASD bewegen, ESC/P pausieren, Menüs per Maus oder Tab/↑/↓ und Enter bedienen. Neu werden bis zu drei gültige Richtungswechsel nacheinander vorgemerkt, jeweils einer pro Raster-Schritt; eine volle Queue ignoriert weitere Eingaben. Direkte Umkehr und gleiche Folgerichtungen bleiben gesperrt. Pause leert den Puffer; pausierte Richtungstasten werden ignoriert. Schwierigkeiten: Einfach 180 ms, Normal 120 ms, Schwer 75 ms pro Zelle; sie gelten nur während derselben App-Sitzung. Nach Game Over freiwillig einen gültigen Namen mit 1–16 Zeichen eingeben und speichern; Neustart/Hauptmenü ohne Speichern verwirft das Ergebnis. Es gibt weiterhin keinen Sound.
 
 ### Godot-Highscores
 
@@ -46,7 +60,7 @@ Vor dem ersten Godot-Start die Pygame-App schliessen. Ist noch keine Godot-Daten
 & .\.tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path .\godot --script res://tests/test_quit.gd
 ```
 
-Der Hauptlauf meldet `GODOT TESTS: 57 passed, 0 failed`, der separate Prozess `QUIT_PASS`. Die bewusst beschädigten/gesperrten Testdatenbanken erzeugen erwartete SQLite-`ERROR`-Ausgaben; massgebend sind Testergebnis, keine unerwarteten Skriptfehler und Exit-Code 0. Die Tests verwenden eigene temporäre Dateien. Ausgeführte Prüfungen und gemeinsame manuelle Checkliste: [godot/TESTING.md](godot/TESTING.md).
+Der Hauptlauf prüft Regeln, SQLite, Design-Speicherung, Integration und Darstellung; bei Erfolg meldet er `GODOT TESTS: … passed, 0 failed`, der separate Prozess `QUIT_PASS`. Die bewusst beschädigten/gesperrten Testdateien erzeugen erwartete SQLite-/ConfigFile-`ERROR`-Ausgaben; massgebend sind Testergebnis, keine unerwarteten Skriptfehler und Exit-Code 0. Die Tests verwenden eigene temporäre Dateien. Aktuelle Zahlen, ausgeführte Prüfungen und manuelle Checkliste: [godot/TESTING.md](godot/TESTING.md).
 
 ## Erhaltene Python/Pygame-Referenz
 

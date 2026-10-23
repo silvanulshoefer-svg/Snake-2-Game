@@ -17,7 +17,14 @@ func run() -> Dictionary:
 		"test_start_and_automatic_step",
 		"test_movement_in_all_four_directions",
 		"test_direct_reverse_is_rejected_in_every_direction",
-		"test_only_first_valid_turn_is_used_per_step",
+		"test_two_quick_turns_are_consumed_fifo",
+		"test_three_quick_turns_are_consumed_fifo",
+		"test_full_queue_rejects_fourth_turn_without_replacing_entries",
+		"test_queue_accepts_input_again_after_a_step",
+		"test_duplicate_queued_directions_are_rejected",
+		"test_reversal_is_checked_against_last_queued_direction",
+		"test_queued_turns_returns_an_independent_copy",
+		"test_explicit_clear_preserves_current_direction",
 		"test_rejected_input_does_not_use_turn_slot",
 		"test_food_grows_snake_and_increases_score",
 		"test_food_remains_free_after_repeated_spawns",
@@ -26,6 +33,9 @@ func run() -> Dictionary:
 		"test_vacating_tail_cell_is_not_a_collision",
 		"test_filling_board_finishes_without_spawning_food",
 		"test_pause_freezes_and_resume_continues_movement",
+		"test_pause_discards_buffered_turns_and_ignores_paused_input",
+		"test_collision_discards_remaining_turns",
+		"test_winning_discards_remaining_turns",
 		"test_inactive_states_ignore_steps_and_turns",
 		"test_pause_is_ignored_on_menu_and_finished_screens",
 		"test_restart_resets_score_body_direction_and_pending_turn",
@@ -138,19 +148,107 @@ func test_direct_reverse_is_rejected_in_every_direction() -> void:
 		_expect(game.phase == Rules.Phase.RUNNING, "Rejected reversal must not end the round.")
 
 
-func test_only_first_valid_turn_is_used_per_step() -> void:
+func test_two_quick_turns_are_consumed_fifo() -> void:
 	var game = _new_game()
 	_set_snake(game, [Vector2i(3, 3), Vector2i(2, 3), Vector2i(1, 3)], Vector2i.RIGHT)
 	game.food = Vector2i(7, 7)
 	_expect(game.request_turn(Vector2i.UP), "First valid turn must be accepted.")
-	_expect(not game.request_turn(Vector2i.LEFT), "Second rapid turn must be ignored.")
-	_expect(not game.request_turn(Vector2i.DOWN), "Third rapid turn must be ignored.")
+	_expect(game.request_turn(Vector2i.LEFT), "Second rapid turn must be buffered.")
+	_expect(game.snake.head == Vector2i(3, 3), "Queuing must not move the snake early.")
 	game.step()
-	_expect(game.snake.cells[0] == Vector2i(3, 2), "Only the first turn may affect this step.")
-	_expect(game.phase == Rules.Phase.RUNNING, "Rapid inputs must not reverse into the body.")
-	_expect(game.request_turn(Vector2i.LEFT), "A new step must release the turn slot.")
+	_expect(game.snake.head == Vector2i(3, 2), "Only the first turn may affect this step.")
+	_expect(game.queued_turns() == [Vector2i.LEFT], "The next turn must remain queued.")
 	game.step()
-	_expect(game.snake.cells[0] == Vector2i(2, 2), "The next step must accept another turn.")
+	_expect(game.snake.head == Vector2i(2, 2), "The second turn must run on the next step.")
+	_expect(game.queued_turns().is_empty(), "Two steps must consume two queued turns.")
+	_expect(game.phase == Rules.Phase.RUNNING, "Rapid turns must keep this legal path alive.")
+
+
+func test_three_quick_turns_are_consumed_fifo() -> void:
+	var game = _new_game()
+	_set_snake(game, [Vector2i(3, 3), Vector2i(2, 3), Vector2i(1, 3)], Vector2i.RIGHT)
+	game.food = Vector2i(7, 7)
+	for direction in [Vector2i.UP, Vector2i.LEFT, Vector2i.DOWN]:
+		_expect(game.request_turn(direction), "All three legal future turns must be accepted.")
+	_expect(game.queued_turns() == [Vector2i.UP, Vector2i.LEFT, Vector2i.DOWN],
+		"The queue must retain the input order.")
+	var expected_heads: Array[Vector2i] = [Vector2i(3, 2), Vector2i(2, 2), Vector2i(2, 3)]
+	for index in range(3):
+		game.step()
+		_expect(game.snake.head == expected_heads[index], "Each step must apply one FIFO turn.")
+		_expect(game.queued_turns().size() == 2 - index, "Exactly one queued turn must be consumed.")
+		_expect(game.phase == Rules.Phase.RUNNING, "Queued turns must not introduce a reversal.")
+	game.step()
+	_expect(game.snake.head == Vector2i(2, 4), "After the queue ends, movement must continue.")
+
+
+func test_full_queue_rejects_fourth_turn_without_replacing_entries() -> void:
+	var game = _new_game()
+	for direction in [Vector2i.UP, Vector2i.LEFT, Vector2i.DOWN]:
+		_expect(game.request_turn(direction), "Setup must fill all three queue slots.")
+	_expect(not game.request_turn(Vector2i.RIGHT), "A fourth valid turn must be ignored.")
+	_expect(not game.request_turn(Vector2i.LEFT), "Further full-queue inputs must be ignored.")
+	_expect(game.queued_turns() == [Vector2i.UP, Vector2i.LEFT, Vector2i.DOWN],
+		"Full-queue inputs must neither replace nor reorder existing entries.")
+
+
+func test_queue_accepts_input_again_after_a_step() -> void:
+	var game = _new_game()
+	_set_snake(game, [Vector2i(3, 3), Vector2i(2, 3), Vector2i(1, 3)], Vector2i.RIGHT)
+	game.food = Vector2i(7, 7)
+	for direction in [Vector2i.UP, Vector2i.LEFT, Vector2i.DOWN]:
+		game.request_turn(direction)
+	_expect(not game.request_turn(Vector2i.RIGHT), "A full queue must initially reject input.")
+	game.step()
+	_expect(game.request_turn(Vector2i.RIGHT), "One consumed entry must free one queue slot.")
+	_expect(game.queued_turns() == [Vector2i.LEFT, Vector2i.DOWN, Vector2i.RIGHT],
+		"A new input must append after the two unconsumed turns.")
+	for expected_head in [Vector2i(2, 2), Vector2i(2, 3), Vector2i(3, 3)]:
+		game.step()
+		_expect(game.snake.head == expected_head, "Recovered queue capacity must preserve FIFO.")
+		_expect(game.phase == Rules.Phase.RUNNING, "A legal small loop must remain playable.")
+
+
+func test_duplicate_queued_directions_are_rejected() -> void:
+	var game = _new_game()
+	_expect(not game.request_turn(Vector2i.RIGHT), "Repeating the current direction is not a turn.")
+	_expect(game.request_turn(Vector2i.UP), "A perpendicular turn must be queued.")
+	_expect(not game.request_turn(Vector2i.UP), "A queued direction must not be duplicated.")
+	_expect(game.request_turn(Vector2i.LEFT), "Rejecting a duplicate must leave capacity available.")
+	_expect(not game.request_turn(Vector2i.LEFT), "The most recent queued direction is the reference.")
+	_expect(game.queued_turns() == [Vector2i.UP, Vector2i.LEFT],
+		"Duplicate inputs must not occupy queue slots.")
+
+
+func test_reversal_is_checked_against_last_queued_direction() -> void:
+	var game = _new_game()
+	_expect(game.request_turn(Vector2i.UP), "Setup must queue up from right.")
+	_expect(not game.request_turn(Vector2i.DOWN), "Down is opposite to queued up and must be rejected.")
+	_expect(game.request_turn(Vector2i.LEFT), "Left after up is valid even though it opposes current right.")
+	_expect(not game.request_turn(Vector2i.RIGHT), "Right is opposite to queued left and must be rejected.")
+	_expect(game.request_turn(Vector2i.DOWN), "Down after queued left must be accepted.")
+	_expect(game.queued_turns() == [Vector2i.UP, Vector2i.LEFT, Vector2i.DOWN],
+		"Validation must refer to the last accepted turn, including after rejected inputs.")
+
+
+func test_queued_turns_returns_an_independent_copy() -> void:
+	var game = _new_game()
+	game.request_turn(Vector2i.UP)
+	var snapshot: Array[Vector2i] = game.queued_turns()
+	snapshot[0] = Vector2i.DOWN
+	snapshot.append(Vector2i.RIGHT)
+	_expect(game.queued_turns() == [Vector2i.UP], "A caller must not mutate the live queue through a snapshot.")
+
+
+func test_explicit_clear_preserves_current_direction() -> void:
+	var game = _new_game()
+	game.request_turn(Vector2i.UP)
+	game.request_turn(Vector2i.LEFT)
+	game.clear_turns()
+	_expect(game.queued_turns().is_empty(), "Explicit clearing must discard every buffered turn.")
+	_expect(game.snake.direction == Vector2i.RIGHT, "Clearing must not change current direction.")
+	_expect(game.phase == Rules.Phase.RUNNING, "Clearing must not change game phase.")
+	_expect(game.request_turn(Vector2i.DOWN), "Clearing must restore all queue capacity.")
 
 
 func test_rejected_input_does_not_use_turn_slot() -> void:
@@ -262,6 +360,61 @@ func test_pause_freezes_and_resume_continues_movement() -> void:
 		"Movement must continue in its previous direction after resuming.")
 
 
+func test_pause_discards_buffered_turns_and_ignores_paused_input() -> void:
+	var game = _new_game()
+	game.food = Vector2i.ZERO
+	game.request_turn(Vector2i.UP)
+	game.request_turn(Vector2i.LEFT)
+	game.request_turn(Vector2i.DOWN)
+	game.toggle_pause()
+	_expect(game.queued_turns().is_empty(), "Entering pause must discard all pre-pause turns.")
+	for direction in [Vector2i.UP, Vector2i.LEFT, Vector2i.DOWN, Vector2i.RIGHT]:
+		_expect(not game.request_turn(direction), "Paused inputs must not populate the queue.")
+	var head: Vector2i = game.snake.head
+	game.step()
+	_expect(game.snake.head == head, "A paused step must not consume or move anything.")
+	game.toggle_pause()
+	game.step()
+	_expect(game.snake.head == head + Vector2i.RIGHT,
+		"Resuming must not replay pre-pause or paused inputs.")
+	_expect(game.queued_turns().is_empty(), "The resumed queue must remain empty.")
+	_expect(game.request_turn(Vector2i.UP), "Fresh turns must work normally after resuming.")
+
+
+func test_collision_discards_remaining_turns() -> void:
+	var cases: Array = [
+		[[Vector2i(3, 0), Vector2i(2, 0), Vector2i(1, 0)], Vector2i.UP, Vector2i.LEFT],
+		[[Vector2i(3, 3), Vector2i(2, 3), Vector2i(2, 4), Vector2i(3, 4),
+			Vector2i(4, 4), Vector2i(4, 3)], Vector2i.DOWN, Vector2i.LEFT],
+	]
+	for collision_case in cases:
+		var game = _new_game()
+		_set_snake(game, collision_case[0], Vector2i.RIGHT)
+		game.food = Vector2i(7, 7)
+		game.request_turn(collision_case[1])
+		game.request_turn(collision_case[2])
+		game.step()
+		_expect(game.phase == Rules.Phase.GAME_OVER, "Setup must collide with a wall or the body.")
+		_expect(game.queued_turns().is_empty(), "A collision must discard remaining buffered turns.")
+		_expect(not game.request_turn(Vector2i.RIGHT), "Finished games must reject further turns.")
+
+
+func test_winning_discards_remaining_turns() -> void:
+	var game = _new_game(4, 4)
+	_set_snake(game, [
+		Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(3, 1), Vector2i(2, 1),
+		Vector2i(1, 1), Vector2i(0, 1), Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2),
+		Vector2i(3, 2), Vector2i(3, 3), Vector2i(2, 3), Vector2i(1, 3), Vector2i(0, 3),
+	], Vector2i.UP)
+	game.food = Vector2i.ZERO
+	_expect(game.request_turn(Vector2i.LEFT), "The final food must be reachable through a queued turn.")
+	_expect(game.request_turn(Vector2i.DOWN), "An unused second turn must be present before winning.")
+	game.step()
+	_expect(game.phase == Rules.Phase.WON, "Filling the final free cell must win.")
+	_expect(game.queued_turns().is_empty(), "Winning must discard all unused future turns.")
+	_expect(not game.request_turn(Vector2i.RIGHT), "A won round must not accept new turns.")
+
+
 func test_inactive_states_ignore_steps_and_turns() -> void:
 	for phase in [Rules.Phase.MENU, Rules.Phase.PAUSED, Rules.Phase.GAME_OVER, Rules.Phase.WON]:
 		var game = _new_game()
@@ -288,7 +441,8 @@ func test_pause_is_ignored_on_menu_and_finished_screens() -> void:
 
 func test_restart_resets_score_body_direction_and_pending_turn() -> void:
 	var game = _new_game()
-	_expect(game.request_turn(Vector2i.UP), "Setup must register a pending turn.")
+	for direction in [Vector2i.UP, Vector2i.LEFT, Vector2i.DOWN]:
+		_expect(game.request_turn(direction), "Setup must fill the turn queue before restarting.")
 	game.phase = Rules.Phase.GAME_OVER
 	game.score = 42
 	_set_snake(game, [Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2), Vector2i(0, 3)], Vector2i.UP)
@@ -298,6 +452,7 @@ func test_restart_resets_score_body_direction_and_pending_turn() -> void:
 	_expect(game.score == 0, "Restart must reset score.")
 	_expect(game.snake.cells.size() == 3, "Restart must restore three segments.")
 	_expect(game.snake.direction == Vector2i.RIGHT, "Restart must restore rightward movement.")
+	_expect(game.queued_turns().is_empty(), "Restart must discard every buffered turn.")
 	_expect_free_food(game)
 	var head: Vector2i = game.snake.cells[0]
 	game.food = Vector2i.ZERO

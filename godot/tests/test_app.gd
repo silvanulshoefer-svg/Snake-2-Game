@@ -1,10 +1,11 @@
 extends RefCounted
-## Native scene integration tests. Uses only disposable user://tests databases.
+## Native scene integration tests. Uses only disposable user://tests files.
 ## No operating-system keyboard, human play test or screenshot is implied.
 
 const MainScene = preload("res://scenes/main.tscn")
 const Rules = preload("res://scripts/core/snake_rules.gd")
 const Router = preload("res://scripts/input/input_router.gd")
+const Catalog = preload("res://scripts/data/appearance_catalog.gd")
 
 var _tree: SceneTree
 var _passed: int = 0
@@ -39,6 +40,19 @@ func run(tree: SceneTree) -> Dictionary:
 		"test_inactive_events_and_stale_actions_are_ignored",
 		"test_elapsed_time_is_bounded_and_reset",
 		"test_interpolation_and_particles_do_not_change_rules",
+		"test_native_queue_works_immediately_before_fast_steps",
+		"test_death_animation_locks_input_until_finished",
+		"test_restart_cancels_old_death_callback_and_feedback",
+		"test_native_appearance_selection_and_keyboard_focus",
+		"test_appearance_survives_new_scene",
+		"test_unknown_appearance_actions_are_ignored",
+		"test_preferences_error_keeps_preview_and_game_playable",
+		"test_all_appearance_combinations_preserve_rules",
+		"test_score_feedback_pauses_and_resumes",
+		"test_color_presets_and_custom_color_survive_reload",
+		"test_color_picker_preview_keeps_popup_control_alive",
+		"test_invalid_colors_and_stale_color_events_are_ignored",
+		"test_pending_color_commits_on_leaving_settings",
 	]
 	for case_name in cases:
 		_case_name = case_name
@@ -55,18 +69,20 @@ func _expect(condition: bool, detail: String) -> void:
 		_failures.append("%s: %s" % [_case_name, detail])
 
 
-func _new_path() -> String:
+func _new_path(extension: String = "sqlite3") -> String:
 	_sequence += 1
-	var path: String = "user://tests/app_%d_%d_%d.sqlite3" % [OS.get_process_id(), Time.get_ticks_usec(), _sequence]
+	var path: String = "user://tests/app_%d_%d_%d.%s" % [OS.get_process_id(), Time.get_ticks_usec(), _sequence, extension]
 	_paths.append(path)
 	return path
 
 
-func _new_app(path: String = ""):
+func _new_app(path: String = "", appearance_path: String = ""):
 	var app = MainScene.instantiate()
 	app.database_path = _new_path() if path.is_empty() else path
 	app.import_legacy_scores = false
 	app.automatic_ticks = false
+	app.preferences_path = _new_path("cfg") if appearance_path.is_empty() else appearance_path
+	app.death_duration = 0.05
 	_tree.root.add_child(app)
 	await _settle()
 	return app
@@ -137,15 +153,22 @@ func _click(app, identifier: String) -> void:
 
 
 func _finish_round(app, score: int = 3) -> void:
+	_trigger_collision(app, score)
+	await _tree.create_timer(app.death_duration + 0.08).timeout
+	await _settle()
+	_expect(app.screen == "game_over", "The native death tween must finish and open Game Over.")
+
+
+func _trigger_collision(app, score: int = 3) -> void:
 	if app.screen == "main":
 		app.activate("play")
+	app.rules.clear_turns()
 	app.rules.snake.cells.assign([Vector2i(23, 10), Vector2i(22, 10), Vector2i(21, 10)])
 	app.rules.snake.direction = Vector2i.RIGHT
 	app.rules.food = Vector2i.ZERO
 	app.rules.score = score
 	app.elapsed = 0.0
 	app.advance(app.step_seconds())
-	await _settle()
 
 
 func _set_name(app, value: String) -> void:
@@ -168,6 +191,17 @@ func _check_buttons(app, expected: Array) -> void:
 		_expect(rect.size.x > 0 and rect.size.y > 0, "Button must have a nonempty rectangle.")
 		_expect(canvas.encloses(rect), "Button must fit inside the canvas: " + identifier)
 		_expect(button.focus_mode == Control.FOCUS_ALL, "Button must support keyboard focus.")
+
+
+func _settings_actions() -> Array:
+	var actions: Array = ["easy", "normal", "hard", "main"]
+	for identifier in Catalog.SKIN_IDS:
+		actions.append("skin:" + identifier)
+	for identifier in Catalog.BACKGROUND_IDS:
+		actions.append("background:" + identifier)
+	for identifier in Catalog.COLOR_PRESET_IDS:
+		actions.append("color:" + identifier)
+	return actions
 
 
 func test_scene_starts_with_main_menu() -> void:
@@ -223,7 +257,11 @@ func test_all_screens_have_visible_in_bounds_buttons() -> void:
 	_check_buttons(app, ["play", "scores", "settings", "quit"])
 	app.activate("settings")
 	await _settle()
-	_check_buttons(app, ["easy", "normal", "hard", "main"])
+	_check_buttons(app, _settings_actions())
+	_expect(app.menus.color_picker != null and app.menus.color_picker.focus_mode == Control.FOCUS_ALL,
+		"The custom color picker must be keyboard focusable.")
+	_expect(Rect2(0, 0, 736, 720).encloses(app.menus.color_picker.get_global_rect()),
+		"The color picker must fit inside the settings screen.")
 	app.activate("main")
 	app.activate("scores")
 	await _settle()
@@ -302,15 +340,24 @@ func test_rapid_native_turns_cannot_reverse() -> void:
 	app.rules.food = Vector2i.ZERO
 	var head: Vector2i = app.rules.snake.cells[0]
 	await _key(app, KEY_UP)
-	await _key(app, KEY_LEFT)
+	await _key(app, KEY_S, 115)
+	_expect(app.rules.queued_turns() == [Vector2i.UP], "A reversal of queued Up must be rejected.")
+	await _key(app, KEY_A, 97)
 	await _key(app, KEY_DOWN)
+	await _key(app, KEY_D, 100)
+	_expect(app.rules.queued_turns() == [Vector2i.UP, Vector2i.LEFT, Vector2i.DOWN],
+		"Mixed WASD/arrows must fill three slots and ignore the fourth legal turn.")
 	app.advance(app.step_seconds())
 	_expect(app.rules.snake.cells[0] == head + Vector2i.UP,
 		"Only the first native key turn may affect the current step.")
-	await _key(app, KEY_LEFT)
 	app.advance(app.step_seconds())
 	_expect(app.rules.snake.cells[0] == head + Vector2i.UP + Vector2i.LEFT,
 		"The following movement interval must accept another direction.")
+	app.advance(app.step_seconds())
+	_expect(app.rules.snake.head == head + Vector2i.LEFT and app.rules.snake.direction == Vector2i.DOWN,
+		"The third previously buffered turn must run on the third step.")
+	_expect(app.rules.queued_turns().is_empty() and app.screen == "playing",
+		"A legal three-turn sequence must finish with an empty queue and a live snake.")
 	await _dispose(app)
 
 
@@ -327,6 +374,9 @@ func test_collisions_open_game_over() -> void:
 	app.rules.food = Vector2i.ZERO
 	app._on_direction(Vector2i.DOWN)
 	app.advance(app.step_seconds())
+	_expect(app.screen == "dying", "Body collision must enter the death animation first.")
+	await _tree.create_timer(app.death_duration + 0.08).timeout
+	await _settle()
 	_expect(app.screen == "game_over", "A body collision must also open Game Over.")
 	await _dispose(app)
 
@@ -338,17 +388,24 @@ func test_focus_pause_and_resume_preserve_position() -> void:
 	app.advance(app.step_seconds())
 	app.advance(app.step_seconds() * 0.5)
 	app.board_view.present(app.rules, 0.5)
+	var before_positions: PackedVector2Array = app.board_view.visual_positions()
+	var before_elapsed: float = app.elapsed
+	app._on_direction(Vector2i.UP)
 	app.get_window().focus_exited.emit()
 	_expect(app.screen == "pause" and app.rules.phase == Rules.Phase.PAUSED,
 		"The native window focus signal must pause a running round.")
 	var cells: Array = app.rules.snake.cells.duplicate()
 	app.advance(10.0)
+	await _tree.create_timer(0.08).timeout
 	_expect(app.rules.snake.cells == cells, "Focus pause must freeze movement.")
+	_expect(is_equal_approx(app.elapsed, before_elapsed), "Pause must preserve the partial movement interval.")
+	_expect(app.board_view.visual_positions() == before_positions, "Visual interpolation must not drift while paused.")
+	_expect(app.rules.queued_turns().is_empty(), "Focus pause must discard buffered turns.")
 	app.activate("resume")
-	app.board_view.present(app.rules, 0.0)
+	await _settle()
 	_expect(app.screen == "playing", "Resume must return to the playing screen.")
-	_expect(app.board_view.visual_positions(0.0) == app.board_view.visual_positions(1.0),
-		"Resume must reset interpolation history and avoid jumping backward.")
+	_expect(app.board_view.visual_positions() == before_positions,
+		"Resume must continue from the exact frozen interpolation position.")
 	_expect(app.rules.snake.cells == cells, "Resuming alone must not move the logical snake.")
 	await _dispose(app)
 
@@ -371,6 +428,7 @@ func test_pause_resume_restart_and_main_menu() -> void:
 	app.menus.action_buttons["main"].pressed.emit()
 	_expect(app.screen == "main" and app.rules.phase == Rules.Phase.MENU,
 		"The native pause Main Menu button must end the active round.")
+	_expect(app.rules.queued_turns().is_empty(), "Returning to the main menu must discard queued turns.")
 	await _dispose(app)
 
 
@@ -526,8 +584,8 @@ func test_elapsed_time_is_bounded_and_reset() -> void:
 	app.advance(100.0)
 	app.activate("resume")
 	app.advance(app.step_seconds() * 0.3)
-	_expect(app.rules.snake.cells[0] == head + Vector2i.RIGHT,
-		"Pause must discard the old partial movement interval.")
+	_expect(app.rules.snake.cells[0] == head + Vector2i.RIGHT * 2,
+		"Resume must preserve the old partial interval and complete the next step normally.")
 	await _dispose(app)
 
 
@@ -555,3 +613,295 @@ func test_interpolation_and_particles_do_not_change_rules() -> void:
 	_expect(app.rules.snake.cells == cells and app.rules.score == 1,
 		"Interpolation and particle updates must not mutate game rules.")
 	await _dispose(app)
+
+
+func test_native_queue_works_immediately_before_fast_steps() -> void:
+	var app = await _new_app()
+	for interval in [["easy", 0.18], ["normal", 0.12], ["hard", 0.075]]:
+		app.difficulty = interval[0]
+		app._start_round()
+		app.rules.food = Vector2i.ZERO
+		var head: Vector2i = app.rules.snake.head
+		app.advance(float(interval[1]) - 0.0001)
+		await _key(app, KEY_W, 119)
+		await _key(app, KEY_LEFT)
+		await _key(app, KEY_S, 115)
+		_expect(app.rules.snake.head == head, "Collecting near-boundary inputs must not move early.")
+		app.advance(0.0002)
+		_expect(app.rules.snake.head == head + Vector2i.UP, "The next regular step must use queued Up.")
+		app.advance(float(interval[1]))
+		_expect(app.rules.snake.head == head + Vector2i.UP + Vector2i.LEFT,
+			"The following regular step must use queued Left at every speed.")
+		app.advance(float(interval[1]))
+		_expect(app.rules.snake.head == head + Vector2i.LEFT,
+			"The third regular step must use queued Down at every speed.")
+		_expect(app.rules.queued_turns().is_empty() and app.screen == "playing",
+			"Animation phase and speed must not lose valid future inputs.")
+	await _dispose(app)
+
+
+func test_death_animation_locks_input_until_finished() -> void:
+	var app = await _new_app()
+	app.death_duration = 0.12
+	var completion_count: Array[int] = [0]
+	app.board_view.death_finished.connect(func() -> void: completion_count[0] += 1)
+	_trigger_collision(app, 8)
+	var cells: Array = app.rules.snake.cells.duplicate()
+	_expect(app.screen == "dying" and app.rules.phase == Rules.Phase.GAME_OVER,
+		"A collision must stop the logical round before showing the score form.")
+	_expect(not app.router.playing and not app.router.paused, "Death must disable gameplay inputs.")
+	_expect(app.menus.action_buttons.is_empty() and app.menus.name_input == null,
+		"Death must not expose clickable menu actions or a score form yet.")
+	for action in ["save", "restart", "main", "play", "resume"]:
+		app.activate(action)
+	app._on_direction(Vector2i.UP)
+	app._on_pause()
+	app._on_back()
+	app.advance(100.0)
+	_expect(app.screen == "dying" and app.rules.snake.cells == cells,
+		"Stale actions, input and elapsed time must not interrupt death or move the body.")
+	_expect(app.rules.queued_turns().is_empty() and app.store.top_scores().is_empty(),
+		"Death must not accept turns or automatically save a score.")
+	await _tree.create_timer(0.03).timeout
+	_expect(app.screen == "dying", "The adjustable death duration must delay Game Over.")
+	await _tree.create_timer(0.15).timeout
+	await _settle()
+	_expect(app.screen == "game_over" and completion_count[0] == 1,
+		"Exactly one native completion must open Game Over after the animation.")
+	_expect(app.rules.snake.cells == cells and app.rules.score == 8,
+		"Death presentation must not mutate the stopped body or score.")
+	_set_name(app, "Animation Test")
+	app.activate("save")
+	app.board_view.death_finished.emit()
+	app.activate("save")
+	_expect(app.store.top_scores().size() == 1, "Duplicate finish/save events must not duplicate highscores.")
+	await _dispose(app)
+
+
+func test_restart_cancels_old_death_callback_and_feedback() -> void:
+	var app = await _new_app()
+	app.death_duration = 0.14
+	_trigger_collision(app)
+	# An explicit programmatic restart tests cleanup even if a future navigation
+	# path abandons a still-running tween. Normal death-menu input stays locked.
+	app._start_round()
+	var initial_cells: Array = app.rules.snake.cells.duplicate()
+	await _tree.create_timer(0.20).timeout
+	app.board_view.death_finished.emit()
+	_expect(app.screen == "playing" and app.rules.phase == Rules.Phase.RUNNING,
+		"A cancelled or stale death callback must not end a restarted round.")
+	_expect(app.rules.snake.cells == initial_cells and app.rules.score == 0 and not app.saved,
+		"Restart must retain a clean initial body, score and save state.")
+	_expect(app.rules.queued_turns().is_empty() and app.board_view.particles.is_empty(),
+		"Restart must remove queued turns and particles from the old round.")
+	_expect(not app.board_view.is_dying() and app.board_view.food_ghosts.is_empty()
+		and app.board_view.growth_effects.is_empty(),
+		"Restart must also remove death, disappearing-food and growth presentation states.")
+	_expect(is_zero_approx(app.menus.score_feedback), "Restart must reset the old score pulse.")
+	await _finish_round(app)
+	app.activate("restart")
+	_expect(app.screen == "playing" and app.rules.score == 0,
+		"The actual Game Over Restart action must also create a clean new round.")
+	await _dispose(app)
+
+
+func test_native_appearance_selection_and_keyboard_focus() -> void:
+	var app = await _new_app()
+	await _click(app, "settings")
+	await _click(app, "skin:arctic")
+	_expect(app.skin_id == "arctic", "Native mouse selection must change the skin immediately.")
+	_expect(app.menus.action_buttons["skin:arctic"].has_focus(),
+		"Rebuilding Settings must preserve the selected button's keyboard focus.")
+	app.menus.action_buttons["skin:ember"].grab_focus()
+	await _key(app, KEY_ENTER)
+	_expect(app.skin_id == "ember", "Native Enter must select the focused skin.")
+	await _click(app, "background:starlight")
+	_expect(app.background_id == "starlight", "Native mouse selection must change the background.")
+	app.menus.action_buttons["background:dusk"].grab_focus()
+	await _key(app, KEY_SPACE, 32)
+	_expect(app.background_id == "dusk", "Native Space must select the focused background.")
+	_expect(app.context()["skin_id"] == "ember" and app.context()["background_id"] == "dusk",
+		"Preview context must reflect both current selections.")
+	_expect(app.preferences_error.is_empty(), "Valid isolated selections must save without an error.")
+	await _dispose(app)
+
+
+func test_appearance_survives_new_scene() -> void:
+	var database_path: String = _new_path()
+	var appearance_path: String = _new_path("cfg")
+	var first = await _new_app(database_path, appearance_path)
+	first.activate("settings")
+	first.activate("skin:ember")
+	first.activate("background:starlight")
+	_expect(FileAccess.file_exists(appearance_path), "Selections must create an actual ConfigFile.")
+	await _dispose(first)
+	var second = await _new_app(database_path, appearance_path)
+	_expect(second.skin_id == "ember" and second.background_id == "starlight",
+		"A new scene must load the last chosen skin and background.")
+	_expect(second.rules.score == 0 and second.difficulty == "normal",
+		"Cosmetic persistence must not import scores or change difficulty.")
+	await _dispose(second)
+
+
+func test_unknown_appearance_actions_are_ignored() -> void:
+	var app = await _new_app()
+	app.activate("settings")
+	app.activate("skin:arctic")
+	app.activate("background:dusk")
+	for action in ["skin:missing", "background:missing", "skin:", "background:"]:
+		app.activate(action)
+		_expect(app.skin_id == "arctic" and app.background_id == "dusk",
+			"Unknown IDs must not replace valid current selections.")
+	app.activate("main")
+	app.activate("skin:ember")
+	app.activate("background:classic")
+	_expect(app.skin_id == "arctic" and app.background_id == "dusk",
+		"Stale Settings actions must be rejected outside Settings.")
+	await _dispose(app)
+
+
+func test_preferences_error_keeps_preview_and_game_playable() -> void:
+	var appearance_path: String = _new_path("cfg")
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(appearance_path).get_base_dir())
+	var file := FileAccess.open(appearance_path, FileAccess.WRITE)
+	if file == null:
+		_expect(false, "Could not create the deliberately malformed preference fixture.")
+		return
+	file.store_string("[appearance\nDeliberately invalid ConfigFile fixture.")
+	file.close()
+	var original_hash: String = FileAccess.get_sha256(appearance_path)
+	var app = await _new_app("", appearance_path)
+	_expect(not app.preferences_error.is_empty(), "A malformed selection file must report a readable error.")
+	_expect(app.skin_id == "classic" and app.background_id == "classic", "Malformed preferences must fall back safely.")
+	app.activate("settings")
+	app.activate("skin:ember")
+	app.activate("background:dusk")
+	_expect(app.skin_id == "ember" and app.background_id == "dusk",
+		"A save error must still permit an immediate session-only preview.")
+	_expect(not app.preferences_error.is_empty() and FileAccess.get_sha256(appearance_path) == original_hash,
+		"A malformed existing file must remain unchanged and its warning must remain visible.")
+	app.activate("main")
+	app.activate("play")
+	var head: Vector2i = app.rules.snake.head
+	app.rules.food = Vector2i.ZERO
+	app.advance(app.step_seconds())
+	_expect(app.screen == "playing" and app.rules.snake.head == head + Vector2i.RIGHT,
+		"A cosmetic persistence error must not block normal gameplay.")
+	await _dispose(app)
+
+
+func test_all_appearance_combinations_preserve_rules() -> void:
+	var app = await _new_app()
+	for skin in Catalog.SKIN_IDS:
+		for background in Catalog.BACKGROUND_IDS:
+			app._main_menu()
+			app.activate("settings")
+			app.activate("skin:" + skin)
+			app.activate("background:" + background)
+			app.activate("main")
+			app.activate("play")
+			var initial: Array = app.rules.snake.cells.duplicate()
+			app.rules.food = app.rules.snake.head + Vector2i.RIGHT
+			app.advance(app.step_seconds())
+			_expect(app.rules.snake.cells.size() == 4 and app.rules.score == 1,
+				"Every skin/background pair must preserve immediate growth and exactly one point.")
+			_expect(app.rules.snake.head == initial[0] + Vector2i.RIGHT and app.screen == "playing",
+				"Cosmetic selection must not change grid movement or collision outcomes.")
+			_expect(is_equal_approx(app.step_seconds(), 0.12), "Cosmetics must not change speed.")
+	await _dispose(app)
+
+
+func test_score_feedback_pauses_and_resumes() -> void:
+	var app = await _new_app()
+	app.activate("play")
+	app.rules.food = app.rules.snake.head + Vector2i.RIGHT
+	app.advance(app.step_seconds())
+	await _tree.process_frame
+	app._on_pause()
+	var pulse: float = app.menus.score_feedback
+	var particles: Array = app.board_view.particles.duplicate(true)
+	await _tree.create_timer(0.08).timeout
+	_expect(is_equal_approx(app.menus.score_feedback, pulse), "Score feedback must remain frozen while paused.")
+	_expect(app.board_view.particles == particles, "Eating particles must remain frozen while paused.")
+	app.activate("resume")
+	await _tree.create_timer(0.60).timeout
+	_expect(is_zero_approx(app.menus.score_feedback), "Resumed score feedback must finish normally.")
+	_expect(app.rules.score == 1 and app.rules.snake.cells.size() == 4,
+		"Paused/resumed feedback must not award duplicate points or growth.")
+	await _dispose(app)
+
+
+func test_color_presets_and_custom_color_survive_reload() -> void:
+	var appearance_path: String = _new_path("cfg")
+	var app = await _new_app("", appearance_path)
+	app.activate("settings")
+	for identifier in Catalog.COLOR_PRESET_IDS:
+		app.activate("color:" + identifier)
+		var expected: Color = Catalog.COLOR_PRESETS[identifier]["color"]
+		_expect(app.snake_color.is_equal_approx(expected), "Preset must reach the controller: " + identifier)
+		_expect(app.board_view.snake_color.is_equal_approx(expected), "Preset must reach the live snake renderer.")
+	app.activate("skin:floral")
+	app.activate("background:paper")
+	var chosen := Color("de214c")
+	app.menus.snake_color_changed.emit(chosen)
+	app.menus.snake_color_committed.emit()
+	await _dispose(app)
+	var second = await _new_app("", appearance_path)
+	_expect(second.snake_color.is_equal_approx(chosen), "Custom color must survive a fresh main-scene instance.")
+	_expect(second.skin_id == "floral" and second.background_id == "paper", "Pattern and background must survive alongside the custom color.")
+	await _dispose(second)
+
+
+func test_color_picker_preview_keeps_popup_control_alive() -> void:
+	var app = await _new_app()
+	app.activate("settings")
+	await _settle()
+	var picker: ColorPickerButton = app.menus.color_picker
+	var identity: int = picker.get_instance_id()
+	var original_score: int = app.rules.score
+	var original_cells: Array = app.rules.snake.cells.duplicate()
+	# Open the actual native popup, then emit the native ColorPickerButton signal.
+	picker.get_popup().popup_centered()
+	await _settle()
+	_expect(picker.get_popup().visible, "The real native color popup must open.")
+	for chosen in [Color("ce3651"), Color("4269b0"), Color("bd8841")]:
+		picker.color = chosen
+		picker.color_changed.emit(chosen)
+		await _tree.process_frame
+		_expect(is_instance_valid(picker) and app.menus.color_picker.get_instance_id() == identity,
+			"Dragging color must not rebuild/free its active native picker.")
+		_expect(app.snake_color.is_equal_approx(chosen), "Color changes must update the live preview.")
+	_expect(not picker.edit_alpha, "The snake color picker must hide transparency controls.")
+	_expect(app.rules.score == original_score and app.rules.snake.cells == original_cells,
+		"Preview colors cannot alter rules, position or score.")
+	picker.get_popup().hide()
+	await _settle()
+	_expect(not app._color_preview_dirty and app.preferences_error.is_empty(), "Closing the picker must commit the latest color.")
+	await _dispose(app)
+
+
+func test_invalid_colors_and_stale_color_events_are_ignored() -> void:
+	var app = await _new_app()
+	var original: Color = app.snake_color
+	app.menus.snake_color_changed.emit(Color("ff0000"))
+	app.activate("color:red")
+	_expect(app.snake_color == original, "Color events outside Settings must be ignored.")
+	app.activate("settings")
+	app.activate("color:missing")
+	app.menus.snake_color_changed.emit(Color(INF, 0, 0))
+	_expect(app.snake_color == original, "Invalid values and unknown preset IDs cannot change appearance.")
+	await _dispose(app)
+
+
+func test_pending_color_commits_on_leaving_settings() -> void:
+	var appearance_path: String = _new_path("cfg")
+	var app = await _new_app("", appearance_path)
+	app.activate("settings")
+	var chosen := Color("5a2b8e")
+	app.menus.snake_color_changed.emit(chosen)
+	app.activate("main")
+	_expect(not app._color_preview_dirty and app.screen == "main", "Leaving Settings must flush pending selection.")
+	await _dispose(app)
+	var restored = await _new_app("", appearance_path)
+	_expect(restored.snake_color.is_equal_approx(chosen), "Unclosed picker selection must survive leaving Settings.")
+	await _dispose(restored)

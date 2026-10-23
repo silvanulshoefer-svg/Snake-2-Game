@@ -4,6 +4,8 @@ extends Control
 
 signal action_requested(action: String)
 signal name_changed(value: String)
+signal snake_color_changed(color: Color)
+signal snake_color_committed
 
 const NAVY := Color("080f1c")
 const PANEL := Color("101d2e")
@@ -14,6 +16,9 @@ const MINT := Color("67edb7")
 const CYAN := Color("69cfec")
 const CORAL := Color("ff7785")
 const WINDOW_SIZE := Vector2(736, 720)
+const Catalog = preload("res://scripts/data/appearance_catalog.gd")
+const Preview = preload("res://scripts/ui/appearance_preview.gd")
+const SnakeArt = preload("res://scripts/presentation/snake_art.gd")
 
 var action_buttons: Dictionary = {}
 var name_input: LineEdit
@@ -26,6 +31,21 @@ var _bold_font: SystemFont
 var _hero_style: StyleBoxFlat
 var _time: float = 0.0
 var _updating_name: bool = false
+var _score_label: Label
+var _score_tween: Tween
+var _animations_paused: bool = false
+var color_picker: ColorPickerButton
+var _color_label: Label
+var _custom_color_text: Label
+var _preview_controls: Array[Control] = []
+var _color_swatches: Dictionary = {}
+var _updating_color: bool = false
+var _color_pending: bool = false
+var _hero_mesh: ArrayMesh
+var score_feedback: float = 0.0:
+	set(value):
+		score_feedback = value
+		_apply_score_feedback()
 
 
 func _ready() -> void:
@@ -40,11 +60,26 @@ func _ready() -> void:
 
 
 func show_screen(screen: String, data: Dictionary) -> void:
+	var previous_screen: String = _screen
+	var previous_focus: String = ""
+	if is_node_ready() and previous_screen == screen:
+		if color_picker != null and is_instance_valid(color_picker) and color_picker.has_focus():
+			previous_focus = "color_picker"
+		for identifier in action_buttons:
+			if action_buttons[identifier].has_focus():
+				previous_focus = identifier
+				break
 	_screen = screen
 	_data = data.duplicate(true)
 	if not is_node_ready():
 		return
-	mouse_filter = Control.MOUSE_FILTER_IGNORE if screen == "playing" else Control.MOUSE_FILTER_STOP
+	mouse_filter = Control.MOUSE_FILTER_IGNORE if screen in ["playing", "dying"] else Control.MOUSE_FILTER_STOP
+	_score_label = null
+	color_picker = null
+	_color_label = null
+	_custom_color_text = null
+	_preview_controls.clear()
+	_color_swatches.clear()
 	for child in _content.get_children():
 		_content.remove_child(child)
 		child.queue_free()
@@ -55,7 +90,7 @@ func show_screen(screen: String, data: Dictionary) -> void:
 		"main":
 			_build_brand()
 			_main_menu()
-		"playing":
+		"playing", "dying":
 			_hud()
 		"pause":
 			_hud()
@@ -82,12 +117,16 @@ func show_screen(screen: String, data: Dictionary) -> void:
 			initial = "main"
 		"settings":
 			initial = str(_data.get("difficulty", "normal"))
+	if not previous_focus.is_empty() and action_buttons.has(previous_focus) and not action_buttons[previous_focus].disabled:
+		initial = previous_focus
+	elif previous_focus == "color_picker":
+		initial = previous_focus
 	call_deferred("_focus_default", initial, screen)
 	queue_redraw()
 
 
 func _process(delta: float) -> void:
-	if _screen == "main":
+	if _screen == "main" and not _animations_paused:
 		_time += minf(delta, 0.1)
 		queue_redraw()
 
@@ -289,15 +328,54 @@ func _hud() -> void:
 	for entry in values:
 		_panel(Rect2(x, 20, float(entry[3]), 66))
 		_label(_content, str(entry[0]), Rect2(x + 15, 27, 110, 18), 11, MUTED, true)
-		_label(_content, str(entry[1]), Rect2(x + 14, 44, float(entry[3]) - 25, 32), 22, entry[2], true)
+		var value: Label = _label(_content, str(entry[1]), Rect2(x + 14, 44, float(entry[3]) - 25, 32), 22, entry[2], true)
+		if entry[0] == "PUNKTE":
+			_score_label = value
+			_score_label.name = "ScoreValue"
+			_apply_score_feedback()
 		x += float(entry[3]) + 10.0
+
+
+func pulse_score() -> void:
+	# One tween targets a persistent menu property, so replacing the HUD is safe.
+	if _score_tween != null and _score_tween.is_valid():
+		_score_tween.kill()
+	score_feedback = 0.0
+	_score_tween = create_tween()
+	_score_tween.tween_property(self, "score_feedback", 1.0, 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_score_tween.tween_property(self, "score_feedback", 0.0, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if _animations_paused:
+		_score_tween.pause()
+
+
+func set_animations_paused(paused: bool) -> void:
+	_animations_paused = paused
+	if _score_tween != null and _score_tween.is_valid():
+		if paused:
+			_score_tween.pause()
+		else:
+			_score_tween.play()
+
+
+func reset_feedback() -> void:
+	if _score_tween != null and _score_tween.is_valid():
+		_score_tween.kill()
+	_score_tween = null
+	score_feedback = 0.0
+
+
+func _apply_score_feedback() -> void:
+	if _score_label != null and is_instance_valid(_score_label):
+		_score_label.pivot_offset = Vector2(0, 16)
+		_score_label.scale = Vector2.ONE * (1.0 + score_feedback * 0.16)
+		_score_label.add_theme_color_override("font_color", MINT.lerp(Color.WHITE, score_feedback * 0.85))
 
 
 func _pause_menu() -> void:
 	_panel(Rect2(104, 154, 528, 394))
 	_label(_content, "SPIELPAUSE", Rect2(140, 178, 456, 20), 11, CYAN, true, HORIZONTAL_ALIGNMENT_CENTER)
 	_label(_content, "Kurz durchatmen.", Rect2(120, 209, 496, 50), 36, TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
-	_label(_content, "%s Punkte   ·   Rekord %s" % [int(_data.get("score", 0)), _record_text()],
+	_label(_content, "Punkte: %s   ·   Rekord %s" % [int(_data.get("score", 0)), _record_text()],
 		Rect2(140, 266, 456, 32), 16, MUTED, false, HORIZONTAL_ALIGNMENT_CENTER)
 	var actions: VBoxContainer = _vbox(Rect2(144, 320, 448, 180))
 	_button(actions, "resume", "Fortsetzen", 56, true)
@@ -425,46 +503,181 @@ func _row_label(parent: Node, text: String, width: float, font_size: int, color:
 
 
 func _settings_menu() -> void:
-	_section_title("EINSTELLUNGEN", "Finde deinen Rhythmus.",
-		"Wähle das Tempo für deine nächste Runde.")
+	_section_title("EINSTELLUNGEN", "Dein Stil. Dein Tempo.",
+		"Wähle deinen Look und sieh die Vorschau sofort.")
 	var choices: Array = [
-		["easy", "Einfach", "Mehr Zeit für den nächsten Zug.", "5,6 Schritte / Sek."],
-		["normal", "Normal", "Der klassische Rhythmus.", "8,3 Schritte / Sek."],
-		["hard", "Schwer", "Wenig Zeit. Volle Konzentration.", "13,3 Schritte / Sek."],
+		["easy", "Einfach", "180 ms / Feld"],
+		["normal", "Normal", "120 ms / Feld"],
+		["hard", "Schwer", "75 ms / Feld"],
 	]
-	var box: VBoxContainer = _vbox(Rect2(32, 228, 672, 282))
+	_color_controls()
+	_settings_heading("SCHWIERIGKEIT", _difficulty_label(), 278)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	_content.add_child(row)
+	_place(row, Rect2(32, 302, 672, 48))
 	for choice in choices:
 		var identifier: String = str(choice[0])
 		var active: bool = str(_data.get("difficulty", "normal")) == identifier
-		var button: Button = _button(box, identifier, "", 86)
-		if active:
-			button.add_theme_stylebox_override("normal", _style(Color("18303a"), 14, MINT, 2))
-		var labels := VBoxContainer.new()
-		labels.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		labels.add_theme_constant_override("separation", 2)
-		button.add_child(labels)
-		_place(labels, Rect2(25, 10, 400, 65))
-		var title: Label = _label(labels, str(choice[1]), Rect2(0, 0, 400, 32), 22, MINT if active else TEXT, true)
-		title.custom_minimum_size.y = 32
-		var description: Label = _label(labels, str(choice[2]), Rect2(0, 0, 400, 24), 13, MUTED)
-		description.custom_minimum_size.y = 24
-		_label(button, str(choice[3]) + ("   ●" if active else "   ○"),
-			Rect2(425, 27, 222, 32), 13, MINT if active else MUTED, false, HORIZONTAL_ALIGNMENT_RIGHT)
-	_label(_content, "Ton ist in dieser Version nicht enthalten.", Rect2(34, 521, 670, 26), 13, MUTED)
-	var back: VBoxContainer = _vbox(Rect2(32, 554, 672, 54), 0)
-	_button(back, "main", "Zurück zum Hauptmenü", 54)
+		var button: Button = _button(row, identifier, "", 48)
+		button.tooltip_text = "%s · %s" % [choice[1], choice[2]]
+		_selection_style(button, active)
+		_label(button, str(choice[1]) + ("  ●" if active else ""), Rect2(8, 4, 200, 23),
+			15, MINT if active else TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
+		_label(button, str(choice[2]), Rect2(8, 26, 200, 17), 11, MUTED, false, HORIZONTAL_ALIGNMENT_CENTER)
+	var skin_id: String = str(_data.get("skin_id", "classic"))
+	var background_id: String = str(_data.get("background_id", "classic"))
+	_settings_heading("SCHLANGEN-MUSTER", str(Catalog.skin(skin_id)["label"]), 362)
+	_appearance_row("skin", Catalog.SKIN_IDS, skin_id, background_id, 386)
+	_settings_heading("HINTERGRUND", str(Catalog.background(background_id)["label"]), 477)
+	_appearance_row("background", Catalog.BACKGROUND_IDS, skin_id, background_id, 501)
+	if str(_data.get("preferences_error", "")).is_empty() and str(_data.get("database_error", "")).is_empty():
+		_wrapped("Farbe, Muster und Hintergrund werden gespeichert. Tempo gilt für diese Sitzung.",
+			Rect2(34, 590, 668, 31), MUTED, 11)
+	var back: VBoxContainer = _vbox(Rect2(32, 630, 672, 42), 0)
+	_button(back, "main", "Zurück zum Hauptmenü", 42)
+
+
+func _color_controls() -> void:
+	_label(_content, "SCHLANGENFARBE", Rect2(34, 204, 330, 20), 11, MUTED, true)
+	_color_label = _label(_content, "", Rect2(364, 204, 338, 20), 13, MINT, false, HORIZONTAL_ALIGNMENT_RIGHT)
+	var swatches := HBoxContainer.new()
+	swatches.add_theme_constant_override("separation", 8)
+	_content.add_child(swatches)
+	_place(swatches, Rect2(32, 228, 304, 38))
+	for identifier in Catalog.COLOR_PRESET_IDS:
+		var item: Dictionary = Catalog.COLOR_PRESETS[identifier]
+		var button: Button = _button(swatches, "color:" + identifier, "", 38)
+		button.tooltip_text = str(item["label"]) + " · #" + Color(item["color"]).to_html(false).to_upper()
+		_color_swatches[identifier] = button
+	color_picker = ColorPickerButton.new()
+	color_picker.name = "FreeColorPicker"
+	color_picker.edit_alpha = false
+	color_picker.get_picker().edit_intensity = false
+	color_picker.get_picker().presets_visible = false
+	color_picker.color = _current_snake_color()
+	color_picker.focus_mode = Control.FOCUS_ALL
+	color_picker.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	color_picker.add_theme_font_size_override("font_size", 15)
+	color_picker.tooltip_text = "Beliebige Schlangenfarbe wählen · Vorschau reagiert sofort"
+	_content.add_child(color_picker)
+	_place(color_picker, Rect2(348, 228, 356, 38))
+	_custom_color_text = _label(color_picker, "Eigene Farbe wählen …", Rect2(12, 0, 332, 38),
+		15, Color.WHITE, true, HORIZONTAL_ALIGNMENT_CENTER)
+	# An opaque popup separates the native RGB/HSV controls from menu content.
+	var popup_theme := theme.duplicate() as Theme
+	popup_theme.set_stylebox("panel", "PopupPanel", _style(PANEL, 14, BORDER))
+	color_picker.get_popup().theme = popup_theme
+	_focus_controls.append(color_picker)
+	color_picker.color_changed.connect(_on_color_changed)
+	color_picker.popup_closed.connect(_on_color_committed)
+	set_preview_color(_current_snake_color())
+
+
+func _current_snake_color() -> Color:
+	var value: Variant = _data.get("snake_color", Catalog.DEFAULT_SNAKE_COLOR)
+	return Color(value, 1.0) if value is Color else Catalog.DEFAULT_SNAKE_COLOR
+
+
+func set_preview_color(color: Color) -> void:
+	var opaque := Color(color, 1.0)
+	_data["snake_color"] = opaque
+	if color_picker != null and is_instance_valid(color_picker):
+		# Native drag/hex editing already owns the current value; avoid resetting
+		# its controls or caret when the controller echoes the live preview.
+		if not color_picker.color.is_equal_approx(opaque):
+			_updating_color = true
+			color_picker.color = opaque
+			_updating_color = false
+		for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+			color_picker.add_theme_color_override(state, NAVY if opaque.get_luminance() > 0.42 else Color.WHITE)
+	if _color_label != null and is_instance_valid(_color_label):
+		_color_label.text = "Aktuell: #" + opaque.to_html(false).to_upper()
+	if _custom_color_text != null and is_instance_valid(_custom_color_text):
+		_custom_color_text.add_theme_color_override("font_color", NAVY if opaque.get_luminance() > 0.42 else Color.WHITE)
+	for identifier in _color_swatches:
+		var button: Button = _color_swatches[identifier]
+		var swatch: Color = Catalog.COLOR_PRESETS[identifier]["color"]
+		var active: bool = swatch.is_equal_approx(opaque)
+		button.text = "✓" if active else ""
+		for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+			button.add_theme_color_override(state, NAVY if swatch.get_luminance() > 0.42 else Color.WHITE)
+		button.add_theme_stylebox_override("normal", _style(swatch, 10, Color.WHITE if active else BORDER, 2 if active else 1))
+		button.add_theme_stylebox_override("hover", _style(swatch.lightened(0.1), 10, Color.WHITE, 2))
+		button.add_theme_stylebox_override("pressed", _style(swatch.darkened(0.08), 10, Color.WHITE, 2))
+	for preview in _preview_controls:
+		if is_instance_valid(preview):
+			preview.snake_color = opaque
+			preview.queue_redraw()
+	queue_redraw()
+
+
+func _on_color_changed(color: Color) -> void:
+	if _updating_color:
+		return
+	_color_pending = true
+	set_preview_color(color)
+	snake_color_changed.emit(Color(color, 1.0))
+
+
+func _on_color_committed() -> void:
+	if _color_pending:
+		_color_pending = false
+		snake_color_committed.emit()
+
+
+func _settings_heading(title: String, selected: String, y: float) -> void:
+	_label(_content, title, Rect2(34, y, 330, 20), 11, MUTED, true)
+	_label(_content, "Aktuell: " + selected, Rect2(364, y, 338, 20), 13, MINT, false, HORIZONTAL_ALIGNMENT_RIGHT)
+
+
+func _selection_style(button: Button, active: bool) -> void:
+	if active:
+		button.add_theme_stylebox_override("normal", _style(Color("18303a"), 12, MINT, 2))
+		button.add_theme_stylebox_override("hover", _style(Color("21404a"), 12, Color("b9ffe1"), 2))
+
+
+func _appearance_row(kind: String, identifiers: Array, skin_id: String, background_id: String, y: float) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_content.add_child(row)
+	_place(row, Rect2(32, y, 672, 76))
+	var width: float = (672.0 - (identifiers.size() - 1) * 8.0) / identifiers.size()
+	for identifier in identifiers:
+		var is_skin: bool = kind == "skin"
+		var palette: Dictionary = Catalog.skin(identifier) if is_skin else Catalog.background(identifier)
+		var active: bool = identifier == (skin_id if is_skin else background_id)
+		var button: Button = _button(row, kind + ":" + identifier, "", 76)
+		button.tooltip_text = str(palette["label"]) + (" · ausgewählt" if active else " · auswählen")
+		_selection_style(button, active)
+		var preview = Preview.new()
+		preview.skin_id = identifier if is_skin else skin_id
+		preview.background_id = background_id if is_skin else identifier
+		preview.snake_color = _current_snake_color()
+		preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(preview)
+		_preview_controls.append(preview)
+		_place(preview, Rect2(8, 7, width - 16, 36))
+		_label(button, str(palette["label"]) + (" ●" if active else ""), Rect2(3, 49, width - 6, 21),
+			12 if is_skin else 11, MINT if active else TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _database_warning() -> void:
 	var message: String = str(_data.get("database_error", ""))
+	if _screen == "settings":
+		var preferences_error: String = str(_data.get("preferences_error", ""))
+		if not preferences_error.is_empty():
+			message = preferences_error if message.is_empty() else "Design nicht gespeichert. " + message
 	if message.is_empty():
 		return
-	var playing: bool = _screen == "playing"
+	var playing: bool = _screen in ["playing", "dying"]
 	var rect := Rect2(32, 43, 235, 44) if playing else Rect2(32, 618, 672, 48)
+	if _screen == "settings":
+		rect = Rect2(32, 586, 672, 35)
 	var panel: Panel = _panel(rect, Color("301f2b"))
 	panel.add_theme_stylebox_override("panel", _style(Color("301f2b"), 9, Color("6b424d")))
 	_wrapped(message, Rect2(rect.position + Vector2(12, 5), rect.size - Vector2(24, 10)),
-		Color("edb9bb"), 11 if playing else 13)
+		Color("edb9bb"), 11 if playing or _screen == "settings" else 13)
 
 
 func _footer() -> void:
@@ -474,6 +687,8 @@ func _footer() -> void:
 			text = "↑ ↓ / Tab  Auswählen     ·     Enter  Bestätigen"
 		"playing":
 			text = "WASD / Pfeiltasten  Bewegen     ·     ESC / P  Pause"
+		"dying":
+			text = "Runde beendet · Gleich geht es weiter."
 		"pause":
 			text = "↑ ↓ / Tab  Auswählen     ·     Enter  Bestätigen     ·     ESC / P  Weiter"
 		"game_over":
@@ -521,6 +736,8 @@ func _focus_default(identifier: String, for_screen: String) -> void:
 	var target: Control
 	if identifier == "name":
 		target = name_input
+	elif identifier == "color_picker":
+		target = color_picker
 	else:
 		target = action_buttons.get(identifier)
 	if target != null and is_instance_valid(target) and target.is_visible_in_tree():
@@ -555,20 +772,16 @@ func _on_name_changed(value: String) -> void:
 func _draw_hero_snake() -> void:
 	var drift: float = sin(_time * 1.5) * 3.0
 	var origin := Vector2(534, 216 + drift)
-	for index in range(3):
-		draw_circle(origin, 108.0 - 26.0 * float(index), Color(0.4, 0.93, 0.72, 0.025), true, -1.0, true)
 	var points := PackedVector2Array([
-		origin + Vector2(-55, 55), origin + Vector2(-20, 55), origin + Vector2(15, 55),
-		origin + Vector2(15, 20), origin + Vector2(15, -15), origin + Vector2(50, -15),
+		origin + Vector2(50, -15), origin + Vector2(15, -15), origin + Vector2(15, 20),
+		origin + Vector2(15, 55), origin + Vector2(-20, 55), origin + Vector2(-72, 55),
 	])
-	draw_polyline(points, Color("2bb191"), 28.0, true)
-	for index in range(points.size()):
-		draw_style_box(_style(MINT if index == points.size() - 1 else Color("33c099"), 12,
-			Color.TRANSPARENT, 0), Rect2(points[index] - Vector2(17, 17), Vector2(34, 34)))
-	var head: Vector2 = points[-1]
-	for offset in [-7.0, 7.0]:
-		draw_circle(head + Vector2(7, float(offset)), 5.0, Color("ebfff5"), true, -1.0, true)
-		draw_circle(head + Vector2(9, float(offset)), 2.0, Color("092e26"), true, -1.0, true)
+	var color: Color = _current_snake_color()
+	var skin: Dictionary = Catalog.skin(str(_data.get("skin_id", "classic")), color)
+	var path: PackedVector2Array = SnakeArt.rounded_path(points, 18.0)
+	_hero_mesh = SnakeArt.build_ribbon(path, 15.0, 85.0, color, str(skin["pattern"]))
+	draw_mesh(_hero_mesh, null)
+	SnakeArt.draw_head(self, points[0], 0.0, color, 15.0)
 	var apple: Vector2 = origin + Vector2(75, -70)
 	draw_circle(apple + Vector2(0, 3), 10.0, Color("9d334f"), true, -1.0, true)
 	draw_circle(apple + Vector2(-3, 1), 9.0, CORAL, true, -1.0, true)

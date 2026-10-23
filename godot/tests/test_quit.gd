@@ -6,6 +6,7 @@ const MainScene = preload("res://scenes/main.tscn")
 
 var _app
 var _database_path: String = ""
+var _preferences_path: String = ""
 var _quit_pressed: bool = false
 var _keyboard_focused_quit: bool = false
 
@@ -16,10 +17,12 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_database_path = "user://tests/quit_%d_%d.sqlite3" % [OS.get_process_id(), Time.get_ticks_usec()]
+	_preferences_path = _database_path + ".cfg"
 	_app = MainScene.instantiate()
 	_app.database_path = _database_path
 	_app.import_legacy_scores = false
 	_app.automatic_ticks = false
+	_app.preferences_path = _preferences_path
 	root.add_child(_app)
 	_app.tree_exiting.connect(_on_scene_exiting)
 	await process_frame
@@ -71,6 +74,9 @@ func _on_scene_exiting() -> void:
 		var path: String = ProjectSettings.globalize_path(_database_path + suffix)
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)
+	var preference_file: String = ProjectSettings.globalize_path(_preferences_path)
+	if FileAccess.file_exists(preference_file):
+		DirAccess.remove_absolute(preference_file)
 	if _keyboard_focused_quit and _quit_pressed:
 		print("QUIT_PASS: native Shift+Tab/Enter activated Quit and the scene exited.")
 	else:

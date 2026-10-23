@@ -12,6 +12,14 @@ Die bisherige Funktionalität ist übertragen. Godot 4.7.2: 57 automatisierte Te
 
 ## 1. Grundspiel und Steuerung
 
+### Freigegebene Erweiterung – Grafik, Animationen und Eingaben (23.10.2026)
+
+Der neue Nutzerauftrag gibt ausdrücklich eine Queue mit höchstens drei zukünftigen Turns, flüssigere Darstellung, Fress-/Wachstums-/Todesanimationen sowie je mindestens drei Skins/Hintergründe mit Vorschau und gespeicherter Auswahl frei. Das bestehende Godot-Projekt wird gezielt ergänzt. Raster-, Kollisions-, Futter- und Punkteregeln sowie SQLite-Highscore-Logik bleiben erhalten; kein Gegner, Power-up, zusätzlicher Modus, Shop oder Freischaltsystem ist beauftragt. Die reine Designauswahl wird separat als ConfigFile gespeichert; dies ersetzt keine Highscore-Datenbank.
+
+Umsetzung und technische Teilaufgaben: VIS-01 bis VIS-04 in TODO.md. Architektur/Bedienung: [godot/FEATURES.md](godot/FEATURES.md). Die nachfolgend dokumentierte fehlerfreie menschliche Prüfung durch Silvan betrifft die vorherige Migration; die neue Erweiterung benötigt eine eigene Prüfung (VIS-05). Verantwortliche Person dafür noch nicht zugeordnet. Kein Commit, Push oder Merge für diesen Auftrag.
+
+**Nachtrag zur menschlichen Prüfung:** Laut Nutzermitteilungen vom 23.10.2026 hat Silvan alle Funktionen und Menüs des Godot-Spiels geprüft und keine Fehler festgestellt. Dies ergänzt die nachfolgenden bisherigen technischen Nachweise und damaligen offenen Abnahmestände. Einzelne Methoden, Geräte und Skalierungen sind nicht gesondert dokumentiert. Eine Ablösung der Pygame-Version oder ein Merge sind damit nicht freigegeben; siehe MIG-05 in TODO.md.
+
 - **Bereich:** Grundlegendes Snake-Verhalten und Bedienung.
 - **Aktueller Stand:** Automatische Rasterbewegung, Pfeiltasten/WASD, Wachstum, Punkte, freie Apfelpositionen, Umkehrsperre, Kollisionen, Pause, Neustart und Spielende bei vollem Brett implementiert und automatisiert geprüft. Menschliche Abnahme offen.
 - **Planungsstatus:** Festgelegt für das bestehende Grundspiel; weitere Arbeiten offen.
@@ -20,11 +28,17 @@ Die bisherige Funktionalität ist übertragen. Godot 4.7.2: 57 automatisierte Te
 
 ## 2. Grafik und Animationen
 
+**Aktueller Prüfnachtrag (23.10.2026):** Der Nutzer hat die neue Gestaltung getestet und meldet „ist alles gut“. Einzelmethoden, Gerät und Name für diesen Test wurden nicht gesondert genannt. Commit und Push auf `migration/godot` sind anschliessend ausdrücklich beauftragt; kein Merge und keine Löschung der Pygame-Referenz. Frühere Angaben zu damals fehlender menschlicher Prüfung bleiben als Verlauf erhalten.
+
+### Beschlossene Designanpassung – 23.10.2026
+
+Der anschliessende Nutzerauftrag ersetzt das Schlangenleuchten und die viereckigen Körperstempel durch einen durchgehenden runden Körper mit verjüngtem Schwanz. Freigegeben sind eine deutlichere Fressreaktion, einfarbige Standardschlangen mit frei wählbarer Farbe, verschiedene Muster einschliesslich Botanik nach Bildreferenz sowie stärker unterschiedliche Hintergründe. ART-01 bis ART-04 in TODO.md setzen diesen rein visuellen Umfang um. Fünf Muster, sechs Hintergründe und freie RGB-Farbe sind integriert; 141 automatisierte Godot-Tests bestehen. Regeln, Input-Queue, Highscore-Adapter und Pygame-Referenz bleiben unverändert. Menschliche Beurteilung der neuen Gestaltung bleibt Teil von VIS-05; keine neuen Spielmechaniken oder Git-Veröffentlichung beauftragt.
+
 - **Bereich:** Erscheinungsbild und visuelle Bewegung.
-- **Aktueller Stand:** Dunkle Arcade-Oberfläche mit Neon-Akzenten, gezeichneter Schlange und Äpfeln, Raster, Interpolation und begrenzten Partikeln. Rendering-Tests sowie dokumentierte KI-Bild- und synthetische Performance-Prüfung vorhanden; menschliche Beurteilung offen.
-- **Planungsstatus:** Festgelegt für den vorhandenen Snake-2.0-Stil; weitere Gestaltung offen.
+- **Aktueller Stand:** Godot: flache Schlange ohne Leuchten, runder Körper, schmaler Schwanz, Mund-/Apfel-/Verdauungseffekte; unabhängige Muster-, Farb- und Hintergrundauswahl. Ruhiges Raster, Interpolation und begrenzte Partikel bleiben erhalten. Automatisierte Tests und native KI-Bild-/Performanceprüfung; menschliche Beurteilung offen. Pygame-Stil als Referenz erhalten.
+- **Planungsstatus:** Festgelegt für die beauftragte Designanpassung; weitere Gestaltung offen.
 - **Entwicklungsstatus:** Abgeschlossen für die beauftragte technische Überarbeitung; Abnahme und Skalierungsprüfung offen.
-- **Spätere Beschlüsse:** Offen; kein neuer Grafikstil oder zusätzlicher Effekt beschlossen.
+- **Spätere Beschlüsse:** Weitere Gestaltung offen; aktueller Designbeschluss siehe oben.
 
 ## 3. Benutzeroberfläche und Menüs
 

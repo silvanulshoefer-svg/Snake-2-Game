@@ -4,12 +4,16 @@ extends Node
 
 const RulesScript = preload("res://scripts/core/snake_rules.gd")
 const StoreScript = preload("res://scripts/data/score_store.gd")
+const PreferencesScript = preload("res://scripts/data/preferences_store.gd")
+const AppearanceCatalog = preload("res://scripts/data/appearance_catalog.gd")
 const STEP_SECONDS := {"easy": 0.18, "normal": 0.12, "hard": 0.075}
 
 @export var database_path: String = "user://highscores.sqlite3"
 @export var import_legacy_scores: bool = true
 @export var legacy_path_override: String = ""
 @export var automatic_ticks: bool = true
+@export var preferences_path: String = "user://appearance.cfg"
+@export_range(0.05, 3.0, 0.05) var death_duration: float = 1.0
 
 @onready var router = $Input
 @onready var board_view = $BoardView
@@ -17,6 +21,13 @@ const STEP_SECONDS := {"easy": 0.18, "normal": 0.12, "hard": 0.075}
 
 var rules = RulesScript.new()
 var store = StoreScript.new()
+var preferences = PreferencesScript.new()
+var skin_id: String = "classic"
+var background_id: String = "classic"
+var snake_color: Color = Color("47ca91")
+var _color_preview_dirty: bool = false
+var _color_refresh_queued: bool = false
+var preferences_error: String = ""
 var screen: String = "main"
 var difficulty: String = "normal"
 var player_name: String = ""
@@ -36,12 +47,22 @@ func _ready() -> void:
 	router.back_requested.connect(_on_back)
 	menus.action_requested.connect(activate)
 	menus.name_changed.connect(func(value: String) -> void: player_name = value)
+	menus.snake_color_changed.connect(_on_color_preview)
+	menus.snake_color_committed.connect(_commit_color)
 	get_window().focus_exited.connect(_on_focus_exited)
+	board_view.death_finished.connect(_on_death_finished)
+	preferences.load_preferences(preferences_path)
+	skin_id = preferences.skin_id
+	background_id = preferences.background_id
+	snake_color = preferences.snake_color
+	preferences_error = preferences.error_message
+	board_view.set_appearance(skin_id, background_id, snake_color)
 	board_view.reset_visuals(rules)
 	_refresh_scores()
 	_open_screen("main")
 
 func _exit_tree() -> void:
+	_commit_color(false)
 	store.close()
 
 func step_seconds() -> float:
@@ -90,31 +111,42 @@ func context() -> Dictionary:
 		"database_error": database_error,
 		"scores": entries,
 		"won": rules.phase == RulesScript.Phase.WON,
+		"skin_id": skin_id,
+		"background_id": background_id,
+		"snake_color": snake_color,
+		"preferences_error": preferences_error,
 	}
 
 func _refresh_ui() -> void:
 	menus.show_screen(screen, context())
 
-func _open_screen(next: String) -> void:
+func _open_screen(next: String, preserve_motion: bool = false) -> void:
 	screen = next
-	elapsed = 0.0
+	if not preserve_motion:
+		elapsed = 0.0
 	_ignore_frame_time = true
 	message = ""
 	message_error = false
 	router.playing = screen == "playing"
 	router.paused = screen == "pause"
-	board_view.visible = screen in ["playing", "pause", "game_over"]
-	board_view.animate_effects = screen == "playing"
+	board_view.visible = screen in ["playing", "pause", "dying", "game_over"]
+	board_view.animate_effects = screen in ["playing", "dying"]
+	board_view.set_animations_paused(screen not in ["playing", "dying"])
+	menus.set_animations_paused(screen == "pause")
 	_refresh_ui()
 
 func _start_round() -> void:
 	rules.start_round()
 	saved = false
+	menus.reset_feedback()
 	board_view.reset_visuals(rules)
 	_open_screen("playing")
 
 func _main_menu() -> void:
+	_commit_color(false)
 	rules.phase = RulesScript.Phase.MENU
+	rules.clear_turns()
+	menus.reset_feedback()
 	board_view.reset_visuals(rules)
 	_open_screen("main")
 
@@ -146,8 +178,55 @@ func activate(action: String) -> void:
 			if action in ["easy", "normal", "hard"]:
 				difficulty = action
 				_refresh_ui()
+			elif action.begins_with("skin:"):
+				_select_appearance(action.trim_prefix("skin:"), background_id)
+			elif action.begins_with("background:"):
+				_select_appearance(skin_id, action.trim_prefix("background:"))
+			elif action.begins_with("color:"):
+				var identifier: String = action.trim_prefix("color:")
+				if AppearanceCatalog.COLOR_PRESETS.has(identifier):
+					_on_color_preview(AppearanceCatalog.COLOR_PRESETS[identifier]["color"])
+					_commit_color()
 			elif action == "main":
 				_main_menu()
+
+func _select_appearance(next_skin: String, next_background: String) -> void:
+	if not AppearanceCatalog.valid_skin(next_skin) or not AppearanceCatalog.valid_background(next_background):
+		return
+	skin_id = next_skin
+	background_id = next_background
+	# Preview changes immediately, even if persistence is temporarily unavailable.
+	board_view.set_appearance(skin_id, background_id, snake_color)
+	preferences.save_selection(skin_id, background_id, snake_color)
+	_color_preview_dirty = false
+	preferences_error = preferences.error_message
+	_refresh_ui()
+
+func _on_color_preview(color: Color) -> void:
+	if screen != "settings" or not PreferencesScript.valid_snake_color(color):
+		return
+	snake_color = Color(color, 1.0)
+	_color_preview_dirty = true
+	board_view.set_appearance(skin_id, background_id, snake_color)
+	# Keep the native colour-picker popup alive during dragging.
+	menus.set_preview_color(snake_color)
+
+func _commit_color(refresh_ui: bool = true) -> void:
+	if not _color_preview_dirty:
+		return
+	preferences.save_selection(skin_id, background_id, snake_color)
+	preferences_error = preferences.error_message
+	_color_preview_dirty = false
+	if refresh_ui and screen == "settings" and not _color_refresh_queued:
+		# ColorPickerButton is still inside its native close callback. Removing
+		# it from the scene synchronously can invalidate the popup's tree access.
+		_color_refresh_queued = true
+		_refresh_after_color_commit.call_deferred()
+
+func _refresh_after_color_commit() -> void:
+	_color_refresh_queued = false
+	if is_inside_tree() and screen == "settings":
+		_refresh_ui()
 
 func _save_score() -> void:
 	if saved:
@@ -172,11 +251,10 @@ func _on_direction(direction: Vector2i) -> void:
 func _on_pause() -> void:
 	if screen == "playing":
 		rules.toggle_pause()
-		_open_screen("pause")
+		_open_screen("pause", true)
 	elif screen == "pause":
 		rules.toggle_pause()
-		board_view.reset_visuals(rules)
-		_open_screen("playing")
+		_open_screen("playing", true)
 
 func _on_back() -> void:
 	if screen == "pause":
@@ -190,7 +268,6 @@ func _on_focus_exited() -> void:
 
 func advance(seconds: float) -> void:
 	if screen != "playing" or rules.phase != RulesScript.Phase.RUNNING:
-		elapsed = 0.0
 		return
 	elapsed += minf(maxf(seconds, 0.0), step_seconds())
 	if elapsed >= step_seconds():
@@ -199,15 +276,27 @@ func advance(seconds: float) -> void:
 		var old_score: int = rules.score
 		rules.step()
 		board_view.advance_step(previous, rules)
-		if rules.phase in [RulesScript.Phase.GAME_OVER, RulesScript.Phase.WON]:
+		if rules.phase == RulesScript.Phase.GAME_OVER:
+			_open_screen("dying")
+			board_view.present(rules, 1.0)
+			board_view.start_death(death_duration)
+		elif rules.phase == RulesScript.Phase.WON:
 			_refresh_scores()
 			_open_screen("game_over")
+			menus.pulse_score()
 		elif rules.score != old_score:
 			_refresh_ui()
+			menus.pulse_score()
+
+func _on_death_finished() -> void:
+	if screen != "dying" or rules.phase != RulesScript.Phase.GAME_OVER:
+		return
+	_refresh_scores()
+	_open_screen("game_over")
 
 func _process(delta: float) -> void:
 	if automatic_ticks:
 		advance(0.0 if _ignore_frame_time else delta)
 	_ignore_frame_time = false
-	var alpha: float = elapsed / step_seconds() if screen == "playing" else 1.0
+	var alpha: float = elapsed / step_seconds() if screen in ["playing", "pause"] else 1.0
 	board_view.present(rules, alpha)

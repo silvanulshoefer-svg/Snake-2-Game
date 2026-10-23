@@ -1,60 +1,142 @@
 class_name SnakeBoardView
 extends Node2D
-## Pure presentation of rule snapshots; never changes the snake or its food.
+## Presentation snapshots only. Neither animation nor appearance changes rules.
 
+signal death_finished
+
+const Catalog = preload("res://scripts/data/appearance_catalog.gd")
+const Background = preload("res://scripts/presentation/board_background.gd")
+const Art = preload("res://scripts/presentation/snake_art.gd")
 const BOARD_RECT := Rect2(32, 106, 672, 560)
 const CELL_SIZE := 28.0
-const MINT := Color("67edb7")
 const CORAL := Color("ff7785")
 const MAX_PARTICLES := 80
+const MAX_FOOD_GHOSTS := 4
+const MAX_GROWTH_EFFECTS := 4
+const FOOD_FADE_SECONDS := 0.18
+const GROWTH_SECONDS := 0.18
 
-var animate_effects: bool = true
+var animate_effects: bool = true:
+	set(value):
+		animate_effects = value
+		_update_tween_pause()
 var particles: Array[Dictionary] = []
+var food_ghosts: Array[Dictionary] = []
+var growth_effects: Array[Dictionary] = []
+var digestion_effects: Array[Dictionary] = []
+var skin_id: String = "classic"
+var background_id: String = "classic"
+var skin: Dictionary = {}
+var snake_color := Color("47ca91")
 var _previous: Array[Vector2i] = []
 var _current: Array[Vector2i] = []
 var _cells: Array[Vector2i] = []
 var _direction := Vector2i.RIGHT
 var _food := Vector2i(-1, -1)
 var _alpha: float = 1.0
-var _board_style: StyleBoxFlat
-var _head_style: StyleBoxFlat
-var _body_styles: Array[StyleBoxFlat] = []
+var _heading_from: float = 0.0
+var _heading_to: float = 0.0
+var _animations_paused: bool = false
+var _eat_pulse: float = 0.0
+var _death_progress: float = 0.0
+var _dying: bool = false
+var _death_emitted: bool = false
+var _eat_tween: Tween
+var _death_tween: Tween
 var _random := RandomNumberGenerator.new()
+var _backdrop: Node2D
+var _ribbon_mesh: ArrayMesh
+var _pattern_batch: MultiMesh
+var _pattern_mesh: ArrayMesh
 
 
 func _init() -> void:
 	_random.randomize()
-	_board_style = _rounded(Color("0c1926"), 14, Color("25384d"))
-	_head_style = _rounded(MINT, 8)
-	for index in range(16):
-		var fraction: float = float(index) / 15.0
-		_body_styles.append(_rounded(Color(0.23 - 0.067 * fraction,
-			0.816 - 0.149 * fraction, 0.627 - 0.078 * fraction), 8))
+	_backdrop = Background.new()
+	_backdrop.z_index = -1
+	add_child(_backdrop)
+	_pattern_batch = MultiMesh.new()
+	_pattern_batch.transform_format = MultiMesh.TRANSFORM_2D
+	_pattern_batch.instance_count = 600
+	_pattern_batch.visible_instance_count = 0
+	set_appearance("classic", "classic")
+
+
+func set_appearance(selected_skin: String, selected_background: String,
+		selected_color: Color = Color("47ca91")) -> void:
+	skin_id = selected_skin if selected_skin in Catalog.SKIN_IDS else "classic"
+	background_id = selected_background if selected_background in Catalog.BACKGROUND_IDS else "classic"
+	snake_color = Color(selected_color, 1.0)
+	skin = Catalog.skin(skin_id, snake_color)
+	var pattern: String = String(skin["pattern"])
+	_pattern_batch.visible_instance_count = 0
+	if pattern != "plain":
+		_pattern_mesh = Art.make_pattern_mesh(pattern, snake_color)
+		_pattern_batch.mesh = _pattern_mesh
+	# Keep the last valid mesh for plain: earlier canvas draw_multimesh
+	# commands can still query its AABB before this frame's redraw replaces
+	# them. No instances are visible and no motif is drawn for a solid skin.
+	_backdrop.set_design(background_id)
+	queue_redraw()
 
 
 func reset_visuals(rules) -> void:
+	# One reset owns every effect. A killed death tween cannot finish a new round.
+	_kill_tweens()
 	_previous.assign(rules.snake.cells)
 	_current.assign(rules.snake.cells)
 	_cells.assign(rules.snake.cells)
 	_direction = rules.snake.direction
+	_heading_from = Vector2(_direction).angle()
+	_heading_to = _heading_from
 	_food = rules.food
 	_alpha = 1.0
+	_eat_pulse = 0.0
+	_death_progress = 0.0
+	_dying = false
+	_death_emitted = false
+	_animations_paused = false
+	self_modulate = Color.WHITE
 	particles.clear()
+	food_ghosts.clear()
+	growth_effects.clear()
+	digestion_effects.clear()
 	queue_redraw()
 
 
 func advance_step(previous: Array[Vector2i], rules) -> void:
+	if _dying:
+		return
 	_previous.assign(previous)
 	_current.assign(rules.snake.cells)
 	_cells.assign(rules.snake.cells)
+	_heading_from = _heading_to
 	_direction = rules.snake.direction
+	_heading_to = Vector2(_direction).angle()
 	_food = rules.food
+	_alpha = 0.0
 	if _current.size() > previous.size():
-		_emit_sparks(_center(_current[0]))
+		# Logical food vanishes immediately; its non-colliding ghost fades.
+		# The new head is the authoritative eaten cell even when food changed
+		# since the last visual snapshot (for example after loading a fixture).
+		var eaten_cell: Vector2i = _current[0]
+		_emit_sparks(_center(eaten_cell))
+		food_ghosts.append({"center": _center(eaten_cell), "age": 0.0})
+		if food_ghosts.size() > MAX_FOOD_GHOSTS:
+			food_ghosts.pop_front()
+		growth_effects.append({"index": _current.size() - 1, "age": 0.0})
+		if growth_effects.size() > MAX_GROWTH_EFFECTS:
+			growth_effects.pop_front()
+		digestion_effects.append({"age": 0.0})
+		if digestion_effects.size() > MAX_GROWTH_EFFECTS:
+			digestion_effects.pop_front()
+		_pulse_head()
 	queue_redraw()
 
 
 func present(rules, alpha: float) -> void:
+	if _animations_paused or _dying:
+		return
 	_cells.assign(rules.snake.cells)
 	_direction = rules.snake.direction
 	_food = rules.food
@@ -62,9 +144,84 @@ func present(rules, alpha: float) -> void:
 	queue_redraw()
 
 
-func _process(delta: float) -> void:
-	if not animate_effects or particles.is_empty():
+func set_animations_paused(paused: bool) -> void:
+	_animations_paused = paused
+	_update_tween_pause()
+
+
+func _update_tween_pause() -> void:
+	for animation in [_eat_tween, _death_tween]:
+		if animation != null and animation.is_valid():
+			if _animations_paused or not animate_effects:
+				animation.pause()
+			else:
+				animation.play()
+
+
+func _kill_tweens() -> void:
+	for animation in [_eat_tween, _death_tween]:
+		if animation != null and animation.is_valid():
+			animation.kill()
+	_eat_tween = null
+	_death_tween = null
+
+
+func _pulse_head() -> void:
+	if not is_inside_tree():
 		return
+	if _eat_tween != null and _eat_tween.is_valid():
+		_eat_tween.kill()
+	# Replace the current pulse instead of stacking an unbounded tween per apple.
+	_eat_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_BOUND)
+	_eat_tween.tween_property(self, "_eat_pulse", 1.0, 0.055).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_eat_tween.tween_property(self, "_eat_pulse", 0.0, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_update_tween_pause()
+
+
+func start_death(duration: float = 1.0) -> void:
+	if _dying:
+		return
+	_dying = true
+	_death_emitted = false
+	_death_progress = 0.0
+	_alpha = 1.0
+	_previous.assign(_current)
+	_heading_from = _heading_to
+	if _eat_tween != null and _eat_tween.is_valid():
+		_eat_tween.kill()
+	_eat_tween = null
+	_eat_pulse = 0.0
+	if not is_inside_tree():
+		return
+	_death_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_BOUND)
+	_death_tween.tween_method(_set_death_progress, 0.0, 1.0, maxf(0.01, duration))
+	_death_tween.tween_callback(_finish_death)
+	_update_tween_pause()
+	queue_redraw()
+
+
+func _set_death_progress(amount: float) -> void:
+	_death_progress = amount
+	# self_modulate affects this CanvasItem, not the static background child.
+	self_modulate = Color(1, 1, 1, 1.0 - smoothstep(0.2, 1.0, amount) * 0.90)
+	queue_redraw()
+
+
+func _finish_death() -> void:
+	if not _dying or _death_emitted:
+		return
+	_death_emitted = true
+	death_finished.emit()
+
+
+func is_dying() -> bool:
+	return _dying and not _death_emitted
+
+
+func _process(delta: float) -> void:
+	if not animate_effects or _animations_paused:
+		return
+	var had_effects: bool = not particles.is_empty() or not food_ghosts.is_empty() or not growth_effects.is_empty() or not digestion_effects.is_empty()
 	for index in range(particles.size() - 1, -1, -1):
 		var particle: Dictionary = particles[index]
 		particle["life"] = float(particle["life"]) - delta
@@ -73,35 +230,53 @@ func _process(delta: float) -> void:
 			continue
 		particle["position"] = Vector2(particle["position"]) + Vector2(particle["velocity"]) * delta
 		particle["velocity"] = Vector2(particle["velocity"]) + Vector2(0, 35.0) * delta
-	queue_redraw()
+	for index in range(food_ghosts.size() - 1, -1, -1):
+		food_ghosts[index]["age"] = float(food_ghosts[index]["age"]) + delta
+		if float(food_ghosts[index]["age"]) >= FOOD_FADE_SECONDS:
+			food_ghosts.remove_at(index)
+	for index in range(growth_effects.size() - 1, -1, -1):
+		growth_effects[index]["age"] = float(growth_effects[index]["age"]) + delta
+		if float(growth_effects[index]["age"]) >= GROWTH_SECONDS:
+			growth_effects.remove_at(index)
+	for index in range(digestion_effects.size() - 1, -1, -1):
+		digestion_effects[index]["age"] = float(digestion_effects[index]["age"]) + delta
+		if float(digestion_effects[index]["age"]) >= 0.55:
+			digestion_effects.remove_at(index)
+	if had_effects or _eat_pulse > 0.0:
+		queue_redraw()
 
 
 func _draw() -> void:
-	draw_style_box(_board_style, BOARD_RECT)
-	for column in range(1, 24):
-		var x: float = BOARD_RECT.position.x + float(column) * CELL_SIZE
-		draw_line(Vector2(x, 107), Vector2(x, 665), Color("132331"), 1.0)
-	for row in range(1, 20):
-		var y: float = BOARD_RECT.position.y + float(row) * CELL_SIZE
-		draw_line(Vector2(33, y), Vector2(703, y), Color("132331"), 1.0)
 	if _food.x >= 0 and _food.y >= 0:
 		_draw_apple(_center(_food))
+	for ghost in food_ghosts:
+		var fraction: float = clampf(float(ghost["age"]) / FOOD_FADE_SECONDS, 0.0, 1.0)
+		_draw_apple(Vector2(ghost["center"]), 1.0 - fraction, 1.0 - fraction)
 	_draw_snake()
 	for particle in particles:
 		var fraction: float = float(particle["life"]) / float(particle["duration"])
 		var color := Color(1.0, 0.47 + 0.31 * fraction, 0.54 + 0.21 * fraction, fraction)
-		draw_circle(Vector2(particle["position"]), maxf(0.8, float(particle["radius"]) * fraction), color, true, -1.0, true)
+		var radius: float = maxf(0.6, float(particle["radius"]) * fraction)
+		if String(particle.get("kind", "juice")) == "peel":
+			var center: Vector2 = Vector2(particle["position"])
+			var along: Vector2 = Vector2(particle["velocity"]).normalized() * radius
+			var side := Vector2(-along.y, along.x)
+			draw_colored_polygon(PackedVector2Array([center - along, center + along,
+				center + side * 0.7]), color)
+		else:
+			draw_circle(Vector2(particle["position"]), radius, color, true, -1.0, true)
+	if _dying and _death_progress < 0.3:
+		draw_rect(BOARD_RECT, Color(1.0, 0.35, 0.42, 0.11 * (1.0 - _death_progress / 0.3)))
 
 
 func visual_positions(alpha: float = -1.0) -> PackedVector2Array:
-	## Also useful for verifying interpolation without a visible renderer.
+	## Every segment follows a grid edge. New tails begin at the previous tail.
 	var amount: float = _alpha if alpha < 0.0 else clampf(alpha, 0.0, 1.0)
 	var positions := PackedVector2Array()
 	var has_history: bool = _current == _cells and not _previous.is_empty()
 	for index in range(_cells.size()):
 		var target: Vector2 = _center(_cells[index])
 		if has_history:
-			# The new tail starts at the old tail on growth, never at the head.
 			var old: Vector2 = _center(_previous[mini(index, _previous.size() - 1)])
 			positions.append(old.lerp(target, amount))
 		else:
@@ -109,39 +284,74 @@ func visual_positions(alpha: float = -1.0) -> PackedVector2Array:
 	return positions
 
 
+func visual_path(alpha: float = -1.0) -> PackedVector2Array:
+	## Actual grid corners prevent diagonal shortcuts between moving segments.
+	var positions: PackedVector2Array = visual_positions(alpha)
+	var path := PackedVector2Array()
+	for index in range(positions.size()):
+		path.append(positions[index])
+		if index + 1 < positions.size() and _current == _cells and not _previous.is_empty():
+			var corner: Vector2 = _center(_cells[index + 1])
+			if not corner.is_equal_approx(positions[index]) and not corner.is_equal_approx(positions[index + 1]):
+				path.append(corner)
+	return path
+
+
+func head_angle(alpha: float = -1.0) -> float:
+	var amount: float = _alpha if alpha < 0.0 else clampf(alpha, 0.0, 1.0)
+	return lerp_angle(_heading_from, _heading_to, smoothstep(0.0, 1.0, amount))
+
+
+func growth_scale(index: int) -> float:
+	for effect in growth_effects:
+		if int(effect["index"]) == index:
+			var fraction: float = clampf(float(effect["age"]) / GROWTH_SECONDS, 0.0, 1.0)
+			return lerpf(0.12, 1.0, smoothstep(0.0, 1.0, fraction))
+	return 1.0
+
+
+func rendered_path(alpha: float = -1.0) -> PackedVector2Array:
+	return Art.rounded_path(visual_path(alpha), 9.0)
+
+
 func _draw_snake() -> void:
 	var positions: PackedVector2Array = visual_positions()
 	if positions.is_empty():
 		return
-	_glow(positions[0], MINT, 29.0)
-	for index in range(positions.size() - 1):
-		draw_line(positions[index], positions[index + 1], Color("26a689"), 18.0, true)
-	for index in range(positions.size() - 1, -1, -1):
-		var fraction: float = float(index) / float(maxi(1, positions.size() - 1))
-		var style: StyleBoxFlat = _head_style if index == 0 else _body_styles[roundi(fraction * 15.0)]
-		var rect := Rect2(positions[index] - Vector2(11.5, 11.5), Vector2(23, 23))
-		draw_style_box(style, rect)
-		if index > 0:
-			draw_line(rect.position + Vector2(7, 4), rect.position + Vector2(16, 4), Color("53d7ae"), 1.0, true)
-	var direction := Vector2(_direction)
-	var side := Vector2(-direction.y, direction.x)
-	for sign_value in [-1.0, 1.0]:
-		var eye: Vector2 = positions[0] + direction * 5.9 + side * 5.3 * float(sign_value)
-		draw_circle(eye, 4.0, Color("edfff6"), true, -1.0, true)
-		draw_circle(eye + direction, 2.0, Color("082c25"), true, -1.0, true)
+	var path: PackedVector2Array = rendered_path()
+	var death_amount: float = _death_progress if _dying else 0.0
+	var contraction: float = 1.0 - death_amount * death_amount * 0.33
+	var flash: float = maxf(0.0, 1.0 - death_amount / 0.23) if _dying else 0.0
+	var shake := Vector2(sin(death_amount * 90.0), cos(death_amount * 81.0)) * flash * 2.5
+	for index in range(path.size()):
+		path[index] += shake
+	var fill: Color = snake_color.lerp(Color("ffb0b7"), flash)
+	_ribbon_mesh = Art.build_ribbon(path, 10.5 * contraction, 68.0,
+		fill, "plain", growth_scale(_cells.size() - 1), digestion_effects)
+	if _ribbon_mesh.get_surface_count() > 0:
+		draw_mesh(_ribbon_mesh, null)
+	Art.update_pattern_batch(_pattern_batch, path, 10.5 * contraction, 68.0,
+		String(skin["pattern"]), growth_scale(_cells.size() - 1), digestion_effects)
+	if _pattern_batch.visible_instance_count > 0:
+		draw_multimesh(_pattern_batch, null)
+	# Flat oval head, no rectangular stamps or light halo. Pulse opens its mouth
+	# and squashes the bite while a separate small bulge travels along the body.
+	Art.draw_head(self, positions[0] + shake, head_angle(), fill,
+		11.0 * contraction, _eat_pulse)
 
 
-func _draw_apple(center: Vector2) -> void:
-	_glow(center, CORAL, 26.0)
-	draw_circle(center + Vector2(0, 3), 8.5, Color("9d334f"), true, -1.0, true)
-	draw_circle(center + Vector2(-3, 1), 7.5, CORAL, true, -1.0, true)
-	draw_circle(center + Vector2(3, 1), 7.5, Color("f8687d"), true, -1.0, true)
-	draw_line(center + Vector2(-5, -3), center + Vector2(-5, 0), Color("ffcdc9"), 2.0, true)
-	draw_line(center + Vector2(0, -6), center + Vector2(1, -12), Color("c49369"), 2.0, true)
-	draw_colored_polygon(PackedVector2Array([
-		center + Vector2(2, -11), center + Vector2(6, -13),
-		center + Vector2(11, -11), center + Vector2(7, -8),
-	]), MINT)
+func _draw_apple(center: Vector2, size_factor: float = 1.0, opacity: float = 1.0) -> void:
+	if size_factor <= 0.01:
+		return
+	draw_set_transform(center, -0.13 * (1.0 - size_factor), Vector2.ONE * size_factor)
+	draw_circle(Vector2(0, 3), 8.5, Color(Color("9d334f"), opacity), true, -1.0, true)
+	draw_circle(Vector2(-3, 1), 7.5, Color(CORAL, opacity), true, -1.0, true)
+	draw_circle(Vector2(3, 1), 7.5, Color(Color("f8687d"), opacity), true, -1.0, true)
+	draw_line(Vector2(-5, -3), Vector2(-5, 0), Color(Color("ffcdc9"), opacity), 2.0, true)
+	draw_line(Vector2(0, -6), Vector2(1, -12), Color(Color("c49369"), opacity), 2.0, true)
+	draw_colored_polygon(PackedVector2Array([Vector2(2, -11), Vector2(6, -13), Vector2(11, -11), Vector2(7, -8)]),
+		Color(Color("7de5a2"), opacity))
+	draw_set_transform(Vector2.ZERO)
 
 
 func _emit_sparks(center: Vector2) -> void:
@@ -150,27 +360,13 @@ func _emit_sparks(center: Vector2) -> void:
 		var duration: float = _random.randf_range(0.35, 0.62)
 		particles.append({
 			"position": center,
-			"velocity": Vector2.from_angle(angle) * _random.randf_range(32.0, 100.0),
+			"velocity": Vector2.from_angle(angle) * _random.randf_range(26.0, 74.0),
 			"life": duration, "duration": duration, "radius": _random.randf_range(2.0, 4.0),
+			"kind": "peel" if index < 4 else "juice",
 		})
 	if particles.size() > MAX_PARTICLES:
 		particles = particles.slice(particles.size() - MAX_PARTICLES)
 
 
-func _glow(center: Vector2, color: Color, radius: float) -> void:
-	for index in range(3):
-		var tint := Color(color, 0.025 + float(index) * 0.012)
-		draw_circle(center, radius * (1.0 - float(index) * 0.25), tint, true, -1.0, true)
-
-
 func _center(cell: Vector2i) -> Vector2:
 	return BOARD_RECT.position + (Vector2(cell) + Vector2(0.5, 0.5)) * CELL_SIZE
-
-
-func _rounded(color: Color, radius: int, border: Color = Color.TRANSPARENT) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = color
-	style.set_corner_radius_all(radius)
-	style.border_color = border
-	style.set_border_width_all(1 if border.a > 0.0 else 0)
-	return style

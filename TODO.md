@@ -17,6 +17,96 @@ Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ur
 
 ## 0. Aktueller Auftrag: Migration nach Godot
 
+### ART-01 – Runde Schlange und verbesserte Fressreaktion
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Schlangenleuchten und eckige Stempel ersetzen; durchgehenden runden Körper, verjüngten Schwanz und klarere Essensanimation umsetzen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Umsetzung durch KI (Codex).
+- **Abschlusskriterien:** Keine Schlangenhalos, runde zusammenhängende Kurven, sichtbar verjüngtes Schwanzende; Einfarbig ohne Muster/Verlauf, weitere unterscheidbare Muster einschliesslich Botanik nach Bildreferenz. Essensanimation rein visuell, pausierbar und begrenzt. Spiellogik/Highscores unverändert; Funktion und Darstellung geprüft.
+- **Nachweis:** 29 Darstellungsfälle erfolgreich, darunter Ribbon/Kreisbögen, Schwanzprofil, gleichmässige Farbe, Muster, Effektgrenzen/Pause und Mesh-Lebenszyklus. Native Bilder zeigen runden Körper, spitzen Schwanz, Fressreaktion und keine Schlangenhalos. Regeln und Daten unverändert; menschliche Beurteilung bleibt VIS-05.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ART-02 – Einstellbare Schlangenfarbe
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Freie RGB-Farbe und Farbvorgaben mit Live-Vorschau im Menü anbieten und speichern.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Umsetzung durch KI (Codex).
+- **Abschlusskriterien:** Maus/Tastatur, native Farbauswahl und Vorschau ohne Popup-Abbruch; Farbe bleibt nach Wiederöffnen erhalten. Alte Einstellungsdateien bleiben lesbar, ungültige Farben/Dateifehler werden behandelt; Highscore-Daten nicht verändert.
+- **Nachweis:** 20 Preferences- und 33 App-Fälle erfolgreich; 30 Designkombinationen, freie Farbe/Vorgaben, Altdateien, ungültige Farben und Fehlerbehandlung. Nativer Picker mehrfach live geändert, geschlossen und in neuer Szene mit gespeicherter Farbe wiederhergestellt. Popup-Absturz durch verzögerte Menüaktualisierung behoben; tatsächliche persönliche Einstellungsdatei unverändert.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ART-03 – Sichtbar unterschiedliche Hintergründe
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Sechs ruhige Motive mit deutlicher Form-/Stilvariation und passenden Vorschauen bereitstellen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Umsetzung durch KI (Codex).
+- **Abschlusskriterien:** Raster, Sternennacht, Abendrot, Garten, Papier und Lagune sind unterscheidbar; Lesbarkeit und abgerundete Spielfeldgrenzen bleiben erhalten; Hintergrund statisch/gecached, Vorschau entspricht dem Spiel.
+- **Nachweis:** 12 Hintergrundfälle erfolgreich, sechs Motive und Vorschauen nativ betrachtet; Geometrie, Raster, Cache und abgerundete Grenzen geprüft. Weiss/Papier und Schwarz/Klassisch bleiben durch feine Kontur sichtbar. Gestalterische menschliche Abnahme bleibt VIS-05.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ART-04 – Integration, Performance und Dokumentation prüfen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Bestehende Regression fortführen, Farben/Muster/Hintergründe und lange Schlangen prüfen; Dokumentation aktualisieren.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; technische Prüfung durch KI (Codex).
+- **Abschlusskriterien:** Passende Regel-, Highscore-, Einstellungs-, App- und Darstellungstests erfolgreich; native Bilder und Performance geprüft; Daten erhalten; TODO/JOURNAL/README/ROADMAP aktuell; keine Git-Veröffentlichung.
+- **Nachweis:** 141 Godot-Fälle erfolgreich (28 Regeln, 19 SQLite, 20 Preferences, 12 Hintergründe, 33 App, 29 Darstellung). Editorimport, Hauptstart, Quit und nativer Farbwähler-Roundtrip erfolgreich; 83 Pygame-Fälle erfolgreich. 21 native Bilder geprüft, 480-Zellen-/80-Partikel-Messung über zehn Kombinationen dokumentiert. README, ROADMAP, FEATURES, TESTING und JOURNAL aktualisiert; manuelle Prüfung VIS-05 offen. Keine Git-Veröffentlichung.
+- **GitHub Issue:** Keiner verknüpft.
+
+### VIS-01 – Eingaben mit drei vorgemerkten Richtungswechseln
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Beauftragte FIFO-Queue im Godot-Regelmodell ergänzen; bestehende Kollisions-, Futter- und Punkteregeln erhalten.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Umsetzung durch KI (Codex).
+- **Abschlusskriterien:** Höchstens drei gültige Turns; Prüfung gegen zuletzt akzeptierte Richtung; ein Turn je Schritt; Duplikate/Umkehr ablehnen; bei Pause, Neustart und Spielende leeren. Geeignete Regeltests bestehen.
+- **Nachweis:** 28 Regeltests erfolgreich, darunter zehn zusätzliche Queue-Fälle. Integration wird separat mit VIS-04 geprüft.
+- **GitHub Issue:** Keiner verknüpft.
+
+### VIS-02 – Bewegung sowie Fress-, Wachstums- und Todesanimationen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Darstellung kontinuierlich interpolieren, Kurven verbinden und native begrenzte Tweens für Fressen/Wachsen/Sterben verwenden.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Umsetzung durch KI (Codex).
+- **Abschlusskriterien:** Rasterlogik bleibt unabhängig, keine Körperlücken; Kopf/Futter/Punkte reagieren auf Fressen; neues Segment erscheint weich. Pause friert Bewegung/Effekte ein; etwa einsekündige Todesanimation sperrt Eingaben und öffnet erst danach Game Over; Neustart räumt Effekte auf. Automatisiert und grafisch geprüft.
+- **Nachweis:** 24 Darstellungsfälle und 29 Integrationsfälle erfolgreich; Kurvenpositionen, Fressen und Sterben nativ als Bilder geprüft. Performance bei 480 Segmenten/80 Partikeln nach MultiMesh-Optimierung in neun Designkombinationen gemessen. Siehe godot/TESTING.md; menschliche Prüfung bleibt VIS-05.
+- **GitHub Issue:** Keiner verknüpft.
+
+### VIS-03 – Skins, Hintergründe und gespeicherte Auswahl
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Je drei rein kosmetische Designs, Vorschau und Auswahl im bestehenden Einstellungsmenü ergänzen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Umsetzung durch KI (Codex).
+- **Abschlusskriterien:** Eindeutige IDs, gemeinsame modulare Kataloge, Maus/Tastatur und sichtbare Vorschau; Auswahl über neue Instanzen erhalten; ungültige IDs und Dateifehler sinnvoll behandelt. Bestehende Highscores und Regeln unverändert.
+- **Nachweis:** Je drei Designs mit IDs, Vorschau und nativer Maus-/Tastaturnavigation integriert. 15 Preferences-Tests erfolgreich, einschliesslich neuer Instanz, geschützter alter Datei bei Fehler und Retry; ergänzende App-Integration und native Bildprüfung erfolgreich. Keine Änderungen am Highscore-Adapter.
+- **GitHub Issue:** Keiner verknüpft.
+
+### VIS-04 – Integration, Grafikprüfung und Dokumentation
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Vorhandene Tests fortführen, neue Abläufe prüfen, lange Schlangen messen und Architektur/Bedienung dokumentieren.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; technische Prüfung durch KI (Codex).
+- **Abschlusskriterien:** Regel-, SQLite-, App-, Design- und Darstellungsprüfungen erfolgreich; native Bilder und synthetische Performance dokumentiert; ursprüngliche Daten erhalten; README/ROADMAP/TODO/JOURNAL aktualisiert; keine Git-Veröffentlichung.
+- **Nachweis:** Isolierte unveränderte Referenz 57 Tests; neue Gesamtsuite 115/0 (28 Regeln, 19 SQLite, 15 Preferences, 29 App, 24 Darstellung). Editorimport, Hauptstart und Quit erfolgreich; 83 Pygame-Tests erfolgreich. Native Bild-/Performanceprüfung und offene manuelle Aufgaben in godot/TESTING.md dokumentiert; Architektur in godot/FEATURES.md. Kein Commit, Push oder Merge.
+- **GitHub Issue:** Keiner verknüpft.
+
+### VIS-05 – Neue Darstellung und Eingaben menschlich prüfen
+
+- [ ] **Status:** Bereit
+- **Beschreibung:** Neue Animationen, Queue und gespeicherte Designauswahl im echten Spiel prüfen, einschliesslich runder Schlange ohne Leuchten, fünf Mustern, freier Farbe und sechs Hintergründen aus ART-01 bis ART-04. Silvans bisherige fehlerfreie Prüfung gilt für den Stand vor diesen Erweiterungen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet.
+- **Abschlusskriterien:** Tatsächliche Spielrunden mit schnellen Tastensequenzen, Pause/Fressen/Verdauungswelle, Tod/Neustart, Kurven/Schwanz und Designwechsel samt nativer Farbeingabe und vollständigem Neustart mit Datum, Person und Ergebnis dokumentiert; Fehler gegebenenfalls erfasst.
+- **Nachweis / nächster Schritt:** Nutzer meldet am 23.10.2026: „ich habs getestet, ist alles gut.“ Erfolgreicher menschlicher Spieltest damit berichtet; Name, Gerät und einzelne Methoden nicht gesondert genannt. Detaillierte Checklistenpunkte nicht pauschal als durchgeführt markieren. Commit und Push der geprüften Version ausdrücklich beauftragt; kein Merge. Status Bereit betrifft nur den noch fehlenden detaillierten Nachweis der obigen Einzelkriterien.
+- **GitHub Issue:** Keiner verknüpft.
+
 ### MIG-01 – Bestand analysieren und Migration absichern
 
 - [x] **Status:** Abgeschlossen
@@ -61,12 +151,12 @@ Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ur
 
 Der separate Folgeauftrag vom 23.10.2026 erlaubt Commit und Push der Migration auf `migration/godot`. Die technische Umsetzung bleibt abgeschlossen; die nachfolgende menschliche Abnahme und ein Merge sind damit nicht freigegeben.
 
-- [ ] **Status:** Bereit
+- [ ] **Status:** In Bearbeitung
 - **Beschreibung:** Menschliche Bedienung und sichtbares Spielgefühl anhand godot/TESTING.md prüfen; Ablösung der Referenz ausdrücklich entscheiden.
 - **Priorität:** Nicht festgelegt.
 - **Zuständige Person:** Robin und Silvan gemeinsam (bestehende Vereinbarung zur menschlichen Spielprüfung).
 - **Abschlusskriterien:** Godot-Import/F5, echte Tastatur/Maus, Pause/Fokuswechsel, Spielrunden, Schwierigkeit, Speichern über vollständigen Prozessneustart und Darstellung/Performance auf Teamgeräten mit tatsächlichen Ergebnissen dokumentiert; Freigabe oder konkrete Fehler festgehalten.
-- **Nachweis / nächster Schritt:** Noch keine menschliche Godot-Abnahme dokumentiert. Pygame bleibt vollständig erhalten; kein Löschen, Merge oder Push aus dieser Aufgabe ableiten.
+- **Nachweis / nächster Schritt:** Laut Nutzermitteilungen vom 23.10.2026 hat **Silvan alle Funktionen und Menüs des Spiels geprüft und keine Fehler festgestellt**. Der menschliche Funktionstest ist damit als durchgeführt und ohne festgestellte Fehler dokumentiert. Ein Beitrag von Robin wird nicht behauptet. Prüfgerät, tatsächliches Testdatum und einzelne Methoden (etwa Editor-F5, andere Skalierungen oder Prozessneustart) sind nicht gesondert angegeben. Die ausdrückliche Freigabe zur Ablösung der Pygame-Version bleibt separat offen; deshalb ist die Gesamtaufgabe noch nicht abgeschlossen. Kein Löschen, Merge oder Push aus dieser Mitteilung ableiten.
 - **GitHub Issue:** Keiner verknüpft.
 
 ## 1. Vorbereitung und Rahmenbedingungen
