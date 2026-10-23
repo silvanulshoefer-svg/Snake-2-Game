@@ -6,6 +6,7 @@ const RulesScript = preload("res://scripts/core/snake_rules.gd")
 const StoreScript = preload("res://scripts/data/score_store.gd")
 const PreferencesScript = preload("res://scripts/data/preferences_store.gd")
 const AppearanceCatalog = preload("res://scripts/data/appearance_catalog.gd")
+const Layout = preload("res://scripts/presentation/board_layout.gd")
 const STEP_SECONDS := {"easy": 0.18, "normal": 0.12, "hard": 0.075}
 
 @export var database_path: String = "user://highscores.sqlite3"
@@ -18,6 +19,8 @@ const STEP_SECONDS := {"easy": 0.18, "normal": 0.12, "hard": 0.075}
 @onready var router = $Input
 @onready var board_view = $BoardView
 @onready var menus = $Interface/Menus
+@onready var world_environment = $WorldEnvironment
+@onready var interface_layer: CanvasLayer = $Interface
 
 var rules = RulesScript.new()
 var store = StoreScript.new()
@@ -25,6 +28,7 @@ var preferences = PreferencesScript.new()
 var skin_id: String = "classic"
 var background_id: String = "classic"
 var snake_color: Color = Color("47ca91")
+var background_animations: bool = true
 var _color_preview_dirty: bool = false
 var _color_refresh_queued: bool = false
 var preferences_error: String = ""
@@ -40,6 +44,7 @@ var database_error: String = ""
 var elapsed: float = 0.0
 var _store_ready: bool = false
 var _ignore_frame_time: bool = false
+var display_transform := Transform2D.IDENTITY
 
 func _ready() -> void:
 	router.direction_requested.connect(_on_direction)
@@ -51,15 +56,30 @@ func _ready() -> void:
 	menus.snake_color_committed.connect(_commit_color)
 	get_window().focus_exited.connect(_on_focus_exited)
 	board_view.death_finished.connect(_on_death_finished)
+	world_environment.theme_weights_changed.connect(board_view.set_environment_weights)
+	get_viewport().size_changed.connect(_apply_display_layout)
+	_apply_display_layout()
 	preferences.load_preferences(preferences_path)
 	skin_id = preferences.skin_id
 	background_id = preferences.background_id
 	snake_color = preferences.snake_color
+	background_animations = preferences.background_animations
 	preferences_error = preferences.error_message
+	world_environment.set_animations_enabled(background_animations)
+	world_environment.set_design(background_id, true)
 	board_view.set_appearance(skin_id, background_id, snake_color)
 	board_view.reset_visuals(rules)
 	_refresh_scores()
 	_open_screen("main")
+
+func _apply_display_layout() -> void:
+	var physical_size := Vector2i(get_viewport().get_visible_rect().size)
+	display_transform = Layout.fit_transform(physical_size)
+	world_environment.transform = display_transform
+	board_view.transform = display_transform * Transform2D(0.0, Layout.CONTENT_ORIGIN)
+	interface_layer.transform = display_transform
+	board_view.set_display_scale(display_transform.x.x)
+	world_environment.set_geometry(Layout.canvas_rect(physical_size, display_transform), Layout.GLOBAL_BOARD_RECT)
 
 func _exit_tree() -> void:
 	_commit_color(false)
@@ -114,6 +134,7 @@ func context() -> Dictionary:
 		"skin_id": skin_id,
 		"background_id": background_id,
 		"snake_color": snake_color,
+		"background_animations": background_animations,
 		"preferences_error": preferences_error,
 	}
 
@@ -133,6 +154,7 @@ func _open_screen(next: String, preserve_motion: bool = false) -> void:
 	board_view.animate_effects = screen in ["playing", "dying"]
 	board_view.set_animations_paused(screen not in ["playing", "dying"])
 	menus.set_animations_paused(screen == "pause")
+	world_environment.set_suspended(screen in ["pause", "game_over"])
 	_refresh_ui()
 
 func _start_round() -> void:
@@ -187,6 +209,13 @@ func activate(action: String) -> void:
 				if AppearanceCatalog.COLOR_PRESETS.has(identifier):
 					_on_color_preview(AppearanceCatalog.COLOR_PRESETS[identifier]["color"])
 					_commit_color()
+			elif action == "background_animations":
+				background_animations = not background_animations
+				world_environment.set_animations_enabled(background_animations)
+				preferences.save_selection(skin_id, background_id, snake_color, background_animations)
+				_color_preview_dirty = false
+				preferences_error = preferences.error_message
+				_refresh_ui()
 			elif action == "main":
 				_main_menu()
 
@@ -197,7 +226,8 @@ func _select_appearance(next_skin: String, next_background: String) -> void:
 	background_id = next_background
 	# Preview changes immediately, even if persistence is temporarily unavailable.
 	board_view.set_appearance(skin_id, background_id, snake_color)
-	preferences.save_selection(skin_id, background_id, snake_color)
+	world_environment.set_design(background_id)
+	preferences.save_selection(skin_id, background_id, snake_color, background_animations)
 	_color_preview_dirty = false
 	preferences_error = preferences.error_message
 	_refresh_ui()
@@ -214,7 +244,7 @@ func _on_color_preview(color: Color) -> void:
 func _commit_color(refresh_ui: bool = true) -> void:
 	if not _color_preview_dirty:
 		return
-	preferences.save_selection(skin_id, background_id, snake_color)
+	preferences.save_selection(skin_id, background_id, snake_color, background_animations)
 	preferences_error = preferences.error_message
 	_color_preview_dirty = false
 	if refresh_ui and screen == "settings" and not _color_refresh_queued:

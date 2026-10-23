@@ -17,6 +17,106 @@ Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ur
 
 ## 0. Aktueller Auftrag: Migration nach Godot
 
+### GIT-01 – Hintergrund- und Rasteränderungen veröffentlichen und mergen
+
+- [ ] **Status:** In Bearbeitung
+- **Beschreibung:** Auf ausdrücklichen Nutzerauftrag die geprüften ENV-/GRID-Änderungen committen, nach GitHub pushen und migration/godot in main mergen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Git-Ausführung durch KI (Codex).
+- **Abschlusskriterien:** Aussagekräftiger Commit, erfolgreicher Push und Merge mit erhaltener Historie; lokaler Hauptbranch mit origin/main synchron. Keine persönlichen Daten, Caches oder lokalen Laufzeiten eingecheckt. Git-Ergebnisse nachvollziehbar dokumentiert; offene menschliche Grafikprüfung bleibt separat offen.
+- **Nachweis / nächster Schritt:** origin/main abgerufen: e69a95f enthält bereits den früheren Migrationsstand 5a7adcb mit identischem Dateibaum. Keine offenen Pull Requests gefunden. Aktuelle Veröffentlichung wird vorbereitet; Nutzereinstellungen bleiben erhalten.
+- **GitHub Issue:** Keiner verknüpft.
+
+### GRID-01 – Gleichmässiges physisches Raster wiederherstellen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Ursache der sichtbaren Rasterfehler nativ untersuchen und Raster, Schlange, Nahrung sowie UI gemeinsam und gleichmässig skalieren.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Umsetzung durch KI (Codex).
+- **Abschlusskriterien:** Gemeinsame Zell-/Ursprungsberechnung; unveränderte 24 × 20 logische Zellen. Jede angezeigte Zelle quadratisch mit ganzzahliger Bildpixelgrösse, vollständige gleichmässige Rasterlinien in verschiedenen Fenstergrössen. Zentrierte Spielobjekte und native Maus-/Tastaturbedienung erhalten.
+- **Nachweis:** Ursache nativ reproduziert: Bruchpixelabstände und teilweise verschwundene dünne Linien. BoardLayout teilt Zellzentren und Raster, eine uniforme Transformation passt Welt/Spiel/UI an. In fünf nativen Grössen alle 23 senkrechten/19 waagrechten Linien vollständig, genau ein Bildpixel breit und mit konstantem quadratischem Zellabstand gemessen; Zentren und Maus-/Tastaturbedienung erhalten. Acht Layouttests und 488 integrierte native Kontrollen erfolgreich. Einzelheiten in godot/TESTING.md.
+- **GitHub Issue:** Keiner verknüpft.
+
+### GRID-02 – Themenboden unter dem echten Raster integrieren
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Alle sechs vorhandenen Themen mit ruhigem passendem Boden innerhalb des Spielfelds fortsetzen und harte Paneltrennung abschwächen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Umsetzung durch KI (Codex).
+- **Abschlusskriterien:** Sechs lokale Bodenassets ohne eigenes Raster/Gameplay-Punkte, erkennbare Themen und ausreichender Kontrast. Echter Rasterlayer darüber, unveränderte Skins/Kollisionen; dezente Umrandung. Boden und äussere Umgebung blenden gemeinsam, bestehende Animationen und Schalter bleiben erhalten.
+- **Nachweis:** Sechs neue lokale PNG-Böden ohne Raster/Gameplay-Objekte unter dem echten Raster integriert; Prompts/Herkunft in godot/assets/backgrounds/floors/README.md. Dezente einzelne Umrandung und gemeinsame Fade-Gewichte. 29 Hintergrundtests und native Prüfung aller 30 Skin-/Themenpaare erfolgreich. 24 Stil-/Menübilder in Kontaktbögen sowie sieben Grössen-/Pickerbilder einzeln durch KI betrachtet; keine blockierenden Darstellungsfehler erkannt. Menschliche Beurteilung GRID-04 offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### GRID-03 – Regression und Dokumentation der Korrektur
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Geometrie, tatsächliche Bildpixel und bestehende Funktionen prüfen; Rasterursache, Umsetzung und Grenzen dokumentieren.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; technische Prüfung durch KI (Codex).
+- **Abschlusskriterien:** Geeignete automatisierte Tests und native Aufnahmen erfolgreich; gleiche Rasterpositionen auf allen Themen, keine Doppelraster, Eingaben/Queue/Kollisionen/Highscores erhalten. TODO/JOURNAL/ROADMAP und Bedien-/Testnachweise aktuell. Bestehende uncommittete Arbeit erhalten; kein Commit/Push/Merge.
+- **Nachweis:** Gesamtsuite 183 bestanden/0 fehlgeschlagen; Editorimport und separater Quit-Test erfolgreich. Native integrierte Prüfung 488 und Stilprüfung 66 Kontrollen erfolgreich, beide ohne stderr-Diagnosen. Dokumentation mit Ursache, Methodik, Zwischenfehlern und Grenzen aktualisiert. 36 geschützte Dateien per SHA-256 unverändert, Skins identisch, bisheriger Journaltext erhalten; elf Dokumente/58 lokale Links/49 eindeutige TODO-IDs und git diff --check erfolgreich geprüft. Keine neuen Pygame-/Leistungsbenchmarks; manuelle Prüfung GRID-04 offen. Kein Commit/Push/Merge.
+- **GitHub Issue:** Keiner verknüpft.
+
+### GRID-04 – Raster und Themen im echten Spiel beurteilen
+
+- [ ] **Status:** Bereit
+- **Beschreibung:** Aktuelle Korrektur mit echten Spielrunden, Fensteränderungen und eigenen Anzeigeeinstellungen beurteilen; ergänzt die offene Prüfung ENV-05.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; keine neue menschliche Prüfung gemeldet.
+- **Abschlusskriterien:** Alle Themen/Skins, eigene dunkle Farbe, Animationen Ein/Aus, Pause und längere Runden beurteilt. Fenster ziehen/maximieren und verwendete DPI-/Monitorkonfiguration prüfen; Raster bleibt quadratisch, Nahrung/Schlange sichtbar und Bedienung korrekt. Person, Datum, Gerät und Ergebnisse dokumentiert.
+- **Nachweis / nächster Schritt:** Automatische und native synthetische Prüfungen erfolgreich; tatsächliche menschliche Bedienung, andere Monitore/DPI und zeitliche Wahrnehmung noch offen. Brettgrösse wechselt beim Resize absichtlich in Zellpixel-Stufen. Frühere menschliche Erfolgsmeldung gilt für den älteren Stand 5a7adcb.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ENV-01 – Spielfeld und Themenumgebung trennen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Gemeinsame neutrale Spielfläche mit unverändertem Raster von einer ausschliesslich dekorativen Aussenumgebung trennen; kontrollierte Skalierung ergänzen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Umsetzung durch KI (Codex).
+- **Abschlusskriterien:** 24 × 20 Zellen, 28-Pixel-Raster und lokale Brettkoordinaten unverändert. Dekoration/Texturen/Effekte auch bei Übergängen vollständig ausserhalb der Gameplay-Zone. Fensteränderungen erhalten Proportionen und Eingabekoordinaten. Mechanik, Skins und Highscore-Adapter bleiben erhalten.
+- **Nachweis:** Lokales Brett unverändert, separate WorldEnvironment-Ebene und gemeinsame dunkle Fläche integriert. Native Pixelprüfung über 30 Skin-/Themenpaare sowie Animationen/Übergänge: Gameplay-Pixel identisch. Fenstertransformation bei vier Grössen geprüft; persönliche Daten, Kernregeln und Schlangenrenderer unverändert. Menschliche Beurteilung ENV-05 offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ENV-02 – Sechs lokale Themenwelten und begrenzte Animationen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Cyber Neon, Dschungel, Weltraum, Retro Pixel, Vulkan und Unterwasser nach Bildreferenzen als lokale Umgebungsgrafiken mit dezenten Ausseneffekten umsetzen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Umsetzung durch KI (Codex).
+- **Abschlusskriterien:** Wiedererkennbare Themen, lokale Assets mit Herkunft/Prompts; keine dekorativen Gameplay-Punkte oder fremden Raster. Texturen gecacht, Effekte begrenzt, unsichtbare Animationen inaktiv. Weiche 0,3–0,6-Sekunden-Wechsel auch bei schneller Auswahl korrekt.
+- **Nachweis:** Sechs lokale PNGs mit vollständigen Prompts/Herkunft erstellt und geprüft; 22 Hintergrundtests plus fünf native Umgebungsfälle erfolgreich. Bilder, Ausseneffekte, Cache, 0,45-Sekunden-Tween und schnelle Wechsel geprüft. Seltener degenerierter Randclip behoben; breite Probe danach 235.514 gültige Polygone, null ungültige. Details in godot/TESTING.md.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ENV-03 – Auswahl und gespeicherter Animationsschalter
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Sechs aussagekräftige Vorschauen und Hintergrundanimationen Ein/Aus in den Einstellungen anbieten und dauerhaft speichern.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Umsetzung durch KI (Codex).
+- **Abschlusskriterien:** Maus/Tastatur, Auswahlmarkierung und sofortige Vorschau; alte Hintergrund-IDs bleiben lesbar. Auswahl und Animationsschalter nach erneutem Öffnen erhalten. Aus beendet dekorative Bewegung/Partikel, statische Umgebung bleibt sichtbar; Fehlerbehandlung und eigene Farben bleiben funktionsfähig.
+- **Nachweis:** 27 Preferences- und 36 App-Fälle erfolgreich; nativer Menü-Smoke mit 22 Aktionen/23 Fokusfeldern. Animationsschalter, Legacy-Dateien, Fehler/Retry und Erhalt bei Farbwechsel geprüft. Separater Godot-Prozess lädt Vulkan, Botanik, eigene Farbe und Aus korrekt. Vorschau/Warnung/Farbwähler nativ betrachtet; persönliche Einstellungsdatei unverändert.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ENV-04 – Integration, Bilder, Performance und Dokumentation prüfen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Hintergrundsystem samt Skins, Auflösungen, Steuerung und bestehender Regression prüfen und Ergebnisse dokumentieren.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; technische Prüfung durch KI (Codex).
+- **Abschlusskriterien:** Automatisierte Prüfungen und native Bilder aller Themen/Skins erfolgreich; Skalierung, Übergänge, Animationen-Aus und tatsächliche Daten unverändert geprüft; Performance gemessen mit benannten Grenzen. TODO/JOURNAL/README/ROADMAP aktuell, offene manuelle Prüfung klar benannt. Kein Commit, Push oder Merge.
+- **Nachweis:** Gesamtsuite 166/0, Editorimport/Quit und separater Einstellungs-Neustart erfolgreich. Native 59 Kontrollen und 23 Bilder, vier Fenstergrössen; 25 Renderprofile gemessen. Kurze Schlange etwa 16,5–16,9 ms Mittel; synthetischer Maximalfall mit Animationen 40,5–51,8 ms, keine konstanten 60 FPS nachgewiesen. Keine Renderdiagnosen nach Korrektur. Dokumentation/Journal aktualisiert; detaillierte Methoden/Grenzen in godot/TESTING.md. Kein Commit/Push/Merge.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ENV-05 – Themenwelten im echten Spiel beurteilen
+
+- [ ] **Status:** Bereit
+- **Beschreibung:** Neue Umgebung, Animationen und Fensteranpassung mit echten Spielrunden und Geräten beurteilen; vorheriger erfolgreicher Nutzerbericht betrifft den Stand vor diesem Hintergrundsystem.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet.
+- **Abschlusskriterien:** Tatsächliche Themen-/Skinwechsel, Ein/Aus, Pause, schnelle Eingaben, Wachstum/Kollisionen, Highscore und vollständiger Neustart; Fenster/DPI und längere Runden beurteilt. Datum, Person, Gerät und Ergebnisse dokumentiert, allfällige Fehler erfasst.
+- **Nachweis / nächster Schritt:** Automatisierte/nativ gerenderte Nachweise in godot/TESTING.md; menschliche Durchführung für diesen Stand noch nicht gemeldet. Besonders lange Schlangen und eigene dunkle Farben auf Lesbarkeit/Performance prüfen.
+- **GitHub Issue:** Keiner verknüpft.
+
 ### ART-01 – Runde Schlange und verbesserte Fressreaktion
 
 - [x] **Status:** Abgeschlossen

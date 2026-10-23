@@ -21,7 +21,14 @@ func run() -> Dictionary:
 		test_failed_replacement_preserves_last_saved_bytes,
 		test_legacy_color_is_loaded_without_rewriting, test_preset_colors_round_trip,
 		test_custom_color_is_restored_and_opaque, test_invalid_colors_preserve_saved_file,
-		test_id_only_selection_preserves_custom_color]
+		test_id_only_selection_preserves_custom_color,
+		test_world_catalog_keeps_neutral_surface_and_stable_ids,
+		test_legacy_background_animations_default_without_rewriting,
+		test_background_animation_toggle_round_trip,
+		test_invalid_animation_values_load_read_only,
+		test_invalid_animation_values_cannot_change_selection,
+		test_existing_selection_calls_preserve_animation_choice,
+		test_failed_animation_save_retains_session_choice]
 	for method in cases:
 		_current = method.get_method()
 		var before: int = _failures.size()
@@ -142,8 +149,9 @@ func test_corrupt_file_is_preserved_on_load_and_save() -> void:
 	var store := Store.new()
 	_expect(not store.load_preferences(path), "Corrupt file must not be accepted.")
 	_expect(not store.error_message.is_empty(), "Corrupt file needs an actionable warning.")
-	_expect(not store.save_selection("ember", "starlight"), "A corrupt existing file must never be overwritten.")
+	_expect(not store.save_selection("ember", "starlight", Color("8ac68a"), false), "A corrupt existing file must never be overwritten.")
 	_expect(store.skin_id == "ember" and store.background_id == "starlight", "Temporary session selection remains available.")
+	_expect(not store.background_animations, "A corrupt existing file must not prevent a session-only animation choice.")
 	_expect(FileAccess.get_file_as_string(path) == contents, "Original bytes must remain unchanged.")
 
 
@@ -210,13 +218,14 @@ func test_failed_replacement_preserves_last_saved_bytes() -> void:
 	if OS.has_feature("windows"):
 		var held_open := FileAccess.open(path, FileAccess.READ)
 		_expect(held_open != null, "Fixture must be held open for the replacement test.")
-		_expect(not store.save_selection("ember", "starlight"), "Locked target must report a replacement failure.")
+		_expect(not store.save_selection("ember", "starlight", null, false), "Locked target must report a replacement failure.")
 		if held_open != null:
 			held_open.close()
 		_expect(FileAccess.get_file_as_string(path) == contents, "Failed replacement must retain the previous file bytes.")
 		_expect(store.save_selection("ember", "starlight"), "An unlocked target must support retry.")
 		var second := Store.new()
 		_expect(second.load_preferences(path) and second.skin_id == "ember", "Retry must persist the current selection.")
+		_expect(not second.background_animations, "Retry must persist the session-only animation choice after unlocking.")
 
 
 func test_legacy_color_is_loaded_without_rewriting() -> void:
@@ -278,3 +287,95 @@ func test_id_only_selection_preserves_custom_color() -> void:
 	store.save_selection("scales", "lagoon")
 	var other := Store.new()
 	_expect(other.load_preferences(path) and other.snake_color.is_equal_approx(chosen), "Changing a pattern/background must retain the chosen color.")
+
+
+func test_world_catalog_keeps_neutral_surface_and_stable_ids() -> void:
+	var expected: Dictionary = {"classic": "Cyber Neon", "garden": "Dschungel", "starlight": "Weltraum",
+		"paper": "Retro Pixel", "dusk": "Vulkan", "lagoon": "Unterwasser"}
+	_expect(Catalog.BACKGROUND_IDS.size() == expected.size(), "Exactly the six commissioned worlds must be available.")
+	var assets: Array[String] = []
+	for identifier in Catalog.BACKGROUND_IDS:
+		var palette: Dictionary = Catalog.background(identifier)
+		_expect(expected.has(identifier) and palette["label"] == expected[identifier], "Existing IDs must map to the intended new theme.")
+		_expect(palette["board"] == Catalog.GAMEPLAY_SURFACE and palette["surface"] == Catalog.GAMEPLAY_SURFACE,
+			"All worlds must share the same neutral gameplay surface.")
+		_expect(palette["grid"] == Catalog.GAMEPLAY_GRID, "The real grid must remain equally visible in all worlds.")
+		for key in ["asset", "preview", "effect", "frame_style"]:
+			_expect(palette.get(key) is String and not str(palette[key]).is_empty(), "A world requires nonempty metadata: " + key)
+		var asset: String = str(palette.get("asset", ""))
+		_expect(asset.begins_with("res://assets/backgrounds/") and asset.ends_with(".png"), "Worlds use local PNG assets.")
+		_expect(not assets.has(asset), "Each world requires its own environment image.")
+		assets.append(asset)
+
+
+func test_legacy_background_animations_default_without_rewriting() -> void:
+	var path := _new_path()
+	for identifier in Catalog.BACKGROUND_IDS:
+		_write(path, "[appearance]\nskin_id=\"floral\"\nbackground_id=\"%s\"\nsnake_color=Color(0.2, 0.4, 0.6, 1)\n" % identifier)
+		var original: String = FileAccess.get_file_as_string(path)
+		var store := Store.new()
+		_expect(store.load_preferences(path), "Every previous background ID must remain readable without migration writes.")
+		_expect(store.background_id == identifier and store.background_animations, "Legacy ID must be retained and optional animation flag default to enabled.")
+		_expect(store.skin_id == "floral" and store.snake_color.is_equal_approx(Color(0.2, 0.4, 0.6)), "New worlds must not reset existing skin/color choices.")
+		_expect(FileAccess.get_file_as_string(path) == original, "Loading older preferences must preserve all bytes.")
+
+
+func test_background_animation_toggle_round_trip() -> void:
+	var path := _new_path()
+	var store := Store.new()
+	store.load_preferences(path)
+	for identifier in Catalog.BACKGROUND_IDS:
+		for enabled in [false, true]:
+			_expect(store.save_selection("scales", identifier, Color("d47257"), enabled), "Both animation choices must save for every world.")
+			var other := Store.new()
+			_expect(other.load_preferences(path) and other.background_animations == enabled, "Animation choice must survive a fresh store instance.")
+			_expect(other.background_id == identifier and other.skin_id == "scales", "Animation setting must persist with existing cosmetic fields.")
+			_expect(other.snake_color.is_equal_approx(Color("d47257")), "Animation setting cannot alter snake color.")
+
+
+func test_invalid_animation_values_load_read_only() -> void:
+	var path := _new_path()
+	for invalid in ["\"false\"", "0", "1.0", "[]"]:
+		_write(path, "[appearance]\nskin_id=\"floral\"\nbackground_id=\"lagoon\"\nbackground_animations=%s\n" % invalid)
+		var original: String = FileAccess.get_file_as_string(path)
+		var store := Store.new()
+		_expect(not store.load_preferences(path), "Wrong animation setting types must produce a warning.")
+		_expect(store.background_animations and not store.error_message.is_empty(), "An invalid animation flag uses a safe enabled default and explains the issue.")
+		_expect(store.skin_id == "floral" and store.background_id == "lagoon", "Invalid optional flag cannot discard valid IDs.")
+		_expect(FileAccess.get_file_as_string(path) == original, "Invalid saved animation types must remain unchanged until explicit selection.")
+
+
+func test_invalid_animation_values_cannot_change_selection() -> void:
+	var path := _new_path()
+	var store := Store.new()
+	store.load_preferences(path)
+	store.save_selection("classic", "classic", Color("e5234d"), false)
+	var original: String = FileAccess.get_file_as_string(path)
+	for invalid in ["false", 0, 1, 1.0, [], {}]:
+		_expect(not store.save_selection("floral", "garden", Color("338877"), invalid), "Non-boolean animation save requests must be rejected.")
+		_expect(store.skin_id == "classic" and store.background_id == "classic" and not store.background_animations,
+			"Rejected requests cannot partially change active cosmetic choices.")
+		_expect(store.snake_color == Color("e5234d"), "Rejected animation requests cannot change snake color.")
+		_expect(FileAccess.get_file_as_string(path) == original, "Rejected animation requests cannot modify saved bytes.")
+
+
+func test_existing_selection_calls_preserve_animation_choice() -> void:
+	var path := _new_path()
+	var store := Store.new()
+	store.load_preferences(path)
+	store.save_selection("classic", "classic", Color("9155c7"), false)
+	_expect(store.save_selection("ember", "paper"), "Existing two-argument calls must remain supported.")
+	_expect(not store.background_animations and store.snake_color == Color("9155c7"), "Changing IDs must retain color and disabled animation choice.")
+	_expect(store.save_selection("arctic", "dusk", Color("5ca9d7")), "Existing three-argument color calls must remain supported.")
+	var other := Store.new()
+	_expect(other.load_preferences(path) and not other.background_animations, "Omitted animation argument must preserve the saved false value.")
+	_expect(store.load_preferences(_new_path()) and store.background_animations, "Loading a missing file resets the previous disabled choice to its default.")
+
+
+func test_failed_animation_save_retains_session_choice() -> void:
+	var path: String = "user://animation_missing_parent_%s/appearance.cfg" % Time.get_ticks_usec()
+	var store := Store.new()
+	store.load_preferences(path)
+	_expect(not store.save_selection("floral", "lagoon", Color("94a5d6"), false), "Missing target directory must report the actual write failure.")
+	_expect(not store.background_animations and store.background_id == "lagoon", "A disk failure must keep the requested session-only animation and world choice usable.")
+	_expect(not store.error_message.is_empty(), "Session-only animation choice needs a visible persistence warning.")

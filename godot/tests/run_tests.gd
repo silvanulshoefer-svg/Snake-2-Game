@@ -8,14 +8,15 @@ func _run() -> void:
 	var passed: int = 0
 	var failures: Array[String] = []
 	for path in ["res://tests/test_rules.gd", "res://tests/test_scores.gd", "res://tests/test_preferences.gd",
-			"res://tests/test_backgrounds.gd", "res://tests/test_app.gd", "res://tests/test_presentation.gd"]:
+			"res://tests/test_backgrounds.gd", "res://tests/test_app.gd", "res://tests/test_presentation.gd",
+			"res://tests/test_environment.gd", "res://tests/test_grid_layout.gd"]:
 		var script = load(path)
 		if script == null or not script.can_instantiate():
 			failures.append("Test suite could not be loaded: " + path)
 			continue
 		var suite = script.new()
 		var result: Dictionary
-		if path.ends_with("test_app.gd") or path.ends_with("test_presentation.gd"):
+		if path.ends_with("test_app.gd") or path.ends_with("test_presentation.gd") or path.ends_with("test_environment.gd"):
 			result = await suite.run(self)
 		else:
 			result = suite.run()

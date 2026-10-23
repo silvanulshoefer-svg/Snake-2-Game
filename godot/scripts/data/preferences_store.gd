@@ -9,6 +9,7 @@ const LEGACY_BASE_COLORS := {"classic": Color("46d6a0"), "arctic": Color("79d9f1
 var skin_id: String = "classic"
 var background_id: String = "classic"
 var snake_color: Color = Color("47ca91")
+var background_animations: bool = true
 var error_message: String = ""
 var _path: String = DEFAULT_PATH
 var _config: ConfigFile = ConfigFile.new()
@@ -20,6 +21,7 @@ func load_preferences(path: String = DEFAULT_PATH) -> bool:
 	skin_id = "classic"
 	background_id = "classic"
 	snake_color = Color("47ca91")
+	background_animations = true
 	error_message = ""
 	_may_save = true
 	_config = ConfigFile.new()
@@ -45,14 +47,19 @@ func load_preferences(path: String = DEFAULT_PATH) -> bool:
 	var valid_color: bool = valid_snake_color(color_value)
 	if valid_color:
 		snake_color = Color(color_value, 1.0)
-	if not valid_skin or not valid_background or not valid_color:
+	var animation_value: Variant = _config.get_value("appearance", "background_animations", true)
+	var valid_animations: bool = animation_value is bool
+	if valid_animations:
+		background_animations = animation_value
+	if not valid_skin or not valid_background or not valid_color or not valid_animations:
 		# Loading is read-only: a future/unknown selection is not silently rewritten.
-		error_message = "Ungültiges Design oder ungültige Farbe: Standardwert wird verwendet. Erneute Auswahl zum Speichern."
+		error_message = "Ungültige Designeinstellung: Standardwert wird verwendet. Erneute Auswahl zum Speichern."
 		return false
 	return true
 
 
-func save_selection(new_skin_id: String, new_background_id: String, new_color: Variant = null) -> bool:
+func save_selection(new_skin_id: String, new_background_id: String, new_color: Variant = null,
+		new_background_animations: Variant = null) -> bool:
 	if not Catalog.valid_skin(new_skin_id) or not Catalog.valid_background(new_background_id):
 		error_message = "Dieses Design ist nicht verfügbar. Bitte eine vorhandene Auswahl verwenden."
 		return false
@@ -60,16 +67,22 @@ func save_selection(new_skin_id: String, new_background_id: String, new_color: V
 	if not valid_snake_color(selected_color):
 		error_message = "Diese Farbe ist nicht gültig. Bitte eine normale RGB-Farbe auswählen."
 		return false
+	var selected_animations: Variant = background_animations if new_background_animations == null else new_background_animations
+	if not selected_animations is bool:
+		error_message = "Hintergrundanimationen müssen ein- oder ausgeschaltet sein."
+		return false
 	# A failed disk write must not prevent the selected appearance during this session.
 	skin_id = new_skin_id
 	background_id = new_background_id
 	snake_color = Color(selected_color, 1.0)
+	background_animations = selected_animations
 	if not _may_save:
 		error_message = "Die vorhandene Design-Datei ist fehlerhaft und wird nicht überschrieben. Auswahl gilt nur für diese Sitzung."
 		return false
 	_config.set_value("appearance", "skin_id", skin_id)
 	_config.set_value("appearance", "background_id", background_id)
 	_config.set_value("appearance", "snake_color", snake_color)
+	_config.set_value("appearance", "background_animations", background_animations)
 	# Commit through a same-directory temporary file. Failed writes/replacements
 	# leave the last successful file intact; only our own temporary file is removed.
 	var temporary_path: String = _path + ".tmp_%s_%s" % [OS.get_process_id(), Time.get_ticks_usec()]

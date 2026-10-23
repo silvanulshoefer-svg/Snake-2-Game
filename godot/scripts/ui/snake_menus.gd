@@ -136,6 +136,12 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, WINDOW_SIZE), NAVY)
 	elif _screen in ["pause", "game_over"]:
 		draw_rect(Rect2(Vector2.ZERO, WINDOW_SIZE), Color(0.016, 0.039, 0.082, 0.78))
+	if _screen in ["playing", "dying", "pause", "game_over"]:
+		# Detailed environments may extend behind the HUD, but these quiet
+		# backings stay outside the unchanged local gameplay rectangle.
+		var backing: StyleBoxFlat = _style(Color(0.025, 0.060, 0.100, 0.95), 12, BORDER)
+		draw_style_box(backing, Rect2(16, 12, 704, 78))
+		draw_style_box(backing, Rect2(16, 678, 704, 36))
 	if _screen == "main" and _hero_style != null:
 		draw_style_box(_hero_style, Rect2(32, 112, 672, 244))
 		_draw_hero_snake()
@@ -531,9 +537,13 @@ func _settings_menu() -> void:
 	_appearance_row("skin", Catalog.SKIN_IDS, skin_id, background_id, 386)
 	_settings_heading("HINTERGRUND", str(Catalog.background(background_id)["label"]), 477)
 	_appearance_row("background", Catalog.BACKGROUND_IDS, skin_id, background_id, 501)
-	if str(_data.get("preferences_error", "")).is_empty() and str(_data.get("database_error", "")).is_empty():
-		_wrapped("Farbe, Muster und Hintergrund werden gespeichert. Tempo gilt für diese Sitzung.",
-			Rect2(34, 590, 668, 31), MUTED, 11)
+	var animation_row: VBoxContainer = _vbox(Rect2(32, 587, 672, 34), 0)
+	var enabled: bool = bool(_data.get("background_animations", true))
+	var animation_button: Button = _button(animation_row, "background_animations",
+		"Hintergrundanimationen: " + ("Ein" if enabled else "Aus"), 34)
+	animation_button.add_theme_font_size_override("font_size", 13)
+	animation_button.tooltip_text = "Nur die dekorative Umgebung wird bewegt. Diese Einstellung wird gespeichert."
+	_selection_style(animation_button, enabled)
 	var back: VBoxContainer = _vbox(Rect2(32, 630, 672, 42), 0)
 	_button(back, "main", "Zurück zum Hauptmenü", 42)
 
@@ -651,9 +661,11 @@ func _appearance_row(kind: String, identifiers: Array, skin_id: String, backgrou
 		button.tooltip_text = str(palette["label"]) + (" · ausgewählt" if active else " · auswählen")
 		_selection_style(button, active)
 		var preview = Preview.new()
+		preview.name = "ThemePreview" if not is_skin else "SkinPreview"
 		preview.skin_id = identifier if is_skin else skin_id
 		preview.background_id = background_id if is_skin else identifier
 		preview.snake_color = _current_snake_color()
+		preview.show_snake = is_skin
 		preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		button.add_child(preview)
 		_preview_controls.append(preview)
@@ -673,11 +685,20 @@ func _database_warning() -> void:
 	var playing: bool = _screen in ["playing", "dying"]
 	var rect := Rect2(32, 43, 235, 44) if playing else Rect2(32, 618, 672, 48)
 	if _screen == "settings":
-		rect = Rect2(32, 586, 672, 35)
+		# Keep the toggle accessible; use the introductory line for warnings.
+		rect = Rect2(32, 171, 672, 31)
 	var panel: Panel = _panel(rect, Color("301f2b"))
 	panel.add_theme_stylebox_override("panel", _style(Color("301f2b"), 9, Color("6b424d")))
-	_wrapped(message, Rect2(rect.position + Vector2(12, 5), rect.size - Vector2(24, 10)),
-		Color("edb9bb"), 11 if playing or _screen == "settings" else 13)
+	if _screen == "settings":
+		var warning: Label = _label(_content, message,
+			Rect2(rect.position + Vector2(12, 3), rect.size - Vector2(24, 6)), 11, Color("edb9bb"))
+		warning.clip_text = true
+		warning.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		warning.tooltip_text = message
+		warning.mouse_filter = Control.MOUSE_FILTER_PASS
+	else:
+		_wrapped(message, Rect2(rect.position + Vector2(12, 5), rect.size - Vector2(24, 10)),
+			Color("edb9bb"), 11 if playing else 13)
 
 
 func _footer() -> void:
