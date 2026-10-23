@@ -19,12 +19,12 @@ Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ur
 
 ### GIT-01 – Hintergrund- und Rasteränderungen veröffentlichen und mergen
 
-- [ ] **Status:** In Bearbeitung
+- [x] **Status:** Abgeschlossen
 - **Beschreibung:** Auf ausdrücklichen Nutzerauftrag die geprüften ENV-/GRID-Änderungen committen, nach GitHub pushen und migration/godot in main mergen.
 - **Priorität:** Nicht festgelegt.
 - **Zuständige Person:** Nicht zugeordnet; Git-Ausführung durch KI (Codex).
 - **Abschlusskriterien:** Aussagekräftiger Commit, erfolgreicher Push und Merge mit erhaltener Historie; lokaler Hauptbranch mit origin/main synchron. Keine persönlichen Daten, Caches oder lokalen Laufzeiten eingecheckt. Git-Ergebnisse nachvollziehbar dokumentiert; offene menschliche Grafikprüfung bleibt separat offen.
-- **Nachweis / nächster Schritt:** origin/main abgerufen: e69a95f enthält bereits den früheren Migrationsstand 5a7adcb mit identischem Dateibaum. Keine offenen Pull Requests gefunden. Aktuelle Veröffentlichung wird vorbereitet; Nutzereinstellungen bleiben erhalten.
+- **Nachweis:** Commit 064211d mit 54 Projektdateien erstellt und nach origin/migration/godot gepusht. Pull Request #4 konfliktfrei mit Merge-Commit 1233cb5 nach main übernommen; lokaler Hauptbranch per Fast-Forward aktualisiert. Dateibaum des Merge identisch mit dem geprüften Feature-Commit. Persönliche Daten, Caches und Laufzeiten ausgeschlossen; offene menschliche Prüfung GRID-04/ENV-05 unverändert. Abschlussnachtrag in JOURNAL.md.
 - **GitHub Issue:** Keiner verknüpft.
 
 ### GRID-01 – Gleichmässiges physisches Raster wiederherstellen
