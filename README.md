@@ -1,16 +1,37 @@
 # Snake 2.0 – Informatik-Schulprojekt
 
-Robin und Silvan entwickeln als Zweiergruppe eine Snake-Adaption. Das Spiel entsteht von Grund auf neu; ein bestehendes Open-Source-Spiel wird nicht übernommen. Die KI übernimmt die Programmierung. Robin und Silvan prüfen das Grundspiel gemeinsam; weitere Zuständigkeiten sind offen. Tatsächliche menschliche Beiträge und KI-Einsatz werden getrennt dokumentiert.
+Robin und Silvan entwickeln als Zweiergruppe für den Informatikunterricht eine Snake-Adaption. Das Spiel entsteht von Grund auf neu; ein bestehendes Open-Source-Spiel wird nicht übernommen. OpenAI Codex unterstützt als KI-Agent und übernimmt den grössten Teil der Programmierung. Das Team hat wenig Programmiererfahrung; Aufbau und Änderungen sollen deshalb verständlich und nachvollziehbar bleiben. Robin und Silvan prüfen das Grundspiel gemeinsam; weitere Zuständigkeiten sind offen. Tatsächliche menschliche Beiträge und KI-Einsatz werden getrennt dokumentiert.
 
-## Ziel und geplante Funktionen
+## Aktueller Entwicklungsstand
 
 Snake 2.0 erweitert das klassische Grundspiel um eine dunkle Arcade-Oberfläche mit Neon-Akzenten, gerundeter Schlange, animierter Darstellung und kleinen Apfelpartikeln. Dazu kommen vollständige Menüs, drei Schwierigkeitsgrade und dauerhaft gespeicherte SQLite-Highscores. Die bisherige Rasterlogik mit Wachstum, Umkehrsperre und Kollisionen bleibt erhalten.
 
-Später geplant: Gegner, Power-ups und weitere Spielmodi. Diese Erweiterungen sind noch nicht implementiert. Sound ist derzeit nicht vorhanden; deshalb gibt es keinen Lautstärkeregler.
+Stand der Bestandsprüfung: **23.10.2026**. Künftige Entwicklungsbereiche stehen offen in [ROADMAP.md](ROADMAP.md); ihre konkreten Funktionen entscheidet das Team später. Sound ist derzeit nicht vorhanden; deshalb gibt es keinen Lautstärkeregler.
+
+| Einordnung | Überprüfbarer Stand |
+|---|---|
+| Implementiert und getestet | Klassische Mechanik, sechs Ansichten, Menübedienung mit simulierten Ereignissen, drei Geschwindigkeiten, Darstellung/Effekte und SQLite-System. Am 23.10.2026 erneut 83 automatisierte Tests erfolgreich. Frühere KI-Bildprüfung, unsichtbarer nativer Start und synthetische Performance-Messungen sind für den 22.10. dokumentiert. |
+| Implementiert, aber in dieser Hinsicht nicht getestet | VS-Code-F5-Konfiguration ist vorhanden und JSON geprüft; tatsächlicher F5-Start ist nicht nachgewiesen. Echte menschliche Bedienung und andere Bildschirm-Skalierungen wurden nicht als bestanden dokumentiert. |
+| Teilweise erledigt | Entwicklungsumgebung und Abschlussvorbereitung: lokale Laufzeit, Dokumentation und technische Nachweise vorhanden; Zweitgeräteprüfung, menschliche Abnahme und schulische Abschlussangaben fehlen. |
+| Geplante konkrete Arbeit | Gemeinsame menschliche Abnahme nach TESTING.md und Vervollständigung der bekannten organisatorischen Restaufgaben; siehe TODO.md. |
+| Noch nicht entschieden | Konkrete Gegner, Power-ups/Fähigkeiten, zusätzliche Spielmodi, Maps/Level, Sound/Musik und weitere Erweiterungen. Projektlizenz und weitere Zuständigkeiten/Prioritäten sind ebenfalls offen. |
+
+Im aktuellen Code sind keine teilweise begonnenen Gegner-, Power-up-, Map-, zusätzlichen Modus- oder Soundsysteme enthalten. Fehlende Erweiterungen sind kein Fehler des bestehenden Grundspiels. Die Einstellungen gelten nur für die App-Sitzung; alle Geschwindigkeiten teilen dieselbe Rangliste. Eine menschliche Endabnahme wird aus den automatisierten Tests nicht abgeleitet.
+
+## Technologien
+
+| Technologie | Verwendung / geprüfte Version |
+|---|---|
+| Python | Programmiersprache; lokale Tests mit 3.13.9 (64 Bit). |
+| Pygame | Fenster, Grafik, Eingaben und Zeitsteuerung; einzige pip-Abhängigkeit, Version 2.6.1. |
+| SQLite / sqlite3 | Dauerhafte lokale Highscores über die Python-Standardbibliothek; geprüfte SQLite-Version 3.50.4. |
+| unittest | Automatisierte Tests aus der Python-Standardbibliothek. |
+| VS Code / Git / GitHub | Entwicklungsumgebung, Versionsverwaltung und vorgeschlagener Review-Ablauf. F5 und Team-Workflow sind nicht als menschlich erprobt dokumentiert. |
 
 ## Organisation
 
-- [TODO.md](TODO.md): Aufgaben mit Status, Zuständigkeit und Abschlusskriterien
+- [ROADMAP.md](ROADMAP.md): langfristige Bereiche, aktueller Stand und offene Teamentscheidungen
+- [TODO.md](TODO.md): konkrete Aufgaben mit Status, Kriterien, Priorität, Zuständigkeit und Issue-Feld; historische Einträge bleiben erhalten
 - [JOURNAL.md](JOURNAL.md): Arbeitsjournal mit KI-Nachweis
 - [AGENTS.md](AGENTS.md): Regeln für KI-Agenten
 - [TESTING.md](TESTING.md): tatsächlich ausgeführte Prüfungen und offene manuelle Tests
@@ -66,7 +87,7 @@ Bei `No module named pygame` die Abhängigkeiten mit genau dem Interpreter insta
 - **Roter Apfel:** ein Segment Wachstum und ein Punkt. Der nächste Apfel erscheint ausschliesslich auf einer freien Zelle.
 - Eine Kollision mit Wand oder Körper beendet die Runde. Eine Schwanzzelle darf betreten werden, wenn sie im selben Schritt frei wird.
 - **ESC oder P:** pausieren/fortsetzen. Das Pausenmenü bietet zusätzlich Neustart und Hauptmenü. Bei Fokusverlust pausiert das Spiel automatisch und muss bewusst fortgesetzt werden.
-- Nach Game Over Namen eingeben und mit **Enter** im Namensfeld oder **Speichern** in die Highscore-Liste eintragen. Danach **Erneut spielen** oder **Hauptmenü** wählen. Erneutes Speichern derselben Runde ist gesperrt. Ungespeicherte Ergebnisse werden beim Verlassen oder Neustart verworfen.
+- Nach Game Over Namen eingeben und mit **Enter** im Namensfeld oder **Punktestand speichern** in die Highscore-Liste eintragen. Danach **Neu starten** oder **Hauptmenü** wählen. Erneutes Speichern derselben Runde ist gesperrt. Ungespeicherte Ergebnisse werden beim Verlassen oder Neustart verworfen.
 - Jede neue Runde beginnt mit drei Segmenten und null Punkten.
 - Ist das gesamte Brett gefüllt, endet die Runde erfolgreich und kann neu gestartet werden.
 - Zum Beenden das Fenster schliessen.
@@ -121,22 +142,33 @@ Die Logik verwendet Rasterkoordinaten; nur die Darstellung rechnet in Pixel um u
 .\.venv\Scripts\python.exe -m unittest discover -v
 ```
 
-Ergebnisse, Grenzen und manueller Testplan stehen in [TESTING.md](TESTING.md). Die menschliche Abnahme durch Robin und Silvan ist noch offen.
+Ergebnisse, Grenzen und manueller Testplan stehen in [TESTING.md](TESTING.md). Der neue Testlauf vom 23.10.2026 ist zusätzlich in [JOURNAL.md](JOURNAL.md) dokumentiert: 18 Modell-, 40 App-/Eingabe-, 18 SQLite- und 7 Darstellungs-/Effekttests. Die menschliche Abnahme durch Robin und Silvan ist noch offen. F5, ein zweites Gerät und die früheren Bild-/Performance-Prüfungen wurden bei der heutigen Organisationsarbeit nicht erneut praktisch geprüft.
 
 ## Zusammenarbeit auf GitHub – Vorschlag
 
 1. Pro abgegrenzter Aufgabe ein Issue mit TODO-ID, Beschreibung, Abschlusskriterien und Testplan erstellen. Zuständigkeit erst nach Teamabsprache vergeben und in Issue und TODO gleich halten.
-2. Pro Aufgabe einen Branch von `main` erstellen, beispielsweise `docs/V-01-projektorganisation` oder später `feature/P-01-powerups`.
-3. Kleine, zusammenhängende Commits mit aussagekräftigen Nachrichten erstellen, etwa `docs: Projektorganisation und Arbeitsjournal einrichten` oder später `feat: zeitlich begrenzten Geschwindigkeitsbonus ergänzen`.
+2. Pro ausdrücklich beauftragter Aufgabe einen passenden Branch verwenden, beispielsweise `docs/ORG-01-projektorganisation`. Den Ausgangsbranch entsprechend dem tatsächlichen Repository-Stand wählen; keine fremden Änderungen überschreiben.
+3. Kleine, zusammenhängende Commits mit aussagekräftigen Nachrichten erstellen, etwa `docs: Roadmap und Projektorganisation aktualisieren` oder `test: bestehende Menünavigation prüfen`. Commit, Push und Merge benötigen jeweils einen ausdrücklichen Auftrag.
 4. Einen Pull Request mit Issue-Verweis, Änderungen, tatsächlich ausgeführten Tests und offenen Problemen erstellen. Ein anderes Teammitglied prüft ihn vor dem Zusammenführen. Branch-Schutz für `main` mit Review-Pflicht nach Möglichkeit einrichten.
 5. Robin und Silvan verwenden jeweils ihr eigenes GitHub-Konto und ihre korrekte Git-Autoridentität. Gemeinsame Arbeit mit Zustimmung über `Co-authored-by` und im Journal dokumentieren. Bei Squash-Merges beteiligte Autoren erhalten. Issues, PRs und Journal sollen die tatsächlichen Beiträge beider Personen nachvollziehbar machen. Von der KI erstellten Code als KI-Beitrag ausweisen; keine menschliche Programmierleistung behaupten, die nicht erbracht wurde.
 6. Nach Prüfung TODO und Journal aktualisieren. Fehler mit Reproduktionsschritten, erwartetem und tatsächlichem Verhalten als Issue erfassen. KI-Einsatz im Journal und im betreffenden PR nennen; menschliche Prüfung festhalten.
 
-Dies ist ein Vorschlag: Issues, Branches, PRs und GitHub-Einstellungen wurden hierdurch noch nicht angelegt oder geändert.
+Die Beschreibung ist ein Vorschlag und erstellt selbst keine Issues, Branches, PRs oder GitHub-Einstellungen. Die lesende Issue-Suche am 23.10.2026 lieferte für das Repository keine Treffer; deshalb sind derzeit keine konkreten Issue-Nummern in TODO.md verknüpft. Bereits tatsächlich durchgeführte Git-Arbeiten bleiben im Journal dokumentiert.
+
+## Ablauf für zukünftige Funktionen
+
+1. Robin und Silvan entscheiden und beauftragen den gewünschten Umfang.
+2. Codex hält einen grundlegenden Beschluss in ROADMAP.md fest; ungeklärte Bereiche bleiben offen.
+3. Für die beschlossene Funktion entstehen konkrete TODO-Aufgaben mit überprüfbaren Kriterien und bekannten Zuständigkeiten.
+4. Codex prüft die Integration in die bestehende Architektur, setzt den Auftrag um und führt passende Tests aus.
+5. TODO und JOURNAL werden automatisch aktualisiert, ROADMAP und README bei Bedarf. Ausstehende menschliche Tests bleiben klar offen.
+6. Nach eurer Prüfung erfolgen Commit, Push oder Merge nur auf euren ausdrücklichen Auftrag.
 
 ## Noch zu klären
 
-- Weitere Aufgabenverteilung zwischen Robin und Silvan
+- Genauer Schulauftrag und Bewertungsraster; im Repository nicht vorhanden
+- Weitere Aufgabenverteilung und Prioritäten zwischen Robin und Silvan
 - Lizenz des neuen Projektcodes
 - Schulische Vorgaben zum KI-Einsatz
-- Pflichtumfang, Prioritäten, Abgabetermin und Präsentationsvorgaben
+- Pflichtumfang, Abgabetermin sowie Präsentations- und Fachgesprächsvorgaben
+- Ergebnisse der noch offenen gemeinsamen menschlichen Abnahme
