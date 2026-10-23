@@ -408,7 +408,10 @@ func test_all_backgrounds_are_distinct_and_cached() -> void:
 		view.set_appearance("classic", identifier)
 		_expect(view.background_id == identifier and view._backdrop.design_id == identifier, "Selected background must reach the separate backdrop node.")
 		patterns.append(view._backdrop.palette["pattern"])
-	_expect(patterns[0] != patterns[1] and patterns[1] != patterns[2] and patterns[0] != patterns[2], "All three backgrounds must select distinct procedural designs.")
+	var unique: Dictionary = {}
+	for pattern in patterns:
+		unique[pattern] = true
+	_expect(unique.size() == 6, "All six worlds must have distinct theme metadata.")
 	_expect(view._backdrop.get_instance_id() == backdrop_id and view.get_child_count() == 1, "Changing designs must reuse the same cached background node.")
 	view.free()
 

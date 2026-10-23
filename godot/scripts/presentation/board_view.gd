@@ -7,8 +7,9 @@ signal death_finished
 const Catalog = preload("res://scripts/data/appearance_catalog.gd")
 const Background = preload("res://scripts/presentation/board_background.gd")
 const Art = preload("res://scripts/presentation/snake_art.gd")
-const BOARD_RECT := Rect2(32, 106, 672, 560)
-const CELL_SIZE := 28.0
+const Layout = preload("res://scripts/presentation/board_layout.gd")
+const BOARD_RECT := Layout.BOARD_RECT
+const CELL_SIZE := Layout.CELL_SIZE
 const CORAL := Color("ff7785")
 const MAX_PARTICLES := 80
 const MAX_FOOD_GHOSTS := 4
@@ -48,6 +49,7 @@ var _backdrop: Node2D
 var _ribbon_mesh: ArrayMesh
 var _pattern_batch: MultiMesh
 var _pattern_mesh: ArrayMesh
+var _environment_weights: Dictionary = {}
 
 
 func _init() -> void:
@@ -77,7 +79,18 @@ func set_appearance(selected_skin: String, selected_background: String,
 	# commands can still query its AABB before this frame's redraw replaces
 	# them. No instances are visible and no motif is drawn for a solid skin.
 	_backdrop.set_design(background_id)
+	if not _environment_weights.is_empty():
+		_backdrop.set_theme_weights(_environment_weights)
 	queue_redraw()
+
+
+func set_environment_weights(weights: Dictionary) -> void:
+	_environment_weights = weights.duplicate()
+	_backdrop.set_theme_weights(_environment_weights)
+
+
+func set_display_scale(value: float) -> void:
+	_backdrop.set_display_scale(value)
 
 
 func reset_visuals(rules) -> void:
@@ -369,4 +382,4 @@ func _emit_sparks(center: Vector2) -> void:
 
 
 func _center(cell: Vector2i) -> Vector2:
-	return BOARD_RECT.position + (Vector2(cell) + Vector2(0.5, 0.5)) * CELL_SIZE
+	return Layout.cell_center(cell)

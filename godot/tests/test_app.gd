@@ -6,6 +6,7 @@ const MainScene = preload("res://scenes/main.tscn")
 const Rules = preload("res://scripts/core/snake_rules.gd")
 const Router = preload("res://scripts/input/input_router.gd")
 const Catalog = preload("res://scripts/data/appearance_catalog.gd")
+const Layout = preload("res://scripts/presentation/board_layout.gd")
 
 var _tree: SceneTree
 var _passed: int = 0
@@ -53,6 +54,11 @@ func run(tree: SceneTree) -> Dictionary:
 		"test_color_picker_preview_keeps_popup_control_alive",
 		"test_invalid_colors_and_stale_color_events_are_ignored",
 		"test_pending_color_commits_on_leaving_settings",
+		"test_environment_uses_unchanged_board_coordinates",
+		"test_background_animation_toggle_persists_and_preserves_game",
+		"test_background_animation_actions_are_ignored_outside_settings",
+		"test_mouse_actions_follow_cell_aligned_resize",
+		"test_floor_and_environment_share_interrupted_transition",
 	]
 	for case_name in cases:
 		_case_name = case_name
@@ -131,7 +137,7 @@ func _click(app, identifier: String) -> void:
 		_expect(false, "Missing button for native mouse click: " + identifier)
 		return
 	var button: Button = app.menus.action_buttons[identifier]
-	var center: Vector2 = button.get_global_rect().get_center()
+	var center: Vector2 = button.get_global_transform_with_canvas() * (button.size * 0.5)
 	var motion := InputEventMouseMotion.new()
 	motion.position = center
 	motion.global_position = center
@@ -178,7 +184,7 @@ func _set_name(app, value: String) -> void:
 
 
 func _check_buttons(app, expected: Array) -> void:
-	var canvas := Rect2(0, 0, 736, 720)
+	var canvas: Rect2 = app.menus.get_global_rect()
 	_expect(app.menus.action_buttons.size() == expected.size(),
 		"Unexpected number of action buttons on " + app.screen)
 	for identifier in expected:
@@ -194,7 +200,7 @@ func _check_buttons(app, expected: Array) -> void:
 
 
 func _settings_actions() -> Array:
-	var actions: Array = ["easy", "normal", "hard", "main"]
+	var actions: Array = ["easy", "normal", "hard", "main", "background_animations"]
 	for identifier in Catalog.SKIN_IDS:
 		actions.append("skin:" + identifier)
 	for identifier in Catalog.BACKGROUND_IDS:
@@ -260,7 +266,7 @@ func test_all_screens_have_visible_in_bounds_buttons() -> void:
 	_check_buttons(app, _settings_actions())
 	_expect(app.menus.color_picker != null and app.menus.color_picker.focus_mode == Control.FOCUS_ALL,
 		"The custom color picker must be keyboard focusable.")
-	_expect(Rect2(0, 0, 736, 720).encloses(app.menus.color_picker.get_global_rect()),
+	_expect(app.menus.get_global_rect().encloses(app.menus.color_picker.get_global_rect()),
 		"The color picker must fit inside the settings screen.")
 	app.activate("main")
 	app.activate("scores")
@@ -279,7 +285,7 @@ func test_all_screens_have_visible_in_bounds_buttons() -> void:
 	_check_buttons(app, ["save", "restart", "main"])
 	_expect(app.menus.name_input != null, "Game Over must expose its native name field.")
 	if app.menus.name_input != null:
-		_expect(Rect2(0, 0, 736, 720).encloses(app.menus.name_input.get_global_rect()),
+		_expect(app.menus.get_global_rect().encloses(app.menus.name_input.get_global_rect()),
 			"The name field must fit inside the canvas.")
 	await _dispose(app)
 
@@ -905,3 +911,115 @@ func test_pending_color_commits_on_leaving_settings() -> void:
 	var restored = await _new_app("", appearance_path)
 	_expect(restored.snake_color.is_equal_approx(chosen), "Unclosed picker selection must survive leaving Settings.")
 	await _dispose(restored)
+
+
+func test_environment_uses_unchanged_board_coordinates() -> void:
+	var app = await _new_app()
+	_expect(app.board_view.BOARD_RECT == Rect2(32, 106, 672, 560),
+		"Environment layout must preserve the original local board rectangle.")
+	_expect(app.board_view.CELL_SIZE == 28.0 and app.rules.board.columns == 24
+		and app.rules.board.rows == 20, "The board must remain 24 by 20 cells of 28 pixels.")
+	_expect(app.board_view.get_global_transform_with_canvas().is_equal_approx(app.menus.get_global_transform_with_canvas())
+		and app.menus.size == Vector2(736, 720), "Board and interface must share one physical transform without changing their local layout.")
+	_expect(app.world_environment.get_parent() == app and app.world_environment.z_index < app.board_view.z_index,
+		"Decorative environment must be an independent background layer, unaffected by snake death fading.")
+	var before: Array = app.rules.snake.cells.duplicate()
+	app.activate("settings")
+	for identifier in Catalog.BACKGROUND_IDS:
+		app.activate("background:" + identifier)
+		_expect(app.board_view.BOARD_RECT == Rect2(32, 106, 672, 560) and app.rules.snake.cells == before,
+			"Selecting a world must never move or resize gameplay coordinates.")
+	await _dispose(app)
+
+
+func test_background_animation_toggle_persists_and_preserves_game() -> void:
+	var appearance_path: String = _new_path("cfg")
+	var app = await _new_app("", appearance_path)
+	app.activate("settings")
+	await _settle()
+	_expect(app.background_animations and app.context()["background_animations"],
+		"New settings default to background animation enabled.")
+	await _click(app, "background_animations")
+	_expect(not app.background_animations and not app.preferences.background_animations,
+		"A real native button click must disable and save decorative animations.")
+	app.activate("background:lagoon")
+	app.activate("skin:floral")
+	app.menus.snake_color_changed.emit(Color("dc284c"))
+	app.menus.snake_color_committed.emit()
+	await _settle()
+	_expect(not app.preferences.background_animations,
+		"Changing color, skin or world must preserve an explicitly disabled background setting.")
+	app.activate("main")
+	app.activate("play")
+	app.rules.food = app.rules.snake.head + Vector2i.RIGHT
+	app.advance(app.step_seconds())
+	_expect(app.rules.score == 1 and app.rules.snake.cells.size() == 4,
+		"Disabling background animation must preserve food, growth and scoring.")
+	await _dispose(app)
+	var second = await _new_app("", appearance_path)
+	_expect(not second.background_animations and second.background_id == "lagoon"
+		and second.skin_id == "floral" and second.snake_color.is_equal_approx(Color("dc284c")),
+		"A fresh scene must load world, skin, color and animation state together.")
+	second.activate("settings")
+	await _settle()
+	second.menus.action_buttons["background_animations"].grab_focus()
+	await _key(second, KEY_ENTER)
+	_expect(second.background_animations and second.preferences.background_animations,
+		"Native keyboard activation must re-enable and persist animations.")
+	await _dispose(second)
+
+
+func test_background_animation_actions_are_ignored_outside_settings() -> void:
+	var app = await _new_app()
+	for current in ["main", "playing", "pause", "game_over", "highscores"]:
+		app._open_screen(current)
+		app.activate("background_animations")
+		_expect(app.background_animations, "Stale animation-setting actions must be ignored on " + current)
+	await _dispose(app)
+
+
+func test_mouse_actions_follow_cell_aligned_resize() -> void:
+	var app = await _new_app()
+	var window: Window = app.get_window()
+	var previous: Vector2i = window.size
+	for dimensions in [Vector2i(640, 576), Vector2i(880, 792), Vector2i(1280, 720), Vector2i(768, 1024)]:
+		window.size = dimensions
+		await _settle()
+		app._apply_display_layout()
+		app._main_menu()
+		await _settle()
+		await _click(app, "settings")
+		_expect(app.screen == "settings", "Physical mouse coordinates must open Settings after resize.")
+		await _click(app, "background:lagoon")
+		_expect(app.background_id == "lagoon", "Native theme selection must follow the shared CanvasLayer transform.")
+		await _click(app, "main")
+		await _click(app, "play")
+		_expect(app.screen == "playing", "Native Play must still work at each resized physical size.")
+		var board_transform: Transform2D = app.board_view.get_global_transform_with_canvas()
+		var head: Vector2 = board_transform * app.board_view._center(app.rules.snake.head)
+		var expected: Vector2 = app.display_transform * (Layout.CONTENT_ORIGIN + Layout.cell_center(app.rules.snake.head))
+		_expect(head.is_equal_approx(expected), "The head centre must use the same transformed grid origin as native UI.")
+	window.size = previous
+	await _settle()
+	await _dispose(app)
+
+
+func test_floor_and_environment_share_interrupted_transition() -> void:
+	var app = await _new_app()
+	app.activate("settings")
+	for identifier in ["garden", "dusk", "lagoon"]:
+		app.activate("background:" + identifier)
+		await _tree.create_timer(0.08).timeout
+		var expected: Dictionary = app.world_environment.state_snapshot()["weights"]
+		_expect(app.board_view._backdrop.theme_weights_snapshot() == expected,
+			"The themed floor must receive every intermediate exterior transition weight.")
+		app.menus.snake_color_changed.emit(Color("cf3456"))
+		_expect(app.board_view._backdrop.theme_weights_snapshot() == expected,
+			"A live color change during a fade must not jump the floor to the final theme.")
+		app.activate("skin:floral")
+		_expect(app.board_view._backdrop.theme_weights_snapshot() == expected,
+			"Changing a skin during a fade must preserve the same floor mixture.")
+	await _tree.create_timer(0.55).timeout
+	_expect(app.board_view._backdrop.theme_weights_snapshot() == {"lagoon": 1.0},
+		"The final selected floor must fully settle along with its exterior.")
+	await _dispose(app)

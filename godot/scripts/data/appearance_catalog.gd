@@ -1,10 +1,10 @@
 class_name SnakeAppearanceCatalog
 extends RefCounted
-## Shared procedural palettes. IDs are stable save-file values, labels are presentation only.
+## Stable cosmetic IDs; themed floors remain independent from the real grid.
 
 const DEFAULT_SNAKE_COLOR := Color("47ca91")
 const SKIN_IDS := ["classic", "arctic", "ember", "floral", "scales"]
-const BACKGROUND_IDS := ["classic", "starlight", "dusk", "garden", "paper", "lagoon"]
+const BACKGROUND_IDS := ["classic", "garden", "starlight", "paper", "dusk", "lagoon"]
 const COLOR_PRESET_IDS := ["mint", "red", "blue", "gold", "violet", "white"]
 const COLOR_PRESETS := {
 	"mint": {"label": "Mint", "color": DEFAULT_SNAKE_COLOR},
@@ -33,25 +33,59 @@ const SKINS := {
 		"pupil": Color("102c28"), "highlight": Color("ffffff"), "accent": Color("ffffff"), "pattern": "scales"},
 }
 
+const GAMEPLAY_SURFACE := Color("0e1b2b")
+const GAMEPLAY_GRID := Color("172a3b")
+# Keep the existing save-file IDs so installed preferences remain readable.
+# Environment assets are loaded by the renderer, rather than preloaded here.
 const BACKGROUNDS := {
-	"classic": {"label": "Klassisch", "background": Color("080f1c"), "board": Color("0e1b2b"),
-		"surface": Color("0e1b2b"), "border": Color("294358"), "grid": Color("172a3b"),
-		"accent": Color("69cfec"), "detail": Color("295367"), "pattern": "grid"},
-	"starlight": {"label": "Sternennacht", "background": Color("080d20"), "board": Color("101831"),
-		"surface": Color("101831"), "border": Color("37496c"), "grid": Color("1c2944"),
-		"accent": Color("a6b8fa"), "detail": Color("52668e"), "pattern": "stars"},
-	"dusk": {"label": "Abendrot", "background": Color("211611"), "board": Color("33241c"),
-		"surface": Color("33241c"), "border": Color("7b5c43"), "grid": Color("4d3828"),
-		"accent": Color("d8a253"), "detail": Color("79553e"), "pattern": "horizon"},
-	"garden": {"label": "Garten", "background": Color("0c1b18"), "board": Color("122b24"),
-		"surface": Color("122b24"), "border": Color("47695a"), "grid": Color("244236"),
-		"accent": Color("c3dbaf"), "detail": Color("355d43"), "pattern": "meadow"},
-	"paper": {"label": "Papier", "background": Color("d8d0bf"), "board": Color("eee8dc"),
-		"surface": Color("eee8dc"), "border": Color("aea38e"), "grid": Color("d1c7b4"),
-		"accent": Color("796e5b"), "detail": Color("b8ab93"), "pattern": "paper"},
-	"lagoon": {"label": "Lagune", "background": Color("08232c"), "board": Color("0f3441"),
-		"surface": Color("0f3441"), "border": Color("346c78"), "grid": Color("1d4b59"),
-		"accent": Color("93d8d3"), "detail": Color("306672"), "pattern": "water"},
+	"classic": {"label": "Cyber Neon", "background": Color("05151c"), "board": GAMEPLAY_SURFACE,
+		"surface": GAMEPLAY_SURFACE, "border": Color("3fc8d6"), "grid": GAMEPLAY_GRID,
+		"accent": Color("70eaf0"), "detail": Color("1b6071"), "pattern": "grid",
+		"asset": "res://assets/backgrounds/cyber_neon.png", "preview": "res://assets/backgrounds/cyber_neon.png",
+		"effect": "neon", "frame_style": "technology",
+		"floor_asset": "res://assets/backgrounds/floors/cyber_neon.png",
+		"floor_color": Color("101e26"), "floor_grid": Color("36505c"),
+		"floor_tint": Color("8a9da5"), "floor_opacity": 0.62},
+	"garden": {"label": "Dschungel", "background": Color("071d1b"), "board": GAMEPLAY_SURFACE,
+		"surface": GAMEPLAY_SURFACE, "border": Color("729660"), "grid": GAMEPLAY_GRID,
+		"accent": Color("c3db89"), "detail": Color("345c35"), "pattern": "meadow",
+		"asset": "res://assets/backgrounds/jungle.png", "preview": "res://assets/backgrounds/jungle.png",
+		"effect": "leaves", "frame_style": "jungle",
+		"floor_asset": "res://assets/backgrounds/floors/jungle.png",
+		"floor_color": Color("19251b"), "floor_grid": Color("4d6250"),
+		"floor_tint": Color("8e9b82"), "floor_opacity": 0.64},
+	"starlight": {"label": "Weltraum", "background": Color("100c29"), "board": GAMEPLAY_SURFACE,
+		"surface": GAMEPLAY_SURFACE, "border": Color("8875c9"), "grid": GAMEPLAY_GRID,
+		"accent": Color("c5b6fa"), "detail": Color("56417e"), "pattern": "stars",
+		"asset": "res://assets/backgrounds/space.png", "preview": "res://assets/backgrounds/space.png",
+		"effect": "stars", "frame_style": "orbit",
+		"floor_asset": "res://assets/backgrounds/floors/space.png",
+		"floor_color": Color("15152a"), "floor_grid": Color("4a486b"),
+		"floor_tint": Color("9690ae"), "floor_opacity": 0.60},
+	"paper": {"label": "Retro Pixel", "background": Color("11231f"), "board": GAMEPLAY_SURFACE,
+		"surface": GAMEPLAY_SURFACE, "border": Color("81a66b"), "grid": GAMEPLAY_GRID,
+		"accent": Color("cfe58c"), "detail": Color("49784d"), "pattern": "paper",
+		"asset": "res://assets/backgrounds/retro_pixel.png", "preview": "res://assets/backgrounds/retro_pixel.png",
+		"effect": "pixel", "frame_style": "pixel",
+		"floor_asset": "res://assets/backgrounds/floors/retro_pixel.png",
+		"floor_color": Color("1b281c"), "floor_grid": Color("4f654d"),
+		"floor_tint": Color("8e9b82"), "floor_opacity": 0.64},
+	"dusk": {"label": "Vulkan", "background": Color("27110e"), "board": GAMEPLAY_SURFACE,
+		"surface": GAMEPLAY_SURFACE, "border": Color("c16b43"), "grid": GAMEPLAY_GRID,
+		"accent": Color("ffb16b"), "detail": Color("743520"), "pattern": "horizon",
+		"asset": "res://assets/backgrounds/volcano.png", "preview": "res://assets/backgrounds/volcano.png",
+		"effect": "lava", "frame_style": "basalt",
+		"floor_asset": "res://assets/backgrounds/floors/volcano.png",
+		"floor_color": Color("261b18"), "floor_grid": Color("705044"),
+		"floor_tint": Color("aa8c7c"), "floor_opacity": 0.60},
+	"lagoon": {"label": "Unterwasser", "background": Color("062734"), "board": GAMEPLAY_SURFACE,
+		"surface": GAMEPLAY_SURFACE, "border": Color("418fa8"), "grid": GAMEPLAY_GRID,
+		"accent": Color("96dcdf"), "detail": Color("286d83"), "pattern": "water",
+		"asset": "res://assets/backgrounds/underwater.png", "preview": "res://assets/backgrounds/underwater.png",
+		"effect": "bubbles", "frame_style": "coral",
+		"floor_asset": "res://assets/backgrounds/floors/underwater.png",
+		"floor_color": Color("102732"), "floor_grid": Color("3b6371"),
+		"floor_tint": Color("83a2ad"), "floor_opacity": 0.64},
 }
 
 

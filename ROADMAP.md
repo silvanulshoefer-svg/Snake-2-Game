@@ -28,7 +28,15 @@ Umsetzung und technische Teilaufgaben: VIS-01 bis VIS-04 in TODO.md. Architektur
 
 ## 2. Grafik und Animationen
 
-**Aktueller Prüfnachtrag (23.10.2026):** Der Nutzer hat die neue Gestaltung getestet und meldet „ist alles gut“. Einzelmethoden, Gerät und Name für diesen Test wurden nicht gesondert genannt. Commit und Push auf `migration/godot` sind anschliessend ausdrücklich beauftragt; kein Merge und keine Löschung der Pygame-Referenz. Frühere Angaben zu damals fehlender menschlicher Prüfung bleiben als Verlauf erhalten.
+### Beschlossene Rasterkorrektur und integrierte Böden – 23.10.2026
+
+Der neue Nutzeranhang korrigiert die zuvor gewünschte strikte visuelle Trennung: Themen sollen nun mit ruhigen Böden ins Spielfeld reichen, grössere Dekorationen weiterhin am Rand bleiben. Höchste Priorität ist das gleichmässige Raster. GRID-01 bis GRID-03 setzen dies um: gemeinsame Zellgeometrie, ganzzahlige physische Zellgrösse, eine uniforme Transformation für Welt/Spiel/UI, echte 1-Pixel-Rasterlinien und sechs lokale Bodenassets. Bestehende 24 × 20 Zellen, Snake-Regeln, Input-Queue und Highscores bleiben unverändert. 183 automatisierte Tests und native Pixelprüfung bei fünf Fenstergrössen erfolgreich; aktuelle menschliche Beurteilung offen. Kein Commit, Push oder Merge.
+
+### Beschlossenes Hintergrundsystem – 23.10.2026
+
+Der neue angehängte Nutzerauftrag gibt sechs Themenwelten nach Bildreferenzen frei: Cyber Neon, Dschungel, Weltraum, Retro Pixel, Vulkan und Unterwasser. Höchste Priorität ist eine gemeinsame neutrale Gameplay-Zone; sämtliche Umgebungsgrafiken, Partikel und Animationen bleiben ausserhalb. Freigegeben sind lokale Assets, klare Rahmen, weiche Übergänge, gespeicherter Animationsschalter und proportionale Fensteranpassung. Tatsächliche Brettgrösse, Rasterkoordinaten, Eingaben/Queue, Kollisionen, Punkte und Highscores bleiben erhalten. Dies sind kosmetische Themen, keine neuen Maps oder Modi. ENV-01 bis ENV-04 technisch umgesetzt: 166 Tests erfolgreich, native Trennung über 30 Skin-/Themenpaare pixelgleich geprüft. Menschliche Prüfung ENV-05 offen; Performancegrenzen des synthetischen Maximalfalls in godot/TESTING.md dokumentiert. Kein Commit, Push oder Merge im aktuellen Auftrag.
+
+**Historischer Prüfnachtrag vor dem Hintergrundauftrag (23.10.2026):** Der Nutzer hat die vorherige Gestaltung getestet und meldet „ist alles gut“. Einzelmethoden, Gerät und Name für diesen Test wurden nicht gesondert genannt. Commit und Push auf `migration/godot` wurden anschliessend ausdrücklich beauftragt und mit `5a7adcb` ausgeführt; kein Merge und keine Löschung der Pygame-Referenz. Frühere Angaben zu damals fehlender menschlicher Prüfung bleiben als Verlauf erhalten. Dies ist keine Freigabe für die neue Hintergrundänderung.
 
 ### Beschlossene Designanpassung – 23.10.2026
 

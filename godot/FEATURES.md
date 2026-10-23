@@ -1,6 +1,6 @@
 # Darstellung, Animationen und Designauswahl
 
-Aufträge vom **23.10.2026**: bestehendes Godot-Snake verbessern und anschliessend die Gestaltung nach Bildreferenz anpassen. Keine Gegner, Power-ups, zusätzlichen Modi oder anderen Kollisions-/Punkteregeln. Silvans frühere Funktionsprüfung betrifft die Migrationsversion. Zur aktuellen Version meldet der Nutzer inzwischen „ich habs getestet, ist alles gut“; einzelne Prüfmethoden und ausführender Name nicht gesondert genannt. Details in [TESTING.md](TESTING.md).
+Aufträge vom **23.10.2026**: bestehendes Godot-Snake verbessern, Themenwelten ergänzen und anschliessend das sichtbare Raster korrigieren sowie die Themen mit Böden im Spielfeld fortsetzen. Keine Gegner, Power-ups, zusätzlichen Modi oder anderen Kollisions-/Punkteregeln. Frühere menschliche Erfolgsmeldungen betreffen den vorherigen Stand; neue menschliche Prüfung offen. Details in [TESTING.md](TESTING.md).
 
 ## Bewegung und Eingaben
 
@@ -30,24 +30,50 @@ Für Kopf, Punkte und Todesfortschritt werden gebundene [Godot-Tweens](https://d
 | Muster Mosaik | `ember` | Helle geometrische Motive auf der Grundfarbe |
 | Muster Botanik | `floral` | Stiele, Blätter und Punkte nach der gelieferten Bildreferenz |
 | Muster Schuppen | `scales` | Wiederholte helle Schuppenbögen |
-| Hintergrund Klassisch | `classic` | Dunkelblaues, ruhiges Raster |
-| Hintergrund Sternennacht | `starlight` | Indigo mit Mond, Sternen und Sternbildern |
-| Hintergrund Abendrot | `dusk` | Warme Terrakottatöne, Sonne und Hügel |
-| Hintergrund Garten | `garden` | Dunkelgrüne Blattformen am Rand |
-| Hintergrund Papier | `paper` | Helles Creme, Punktraster und Heftlinie |
-| Hintergrund Lagune | `lagoon` | Petrol mit Wasserlinien und konzentrischen Konturen |
+| Cyber Neon | `classic` | Technischer Metallrahmen und pulsierende türkise Lichtelemente |
+| Dschungel | `garden` | Dichte Blätter, Felsen, leichte Blattbewegung und Sonnenstrahlen |
+| Weltraum | `starlight` | Planeten, Nebel, Asteroiden und langsam driftende/funkelnde Sterne |
+| Retro Pixel | `paper` | Pixelbäume und Felsen, stufig bewegte Randvegetation; Nearest-Filter |
+| Vulkan | `dusk` | Dunkler Basalt, Lava, pulsierende äussere Risse und Glut |
+| Unterwasser | `lagoon` | Korallen, Wasserpflanzen, Blasen und dezente Lichtstrahlen |
 
-Alle 30 Muster-/Hintergrundkombinationen lassen sich mit einer eigenen Farbe verbinden und sind kosmetisch. Kopf, Körper und Schwanz verwenden dieselbe Grundfarbe; kein Design verändert Tempo, Punkte, Länge oder Kollision. Die Referenz dient als Gestaltungsvorlage; die Formen entstehen prozedural ohne übernommene Bilddatei oder zusätzliche Bibliothek.
+Alle 30 Muster-/Hintergrundkombinationen lassen sich mit einer eigenen Farbe verbinden und sind kosmetisch. Kopf, Körper und Schwanz verwenden dieselbe Grundfarbe; kein Design verändert Tempo, Punkte, Länge oder Kollision. Die Schlange bleibt prozedural gezeichnet, Themenumgebung und Boden verwenden lokal erzeugte PNGs. Es wurden keine Referenzbilder als Spieltexturen kopiert und keine zusätzliche Bibliothek eingeführt.
 
-`scripts/presentation/snake_art.gd` wird von Spiel, Menüillustration und Vorschauen gemeinsam verwendet. Ein `ArrayMesh` zeichnet den durchgehenden Körper mit schmalem Rand für helle/dunkle Farben. Gerade Abschnitte verwenden wenige Punkte; Kurven, Verdauungswelle und Schwanz erhalten mehr Details. Ein kleines gecachtes Motiv-Mesh wird per `MultiMesh` entlang des Körpers wiederholt. Es entsteht kein Tween oder Node pro Segment. Hintergrundgeometrie ist statisch und gecacht; Vorschau und Spiel verwenden denselben Renderer mit abgerundeten Grenzen.
+`scripts/presentation/snake_art.gd` wird von Spiel, Menüillustration und Vorschauen gemeinsam verwendet. Ein `ArrayMesh` zeichnet den durchgehenden Körper mit schmalem Rand für helle/dunkle Farben. Gerade Abschnitte verwenden wenige Punkte; Kurven, Verdauungswelle und Schwanz erhalten mehr Details. Ein kleines gecachtes Motiv-Mesh wird per `MultiMesh` entlang des Körpers wiederholt. Es entsteht kein Tween oder Node pro Segment. Dieser Schlangenrenderer bleibt beim neuen Hintergrundsystem unverändert.
 
 Im Hauptmenü **Einstellungen** öffnen. Unter **Schlangenfarbe** sechs Vorgaben wählen oder **Eigene Farbe wählen …** öffnen und RGB/Hex einstellen. Die Vorschauen ändern sich während der Eingabe, ohne das Popup neu aufzubauen. Schliessen speichert die Farbe einmal; das Menü wird erst nach dem nativen Schliessvorgang aktualisiert. Unter **Schlangenmuster** und **Hintergrund** eine Karte wählen. Maus sowie Tab/Shift+Tab/↑/↓ und Enter funktionieren. Umrandung, Punkt und „Aktuell“-Text zeigen die Auswahl. Die drei Schwierigkeitsbuttons bleiben vorhanden.
 
-`scripts/data/appearance_catalog.gd` enthält stabile IDs und Paletten. `scripts/ui/appearance_preview.gd` verwendet dieselben Daten für Vorschauen, `scripts/presentation/board_background.gd` zeichnet das ausgewählte Spielfeld. Weitere Designs lassen sich durch zusätzliche Katalogeinträge und passende Muster ergänzen, ohne Rasterregeln umzubauen. Der Hintergrund wird bei Auswahl neu gezeichnet und bleibt während des Spielens statisch.
+`scripts/data/appearance_catalog.gd` enthält stabile IDs und Paletten. Die bisherigen IDs bleiben erhalten, damit vorhandene Einstellungsdateien lesbar bleiben; die angezeigten Namen beschreiben jetzt die neuen Themen. Im Menü schaltet **Hintergrundanimationen: Ein / Aus** nur die dekorative Bewegung. Eine bewusste neue Themenauswahl darf auch bei Aus einmalig weich überblenden. Haut-/Farbänderungen erhalten den Animationsschalter.
+
+## Gemeinsame Zellgeometrie und integrierte Themenböden
+
+`scripts/presentation/board_layout.gd` liefert gemeinsam Rasterlinien, Zellzentren und Darstellungsanpassung. Das Brett bleibt lokal **`Rect2(32, 106, 672, 560)`**, mit 24 × 20 Zellen und 28 logischen Pixeln pro Zelle. Im 960 × 864-Entwurf liegt der Inhalt bei (112, 72), das Brett folglich bei (144, 178, 672, 560). Diese logischen Koordinaten und alle Kollisionszellen ändern sich nicht.
+
+Die frühere Bruchpixelskalierung machte beim Standardfenster aus 28 logischen Pixeln 25,6667 Bildpixel. Abstände wechselten dadurch zwischen 25/26 Pixeln; weniger als einen Pixel breite Linien fielen beim Rasterisieren teilweise aus. `BoardLayout.fit_transform` wählt jetzt eine **ganzzahlige physische Zellgrösse** und verwendet für beide Achsen genau deren Verhältnis zu 28. Der Brettursprung wird auf halbe Bildpixel ausgerichtet. Negative Godot-Linienbreite zeichnet Raster als stets einen Bildpixel breite Hairlines. Schlange und Nahrung verwenden dieselbe `cell_center`-Funktion und werden bei der Interpolation nicht einzeln gerundet.
+
+Die Hauptszene hat drei unabhängige Ebenen:
+
+1. **WorldEnvironment** (`Node2D`, Z = −10): lokale Umgebungsgrafik und begrenzte dekorative Effekte. Vier rechteckige Aussenregionen schliessen jeden Gameplay-Pixel aus. Textur-Quellregionen verwenden einen einheitlichen Skalierungsfaktor; keine Verzerrung.
+2. **BoardView / BoardBackground**: thematische, abgedunkelte Bodentextur mit proportionalem Ausschnitt, darüber genau 23 senkrechte und 19 waagrechte echte Rasterlinien. Eine einzelne dezente Aussenlinie ersetzt den Doppelrahmen. Danach folgen Schlange, Nahrung und vorhandene Gameplay-Effekte. Alle Themen teilen dieselbe Zellgeometrie.
+3. **Interface / SnakeMenus** (`CanvasLayer`): HUD und native Controls. Dunkle Kopf-/Fuss-Unterlagen halten die Schrift auch vor detailreicher Umgebung lesbar.
+
+`scripts/presentation/world_environment.gd` lädt Umgebungstexturen verzögert und hält höchstens sechs im Cache; `BoardBackground` hält separat höchstens sechs Bodentexturen. Unterbrochene **0,45-Sekunden-Tween-Übergänge** senden ihre normalisierten Gewichte über `theme_weights_changed` an den Bodenrenderer. So wechseln Aussenbereich und Boden gemeinsam, ohne das Raster zu verschieben. Farb-/Skinwechsel während eines Übergangs erhalten die Mischung. Höchstens 32 äussere Effektpolygone gleichzeitig; keine dekorativen Physikobjekte oder Kollisionskörper.
+
+Die Böden sind statisch und enthalten keine eigenen Raster, Gameplay-Punkte oder Hindernisobjekte: Cyber-Technikmaterial, Dschungelmoos/-erde, kosmischer Nebel, Pixelmoos/-erde, Basalt und Unterwassersand. Gedämpfte Farbtöne und Deckkraft erhalten den Kontrast. Grosse Dekorationen und die bestehenden bewegten Effekte bleiben ausserhalb des Bretts.
+
+Pause friert die Umgebungszeit ein. Bei **Aus** werden Zeitfortschritt und dekorative Effekte beendet, die statischen Grafiken bleiben. Versteckte Umgebungs-Nodes stellen ihre Verarbeitung und ausstehenden Übergänge ein. Vorschauen verwenden denselben Boden-/Rasterrenderer; sie zeigen keine aufgemalten Gameplay-Punkte. Skin-Vorschauen bleiben innerhalb ihres Miniaturbretts.
+
+Das Fenster startet weiterhin mit 880 × 792 und ist ab 640 × 576 veränderbar. Godots zusätzliche Fensterskalierung ist deaktiviert; `GameController._apply_display_layout` setzt **dieselbe Transformation** auf BoardView, WorldEnvironment und die UI-CanvasLayer. Der aktive Viewport wird vermessen, damit auch eingebettete/offscreen Szenen korrekt passen. Die Umgebung füllt den verfügbaren Platz mit proportionalem Zuschnitt. Brettgrössen ändern sich beim Fensterziehen bewusst in kleinen Stufen: Ein Zellpixel pro Schritt bleibt quadratisch. Native Mausereignisse werden durch die CanvasLayer korrekt zurücktransformiert; der Farbwähler bleibt ein natives Control.
+
+## Weitere Themen ergänzen
+
+Umgebungs- und Bodengrafik lokal unter `assets/backgrounds/` beziehungsweise `assets/backgrounds/floors/` ablegen und Herkunft dokumentieren. Katalogeintrag mit ID, Namen, Asset-/Vorschau-/Bodenpfad, gedämpfter Bodenpalette, Effekt- und Rahmenangaben ergänzen. `WorldEnvironment` ordnet die sechs IDs passenden Effekten zu. Bei einem zusätzlichen Thema Zuordnung, Cache-/Effektgrenzen und Tests anpassen. `BoardLayout`, Regeln und Kollisionskoordinaten bleiben unabhängig. Kein Auftrag für ein siebtes Thema.
+
+Die Umgebungsgrafiken und Prompts stehen in [assets/backgrounds/README.md](assets/backgrounds/README.md), die sechs neuen Boden-PNGs samt Prompts/Prüfsummen in [assets/backgrounds/floors/README.md](assets/backgrounds/floors/README.md). Es sind lokale Spielassets; zur Laufzeit wird keine KI oder Netzwerkverbindung benötigt.
 
 ## Speicherung und Fehler
 
-Die beiden Design-IDs und die deckende RGB-Grundfarbe werden mit Godots [ConfigFile](https://docs.godotengine.org/en/stable/classes/class_configfile.html) unter **`user://appearance.cfg`** gespeichert. Hier unter Windows: `%APPDATA%\SnakeSilvanRobinGodot\appearance.cfg`. Dafür ist `scripts/data/preferences_store.gd` zuständig. Highscores bleiben unverändert in SQLite und werden nicht umgewandelt. Die Schwierigkeit bleibt wie bisher nur für die laufende Sitzung gültig.
+Die beiden Design-IDs, die deckende RGB-Grundfarbe und der boolesche Wert `background_animations` werden mit Godots [ConfigFile](https://docs.godotengine.org/en/stable/classes/class_configfile.html) unter **`user://appearance.cfg`** gespeichert. Hier unter Windows: `%APPDATA%\SnakeSilvanRobinGodot\appearance.cfg`. Alte Dateien ohne Animationswert starten mit Ein und werden beim blossen Laden nicht umgeschrieben. Ungültige Typen werden mit Hinweis behandelt. Highscores bleiben unverändert in SQLite; die Schwierigkeit gilt weiterhin nur für die laufende Sitzung.
 
 Eine erfolgreiche Auswahl wird über eine temporäre Datei im gleichen Verzeichnis gespeichert und anschliessend ersetzt. Bei Schreib-/Ersetzungsfehler bleibt die vorherige Datei erhalten; eine Meldung erklärt, dass die sichtbare Auswahl nur für diese Sitzung gilt. Erneutes Auswählen versucht die Speicherung wieder. Eine beschädigte vorhandene Einstellungsdatei wird nicht überschrieben; nach ihrer externen Reparatur das Spiel neu starten. Unbekannte IDs fallen auf Klassisch zurück. Alte Dateien ohne Farbwert bleiben lesbar und übernehmen im Speicher die bisherige Grundfarbe; blosses Laden schreibt die Datei nicht um. Ungültige Farbwerte werden mit Hinweis durch Mint ersetzt. Eigene Farben sind immer deckend; nicht endliche oder ausserhalb 0–1 liegende Komponenten werden abgelehnt. Zusätzliche Config-Schlüssel bleiben erhalten.
 
@@ -58,7 +84,7 @@ Projekt wie bisher über `project.godot` öffnen und **F5** drücken. Automatisc
 1. In jeder Schwierigkeit schnell oben/links/unten drücken, während die Schlange rechts läuft. Die drei Turns müssen über drei Schritte erfolgen. Vier oder mehr gültige Turns dürfen den Puffer nicht vergrössern; direkte Umkehr und doppelte Richtung bleiben wirkungslos.
 2. Mehrere Äpfel fressen: pro Apfel genau ein Punkt und ein Segment, Maulbewegung, Apfelstücke, Verdauungswelle und weiches Wachstum. In einem Effekt pausieren, kurz warten und fortsetzen: Positionen/Effekte dürfen während Pause nicht weiterlaufen oder beim Fortsetzen springen.
 3. Wand und Körper treffen: sofortiger Bewegungsstopp, ungefähr eine Sekunde Animation, dann Game Over. Währenddessen Tasten drücken; danach neu starten. Keine alten Effekte oder verzögerte Game-Over-Auslösung dürfen zurückbleiben.
-4. Alle fünf Muster und sechs Hintergründe mit Maus/Tastatur vergleichen. Eigene Farbe mehrfach live ändern, Picker schliessen und erneut öffnen. Einfarbig soll gleichmässig gefärbt sein; Botanik zeigt helle Blätter. Weisse Schlange auf Papier und schwarze Schlange im dunklen Raster auf Lesbarkeit prüfen. Spiel vollständig beenden und neu starten: Farbe, Muster und Hintergrund bleiben erhalten; Schwierigkeit startet wieder mit Normal. Highscores weiterhin speichern und neu laden.
+4. Alle fünf Muster und sechs Themenwelten mit Maus/Tastatur vergleichen. Eigene Farbe mehrfach live ändern, Picker schliessen und erneut öffnen. Einfarbig soll gleichmässig gefärbt sein; Botanik zeigt helle Blätter. Weiss/Schwarz auf den thematischen Böden auf Lesbarkeit prüfen. Animationen ausschalten: keinerlei dekorative Bewegung/Partikel, statischer Boden und Rand bleiben. Spiel vollständig beenden und neu starten: Farbe, Muster, Thema und Animationsschalter bleiben erhalten; Schwierigkeit startet wieder mit Normal. Highscores weiterhin speichern und neu laden.
 5. Längere Runde auf euren Geräten spielen: runde Kurven ohne sichtbare Kästchen, zusammenhängender Körper, schmaler Schwanz, fehlendes Schlangenleuchten, Lesbarkeit, Animationen und Performance beurteilen. Datum, ausführende Person, Gerät und tatsächliche Ergebnisse im Journal festhalten.
 
-Der erfolgreiche aktuelle Spieltest wurde gemeldet; einzelne Checklistenmethoden werden daraus nicht pauschal abgeleitet. Commit und Push sind inzwischen ausdrücklich beauftragt. Keine Freigabe zum Löschen der Pygame-Referenz oder zum Merge.
+Der gemeldete erfolgreiche Spieltest betrifft den vorangegangenen Stand (`5a7adcb`), keine neue Abnahme dieses Hintergrundsystems. Einzelne Checklistenmethoden werden daraus nicht abgeleitet. Für den aktuellen Auftrag kein Commit, Push oder Merge; keine Freigabe zum Löschen der Pygame-Referenz.

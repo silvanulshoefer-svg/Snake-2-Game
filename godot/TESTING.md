@@ -1,5 +1,118 @@
 # Godot: Prüfungen und gemeinsame Abnahme
 
+## Aktuelle Rasterkorrektur und integrierte Themenböden – 23.10.2026
+
+Anlass ist der neue Nutzerbericht über ungleichmässige Rasterfelder und eine zu harte visuelle Trennung. Prüfung durch KI (Codex), Windows x64, Godot 4.7.2/OpenGL 3.3 auf RTX 3060 Laptop GPU. Keine menschliche Abnahme dieser Korrektur behauptet.
+
+### Nachgewiesene Ursache und Korrektur
+
+Die bisherigen logischen 24 × 20 Zellen und ihre 28-Pixel-Koordinaten waren korrekt. Native Rekonstruktion der alten Darstellung zeigt beim Standardfenster 880 × 792 den Faktor 0,916667: eine Zelle wird 25,6667 Bildpixel breit. Abstände wechseln zwischen 25/26 Pixeln. Nicht antialiaste Linien unter einem Pixel Breite verschwinden zusätzlich: im horizontalen Bildscan waren nur 16 statt 23 senkrechte Linien sichtbar, mit Abständen bis 51 Pixeln. Bei 640 × 576 fehlten Linien auf beiden Achsen. Im Hochformat kam eine geringe unabhängige Achsenrundung hinzu (22,4 gegenüber 22,39352 Pixeln).
+
+`BoardLayout` liefert jetzt Zellzentren, Rastersegmente und eine gemeinsame uniforme Transformation. Die physische Zellgrösse ist ganzzahlig, der Brettursprung liegt auf halben Bildpixeln und Godot-Hairlines bleiben genau einen Bildpixel breit. Welt, Schlange und UI teilen dieselbe Anpassung; zusätzliches Window-Stretch ist deaktiviert. Die Umgebung füllt den übrigen Platz durch proportionalen Zuschnitt. Modell/Queue/Kollisionen wurden nicht angepasst, um das Raster passend zu machen.
+
+### Tatsächlich ausgeführte automatische Prüfungen
+
+| Suite | Ergebnis |
+|---|---|
+| Regeln / `test_rules.gd` | 28 erfolgreich; unverändert |
+| SQLite / `test_scores.gd` | 19 erfolgreich; Highscore-Adapter unverändert |
+| Einstellungen / `test_preferences.gd` | 27 erfolgreich; Speicherung unverändert |
+| Hintergründe / `test_backgrounds.gd` | 29 erfolgreich; sechs Bodenassets, Geometrie statt identischer Innenfarbe, proportionale Ausschnitte, Mischgewichte, dezenter Rahmen und bestehende Effektgrenzen |
+| Anwendung / `test_app.gd` | 38 erfolgreich; synthetische Mausereignisse nach vier Resizes, gemeinsame CanvasLayer-Transformation, Floor-/Umgebungsgewichte auch bei Farb-/Skinwechsel mitten im Fade sowie bisherige Spielfunktionen |
+| Darstellung / `test_presentation.gd` | 29 erfolgreich; vorhandene Schlangen-/Animationsregression |
+| Umgebung / `test_environment.gd` | 5 erfolgreich; unveränderte Effekte/Tween-Lebenszyklen, Skalierungstest prüft jetzt exakte Uniformität und ganzzahlige Zellpixel |
+| Layout / `test_grid_layout.gd` | 8 erfolgreich; logische Brettdaten, alle Rastersegmente, physische Zellgrössen, Pixelzentren, alle 480 Zellzentren bei fünf Grössen, Fensterabdeckung und Vorschauproportionen |
+| Gesamter Headless-Runner | **183 bestanden, 0 fehlgeschlagen**, Exit 0 |
+| Editorimport / Quit | Neue Assets/Skripte importiert, Exit 0; separater Headless-Shift+Tab-/Enter-Quit-Test `QUIT_PASS`, Exit 0 |
+
+Es gelten weiterhin die unten dokumentierten Start-/Testbefehle. Erwartete SQL-/ConfigFile-Diagnosen betreffen absichtliche Negativ-Fixtures. Keine persönlichen Dateien als Testfixtures verwendet. Für diese Korrektur keine neuen Pygame- oder Leistungsbenchmarks; frühere Nachweise weiter unten bleiben historisch und werden nicht als aktueller Erfolg umgedeutet.
+
+### Native Messung am integrierten Spiel
+
+Die echte Hauptszene wurde in nativen SubViewports mit synthetischen Eingaben ausgeführt. Dieselbe eingefrorene Szene wurde mit/ohne das tatsächliche `lines`-Kommando aus `BoardBackground.geometry_snapshot()` gerendert. Pixel-Differenzen messen so den Produkt-Rasterlayer über seinen tatsächlichen Boden; kein nachgebildetes Ersatzraster.
+
+| Physische Fenster-/Viewportgrösse | Zellabstand X und Y | Gemessene Innenlinien |
+|---|---:|---|
+| 640 × 576 | 18 Pixel | 23 senkrecht / 19 waagrecht |
+| 880 × 792 | 25 Pixel | 23 senkrecht / 19 waagrecht |
+| 960 × 864 | 28 Pixel | 23 senkrecht / 19 waagrecht |
+| 1280 × 720 | 23 Pixel | 23 senkrecht / 19 waagrecht |
+| 768 × 1024 | 22 Pixel | 23 senkrecht / 19 waagrecht |
+
+Alle Linien genau **ein Bildpixel breit**, jeder Abstand je Achse konstant. Tatsächliche Transformationsketten, drei Segmentzentren und Nahrungszentrum stimmen überein. Nach jedem Resize mit echten synthetischen Viewport-Mausevents Einstellungen, Farbwähler, Hauptmenü, Spielen, ESC/Pause und Fortsetzen erfolgreich bedient. Popup 330 × 527 liegt in allen fünf Viewports vollständig sichtbar. `GRID_INTEGRATED_NATIVE_PASS`, **488 Kontrollen**, Exit 0, stderr leer. Fünf Spielbilder und zwei Farbwählerbilder einzeln betrachtet; keine erkennbaren Fehler.
+
+Weitere native Hauptszenenprüfung: alle 30 Skin-/Themenpaare behalten dieselben Rastersegmente. Sechs Böden sind tatsächlich sichtbar und verschieden. Boden-/Umgebungsgewichte stimmen in drei Übergangsbildern überein; Rasterpositionen ändern sich nicht. Animationen Ein/Aus beeinflussen den statischen Boden und das Raster nicht. **24 zusätzliche Bilder** in vier Kontaktbögen durch KI geprüft: sechs Themen, vier Muster, Schwarz/Weiss, Ein/Aus, drei Übergänge, vier Menüs, zwei Farbwählergrössen und Standardfenster 880 × 792. Drei davon zusätzlich einzeln betrachtet. `GRID_VISUAL_QA_PASS`, **66 Kontrollen**, Exit 0, stderr leer. Bilder/Logs/Helfer liegen unter dem ignorierten `.artifacts/grid_*`.
+
+Die neuen lokalen Boden-PNGs sind je 1254 × 1254. Ihre PNG-Daten, Originalgleichheit, Prüfsummen und fehlende Raster/Gameplay-Objekte wurden separat geprüft; [vollständige Prompts und Herkunft](assets/backgrounds/floors/README.md). Dunkle Tönung erhält den Kontrast; reine schwarze Schlange ist weiterhin hauptsächlich über ihre Kontur erkennbar. Alle Muster und Nahrung sind in den betrachteten Bildern erkennbar.
+
+Abschliessender Schutz-/Dokumentationsabgleich: 36 Dateien aus dem Snapshot vor dieser Korrektur per SHA-256 unverändert, einschliesslich beider tatsächlicher Datenbanken, persönlicher Einstellungen, Pygame, Regeln, Eingaben, SnakeArt, Menüs und alter Umgebungsbilder. Skin-Definitionen mit Snapshot und HEAD identisch; vollständiger bisheriger Journaltext erhalten. Elf Dokumente, 58 lokale Links, 49 eindeutige TODO-IDs mit Status/Pflichtfeldern und 25 eigene GDScript-Dateien auf Whitespace geprüft. Sechs Boden-PNGs mit zusammen 19.252.933 Bytes entsprechen ihren dokumentierten Prüfsummen. `git diff --check` erfolgreich; Hinweise zur LF-/CRLF-Konvertierung sind keine Fehler. Branch `migration/godot`, HEAD weiterhin `5a7adcb`, Index leer; kein Commit, Push oder Merge.
+
+### Zwischenstände und Grenzen
+
+Ein erster isolierter Bodenlauf bestand 26/29 Fälle: Bilder waren noch nicht als Godot-Texturen importiert, eine Prüfung verwendete sRGB- statt linearer Luminanz und eine Float-Toleranz war zu streng. Import und Prüfannahmen korrigiert; anschliessend 29/0 und vollständige 183/0. Die früheren Skalierungstests liessen eine Achsenrundung zu und prüften nur Rücktransformation; sie konnten den tatsächlichen Linienverlust nicht erkennen. Jetzt durch direkte Bildpixelmessung und strengere Geometrieprüfung ergänzt.
+
+Noch manuell: längere Runden, tatsächliche Animationswahrnehmung, eigene dunkle Farben, echtes Fensterziehen/Maximieren, andere DPI-/Monitor-Konfigurationen und andere Geräte. Die Brettgrösse passt sich beim Ziehen absichtlich in kleinen Zellpixel-Stufen an; das Raster bleibt quadratisch. Einzelbilder sind kein Nachweis zeitlicher Flüssigkeit. Keine neue 60-FPS-Garantie, keine Freigabe zum Löschen der Referenz und kein Commit/Push/Merge.
+
+## Historischer Nachweis: vorheriges strikt getrenntes Hintergrundsystem
+
+## Aktuelles Hintergrundsystem – 23.10.2026
+
+Umsetzung und technische Prüfung durch KI (Codex), Windows x64, Godot 4.7.2/GL Compatibility. Der erfolgreiche Nutzerbericht für `5a7adcb` gilt für den vorherigen Stand. Noch keine menschliche Prüfung des jetzt getrennten Hintergrundsystems gemeldet.
+
+| Tatsächlich ausgeführte Prüfung | Ergebnis |
+|---|---|
+| Regeln / `test_rules.gd` | 28 erfolgreiche Fälle; Regelmodell und Input-Queue unverändert |
+| SQLite / `test_scores.gd` | 19 erfolgreiche Fälle; Highscore-Adapter unverändert |
+| Einstellungen / `test_preferences.gd` | 27 erfolgreiche Fälle; zusätzlich boolescher Animationsschalter, Legacy-Dateien ohne Schlüssel, Typfehler, dauerhafte Speicherung und Erhalt bei Farb-/Designwechseln |
+| Hintergründe / `test_backgrounds.gd` | 22 erfolgreiche Fälle; gemeinsame Fläche/Raster, exakte Grenzen, äusserer Rahmen, sechs lokale/cached Assets, unverzerrte Texturausschnitte, Vorschau, Animationen, Clipping, Normalisierung und gültige Effektpolygone |
+| Anwendung / `test_app.gd` | 36 erfolgreiche Fälle; bestehende Steuerung/Menüs/Highscores sowie unabhängige Umgebung, gleiches lokales Brett, nativer Toggle per Maus/Enter, Persistenz und ignorierte veraltete Aktionen |
+| Schlange / `test_presentation.gd` | 29 erfolgreiche Fälle; ursprünglicher Schlangenrenderer unverändert |
+| Umgebung / `test_environment.gd` | 5 erfolgreiche Fälle; echter nativer Tween, schnelle Neuauswahl, Aus, Pause/Sichtbarkeit, ungültige Geometrie und Fensterskalierung |
+| Gesamtsuite | **166 bestanden, 0 fehlgeschlagen**, Exit 0 |
+| Import / Beenden / Neustart | Editorimport Exit 0 ohne Skriptfehler; separater Tastatur-Quit-Test `QUIT_PASS`; weiterer Godot-Prozess lädt das gespeicherte Thema Vulkan, Botanik, eigene Farbe und Animationen-Aus aus isolierter Datei: `WORLD_PROCESS_RELOAD_PASS`, Exit 0 |
+
+Alle normalen Testbefehle unten bleiben gültig. Erwartete SQLite-/ConfigFile-Diagnosen stammen aus absichtlich beschädigten/gesperrten Fixtures. Persönliche Daten werden nicht als Testdaten verwendet. Abschlussabgleich: 27 geschützte Dateien einschliesslich Pygame, tatsächlicher Datenbanken, persönlicher Einstellungsdatei, Kernregeln, Input-Node und SnakeArt per SHA-256 unverändert; Skin-Definitionen identisch, gesamter vorheriger Journaltext erhalten. Zehn Dokumente, 49 lokale Links, 45 eindeutige TODO-IDs, Pflichtfelder/Status und eigene GDScript-Whitespace geprüft; `git diff --check` erfolgreich. HEAD bleibt `5a7adcb`, Index leer. Für diesen Auftrag keine erneuten Pygame-Spieltests; die früheren 83 erfolgreichen Fälle bleiben historischer Nachweis.
+
+### Native Darstellung und Trennung
+
+Verstecktes Windows-Fenster mit 960 × 864-SubViewport, OpenGL 3.3 auf NVIDIA GeForce RTX 3060 Laptop GPU. Native Hauptszene mit isolierten SQLite-/ConfigFile-Dateien; kein sichtbares menschliches Spiel.
+
+- **30 Skin-/Themenpaare:** tatsächliche Pixel in `Rect2i(144, 178, 672, 560)` pro Skin über alle sechs Themen vollständig identisch. Die Grafik des Bretts bleibt also unabhängig von der Umgebung; Randapfel in Zelle (0, 0) ist sichtbar.
+- **Animationsschalter und Übergänge:** Ein/Aus sowie drei Zwischenbilder des Crossfades ändern keinen Pixel im Brett; sichtbare Unterschiede liegen im Aussenbereich. Insgesamt `WORLD_NATIVE_QA_PASS`, **59 Prüfungen**, Exit 0 ohne stderr-Diagnosen nach Korrekturen.
+- **23 Bilder** erzeugt und einzeln durch KI betrachtet: sechs Welten, vier zusätzliche Muster, Ein/Aus, drei Übergänge, Schwarz/Weiss, Hauptmenü, Einstellungen mit/ohne Warnung, Farbwähler, Pause und Game Over. Keine erkennbaren Layoutfehler oder Überdeckungen. Schwarze Schlange ist vor allem über die bestehende helle Kontur erkennbar und hat weniger Kontrast als Mint/Weiss.
+- **Fenster:** tatsächliches Godot-Window headless auf 640 × 576, 960 × 864, 1280 × 720 und 768 × 1024 gesetzt; logische Fläche bleibt 960 × 864. Hin-/Rücktransformation von Brettkoordinaten geprüft; proportionale Einpassung mit höchstens einem physischen Pixel Rundungsdifferenz über die gesamte Fläche. GPU-Bilder wurden bei 960 × 864 erzeugt; echte andere Monitore/DPI bleiben manuell.
+
+Die sechs PNG-Assets wurden mit dem eingebauten Bildgenerator neu erstellt, lokal kopiert und einzeln geprüft, je 1322 × 1190, zusammen 13.172.590 Bytes. Vollständige Prompts und Herkunft: [assets/backgrounds/README.md](assets/backgrounds/README.md). Es wurden keine Raster oder Gameplay-Punkte aus den Referenzen übernommen.
+
+### Renderbelastung und Grenzen
+
+Abschliessender nativer Messlauf **ohne parallele Godot-Prüfprozesse**, nach Polygonfix. Vollständige Hauptszene, Botanik-Muster, je sechs Aufwärmframes und 60 Messframes; lange Schlange mit 480 synthetischen Zellen und 80 eingefrorenen Gameplay-Partikeln. Umgebungsanimationen laufen bei Ein weiter. Werte sind Mittelwerte vom Aktualisieren der Darstellung bis `RenderingServer.frame_post_draw`:
+
+| Welt | 3 Zellen: Aus / Ein | 480 Zellen: Aus / Ein |
+|---|---|---|
+| Cyber Neon | 16,783 / 16,722 ms | 27,994 / 40,469 ms |
+| Dschungel | 16,532 / 16,811 ms | 28,597 / 42,999 ms |
+| Weltraum | 16,657 / 16,907 ms | 23,338 / 43,432 ms |
+| Retro Pixel | 16,849 / 16,771 ms | 26,142 / 43,486 ms |
+| Vulkan | 16,621 / 16,713 ms | 22,773 / 51,773 ms |
+| Unterwasser | 16,560 / 16,940 ms | 27,930 / 43,098 ms |
+
+Kurze Schlange mit Ein: p95 29,458–30,222 ms. Extremfall mit Ein: p95 45,427–55,482 ms; Vulkan enthielt einen einzelnen Ausreisser bis 260,225 ms. Eine synthetische Mischung aller sechs Ebenen mit voller Schlange: Mittel 39,060 ms/p95 48,729 ms. Erzeugung der begrenzten Effektgeometrie separat über je 100 Aufrufe gemessen: 0,647–1,605 ms pro Aufruf. Abschliessender Messlauf `WORLD_PERF_PASS`, Exit 0, stderr leer.
+
+Dies ist eine lokale Frame-/Treiber-Messung mit möglichen Scheduler-/VSync-Einflüssen, kein isolierter GPU-Benchmark oder Langzeittest. **Für den synthetischen Maximalfall sind keine konstanten 60 FPS nachgewiesen.** Animationen-Aus senkte dort die gemessene Belastung; lange reale Spielrunden auf euren Geräten bleiben zu beurteilen. Ein erster Lauf mit paralleler Headless-Suite, stark schwankenden Zeiten und einer Renderdiagnose wird nicht als abschliessender Benchmark gewertet. Helfer/Logs/Bilder liegen ausschliesslich im ignorierten `.artifacts/`.
+
+### Gefundene Probleme und Korrekturen
+
+- Ein zwischenzeitlicher Texturaufruf hatte Texture/Rect vertauscht; Signatur korrigiert, UI-Smoke danach sauber. Menü-Smoke: sieben Ansichten, 22 Aktionen, 23 Fokusfelder, sechs Vorschauen, keine überlappenden Buttons; Fehlermeldung blockiert den Toggle nicht.
+- Die neue Testkonstante `Environment` kollidierte mit einer nativen Klasse; in `WorldScript` umbenannt. Danach meldete die strenge Skalierungsannahme bei Hochformat einen Fehler: tatsächliche Einpassung 0,8 gegenüber 0,799769 wegen ganzzahliger Randhöhe. Test berücksichtigt die gemessene Rundung von weniger als einem Pixel; Spielkoordinaten unverändert.
+- Längerer nativer Lauf fand ein fast flaches Effektpolygon an einer Vulkan-/Unterwasser-Clipkante. Bereinigung doppelter Punkte, Mindestfläche und Godot-Triangulationsprüfung verhindern die Zeichnung ungültiger Schnipsel. Neue Regressionen enthalten 3.648 Themen-/Zeitkombinationen, konkrete Reprozeiten und Wrapnähe. Gleiche breite Probe: vorher 11 ungültige unter 235.535 Polygonen, nachher 0 unter 235.514; nur winzige Grenzschnipsel verworfen. Vollständige Suite und nativer Lauf nach Fix erneut ausgeführt.
+
+### Noch manuell prüfen
+
+Echte längere Spielrunden mit allen Welten, schnellen Richtungsfolgen, Rand-/Körperkollisionen, Wachstum und Highscore-Speicherung. Animationen Ein/Aus, schnelle Hintergrundwahl, Pause/Fortsetzen und vollständigen App-Neustart mit echten Eingaben prüfen. Fenster ziehen/verkleinern/maximieren und besonders eigene DPI-/Bildschirmeinstellungen, geringe Auflösungen sowie schwarze/eigene Farben beurteilen. Statische Bilder ersetzen keine Beurteilung von Ablenkung, zeitlicher Flüssigkeit und Spielgefühl. Ausführende Person, Gerät und Ergebnisse später im Journal festhalten. Keine Freigabe zum Löschen der Referenz oder zur Git-Veröffentlichung.
+
+## Historischer Nachweis: vorherige Designanpassung – 23.10.2026
+
 ## Aktuelle Designanpassung – 23.10.2026
 
 **Menschlicher Prüfnachtrag:** Nutzer meldet am 23.10.2026 zur aktuellen Version: „ich habs getestet, ist alles gut.“ Dies ist ein berichteter erfolgreicher Spieltest. Ausführender Name, Gerät, Dauer, einzelne Methoden und vollständiger Prozessneustart wurden nicht gesondert angegeben; technische Einzelpunkte werden daraus nicht erfunden. Anschliessend Commit und Push ausdrücklich beauftragt. Die untenstehenden offenen Detailprüfungen bleiben eine Checkliste, keine Behauptung fehlgeschlagener Bedienung.
