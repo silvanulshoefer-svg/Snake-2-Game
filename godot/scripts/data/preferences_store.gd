@@ -1,0 +1,95 @@
+class_name SnakePreferencesStore
+extends RefCounted
+## Cosmetic preferences only. Highscores remain in their existing SQLite store.
+
+const Catalog = preload("res://scripts/data/appearance_catalog.gd")
+const DEFAULT_PATH := "user://appearance.cfg"
+const LEGACY_BASE_COLORS := {"classic": Color("46d6a0"), "arctic": Color("79d9f1"), "ember": Color("ff9a62")}
+
+var skin_id: String = "classic"
+var background_id: String = "classic"
+var snake_color: Color = Color("47ca91")
+var error_message: String = ""
+var _path: String = DEFAULT_PATH
+var _config: ConfigFile = ConfigFile.new()
+var _may_save: bool = true
+
+
+func load_preferences(path: String = DEFAULT_PATH) -> bool:
+	_path = path
+	skin_id = "classic"
+	background_id = "classic"
+	snake_color = Color("47ca91")
+	error_message = ""
+	_may_save = true
+	_config = ConfigFile.new()
+	if not FileAccess.file_exists(path):
+		return true
+	var result: Error = _config.load(path)
+	if result != OK:
+		_may_save = false
+		error_message = "Design-Datei kann nicht gelesen werden (%s). Sie bleibt unverändert." % error_string(result)
+		return false
+	var skin_value: Variant = _config.get_value("appearance", "skin_id", "classic")
+	var background_value: Variant = _config.get_value("appearance", "background_id", "classic")
+	var valid_skin: bool = skin_value is String and Catalog.valid_skin(skin_value)
+	var valid_background: bool = background_value is String and Catalog.valid_background(background_value)
+	if valid_skin:
+		skin_id = skin_value
+	if valid_background:
+		background_id = background_value
+	# Old files contain only IDs. Derive their previous base colour in memory,
+	# without rewriting the player's file merely by loading it.
+	var legacy_color: Color = LEGACY_BASE_COLORS.get(skin_id, Color("47ca91"))
+	var color_value: Variant = _config.get_value("appearance", "snake_color", legacy_color)
+	var valid_color: bool = valid_snake_color(color_value)
+	if valid_color:
+		snake_color = Color(color_value, 1.0)
+	if not valid_skin or not valid_background or not valid_color:
+		# Loading is read-only: a future/unknown selection is not silently rewritten.
+		error_message = "Ungültiges Design oder ungültige Farbe: Standardwert wird verwendet. Erneute Auswahl zum Speichern."
+		return false
+	return true
+
+
+func save_selection(new_skin_id: String, new_background_id: String, new_color: Variant = null) -> bool:
+	if not Catalog.valid_skin(new_skin_id) or not Catalog.valid_background(new_background_id):
+		error_message = "Dieses Design ist nicht verfügbar. Bitte eine vorhandene Auswahl verwenden."
+		return false
+	var selected_color: Variant = snake_color if new_color == null else new_color
+	if not valid_snake_color(selected_color):
+		error_message = "Diese Farbe ist nicht gültig. Bitte eine normale RGB-Farbe auswählen."
+		return false
+	# A failed disk write must not prevent the selected appearance during this session.
+	skin_id = new_skin_id
+	background_id = new_background_id
+	snake_color = Color(selected_color, 1.0)
+	if not _may_save:
+		error_message = "Die vorhandene Design-Datei ist fehlerhaft und wird nicht überschrieben. Auswahl gilt nur für diese Sitzung."
+		return false
+	_config.set_value("appearance", "skin_id", skin_id)
+	_config.set_value("appearance", "background_id", background_id)
+	_config.set_value("appearance", "snake_color", snake_color)
+	# Commit through a same-directory temporary file. Failed writes/replacements
+	# leave the last successful file intact; only our own temporary file is removed.
+	var temporary_path: String = _path + ".tmp_%s_%s" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var result: Error = _config.save(temporary_path)
+	if result == OK:
+		result = DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary_path), ProjectSettings.globalize_path(_path))
+	if result != OK and FileAccess.file_exists(temporary_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(temporary_path))
+	if result != OK:
+		error_message = "Design konnte nicht gespeichert werden (%s). Auswahl gilt nur für diese Sitzung." % error_string(result)
+		return false
+	error_message = ""
+	return true
+
+
+static func valid_snake_color(value: Variant) -> bool:
+	if not value is Color:
+		return false
+	var color: Color = value
+	for component in [color.r, color.g, color.b, color.a]:
+		if not is_finite(component) or component < 0.0 or component > 1.0:
+			return false
+	return true

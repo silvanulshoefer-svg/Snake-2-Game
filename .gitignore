@@ -5,4 +5,7 @@ __pycache__/
 .artifacts/
 .pytest_cache/
 .env
-data/
+/data/
+.godot/
+godot/export.cfg
+godot/export_credentials.cfg
