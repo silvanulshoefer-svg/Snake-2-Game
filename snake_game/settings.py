@@ -1,6 +1,21 @@
 """Small, explicit configuration shared by the application and view."""
 
 from dataclasses import dataclass
+from enum import Enum
+
+
+class Difficulty(Enum):
+    EASY = ("Einfach", 0.18)
+    NORMAL = ("Normal", 0.12)
+    HARD = ("Schwer", 0.075)
+
+    @property
+    def label(self) -> str:
+        return self.value[0]
+
+    @property
+    def step_seconds(self) -> float:
+        return self.value[1]
 
 
 @dataclass(frozen=True)
@@ -11,7 +26,6 @@ class GameConfig:
     margin: int = 32
     header_height: int = 106
     footer_height: int = 54
-    step_seconds: float = 0.12
     frames_per_second: int = 60
 
     @property
