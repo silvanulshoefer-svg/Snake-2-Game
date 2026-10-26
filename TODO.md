@@ -19,12 +19,12 @@ Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ur
 
 ### GIT-02 – Themenskins veröffentlichen und mergen
 
-- [ ] **Status:** In Bearbeitung
+- [x] **Status:** Abgeschlossen
 - **Beschreibung:** Auf ausdrücklichen Nutzerauftrag die geprüften sechs Themenskins und ihre Dokumentation committen, pushen und in main mergen.
 - **Priorität:** Nicht festgelegt.
 - **Zuständige Person:** Nicht zugeordnet; Git-Ausführung durch KI (Codex).
 - **Abschlusskriterien:** Aussagekräftiger Commit, erfolgreicher Push und nachvollziehbarer Merge mit erhaltener Historie; lokaler main mit GitHub synchron. Keine persönlichen Daten, Caches oder Laufzeiten eingecheckt. Git-Ergebnisse im Journal dokumentiert; menschliche Skin-Abnahme bleibt separat offen.
-- **Nachweis / nächster Schritt:** Projektregeln, Arbeitsbaum, Remote und vorhandene Prüfnachweise untersucht; origin abgerufen und keine offenen Pull Requests gefunden. Persönliche Datenbank/Einstellungen haben sich seit dem Entwicklungssnapshot verändert und bleiben unangetastet. Commit-/Indexprüfung und Veröffentlichung folgen.
+- **Nachweis:** Commit c56e652 mit 21 geprüften Projektdateien erstellt und nach origin/feature/themed-snake-skins gepusht. Pull Request #5 konfliktfrei mit Merge-Commit b5d1237 in main übernommen; lokaler main per Fast-Forward synchronisiert. Merge-Dateibaum identisch zum Feature-Commit, Arbeitsbaum danach sauber. Persönliche Daten, Caches und Laufzeiten ausgeschlossen. Abschlussnachtrag in JOURNAL.md; SKIN-04 bleibt offen.
 - **GitHub Issue:** Keiner verknüpft.
 
 ### SKIN-01 – Sechs modulare Schlangendesigns und gemeinsamer Kontrast
