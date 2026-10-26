@@ -1,5 +1,68 @@
 # Godot: Prüfungen und gemeinsame Abnahme
 
+## Aktuelle sechs Themenskins – 26.10.2026
+
+Umsetzung und technische Prüfung durch KI (Codex), Windows x64, Godot 4.7.2/OpenGL 3.3 auf RTX 3060 Laptop GPU. Referenz nur als Gestaltungsvorlage; neue Skins vollständig prozedural. Keine neue menschliche Durchführung oder Freigabe behauptet. Regeln, Queue, Highscores und echte Brettgeometrie unverändert.
+
+### Tatsächlich ausgeführte automatische Tests
+
+Abschliessender Befehl: `.tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path godot --script res://tests/run_tests.gd`, **209 bestanden, 0 fehlgeschlagen, Exit 0**. Suite nach den letzten Pixel-/Lava-/Galaxiekorrekturen wiederholt. Ergebnis `.artifacts/themed_suite_final.log`.
+
+| Suite | Bestandene Fälle |
+|---|---:|
+| Regeln | 28 |
+| SQLite | 19 |
+| Preferences | 27 |
+| Hintergründe | 29 |
+| App-Integration | 43 |
+| Bestehende Darstellung/Animationen | 29 |
+| Umgebung | 5 |
+| Rasterlayout | 8 |
+| Neue Themenskins | 21 |
+| **Gesamt** | **209** |
+
+Neue Prüfungen decken sechs eigene Paletten/Motivgeometrien, erhaltene fünf klassische Muster/Wunschfarbe, degenerierte Pfade, endliche begrenzte Meshes, permanente Kontrastkanten ohne Effekte und 480 Zellen ab. Alle 36 Paare werden mit unveränderten Regeln, Queue, Wachstum, Nahrung, Punkten, Pause und Kollisionen geprüft. Alle sechs Skins durchlaufen Fress-/Wachstums-/Todeszustände und Neustart; Pause hält die Skin-Phase an. ConfigFile-Fälle prüfen Legacy-Dateien ohne neuen Schlüssel, beide unabhängigen Flags, neue Store-Instanzen, ungültige Typen, Erhalt unbekannter Werte, gesperrte/beschädigte Dateien und Sitzungsauswahl trotz Speicherfehlern. App-Fälle ergänzen Galerie, Fokus/Pfeile/Enter/Leertaste, native Viewport-Mausereignisse, vier Fensteränderungen und Stale-Actions.
+
+Separate Prozesse: `.artifacts/themed_process_reload.gd` speichert zunächst Korallen/Unterwasser, eigene Farbe und beide Schalter Aus sowie einen isolierten Testhighscore; ein zweiter Godot-Prozess lädt genau diese Werte und öffnet die Galerie. `THEMED_PROCESS_WRITE_PASS` und `THEMED_PROCESS_RELOAD_PASS`, jeweils Exit 0. Separater Headless-Tastatur-Quit-Test `QUIT_PASS`, Exit 0. Sämtliche Fixtures verwenden eigene Pfade, keine persönlichen Dateien.
+
+Die erwarteten SQL-/ConfigFile-Diagnosen stammen aus absichtlichen Fehlerfixtures. Keine unerwarteten Skript-/Renderdiagnosen in den erfolgreichen abschliessenden Läufen. Die Pygame-Tests wurden für diesen rein Godot-bezogenen Auftrag **nicht erneut ausgeführt**.
+
+### Native Eingaben, Bilder und Sichtbarkeit
+
+- Galerie-/Menüprüfung `.artifacts/themed_skin_ui_qa.gd`: **903 Kontrollen**, Exit 0, stderr leer. Alle elf Skins per synthetischer Viewport-Maus gewählt; Tastatur-/Fokusverhalten, keine Buttonüberlappungen und sichtbare Bounds bei **640 × 576, 880 × 792 und 960 × 864** geprüft. Zwölf finale UI-/Hero-Bilder einzeln durch KI betrachtet.
+- Integrierte Hauptszene `.artifacts/themed_visual_qa.gd`: **224 Kontrollen**, Exit 0, stderr leer. Alle **36 neuen Skin-/Themenpaare** tatsächlich mit Skin-Effekten Ein und Aus gerendert. Rastersegmente, logische Zellen und Punkte bleiben gleich; Effekte verändern sichtbar nur die Darstellung. **69 PNGs**: 36 Effekte-Aus-Paare, sechs passende Effekte-Ein-Bilder, fünf klassische Muster, zehn Menüs bei Design-/Mindestgrösse, zwölf Fress-/Todeszustände.
+- Für die Erkennbarkeit ohne Effekte wurden pro Paar drei gerade Körperquerschnitte gegen dieselbe Szene ohne Schlange verglichen. Gemessen wird jeweils der stärkste erhaltene Körper-/Kantenkontrast im 27-Pixel-Querschnitt; der kleinste dieser drei Werte beträgt über alle Paare **5,092:1**, die Werte reichen bis **12,697:1**. Dies sind örtliche Luminanz-Stichproben, kein garantierter Kontrast jedes Körperpixels, kein Barrierefreiheitszertifikat und keine menschliche Wahrnehmungsprüfung. Rohdaten `.artifacts/themed_visibility.json`.
+- Alle 36 Effekte-Aus-Paare in sechs Kontaktbögen durch unabhängige KI betrachtet, dazu sechs Effekte-Ein- und zwölf Fress-/Todesbilder einzeln. Keine blockierenden Darstellungsfehler erkannt: auch Wald/Dschungel, Lava/Vulkan, Galaxie/Weltraum und Korallen/Unterwasser lesbar; durchgehende Körper, klare Köpfe/Blickrichtung, runde Kurven beziehungsweise absichtlich kantiger Pixelstil und verjüngte/gestufte Schwänze. Root betrachtete zusätzlich Einzelbilder und kleine Menüs. Nach Korrektur des synthetischen HUD-/Weltkontexts die 69 Aufnahmen und Kontaktbögen erneut erzeugt; Körper-/Mustergeometrie unverändert.
+
+Die native [Übersicht aller 36 Kombinationen](../docs/skins/overview.png) ist im Repository unter `docs/skins/overview.png` gespeichert. Sie zeigt bewusst **Skin-Effekte Aus** und besteht aus zugeschnittenen echten Godot-Aufnahmen mit Beschriftung. Sechs grössere Reihenübersichten, einzelne vollständige Aufnahmen, Logs und Helfer liegen im ignorierten `.artifacts/themed_*`. Vorschaubilder verwenden denselben Renderer und werden innerhalb der Karte geclippt.
+
+### Begrenzte lokale Renderzeitmessung
+
+`.artifacts/themed_performance.gd`: natives verstecktes 960 × 864-SubViewport, insgesamt **32 Profile**, je sechs Aufwärmframes und 30 Messframes. Acht Designs (Einfarbig, Botanik, sechs neue) × drei beziehungsweise 480 synthetische Zellen × Skin-Effekte Aus/Ein. Im 480-Zellen-Fall zusätzlich 80 eingefrorene bestehende Gameplay-Partikel. Boden/Umgebung Dschungel statisch, Hintergrundanimationen Aus, Skin-Phase pro Frame fortgesetzt. Keine parallelen eigenen Test-/Renderläufe während dieser Messung; vorhandene Nutzerprozesse nicht beendet. Gemessen vom `present`-Aufruf bis `RenderingServer.frame_post_draw`, keine isolierte GPU-Zeit.
+
+| 480 Zellen / Skin | Mittel Aus / Ein | p95 Aus / Ein |
+|---|---:|---:|
+| Einfarbig (Vergleich) | 16,739 / 16,686 ms | 17,537 / 16,718 ms |
+| Botanik (Vergleich) | 16,716 / 16,860 ms | 17,006 / 18,086 ms |
+| Cyber | 18,082 / 18,920 ms | 21,748 / 23,200 ms |
+| Wald | 17,765 / 18,747 ms | 20,465 / 22,689 ms |
+| Galaxie | 18,401 / 19,862 ms | 22,720 / 23,726 ms |
+| Pixel | 22,053 / 23,386 ms | 28,034 / 27,112 ms |
+| Lava | 21,176 / 17,535 ms | 28,720 / 19,530 ms |
+| Korallen | 19,620 / 18,059 ms | 24,412 / 21,011 ms |
+
+Drei Zellen bei neuen Skins: Mittel **16,658–16,665 ms**, p95 **16,674–16,797 ms**. Die getrennten Aus-/Ein-Durchläufe enthalten Scheduler-/Treiber-/Frame-Takt-Einflüsse; niedrigere Ein-Werte bedeuten nicht, dass Effekte grundsätzlich schneller sind. Bei vollem Brett maximal **836 Motive**, **4485 Ribbon-Vertices**, insgesamt **22 Nodes** über die Profile; kein Node je Segment. `THEMED_PERF_PASS profiles=32`, Exit 0, stderr leer; Rohdaten `.artifacts/themed_performance.json`. **Keine Zusage konstanter 60 FPS im Maximalfall**. 30 Frames sind kein Langzeitbenchmark; frühere Messungen unten betreffen andere Stände und Bedingungen.
+
+### Fehler, Korrekturen und offene Prüfung
+
+Der erste isolierte neue Skin-Testlauf bestand 20/21 Fälle: ein 15-ms-Tween hatte nach nur 50 ms nicht verlässlich abgeschlossen; auf 90 ms Wartezeit und aussagekräftige Fehlerausgabe korrigiert, danach 21/0 und Gesamtsuite 209/0. Die erste UI-Bounds-/Eingabeprüfung bestand 903 Kontrollen, die anschliessende Bildprüfung fand dennoch einen Vorschauüberlauf: Godot clippt die eigenen Zeichenbefehle eines Controls nicht über `clip_contents`. Eine geclippte Kind-Zeichenfläche behebt dies; erneute 903/0 und zwölf Bilder sauber. Eine frühe native Probe führte zu gezielten Verbesserungen an Pixel-Schwanz, verbundenen Lavarissen und Nebeltransparenz. Diese Probe wird nicht als finaler Bildnachweis verwendet.
+
+Ein erster Prozessneustart-Helfer nutzte einen relativen Pfad ausserhalb des Projekts und wurde nicht geladen; mit absolutem Skriptpfad beide Prozesse erfolgreich. Der vollständige Editorimport in diesem laufenden Arbeitsprojekt scheiterte an einer durch vorhandene Godot-Prozesse gesperrten SQLite-Hot-Reload-DLL. Nutzerprozesse nicht beendet; isolierter Parser und tatsächliche Spiel-/Testprozesse funktionieren. Ein dabei erzeugter `~*.dll`-Reloadcache wird gezielt ignoriert; mitgelieferte Originalbibliotheken bleiben erhalten. Zwölf Importdateien wurden von Godot nur von CRLF auf LF umgeschrieben; ihre ursprünglichen Bytes wiederhergestellt. Keine Bild-/Importeinstellungen geändert.
+
+Abschlussabgleich: **57 geschützte Dateien byteweise unverändert**, darunter Regeln/Queue, Brett-/Hintergrundrenderer, Projektkonfiguration, Pygame, vorhandene Assets/Importdateien und tatsächliche persönliche Datenbanken/Einstellungen. Die fünf bisherigen Skin-Definitionen und alle Weltmetadaten sind identisch; vollständiger vorheriger Journaltext erhalten. Zwölf Dokumente, 68 lokale Links, 54 eindeutige TODO-IDs mit Pflichtfeldern/Status und 26 eigene GDScript-Dateien auf Whitespace geprüft. `git diff --check` erfolgreich. Branch `feature/themed-snake-skins`, HEAD unverändert `e54aab9`, Index leer. Die Übersicht ist bytegleich mit dem nativen QA-Ergebnis (2064 × 1910 Pixel).
+
+Noch **manuell**: tatsächliches Öffnen/Neuimportieren im Editor nach regulärem Schliessen anderer Instanzen, längere Runden mit allen Skins und schwierigen Farbpaaren, subjektive Gestaltung/Animationen, schnelle Wendungen/Fressen/Pause/Neustart, eigene DPI-/Monitor-Konfiguration und andere Geräte. Neue menschliche Abnahme SKIN-04 sowie die früheren offenen Prüfpunkte bleiben offen. Keine Datenlöschung und kein Commit, Push oder Merge für diesen Auftrag.
+
 ## Aktuelle Rasterkorrektur und integrierte Themenböden – 23.10.2026
 
 Anlass ist der neue Nutzerbericht über ungleichmässige Rasterfelder und eine zu harte visuelle Trennung. Prüfung durch KI (Codex), Windows x64, Godot 4.7.2/OpenGL 3.3 auf RTX 3060 Laptop GPU. Keine menschliche Abnahme dieser Korrektur behauptet.

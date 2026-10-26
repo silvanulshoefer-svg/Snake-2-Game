@@ -21,6 +21,12 @@ var animate_effects: bool = true:
 	set(value):
 		animate_effects = value
 		_update_tween_pause()
+		_refresh_pattern_mesh()
+var skin_effects_enabled: bool = true:
+	set(value):
+		skin_effects_enabled = value
+		_refresh_pattern_mesh()
+var _skin_phase: float = 0.0
 var particles: Array[Dictionary] = []
 var food_ghosts: Array[Dictionary] = []
 var growth_effects: Array[Dictionary] = []
@@ -70,17 +76,24 @@ func set_appearance(selected_skin: String, selected_background: String,
 	background_id = selected_background if selected_background in Catalog.BACKGROUND_IDS else "classic"
 	snake_color = Color(selected_color, 1.0)
 	skin = Catalog.skin(skin_id, snake_color)
+	_refresh_pattern_mesh()
+	_backdrop.set_design(background_id)
+	if not _environment_weights.is_empty():
+		_backdrop.set_theme_weights(_environment_weights)
+	queue_redraw()
+
+
+func _refresh_pattern_mesh() -> void:
+	if _pattern_batch == null or skin.is_empty():
+		return
 	var pattern: String = String(skin["pattern"])
 	_pattern_batch.visible_instance_count = 0
 	if pattern != "plain":
-		_pattern_mesh = Art.make_pattern_mesh(pattern, snake_color)
+		_pattern_mesh = Art.make_skin_pattern_mesh(skin, animate_effects and skin_effects_enabled)
 		_pattern_batch.mesh = _pattern_mesh
 	# Keep the last valid mesh for plain: earlier canvas draw_multimesh
 	# commands can still query its AABB before this frame's redraw replaces
 	# them. No instances are visible and no motif is drawn for a solid skin.
-	_backdrop.set_design(background_id)
-	if not _environment_weights.is_empty():
-		_backdrop.set_theme_weights(_environment_weights)
 	queue_redraw()
 
 
@@ -105,6 +118,7 @@ func reset_visuals(rules) -> void:
 	_food = rules.food
 	_alpha = 1.0
 	_eat_pulse = 0.0
+	_skin_phase = 0.0
 	_death_progress = 0.0
 	_dying = false
 	_death_emitted = false
@@ -234,6 +248,9 @@ func is_dying() -> bool:
 func _process(delta: float) -> void:
 	if not animate_effects or _animations_paused:
 		return
+	if skin_effects_enabled and bool(skin.get("themed", false)) and not _cells.is_empty():
+		_skin_phase = fmod(_skin_phase + delta, TAU * 20.0)
+		queue_redraw()
 	var had_effects: bool = not particles.is_empty() or not food_ghosts.is_empty() or not growth_effects.is_empty() or not digestion_effects.is_empty()
 	for index in range(particles.size() - 1, -1, -1):
 		var particle: Dictionary = particles[index]
@@ -324,7 +341,7 @@ func growth_scale(index: int) -> float:
 
 
 func rendered_path(alpha: float = -1.0) -> PackedVector2Array:
-	return Art.rounded_path(visual_path(alpha), 9.0)
+	return Art.skin_path(visual_path(alpha), skin, 9.0)
 
 
 func _draw_snake() -> void:
@@ -338,19 +355,22 @@ func _draw_snake() -> void:
 	var shake := Vector2(sin(death_amount * 90.0), cos(death_amount * 81.0)) * flash * 2.5
 	for index in range(path.size()):
 		path[index] += shake
-	var fill: Color = snake_color.lerp(Color("ffb0b7"), flash)
-	_ribbon_mesh = Art.build_ribbon(path, 10.5 * contraction, 68.0,
-		fill, "plain", growth_scale(_cells.size() - 1), digestion_effects)
+	var drawn_skin: Dictionary = skin
+	if flash > 0.0:
+		drawn_skin = skin.duplicate()
+		for part in ["body", "head", "tail"]:
+			drawn_skin[part] = Color(skin[part]).lerp(Color("ffb0b7"), flash)
+	var effects: bool = animate_effects and skin_effects_enabled
+	_ribbon_mesh = Art.build_skin_ribbon(path, 10.5 * contraction, 68.0,
+		drawn_skin, growth_scale(_cells.size() - 1), digestion_effects, effects, _skin_phase, false)
 	if _ribbon_mesh.get_surface_count() > 0:
 		draw_mesh(_ribbon_mesh, null)
-	Art.update_pattern_batch(_pattern_batch, path, 10.5 * contraction, 68.0,
-		String(skin["pattern"]), growth_scale(_cells.size() - 1), digestion_effects)
+	Art.update_skin_pattern_batch(_pattern_batch, path, 10.5 * contraction, 68.0,
+		skin, growth_scale(_cells.size() - 1), digestion_effects)
 	if _pattern_batch.visible_instance_count > 0:
 		draw_multimesh(_pattern_batch, null)
-	# Flat oval head, no rectangular stamps or light halo. Pulse opens its mouth
-	# and squashes the bite while a separate small bulge travels along the body.
-	Art.draw_head(self, positions[0] + shake, head_angle(), fill,
-		11.0 * contraction, _eat_pulse)
+	Art.draw_skin_head(self, positions[0] + shake, head_angle(), drawn_skin,
+		11.0 * contraction, _eat_pulse, effects, _skin_phase)
 
 
 func _draw_apple(center: Vector2, size_factor: float = 1.0, opacity: float = 1.0) -> void:
