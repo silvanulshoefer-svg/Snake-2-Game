@@ -60,12 +60,14 @@ func _reach_round(number: int):
 
 
 func test_all_twenty_durations() -> void:
-	var expected: Array[float] = [30, 30, 30, 30, 30, 60, 60, 60, 60, 90,
-		60, 60, 60, 60, 60, 60, 60, 60, 60, 90]
+	var expected: Array[float] = [20, 20, 20, 20, 20, 40, 40, 40, 40, 60,
+		40, 40, 40, 40, 40, 40, 40, 40, 40, 60]
 	_expect(Schedule.ROUND_COUNT == 20, "A run must contain exactly twenty rounds.")
 	for index in range(20):
 		_expect(Schedule.duration_for(index + 1) == expected[index],
 			"Incorrect duration for round %d." % (index + 1))
+	_expect(is_equal_approx(expected.reduce(func(total, value): return total + value, 0.0), 740.0),
+		"The central twenty-round schedule must sum to twelve minutes and twenty seconds.")
 
 
 func test_only_ten_and_twenty_are_boss_rounds() -> void:
@@ -83,11 +85,11 @@ func test_invalid_schedule_numbers_are_rejected() -> void:
 
 func test_metadata_is_an_independent_snapshot() -> void:
 	var data: Dictionary = Schedule.round_data(10)
-	_expect(data == {"round_number": 10, "duration": 90.0, "boss_round": true},
+	_expect(data == {"round_number": 10, "duration": 60.0, "boss_round": true},
 		"Metadata must expose the round number, duration and future boss marker.")
 	data["duration"] = 1.0
 	data["boss_round"] = false
-	_expect(Schedule.duration_for(10) == 90.0 and Schedule.is_boss_round(10),
+	_expect(Schedule.duration_for(10) == 60.0 and Schedule.is_boss_round(10),
 		"A caller must not mutate the central schedule through metadata.")
 
 
@@ -111,7 +113,7 @@ func test_start_run_initializes_round_one() -> void:
 	var data: Dictionary = manager.snapshot()
 	_expect(manager.state == Manager.State.RUNNING, "A new run must start running.")
 	_expect(data.round_number == 1 and data.round_count == 20, "A new run starts at one of twenty.")
-	_expect(data.remaining_seconds == 30.0 and data.time_text == "00:30", "Round one starts at thirty seconds.")
+	_expect(data.remaining_seconds == 20.0 and data.time_text == "00:20", "Round one starts at twenty seconds.")
 	_expect(data.round_apples == 0 and data.total_apples == 0 and data.balance == 0,
 		"A new run starts with no collected apples.")
 	_expect(data.completed_rounds == 0 and not data.boss_round, "Round one is not a completed or boss round.")
@@ -120,10 +122,10 @@ func test_start_run_initializes_round_one() -> void:
 func test_countdown_rounds_up_partial_seconds() -> void:
 	var manager = _new_run()
 	manager.advance_time(0.01)
-	_expect(manager.snapshot().time_text == "00:30", "A fraction of the first second must still show thirty.")
+	_expect(manager.snapshot().time_text == "00:20", "A fraction of the first second must still show twenty.")
 	manager.advance_time(0.99)
-	_expect(manager.snapshot().time_text == "00:29", "One elapsed second must show twenty-nine.")
-	manager.advance_time(28.99)
+	_expect(manager.snapshot().time_text == "00:19", "One elapsed second must show nineteen.")
+	manager.advance_time(18.99)
 	_expect(manager.state == Manager.State.RUNNING and manager.snapshot().time_text == "00:01",
 		"Any positive remaining time must still be displayed as one second.")
 	manager.advance_time(0.01)
@@ -134,10 +136,10 @@ func test_countdown_rounds_up_partial_seconds() -> void:
 func test_exact_frame_partitions_finish_together() -> void:
 	for fps in [1, 10, 30, 60, 144, 240]:
 		var manager = _new_run()
-		for _frame in range(fps * 30):
+		for _frame in range(fps * 20):
 			manager.advance_time(1.0 / fps)
 		_expect(manager.state == Manager.State.ROUND_COMPLETE,
-			"Thirty seconds must finish independently of %d simulated FPS." % fps)
+			"Twenty seconds must finish independently of %d simulated FPS." % fps)
 		_expect(manager.remaining_seconds == 0.0 and manager.completed_rounds == 1,
 			"Partitioned frame time must not leave residual time or duplicate completion.")
 
@@ -146,9 +148,9 @@ func test_mixed_frame_sizes_preserve_elapsed_time() -> void:
 	var manager = _new_run()
 	for delta in [0.016, 0.024, 2.0, 0.125, 9.5, 7.335]:
 		manager.advance_time(delta)
-	_expect(is_equal_approx(manager.remaining_seconds, 11.0), "All mixed real frame deltas must be consumed.")
+	_expect(is_equal_approx(manager.remaining_seconds, 1.0), "All mixed real frame deltas must be consumed.")
 	_expect(manager.state == Manager.State.RUNNING, "An unfinished mixed-time round must remain running.")
-	_expect(manager.advance_time(11.0), "The remaining eleven seconds must complete the round.")
+	_expect(manager.advance_time(1.0), "The remaining one seconds must complete the round.")
 
 
 func test_long_frame_is_not_capped() -> void:
@@ -228,7 +230,7 @@ func test_invalid_delta_is_ignored() -> void:
 		_expect(not manager.advance_time(delta), "Nonpositive and nonfinite frame times must be ignored.")
 		_expect(manager.snapshot() == before, "Invalid frame time must leave all run state intact.")
 	manager.advance_time(1.0)
-	_expect(manager.remaining_seconds == 27.0, "Valid time must continue normally after invalid inputs.")
+	_expect(manager.remaining_seconds == 17.0, "Valid time must continue normally after invalid inputs.")
 
 
 func test_pause_freezes_time_and_collection() -> void:
@@ -242,7 +244,7 @@ func test_pause_freezes_time_and_collection() -> void:
 	_expect(manager.snapshot() == before, "A long pause must freeze the entire snapshot.")
 	_expect(manager.resume(), "Pause must be resumable.")
 	manager.advance_time(0.5)
-	_expect(manager.remaining_seconds == 26.0 and manager.wallet.balance == 1,
+	_expect(manager.remaining_seconds == 16.0 and manager.wallet.balance == 1,
 		"Resuming must continue from the exact paused time and balance.")
 
 
@@ -252,13 +254,13 @@ func test_pause_and_resume_cannot_be_reentered() -> void:
 	_expect(manager.pause() and not manager.pause(), "Repeated pause must produce just one state change.")
 	_expect(manager.state == Manager.State.PAUSED, "Repeated pause must not accidentally resume.")
 	_expect(manager.resume() and not manager.resume(), "Repeated resume must produce just one state change.")
-	manager.advance_time(30.0)
+	manager.advance_time(20.0)
 	_expect(not manager.pause() and not manager.resume(), "A completed round cannot be paused or resumed.")
 
 
 func test_completion_happens_once() -> void:
 	var manager = _new_run()
-	_expect(manager.advance_time(30.0), "The expiry call must report the state change.")
+	_expect(manager.advance_time(20.0), "The expiry call must report the state change.")
 	var before: Dictionary = manager.snapshot()
 	for _index in range(10):
 		_expect(not manager.advance_time(100.0), "Later frames must not report completion again.")
@@ -267,12 +269,12 @@ func test_completion_happens_once() -> void:
 
 func test_finished_round_waits_indefinitely() -> void:
 	var manager = _new_run()
-	manager.advance_time(30.0)
+	manager.advance_time(20.0)
 	manager.advance_time(100000.0)
 	_expect(manager.round_number == 1 and manager.completed_rounds == 1,
 		"The completion screen must wait for an explicit next-round action.")
 	_expect(manager.start_next_round(), "The player's next-round action must be accepted.")
-	_expect(manager.round_number == 2 and manager.remaining_seconds == 30.0,
+	_expect(manager.round_number == 2 and manager.remaining_seconds == 20.0,
 		"The new round must start at its complete configured time, without carried overrun.")
 
 
@@ -282,7 +284,7 @@ func test_next_round_requires_completion() -> void:
 	manager.pause()
 	_expect(not manager.start_next_round(), "Pause cannot skip a round.")
 	manager.resume()
-	manager.advance_time(30.0)
+	manager.advance_time(20.0)
 	_expect(manager.start_next_round() and not manager.start_next_round(),
 		"A repeated next action must start exactly one new round.")
 	_expect(manager.round_number == 2, "A repeated next action must not skip round two.")
@@ -306,7 +308,7 @@ func test_apples_and_balance_survive_round_change() -> void:
 		_expect(manager.collect_apple(), "Each actual food event in a running round must count once.")
 	_expect(manager.round_apples == 7 and manager.wallet.total_collected == 7 and manager.wallet.balance == 7,
 		"Round, lifetime and currency counters must each increase once per event.")
-	manager.advance_time(30.0)
+	manager.advance_time(20.0)
 	manager.start_next_round()
 	_expect(manager.round_apples == 0 and manager.wallet.total_collected == 7 and manager.wallet.balance == 7,
 		"A new round must clear only its own apple counter.")
@@ -335,7 +337,7 @@ func test_snapshot_cannot_change_live_statistics() -> void:
 	copy.remaining_seconds = -1
 	_expect(manager.snapshot().balance == 1 and manager.snapshot().total_apples == 1,
 		"Presentation snapshots must not mutate the wallet.")
-	_expect(manager.round_apples == 1 and manager.round_number == 1 and manager.remaining_seconds == 30.0,
+	_expect(manager.round_apples == 1 and manager.round_number == 1 and manager.remaining_seconds == 20.0,
 		"Presentation snapshots must not mutate round progress or time.")
 
 

@@ -64,11 +64,23 @@ Der anschliessende Nutzerauftrag ersetzt das Schlangenleuchten und die viereckig
 
 ## 4. Gegner
 
-- **Bereich:** Künftige Arbeiten im Bereich Gegner und ihrer Mechaniken.
-- **Aktueller Stand:** Keine Gegner implementiert; kein konkretes Konzept dokumentiert.
-- **Planungsstatus:** Noch nicht besprochen.
-- **Entwicklungsstatus:** Nicht begonnen.
-- **Spätere Beschlüsse:** Offen; werden von Robin und Silvan festgelegt.
+### Beschlossene Balanceanpassung – 26.10.2026
+
+**Anschliessende Freigabe:** Der Nutzer bestätigt mit «push commit and merge» gemäss AGENTS seine Prüfung/Zufriedenheit und beauftragt die Veröffentlichung des aktuellen Gegnerstands. BAL-03 ist für diese allgemeine Abnahme abgeschlossen; konkrete Geräte, Einzelmethoden oder Testdauer wurden nicht genannt und werden nicht daraus abgeleitet. Git-Ergebnisse werden unter GIT-04/JOURNAL nachgetragen.
+
+Der Nutzer bestätigt funktionierende, aber zu einfache Gegner und beauftragt grössere Figuren sowie deutlich höheres Tempo beziehungsweise kürzere Angriffszyklen. Umsetzung BAL-01/BAL-02: zentrale 35-%-Darstellung, mobile Geschwindigkeit +50 %, häufigere Käferkurven und kurze vorausschauende Verfolgung. Mine wechselt ihre Position häufiger mit 1,1 s Vorwarnung; die Bombe kündigt neun Kreuzfelder an und zählt drei Sekunden herunter. Bestehende Rastertrefferzellen bleiben sichtbar und fair, kleine dekorative Überhänge erzeugen keine Nachbartreffer. Rundendauern, Schlangensteuerung, Apfelzählung, Skins und Welten bleiben unverändert; keine neuen Typen oder Mechaniken. Tatsächliche neue Tests werden in TESTING/JOURNAL dokumentiert; menschliche Beurteilung dieser neuen Werte bleibt BAL-03. Kein Commit, Push oder Merge.
+
+### Beschlossene Gegner für Runde 1–5 – 26.10.2026
+
+Der neue Nutzeranhang beauftragt genau einen Typ pro früher Runde: 1 Stachelmine mit angekündigter Standortverlagerung, 2 langsamer Wanderkäfer mit Randumkehr, 3 langsamer kardinaler Verfolger, 4 Zeitbombe mit sichtbarem Countdown/kleiner angekündigter Fläche, 5 ungefährlicher Apfeldieb ohne Abzug gesammelten Guthabens. Faire freie Spawns, Vorwarnung, Pausenstopp und vollständige Bereinigung an Übergängen sind Teil des Auftrags. Ein zentrales Balance-Modul hält Geschwindigkeiten, Intervalle, Sicherheitsabstand und Warnzeiten. Gegnerlogik und Darstellung sind getrennt; alle fünf erhalten eigene Varianten für die sechs bestehenden Welten. Kernregeln/Queue, Skins, Hintergründe und Raster bleiben erhalten.
+
+Umsetzung und Prüfstand: ENEMY-01 bis ENEMY-04 in TODO.md; Architektur, Parameter und manuelle Anleitung in [godot/ENEMIES.md](godot/ENEMIES.md). Runden 6–20 bleiben vorerst ohne Gegner; keine Bossmechanik, Kombinationen, Shop oder Power-ups freigegeben. Konkrete weitere Typen und Bossverhalten bleiben offen. Kein Commit, Push oder Merge im Gegnerauftrag.
+
+- **Bereich:** Freigegebenes Gegnersystem für die ersten fünf Roguelike-Runden.
+- **Aktueller Stand:** Fünf getrennte Verhaltensklassen, Director und 30 kosmetische Weltvarianten implementiert; tatsächliche technische Ergebnisse und Grenzen in godot/TESTING.md.
+- **Planungsstatus:** Festgelegt für Runde 1–5; weitere Gegner/Bosse noch nicht konkretisiert.
+- **Entwicklungsstatus:** Ursprünglich ENEMY-01 bis ENEMY-03 technisch abgeschlossen (361 Tests/499 native Kontrollen). Anschliessende Balanceänderung BAL-01/BAL-02 ebenfalls technisch geprüft: 375 automatisierte Tests, 360 native Pixelprüfungen und Hauptszene mit 697 Kontrollen/50 Bildern erfolgreich. Nutzer meldete vorherige Gegner funktionierend, aber zu einfach; menschliches Spielgefühl der neuen Werte BAL-03 offen.
+- **Spätere Beschlüsse:** Weitere Runden und Bossmechaniken erst mit eigenem Auftrag konkretisieren.
 
 ## 5. Power-ups und Fähigkeiten
 
@@ -80,11 +92,15 @@ Der anschliessende Nutzerauftrag ersetzt das Schlangenleuchten und die viereckig
 
 ## 6. Spielmodi
 
+### Beschlossene kürzere Rundendauern – 26.10.2026
+
+Der Gegnerauftrag ersetzt die ursprünglichen Zeiten ausdrücklich: Runden 1–5 je **20 s**, 6–9 und 11–19 je **40 s**, 10/20 je **60 s**. Insgesamt **740 s / 12:20 Minuten** aktive Spielzeit. Zentrale Konfiguration bleibt RoundSchedule; Pause, manuelle Übergänge und Sieg nach 20 bleiben erhalten. Bossflags 10/20 bedeuten weiterhin keinen implementierten Boss. Runde 1–5 verwenden die oben beschlossenen Gegner, 6–20 bleiben leer. Das zuvor freigegebene klassische Spiel und die gespeicherte Banner-Moduswahl bleiben bestehen.
+
 ### Beschlossenes Roguelike-Grundsystem – 26.10.2026
 
-Der neue Nutzeranhang beauftragt **Roguelike – 20 Runden** als zusätzlichen Modus neben dem erhaltenen klassischen Snake. Runden 1–5 dauern je 30 Sekunden, 6–9 und 11–19 je 60 Sekunden, 10/20 je 90 Sekunden. Die letzten beiden sind intern als Bossrunden markiert; aktuell gibt es keine Gegner oder Bossbedingungen. Sichtbarer bildratenunabhängiger Timer, Rundenäpfel, Gesamtäpfel und getrenntes verfügbares Guthaben sind umgesetzt. Pause, Tod und Abschluss stoppen den Countdown. Die nächste Runde beginnt ausschliesslich nach Spieleraktion mit drei Startsegmenten, neuer freier Nahrung, leerer Queue und zurückgesetzten Effekten. Guthaben bleibt im laufenden Durchlauf erhalten; ein neuer Run setzt es zurück. Nach Runde 20 folgt ein eigener Sieg, keine Runde 21.
+Historischer Grundsystem-Beschluss vor dem Gegnerauftrag: **Roguelike – 20 Runden** als zusätzlicher Modus neben klassischem Snake. Ursprünglich 1–5 je 30 Sekunden, 6–9/11–19 je 60 Sekunden, 10/20 je 90 Sekunden; durch den neueren Beschluss oben ersetzt. Die letzten beiden sind intern als Bossrunden markiert. Sichtbarer bildratenunabhängiger Timer, Rundenäpfel, Gesamtäpfel und getrenntes verfügbares Guthaben sind umgesetzt. Pause, Tod und Abschluss stoppen den Countdown. Die nächste Runde beginnt ausschliesslich nach Spieleraktion mit drei Startsegmenten, neuer freier Nahrung, leerer Queue und zurückgesetzten Effekten. Guthaben bleibt im laufenden Durchlauf erhalten; ein neuer Run setzt es zurück. Nach Runde 20 folgt ein eigener Sieg, keine Runde 21.
 
-Der zentrale RoundManager und der Rundenplan sind von Regeln, Wallet und UI getrennt. Das Guthaben liegt nur im Arbeitsspeicher dieses Durchlaufs; keine neue Save-Datei oder Fortsetzung nach App-Ende beschlossen. Der Rundenabschluss ist ein späterer Shop-Einstiegspunkt. Langfristiges Ziel laut Auftrag: Gegner/Herausforderungen je Runde, Bosse in 10/20 und Käufe mit Äpfeln zwischen Runden. Konkrete Gegner, Fähigkeiten, Preise und zusätzliche Siegbedingungen bleiben offen und sind nicht implementiert. Keine neuen Maps oder Änderungen an Skins/Welten/Queue/Kollisionsregeln.
+Der zentrale RoundManager und der Rundenplan sind von Regeln, Wallet und UI getrennt. Das Guthaben liegt nur im Arbeitsspeicher dieses Durchlaufs; keine neue Save-Datei oder Fortsetzung nach App-Ende beschlossen. Der Rundenabschluss ist ein späterer Shop-Einstiegspunkt. Langfristiges Ziel laut Auftrag: Gegner/Herausforderungen je Runde, Bosse in 10/20 und Käufe mit Äpfeln zwischen Runden. Die ersten fünf Gegnertypen wurden inzwischen separat konkretisiert; Fähigkeiten, Preise und zusätzliche Siegbedingungen bleiben offen. Keine neuen Maps oder Änderungen an Skins/Welten/Queue/Kernkollisionsregeln.
 
 ROUND-01 bis ROUND-03 technisch umgesetzt und geprüft: **272 Godot-Tests**, native UI-Prüfung bei drei Grössen sowie integrierter Lauf aller 20 Runden mit synthetischen Zeitschritten und Eingaben. Dies ist kein menschlich gespielter 18:30-Minuten-Durchlauf; ROUND-04 bleibt offen. Umsetzung lokal auf `feature/roguelike-rounds`, kein Commit, Push oder Merge. Architektur, genaue Zeiten und manuelle Anleitung: [godot/ROGUELIKE.md](godot/ROGUELIKE.md); Nachweise und Grenzen: [godot/TESTING.md](godot/TESTING.md).
 
@@ -161,7 +177,7 @@ Die beschlossene Migration und gemeinsame Abnahme der vorhandenen Funktionen erf
 
 ## Offene Entscheidungen
 
-- Gegnerkonzept festlegen.
+- Weitere Gegner ab Runde 6 und spätere Bossmechaniken konkretisieren; erste fünf Typen sind beschlossen.
 - Power-up- und Fähigkeitenkonzept festlegen.
 - Roguelike-Inhalte und allfällige weitere Spielmodi über das beschlossene Rundengrundsystem hinaus festlegen.
 - Weitere grafische Entwicklung festlegen; bestehender Stil ist dokumentiert.

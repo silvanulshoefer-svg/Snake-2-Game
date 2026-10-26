@@ -6,15 +6,15 @@ Robin und Silvan entwickeln als Zweiergruppe für den Informatikunterricht eine 
 
 Klickt im Hauptmenü auf das gesamte **SNAKE-Banner** mit der Schlange, um **Klassisch** oder **Roguelike (20 Runden)** auszuwählen. Die Auswahl ist markiert und führt zurück ins Hauptmenü. Dort zeigt das Banner den gewählten Modus; **Spielen** startet ihn. Das Banner ist auch per Tastatur erreichbar. Die Auswahl bleibt in der vorhandenen `user://appearance.cfg` unter `[game] mode` gespeichert; ältere Dateien starten weiterhin klassisch. Bei einem Speicherfehler gilt die Auswahl für die Sitzung und eine Meldung informiert darüber.
 
-Der klassische Modus und seine SQLite-Highscores bleiben erhalten. Im Roguelike überlebt ihr genau 20 zeitgesteuerte Runden; Gegner, Bosse, Shop und Power-ups sind noch nicht enthalten. Ein **roter Apfel** kennzeichnet die Rundenäpfel, eine **goldene Apfelmünze** das Guthaben, sowohl im HUD als auch auf dem Rundenabschluss.
+Der klassische Modus und seine SQLite-Highscores bleiben erhalten. Im Roguelike überlebt ihr genau 20 zeitgesteuerte Runden. Die ersten fünf enthalten jetzt jeweils einen eigenen Gegner; Runde 6–20 bleibt vorerst ohne Gegner. Bosskämpfe, Shop und Power-ups sind noch nicht enthalten. Ein **roter Apfel** kennzeichnet die Rundenäpfel, eine **goldene Apfelmünze** das Guthaben, sowohl im HUD als auch auf dem Rundenabschluss.
 
 | Runden | Dauer pro Runde |
 |---|---|
-| 1–5 | 00:30 |
-| 6–9 | 01:00 |
-| 10 | 01:30; intern für späteren Boss vorgesehen |
-| 11–19 | 01:00 |
-| 20 | 01:30; intern für späteren Boss vorgesehen |
+| 1–5 | 00:20 |
+| 6–9 | 00:40 |
+| 10 | 01:00; intern für späteren Boss vorgesehen |
+| 11–19 | 00:40 |
+| 20 | 01:00; intern für späteren Boss vorgesehen |
 
 Das HUD zeigt Runde, Countdown, Rundenäpfel und Apfelguthaben oberhalb des unveränderten Spielfelds. Jeder gefressene Apfel wächst wie bisher um ein Segment und erhöht beide Apfelzähler genau einmal. Pause mit **ESC/P** hält auch den Timer an. Bei **00:00** stoppt das Spiel und zeigt den Rundenabschluss. Dort könnt ihr beliebig lange bleiben; erst **Nächste Runde** startet weiter.
 
@@ -24,7 +24,23 @@ Das Guthaben wird **im Arbeitsspeicher des aktuellen Durchlaufs** gehalten. Es w
 
 Technischer Aufbau, Erweiterungspunkte und kurze manuelle Testanleitung: [godot/ROGUELIKE.md](godot/ROGUELIKE.md). Zentrale Zeiten und Bossflags stehen in `godot/scripts/roguelike/round_schedule.gd`. Keine Änderungen an Skins, Hintergrundwelten, Kollisionsregeln, Input-Queue oder bestehender Datenbank nötig. Tatsächliche Prüfnachweise und Grenzen: [godot/TESTING.md](godot/TESTING.md).
 
-Aktuelle Regression einschliesslich gespeicherter Banner-Moduswahl: **296 Godot-Tests erfolgreich**, beide Startpfade und Icons zusätzlich nativ in drei Fenstergrössen geprüft, Auswahl in einem zweiten Prozess geladen. Beim vorherigen Rundensystem-Auftrag wurden alle 20 Runden mit synthetischen Zeitschritten und alle 66 bestehenden Skin-/Hintergrundpaare geprüft. Ein vollständig selbst gespielter Durchlauf dauert mindestens **18:30 Minuten** zuzüglich Pausen und Übergängen; diese menschliche Langzeitprüfung steht noch aus.
+Der vorangegangene Stand mit Banner-Moduswahl bestand **296 Godot-Tests**; dessen Ergebnisse bleiben historisch in der Testdokumentation erhalten. Aktuelle Gegnerprüfungen stehen in [godot/TESTING.md](godot/TESTING.md). Ein vollständiger Durchlauf benötigt mit den neuen Zeiten **12:20 Minuten aktive Spielzeit**, zuzüglich Pausen und Übergängen. Konkrete Langzeit-/Gerätemessungen werden nur dokumentiert, wenn tatsächlich durchgeführt.
+
+### Gegner in Runde 1–5
+
+| Runde | Gegner | Verhalten |
+|---|---|---|
+| 1 | Stachelmine | Gelb angekündigt, danach vorübergehend tödlich; verschwindet und kündigt einen neuen Standort an. |
+| 2 | Wanderkäfer | Patrouilliert zügig, plant nach drei Schritten eine Rechts-/Linkskurve und kehrt am Rand um; das nächste Feld ist angekündigt. |
+| 3 | Verfolger | Verfolgt vorausschauend den Weg bis zwei Felder vor dem Kopf, über angekündigte waagrechte oder senkrechte Schritte. |
+| 4 | Zeitbombe | Markiert ein Kreuz aus neun Feldern, zählt drei Sekunden sichtbar herunter und macht genau diese Felder kurz gefährlich. |
+| 5 | Apfeldieb | Läuft zügig zum Apfel. Ein Diebstahl erzeugt neue Nahrung, ohne Punkte, Wachstum oder Guthaben zu verändern. Der Dieb ist ungefährlich. |
+
+**Gelbe hohle Markierungen** kündigen Positionen oder den nächsten Schritt an; **rot umrandete Zellen** sind tödlich. Die Bombe zeigt ihre ganze spätere Fläche frühzeitig und hebt die letzten Countdownsekunden deutlicher hervor. Der Apfeldieb ist türkis markiert. Alle fünf Gegner erhalten je nach Welt eigene Formen und Motive; ihre Mechanik bleibt gleich.
+
+Die Gegner sind jetzt **35 % grösser** dargestellt; die beweglichen Typen sind **50 % schneller**. Neue Standorte erhalten weiterhin 1,1 Sekunden Vorwarnung, mobile Schritte mindestens 0,5 Sekunden. Mine und Bombe wechseln ihre Zyklen rund 44 % beziehungsweise 42 % häufiger. Die klar markierten Trefferzellen bleiben verbindlich: dekorative Spitzen ausserhalb einer einzelnen Zelle verletzen die Schlange dort nicht. Alle 30 Weltvarianten sowie Rundendauern, Steuerung und Apfelzählung bleiben erhalten. Der Nutzer hat den aktuellen Stand mit «push commit and merge» allgemein geprüft und freigegeben; konkrete Einzelmethoden, Geräte und Dauer wurden nicht genannt.
+
+Neue Gegner spawnen mit Abstand zum Kopf auf freien Feldern; ein inzwischen belegter Spawn wird vor Aktivierung verworfen. Fehlt bei einer langen Schlange sicherer Platz, wartet der Gegner. Pause stoppt Gegnerzeit und Animation; Abschluss, Tod oder Neustart entfernen Gegner und Angriffe. Balancingwerte stehen zentral in `godot/scripts/enemies/enemy_balance.gd`, Zeiten weiterhin in `round_schedule.gd`. Aufbau und manuelle Prüfung: [godot/ENEMIES.md](godot/ENEMIES.md).
 
 ## Godot: sechs Themenskins, Themenwelten und freie Farben
 

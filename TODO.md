@@ -15,7 +15,93 @@ Checkbox nur bei `Abgeschlossen` setzen. Prioritäten sind nicht überliefert un
 
 Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ursprünglichen Abschlusskriterien. Frühere Status `Erledigt` werden zu `Abgeschlossen`; `Offen` wird nach dem tatsächlichen Teilstand eingeordnet. Historische Basisaufgaben gelten nicht als aktuelle Endabnahme. Unentschiedene Funktionsbereiche am Ende sind ausdrücklich kein aktiver Umsetzungsauftrag.
 
-## 0. Aktueller Auftrag: geprüften Stand veröffentlichen
+## 0. Aktueller Auftrag: geprüfte Gegner committen, pushen und mergen
+
+### GIT-04 – Gegner und Balancing veröffentlichen
+
+- [ ] **Status:** In Bearbeitung
+- **Beschreibung:** Ausdrücklich freigegebenen Gegnerstand samt Balancing, Tests und Dokumentation committen, pushen und per normalem Pull-Request-Merge nach main übernehmen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Git-Ausführung durch KI (Codex).
+- **Abschlusskriterien:** Aussagekräftiger Commit, erfolgreicher Push und nachvollziehbarer Merge bei erhaltener Historie; lokaler und entfernter main synchron, keine persönlichen Daten/Caches/Laufzeiten aufgenommen. Freigabe und tatsächliche Ergebnisse im Journal, Startbefehl mitgeteilt.
+- **Nachweis / nächster Schritt:** Nutzerfreigabe durch «push commit and merge» gemäss AGENTS. Schutz-/Dokumentationsprüfung erneut erfolgreich, 375/0 und native Nachweise für unveränderten Code vorhanden. origin/main auf 2b7b3f0 aktualisiert, keine abweichende Remote-Arbeit; Commit/Push/PR/Merge stehen an.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: Gegnerbalancing für Runde 1–5
+
+### BAL-01 – Grösse, Tempo und Angriffszyklen erhöhen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Bestehende fünf Gegner grösser darstellen und ihre Bewegung beziehungsweise Angriffshäufigkeit erhöhen; Käfer häufiger abbiegen und Verfolger vorausschauend planen lassen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Umsetzung durch KI (Codex).
+- **Abschlusskriterien:** Zentrale Grössen-/Tempo-/Intervallwerte, ungefähr 30–50 % grössere Figuren und 40–60 % höhere mobile Geschwindigkeit. Sichtbare faire Warnungen, keine neuen unsichtbaren Trefferflächen oder unsicheren Spawns; grössere angekündigte Bombenfläche. Alle 30 Weltvarianten erhalten. Rundendauern, Eingaben, Apfelzählung, Skins und Hintergründe unverändert.
+- **Nachweis:** Zentrale Skalierung 1,35, mobile Intervalle durch 1,5 geteilt; Mine 3,55-s-Zyklus (~44 % häufiger), Bombe 5,3-s-Zyklus (~42 %) und Radius-2-Kreuz. Käfer plant nach drei Schritten eine Kurve, Verfolger höchstens zwei Felder voraus. 45 reine und 34 Appfälle erfolgreich; darunter tatsächliche Frequenzmessungen, stabile Warnziele, neun Gefahrenfelder und 600 Geometriekontexte. Zusätzliche native Konturmessung fand zu kleine Randgrenzen; korrigiert und 360/0 Pixelprüfung sowie vollständige 375/0 Regression danach erfolgreich. Alle 30 Stile erhalten; menschliche Balanceprüfung BAL-03 offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### BAL-02 – Geändertes Balancing technisch prüfen und dokumentieren
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Neue Geschwindigkeiten, Richtungswechsel, Verfolgung, Bombenfläche, Warn-/Kollisionsgeometrie und erhaltene Funktionen automatisiert sowie nativ prüfen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; technische Prüfung durch KI (Codex).
+- **Abschlusskriterien:** Passende Logik-/App-Regressionen und native Darstellung auf sechs Welten erfolgreich; tatsächliche Ergebnisse und Grenzen in JOURNAL/TESTING, aktuelle Werte in ENEMIES und README. Vorhandene Daten und geschützte Dateien erhalten, kein Commit/Push/Merge.
+- **Nachweis:** Finale Gesamtsuite 375/0 und 360 native Pixelprüfungen erfolgreich. Native Hauptszene mit 697 Kontrollen/50 Bildern, allen 30 Varianten und zwei Grössen, Exit 0/stderr leer. Übersicht und 14 zusätzliche Aufnahmen durch unabhängige KI betrachtet; keine blockierenden Darstellungsprobleme. README/ROADMAP/JOURNAL/ENEMIES/TESTING aktualisiert. 154 geschützte Dateien bytegleich, alter Journaltext erhalten, 14 Dokumente/91 lokale Links/69 eindeutige TODO-IDs/45 GDScripts samt UIDs und Whitespace geprüft. HEAD unverändert, Index leer; kein Commit/Push/Merge. BAL-03 bleibt offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### BAL-03 – Neue Schwierigkeit im echten Spiel beurteilen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Nach dem Balancing die Runden 1–5 selbst spielen und Schwierigkeit, Reaktionszeit und Lesbarkeit beurteilen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet.
+- **Abschlusskriterien:** Allgemeine menschliche Rückmeldung und Freigabe des geänderten Stands dokumentiert. Konkrete Einzelprüfungen zu Abbiegen/Verfolgung, Bombenfeldern, Diebstahl, Geräten oder kleinen Fenstern nur als durchgeführt ausweisen, wenn genannt.
+- **Nachweis:** «push commit and merge» bestätigt gemäss dauerhafter Vereinbarung Prüfung und Zufriedenheit mit dem aktuellen Stand. Keine prüfende Person, Einzelmethoden, Geräte oder Dauer genannt; diese Details bleiben unbelegt. Frühere Rückmeldung zu funktionierenden, aber zu einfachen Gegnern bleibt historisch erhalten.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: neue Rundendauern und Gegner für Runde 1–5
+
+### ENEMY-01 – Zentrale Zeiten und faire Gegnerlogik
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Rundenplan auf 20/40/60 Sekunden umstellen und Stachelmine, Wanderkäfer, Verfolger, Zeitbombe und Apfeldieb getrennt mit zentralen Balancingwerten implementieren.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Umsetzung durch KI (Codex).
+- **Abschlusskriterien:** Exakter 20-Runden-Plan, nur ein vorgesehener Typ je Runde 1–5 und keine Gegner 6–20. Freie faire Spawns mit Vorwarnung, nachvollziehbare Rasterbewegung, klarer Bombenbereich; nichttödlicher Diebstahl ohne Punkte-/Guthabenabzug. Bei fehlendem sicheren Platz warten. Logik unabhängig vom Hintergrund und von Darstellung/Speicherung.
+- **Nachweis:** RoundSchedule auf 20/40/60 umgestellt; acht modulare Balance-/Basis-/Verhaltens-/Director-Skripte mit genau fünf Typen. 34 pure Gegnerfälle und 32 Managerfälle erfolgreich, einschliesslich fairer Spawns, Revalidierung, voller/langer Schlange, Warnungen, kardinaler Bewegung, Diebstahl und zentraler Parameter. Runde 6–20 leer. Klassische Regeln/Wallet unverändert; neue Gesamtdauer 740 s / 12:20.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ENEMY-02 – Integration und sechs thematische Gegnerdarstellungen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Gegner in Roguelike-Lebenszyklus integrieren und fünf Designs jeweils passend zu sechs bestehenden Welten prozedural darstellen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Umsetzung durch KI (Codex).
+- **Abschlusskriterien:** 30 erkennbare Varianten mit gemeinsamer Zellfläche/Kontur, sichtbare Warnungen und exakt gezeichneter Gefahr. Pause stoppt Gegnerzeit; Abschluss/Tod/Main/Neustart bereinigen alles. Bestehende Todesanimation bei Kontakt, freier neuer Apfel bei Diebstahl, klassisch ohne Gegner. Skins, Raster, Eingaben und Hauptmenü erhalten.
+- **Nachweis:** Controller verbindet Ereignisse mit vorhandener Todesanimation/Food/Übergängen, gemeinsame EnemyView unter unveränderter BoardView und zentraler 30-Varianten-Katalog. 31 Appfälle erfolgreich: Pause/Tod/Aufräumen, Äpfel, Diebstahl, freie Nahrung, genaue sichtbare Kollisionszellen, Weltwechsel und späte Ereignisse. Native Wiederholung 499 Kontrollen/50 Bilder auf zwei Grössen; alle 30 Stile sowie Warn-/Explosionsflächen durch KI betrachtet. Native Übersicht in docs/enemies/overview.png; kleine Details/Countdown in Bewegung bleiben menschlich zu beurteilen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ENEMY-03 – Regression, native Gegnerprüfung und Dokumentation
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Gegnermechaniken, Zeitplan, Übergänge, Warn-/Kollisionsflächen und erhaltene Spielfunktionen prüfen; Balancing und Grenzen dokumentieren.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; technische Prüfung durch KI (Codex).
+- **Abschlusskriterien:** Geeignete pure und App-Tests, native Darstellung aller fünf Gegner auf sechs Welten; Pause, Tod, Diebstahl, Zählung, Bereinigung und klassischer Modus geprüft. README/ROADMAP/TODO/JOURNAL und Testnachweis aktuell. Tatsächliche Tests/Grenzen benannt, Daten/Bestand geschützt; kein Commit/Push/Merge.
+- **Nachweis:** Abschliessende Gesamtsuite 361/0 und separater Quit-Test erfolgreich. Echter Schlussframefehler nach erstem 357/0-Lauf gefunden, mit vier Regressionen reproduziert (1/4 vor Fix), durch chronologische Teilintervalle behoben (4/4 danach) und volle Suite/native Hauptszene erneut erfolgreich. Finale native Prüfung 499 Kontrollen/50 Bilder, stderr leer; erste 476-Kontrollen-Bildprüfung erhalten. README/ROADMAP/JOURNAL/FEATURES/ROGUELIKE/TESTING und neue ENEMIES-Anleitung/Übersicht aktuell. Schutz-/Link-/Status-/UID-Abgleich siehe JOURNAL. Kein Commit/Push/Merge; ENEMY-04 offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ENEMY-04 – Gegner mit echten Spielrunden beurteilen
+
+- [ ] **Status:** Bereit
+- **Beschreibung:** Auf eigenen Geräten die ersten fünf Runden mit unterschiedlichen Skins/Welten spielen und Fairness, Warnungen sowie Lesbarkeit beurteilen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet.
+- **Abschlusskriterien:** Menschliche Rückmeldung zum tatsächlichen Spielgefühl, Reaktionszeit, langen Schlangen, Gegnern/Warnungen und eigenen Anzeigeeinstellungen dokumentiert. Nur genannte Person, Methoden und Ergebnisse eintragen.
+- **Nachweis / nächster Schritt:** Der anschliessende Nutzerauftrag bestätigt, dass die fünf Gegner gut funktionieren, aber zu einfach sind. Person, Gerät und einzelne Testmethoden wurden nicht genannt; die umfassenden Kriterien bleiben damit nicht vollständig belegt. Konkrete Folgearbeit BAL-01 bis BAL-03 erhöht die Schwierigkeit; deren neue menschliche Prüfung steht aus.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: geprüften Stand veröffentlichen
 
 ### GIT-03 – Rundensystem und Banner-Anpassungen veröffentlichen
 
@@ -668,11 +754,11 @@ Die folgenden früheren Einträge bleiben zur Nachvollziehbarkeit erhalten. Ein 
 
 ### E-01 – Gegner: Verhalten und Umsetzung
 
-- **Heutige Einordnung:** Noch nicht entschieden; historisch zurückgestellt.
+- **Heutige Einordnung:** Historische allgemeine Planung bleibt zurückgestellt; die später konkret beauftragten fünf Gegner sind separat in ENEMY-01 bis ENEMY-04 erfasst.
 - **Früherer Status:** Offen (damaliger Planungsstand).
 - **Bisherige Zuordnung (historisch):** Nicht zugewiesen
 - **Ursprüngliche Abschlusskriterien, ausschliesslich als historischer Text:** Arten, Bewegung, Auftreten und Kollisionen definiert; jedes Verhalten und Interaktion mit Schlange reproduzierbar geprüft.
-- **Begründung:** Kein konkreter Teamentscheid zum Funktionsumfang dokumentiert. Der allgemeine Bereich wird offen in ROADMAP.md geführt.
+- **Begründung:** Beim damaligen Planungsstand kein konkreter Umfang beschlossen. Der neue Auftrag vom 26.10.2026 legt genau fünf Typen für Runde 1–5 fest; weitere Gegner/Bosse bleiben offen. Aktueller Beschluss in ROADMAP.md und konkrete Arbeiten unter ENEMY-01 bis ENEMY-04.
 - **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet.
 - **GitHub Issue:** Keiner verknüpft.
 
@@ -693,4 +779,4 @@ Die folgenden früheren Einträge bleiben zur Nachvollziehbarkeit erhalten. Ein 
 - Projektlizenz ist offen. Godot 4/GDScript und SQLite sind festgelegt; Python/Pygame bleibt als unveränderte Referenz erhalten.
 - Echte Spielabnahme, F5, zweites Gerät, andere Skalierung/Betriebssysteme sind nicht nachgewiesen; siehe T-03 und TESTING.md.
 - In den am 23.10.2026 ausgeführten 83 Tests wurden keine Fehler festgestellt; das schliesst ungetestete Probleme nicht aus.
-- Das Roguelike-Rundengrundsystem ist konkret beauftragt und technisch geprüft; menschliche Abnahme ROUND-04 offen. Künftige Gegner/Bosse, Power-ups/Shop, weitere Modi, Maps und Sound benötigen eigene konkrete Beschlüsse. Keine entsprechenden Typen, Effekte, Preise oder Regeln vorausgewählt.
+- Das Roguelike-Rundengrundsystem ist technisch geprüft und vom Nutzer freigegeben; konkrete nicht genannte Langzeit-/Gerätetests bleiben bei ROUND-04 dokumentiert. Neue Zeiten und die fünf Gegner für Runde 1–5 sind separat beauftragt; ihre menschliche Balancingbeurteilung steht unter ENEMY-04. Weitere Gegner ab Runde 6/Bosse, Power-ups/Shop, zusätzliche Modi, Maps und Sound benötigen eigene konkrete Beschlüsse; dafür keine Typen, Effekte, Preise oder Regeln vorausgewählt.
