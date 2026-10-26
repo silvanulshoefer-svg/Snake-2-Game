@@ -19,12 +19,12 @@ Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ur
 
 ### GIT-03 – Rundensystem und Banner-Anpassungen veröffentlichen
 
-- [ ] **Status:** In Bearbeitung
+- [x] **Status:** Abgeschlossen
 - **Beschreibung:** Auf ausdrücklichen Nutzerauftrag den aktuellen Roguelike-/Menüstand committen, pushen und per Pull Request in main mergen; dauerhafte Bedeutung der Git-Kurzform dokumentieren.
 - **Priorität:** Nicht festgelegt.
 - **Zuständige Person:** Nicht zugeordnet; Git-Ausführung durch KI (Codex). Nutzer bestätigt Prüfung und Zufriedenheit, ohne neue Namenszuordnung.
 - **Abschlusskriterien:** Aussagekräftiger Commit mit beauftragten Dateien, erfolgreicher Push und nachvollziehbarer normaler Merge; main lokal/remote synchron. Keine persönlichen Daten/Caches/Laufzeiten aufgenommen. Freigabevereinbarung in AGENTS und tatsächliche Git-Ergebnisse im Journal; bestehende Historie erhalten.
-- **Nachweis / nächster Schritt:** origin abgerufen: HEAD und origin/main auf 4a24b5f, keine offenen Pull Requests. Nutzerfreigabe für aktuellen Stand bestätigt. Vorhandene 296 Tests sowie native Auswahl-/Rundenprüfungen erfolgreich; für reine Git-/Dokumentationsarbeit nicht erneut ausgeführt. Index und Dateiumfang vor Commit prüfen.
+- **Nachweis:** Commit 2344380 mit 27 geprüften Projektdateien erstellt und origin/feature/roguelike-rounds veröffentlicht. Pull Request #6 nach bestätigter Mergefähigkeit konfliktfrei mit normalem Merge f2205ff in main übernommen; lokaler main auf identischen Remote-Stand vorgezogen. Dateibaum des Merge identisch zum Feature-Commit; Arbeitsbaum vor Abschlussnachtrag sauber. Freigabevereinbarung in AGENTS dauerhaft festgehalten. 115 Dateien gegen aktuelle Schutzbasis unverändert; persönliche Daten/Caches/Laufzeiten ausgeschlossen. Vorhandene 296 Tests für unveränderten Code nicht wiederholt. Tatsächliche Git-Ergebnisse in JOURNAL; reinen Abschlussnachtrag zusätzlich sichern.
 - **GitHub Issue:** Keiner verknüpft.
 
 ## Vorheriger Auftrag: Banner-Modusauswahl und Apfel-Icons
