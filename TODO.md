@@ -19,12 +19,12 @@ Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ur
 
 ### GIT-04 – Gegner und Balancing veröffentlichen
 
-- [ ] **Status:** In Bearbeitung
+- [x] **Status:** Abgeschlossen
 - **Beschreibung:** Ausdrücklich freigegebenen Gegnerstand samt Balancing, Tests und Dokumentation committen, pushen und per normalem Pull-Request-Merge nach main übernehmen.
 - **Priorität:** Nicht festgelegt.
 - **Zuständige Person:** Nicht zugeordnet; Git-Ausführung durch KI (Codex).
 - **Abschlusskriterien:** Aussagekräftiger Commit, erfolgreicher Push und nachvollziehbarer Merge bei erhaltener Historie; lokaler und entfernter main synchron, keine persönlichen Daten/Caches/Laufzeiten aufgenommen. Freigabe und tatsächliche Ergebnisse im Journal, Startbefehl mitgeteilt.
-- **Nachweis / nächster Schritt:** Nutzerfreigabe durch «push commit and merge» gemäss AGENTS. Schutz-/Dokumentationsprüfung erneut erfolgreich, 375/0 und native Nachweise für unveränderten Code vorhanden. origin/main auf 2b7b3f0 aktualisiert, keine abweichende Remote-Arbeit; Commit/Push/PR/Merge stehen an.
+- **Nachweis:** Nutzerfreigabe durch «push commit and merge» gemäss AGENTS. Commit 2e62815 mit 40 geprüften Projektdateien erstellt und Featurebranch erfolgreich veröffentlicht. PR #7 nach bestätigter Mergefähigkeit mit normalem Merge 9a6e42a nach main übernommen; lokaler main konfliktfrei auf denselben Stand vorgezogen, Merge-Dateibaum identisch zum Feature-Commit. Arbeitsbaum danach sauber. Vor Veröffentlichung 153 geschützte Dateien unverändert (AGENTS bewusst um Startbefehlregel ergänzt), 14 Dokumente/91 Links/70 TODO-IDs/45 Skripte und UIDs sowie Whitespace geprüft. Vorhandene 375/0 und native Ergebnisse für unveränderten Code nicht erneut ausgeführt. Abschlussnachtrag in TODO/JOURNAL separat sichern; Startbefehl wird mitgeteilt.
 - **GitHub Issue:** Keiner verknüpft.
 
 ## Vorheriger Auftrag: Gegnerbalancing für Runde 1–5
