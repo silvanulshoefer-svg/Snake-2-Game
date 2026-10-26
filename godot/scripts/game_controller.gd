@@ -29,6 +29,7 @@ var skin_id: String = "classic"
 var background_id: String = "classic"
 var snake_color: Color = Color("47ca91")
 var background_animations: bool = true
+var skin_effects: bool = true
 var _color_preview_dirty: bool = false
 var _color_refresh_queued: bool = false
 var preferences_error: String = ""
@@ -64,10 +65,12 @@ func _ready() -> void:
 	background_id = preferences.background_id
 	snake_color = preferences.snake_color
 	background_animations = preferences.background_animations
+	skin_effects = preferences.skin_effects
 	preferences_error = preferences.error_message
 	world_environment.set_animations_enabled(background_animations)
 	world_environment.set_design(background_id, true)
 	board_view.set_appearance(skin_id, background_id, snake_color)
+	board_view.skin_effects_enabled = skin_effects
 	board_view.reset_visuals(rules)
 	_refresh_scores()
 	_open_screen("main")
@@ -135,6 +138,7 @@ func context() -> Dictionary:
 		"background_id": background_id,
 		"snake_color": snake_color,
 		"background_animations": background_animations,
+		"skin_effects": skin_effects,
 		"preferences_error": preferences_error,
 	}
 
@@ -196,6 +200,11 @@ func activate(action: String) -> void:
 		"highscores":
 			if action == "main":
 				_main_menu()
+		"skins":
+			if action.begins_with("skin:"):
+				_select_appearance(action.trim_prefix("skin:"), background_id)
+			elif action == "settings":
+				_open_screen("settings")
 		"settings":
 			if action in ["easy", "normal", "hard"]:
 				difficulty = action
@@ -212,10 +221,20 @@ func activate(action: String) -> void:
 			elif action == "background_animations":
 				background_animations = not background_animations
 				world_environment.set_animations_enabled(background_animations)
-				preferences.save_selection(skin_id, background_id, snake_color, background_animations)
+				preferences.save_selection(skin_id, background_id, snake_color, background_animations, skin_effects)
 				_color_preview_dirty = false
 				preferences_error = preferences.error_message
 				_refresh_ui()
+			elif action == "skin_effects":
+				skin_effects = not skin_effects
+				board_view.skin_effects_enabled = skin_effects
+				preferences.save_selection(skin_id, background_id, snake_color, background_animations, skin_effects)
+				_color_preview_dirty = false
+				preferences_error = preferences.error_message
+				_refresh_ui()
+			elif action == "skins":
+				_commit_color(false)
+				_open_screen("skins")
 			elif action == "main":
 				_main_menu()
 
@@ -227,7 +246,7 @@ func _select_appearance(next_skin: String, next_background: String) -> void:
 	# Preview changes immediately, even if persistence is temporarily unavailable.
 	board_view.set_appearance(skin_id, background_id, snake_color)
 	world_environment.set_design(background_id)
-	preferences.save_selection(skin_id, background_id, snake_color, background_animations)
+	preferences.save_selection(skin_id, background_id, snake_color, background_animations, skin_effects)
 	_color_preview_dirty = false
 	preferences_error = preferences.error_message
 	_refresh_ui()
@@ -244,7 +263,7 @@ func _on_color_preview(color: Color) -> void:
 func _commit_color(refresh_ui: bool = true) -> void:
 	if not _color_preview_dirty:
 		return
-	preferences.save_selection(skin_id, background_id, snake_color, background_animations)
+	preferences.save_selection(skin_id, background_id, snake_color, background_animations, skin_effects)
 	preferences_error = preferences.error_message
 	_color_preview_dirty = false
 	if refresh_ui and screen == "settings" and not _color_refresh_queued:
@@ -289,6 +308,8 @@ func _on_pause() -> void:
 func _on_back() -> void:
 	if screen == "pause":
 		_on_pause()
+	elif screen == "skins":
+		_open_screen("settings")
 	elif screen in ["settings", "highscores", "game_over"]:
 		_main_menu()
 

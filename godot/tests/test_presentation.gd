@@ -386,7 +386,7 @@ func test_skins_share_chosen_color_and_distinct_patterns() -> void:
 	var view = _view(rules)
 	var patterns: Array = []
 	var chosen := Color("d73543")
-	for identifier in Catalog.SKIN_IDS:
+	for identifier in Catalog.LEGACY_SKIN_IDS:
 		view.set_appearance(identifier, "classic", chosen)
 		_expect(view.skin_id == identifier and view.snake_color == chosen and view.skin["head"] == chosen
 			and view.skin["body"] == chosen and view.skin["tail"] == chosen,

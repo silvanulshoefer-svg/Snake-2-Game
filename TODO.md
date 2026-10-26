@@ -1,6 +1,6 @@
 # Aufgaben und Checklisten – Snake
 
-Stand: **2026-10-23**. Langfristige Bereiche und offene Beschlüsse stehen in [ROADMAP.md](ROADMAP.md); diese Datei verwaltet konkrete Arbeiten und erhält historische Nachweise. Ein TODO-Eintrag ist keine automatische Beauftragung von Codex.
+Stand: **2026-10-26**. Langfristige Bereiche und offene Beschlüsse stehen in [ROADMAP.md](ROADMAP.md); diese Datei verwaltet konkrete Arbeiten und erhält historische Nachweise. Ein TODO-Eintrag ist keine automatische Beauftragung von Codex.
 
 ## Regeln und Status
 
@@ -15,7 +15,59 @@ Checkbox nur bei `Abgeschlossen` setzen. Prioritäten sind nicht überliefert un
 
 Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ursprünglichen Abschlusskriterien. Frühere Status `Erledigt` werden zu `Abgeschlossen`; `Offen` wird nach dem tatsächlichen Teilstand eingeordnet. Historische Basisaufgaben gelten nicht als aktuelle Endabnahme. Unentschiedene Funktionsbereiche am Ende sind ausdrücklich kein aktiver Umsetzungsauftrag.
 
-## 0. Aktueller Auftrag: Migration nach Godot
+## 0. Aktueller Auftrag: sechs zusätzliche Themenskins
+
+### GIT-02 – Themenskins veröffentlichen und mergen
+
+- [ ] **Status:** In Bearbeitung
+- **Beschreibung:** Auf ausdrücklichen Nutzerauftrag die geprüften sechs Themenskins und ihre Dokumentation committen, pushen und in main mergen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Git-Ausführung durch KI (Codex).
+- **Abschlusskriterien:** Aussagekräftiger Commit, erfolgreicher Push und nachvollziehbarer Merge mit erhaltener Historie; lokaler main mit GitHub synchron. Keine persönlichen Daten, Caches oder Laufzeiten eingecheckt. Git-Ergebnisse im Journal dokumentiert; menschliche Skin-Abnahme bleibt separat offen.
+- **Nachweis / nächster Schritt:** Projektregeln, Arbeitsbaum, Remote und vorhandene Prüfnachweise untersucht; origin abgerufen und keine offenen Pull Requests gefunden. Persönliche Datenbank/Einstellungen haben sich seit dem Entwicklungssnapshot verändert und bleiben unangetastet. Commit-/Indexprüfung und Veröffentlichung folgen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### SKIN-01 – Sechs modulare Schlangendesigns und gemeinsamer Kontrast
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Cyber, Dschungel, Galaxie, Retro Pixel, Lava und Korallen nach Nutzerreferenz als rein kosmetische Skins mit eigenen Paletten, Köpfen, Mustern und Schwanzdetails ergänzen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Umsetzung durch KI (Codex).
+- **Abschlusskriterien:** Sechs neue eindeutige IDs und vollständige Metadaten; alle fünf vorhandenen Skins/Farben bleiben verwendbar. Gemeinsame Kontrastkante auch ohne optionale Effekte, kontinuierliche Kurven und vorhandene Animationen. Regeln, Queue, Abmessungen und Highscores unverändert.
+- **Nachweis:** Sechs eigene Paletten, Motivgeometrien, Köpfe und Schwänze im gemeinsamen Renderer; alte fünf Muster erhalten. Permanente Doppelkontur ohne Effektpflicht. Neue Skin-Suite 21/0, bestehende Darstellung 29/0; alle 36 Paare mit unveränderten Regeln und Animationen geprüft. Native Bilder durch KI betrachtet, keine blockierenden Darstellungsfehler. Details und Erweiterungsanleitung in godot/SKINS.md.
+- **GitHub Issue:** Keiner verknüpft.
+
+### SKIN-02 – Skin-Auswahl, Vorschauen und gespeicherte Effekte
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Alle elf Skins mit Namen, Vorschau auf aktuellem Hintergrund, Auswahlmarkierung und Maus-/Tastaturbedienung anbieten; optionale Skin-Effekte unabhängig schalten und speichern.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Umsetzung durch KI (Codex).
+- **Abschlusskriterien:** Sofortige Vorschau, persistierte Auswahl/Effekte, alte ConfigFiles lesbar; Wunschfarbe bei Themenskins erhalten. Fehlerbehandlung und nativer Farbwähler bleiben sicher. Auswahl auch im kleinsten unterstützten Fenster bedienbar.
+- **Nachweis:** Elf Karten, Galerie und zwei unabhängige Effektschalter integriert. Native UI-Prüfung 903 Kontrollen bei drei Grössen erfolgreich; Vorschauüberlauf durch geclippte Kind-Zeichenfläche behoben und erneut geprüft. 43 App- und 27 bestehende Preferences-Fälle sowie neue Skin-Persistenzfälle erfolgreich. Separater zweiter Prozess lädt Korallen/Unterwasser, Wunschfarbe und beide Schalter Aus; isolierter Highscore erhalten. Eigene Nutzerdaten nicht verwendet.
+- **GitHub Issue:** Keiner verknüpft.
+
+### SKIN-03 – Regression, 36 Kombinationen und Dokumentation
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Neue Designs mit bestehenden Regeln, Animationen, Menü/Persistenz und allen sechs Welten prüfen; visuelle Übersicht und begrenzte Leistungsmessung erstellen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; technische Prüfung durch KI (Codex).
+- **Abschlusskriterien:** Geeignete automatisierte Tests, native Prüfung aller 36 neuen Kombinationen, Animationen und Effekte-Aus; tatsächliche Performance-Methode/Grenzen dokumentiert. TODO/JOURNAL/README/ROADMAP und Testnachweis aktuell. Keine persönlichen Daten geändert; kein Commit/Push/Merge.
+- **Nachweis:** Abschliessende Gesamtsuite 209/0 und separater Quit-Test erfolgreich. Native Hauptszene: 224 Kontrollen, alle 36 Paare mit Skin-Effekten Ein/Aus, 69 Aufnahmen; KI-Bildprüfung und native Übersicht docs/skins/overview.png erstellt. 32 Renderprofile gemessen, Methoden/Grenzen in godot/TESTING.md; keine 60-FPS-Zusage für 480 Segmente. Dokumentation/Journal aktualisiert. Schutzabgleich und Links/Status/Whitespace geprüft; manueller Editorimport bei geschlossenen anderen Godot-Instanzen und SKIN-04 offen. Kein Commit/Push/Merge.
+- **GitHub Issue:** Keiner verknüpft.
+
+### SKIN-04 – Neue Skins im echten Spiel beurteilen
+
+- [ ] **Status:** Bereit
+- **Beschreibung:** Sichtbarkeit, Spielgefühl und zeitliche Animationen der neuen Themenskins auf eigenen Geräten beurteilen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet.
+- **Abschlusskriterien:** Alle sechs neuen Skins mit Themenwechseln, Effekte Ein/Aus, Kurven, Wachstum/Fressen, Tod/Neustart und längeren Runden geprüft. Verwendete Fenster-/DPI-/Monitor-Einstellungen sowie tatsächliche Person, Datum und Ergebnisse dokumentiert.
+- **Nachweis / nächster Schritt:** Menschliche Durchführung noch nicht gemeldet; technische Prüfung SKIN-03 wird separat dokumentiert.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Historische Aufträge: Migration und Darstellung
 
 ### GIT-01 – Hintergrund- und Rasteränderungen veröffentlichen und mergen
 

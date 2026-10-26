@@ -1,6 +1,6 @@
 # Roadmap – Snake
 
-Stand der Bestandsprüfung: **2026-10-23**. Dies ist die langfristige Bereichsplanung von Robin und Silvan, keine Aufgabenliste zur selbstständigen Abarbeitung durch Codex. Konkrete Aufträge stehen in [TODO.md](TODO.md); der aktuelle Funktionsumfang und die Bedienung in [README.md](README.md). Nachweise: [JOURNAL.md](JOURNAL.md) und [TESTING.md](TESTING.md).
+Stand der Bestandsprüfung: **2026-10-26**. Dies ist die langfristige Bereichsplanung von Robin und Silvan, keine Aufgabenliste zur selbstständigen Abarbeitung durch Codex. Konkrete Aufträge stehen in [TODO.md](TODO.md); der aktuelle Funktionsumfang und die Bedienung in [README.md](README.md). Nachweise: [JOURNAL.md](JOURNAL.md) und [TESTING.md](TESTING.md).
 
 Planung und Entwicklung werden getrennt beurteilt. `Noch nicht besprochen` bedeutet hier: kein konkreter Beschluss in den bekannten Unterlagen dokumentiert; über Gespräche ausserhalb von Codex liegen keine Angaben vor. `Festgelegt` bezieht sich ausschliesslich auf den bereits ausdrücklich beauftragten Umfang. `Abgeschlossen` bewertet nur diesen Umfang und die genannten Prüfungen, nicht alle denkbaren künftigen Arbeiten oder eine unbekannte menschliche Abnahme. Für neue Bereiche wird keine Funktion vorausgewählt.
 
@@ -27,6 +27,10 @@ Umsetzung und technische Teilaufgaben: VIS-01 bis VIS-04 in TODO.md. Architektur
 - **Spätere Beschlüsse:** Offen; noch keine weiteren Beschlüsse eingetragen.
 
 ## 2. Grafik und Animationen
+
+### Beschlossene Themenskins – 26.10.2026
+
+Der aktuelle Nutzerauftrag gibt sechs zusätzliche rein kosmetische Designs nach Bildreferenz frei: Cyber, Wald, Galaxie, Pixel, Lava und Korallen. Alle müssen auf allen sechs Welten sichtbar bleiben; neue eigene Paletten, Muster, Köpfe und Schwanzdetails ergänzen die fünf erhaltenen klassischen Muster mit Wunschfarbe. Permanente Hell-/Dunkelkontur sichert die Darstellung unabhängig vom zusätzlichen Schimmer. Dieser ist über einen eigenen gespeicherten Skin-Effektschalter bedienbar. Auswahl/Vorschau in einer fokussierten Galerie; Regeln, Input-Queue, Highscores, Animationen und Brettgrösse bleiben erhalten. SKIN-01 bis SKIN-03 technisch umgesetzt und geprüft: 209 Godot-Tests, alle 36 neuen Kombinationen nativ, Galerie mit synthetischen nativen Eingaben und begrenzte lokale Renderzeitmessung. Menschliche Prüfung SKIN-04 offen. Umsetzung lokal auf feature/themed-snake-skins; kein Commit, Push oder Merge für diesen Auftrag. Architektur und spätere Ergänzungen: [godot/SKINS.md](godot/SKINS.md).
 
 ### Beschlossene Rasterkorrektur und integrierte Böden – 23.10.2026
 
