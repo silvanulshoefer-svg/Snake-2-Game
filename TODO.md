@@ -15,7 +15,83 @@ Checkbox nur bei `Abgeschlossen` setzen. Prioritäten sind nicht überliefert un
 
 Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ursprünglichen Abschlusskriterien. Frühere Status `Erledigt` werden zu `Abgeschlossen`; `Offen` wird nach dem tatsächlichen Teilstand eingeordnet. Historische Basisaufgaben gelten nicht als aktuelle Endabnahme. Unentschiedene Funktionsbereiche am Ende sind ausdrücklich kein aktiver Umsetzungsauftrag.
 
-## 0. Aktueller Auftrag: sechs zusätzliche Themenskins
+## 0. Aktueller Auftrag: geprüften Stand veröffentlichen
+
+### GIT-03 – Rundensystem und Banner-Anpassungen veröffentlichen
+
+- [ ] **Status:** In Bearbeitung
+- **Beschreibung:** Auf ausdrücklichen Nutzerauftrag den aktuellen Roguelike-/Menüstand committen, pushen und per Pull Request in main mergen; dauerhafte Bedeutung der Git-Kurzform dokumentieren.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Git-Ausführung durch KI (Codex). Nutzer bestätigt Prüfung und Zufriedenheit, ohne neue Namenszuordnung.
+- **Abschlusskriterien:** Aussagekräftiger Commit mit beauftragten Dateien, erfolgreicher Push und nachvollziehbarer normaler Merge; main lokal/remote synchron. Keine persönlichen Daten/Caches/Laufzeiten aufgenommen. Freigabevereinbarung in AGENTS und tatsächliche Git-Ergebnisse im Journal; bestehende Historie erhalten.
+- **Nachweis / nächster Schritt:** origin abgerufen: HEAD und origin/main auf 4a24b5f, keine offenen Pull Requests. Nutzerfreigabe für aktuellen Stand bestätigt. Vorhandene 296 Tests sowie native Auswahl-/Rundenprüfungen erfolgreich; für reine Git-/Dokumentationsarbeit nicht erneut ausgeführt. Index und Dateiumfang vor Commit prüfen.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: Banner-Modusauswahl und Apfel-Icons
+
+### MENU-01 – Spielmodus über das Hauptmenü-Banner wählen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Gesamtes Snake-Banner mit Hover/Fokus anklickbar machen; Auswahl Klassisch/Roguelike markieren, speichern und beim nächsten Play verwenden.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Umsetzung durch KI (Codex).
+- **Abschlusskriterien:** Beide Modi per Maus/Tastatur auswählbar; Auswahl kehrt ins Hauptmenü zurück, ist dort sichtbar und nach Neustart erhalten. Alte Einstellungen lesbar, Fehler verständlich, keine Änderung an Spielregeln/Zeiten/Zählern. Hauptmenüdesign weitgehend erhalten.
+- **Nachweis:** Gesamtes Banner als nativer Button mit dezentem Hover/Fokus, ausgewählte Karte markiert, Modus im Hauptmenü sichtbar. selected_mode getrennt vom aktiven mode; atomare Speicherung als [game] mode in vorhandener appearance.cfg. 24 neue Auswahl-/Persistenzfälle und beide bestehenden App-Suiten erfolgreich; vollständige Regression 296/0. Native Prüfung aller Bannerbereiche und Starts bei drei Grössen, zweiter Prozess lädt Auswahl und startet frische Runde. Legacy-/defekte Dateien, Schreibfehler und erhaltene andere Einstellungen geprüft; keine Spielregeländerung.
+- **GitHub Issue:** Keiner verknüpft.
+
+### MENU-02 – Runde und Guthaben mit unterschiedlichen Apfel-Icons kennzeichnen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Kleinen roten Apfel für Rundenäpfel und goldene Apfelwährung für Guthaben im HUD und Rundenabschluss ergänzen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Umsetzung und technische Prüfung durch KI (Codex).
+- **Abschlusskriterien:** Einheitliche Icongrösse, unterschiedliche Formen/Farben, saubere Ausrichtung und Lesbarkeit bei unterstützten Fenstergrössen. Wiederverwendete Darstellung ohne Emoji-/Asset-Abhängigkeit. Beide Modi starten korrekt; geeignete Regression/native Bildprüfung und Grenzen dokumentiert, keine Spiellogikänderung und kein Commit/Push/Merge.
+- **Nachweis:** Gemeinsame 22 × 22-Pixel-Control zeichnet roten Apfel und goldene Apfelmünze, ohne Eingaben abzufangen. In HUD und Ergebnis-Statcards verwendet. Native Hauptszene 180 Kontrollen bei 640 × 576, 880 × 792 und 960 × 864; alle 21 Bilder durch KI geprüft, keine blockierende Überlappung oder unklare Markierung. Vollständige Suite 296/0, separater Quit- und zweiter Prozess-Test erfolgreich. 105 geschützte Dateien unverändert, Dokumentation/Links/Status/UIDs geprüft. Echte Monitor-/DPI-/Spielabnahme bleibt separat offen; kein Commit/Push/Merge.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: Roguelike-Grundsystem mit 20 Runden
+
+### ROUND-01 – Zentrale Rundenverwaltung, Timer und Apfelguthaben
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Genau 20 zeitgesteuerte Runden, zentrale Dauern/Bossmetadaten und getrennte Rundenzähler, Gesamtsammlung und Guthaben implementieren.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Umsetzung durch KI (Codex).
+- **Abschlusskriterien:** Runden 1–5 je 30 s, 6–9/11–19 je 60 s, 10/20 je 90 s; nur 10/20 intern Bossrunden. Countdown unabhängig von Bildrate, Pause/Stopp/Neustart und idempotente Übergänge. Kein automatischer Rundenstart, keine Runde 21, kein Gegner/Boss/Shop. Guthaben im aktuellen Durchlauf zwischen Runden erhalten.
+- **Nachweis:** RoundSchedule, RoundManager und AppleWallet separat implementiert. 32 Managerfälle erfolgreich: exakter Plan, Bossflags, alle 20 Runden, kein automatisches Next/keine 21, Wallet/Resets, Pause, ungültige Deltas und mehrere Bildraten. Deadline-Rundungsfehler reproduziert, mit 1-ns-Resttoleranz behoben und Regression erfolgreich. Gesamtsuite 272/0; keine Gegner-/Kaufmechanik. Guthaben bleibt ausschliesslich im aktuellen Run erhalten.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ROUND-02 – Modusauswahl, Rundenübergänge und Oberfläche
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Neuen Roguelike-Modus ergänzen, klassischen Start erhalten; Rundentimer/-äpfel/Guthaben, Abschluss, neuer Run und Sieg integrieren.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Umsetzung durch KI (Codex).
+- **Abschlusskriterien:** Klassische Regeln/Highscores unverändert; Roguelike-Werte nicht in klassische Rangliste schreiben. Runde beginnt erst nach Spieleraktion mit Startschlange, freier neuer Nahrung, leerer Queue und sauberen Effekten. Pause/Tod stoppen Timer; 20. Ablauf führt zu eigenem Sieg. HUD verdeckt/verändert kein Spielfeld und bleibt in unterstützten Grössen bedienbar.
+- **Nachweis:** Klassischer Start und neue Roguelike-Auswahl, HUD, Abschluss/Sieg und Game-Over-Statistik integriert. 31 neue Appfälle erfolgreich, darunter echte Apfelereignisse, Resets, Tod, Pause, Highscore-Trennung und volles Brett. Native UI 300 Kontrollen bei drei Grössen; integrierte Hauptszene 359 Kontrollen, 20 Runden und 66 kosmetische Paare. Alle 30 integrierten Bilder durch KI geprüft. Kein HUD-Neuaufbau pro Tick, bestehende Fokuswege und Brettgeometrie erhalten. Neuer Durchlauf setzt alles zurück, keine Resume-Datei implementiert.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ROUND-03 – Regression, native Prüfung und Dokumentation
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Rundenplan, alle Übergänge, Randfälle, klassischen Modus und erhaltene Darstellung prüfen und kurze manuelle Testanleitung erstellen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; technische Prüfung durch KI (Codex).
+- **Abschlusskriterien:** Geeignete Unit-/App-Tests und native Bilder/Eingaben; Pause, Äpfel, Tod, Sieg, keine Runde 21 und klassischer Modus nachgewiesen. Daten und bestehende Skins/Welten/Regeln erhalten, Dokumente aktuell und Grenzen benannt. Kein Commit/Push/Merge.
+- **Nachweis:** Abschliessend 272 Godot-Fälle und separater Quit-Test erfolgreich, Exit 0. Native 300 UI-/359 integrierte Kontrollen ohne finale stderr-Diagnosen; kurzer echter Countdown-/Pause-Nachweis, alle 20 Runden ansonsten synthetisch beschleunigt. 71 Dateien als Schutzbasis, darunter persönliche Daten, Regeln/Queue, Renderer, Assets und Pygame. README/ROADMAP/JOURNAL und godot/ROGUELIKE.md/TESTING.md aktualisiert; Methoden, gefundene Timer-/Vollbrettfehler und Grenzen dokumentiert. Statischer Abschlussabgleich siehe JOURNAL; kein Commit/Push/Merge, menschliche Langzeitprüfung separat ROUND-04.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ROUND-04 – Roguelike mit echten Spielrunden prüfen
+
+- [ ] **Status:** Bereit
+- **Beschreibung:** Neues Rundensystem auf den eigenen Geräten mit tatsächlichen Eingaben, Pausen und vollständigen Runden beurteilen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet.
+- **Abschlusskriterien:** Runde/Timer/Äpfel/Guthaben, Pause/Neustart, Übergänge, Tod und Sieg sowie Lesbarkeit und längeres Spielen beurteilt. Person, Datum, Gerät und tatsächliche Ergebnisse dokumentiert. Beschleunigte automatisierte Übergänge von echter Spielzeit unterscheiden.
+- **Nachweis / nächster Schritt:** Nachträgliche Nutzerfreigabe am 26.10.2026: Der aktuelle Commit-/Push-/Merge-Auftrag bestätigt laut ausdrücklicher Vereinbarung Prüfung und Zufriedenheit. Keine zusätzliche allgemeine Freigabe erforderlich. Person/Gerät/Einzelmethoden und ein vollständiger 18:30-Minuten-Durchlauf wurden nicht genannt; die konkrete Langzeit-/DPI-/Editor-Checkliste bleibt daher als nicht belegter Prüfumfang erhalten. Sieben Schritte in godot/ROGUELIKE.md; die frühere technische Prüfung wird nicht rückwirkend zur menschlichen Durchführung.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: sechs zusätzliche Themenskins
 
 ### GIT-02 – Themenskins veröffentlichen und mergen
 
@@ -582,11 +658,11 @@ Die folgenden früheren Einträge bleiben zur Nachvollziehbarkeit erhalten. Ein 
 
 ### G-03 – Grundspiel: Spielmodi
 
-- **Heutige Einordnung:** Noch nicht entschieden; historisch zurückgestellt.
+- **Heutige Einordnung:** Historische allgemeine Planung bleibt zurückgestellt; der spätere ausdrückliche Roguelike-Auftrag ist separat in ROUND-01 bis ROUND-04 erfasst.
 - **Früherer Status:** Offen (damaliger Planungsstand).
 - **Bisherige Zuordnung (historisch):** Nicht zugewiesen
 - **Ursprüngliche Abschlusskriterien, ausschliesslich als historischer Text:** Modi und Unterschiede definiert; jeder vereinbarte Modus auswählbar und nach seinen Regeln geprüft.
-- **Begründung:** Kein konkreter Teamentscheid zum Funktionsumfang dokumentiert. Der allgemeine Bereich wird offen in ROADMAP.md geführt.
+- **Begründung:** Beim damaligen Planungsstand kein konkreter Teamentscheid dokumentiert. Am 26.10.2026 wurde das 20-Runden-Roguelike-Grundsystem ausdrücklich beauftragt; dies gibt keine weiteren Modi frei. Aktueller Beschluss und offene spätere Inhalte stehen in ROADMAP.md.
 - **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet.
 - **GitHub Issue:** Keiner verknüpft.
 
@@ -614,7 +690,7 @@ Die folgenden früheren Einträge bleiben zur Nachvollziehbarkeit erhalten. Ein 
 
 - Genauer Schulauftrag, Bewertungsraster, Termine, Präsentations-/Fachgesprächsvorgaben und schulische KI-Regeln fehlen.
 - Gemeinsame menschliche Prüfung ist Robin und Silvan zugeordnet; weitere Aufgabenverteilung und Prioritäten fehlen.
-- Projektlizenz ist offen. Python/Pygame und SQLite sind bereits festgelegt; kein Technologieentscheid wird neu aufgemacht.
+- Projektlizenz ist offen. Godot 4/GDScript und SQLite sind festgelegt; Python/Pygame bleibt als unveränderte Referenz erhalten.
 - Echte Spielabnahme, F5, zweites Gerät, andere Skalierung/Betriebssysteme sind nicht nachgewiesen; siehe T-03 und TESTING.md.
 - In den am 23.10.2026 ausgeführten 83 Tests wurden keine Fehler festgestellt; das schliesst ungetestete Probleme nicht aus.
-- Künftige Gegner, Power-ups, Modi, Maps, Sound und weitere Funktionen werden erst vom Team konkretisiert. Keine Typen, Effekte oder Regeln sind vorausgewählt.
+- Das Roguelike-Rundengrundsystem ist konkret beauftragt und technisch geprüft; menschliche Abnahme ROUND-04 offen. Künftige Gegner/Bosse, Power-ups/Shop, weitere Modi, Maps und Sound benötigen eigene konkrete Beschlüsse. Keine entsprechenden Typen, Effekte, Preise oder Regeln vorausgewählt.

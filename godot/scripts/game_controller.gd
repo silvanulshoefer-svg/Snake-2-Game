@@ -7,6 +7,7 @@ const StoreScript = preload("res://scripts/data/score_store.gd")
 const PreferencesScript = preload("res://scripts/data/preferences_store.gd")
 const AppearanceCatalog = preload("res://scripts/data/appearance_catalog.gd")
 const Layout = preload("res://scripts/presentation/board_layout.gd")
+const RoundManagerScript = preload("res://scripts/roguelike/round_manager.gd")
 const STEP_SECONDS := {"easy": 0.18, "normal": 0.12, "hard": 0.075}
 
 @export var database_path: String = "user://highscores.sqlite3"
@@ -25,6 +26,10 @@ const STEP_SECONDS := {"easy": 0.18, "normal": 0.12, "hard": 0.075}
 var rules = RulesScript.new()
 var store = StoreScript.new()
 var preferences = PreferencesScript.new()
+var round_manager = RoundManagerScript.new()
+var mode: String = "classic"
+var selected_mode: String = "classic"
+var _round_hud_signature: String = ""
 var skin_id: String = "classic"
 var background_id: String = "classic"
 var snake_color: Color = Color("47ca91")
@@ -66,6 +71,7 @@ func _ready() -> void:
 	snake_color = preferences.snake_color
 	background_animations = preferences.background_animations
 	skin_effects = preferences.skin_effects
+	selected_mode = preferences.game_mode
 	preferences_error = preferences.error_message
 	world_environment.set_animations_enabled(background_animations)
 	world_environment.set_design(background_id, true)
@@ -123,7 +129,7 @@ func _database_failed() -> void:
 	database_error = "Highscores nicht verfügbar. Spielen bleibt möglich; später erneut versuchen."
 
 func context() -> Dictionary:
-	return {
+	var data: Dictionary = {
 		"score": rules.score,
 		"record": record if database_error.is_empty() else -1,
 		"difficulty": difficulty,
@@ -133,17 +139,22 @@ func context() -> Dictionary:
 		"message_error": message_error,
 		"database_error": database_error,
 		"scores": entries,
-		"won": rules.phase == RulesScript.Phase.WON,
+		"won": round_manager.state == RoundManagerScript.State.VICTORY if mode == "roguelike" else rules.phase == RulesScript.Phase.WON,
 		"skin_id": skin_id,
 		"background_id": background_id,
 		"snake_color": snake_color,
 		"background_animations": background_animations,
 		"skin_effects": skin_effects,
 		"preferences_error": preferences_error,
+		"mode": mode,
+		"selected_mode": selected_mode,
 	}
+	data.merge(round_manager.snapshot())
+	return data
 
 func _refresh_ui() -> void:
 	menus.show_screen(screen, context())
+	_round_hud_signature = ""
 
 func _open_screen(next: String, preserve_motion: bool = false) -> void:
 	screen = next
@@ -154,22 +165,45 @@ func _open_screen(next: String, preserve_motion: bool = false) -> void:
 	message_error = false
 	router.playing = screen == "playing"
 	router.paused = screen == "pause"
-	board_view.visible = screen in ["playing", "pause", "dying", "game_over"]
+	board_view.visible = screen in ["playing", "pause", "dying", "game_over", "round_complete", "victory"]
 	board_view.animate_effects = screen in ["playing", "dying"]
 	board_view.set_animations_paused(screen not in ["playing", "dying"])
 	menus.set_animations_paused(screen == "pause")
-	world_environment.set_suspended(screen in ["pause", "game_over"])
+	world_environment.set_suspended(screen in ["pause", "game_over", "round_complete", "victory"])
 	_refresh_ui()
 
 func _start_round() -> void:
+	mode = "classic"
+	round_manager.reset()
 	rules.start_round()
 	saved = false
 	menus.reset_feedback()
 	board_view.reset_visuals(rules)
 	_open_screen("playing")
 
+func _start_roguelike_run() -> void:
+	mode = "roguelike"
+	round_manager.start_run()
+	_start_roguelike_round()
+
+func _start_roguelike_round() -> void:
+	# The run owns its wallet; the unchanged Snake model owns each fresh board.
+	rules.start_round()
+	saved = false
+	menus.reset_feedback()
+	board_view.reset_visuals(rules)
+	_open_screen("playing")
+
+func _restart_current_mode() -> void:
+	if mode == "roguelike":
+		_start_roguelike_run()
+	else:
+		_start_round()
+
 func _main_menu() -> void:
 	_commit_color(false)
+	round_manager.reset()
+	mode = "classic"
 	rules.phase = RulesScript.Phase.MENU
 	rules.clear_turns()
 	menus.reset_feedback()
@@ -181,21 +215,46 @@ func activate(action: String) -> void:
 	match screen:
 		"main":
 			match action:
-				"play": _start_round()
+				"play":
+					if selected_mode == "roguelike":
+						_start_roguelike_run()
+					else:
+						_start_round()
+				"modes": _open_screen("modes")
 				"scores":
 					_refresh_scores()
 					_open_screen("highscores")
 				"settings": _open_screen("settings")
 				"quit": get_tree().quit()
+		"modes":
+			if action.begins_with("mode:"):
+				var next_mode: String = action.trim_prefix("mode:")
+				if PreferencesScript.valid_game_mode(next_mode):
+					selected_mode = next_mode
+					preferences.save_game_mode(selected_mode)
+					preferences_error = preferences.error_message
+					_main_menu()
+			elif action == "main":
+				_main_menu()
 		"pause":
 			match action:
 				"resume": _on_pause()
-				"restart": _start_round()
+				"restart": _restart_current_mode()
 				"main": _main_menu()
 		"game_over":
 			match action:
 				"save": _save_score()
-				"restart": _start_round()
+				"restart": _restart_current_mode()
+				"main": _main_menu()
+		"round_complete":
+			if mode == "roguelike" and action == "next_round":
+				if round_manager.start_next_round():
+					_start_roguelike_round()
+			elif action == "main":
+				_main_menu()
+		"victory":
+			match action:
+				"restart": _restart_current_mode()
 				"main": _main_menu()
 		"highscores":
 			if action == "main":
@@ -278,6 +337,8 @@ func _refresh_after_color_commit() -> void:
 		_refresh_ui()
 
 func _save_score() -> void:
+	if mode != "classic":
+		return
 	if saved:
 		return
 	if not _store_ready:
@@ -299,9 +360,13 @@ func _on_direction(direction: Vector2i) -> void:
 
 func _on_pause() -> void:
 	if screen == "playing":
+		if mode == "roguelike" and not round_manager.pause():
+			return
 		rules.toggle_pause()
 		_open_screen("pause", true)
 	elif screen == "pause":
+		if mode == "roguelike" and not round_manager.resume():
+			return
 		rules.toggle_pause()
 		_open_screen("playing", true)
 
@@ -310,7 +375,7 @@ func _on_back() -> void:
 		_on_pause()
 	elif screen == "skins":
 		_open_screen("settings")
-	elif screen in ["settings", "highscores", "game_over"]:
+	elif screen in ["modes", "settings", "highscores", "game_over", "round_complete", "victory"]:
 		_main_menu()
 
 func _on_focus_exited() -> void:
@@ -318,6 +383,9 @@ func _on_focus_exited() -> void:
 		_on_pause()
 
 func advance(seconds: float) -> void:
+	if mode == "roguelike":
+		_advance_roguelike(seconds)
+		return
 	if screen != "playing" or rules.phase != RulesScript.Phase.RUNNING:
 		return
 	elapsed += minf(maxf(seconds, 0.0), step_seconds())
@@ -339,15 +407,70 @@ func advance(seconds: float) -> void:
 			_refresh_ui()
 			menus.pulse_score()
 
+func _advance_roguelike(seconds: float) -> void:
+	if screen != "playing" or round_manager.state != RoundManagerScript.State.RUNNING:
+		return
+	if not is_finite(seconds) or seconds <= 0.0:
+		return
+	# Resolve the first due movement chronologically against the deadline.
+	# A step exactly at 00:00 belongs to the completed round and is not executed.
+	var until_step: float = maxf(0.0, step_seconds() - elapsed)
+	if rules.phase == RulesScript.Phase.RUNNING and seconds >= until_step and until_step < round_manager.remaining_seconds:
+		round_manager.advance_time(until_step)
+		if _finish_timed_round():
+			return
+		elapsed = maxf(0.0, minf(seconds, step_seconds()) - until_step)
+		var previous: Array[Vector2i] = rules.snake.cells.duplicate()
+		var old_score: int = rules.score
+		rules.step()
+		board_view.advance_step(previous, rules)
+		if rules.score == old_score + 1:
+			round_manager.collect_apple()
+			menus.pulse_score()
+		if rules.phase == RulesScript.Phase.GAME_OVER:
+			round_manager.fail_run()
+			_open_screen("dying")
+			board_view.present(rules, 1.0)
+			board_view.start_death(death_duration)
+			return
+		round_manager.advance_time(maxf(0.0, seconds - until_step))
+	else:
+		if rules.phase == RulesScript.Phase.RUNNING:
+			elapsed += minf(seconds, step_seconds())
+		# A filled board remains alive until its round's timer expires. It must
+		# not become a classic full-board victory or stop the independent clock.
+		round_manager.advance_time(seconds)
+	if not _finish_timed_round():
+		_update_round_hud()
+
+func _finish_timed_round() -> bool:
+	if round_manager.state not in [RoundManagerScript.State.ROUND_COMPLETE, RoundManagerScript.State.VICTORY]:
+		return false
+	rules.clear_turns()
+	rules.phase = RulesScript.Phase.PAUSED
+	board_view.present(rules, 1.0)
+	_open_screen("victory" if round_manager.state == RoundManagerScript.State.VICTORY else "round_complete")
+	return true
+
+func _update_round_hud() -> void:
+	if mode != "roguelike":
+		return
+	var data: Dictionary = context()
+	var signature: String = "%s/%s/%s/%s" % [data["round_number"], data["time_text"], data["round_apples"], data["balance"]]
+	if signature != _round_hud_signature:
+		_round_hud_signature = signature
+		menus.update_round_hud(data)
+
 func _on_death_finished() -> void:
 	if screen != "dying" or rules.phase != RulesScript.Phase.GAME_OVER:
 		return
-	_refresh_scores()
+	if mode == "classic":
+		_refresh_scores()
 	_open_screen("game_over")
 
 func _process(delta: float) -> void:
 	if automatic_ticks:
 		advance(0.0 if _ignore_frame_time else delta)
 	_ignore_frame_time = false
-	var alpha: float = elapsed / step_seconds() if screen in ["playing", "pause"] else 1.0
+	var alpha: float = elapsed / step_seconds() if screen in ["playing", "pause"] and rules.phase != RulesScript.Phase.WON else 1.0
 	board_view.present(rules, alpha)

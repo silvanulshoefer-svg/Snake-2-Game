@@ -2,6 +2,30 @@
 
 Robin und Silvan entwickeln als Zweiergruppe für den Informatikunterricht eine Snake-Adaption. Das Spiel entsteht von Grund auf neu; ein bestehendes Open-Source-Spiel wird nicht übernommen. OpenAI Codex unterstützt als KI-Agent und übernimmt den grössten Teil der Programmierung. Das Team hat wenig Programmiererfahrung; Aufbau und Änderungen sollen deshalb verständlich und nachvollziehbar bleiben. Robin und Silvan prüfen das Grundspiel gemeinsam; weitere Zuständigkeiten sind offen. Tatsächliche menschliche Beiträge und KI-Einsatz werden getrennt dokumentiert.
 
+## Godot: Roguelike – 20 Runden
+
+Klickt im Hauptmenü auf das gesamte **SNAKE-Banner** mit der Schlange, um **Klassisch** oder **Roguelike (20 Runden)** auszuwählen. Die Auswahl ist markiert und führt zurück ins Hauptmenü. Dort zeigt das Banner den gewählten Modus; **Spielen** startet ihn. Das Banner ist auch per Tastatur erreichbar. Die Auswahl bleibt in der vorhandenen `user://appearance.cfg` unter `[game] mode` gespeichert; ältere Dateien starten weiterhin klassisch. Bei einem Speicherfehler gilt die Auswahl für die Sitzung und eine Meldung informiert darüber.
+
+Der klassische Modus und seine SQLite-Highscores bleiben erhalten. Im Roguelike überlebt ihr genau 20 zeitgesteuerte Runden; Gegner, Bosse, Shop und Power-ups sind noch nicht enthalten. Ein **roter Apfel** kennzeichnet die Rundenäpfel, eine **goldene Apfelmünze** das Guthaben, sowohl im HUD als auch auf dem Rundenabschluss.
+
+| Runden | Dauer pro Runde |
+|---|---|
+| 1–5 | 00:30 |
+| 6–9 | 01:00 |
+| 10 | 01:30; intern für späteren Boss vorgesehen |
+| 11–19 | 01:00 |
+| 20 | 01:30; intern für späteren Boss vorgesehen |
+
+Das HUD zeigt Runde, Countdown, Rundenäpfel und Apfelguthaben oberhalb des unveränderten Spielfelds. Jeder gefressene Apfel wächst wie bisher um ein Segment und erhöht beide Apfelzähler genau einmal. Pause mit **ESC/P** hält auch den Timer an. Bei **00:00** stoppt das Spiel und zeigt den Rundenabschluss. Dort könnt ihr beliebig lange bleiben; erst **Nächste Runde** startet weiter.
+
+Jede neue Runde beginnt mit der ursprünglichen Schlange aus **drei Segmenten**, Startrichtung rechts, gültiger Nahrung und leerem Eingabepuffer. Der Rundenapfelzähler startet bei null; das Guthaben bleibt im laufenden Durchlauf erhalten. Nach Runde 20 erscheint **SIEG!**, keine Runde 21. Eine Kollision beendet den gesamten Durchlauf mit der vorhandenen Todesanimation. **Neuer Durchlauf** beginnt wieder bei Runde 1 und Guthaben null, auch beim Neustart aus der Pause.
+
+Das Guthaben wird **im Arbeitsspeicher des aktuellen Durchlaufs** gehalten. Es wird nicht als klassischer Highscore gespeichert; eine Fortsetzung nach Schliessen der App ist nicht implementiert. Hauptmenü oder neuer Durchlauf beendet den bisherigen Run. Die Wahl von Skins, Hintergrund und Effekten bleibt wie bisher separat gespeichert.
+
+Technischer Aufbau, Erweiterungspunkte und kurze manuelle Testanleitung: [godot/ROGUELIKE.md](godot/ROGUELIKE.md). Zentrale Zeiten und Bossflags stehen in `godot/scripts/roguelike/round_schedule.gd`. Keine Änderungen an Skins, Hintergrundwelten, Kollisionsregeln, Input-Queue oder bestehender Datenbank nötig. Tatsächliche Prüfnachweise und Grenzen: [godot/TESTING.md](godot/TESTING.md).
+
+Aktuelle Regression einschliesslich gespeicherter Banner-Moduswahl: **296 Godot-Tests erfolgreich**, beide Startpfade und Icons zusätzlich nativ in drei Fenstergrössen geprüft, Auswahl in einem zweiten Prozess geladen. Beim vorherigen Rundensystem-Auftrag wurden alle 20 Runden mit synthetischen Zeitschritten und alle 66 bestehenden Skin-/Hintergrundpaare geprüft. Ein vollständig selbst gespielter Durchlauf dauert mindestens **18:30 Minuten** zuzüglich Pausen und Übergängen; diese menschliche Langzeitprüfung steht noch aus.
+
 ## Godot: sechs Themenskins, Themenwelten und freie Farben
 
 Neu vom **26.10.2026**: **Cyber**, **Wald**, **Galaxie**, **Pixel**, **Lava** und **Korallen** besitzen eigene Paletten, Körpermuster, Köpfe und Schwanzdetails. Eine dauerhafte helle Kante mit dunkler Aussenkontur hält sie auf allen sechs Böden sichtbar. Zusätzlicher Oberflächenschimmer lässt sich unabhängig abschalten; die Kontur und die eigentlichen Muster bleiben erhalten. Die fünf bisherigen Muster mit freier Farbe sind weiterhin verfügbar. [Übersicht aller 36 Kombinationen](docs/skins/overview.png), [Technik und neue Skins ergänzen](godot/SKINS.md).
@@ -26,7 +50,7 @@ Bei einem Speicherfehler zeigt das Menü eine Meldung; die Auswahl gilt dann nur
 
 Die Umgebungsgrafiken liegen lokal unter `godot/assets/backgrounds/`, die sechs neuen Böden unter `godot/assets/backgrounds/floors/`. Herkunft und vollständige Prompts des eingebauten Bildgenerators stehen in der [Umgebungsdokumentation](godot/assets/backgrounds/README.md) und [Bodendokumentation](godot/assets/backgrounds/floors/README.md). Für die Ausführung braucht es keine Bildgenerierung oder Netzwerkverbindung.
 
-Aktueller technischer Nachweis: **209 Godot-Tests erfolgreich**, alle 36 neuen Kombinationen nativ mit Skin-Effekten Ein/Aus geprüft und durch KI betrachtet. Skin-Galerie mit nativen Maus-/Tastaturereignissen bei drei Grössen sowie tatsächliche Persistenz in einem zweiten Prozess geprüft. Begrenzte lokale Messung: kurze Schlange rund 16,7 ms pro Bild, synthetischer Maximalfall 17,5–23,4 ms Mittel bei den neuen Skins. Methoden und Grenzen in [godot/TESTING.md](godot/TESTING.md). Echte längere Runden, eigene DPI-Einstellungen und andere Monitore bleiben manuell zu prüfen; keine Zusage konstanter 60 FPS.
+Technischer Nachweis des vorangegangenen Skin-Auftrags: **209 Godot-Tests erfolgreich**, alle 36 neuen Kombinationen nativ mit Skin-Effekten Ein/Aus geprüft und durch KI betrachtet. Skin-Galerie mit nativen Maus-/Tastaturereignissen bei drei Grössen sowie tatsächliche Persistenz in einem zweiten Prozess geprüft. Damalige begrenzte lokale Messung: kurze Schlange rund 16,7 ms pro Bild, synthetischer Maximalfall 17,5–23,4 ms Mittel bei den neuen Skins. Methoden und Grenzen in [godot/TESTING.md](godot/TESTING.md); aktuelle Regression siehe Roguelike oben. Echte längere Runden, eigene DPI-Einstellungen und andere Monitore bleiben manuell zu prüfen; keine Zusage konstanter 60 FPS.
 
 ## Godot-Migration – Grundlage vom 23.10.2026
 

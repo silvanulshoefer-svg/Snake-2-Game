@@ -1,6 +1,6 @@
 class_name SnakePreferencesStore
 extends RefCounted
-## Cosmetic preferences only. Highscores remain in their existing SQLite store.
+## Player preferences only. Highscores remain in their existing SQLite store.
 
 const Catalog = preload("res://scripts/data/appearance_catalog.gd")
 const DEFAULT_PATH := "user://appearance.cfg"
@@ -11,6 +11,7 @@ var background_id: String = "classic"
 var snake_color: Color = Color("47ca91")
 var background_animations: bool = true
 var skin_effects: bool = true
+var game_mode: String = "classic"
 var error_message: String = ""
 var _path: String = DEFAULT_PATH
 var _config: ConfigFile = ConfigFile.new()
@@ -24,6 +25,7 @@ func load_preferences(path: String = DEFAULT_PATH) -> bool:
 	snake_color = Color("47ca91")
 	background_animations = true
 	skin_effects = true
+	game_mode = "classic"
 	error_message = ""
 	_may_save = true
 	_config = ConfigFile.new()
@@ -32,7 +34,7 @@ func load_preferences(path: String = DEFAULT_PATH) -> bool:
 	var result: Error = _config.load(path)
 	if result != OK:
 		_may_save = false
-		error_message = "Design-Datei kann nicht gelesen werden (%s). Sie bleibt unverändert." % error_string(result)
+		error_message = "Einstellungsdatei kann nicht gelesen werden (%s). Sie bleibt unverändert." % error_string(result)
 		return false
 	var skin_value: Variant = _config.get_value("appearance", "skin_id", "classic")
 	var background_value: Variant = _config.get_value("appearance", "background_id", "classic")
@@ -57,9 +59,13 @@ func load_preferences(path: String = DEFAULT_PATH) -> bool:
 	var valid_skin_effects: bool = skin_effect_value is bool
 	if valid_skin_effects:
 		skin_effects = skin_effect_value
-	if not valid_skin or not valid_background or not valid_color or not valid_animations or not valid_skin_effects:
+	var mode_value: Variant = _config.get_value("game", "mode", "classic")
+	var valid_mode: bool = valid_game_mode(mode_value)
+	if valid_mode:
+		game_mode = mode_value
+	if not valid_skin or not valid_background or not valid_color or not valid_animations or not valid_skin_effects or not valid_mode:
 		# Loading is read-only: a future/unknown selection is not silently rewritten.
-		error_message = "Ungültige Designeinstellung: Standardwert wird verwendet. Erneute Auswahl zum Speichern."
+		error_message = "Ungültige Einstellung: Standardwert wird verwendet. Erneute Auswahl zum Speichern."
 		return false
 	return true
 
@@ -95,6 +101,24 @@ func save_selection(new_skin_id: String, new_background_id: String, new_color: V
 	_config.set_value("appearance", "snake_color", snake_color)
 	_config.set_value("appearance", "background_animations", background_animations)
 	_config.set_value("appearance", "skin_effects", skin_effects)
+	return _write_config()
+
+
+func save_game_mode(new_mode: String) -> bool:
+	if not valid_game_mode(new_mode):
+		error_message = "Dieser Spielmodus ist nicht verfügbar. Bitte Klassisch oder Roguelike auswählen."
+		return false
+	# Selection is usable for this session even if saving is unavailable.
+	game_mode = new_mode
+	if not _may_save:
+		error_message = "Die vorhandene Einstellungsdatei ist fehlerhaft und wird nicht überschrieben. Auswahl gilt nur für diese Sitzung."
+		return false
+	# Leave every appearance/future setting intact when only changing the mode.
+	_config.set_value("game", "mode", game_mode)
+	return _write_config()
+
+
+func _write_config() -> bool:
 	# Commit through a same-directory temporary file. Failed writes/replacements
 	# leave the last successful file intact; only our own temporary file is removed.
 	var temporary_path: String = _path + ".tmp_%s_%s" % [OS.get_process_id(), Time.get_ticks_usec()]
@@ -104,10 +128,14 @@ func save_selection(new_skin_id: String, new_background_id: String, new_color: V
 	if result != OK and FileAccess.file_exists(temporary_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(temporary_path))
 	if result != OK:
-		error_message = "Design konnte nicht gespeichert werden (%s). Auswahl gilt nur für diese Sitzung." % error_string(result)
+		error_message = "Einstellungen konnten nicht gespeichert werden (%s). Auswahl gilt nur für diese Sitzung." % error_string(result)
 		return false
 	error_message = ""
 	return true
+
+
+static func valid_game_mode(value: Variant) -> bool:
+	return value is String and value in ["classic", "roguelike"]
 
 
 static func valid_snake_color(value: Variant) -> bool:

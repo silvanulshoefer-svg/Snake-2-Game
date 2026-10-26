@@ -221,7 +221,7 @@ func test_scene_starts_with_main_menu() -> void:
 	_expect(app.record == 0 and app.entries.is_empty(), "A new fixture must have no scores.")
 	_expect(not app.board_view.visible, "The game board must be hidden on the main menu.")
 	_expect(app.menus.action_buttons["play"].has_focus(), "Play must initially receive focus.")
-	_check_buttons(app, ["play", "scores", "settings", "quit"])
+	_check_buttons(app, ["play", "scores", "settings", "modes", "quit"])
 	await _dispose(app)
 
 
@@ -263,7 +263,7 @@ func test_native_mouse_menu_navigation() -> void:
 
 func test_all_screens_have_visible_in_bounds_buttons() -> void:
 	var app = await _new_app()
-	_check_buttons(app, ["play", "scores", "settings", "quit"])
+	_check_buttons(app, ["play", "scores", "settings", "modes", "quit"])
 	app.activate("settings")
 	await _settle()
 	_check_buttons(app, _settings_actions())

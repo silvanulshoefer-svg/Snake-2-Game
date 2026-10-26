@@ -1,5 +1,78 @@
 # Godot: Prüfungen und gemeinsame Abnahme
 
+## Banner-Moduswahl und Apfel-Icons – 26.10.2026
+
+Kleiner Folgeauftrag nach dem Rundensystem: gesamtes SNAKE-Banner öffnet eine Auswahl der zwei bestehenden Modi, Auswahl wird markiert und in derselben `appearance.cfg` gespeichert; Play startet sie. Roter Apfel und goldene Apfelmünze kennzeichnen Sammlung/Guthaben in HUD und Ergebnisansichten. Keine Änderung an Kernregeln, Eingabe-Queue, Rundenzeiten, Zählung, Skins, Welten oder Animationen. Technische Durchführung durch KI (Codex), keine neue menschliche Abnahme behauptet.
+
+**Automatisch tatsächlich ausgeführt:** zunächst drei betroffene Suites isoliert **98/0** (24 neue Modus-/Persistenzfälle, bestehende App 43, Roguelike-App 31), danach vollständiger bekannter Headless-Befehl `res://tests/run_tests.gd`: **296 bestanden, 0 fehlgeschlagen, Exit 0**. Separater `res://tests/test_quit.gd`: `QUIT_PASS`, Exit 0. Logs `.artifacts/mode_selection_affected_first.log`, `.artifacts/banner_suite_final.log`, `.artifacts/banner_quit.log`. Die erwarteten SQL-/ConfigFile-Diagnosen stammen aus absichtlich beschädigten Fixtures; keine unerwarteten Skriptfehler.
+
+`test_mode_selection.gd` prüft echte ConfigFiles und Szenen: Legacy-/fehlende Dateien bleiben beim Laden unverändert, beide Werte werden von frischen Instanzen geladen, ungültige Typen/IDs abgewiesen, defekte Daten nicht überschrieben. Auswahlspeicherung erhält Designs/unbekannte Schlüssel, Designänderungen erhalten den Modus. Speicherfehler lassen eine sichtbare Sitzungsauswahl zu. Native synthetische Maus-/Tastaturwege wählen und starten beide Modi, Back/ESC und Settings erhalten die Auswahl, veraltete Aktionen wirken nicht. Auswahl allein startet weder Schlange noch Timer und ändert keine Highscores. Gemeinsame 22-Pixel-Icons unterscheiden Typen und fangen keine Eingaben ab. Die 31 bisherigen Rundentests sind mit dem neuen Auswahlweg erhalten; bestehende App-Tests erwarten statt direktem Roguelike-Button das Banner.
+
+**Nativ tatsächlich ausgeführt:** `.artifacts/banner_native_qa.gd`, versteckter echter Hauptszenen-SubViewport, Windows x64/Godot 4.7.2/OpenGL 3.3/RTX 3060 Laptop. **180 Kontrollen**, **21 Bilder**, bei **640 × 576, 880 × 792, 960 × 864**, Exit 0/stderr leer. Je Grösse alle vier Banner-Ecken mit Innenabstand sowie Titel-/Schlangenbereich synthetisch angeklickt: Auswahl öffnet sich, der ausgewählte Modus erhält Fokus. Hover, beide Markierungen und zurückkehrende Hauptansicht, tatsächlicher Start beider Modi, ein Apfel mit unveränderter Zählung, HUD-/Abschlussicons und erhaltene isolierte Bestleistung 17 geprüft. Root betrachtete Mindest-HUD/-Abschluss und grosse Haupt-/Auswahlansicht einzeln. Unabhängige KI prüfte alle 21 Bilder in drei Kontaktbögen, sechs wichtige Ansichten zusätzlich einzeln: keine blockierenden Überläufe, Icons unterscheidbar/ausgerichtet, Hover dezent und Auswahl klar markiert. Standbilder belegen keine menschliche Wahrnehmung oder Animationsflüssigkeit. Bilder/Logs nur im ignorierten `.artifacts/banner_*`.
+
+**Speicherung in zweitem Prozess:** derselbe native Helfer mit `-- --reload` lädt die zuvor geschriebene isolierte Moduswahl und startet über Play eine neue Runde 1 mit 30 Sekunden. `BANNER_RELOAD_PASS checks=5 images=1`, Exit 0/stderr leer. Es wird kein Guthaben oder laufender Run fortgesetzt. Persönliche Dateien wurden nicht als Fixtures verwendet.
+
+Abschlussabgleich erfolgreich: **105 eindeutige geschützte Dateien** byteweise unverändert gegenüber dem Beginn dieses Folgeauftrags, einschliesslich persönlicher Dateien, Pygame, bestehender Grafiken/Renderer, Regeln/Queue und sämtlicher Rundenmodule. Bereits vorhandene uncommittete Rundensystem-Arbeit und gesamter vorheriger Journaltext erhalten. **13 Dokumente, 78 lokale Links, 61 eindeutige TODO-IDs** mit Pflichtfeldern/Status sowie **33 eigene GDScript-Dateien/eindeutige UIDs** geprüft; `git diff --check` erfolgreich. Gleicher Branch `feature/roguelike-rounds`, HEAD unverändert `4a24b5f`, Index leer. Ein früher UID-Helfer der UI-Arbeit hatte Logpfad-/Zertifikatssandboxdiagnosen; dies war kein Produkttest. Finaler Runner und native Prozesse erfolgreich wie oben.
+
+Noch manuell: Banner mit echter Maus und Tastatur bedienen, beide Auswahlen/Starts und Speicherung nach regulärem Schliessen des Spiels ausprobieren, rote Äpfel/goldene Guthabenicons auf eigenem Monitor beurteilen. Editor-F5, andere Geräte/DPI und vollständiger Roguelike-Echtzeitdurchlauf bleiben offen; frühere Langzeit-/Grafikabnahmen werden nicht daraus abgeschlossen. Keine neuen Pygame-Tests, Exporte oder Leistungsbenchmarks. Kein Commit, Push oder Merge.
+
+## Roguelike-Grundsystem mit 20 Runden – 26.10.2026
+
+Umsetzung und technische Prüfung durch KI (Codex), Windows x64, Godot 4.7.2; native Aufnahmen mit OpenGL 3.3 auf RTX 3060 Laptop GPU. Noch keine menschliche Abnahme dieses neuen Modus. Klassisches Snake, Skins, Welten, Eingabe-Queue, Kollisionen und SQLite bleiben erhalten. Architektur und kurze manuelle Anleitung: [ROGUELIKE.md](ROGUELIKE.md).
+
+### Abschliessende automatisierte Regression
+
+Aus dem Repository-Verzeichnis in PowerShell tatsächlich ausgeführt:
+
+```powershell
+& .\.tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path .\godot --script res://tests/run_tests.gd
+& .\.tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path .\godot --script res://tests/test_quit.gd
+```
+
+Gesamtsuite **272 bestanden, 0 fehlgeschlagen, Exit 0**, nach den letzten Timer-/Vollbrettkorrekturen ausgeführt; Log `.artifacts/rogue_suite_final.log`. Separater Quit-Test `QUIT_PASS`, Exit 0, `.artifacts/rogue_quit.log`. Die SQL-/ConfigFile-Diagnosen im Runner stammen aus absichtlichen Negativ-Fixtures; keine unerwarteten Skriptfehler im finalen Lauf. Isolierte Testdaten statt persönlicher Dateien.
+
+| Suite | Bestandene Fälle |
+|---|---:|
+| Regeln | 28 |
+| SQLite | 19 |
+| Preferences | 27 |
+| Hintergründe | 29 |
+| Bestehende App-Integration | 43 |
+| Darstellung/Animationen | 29 |
+| Umgebung | 5 |
+| Rasterlayout | 8 |
+| Themenskins | 21 |
+| Neuer RoundManager | 32 |
+| Neue Roguelike-App-Integration | 31 |
+| **Gesamt** | **272** |
+
+`tests/test_round_manager.gd`: exakte Dauern aller Grenzen, Bossflags ausschliesslich 10/20, ungültige Rundennummern/Deltas, Pause/Fortsetzen, Timerstopp, mehrfach ausgeführte Aktionen, Guthaben und Neustart. Alle 20 Runden mit manueller Next-Aktion und ohne Runde 21. Zeitmessung mit 1/10/30/60/144/240 FPS sowie langen Deltas; echte Restzeiten bleiben aktiv, arithmetische Reste an der Deadline werden korrekt abgeschlossen.
+
+`tests/test_roguelike_app.gd`: tatsächliche Hauptszene mit isolierter SQLite-/ConfigFile-Ablage, Modusauswahl, Eingaben, einmalige Apfelzählung und Wachstum, Queue, Pause/Fokusverlust, Tod und Callback, Neustart, alle Übergänge und Sieg. Prüft unverändertes Guthaben bei drei Startsegmenten, freie neue Nahrung, leere Queue/Effekte, kein automatisches Next und keinen Roguelike-Save in klassische Highscores. Der Timer zählt das ganze Delta, die bisherige Bewegungsbegrenzung bleibt bestehen; Kollision vor Ablauf gewinnt, bei genau gleicher Deadline endet die Runde. Bei vollem 480-Zellen-Brett bleiben Timer und Pause verwendbar, die Grafik zeigt alle endgültigen Zentren. Zwei Erwartungen im bestehenden App-Test ergänzen ausschliesslich den fünften Hauptmenü-Button; bestehende Testfälle bleiben erhalten.
+
+### Native Oberfläche und integrierter Durchlauf
+
+- `.artifacts/rogue_ui_qa.gd`: **300 Kontrollen**, drei Grössen **640 × 576, 880 × 792, 960 × 864**, **21 Bilder**, Exit 0, final stderr leer. Synthetische native Viewport-Maus-/Tastaturereignisse prüfen alle neuen Ansichten, Buttonbounds und bestehende Fokuswege. Je Grösse 40 HUD-Updates ohne neue Labels/Buttons, wachsenden Szenenbaum oder Fokusverlust. Bilder durch KI geprüft.
+- `.artifacts/rogue_native_qa.gd`: tatsächliche Hauptszene im versteckten nativen SubViewport, **359 Kontrollen**, **30 Bilder**, Exit 0, stderr leer. Alle **66 bestehenden Skin-/Hintergrundpaare** mit erhaltenem Raster verwendet; sechs passende Themenpaare abgebildet. Alle 20 Runden mit je einem tatsächlich gefressenen Apfel, vollständigem vorgegebenem Restdelta und synthetischem Klick auf Next durchlaufen. Guthaben 20 beim Sieg, keine Runde 21, Reset/Queue/Timerstopp, Todesanimation, Game Over, neuer Run und danach klassischer Modus geprüft. Start-/Abschlussbilder an den Dauergrenzen, kleines HUD/Abschluss/Sieg, Pause und Timerwarnung aufgenommen. Nicht von jedem der 66 Paare ein eigenes Bild erzeugt.
+- Alle 30 integrierten Bilder von unabhängiger KI in drei Kontaktbögen geprüft; 16 wichtige Aufnahmen zusätzlich einzeln. Root betrachtete unter anderem Mindest-HUD, Rundenabschluss, Runde 10, Game Over und kleinen Sieg. Keine blockierende Überlappung oder abgeschnittene Anzeige erkannt. Runde-19-Zahlen nach undeutlicher Tool-Darstellung nochmals als verlustfreie Originalausschnitte bestätigt. Standbilder belegen weder flüssige Wahrnehmung noch menschliche Abnahme.
+- Kurze tatsächliche `_process`-Zeitprobe: **1,035957 s** gemessene Wandzeit gegenüber **1,050426 s** Timerverbrauch, etwa **14,5 ms** Unterschied innerhalb der gesetzten 0,13-s-Toleranz. Anschliessend 0,35 s Pause ohne Timeränderung und 0,5 s Fortsetzung mit Countdownfortschritt erfolgreich. Dies ist ein kurzer Frame-Takt-Nachweis, kein Langzeit- oder Performancebenchmark. Die 20 Runden wurden ansonsten mit synthetischen Deltas beschleunigt, nicht 1110 Sekunden in Echtzeit gespielt.
+
+Finale Marker: `ROGUE_UI_NATIVE_PASS checks=300 dimensions=3 screenshots=21` und `ROGUE_NATIVE_PASS checks=359 images=30 cosmetic_pairs=66 rounds=20`. Logs/Bilder/Helfer liegen nur im ignorierten `.artifacts/rogue_*`; Fixtures ausschliesslich in eigenen Testpfaden. Nutzerprozesse wurden nicht beendet.
+
+Statischer Abschlussabgleich: **69 von 71 geschützten Dateien byteweise identisch zum Ausgangsstand**, darunter Pygame, Kernregeln/Queue, Renderer, Assets/Importdateien, Projektdateien und bisherige Tests ausser den gezielt ergänzten Runner-/Menüerwartungen. Zwei persönliche Dateien ausserhalb des Repositorys (`highscores.sqlite3`, `appearance.cfg` im Godot-Benutzerordner) waren beim Abschluss verändert. Ihre Ursache ist nicht belegt; Testpfade auf isolierte Ablagen überprüft, keine persönlichen Inhalte ausgewertet oder zurückgesetzt. Beide gegen eine anschliessende reine Hashaufnahme unverändert. Vollständiger alter Journaltext erhalten; **13 Dokumente, 78 lokale Links, 59 eindeutige TODO-IDs mit Pflichtfeldern/Status, 31 eigene GDScript-Dateien mit eindeutigen UIDs** sowie `git diff --check` erfolgreich geprüft. Branch `feature/roguelike-rounds`, HEAD unverändert `4a24b5f`, Index leer. Kein Commit, Push oder Merge.
+
+### Gefundene Fehler und Korrekturen
+
+1. Ein exakter Restzeitschritt nach einem Apfel konnte durch die Aufteilung am nächsten Bewegungsschritt einen Rest von etwa **3,55 × 10⁻¹⁵ Sekunden** erzeugen. Der native Durchlauf blieb dann bei Runde 1 kurz auf RUNNING. Mit gezielten Manager- und App-Regressionen zunächst reproduziert; kompensierte Summation allein beseitigt bereits gerundete Eingangswerte nicht. `advance_time` klemmt nun Restwerte von höchstens **10⁻⁹ s** auf null. Fälle für 30/60/90 Sekunden und grössere echte Reste erfolgreich, danach vollständige 272/0 und nativer 20-Runden-Lauf. Fehlversuche in `round_manager_precision_regression_before.log`, `roguelike_app_deadline_before.log` und `rogue_native_precision_before_*` erhalten.
+2. Ein vorzeitig volles Brett blieb korrekt bis zum Timerende aktiv, die Interpolation konnte aber die vorletzte Ansicht bei Alpha null festhalten. Der Controller präsentiert bei `Rules.WON` jetzt die endgültige Ansicht. App-Regression prüft alle 480 gezeichneten Zentren, einschliesslich Pause/Fortsetzen.
+3. Ein weiterer nativer Versuch klickte auf einen frisch aufgebauten Button, bevor Godots Containerlayout fertig war. Nur den Prüfhelfer korrigiert: vor Ermittlung der Klickposition Layout abwarten. Danach 359/0; kein Produktfehler daraus abgeleitet. Erster nicht erhöhter UI-Prozess hatte Zugriffsdiagnosen für AppData/Zertifikate; finaler Lauf mit nötigem Zugriff sauber. Nicht erfolgreiche Versuche nicht als finalen Nachweis gezählt.
+
+### Offene manuelle Prüfung und Grenzen
+
+ROUND-04 bleibt offen: Projekt regulär im Editor öffnen und **F5** starten; neue Modusauswahl, echte Wendungen/Äpfel/Pause, Abschluss ohne automatisches Next, drei Startsegmente bei erhaltenem Guthaben, Tod/Neustart und vollständigen Sieg nach **18:30 Minuten aktiver Spielzeit** prüfen. Die sieben Schritte stehen in [ROGUELIKE.md](ROGUELIKE.md). Eigene DPI-/Monitorwerte, kleine/maximierte Fenster, Lesbarkeit und zeitliche Animationen beim längeren Spielen beurteilen. Person, Datum, Gerät und Resultate selbst dokumentieren.
+
+Kein neuer Editorimport in diesem Auftrag: das beim Skin-Auftrag dokumentierte Hot-Reload-DLL-Hindernis einer bereits geöffneten Godot-Instanz wird nicht durch Beenden fremder Prozesse umgangen. Regulärer Import bei geschlossenen anderen Instanzen bleibt manuell. Runtime/Skripte wurden erfolgreich tatsächlich geladen. Keine neuen Pygame-Tests, Renderzeitbenchmarks, exportierten Builds, anderen Plattformen/Geräte oder vollständiger Echtzeitdurchlauf. Guthaben ist absichtlich nur run-lokal im Speicher, kein App-übergreifender Spielstand. Shop, Gegner, Bosse, Power-ups und neue Maps sind nicht Teil dieser Prüfung.
+
 ## Aktuelle sechs Themenskins – 26.10.2026
 
 Umsetzung und technische Prüfung durch KI (Codex), Windows x64, Godot 4.7.2/OpenGL 3.3 auf RTX 3060 Laptop GPU. Referenz nur als Gestaltungsvorlage; neue Skins vollständig prozedural. Keine neue menschliche Durchführung oder Freigabe behauptet. Regeln, Queue, Highscores und echte Brettgeometrie unverändert.
