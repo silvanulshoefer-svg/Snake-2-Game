@@ -1,5 +1,91 @@
 # Godot: Prüfungen und gemeinsame Abnahme
 
+## Grössere und schwierigere Gegner – 26.10.2026
+
+Folgeauftrag BAL-01/BAL-02: 35 % grössere Figuren, 50 % höheres mobiles Tempo, häufigere Minen-/Bombenzyklen, Käferkurven, vorausschauender Verfolger und neun Bombenfelder. Die positive Nutzerrückmeldung zum vorherigen Stand nennt funktionierende, aber zu einfache Gegner. Anschliessend bestätigt «push commit and merge» gemäss AGENTS die allgemeine Prüfung/Zufriedenheit mit dem neuen Stand; BAL-03 ist damit für diese Freigabe abgeschlossen. Bestimmte prüfende Personen, Methoden, Geräte oder Dauer wurden nicht genannt. Nachfolgende technische Nachweise bleiben unverändert; vorgeschlagene Detailprüfungen sind keine Behauptung ihrer Durchführung. Parameter/Bedienung: [ENEMIES.md](ENEMIES.md).
+
+### Tatsächlich ausgeführte Prüfungen
+
+- **Vollständige Regression: 375 bestanden, 0 fehlgeschlagen, Exit 0.** Befehl `.tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path godot --script res://tests/run_tests.gd`, final mit absolutem `--log-file` nach `.artifacts/balance_suite_final.log`; Exitnachweis `balance_suite_final_exit.txt`. Davon 296 bestehende Fälle, 45 reine Gegner-/Katalogfälle und 34 Gegner-Appfälle. Absichtlich ungültige SQLite-/ConfigFile-Fixtures erzeugen erwartete Diagnosen; keine unerwarteten Skriptfehler im Abschlusslauf.
+- **11 neue reine Balancingfälle:** Tatsächlich ausgeführte Schritt- und Zyklusfrequenzen gegenüber den alten Intervallen gemessen, 40–60 % höhere Frequenz bestätigt. Spawnwarnung mindestens eine Sekunde, mobile Ziele mindestens 0,45 s und jeweils während des ganzen tatsächlichen Intervalls stabil. Käferkurve nach drei gelungenen Schritten, Verfolgervorausschau mit Randbegrenzung, kein Austausch eines bereits angekündigten Schritts und Warten bei nachträglicher Körperblockierung. Zweite Bombenarmfelder tödlich, dritte Felder und Diagonalen harmlos. Gezielter Lauf zuvor 45/45, `enemy_balance_pure.log`.
+- **Drei neue Appfälle:** 600 Geometriekontexte (fünf Typen × sechs Welten × vier Ausrichtungen × fünf Innen-/Randpositionen), echte Skalierung 1,35 und unveränderte Rasterrechtecke. Dekorative Nachbarüberhänge bleiben harmlos; neun gezeichnete Explosionszellen entsprechen exakt der vorherigen Warnung. Bestehende Pause-, Todes-, Frist-, Neustart-, Classic- und Apfelprüfungen erhalten. Gezielter Lauf 34/34, `enemy_balance_app_final.log`; Gesamtsuite nach der unten genannten Konturkorrektur erneut erfolgreich.
+- **Native Pixelprüfung: 360 Fälle, 0 Fehler, Exit 0.** `.artifacts/balance_pixel_probe.gd` zeichnet ausschliesslich den tatsächlichen Körper in einem transparenten 96 × 96 SubViewport. Alle 30 Designs, vier kardinale Ausrichtungen und drei Animationszeiten einschliesslich beider Bein-/Tentakelextreme. Tatsächliches Alpha-Pixelrechteck gegen deklarierte Körperkontur mit separater Halb-Pixel-Rundung geprüft. Finaler Nachweis `balance_pixel_final.log`; keine Aussage über andere GPUs/Plattformen oder alle denkbaren Zwischenzeiten.
+- **Native Hauptszene: 697 Kontrollen, 50 Bilder, 30 Kombinationen, zwei Grössen, Exit 0/stderr leer.** `.artifacts/balance_native_qa.gd`, Windows/Godot 4.7.2/OpenGL 3.3/RTX 3060 Laptop. Moduswahl/Start mit synthetischen nativen Klicks, alle sechs Welten bei 960 × 864, kleines Spiel/Pause/Fortsetzen/Abschluss bei 640 × 576. Unverändertes Raster, 35-%-Skalierung, Konturgrenzen, neun Warn-/Gefahrenfelder, sechs dringliche Countdowns/Explosionen, Schlussframechronologie, Bereinigung, Runden 6–20 ohne Gegner und anschliessender klassischer Apfel geprüft. Eigene SQLite-/ConfigFile-Pfade; deklarierte Posen dienen dem Grafikvergleich. Nachweise `balance_native_final_stdout.log`, `balance_native_final_stderr.log`, `balance_native_final_exit.txt`; Bilder in `.artifacts/balance_native/`.
+
+Die aktualisierte [Übersicht aller 30 Varianten](../docs/enemies/overview.png) enthält vergrösserte Ausschnitte der tatsächlichen neuen Ausgabe. Root betrachtete alle 30, die vollständige Vulkanexplosion und die kleine Unterwasser-Countdownansicht. Unabhängige KI betrachtete zusätzlich alle 30 und 14 Einzelbilder (sechs dringliche Countdowns, sechs Explosionen, Minenwarnung und Minimumansicht). Kein blockierendes Clipping oder verdeckter Trefferrahmen erkannt; Warnungen und grössere Zahl erkennbar. Pixel-/Bildprüfung ersetzt keine Beurteilung während echter Bewegung.
+
+Statischer Abschlussabgleich: **154 geschützte Dateien bytegleich zur neuen Schutzbasis**, einschliesslich Controller, RoundSchedule, Core/Input/Wallet, bestehender Skins/Welten/Assets, Speicherverwaltung, Pygame und persönlicher Daten. Alter Journaltext erhalten; 14 Dokumente, 91 lokale Links, 69 eindeutige TODO-IDs mit Pflichtfeldern/Status sowie 45 eigene GDScript-Dateien und eindeutige UIDs geprüft. `git diff --check` erfolgreich; HEAD unverändert, Index leer, keine Löschungen oder Git-Veröffentlichung.
+
+### Gefundene Probleme und Korrekturen
+
+Die erste native Körpermessung fand **268 von 360** Konturgrenzen zu knapp: scharfe Verbindungen der Polygonumrandung ragen weiter heraus als die zunächst angenommene halbe Strichbreite. Beispiel Seeigel: bis sechs logische Pixel dekorativer Überhang bei echter 1,35-Skalierung. Die erste Metadatenprüfung allein erkannte dies nicht. Alle 30 Grenzen aus nativen Messungen und analytischen Grenzen mit zusätzlicher Rasterreserve korrigiert; Rand-Clamp nutzt diese Werte. Formen, Skalierung und Trefferzellen blieben gleich. Danach 360/0 Pixelprüfung, 375/0 Gesamtsuite und 697 native Kontrollen erfolgreich. Fehlversuche `balance_pixel.log` und `balance_pixel_measured.log` erhalten.
+
+Nur Prüfhelfer betroffen: erster neuer Appfixture enthielt eine untypisierte Arraykombination; explizit `Array[Vector2i]` verwendet und sauber wiederholt. Ein relativer `--log-file ../.artifacts/...` wurde von Godot als ungültiger Benutzerpfad behandelt; abschliessend absolute Logpfade beziehungsweise umgeleitete Standardausgabe benutzt. Erster nativer Funktionslauf 637 Kontrollen erfolgreich, aber wegen dieser Logpfad-Diagnose nicht als sauberer Schlusslauf gezählt. Lokales Übersichts-Skript im eingeschränkten Prozess zunächst durch die Ausführungsrichtlinie blockiert; anschliessend mit bewilligtem Werkzeugzugriff erfolgreich ausgeführt. Keine globale Richtlinie verändert, keine Nutzerprozesse beendet.
+
+### Grenzen und nächste Schritte
+
+Manuell BAL-03: erste fünf Runden in Echtzeit spielen, insbesondere 1,1-s-Spawnwarnung, schnelle Käferkurven, Verfolgervorausschau, neunteilige Explosion und Konkurrenz durch den Dieb. Auf Einfach/Normal/Schwer, mit längerer Schlange und eigenen Fenster-/DPI-Einstellungen beurteilen. Kleine Zahlen und dekorative Spitzen gegenüber der verbindlichen markierten Trefferzelle prüfen. Keine neue menschliche Abnahme, kein vollständiger 12:20-Minuten-Echtzeitdurchlauf, Editor-F5, Leistungsbenchmark, Export, zweites Gerät oder Pygame-Test in diesem Auftrag behauptet. Kein Commit/Push/Merge.
+
+## Kürzere Runden und fünf Gegner – 26.10.2026
+
+Aktueller Auftrag: 20/40/60-Sekunden-Runden, genau ein eigener Gegner für Runde 1–5 und 30 kosmetische Varianten auf den sechs bestehenden Welten. Keine Gegner/Bosse in Runde 6–20. Umsetzung, technische Prüfung und Bildprüfung durch KI (Codex); neue menschliche Balancingbeurteilung ENEMY-04 offen. Architektur, Parameter und manuelle Checkliste: [ENEMIES.md](ENEMIES.md).
+
+### Abschliessende automatische Tests
+
+Tatsächlich ausgeführt: `.tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path godot --script res://tests/run_tests.gd`. Nach dem unten beschriebenen Chronologiefix **361 bestanden, 0 fehlgeschlagen, Exit 0**, Log `.artifacts/enemies_suite_after_chronology.log`. Zuvor kompletter erster Stand 357/0 in `enemies_suite_final.log`; dieser deckte die später ergänzten vier Grenzfälle noch nicht ab. Separater `res://tests/test_quit.gd`: `QUIT_PASS`, Exit 0, `enemies_quit.log`. Isolierte Dateipfade; persönliche Daten nicht als Fixtures verwendet. SQL-/ConfigFile-Diagnosen des Runners stammen aus absichtlich ungültigen Testdateien, keine unerwarteten Skriptfehler im erfolgreichen Abschlusslauf.
+
+| Suite | Bestandene Fälle |
+|---|---:|
+| Regeln | 28 |
+| SQLite | 19 |
+| Preferences | 27 |
+| Hintergründe | 29 |
+| Bestehende App | 43 |
+| Darstellung/Animationen | 29 |
+| Umgebung | 5 |
+| Rasterlayout | 8 |
+| Themenskins | 21 |
+| RoundManager | 32 |
+| Roguelike-App | 31 |
+| Banner-Moduswahl | 24 |
+| Neue reine Gegner-/Katalogtests | 34 |
+| Neue Gegnerintegration | 31 |
+| **Gesamt** | **361** |
+
+Neue reine Tests: Seed-Reproduzierbarkeit, genau fünf Rundenzuordnungen, sichere Spawns/erneute Aktivierungsprüfung, volle/lange Schlange, Warnung vor Gefahr, Minenwechsel, langsame kardinale Bewegungen, Randumkehr und angekündigte Verfolgung. Bombencountdown/-dringlichkeit/-kreuz stimmen mit zentralen Parametern überein. Dieb bleibt harmlos und meldet eine Sammlung nur einmal, ohne Regeln zu verändern. Alle Simulationen innerhalb des Bretts, 30 vollständige Designs/Paletten/Fallback und sichere Katalogkopien.
+
+Neue App-Tests: reale Hauptszene mit eigenem SQLite/ConfigFile; richtige Runden, kein Gegner ab 6, Pause in Warnung/Countdown/Explosion, Tod über vorhandene Animation, Bereinigung bei Tod/Abschluss/Main/Neustart, erhaltenes Guthaben und leere neue Runde. Echte Spieleräpfel zählen einmal; Diebstahl erzeugt freie Nahrung ohne Punkte/Wachstum/Guthaben. Nahezu volles Brett mit blockiertem letztem Nahrungsfeld wartet und stellt Nahrung nach Freigabe wieder her, ohne falschen Sieg. Gegnertreffer auch zwischen Snake-Schritten, Klassisch und Highscores bleiben erhalten. Weltwechsel verändert keinen Director, identische Transformation und exakt gezeichnete Kollisionszellen in allen Welten. Vorhandene Zeit-Erwartungen gezielt auf 20/40/60 angepasst.
+
+### Native Darstellung und Bedienung
+
+`.artifacts/enemies_native_qa.gd` führt die echte Hauptszene in einem versteckten nativen SubViewport aus. Erster Lauf: **476 Kontrollen, 46 Bilder, alle 30 Gegner-/Weltpaare**, Exit 0/stderr leer, Windows/Godot 4.7.2/OpenGL 3.3/RTX 3060 Laptop. Modus per synthetischem Banner-/Karten-/Play-Klick gestartet. Native Ansichten prüfen gemeinsame unveränderte Rasterlinien/Zellgrösse, Themewechsel ohne Mechanikänderung, gezeichnete Gefahren gleich den Kollisionszellen, sechs vollständige Bombenkreuze und dringliche Countdownansichten. Pause/Resume und bereinigter Abschluss bei 640 × 576; alle Designs bei 960 × 864. Runde 6–20 ohne Gegner und anschliessender klassischer Start/Apfel geprüft.
+
+Für die 30 vergleichbaren Stilaufnahmen stehen die Gegner bewusst auf derselben expliziten Darstellungsfixture und die Animation bei derselben Snapshot-Zeit. Sie sind keine Behauptung einer natürlich gespielten Runde; Bewegung/Angriffe sind separat automatisch geprüft. Die native Übersicht `docs/enemies/overview.png` (1328 × 1070) setzt vergrösserte Originalausschnitte zusammen; keine neue Spieltextur oder Bildgenerierung.
+
+Root betrachtete die Übersicht mit allen 30 Stilen sowie kleinen Countdown und Vulkanexplosion einzeln. Unabhängige KI prüfte die gesamte Übersicht und alle 16 Zusatzbilder einzeln: sechs dringliche Bomben, sechs Explosionen, Minen-Spawnwarnung sowie kleines Spiel/Pause/Abschluss. Keine blockierende Überlappung/Clipping erkannt; rot gerahmte Gefahren, gelbe Vorwarnung und türkis markierter Dieb unterscheidbar. Mindestgrössen passen; kleine Countdownziffern/Motivdetails und Wahrnehmung während Bewegung bleiben menschlich zu beurteilen. Keine quantitative Kontrast- oder FPS-Messung aus den Bildern abgeleitet.
+
+Nach dem Chronologiefix den nativen Hauptszenenlauf wiederholt und um die vier Schlussframefälle erweitert: **499 Kontrollen, 50 Bilder, 30 Kombinationen, zwei Grössen**, Exit 0/stderr leer. Dieser Lauf meldet **Intel UHD Graphics / OpenGL 3.3** als Adapter; der erste meldete RTX 3060 Laptop. Keine Ursache für die Adapterwahl behauptet. Beide gezeigten Variantenreihen verwenden denselben unveränderten Gegnerrenderer. Auch im nativen Controller gewinnt jetzt ein früherer Bomben-/Verfolgertreffer beziehungsweise bestehender Minenkontakt; bei Gleichstand die Deadline. Restzeiten und bereinigte Gefahr geprüft. Finale Logs `enemies_native_stdout.log`, `enemies_native_stderr.log`, Exit-Datei null; erster Marker in `enemies_native_before_chronology_stdout.log` erhalten. Darstellungsübersicht danach aus finalen Aufnahmen aktualisiert.
+
+Die anschliessende Sichtprüfung der aktualisierten Übersicht fand drei vom Pausenmenü verdeckte Verfolgerbilder: Ein echter Fokusverlust konnte die versteckte Aufnahme-Scene pausieren. Die vorherige reine Geometrieprüfung erkannte diese Überlagerung nicht. Nur den Aufnahmehelfer korrigiert: echte OS-Fokusereignisse für die Offscreen-Fixture abgetrennt, vor jeder Stilaufnahme zusätzlich `screen == playing` geprüft. Die Produkt-Pause/Fokusfunktion bleibt unverändert und ist separat getestet. Alle 30 Stilvergleiche neu aufgenommen: **357 Aufnahme-Kontrollen, 31 Bilder inklusive Spawnwarnung**, `ENEMIES_RECAPTURE_PASS`, Exit 0/stderr leer, RTX 3060 Laptop. Korrigierte Übersicht aus diesen Aufnahmen erstellt; die 50 unterschiedlichen Prüfungsbilder enthalten nun die aktualisierten Stilbilder. Keine erneuten Spielcodeänderungen oder daraus abgeleiteten Leistungsmessungen. Nachweise `enemies_recapture_stdout.log`, `enemies_recapture_stderr.log` und `enemies_recapture_exit.txt`.
+
+### Gefundene Fehler, Korrekturen und Vorbereitungsprobleme
+
+Eine unabhängige lesende Review fand nach dem ersten grünen Gesamtlauf einen echten Ereignisreihenfolgefehler: Der Controller konnte zuerst die ganze Frame-Zeit dem Rundentimer geben und einen früheren Bomben-/Verfolgertreffer im selben Schlussframe überspringen. Repro: Bombencountdown 0,001 s, Rundenrest 0,005 s, `advance(0.01)`; fälschlich Abschluss statt früherem Tod. Auch bestehender Minenkontakt konnte verloren gehen. Vier neue Regressionen zunächst ausgeführt: **1/4 bestanden**, acht fehlgeschlagene Assertions über drei Fälle (`enemy_chronology_before.log`).
+
+Der Controller prüft jetzt bestehenden Kontakt vor jedem Zeitverbrauch und zerlegt aktive Zeit an Gegnerphasen-/Bewegungsgrenzen und der Rundendeadline. Frühere tödliche Ereignisse stoppen exakt, ein wirklicher Gleichstand mit Ablauf beendet die Runde. Danach **4/4 Regressionen**, **31/31 Gegnerintegration**, anschliessend **361/0 Gesamtsuite**, jeweils Exit 0 (`enemy_chronology_after.log`, `enemy_app_chronology_after.log`). Die vorhandene Ein-Schritt-pro-Frame-Begrenzung bleibt; lange Frames überspringen keine kompletten Warn-/Angriffsketten.
+
+Ein früher neuer Integrationstest wartete direkt bei `Timer.timeout` auf Game Over, bevor der Tween-Callback verarbeitet war. Zwei anschliessende Prozessframes im Test wie im bisherigen Helper beheben den Prüfungsfehler; dafür keine Produktänderung. Erste Parser-/UID-Helfer hatten Sandbox-Log-/Zertifikatsdiagnosen oder einen falschen eigenen Skriptpfad; finale berechtigte Parser-/Smoke-Läufe erfolgreich. Kein Editorimport oder Beenden bestehender Nutzerprozesse.
+
+Zu Beginn fehlte `.git/index`: Git meldete alle vorhandenen Dateien als gelöschte/ungetrackte Paare. Alle **141 HEAD-Dateiinhalte** mit Git-Filtern/Zeilenenden gegen HEAD geprüft, keine Abweichung. Ausschliesslich Index per `read-tree HEAD` wieder aufgebaut und lokalen Branch `feature/enemies-rounds-1-5` angelegt; keine Arbeitsdatei überschrieben und kein Commit, Push oder Merge. Ursache des fehlenden Index nicht belegt.
+
+### Manuelle Grenzen
+
+Die sieben Schritte in ENEMIES.md bleiben als echte Spiel-/Balancingprüfung offen: Runden 1–5 selbst mit Warnungen und mehreren Schwierigkeitsgraden spielen, lange Schlangen, Sichtbarkeit kleiner Countdownzahlen/Bewegungsabsichten und Reaktionszeiten beurteilen. Eigene DPI-/Monitore und Fensteränderungen, reguläres Editor-F5 und vollständiger **12:20-Minuten**-Durchlauf nicht aus beschleunigten Fixtures ableiten. Noch keine menschliche Prüfung dieser neuen Gegner gemeldet.
+
+Keine neuen Pygame-Tests, Exporte, anderen Plattformen oder Leistungsbenchmarks. Ein zusätzlicher Zeichen-Node, ein Gegnerobjekt und kleine feste Feldlisten; keine Aussage über konstante 60 FPS oder subjektive Balance. Bestehende Grafiken, Skins, Input-Queue, Kernregeln und Datenverwaltung wurden nicht verändert. Nutzerprozesse und persönliche Daten bleiben unangetastet.
+
+Abschlussabgleich: **109 geschützte Dateien byteweise unverändert**, einschliesslich ursprünglicher Regeln/Queue, Skins-/Brett-/Weltrenderer, Assets/Importdateien, Speicherverwaltung, Pygame und tatsächlicher persönlicher Daten. Vollständiger bisheriger Journaltext erhalten. **14 Dokumente, 89 lokale Links, 66 eindeutige TODO-IDs** samt Pflichtfeldern/Status und **45 eigene GDScript-Dateien mit eindeutigen UIDs** geprüft; `git diff --check` erfolgreich. Branch `feature/enemies-rounds-1-5`, HEAD unverändert `2b7b3f0`, Index leer. Kein Commit, Push oder Merge.
+
 ## Banner-Moduswahl und Apfel-Icons – 26.10.2026
 
 Kleiner Folgeauftrag nach dem Rundensystem: gesamtes SNAKE-Banner öffnet eine Auswahl der zwei bestehenden Modi, Auswahl wird markiert und in derselben `appearance.cfg` gespeichert; Play startet sie. Roter Apfel und goldene Apfelmünze kennzeichnen Sammlung/Guthaben in HUD und Ergebnisansichten. Keine Änderung an Kernregeln, Eingabe-Queue, Rundenzeiten, Zählung, Skins, Welten oder Animationen. Technische Durchführung durch KI (Codex), keine neue menschliche Abnahme behauptet.

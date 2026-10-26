@@ -361,7 +361,7 @@ func test_new_scene_restores_mode_without_starting_run() -> void:
 	_expect(second.selected_mode == "roguelike", "A new real scene must load the saved mode.")
 	_expect_no_run(second)
 	second.activate("play")
-	_expect(second.mode == "roguelike" and second.round_manager.remaining_seconds == 30.0,
+	_expect(second.mode == "roguelike" and second.round_manager.remaining_seconds == 20.0,
 		"A restored selection must start a fresh run, without restoring old timers or currency.")
 	await _dispose(second)
 

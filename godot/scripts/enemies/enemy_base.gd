@@ -1,0 +1,206 @@
+class_name SnakeEnemyBase
+extends RefCounted
+## Read-only consumer of SnakeRules. Lifecycle, fair placement and grid helpers.
+## Each tick crosses at most one phase/movement boundary so warnings remain visible.
+
+const Balance = preload("res://scripts/enemies/enemy_balance.gd")
+const NO_CELL: Vector2i = Vector2i(-1, -1)
+const CARDINALS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
+const TIME_EPSILON_SECONDS: float = 0.000000001
+
+var enemy_id: String = ""
+var phase: String = "waiting"
+var cell: Vector2i = NO_CELL
+var next_cell: Vector2i = NO_CELL
+var heading: Vector2i = Vector2i.RIGHT
+var phase_left: float = 0.0
+var time: float = 0.0
+var _random := RandomNumberGenerator.new()
+var _last_spawn: Vector2i = NO_CELL
+
+
+func _init(random_seed: int = -1) -> void:
+	if random_seed < 0:
+		_random.randomize()
+	else:
+		_random.seed = random_seed
+
+
+func start(rules) -> void:
+	phase = "waiting"
+	cell = NO_CELL
+	next_cell = NO_CELL
+	heading = Vector2i.RIGHT
+	phase_left = 0.0
+	time = 0.0
+	_last_spawn = NO_CELL
+	_try_spawn(rules)
+
+
+func advance_time(delta: float, rules) -> Dictionary:
+	var result: Dictionary = {"lethal": false, "food_stolen": false}
+	if not is_finite(delta) or delta <= 0.0:
+		return result
+	time += delta
+	match phase:
+		"waiting", "cooldown":
+			if _countdown(delta):
+				_try_spawn(rules)
+		"warning":
+			if _countdown(delta):
+				# A snake can enter the telegraph during its warning. Never turn an
+				# occupied or immediately approaching cell into a surprise hazard.
+				if _spawn_is_safe(cell, rules):
+					_activate(rules)
+				else:
+					_hide("waiting", Balance.SPAWN_RETRY_SECONDS)
+		"active", "countdown", "explosion":
+			_active_tick(delta, rules, result)
+	result["lethal"] = hits_snake(rules.snake.cells)
+	return result
+
+
+func snapshot() -> Dictionary:
+	return {"enemy_id": enemy_id, "phase": phase, "cell": cell, "next_cell": next_cell,
+		"heading": heading, "phase_left": phase_left, "time": time,
+		"warning_cells": warning_cells(), "danger_cells": danger_cells()}
+
+
+func reserved_cells() -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	if cell == NO_CELL:
+		return result
+	result.assign(_spawn_area(cell))
+	if next_cell != NO_CELL and not result.has(next_cell):
+		result.append(next_cell)
+	return result
+
+
+func warning_cells() -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	if phase == "warning":
+		result.assign(_spawn_area(cell))
+	elif phase == "active" and next_cell != NO_CELL and next_cell != cell:
+		result.append(next_cell)
+	return result
+
+
+func danger_cells() -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	if phase == "active" and cell != NO_CELL:
+		result.append(cell)
+	return result
+
+
+func hits_snake(cells: Array[Vector2i]) -> bool:
+	for danger: Vector2i in danger_cells():
+		if cells.has(danger):
+			return true
+	return false
+
+
+func _try_spawn(rules) -> void:
+	var candidates: Array[Vector2i] = []
+	for y in range(rules.board.rows):
+		for x in range(rules.board.columns):
+			var candidate := Vector2i(x, y)
+			if candidate != _last_spawn and _spawn_is_safe(candidate, rules):
+				candidates.append(candidate)
+	if candidates.is_empty():
+		_hide("waiting", Balance.SPAWN_RETRY_SECONDS)
+		return
+	cell = candidates[_random.randi_range(0, candidates.size() - 1)]
+	_last_spawn = cell
+	next_cell = cell
+	phase = "warning"
+	phase_left = Balance.SPAWN_WARNING_SECONDS
+	_after_spawn(rules)
+
+
+func _spawn_is_safe(candidate: Vector2i, rules) -> bool:
+	var area: Array[Vector2i] = _spawn_area(candidate)
+	if area.is_empty():
+		return false
+	for spot: Vector2i in area:
+		if not rules.board.contains(spot) or rules.snake.cells.has(spot) or spot == rules.food:
+			return false
+		if _manhattan(spot, rules.snake.head) < Balance.SAFE_HEAD_DISTANCE:
+			return false
+		for distance in range(1, Balance.SAFE_FORWARD_CELLS + 1):
+			if spot == rules.snake.head + rules.snake.direction * distance:
+				return false
+	return true
+
+
+func _spawn_area(candidate: Vector2i) -> Array[Vector2i]:
+	return [candidate]
+
+
+func _after_spawn(_rules) -> void:
+	pass
+
+
+func _activate(_rules) -> void:
+	phase = "active"
+	phase_left = 0.0
+
+
+func _active_tick(_delta: float, _rules, _result: Dictionary) -> void:
+	pass
+
+
+func _hide(next_phase: String, delay: float) -> void:
+	phase = next_phase
+	phase_left = delay
+	cell = NO_CELL
+	next_cell = NO_CELL
+
+
+func _countdown(delta: float) -> bool:
+	phase_left = maxf(0.0, phase_left - delta)
+	# Fractional frame partitions must not add a complete frame for arithmetic
+	# dust at an exact phase boundary. Real positive durations remain intact.
+	if phase_left <= TIME_EPSILON_SECONDS:
+		phase_left = 0.0
+	return phase_left == 0.0
+
+
+func _can_move(target: Vector2i, rules, allow_head: bool = true) -> bool:
+	if not rules.board.contains(target):
+		return false
+	for index in range(rules.snake.cells.size()):
+		if rules.snake.cells[index] == target and (index != 0 or not allow_head):
+			return false
+	return true
+
+
+func _move_planned(rules, allow_head: bool = true) -> void:
+	# next_cell was visible for the whole preceding movement interval. Body
+	# segments that entered it meanwhile cause a wait, never an unannounced hop.
+	if next_cell != NO_CELL and _manhattan(cell, next_cell) == 1 and _can_move(next_cell, rules, allow_head):
+		heading = next_cell - cell
+		cell = next_cell
+
+
+func _plan_towards(target: Vector2i, rules, allow_head: bool = true) -> Vector2i:
+	var difference: Vector2i = target - cell
+	var preferred: Array[Vector2i] = []
+	if absi(difference.x) >= absi(difference.y):
+		if difference.x != 0:
+			preferred.append(Vector2i(signi(difference.x), 0))
+		if difference.y != 0:
+			preferred.append(Vector2i(0, signi(difference.y)))
+	else:
+		if difference.y != 0:
+			preferred.append(Vector2i(0, signi(difference.y)))
+		if difference.x != 0:
+			preferred.append(Vector2i(signi(difference.x), 0))
+	for direction: Vector2i in preferred:
+		var candidate: Vector2i = cell + direction
+		if _can_move(candidate, rules, allow_head):
+			return candidate
+	return cell
+
+
+func _manhattan(first: Vector2i, second: Vector2i) -> int:
+	return absi(first.x - second.x) + absi(first.y - second.y)

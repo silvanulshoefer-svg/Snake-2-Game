@@ -8,6 +8,8 @@ const PreferencesScript = preload("res://scripts/data/preferences_store.gd")
 const AppearanceCatalog = preload("res://scripts/data/appearance_catalog.gd")
 const Layout = preload("res://scripts/presentation/board_layout.gd")
 const RoundManagerScript = preload("res://scripts/roguelike/round_manager.gd")
+const EnemyDirectorScript = preload("res://scripts/enemies/enemy_director.gd")
+const EnemyViewScript = preload("res://scripts/presentation/enemy_view.gd")
 const STEP_SECONDS := {"easy": 0.18, "normal": 0.12, "hard": 0.075}
 
 @export var database_path: String = "user://highscores.sqlite3"
@@ -27,6 +29,9 @@ var rules = RulesScript.new()
 var store = StoreScript.new()
 var preferences = PreferencesScript.new()
 var round_manager = RoundManagerScript.new()
+var enemy_director = EnemyDirectorScript.new()
+var enemy_view
+var _enemy_food_random := RandomNumberGenerator.new()
 var mode: String = "classic"
 var selected_mode: String = "classic"
 var _round_hud_signature: String = ""
@@ -53,6 +58,10 @@ var _ignore_frame_time: bool = false
 var display_transform := Transform2D.IDENTITY
 
 func _ready() -> void:
+	_enemy_food_random.randomize()
+	enemy_view = EnemyViewScript.new()
+	enemy_view.name = "Enemies"
+	board_view.add_child(enemy_view)
 	router.direction_requested.connect(_on_direction)
 	router.pause_requested.connect(_on_pause)
 	router.back_requested.connect(_on_back)
@@ -170,9 +179,13 @@ func _open_screen(next: String, preserve_motion: bool = false) -> void:
 	board_view.set_animations_paused(screen not in ["playing", "dying"])
 	menus.set_animations_paused(screen == "pause")
 	world_environment.set_suspended(screen in ["pause", "game_over", "round_complete", "victory"])
+	if screen not in ["playing", "pause"]:
+		_clear_enemies()
+	_present_enemies()
 	_refresh_ui()
 
 func _start_round() -> void:
+	_clear_enemies()
 	mode = "classic"
 	round_manager.reset()
 	rules.start_round()
@@ -189,6 +202,7 @@ func _start_roguelike_run() -> void:
 func _start_roguelike_round() -> void:
 	# The run owns its wallet; the unchanged Snake model owns each fresh board.
 	rules.start_round()
+	enemy_director.start_round(round_manager.round_number, rules)
 	saved = false
 	menus.reset_feedback()
 	board_view.reset_visuals(rules)
@@ -415,14 +429,19 @@ func _advance_roguelike(seconds: float) -> void:
 	# Resolve the first due movement chronologically against the deadline.
 	# A step exactly at 00:00 belongs to the completed round and is not executed.
 	var until_step: float = maxf(0.0, step_seconds() - elapsed)
+	# Keep enemy actions in the same bounded simulation as Snake movement.
+	# The round clock still consumes all real time; a stalled frame must not
+	# silently skip an entire warning and execute multiple unseen attacks.
+	var simulation_seconds: float = minf(seconds, step_seconds())
 	if rules.phase == RulesScript.Phase.RUNNING and seconds >= until_step and until_step < round_manager.remaining_seconds:
-		round_manager.advance_time(until_step)
-		if _finish_timed_round():
+		var before_step: float = minf(until_step, simulation_seconds)
+		if _advance_enemy_interval(until_step, before_step):
 			return
 		elapsed = maxf(0.0, minf(seconds, step_seconds()) - until_step)
 		var previous: Array[Vector2i] = rules.snake.cells.duplicate()
 		var old_score: int = rules.score
 		rules.step()
+		_ensure_enemy_safe_food()
 		board_view.advance_step(previous, rules)
 		if rules.score == old_score + 1:
 			round_manager.collect_apple()
@@ -433,15 +452,87 @@ func _advance_roguelike(seconds: float) -> void:
 			board_view.present(rules, 1.0)
 			board_view.start_death(death_duration)
 			return
-		round_manager.advance_time(maxf(0.0, seconds - until_step))
+		if enemy_director.hits_snake(rules.snake.cells):
+			_fail_from_enemy()
+			return
+		if _advance_enemy_interval(maxf(0.0, seconds - until_step), maxf(0.0, simulation_seconds - before_step)):
+			return
 	else:
 		if rules.phase == RulesScript.Phase.RUNNING:
 			elapsed += minf(seconds, step_seconds())
 		# A filled board remains alive until its round's timer expires. It must
 		# not become a classic full-board victory or stop the independent clock.
-		round_manager.advance_time(seconds)
-	if not _finish_timed_round():
-		_update_round_hud()
+		if _advance_enemy_interval(seconds, simulation_seconds if rules.phase == RulesScript.Phase.RUNNING else 0.0):
+			return
+	_update_round_hud()
+	_present_enemies()
+
+func _advance_enemy_interval(real_seconds: float, simulation_seconds: float) -> bool:
+	var simulated: float = minf(real_seconds, simulation_seconds)
+	# Existing contact occurred before any time in this interval, even when
+	# its end would also cross the round deadline.
+	if enemy_director.hits_snake(rules.snake.cells):
+		_fail_from_enemy()
+		return true
+	var consumed: float = 0.0
+	while consumed < simulated:
+		var slice: float = minf(simulated - consumed, round_manager.remaining_seconds)
+		if enemy_director.enemy != null:
+			# Resolve an enemy phase/move before a later deadline. Otherwise a
+			# bomb exploding 1 ms before expiry could disappear without contact.
+			slice = minf(slice, maxf(0.000000001, float(enemy_director.snapshot()["phase_left"])))
+		if slice <= 0.0 or consumed + slice <= consumed:
+			break
+		round_manager.advance_time(slice)
+		consumed += slice
+		if _finish_timed_round():
+			return true
+		var events: Dictionary = enemy_director.advance_time(slice, rules)
+		if bool(events.get("food_stolen", false)):
+			_relocate_enemy_food()
+		_ensure_enemy_safe_food()
+		if bool(events.get("lethal", false)) or enemy_director.hits_snake(rules.snake.cells):
+			_fail_from_enemy()
+			return true
+	round_manager.advance_time(maxf(0.0, real_seconds - consumed))
+	return _finish_timed_round()
+
+func _ensure_enemy_safe_food() -> void:
+	if rules.phase == RulesScript.Phase.WON:
+		return
+	if rules.food == Vector2i(-1, -1) or enemy_director.reserved_cells().has(rules.food):
+		_relocate_enemy_food()
+
+func _relocate_enemy_food() -> void:
+	var occupied: Array[Vector2i] = rules.snake.cells.duplicate()
+	occupied.append_array(enemy_director.reserved_cells())
+	var free: Array[Vector2i] = rules.board.free_cells(occupied)
+	# If an almost full board has no safe food cell, wait for a free cell on
+	# the next active tick. Enemy occupancy never grants a false full-board win.
+	rules.food = free[_enemy_food_random.randi_range(0, free.size() - 1)] if not free.is_empty() else Vector2i(-1, -1)
+
+func _fail_from_enemy() -> void:
+	if screen != "playing" or mode != "roguelike":
+		return
+	rules.phase = RulesScript.Phase.GAME_OVER
+	rules.clear_turns()
+	round_manager.fail_run()
+	_open_screen("dying")
+	board_view.present(rules, 1.0)
+	board_view.start_death(death_duration)
+
+func _clear_enemies() -> void:
+	enemy_director.clear()
+	if is_instance_valid(enemy_view):
+		enemy_view.clear()
+
+func _present_enemies() -> void:
+	if not is_instance_valid(enemy_view):
+		return
+	if mode == "roguelike" and screen in ["playing", "pause"]:
+		enemy_view.present(enemy_director.snapshot(), background_id)
+	else:
+		enemy_view.clear()
 
 func _finish_timed_round() -> bool:
 	if round_manager.state not in [RoundManagerScript.State.ROUND_COMPLETE, RoundManagerScript.State.VICTORY]:
@@ -474,3 +565,4 @@ func _process(delta: float) -> void:
 	_ignore_frame_time = false
 	var alpha: float = elapsed / step_seconds() if screen in ["playing", "pause"] and rules.phase != RulesScript.Phase.WON else 1.0
 	board_view.present(rules, alpha)
+	_present_enemies()

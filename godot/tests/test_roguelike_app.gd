@@ -28,9 +28,9 @@ func run(tree: SceneTree) -> Dictionary:
 		"test_real_apple_grows_and_is_counted_exactly_once",
 		"test_native_turn_queue_keeps_three_legal_turns",
 		"test_long_frame_and_split_frames_agree",
-		"test_exact_remaining_time_completes_thirty_second_round",
+		"test_exact_remaining_time_completes_twenty_second_round",
+		"test_exact_remaining_time_completes_forty_second_round",
 		"test_exact_remaining_time_completes_sixty_second_round",
-		"test_exact_remaining_time_completes_ninety_second_round",
 		"test_pause_freezes_partial_step_timer_and_input",
 		"test_window_focus_loss_pauses_roguelike",
 		"test_deadline_wins_over_simultaneous_collision",
@@ -182,7 +182,7 @@ func _expect_new_run(app) -> void:
 	_expect(app.mode == "roguelike" and app.screen == "playing", "A new run must play in Roguelike mode.")
 	_expect(app.round_manager.state == Manager.State.RUNNING and app.round_manager.round_number == 1,
 		"Restart must create round one in RUNNING state.")
-	_expect(is_equal_approx(app.round_manager.remaining_seconds, 30.0), "Restart must restore the first 30 seconds.")
+	_expect(is_equal_approx(app.round_manager.remaining_seconds, 20.0), "Restart must restore the first 20 seconds.")
 	_expect(app.round_manager.completed_rounds == 0 and app.round_manager.round_apples == 0,
 		"Restart must clear completed rounds and current apples.")
 	_expect(app.round_manager.wallet.total_collected == 0 and app.round_manager.wallet.balance == 0,
@@ -256,7 +256,7 @@ func test_context_exposes_round_timer_and_separate_wallet() -> void:
 	var data: Dictionary = app.context()
 	_expect(data.get("mode") == "roguelike" and int(data.get("round_number", -1)) == 1
 		and int(data.get("round_count", -1)) == 20, "UI context must expose the current and total round count.")
-	_expect(data.get("time_text") == "00:30" and float(data.get("remaining_seconds", -1)) == 30.0,
+	_expect(data.get("time_text") == "00:20" and float(data.get("remaining_seconds", -1)) == 20.0,
 		"UI context must expose a formatted and numeric countdown.")
 	_expect(int(data.get("round_apples", -1)) == 0 and int(data.get("total_apples", -1)) == 0
 		and int(data.get("balance", -1)) == 0, "Round apples, lifetime collection and available balance must be distinct fields.")
@@ -312,7 +312,7 @@ func test_long_frame_and_split_frames_agree() -> void:
 	split.rules.food = Vector2i.ZERO
 	for index in range(9):
 		split.advance(0.1)
-	_expect(is_equal_approx(remaining, 29.1) and is_equal_approx(split.round_manager.remaining_seconds, remaining),
+	_expect(is_equal_approx(remaining, 19.1) and is_equal_approx(split.round_manager.remaining_seconds, remaining),
 		"A large delta and equal smaller deltas must deduct the same full wall-clock duration.")
 	_expect(whole_head == Vector2i(13, 10) and split.rules.snake.head.x > whole_head.x,
 		"The existing one-step-per-frame movement cap must remain separate from the uncapped round clock.")
@@ -369,15 +369,15 @@ func _check_exact_remaining_time(target_round: int) -> void:
 	await _dispose(app)
 
 
-func test_exact_remaining_time_completes_thirty_second_round() -> void:
+func test_exact_remaining_time_completes_twenty_second_round() -> void:
 	await _check_exact_remaining_time(1)
 
 
-func test_exact_remaining_time_completes_sixty_second_round() -> void:
+func test_exact_remaining_time_completes_forty_second_round() -> void:
 	await _check_exact_remaining_time(6)
 
 
-func test_exact_remaining_time_completes_ninety_second_round() -> void:
+func test_exact_remaining_time_completes_sixty_second_round() -> void:
 	await _check_exact_remaining_time(10)
 
 
@@ -466,7 +466,7 @@ func test_next_round_resets_snake_food_queue_and_effects() -> void:
 	_expect(app.rules.snake.cells.size() == 4 and not app.board_view.particles.is_empty(), "The fixture needs growth and active eating feedback.")
 	_complete_current_round(app)
 	app.activate("next_round")
-	_expect(app.round_manager.round_number == 2 and app.round_manager.remaining_seconds == 30.0,
+	_expect(app.round_manager.round_number == 2 and app.round_manager.remaining_seconds == 20.0,
 		"Accepted Next must reset the new round's countdown.")
 	_expect(app.rules.snake.cells == [Vector2i(12, 10), Vector2i(11, 10), Vector2i(10, 10)]
 		and app.rules.snake.direction == Vector2i.RIGHT, "New rounds must restore the exact original start cells and heading.")
@@ -770,7 +770,7 @@ func test_difficulty_changes_movement_but_not_round_duration() -> void:
 		var head: Vector2i = app.rules.snake.head
 		app.advance(float(choice[1]))
 		_expect(app.rules.snake.head == head + Vector2i.RIGHT, "Selected difficulty must retain its Snake step speed.")
-		_expect(is_equal_approx(app.round_manager.remaining_seconds, 30.0 - float(choice[1])),
+		_expect(is_equal_approx(app.round_manager.remaining_seconds, 20.0 - float(choice[1])),
 			"Difficulty may change movement but cannot change the configured wall-clock round duration.")
 		app._on_pause()
 		app.activate("main")
