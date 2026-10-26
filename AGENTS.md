@@ -66,6 +66,7 @@ GitHub-Vorschlag in `README.md` beachten und aussagekräftige Commit-Nachrichten
 - Vorhandene GitHub Issues berücksichtigen und nur belegte Verweise eintragen. Keine Issues, Kommentare oder andere externe Änderungen aus einer reinen Dokumentationsaufgabe ableiten.
 - Fremde Änderungen nicht überschreiben; grössere Arbeiten nach Möglichkeit auf einem separaten Branch bearbeiten.
 - **Einen Commit nur auf ausdrücklichen Auftrag erstellen. Einen Push oder Merge in den Hauptbranch ebenfalls nur auf ausdrücklichen Auftrag ausführen.**
+- **Vereinbarung vom 26.10.2026:** Wenn der Nutzer «commit, push and merge» schreibt (auch in anderer Reihenfolge), bestätigt er damit, dass er den aktuellen Stand geprüft hat und zufrieden ist. Dies als menschliche Freigabe und ausdrücklichen Auftrag für diese Git-Aktionen behandeln; keine erneute allgemeine Abnahmebestätigung verlangen. Die Nutzerrückmeldung im Journal festhalten. Konkrete Testmethoden, Dauer, Geräte oder prüfende Teammitglieder nur dokumentieren, wenn tatsächlich genannt; solche Details nicht aus der Kurzform ableiten.
 - Nach grösseren Aufgaben kurz die veränderten Dateien, geprüften Ergebnisse, offenen manuellen Tests und benötigten Informationen nennen. Technische Zusammenhänge für das Team mit wenig Programmiererfahrung verständlich erklären.
 
 ## Zusammenspiel der Dokumente

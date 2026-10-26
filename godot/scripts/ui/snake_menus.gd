@@ -19,6 +19,7 @@ const WINDOW_SIZE := Vector2(736, 720)
 const Catalog = preload("res://scripts/data/appearance_catalog.gd")
 const Preview = preload("res://scripts/ui/appearance_preview.gd")
 const SnakeArt = preload("res://scripts/presentation/snake_art.gd")
+const AppleIcon = preload("res://scripts/ui/apple_counter_icon.gd")
 
 var action_buttons: Dictionary = {}
 var name_input: LineEdit
@@ -42,6 +43,7 @@ var _color_swatches: Dictionary = {}
 var _updating_color: bool = false
 var _color_pending: bool = false
 var _hero_mesh: ArrayMesh
+var _round_hud_labels: Dictionary = {}
 var score_feedback: float = 0.0:
 	set(value):
 		score_feedback = value
@@ -75,6 +77,7 @@ func show_screen(screen: String, data: Dictionary) -> void:
 		return
 	mouse_filter = Control.MOUSE_FILTER_IGNORE if screen in ["playing", "dying"] else Control.MOUSE_FILTER_STOP
 	_score_label = null
+	_round_hud_labels.clear()
 	color_picker = null
 	_color_label = null
 	_custom_color_text = null
@@ -97,7 +100,16 @@ func show_screen(screen: String, data: Dictionary) -> void:
 			_pause_menu()
 		"game_over":
 			_hud()
-			_game_over_menu()
+			if _is_roguelike():
+				_roguelike_game_over_menu()
+			else:
+				_game_over_menu()
+		"round_complete":
+			_hud()
+			_round_complete_menu()
+		"victory":
+			_hud()
+			_victory_menu()
 		"highscores":
 			_build_brand()
 			_highscores_menu()
@@ -107,6 +119,9 @@ func show_screen(screen: String, data: Dictionary) -> void:
 		"skins":
 			_build_brand()
 			_skins_menu()
+		"modes":
+			_build_brand()
+			_modes_menu()
 	_database_warning()
 	_footer()
 	_wire_focus()
@@ -117,13 +132,19 @@ func show_screen(screen: String, data: Dictionary) -> void:
 		"pause":
 			initial = "resume"
 		"game_over":
-			initial = "restart" if bool(_data.get("saved", false)) else "name"
+			initial = "restart" if _is_roguelike() or bool(_data.get("saved", false)) else "name"
+		"round_complete":
+			initial = "next_round"
+		"victory":
+			initial = "restart"
 		"highscores":
 			initial = "main"
 		"settings":
 			initial = str(_data.get("difficulty", "normal"))
 		"skins":
 			initial = "skin:" + str(_data.get("skin_id", "classic"))
+		"modes":
+			initial = "mode:" + _selected_mode()
 	if not previous_focus.is_empty() and action_buttons.has(previous_focus) and not action_buttons[previous_focus].disabled:
 		initial = previous_focus
 	elif previous_focus == "color_picker":
@@ -133,17 +154,17 @@ func show_screen(screen: String, data: Dictionary) -> void:
 
 
 func _process(delta: float) -> void:
-	if _screen == "main" and not _animations_paused:
+	if _screen in ["main", "victory"] and not _animations_paused:
 		_time += minf(delta, 0.1)
 		queue_redraw()
 
 
 func _draw() -> void:
-	if _screen in ["main", "highscores", "settings", "skins"]:
+	if _screen in ["main", "highscores", "settings", "skins", "modes"]:
 		draw_rect(Rect2(Vector2.ZERO, WINDOW_SIZE), NAVY)
-	elif _screen in ["pause", "game_over"]:
+	elif _screen in ["pause", "game_over", "round_complete", "victory"]:
 		draw_rect(Rect2(Vector2.ZERO, WINDOW_SIZE), Color(0.016, 0.039, 0.082, 0.78))
-	if _screen in ["playing", "dying", "pause", "game_over"]:
+	if _screen in ["playing", "dying", "pause", "game_over", "round_complete", "victory"]:
 		# Detailed environments may extend behind the HUD, but these quiet
 		# backings stay outside the unchanged local gameplay rectangle.
 		var backing: StyleBoxFlat = _style(Color(0.025, 0.060, 0.100, 0.95), 12, BORDER)
@@ -152,6 +173,8 @@ func _draw() -> void:
 	if _screen == "main" and _hero_style != null:
 		draw_style_box(_hero_style, Rect2(32, 112, 672, 244))
 		_draw_hero_snake()
+	if _screen == "victory":
+		_draw_victory_celebration()
 	_draw_brand_icon()
 
 
@@ -295,7 +318,7 @@ func _build_brand() -> void:
 
 
 func _draw_brand_icon() -> void:
-	if _screen not in ["main", "settings", "skins", "highscores"]:
+	if _screen not in ["main", "settings", "skins", "highscores", "modes"]:
 		return
 	draw_style_box(_style(Color("183a37"), 10, Color("183a37"), 0), Rect2(32, 27, 34, 34))
 	var points := PackedVector2Array([Vector2(41, 38), Vector2(55, 38), Vector2(55, 50), Vector2(43, 50)])
@@ -306,13 +329,19 @@ func _draw_brand_icon() -> void:
 
 
 func _main_menu() -> void:
-	_label(_content, "KLASSISCHE REGELN. NEUER FLOW.", Rect2(60, 133, 340, 20), 11, CYAN, true)
+	var selected: String = _selected_mode()
+	var mode_label: Label = _label(_content, "SPIELMODUS: " + _mode_label(selected).to_upper(),
+		Rect2(60, 133, 470, 20), 11, CYAN, true)
+	mode_label.name = "SelectedModeLabel"
 	_label(_content, "SNAKE", Rect2(55, 157, 300, 86), 64, TEXT, true)
 	var version_panel: Panel = _panel(Rect2(299, 204, 52, 27), Color("1c443f"))
 	version_panel.add_theme_stylebox_override("panel", _style(Color("1c443f"), 8, Color("1c443f"), 0))
 	_label(_content, "2.0", Rect2(299, 204, 52, 27), 16, MINT, false, HORIZONTAL_ALIGNMENT_CENTER)
-	_wrapped("Ein Apfel. Ein Punkt. Dein nächster Rekord.", Rect2(60, 265, 300, 54), MUTED, 16)
-	_label(_content, "EINFACH STARTEN. IMMER BESSER WERDEN.", Rect2(60, 325, 350, 20), 11, MUTED, true)
+	_wrapped("20 Runden überleben. Äpfel sammeln. Durchhalten." if selected == "roguelike"
+		else "Ein Apfel. Ein Punkt. Dein nächster Rekord.", Rect2(60, 265, 300, 54), MUTED, 16)
+	var hint: Label = _label(_content, "SPIELMODUS ÄNDERN · HIER KLICKEN  →",
+		Rect2(60, 325, 430, 20), 11, MUTED, true)
+	hint.name = "ModeSelectionHint"
 	_label(_content, "TEMPO", Rect2(34, 370, 50, 24), 11, MUTED, true)
 	_label(_content, _difficulty_label(), Rect2(90, 370, 120, 24), 13, MINT)
 	_label(_content, "DEIN REKORD  " + _record_text(), Rect2(470, 370, 232, 24), 13, CYAN, false, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -323,10 +352,55 @@ func _main_menu() -> void:
 	actions.add_child(pair)
 	_button(pair, "scores", "Highscores")
 	_button(pair, "settings", "Einstellungen")
+	# The full existing hero remains visible behind an empty native button.
+	# Insert it here so keyboard traversal keeps the familiar menu order.
+	var banner: Button = _button(_content, "modes", "", 244)
+	_place(banner, Rect2(32, 112, 672, 244))
+	banner.tooltip_text = "Spielmodus auswählen · Aktuell: " + _mode_label(selected)
+	banner.add_theme_stylebox_override("normal", _style(Color.TRANSPARENT, 18, Color.TRANSPARENT, 0))
+	banner.add_theme_stylebox_override("hover", _style(Color(0.18, 0.50, 0.56, 0.08), 18, CYAN))
+	banner.add_theme_stylebox_override("pressed", _style(Color(0.24, 0.70, 0.62, 0.12), 18, MINT))
+	var banner_focus: StyleBoxFlat = _style(Color.TRANSPARENT, 18, MINT, 2)
+	banner_focus.draw_center = false
+	banner.add_theme_stylebox_override("focus", banner_focus)
 	_button(actions, "quit", "Beenden")
 
 
+func _selected_mode() -> String:
+	return "roguelike" if str(_data.get("selected_mode", "classic")) == "roguelike" else "classic"
+
+
+func _mode_label(identifier: String) -> String:
+	return "Roguelike – 20 Runden" if identifier == "roguelike" else "Klassisch"
+
+
+func _modes_menu() -> void:
+	_section_title("SPIELMODUS", "Wie möchtest du spielen?", "Wähle deinen Modus. Starten kannst du danach mit Spielen.")
+	var selected: String = _selected_mode()
+	for entry in [
+		["classic", "Klassisch", "Zeitloses Snake ohne Rundenlimit.", "Punkte sammeln · Die eigene Bestleistung verbessern"],
+		["roguelike", "Roguelike – 20 Runden", "Überlebe 20 Runden mit Countdown.", "Äpfel sammeln · Guthaben behalten · Zwischen Runden pausieren"],
+	]:
+		var identifier: String = str(entry[0])
+		var active: bool = selected == identifier
+		var y: float = 226.0 if identifier == "classic" else 386.0
+		var button: Button = _button(_content, "mode:" + identifier, "", 142)
+		_place(button, Rect2(32, y, 672, 142))
+		button.tooltip_text = str(entry[1]) + (" · ausgewählt" if active else " · auswählen")
+		_selection_style(button, active)
+		_label(button, str(entry[1]), Rect2(22, 17, 430, 32), 24, TEXT, true)
+		if active:
+			_label(button, "AUSGEWÄHLT", Rect2(478, 19, 170, 28), 11, MINT, true, HORIZONTAL_ALIGNMENT_RIGHT)
+		_label(button, str(entry[2]), Rect2(23, 62, 626, 26), 16, TEXT)
+		_label(button, str(entry[3]), Rect2(23, 96, 626, 24), 13, MUTED)
+	var back: VBoxContainer = _vbox(Rect2(32, 552, 672, 54), 0)
+	_button(back, "main", "Zurück zum Hauptmenü", 54)
+
+
 func _hud() -> void:
+	if _is_roguelike():
+		_round_hud()
+		return
 	if str(_data.get("database_error", "")).is_empty():
 		_label(_content, "SNAKE", Rect2(32, 23, 170, 32), 22, TEXT, true)
 		_label(_content, "2.0 / KLASSISCH", Rect2(32, 55, 200, 20), 11, MINT, true)
@@ -347,6 +421,61 @@ func _hud() -> void:
 			_score_label.name = "ScoreValue"
 			_apply_score_feedback()
 		x += float(entry[3]) + 10.0
+
+
+func _is_roguelike() -> bool:
+	return str(_data.get("mode", "classic")) == "roguelike"
+
+
+func _round_hud() -> void:
+	_label(_content, "ROGUELIKE", Rect2(32, 24, 134, 28), 18, TEXT, true)
+	_label(_content, "20 RUNDEN", Rect2(32, 56, 134, 19), 11, MINT, true)
+	var columns: Array = [
+		["round", "RUNDE", 112, CYAN, "RoundNumberValue"],
+		["time", "ZEIT", 112, TEXT, "RoundTimeValue"],
+		["apples", "RUNDENÄPFEL", 130, MINT, "RoundApplesValue"],
+		["balance", "APFELGUTHABEN", 144, MINT, "AppleBalanceValue"],
+	]
+	var x: float = 174.0
+	for entry in columns:
+		var width: float = float(entry[2])
+		_panel(Rect2(x, 20, width, 66))
+		_label(_content, str(entry[1]), Rect2(x + 12, 27, width - 22, 18), 10, MUTED, true)
+		var value_x: float = 12.0
+		if entry[0] in ["apples", "balance"]:
+			var currency: bool = entry[0] == "balance"
+			_counter_icon("AppleBalanceIcon" if currency else "RoundApplesIcon",
+				"currency" if currency else "apple", Vector2(x + 12, 49))
+			value_x = 42.0
+		var value: Label = _label(_content, "", Rect2(x + value_x, 45, width - value_x - 10, 31), 22, entry[3], true)
+		value.name = str(entry[4])
+		value.clip_text = true
+		_round_hud_labels[str(entry[0])] = value
+		if entry[0] == "apples":
+			_score_label = value
+			_apply_score_feedback()
+		x += width + 10.0
+	update_round_hud({})
+
+
+func update_round_hud(data: Dictionary) -> void:
+	# Timer updates must never rebuild controls or disturb keyboard focus.
+	_data.merge(data, true)
+	if not _is_roguelike() or _round_hud_labels.is_empty():
+		return
+	var values: Dictionary = {
+		"round": "%d / %d" % [int(_data.get("round_number", 1)), int(_data.get("round_count", 20))],
+		"time": str(_data.get("time_text", "00:00")),
+		"apples": str(int(_data.get("round_apples", 0))),
+		"balance": str(int(_data.get("balance", 0))),
+	}
+	for identifier in values:
+		var label: Label = _round_hud_labels[identifier]
+		if is_instance_valid(label) and label.text != values[identifier]:
+			label.text = values[identifier]
+	var time_label: Label = _round_hud_labels["time"]
+	var urgent: bool = float(_data.get("remaining_seconds", 0.0)) <= 10.0
+	time_label.add_theme_color_override("font_color", CORAL if urgent else TEXT)
 
 
 func pulse_score() -> void:
@@ -388,14 +517,111 @@ func _pause_menu() -> void:
 	_panel(Rect2(104, 154, 528, 394))
 	_label(_content, "SPIELPAUSE", Rect2(140, 178, 456, 20), 11, CYAN, true, HORIZONTAL_ALIGNMENT_CENTER)
 	_label(_content, "Kurz durchatmen.", Rect2(120, 209, 496, 50), 36, TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
-	_label(_content, "Punkte: %s   ·   Rekord %s" % [int(_data.get("score", 0)), _record_text()],
+	var summary: String = "Runde %d / %d   ·   Zeit %s" % [int(_data.get("round_number", 1)),
+		int(_data.get("round_count", 20)), str(_data.get("time_text", "00:00"))] if _is_roguelike() else \
+		"Punkte: %s   ·   Rekord %s" % [int(_data.get("score", 0)), _record_text()]
+	_label(_content, summary,
 		Rect2(140, 266, 456, 32), 16, MUTED, false, HORIZONTAL_ALIGNMENT_CENTER)
 	var actions: VBoxContainer = _vbox(Rect2(144, 320, 448, 180))
 	_button(actions, "resume", "Fortsetzen", 56, true)
-	_button(actions, "restart", "Neu starten", 50)
+	_button(actions, "restart", "Neuer Durchlauf" if _is_roguelike() else "Neu starten", 50)
 	_button(actions, "main", "Hauptmenü", 50)
 	_label(_content, "Deine Runde bleibt genau hier stehen.", Rect2(144, 513, 448, 24),
 		13, MUTED, false, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _round_complete_menu() -> void:
+	_panel(Rect2(88, 132, 560, 462))
+	_label(_content, "RUNDE ÜBERLEBT", Rect2(120, 150, 496, 22), 11, MINT, true, HORIZONTAL_ALIGNMENT_CENTER)
+	_label(_content, "Runde %d abgeschlossen!" % int(_data.get("round_number", 1)),
+		Rect2(120, 179, 496, 48), 30, TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
+	_label(_content, "Zeit für eine Verschnaufpause.", Rect2(120, 229, 496, 30),
+		16, MUTED, false, HORIZONTAL_ALIGNMENT_CENTER)
+	_stat_card(Rect2(120, 277, 240, 78), "ÄPFEL DIESER RUNDE", str(int(_data.get("round_apples", 0))), MINT,
+		"apple", "RoundCompleteApplesValueIcon")
+	_stat_card(Rect2(376, 277, 240, 78), "APFELGUTHABEN", str(int(_data.get("balance", 0))), CYAN,
+		"currency", "RoundCompleteBalanceValueIcon")
+	_label(_content, "Nächste Runde: %d / %d" % [int(_data.get("round_number", 1)) + 1,
+		int(_data.get("round_count", 20))], Rect2(120, 371, 496, 30), 18, TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
+	var actions: VBoxContainer = _vbox(Rect2(120, 421, 496, 116), 12)
+	_button(actions, "next_round", "Nächste Runde", 54, true)
+	_button(actions, "main", "Hauptmenü", 50)
+	_label(_content, "Es geht erst weiter, wenn du bereit bist.", Rect2(120, 551, 496, 24),
+		13, MUTED, false, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _roguelike_game_over_menu() -> void:
+	_panel(Rect2(88, 132, 560, 462))
+	_label(_content, "DER DURCHLAUF IST BEENDET", Rect2(120, 149, 496, 22),
+		11, CORAL, true, HORIZONTAL_ALIGNMENT_CENTER)
+	_label(_content, "Game Over", Rect2(120, 178, 496, 52), 36, TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
+	_stat_card(Rect2(120, 253, 240, 76), "ERREICHTE RUNDE", "%d / %d" % [
+		int(_data.get("round_number", 1)), int(_data.get("round_count", 20))], CYAN)
+	_stat_card(Rect2(376, 253, 240, 76), "RUNDEN ABGESCHLOSSEN", "%d / %d" % [
+		int(_data.get("completed_rounds", 0)), int(_data.get("round_count", 20))], TEXT)
+	_stat_card(Rect2(120, 341, 240, 76), "ÄPFEL GESAMMELT", str(int(_data.get("total_apples", 0))), MINT,
+		"apple", "RunTotalApplesIcon")
+	_stat_card(Rect2(376, 341, 240, 76), "APFELGUTHABEN", str(int(_data.get("balance", 0))), CYAN,
+		"currency", "RunBalanceIcon")
+	var actions: VBoxContainer = _vbox(Rect2(120, 441, 496, 112), 12)
+	_button(actions, "restart", "Neuer Durchlauf", 52, true)
+	_button(actions, "main", "Hauptmenü", 48)
+
+
+func _victory_menu() -> void:
+	_panel(Rect2(104, 132, 528, 472), Color("102c2b"))
+	_label(_content, "ROGUELIKE · DURCHLAUF GESCHAFFT", Rect2(128, 150, 480, 24),
+		11, Color("ffd58a"), true, HORIZONTAL_ALIGNMENT_CENTER)
+	_label(_content, "SIEG!", Rect2(128, 179, 480, 78), 58, MINT, true, HORIZONTAL_ALIGNMENT_CENTER)
+	_label(_content, "Du hast alle 20 Runden überlebt!", Rect2(128, 266, 480, 32),
+		20, TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
+	_label(_content, "Abgeschlossene Runden: %d / %d" % [int(_data.get("completed_rounds", 20)),
+		int(_data.get("round_count", 20))], Rect2(128, 306, 480, 30),
+		16, Color("c2d9d4"), false, HORIZONTAL_ALIGNMENT_CENTER)
+	_stat_card(Rect2(136, 357, 224, 78), "ÄPFEL GESAMMELT", str(int(_data.get("total_apples", 0))), MINT,
+		"apple", "VictoryTotalApplesIcon")
+	_stat_card(Rect2(376, 357, 224, 78), "APFELGUTHABEN", str(int(_data.get("balance", 0))), Color("ffd58a"),
+		"currency", "VictoryBalanceIcon")
+	var actions: VBoxContainer = _vbox(Rect2(136, 459, 464, 112), 12)
+	_button(actions, "restart", "Erneut spielen", 52, true)
+	_button(actions, "main", "Hauptmenü", 48)
+
+
+func _stat_card(rect: Rect2, heading: String, value: String, color: Color,
+		icon_kind: String = "", icon_name: String = "") -> void:
+	_panel(rect, Color("0b1726"))
+	_label(_content, heading, Rect2(rect.position + Vector2(14, 8), Vector2(rect.size.x - 28, 20)),
+		11, MUTED, true)
+	var value_x: float = 13.0
+	if not icon_kind.is_empty():
+		_counter_icon(icon_name, icon_kind, rect.position + Vector2(14, 37))
+		value_x = 44.0
+	var number: Label = _label(_content, value, Rect2(rect.position + Vector2(value_x, 29), Vector2(rect.size.x - value_x - 13, 37)),
+		26, color, true)
+	if not icon_name.is_empty():
+		var value_name: String = icon_name.trim_suffix("Icon")
+		number.name = value_name if value_name.ends_with("Value") else value_name + "Value"
+
+
+func _counter_icon(identifier: String, icon_kind: String, icon_position: Vector2) -> Control:
+	var icon = AppleIcon.new()
+	icon.name = identifier
+	icon.kind = icon_kind
+	_content.add_child(icon)
+	_place(icon, Rect2(icon_position, Vector2(22, 22)))
+	return icon
+
+
+func _draw_victory_celebration() -> void:
+	# A fixed set of sparks: no extra nodes, gameplay particles or growing lists.
+	for index in range(18):
+		var side: float = -1.0 if index % 2 == 0 else 1.0
+		var phase: float = float(index) * 1.91
+		var position := Vector2(368.0 + side * (290.0 + sin(_time * 0.6 + phase) * 16.0),
+			140.0 + fposmod(float(index) * 31.0 - _time * 13.0, 460.0))
+		var color: Color = MINT if index % 3 == 0 else Color("ffd58a")
+		color.a = 0.35 + (sin(_time * 1.3 + phase) + 1.0) * 0.2
+		draw_circle(position, 2.0 + float(index % 3), color, true, -1.0, true)
 
 
 func _game_over_menu() -> void:
@@ -753,11 +979,13 @@ func _appearance_row(kind: String, identifiers: Array, skin_id: String, backgrou
 
 
 func _database_warning() -> void:
+	if _is_roguelike() and _screen in ["playing", "dying", "pause", "game_over", "round_complete", "victory"]:
+		return
 	var message: String = str(_data.get("database_error", ""))
-	if _screen in ["settings", "skins"]:
+	if _screen in ["main", "modes", "settings", "skins"]:
 		var preferences_error: String = str(_data.get("preferences_error", ""))
 		if not preferences_error.is_empty():
-			message = preferences_error if message.is_empty() else "Design nicht gespeichert. " + message
+			message = preferences_error if message.is_empty() else preferences_error + " " + message
 	if message.is_empty():
 		return
 	var playing: bool = _screen in ["playing", "dying"]
@@ -787,14 +1015,16 @@ func _footer() -> void:
 		"playing":
 			text = "WASD / Pfeiltasten  Bewegen     ·     ESC / P  Pause"
 		"dying":
-			text = "Runde beendet · Gleich geht es weiter."
+			text = "Durchlauf beendet · Gleich geht es weiter." if _is_roguelike() else "Runde beendet · Gleich geht es weiter."
 		"pause":
 			text = "↑ ↓ / Tab  Auswählen     ·     Enter  Bestätigen     ·     ESC / P  Weiter"
 		"game_over":
-			if bool(_data.get("saved", false)):
+			if _is_roguelike() or bool(_data.get("saved", false)):
 				text = "↑ ↓ / Tab  Auswählen     ·     Enter  Bestätigen     ·     ESC  Menü"
 			else:
 				text = "Name eingeben   ·   Tab  Weiter   ·   Enter  Bestätigen   ·   ESC  Menü"
+		"round_complete", "victory":
+			text = "↑ ↓ / Tab  Auswählen     ·     Enter  Bestätigen     ·     ESC  Hauptmenü"
 	_label(_content, text, Rect2(32, 683, 672, 28), 13, MUTED, false, HORIZONTAL_ALIGNMENT_CENTER)
 
 

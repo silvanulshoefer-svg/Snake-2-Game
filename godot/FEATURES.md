@@ -1,6 +1,10 @@
 # Darstellung, Animationen und Designauswahl
 
-Aufträge vom **23. und 26.10.2026**: bestehendes Godot-Snake verbessern, Themenwelten/Böden und gleichmässiges Raster erstellen, danach sechs zusätzliche Themenskins mit gemeinsamem Kontrast und neuer Skin-Galerie ergänzen. Keine Gegner, Power-ups, zusätzlichen Modi oder anderen Kollisions-/Punkteregeln. Frühere menschliche Erfolgsmeldungen betreffen den vorherigen Stand; neue menschliche Prüfung offen. Details in [TESTING.md](TESTING.md).
+Darstellungsaufträge vom **23. und 26.10.2026**: bestehendes Godot-Snake verbessern, Themenwelten/Böden und gleichmässiges Raster erstellen, danach sechs zusätzliche Themenskins mit gemeinsamem Kontrast und neuer Skin-Galerie ergänzen. Diese Aufträge änderten keine Spielmodi oder Kollisions-/Punkteregeln. Frühere menschliche Erfolgsmeldungen betreffen den vorherigen Stand; neue menschliche Prüfung offen. Details in [TESTING.md](TESTING.md).
+
+Der anschliessend ausdrücklich beauftragte Modus **Roguelike – 20 Runden** verwendet dieselbe Darstellung und Steuerung. Runden-HUD, Abschluss und Sieg ergänzen die Menüs; Timer, Guthaben und Resets sind in [ROGUELIKE.md](ROGUELIKE.md) beschrieben. Klassisch bleibt ein volles Brett ein unmittelbarer Sieg; im Roguelike hält die endgültige Schlangenansicht bis zum Rundenablauf an. Noch keine Gegner, Bosse, Power-ups, Shops oder neuen Maps.
+
+Im folgenden Menüauftrag öffnet das gesamte bestehende SNAKE-Banner die Moduswahl mit markierter Auswahl. Der im Hauptmenü sichtbare und unter `[game] mode` in `appearance.cfg` gespeicherte Modus wird erst mit **Spielen** gestartet. Hover-/Fokusrahmen und Klickhinweis machen das Banner bedienbar; Maus und Tastatur nutzen native Buttons. Gemeinsame code-native Icons zeigen roten Apfel und goldene Apfelmünze in HUD und Ergebnis-Statcards. Die Spielfläche und bestehende Spielgrafiken bleiben unverändert.
 
 ## Bewegung und Eingaben
 

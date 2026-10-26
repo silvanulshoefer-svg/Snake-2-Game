@@ -54,8 +54,10 @@ Der anschliessende Nutzerauftrag ersetzt das Schlangenleuchten und die viereckig
 
 ## 3. Benutzeroberfläche und Menüs
 
+**Freigegebene Menüanpassung – 26.10.2026:** Der anschliessende Nutzerauftrag ersetzt den direkten Roguelike-Startbutton durch die Auswahl über das vollständig anklickbare SNAKE-Banner. Klassisch/Roguelike werden markiert gewählt, ins Hauptmenü übernommen und in der vorhandenen Einstellungsdatei gespeichert. Play startet die gewählte Variante. Roter Apfel und goldene Apfelmünze kennzeichnen Rundenäpfel/Guthaben konsistent im HUD und Rundenabschluss. Dies ändert keine Rundendauern, Apfelzählung oder Spielregeln. Konkrete Prüfung und Status: MENU-01/MENU-02 in TODO.md.
+
 - **Bereich:** Menüführung, Einstellungen und Bedienbarkeit.
-- **Aktueller Stand:** Hauptmenü, Spiel, Pause, Game Over, Highscores und Einstellungen in beiden Versionen. Drei Geschwindigkeiten derselben Snake-Mechanik; Menüführung per Maus/Tastatur automatisiert geprüft. Godot verwendet native Controls. VS-Code-Konfiguration der Pygame-Referenz erhalten; Godot-Projektimport/F5 durch das Team noch offen.
+- **Aktueller Stand:** Hauptmenü, Spiel, Pause, Game Over, Highscores und Einstellungen in beiden Versionen. Godot bietet zusätzlich die Auswahl Klassisch/Roguelike, Runden-HUD, Rundenabschluss und eigenen Sieg. Drei Geschwindigkeiten derselben Snake-Mechanik; Menüführung per Maus/Tastatur automatisiert und mit synthetischen nativen Eingaben geprüft. Godot verwendet native Controls. VS-Code-Konfiguration der Pygame-Referenz erhalten; aktuelle menschliche Editor-/Spielprüfung noch offen.
 - **Planungsstatus:** Festgelegt für die bestehenden Menüs; weitere Arbeiten offen.
 - **Entwicklungsstatus:** Abgeschlossen für den automatisiert geprüften Menüumfang; echte Bedienung weiterhin offen.
 - **Spätere Beschlüsse:** Offen; noch keine Erweiterung eingetragen.
@@ -78,11 +80,19 @@ Der anschliessende Nutzerauftrag ersetzt das Schlangenleuchten und die viereckig
 
 ## 6. Spielmodi
 
-- **Bereich:** Spätere Entscheidungen über Spielmodi und deren Regeln.
-- **Aktueller Stand:** Ausschliesslich klassisches Snake. Einfach/Normal/Schwer sind Geschwindigkeiten desselben Spiels und keine zusätzlichen Spielmodi.
-- **Planungsstatus:** Noch nicht besprochen für zusätzliche Modi.
-- **Entwicklungsstatus:** Nicht begonnen für zusätzliche Modi.
-- **Spätere Beschlüsse:** Offen; keine Regeln oder Modi vorausgewählt.
+### Beschlossenes Roguelike-Grundsystem – 26.10.2026
+
+Der neue Nutzeranhang beauftragt **Roguelike – 20 Runden** als zusätzlichen Modus neben dem erhaltenen klassischen Snake. Runden 1–5 dauern je 30 Sekunden, 6–9 und 11–19 je 60 Sekunden, 10/20 je 90 Sekunden. Die letzten beiden sind intern als Bossrunden markiert; aktuell gibt es keine Gegner oder Bossbedingungen. Sichtbarer bildratenunabhängiger Timer, Rundenäpfel, Gesamtäpfel und getrenntes verfügbares Guthaben sind umgesetzt. Pause, Tod und Abschluss stoppen den Countdown. Die nächste Runde beginnt ausschliesslich nach Spieleraktion mit drei Startsegmenten, neuer freier Nahrung, leerer Queue und zurückgesetzten Effekten. Guthaben bleibt im laufenden Durchlauf erhalten; ein neuer Run setzt es zurück. Nach Runde 20 folgt ein eigener Sieg, keine Runde 21.
+
+Der zentrale RoundManager und der Rundenplan sind von Regeln, Wallet und UI getrennt. Das Guthaben liegt nur im Arbeitsspeicher dieses Durchlaufs; keine neue Save-Datei oder Fortsetzung nach App-Ende beschlossen. Der Rundenabschluss ist ein späterer Shop-Einstiegspunkt. Langfristiges Ziel laut Auftrag: Gegner/Herausforderungen je Runde, Bosse in 10/20 und Käufe mit Äpfeln zwischen Runden. Konkrete Gegner, Fähigkeiten, Preise und zusätzliche Siegbedingungen bleiben offen und sind nicht implementiert. Keine neuen Maps oder Änderungen an Skins/Welten/Queue/Kollisionsregeln.
+
+ROUND-01 bis ROUND-03 technisch umgesetzt und geprüft: **272 Godot-Tests**, native UI-Prüfung bei drei Grössen sowie integrierter Lauf aller 20 Runden mit synthetischen Zeitschritten und Eingaben. Dies ist kein menschlich gespielter 18:30-Minuten-Durchlauf; ROUND-04 bleibt offen. Umsetzung lokal auf `feature/roguelike-rounds`, kein Commit, Push oder Merge. Architektur, genaue Zeiten und manuelle Anleitung: [godot/ROGUELIKE.md](godot/ROGUELIKE.md); Nachweise und Grenzen: [godot/TESTING.md](godot/TESTING.md).
+
+- **Bereich:** Klassischer Modus und beschlossenes Roguelike-Rundensystem.
+- **Aktueller Stand:** Klassisches Snake erhalten; Roguelike-Grundsystem implementiert und technisch geprüft. Einfach/Normal/Schwer bleiben Geschwindigkeiten der Snake-Mechanik.
+- **Planungsstatus:** Festgelegt für das 20-Runden-Grundsystem; konkrete spätere Inhalte offen.
+- **Entwicklungsstatus:** Abgeschlossen für ROUND-01 bis ROUND-03; menschliche Abnahme und spätere Systeme offen.
+- **Spätere Beschlüsse:** Gegner-/Bossverhalten, Power-ups/Shop und weitere Modi erst nach ausdrücklicher Konkretisierung umsetzen.
 
 ## 7. Maps und Level
 
@@ -95,7 +105,7 @@ Der anschliessende Nutzerauftrag ersetzt das Schlangenleuchten und die viereckig
 ## 8. Highscores und Datenbank
 
 - **Bereich:** Dauerhafte Ergebnisverwaltung und Datenspeicherung.
-- **Aktueller Stand:** Echte lokale SQLite-Datenbank mit Namen, Punkten und UTC-Zeitstempel in beiden Versionen; Top 10, stabile Sortierung, Rekord, Validierung und Fehlerbehandlung automatisiert geprüft. Godot speichert unabhängig unter `user://highscores.sqlite3` und übernimmt bisherige Einträge einmalig lesend. Alle Geschwindigkeiten teilen dieselbe Rangliste. Eigener menschlicher Neustart-/Speichertest noch nicht nachgewiesen.
+- **Aktueller Stand:** Echte lokale SQLite-Datenbank mit Namen, Punkten und UTC-Zeitstempel in beiden Versionen; Top 10, stabile Sortierung, Rekord, Validierung und Fehlerbehandlung automatisiert geprüft. Godot speichert unabhängig unter `user://highscores.sqlite3` und übernimmt bisherige Einträge einmalig lesend. Alle Geschwindigkeiten des klassischen Modus teilen dieselbe Rangliste. Roguelike schreibt dort keine Ergebnisse oder Guthaben; seine Zähler gelten nur für den aktuellen Run. Eigener menschlicher Neustart-/Speichertest des aktuellen Stands noch nicht nachgewiesen.
 - **Planungsstatus:** Festgelegt für das vorhandene lokale System; weitere Arbeiten offen.
 - **Entwicklungsstatus:** Abgeschlossen für den automatisiert geprüften Umfang; menschliche Abnahme offen.
 - **Spätere Beschlüsse:** Offen; noch keine weitere Datenfunktion beschlossen.
@@ -119,7 +129,7 @@ Der anschliessende Nutzerauftrag ersetzt das Schlangenleuchten und die viereckig
 ## 11. Tests und Optimierung
 
 - **Bereich:** Nachweis von Funktion, Stabilität, Performance und später zu prüfender Spielbalance.
-- **Aktueller Stand:** Am 23.10.2026 erneut 83 Pygame-Tests sowie 57 Godot-Tests erfolgreich. Godot-Editorimport und Hauptszene headless gestartet; native unsichtbar gerenderte Bilder geprüft. Frühere Pygame-Bildprüfung und synthetische Zeichenzeitmessung sind für den 22.10. dokumentiert und kein Godot-Leistungsnachweis. Menschliche Spielabnahme, Editor-F5, zweites Gerät und andere Skalierungen bleiben offen.
+- **Aktueller Stand:** Am 26.10.2026 abschliessend 272 Godot-Tests erfolgreich, darunter 63 neue Manager-/Roguelike-App-Fälle; 300 native UI- und 359 integrierte Kontrollen, alle 20 Runden mit synthetischen Deltas sowie 66 kosmetische Kombinationen geprüft. 30 integrierte Aufnahmen durch KI betrachtet. Kein vollständiger Echtzeitdurchlauf, neuer Leistungsbenchmark, Export oder erneuter Pygame-Test für diesen Auftrag. Frühere Editor-/Test-/Leistungsnachweise bleiben historische Ergebnisse in godot/TESTING.md. Aktuelle menschliche Spielabnahme, Editor-F5, zweites Gerät und eigene DPI-/Monitorkonfiguration offen.
 - **Planungsstatus:** Festgelegt für bestehende technische Prüfungen; menschliche Abnahme vorbereitet. Weiterer Umfang offen.
 - **Entwicklungsstatus:** Teilweise umgesetzt.
 - **Spätere Beschlüsse:** Offen; Prüfbedarf neuer Funktionen erst nach deren Beschluss konkretisieren.
@@ -153,7 +163,7 @@ Die beschlossene Migration und gemeinsame Abnahme der vorhandenen Funktionen erf
 
 - Gegnerkonzept festlegen.
 - Power-up- und Fähigkeitenkonzept festlegen.
-- Zusätzliche Spielmodi festlegen.
+- Roguelike-Inhalte und allfällige weitere Spielmodi über das beschlossene Rundengrundsystem hinaus festlegen.
 - Weitere grafische Entwicklung festlegen; bestehender Stil ist dokumentiert.
 - Map- und Levelkonzept festlegen.
 - Sound- und Musikkonzept festlegen.
