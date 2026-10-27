@@ -6,6 +6,7 @@ extends "res://scripts/enemies/enemy_base.gd"
 func _init(random_seed: int = -1) -> void:
 	super(random_seed)
 	enemy_id = "chaser"
+	body_size = Vector2i(4, 2)
 
 
 func _activate(rules) -> void:

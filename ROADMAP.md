@@ -1,6 +1,6 @@
 # Roadmap – Snake
 
-Stand der Bestandsprüfung: **2026-10-26**. Dies ist die langfristige Bereichsplanung von Robin und Silvan, keine Aufgabenliste zur selbstständigen Abarbeitung durch Codex. Konkrete Aufträge stehen in [TODO.md](TODO.md); der aktuelle Funktionsumfang und die Bedienung in [README.md](README.md). Nachweise: [JOURNAL.md](JOURNAL.md) und [TESTING.md](TESTING.md).
+Stand der Bestandsprüfung: **2026-10-27**. Dies ist die langfristige Bereichsplanung von Robin und Silvan, keine Aufgabenliste zur selbstständigen Abarbeitung durch Codex. Konkrete Aufträge stehen in [TODO.md](TODO.md); der aktuelle Funktionsumfang und die Bedienung in [README.md](README.md). Nachweise: [JOURNAL.md](JOURNAL.md) und [TESTING.md](TESTING.md).
 
 Planung und Entwicklung werden getrennt beurteilt. `Noch nicht besprochen` bedeutet hier: kein konkreter Beschluss in den bekannten Unterlagen dokumentiert; über Gespräche ausserhalb von Codex liegen keine Angaben vor. `Festgelegt` bezieht sich ausschliesslich auf den bereits ausdrücklich beauftragten Umfang. `Abgeschlossen` bewertet nur diesen Umfang und die genannten Prüfungen, nicht alle denkbaren künftigen Arbeiten oder eine unbekannte menschliche Abnahme. Für neue Bereiche wird keine Funktion vorausgewählt.
 
@@ -54,6 +54,8 @@ Der anschliessende Nutzerauftrag ersetzt das Schlangenleuchten und die viereckig
 
 ## 3. Benutzeroberfläche und Menüs
 
+**Temporäre Testhilfe – 27.10.2026:** Der Nutzer beauftragt eine frei wählbare Startrunde zum Testen, die nach Fertigstellung einfach entfernbar sein soll. Separater Hauptmenübutton mit Runde 1–20, frischer Schlange und Guthaben null. Eigene Hilfsdatei mit Abschaltschalter und markierten Anbindungen; keine neue dauerhafte Spielmechanik oder Speicherung. Umsetzung/Prüfung DEV-01 in TODO.md; [Entfernungsanleitung](godot/ROGUELIKE.md#temporäre-startrundenauswahl).
+
 **Freigegebene Menüanpassung – 26.10.2026:** Der anschliessende Nutzerauftrag ersetzt den direkten Roguelike-Startbutton durch die Auswahl über das vollständig anklickbare SNAKE-Banner. Klassisch/Roguelike werden markiert gewählt, ins Hauptmenü übernommen und in der vorhandenen Einstellungsdatei gespeichert. Play startet die gewählte Variante. Roter Apfel und goldene Apfelmünze kennzeichnen Rundenäpfel/Guthaben konsistent im HUD und Rundenabschluss. Dies ändert keine Rundendauern, Apfelzählung oder Spielregeln. Konkrete Prüfung und Status: MENU-01/MENU-02 in TODO.md.
 
 - **Bereich:** Menüführung, Einstellungen und Bedienbarkeit.
@@ -63,6 +65,22 @@ Der anschliessende Nutzerauftrag ersetzt das Schlangenleuchten und die viereckig
 - **Spätere Beschlüsse:** Offen; noch keine Erweiterung eingetragen.
 
 ## 4. Gegner
+
+**Freigabe des aktuellen Stands – 27.10.2026:** «commit push and merge» bestätigt gemäss AGENTS die Prüfung/Zufriedenheit des Nutzers und beauftragt die Veröffentlichung einschliesslich Testhilfe. ADV-03, REWORK-04 und SPIDER-02 sind damit für die allgemeine Abnahme abgeschlossen; Einzelmethoden, Geräte, Dauer und prüfende Personen wurden nicht genannt. Die nachfolgenden damaligen offenen Abnahmestände bleiben als Verlauf erhalten. Git-Ergebnisse: GIT-05 in TODO/JOURNAL.
+
+### Beschlossene Netzspinnenänderung – 27.10.2026
+
+Der neue Nutzerauftrag vergrössert ausschliesslich Runde-9-Spinne auf 2×2 echte Rasterfelder und mehr zusammenhängende, sichtbare, kurzlebige Netzflächen in allen sechs Welten. Die frühere Abbiegesperre wird vollständig durch einen kurzen Bewegungsstopp der ganzen Schlange ersetzt: zunächst 0,75 s, danach 0,5 s Immunität gegen erneutes Festkleben. Spinne/andere Gegner und Rundentimer laufen weiter; Spinnenkontakte mit jedem ruhenden Segment sind tödlich. Während Pause stehen auch Stopp-/Immunitätstimer und Spinne still. SPIDER-01 technisch umgesetzt und geprüft: 469 automatische Tests sowie 328 native Kontrollen/32 Bilder erfolgreich; menschliche Beurteilung SPIDER-02 offen. Frühere Netzsperren-Beschlüsse bleiben historisch erhalten; übrige Gegner und Testhilfe werden nicht neu beauftragt.
+
+### Beschlossene Überarbeitung – 27.10.2026
+
+Der neue Nutzeranhang konkretisiert die vorhandenen Typen: Mine/Käfer/Bombe 2×2 Rasterfelder, Verfolger gedreht 4×2 mit neuem länglichem Design, Teleportgeist 3×3; Bombe mit angekündigter 4×4-Explosion und korrekter Randbehandlung. Käfer und Apfeldieb erhalten doppeltes bisheriges Tempo. Frosttempo wird vollständig durch zunächst 0,3 s verzögerte Richtungswechsel bei unverändertem Bewegungstempo ersetzt. Netzsperren müssen zuverlässig bei aktiven Kopfkontakten auslösen; gemeinsame Steuerungseffektverwaltung ist beauftragt. Runde 7 und 11 erhalten nach 20 aktiven Sekunden einen zweiten unabhängigen Wächter beziehungsweise Pilz. Bestehende Weltvarianten, Raster, übrige Mechaniken und temporäre Testhilfe bleiben erhalten; keine neue Bossmechanik oder weitere Gegnertypen. REWORK-01 bis REWORK-03 technisch abgeschlossen: 454 automatische Tests sowie 1498 native Darstellungsprüfungen/80 Bilder erfolgreich. Menschliche neue Balanceprüfung REWORK-04 offen. Dieser Beschluss ersetzt die kleineren Körper und den Frosttemposchub der nachfolgenden historischen Beschlüsse; frühere Nachweise bleiben erhalten. Aktueller Aufbau: [godot/ENEMIES.md](godot/ENEMIES.md).
+
+### Beschlossene Gegner für Runden 6–9 und 11 – 27.10.2026
+
+Der neue Nutzeranhang beauftragt Frostgeist (6), Laserwächter (7), Teleportgeist (8), Netzspinne (9) und Giftpilz (11). Festgelegt sind kurzlebige Frostfelder mit begrenztem Temposchub, abwechselnde angekündigte Laserreihen/-spalten, markierte und erneut sicherheitsgeprüfte Teleportziele, kurze Netzsperren mit bereinigter Input-Queue sowie schrittweise angekündigte Giftwolken. Jeder Typ erhält sechs passende Weltvarianten; Mechaniken und Raster bleiben pro Welt identisch. Sicherheitsprüfungen für lange Schlangen, Pause, Bereinigung und zentral konfigurierbare Werte gehören zum Auftrag. Gegner 1–5 und Runde 10 werden nicht verändert. Keine Bossmechanik, Kombinationen, Shop oder Power-ups beschlossen.
+
+ADV-01/ADV-02 sind technisch umgesetzt und geprüft: 420 automatisierte Tests, 1124 native Darstellungsprüfungen und 79 Bilder; neue Formen/Effekte durch KI betrachtet. Konkrete Aufgaben ADV-01 bis ADV-03 in TODO.md. Verhalten, Parameter und manuelle Prüfung: [godot/ENEMIES.md](godot/ENEMIES.md); tatsächliche technische Ergebnisse und Grenzen: [godot/TESTING.md](godot/TESTING.md). Menschliche Beurteilung der neuen Schwierigkeit bleibt separat ADV-03 offen. 10/20 sind weiterhin nur für spätere Bosse reserviert, 12–19 bleiben ohne Gegner. Kein Commit, Push oder Merge für diesen Auftrag.
 
 ### Beschlossene Balanceanpassung – 26.10.2026
 
@@ -76,9 +94,9 @@ Der neue Nutzeranhang beauftragt genau einen Typ pro früher Runde: 1 Stachelmin
 
 Umsetzung und Prüfstand: ENEMY-01 bis ENEMY-04 in TODO.md; Architektur, Parameter und manuelle Anleitung in [godot/ENEMIES.md](godot/ENEMIES.md). Runden 6–20 bleiben vorerst ohne Gegner; keine Bossmechanik, Kombinationen, Shop oder Power-ups freigegeben. Konkrete weitere Typen und Bossverhalten bleiben offen. Kein Commit, Push oder Merge im Gegnerauftrag.
 
-- **Bereich:** Freigegebenes Gegnersystem für die ersten fünf Roguelike-Runden.
-- **Aktueller Stand:** Fünf getrennte Verhaltensklassen, Director und 30 kosmetische Weltvarianten implementiert; tatsächliche technische Ergebnisse und Grenzen in godot/TESTING.md.
-- **Planungsstatus:** Festgelegt für Runde 1–5; weitere Gegner/Bosse noch nicht konkretisiert.
+- **Bereich:** Freigegebenes Gegnersystem für Runden 1–9 und 11.
+- **Aktueller Stand:** Zehn getrennte Verhaltensklassen, Director und 60 kosmetische Weltvarianten; neue Statuswirkungen im Controller. Technische Ergebnisse und Grenzen in godot/TESTING.md.
+- **Planungsstatus:** Festgelegt für Runde 1–9 und 11; weitere Gegner/Bosse noch nicht konkretisiert.
 - **Entwicklungsstatus:** Ursprünglich ENEMY-01 bis ENEMY-03 technisch abgeschlossen (361 Tests/499 native Kontrollen). Anschliessende Balanceänderung BAL-01/BAL-02 ebenfalls technisch geprüft: 375 automatisierte Tests, 360 native Pixelprüfungen und Hauptszene mit 697 Kontrollen/50 Bildern erfolgreich. Nutzer meldete vorherige Gegner funktionierend, aber zu einfach; menschliches Spielgefühl der neuen Werte BAL-03 offen.
 - **Spätere Beschlüsse:** Weitere Runden und Bossmechaniken erst mit eigenem Auftrag konkretisieren.
 
@@ -177,7 +195,7 @@ Die beschlossene Migration und gemeinsame Abnahme der vorhandenen Funktionen erf
 
 ## Offene Entscheidungen
 
-- Weitere Gegner ab Runde 6 und spätere Bossmechaniken konkretisieren; erste fünf Typen sind beschlossen.
+- Weitere Gegner für Runden 12–19 und spätere Bossmechaniken konkretisieren; Typen für 1–9 und 11 sind beschlossen.
 - Power-up- und Fähigkeitenkonzept festlegen.
 - Roguelike-Inhalte und allfällige weitere Spielmodi über das beschlossene Rundengrundsystem hinaus festlegen.
 - Weitere grafische Entwicklung festlegen; bestehender Stil ist dokumentiert.

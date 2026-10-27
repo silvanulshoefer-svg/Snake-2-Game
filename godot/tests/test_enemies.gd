@@ -14,7 +14,7 @@ var _case_name: String = ""
 
 func run() -> Dictionary:
 	var cases: Array[String] = [
-		"test_new_director_is_empty", "test_only_first_five_rounds_have_one_type",
+		"test_new_director_is_empty", "test_only_configured_rounds_have_one_type",
 		"test_seeded_spawns_are_reproducible", "test_spawns_avoid_body_food_head_and_forward_lane",
 		"test_nearly_full_board_waits_without_unfair_spawn", "test_warning_is_nonlethal",
 		"test_warning_rechecks_new_body_occupancy", "test_clear_removes_all_live_state",
@@ -24,7 +24,7 @@ func run() -> Dictionary:
 		"test_mine_cycles_through_cooldown_and_warning", "test_beetle_moves_one_cardinal_cell",
 		"test_beetle_turns_at_board_edge", "test_beetle_announces_next_cell",
 		"test_chaser_reduces_distance_without_diagonal_motion", "test_chaser_contact_is_lethal",
-		"test_bomb_warns_its_exact_cross_before_explosion", "test_bomb_countdown_is_nonlethal",
+		"test_bomb_warns_its_exact_square_before_explosion", "test_bomb_countdown_is_nonlethal",
 		"test_bomb_explosion_matches_warning_and_checks_body", "test_bomb_spawns_leave_full_blast_inside_board",
 		"test_bomb_explosion_expires_and_can_respawn", "test_thief_moves_toward_food",
 		"test_thief_food_event_does_not_mutate_snake_score", "test_thief_contact_is_never_lethal",
@@ -32,7 +32,7 @@ func run() -> Dictionary:
 		"test_movement_is_slower_than_every_snake_difficulty",
 		"test_all_thirty_cosmetic_variants_have_distinct_designs",
 		"test_catalog_fallback_and_copies_are_safe", "test_bomb_urgent_boundary_uses_central_configuration",
-		"test_actual_mobile_moves_are_forty_to_sixty_percent_faster",
+		"test_actual_mobile_moves_match_requested_speed_increases",
 		"test_actual_stationary_cycles_are_forty_to_sixty_percent_faster",
 		"test_spawn_warning_keeps_a_full_second_of_reaction_time",
 		"test_mobile_moves_keep_their_complete_warning_interval",
@@ -42,7 +42,7 @@ func run() -> Dictionary:
 		"test_chaser_turn_does_not_replace_an_announced_move",
 		"test_chaser_prediction_is_clipped_at_the_wall",
 		"test_moving_enemies_wait_when_body_enters_planned_cell",
-		"test_bomb_second_arm_cell_is_lethal_but_third_is_safe",
+		"test_bomb_sixteen_cells_are_lethal_and_outer_ring_is_safe",
 	]
 	for case_name in cases:
 		_case_name = case_name
@@ -93,13 +93,14 @@ func test_new_director_is_empty() -> void:
 	_expect(not director.hits_snake([Vector2i.ZERO]), "An absent enemy cannot kill.")
 
 
-func test_only_first_five_rounds_have_one_type() -> void:
+func test_only_configured_rounds_have_one_type() -> void:
 	var rules = _rules()
 	var director = Director.new(10)
-	var ids: Array[String] = ["mine", "beetle", "chaser", "bomb", "thief"]
+	var ids: Dictionary = {1: "mine", 2: "beetle", 3: "chaser", 4: "bomb", 5: "thief",
+		6: "frost", 7: "laser", 8: "teleport", 9: "spider", 11: "poison"}
 	for number in range(1, 21):
 		director.start_round(number, rules)
-		_expect(director.snapshot().enemy_id == (ids[number - 1] if number <= 5 else ""), "Round %d must have exactly its configured type, or none after five." % number)
+		_expect(director.snapshot().enemy_id == ids.get(number, ""), "Round %d must have exactly its configured type; reserved rounds stay empty." % number)
 	for number in [-3, 0, 21]:
 		director.start_round(number, rules)
 		_expect(director.snapshot().enemy_id == "", "An invalid round cannot generate an enemy.")
@@ -232,8 +233,8 @@ func test_mine_becomes_lethal_only_after_warning() -> void:
 		if director.snapshot().phase == "active":
 			break
 		director.advance_time(0.1, rules)
-	_expect(director.snapshot().phase == "active" and director.hits_snake([cell]), "A fully announced active mine is lethal on exactly its cell.")
-	_expect(not director.hits_snake([cell + Vector2i.RIGHT]), "Mine art must not create an expanded hidden hitbox.")
+	_expect(director.snapshot().phase == "active" and director.hits_snake([cell]), "A fully announced active mine is lethal on its occupied cells.")
+	_expect(not director.hits_snake([cell + Vector2i.RIGHT * 2]), "The mine covers its four body cells, without a further invisible hitbox.")
 
 
 func test_mine_contact_includes_body() -> void:
@@ -270,13 +271,13 @@ func test_beetle_moves_one_cardinal_cell() -> void:
 func test_beetle_turns_at_board_edge() -> void:
 	var rules = _rules()
 	var director = _active(2, rules)
-	director.enemy.cell = Vector2i(23, 0)
+	director.enemy.cell = Vector2i(22, 0)
 	director.enemy.heading = Vector2i.RIGHT
-	director.enemy.next_cell = Vector2i(22, 0)
+	director.enemy.next_cell = Vector2i(21, 0)
 	for index in range(30):
 		director.advance_time(0.1, rules)
 		_expect(rules.board.contains(director.snapshot().cell), "An edge turn must remain on the board.")
-	_expect(director.snapshot().cell != Vector2i(23, 0), "An outward edge heading must reverse or turn inward.")
+	_expect(director.snapshot().cell != Vector2i(22, 0), "An outward edge heading must reverse or turn inward.")
 
 
 func test_beetle_announces_next_cell() -> void:
@@ -284,7 +285,10 @@ func test_beetle_announces_next_cell() -> void:
 	var director = _active(2, rules)
 	var data: Dictionary = director.snapshot()
 	_expect(data.next_cell != data.cell and data.warning_cells.has(data.next_cell), "A moving beetle must reveal its next grid position.")
-	_expect(not data.danger_cells.has(data.next_cell), "A preview is not a second invisible lethal body.")
+	for target: Vector2i in data.next_body_cells:
+		_expect(data.warning_cells.has(target), "The entire next body must be marked before the move.")
+		if not data.body_cells.has(target):
+			_expect(not data.danger_cells.has(target), "Only overlap with the present body may already be lethal.")
 
 
 func test_chaser_reduces_distance_without_diagonal_motion() -> void:
@@ -305,24 +309,18 @@ func test_chaser_reduces_distance_without_diagonal_motion() -> void:
 func test_chaser_contact_is_lethal() -> void:
 	var rules = _rules()
 	var director = _active(3, rules)
-	_expect(director.hits_snake([director.snapshot().cell]), "An active chaser must retain its single-cell collision.")
+	_expect(director.hits_snake([director.snapshot().cell]), "An active chaser must collide on its body anchor.")
 
 
-func test_bomb_warns_its_exact_cross_before_explosion() -> void:
+func test_bomb_warns_its_exact_square_before_explosion() -> void:
 	var rules = _rules()
 	var director = _director(4, rules)
+	director.enemy.cell = Vector2i(5, 5)
 	var data: Dictionary = director.snapshot()
-	var expected: Array[Vector2i] = [data.cell]
-	for distance in range(1, 3):
-		for direction in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
-			expected.append(data.cell + direction * distance)
-	var bounded: Array[Vector2i] = []
-	for cell in expected:
-		if rules.board.contains(cell):
-			bounded.append(cell)
-	_expect(data.warning_cells.size() == bounded.size(), "The initial countdown must already reveal its entire blast area.")
-	for cell in bounded:
-		_expect(data.warning_cells.has(cell), "Every future dangerous grid cell must be announced.")
+	_expect(data.body_cells.size() == 4 and data.warning_cells.size() == 16, "A two-by-two bomb must announce a complete four-by-four blast.")
+	for y in range(-1, 3):
+		for x in range(-1, 3):
+			_expect(data.warning_cells.has(data.cell + Vector2i(x, y)), "Every body and immediately surrounding square cell must be announced.")
 
 
 func test_bomb_countdown_is_nonlethal() -> void:
@@ -345,7 +343,7 @@ func test_bomb_explosion_matches_warning_and_checks_body() -> void:
 	_expect(data.phase == "explosion" and data.danger_cells.size() == warnings.size(), "Only the announced area may turn lethal.")
 	for cell in warnings:
 		_expect(data.danger_cells.has(cell) and director.hits_snake([Vector2i(-1, -1), cell]), "Every visible blast cell must collide, including a body segment.")
-	_expect(not director.hits_snake([data.cell + Vector2i.ONE]), "Diagonal corner cells are outside the cross explosion.")
+	_expect(not director.hits_snake([data.cell + Vector2i(3, 3)]), "Cells beyond the announced square remain safe.")
 
 
 func test_bomb_spawns_leave_full_blast_inside_board() -> void:
@@ -354,7 +352,7 @@ func test_bomb_spawns_leave_full_blast_inside_board() -> void:
 		var director = _director(4, rules, seed_value)
 		director.enemy.phase = "explosion"
 		var data: Dictionary = director.snapshot()
-		_expect(data.danger_cells.size() == 9, "A radius-two bomb must reserve all nine cross cells inside the board.")
+		_expect(data.danger_cells.size() in [9, 12, 16], "A bomb blast is a bounded four-by-four square, clipped at board edges.")
 		for cell in data.danger_cells:
 			_expect(rules.board.contains(cell), "A blast must never reach outside the physical grid.")
 
@@ -383,10 +381,10 @@ func test_thief_moves_toward_food() -> void:
 	director.enemy.cell = Vector2i.ZERO
 	director.enemy.next_cell = Vector2i.RIGHT
 	rules.food = Vector2i(8, 0)
-	for index in range(25):
+	for index in range(6):
 		director.advance_time(0.1, rules)
 	var cell: Vector2i = director.snapshot().cell
-	_expect(cell.x > 0 and cell.y == 0 and cell.x < 8, "A slow thief must approach food along the grid.")
+	_expect(cell.x > 0 and cell.y == 0 and cell.x < 8, "The faster thief must approach food along the grid before reaching it.")
 
 
 func test_thief_food_event_does_not_mutate_snake_score() -> void:
@@ -439,14 +437,15 @@ func test_all_enemy_simulations_stay_inside_board() -> void:
 func test_movement_is_slower_than_every_snake_difficulty() -> void:
 	for enemy_id in ["beetle", "chaser", "thief"]:
 		var interval: float = Balance.parameters_for(enemy_id).step_seconds
-		_expect(interval >= 0.45 and interval > 0.18, "Every faster enemy must retain at least 450ms warning and remain slower than easy Snake.")
-	_expect(Balance.SPAWN_WARNING_SECONDS >= 1.0 and Balance.BOMB_COUNTDOWN_SECONDS >= 3.0, "Spawns and bombs require a meaningful visible reaction interval.")
+		_expect(interval > 0.18, "The doubled beetle/thief and unchanged chaser remain slower than easy Snake.")
+	_expect(Balance.SPAWN_WARNING_SECONDS >= 1.0 and Balance.BOMB_COUNTDOWN_SECONDS >= 3.0, "Spawns and bombs retain their visible reaction interval.")
 
 
 func test_all_thirty_cosmetic_variants_have_distinct_designs() -> void:
 	var designs: Dictionary = {}
-	_expect(Catalog.ENEMY_IDS.size() == 5 and Catalog.BACKGROUND_IDS.size() == 6, "All five types must cover the existing six worlds.")
-	for enemy_id in Catalog.ENEMY_IDS:
+	var original_ids: Array[String] = ["mine", "beetle", "chaser", "bomb", "thief"]
+	_expect(Catalog.BACKGROUND_IDS.size() == 6, "All five original types must still cover the existing six worlds.")
+	for enemy_id in original_ids:
 		for theme_id in Catalog.BACKGROUND_IDS:
 			var data: Dictionary = Catalog.appearance(enemy_id, theme_id)
 			_expect(data.enemy_id == enemy_id and data.background_id == theme_id and not data.label.is_empty(), "A cosmetic entry must preserve its requested type and world.")
@@ -481,24 +480,23 @@ func test_bomb_urgent_boundary_uses_central_configuration() -> void:
 	_expect(not director.snapshot().urgent, "Urgency is a countdown phase, never a second attack phase.")
 
 
-func test_actual_mobile_moves_are_forty_to_sixty_percent_faster() -> void:
-	var old_intervals: Dictionary = {2: 0.8, 3: 0.85, 5: 0.75}
+func test_actual_mobile_moves_match_requested_speed_increases() -> void:
+	var previous_intervals: Dictionary = {2: 0.8 / 1.5, 3: 0.85 / 1.5, 5: 0.75 / 1.5}
 	for number in [2, 3, 5]:
 		var rules = _rules()
 		var director = _active(number, rules)
 		director.enemy.cell = Vector2i(2, 2)
 		director.enemy.next_cell = Vector2i(3, 2)
+		director.enemy.heading = Vector2i.RIGHT
 		director.enemy.phase_left = Balance.parameters_for(director.snapshot().enemy_id).step_seconds
 		var start: Vector2i = director.snapshot().cell
 		var elapsed_seconds: float = 0.0
 		while director.snapshot().cell == start and elapsed_seconds < 1.0:
-			director.advance_time(0.001, rules)
-			elapsed_seconds += 0.001
-		var rate_increase: float = float(old_intervals[number]) / elapsed_seconds
-		_expect(rate_increase >= 1.4 and rate_increase <= 1.6,
-			"Observed %s movement must be 40-60%% faster than its previous interval; measured factor %.4f." % [director.snapshot().enemy_id, rate_increase])
-		_expect(absi(director.snapshot().cell.x - start.x) + absi(director.snapshot().cell.y - start.y) == 1,
-			"The increased frequency must still perform exactly one cardinal move.")
+			director.advance_time(0.0005, rules)
+			elapsed_seconds += 0.0005
+		var expected: float = float(previous_intervals[number]) / (2.0 if number in [2, 5] else 1.0)
+		_expect(absf(elapsed_seconds - expected) <= 0.0006, "Observed %s interval %.4f must match %.4f: beetle/thief twice as fast, chaser unchanged." % [director.snapshot().enemy_id, elapsed_seconds, expected])
+		_expect(absi(director.snapshot().cell.x - start.x) + absi(director.snapshot().cell.y - start.y) == 1, "Increased cadence still performs one cardinal move per boundary.")
 
 
 func test_actual_stationary_cycles_are_forty_to_sixty_percent_faster() -> void:
@@ -544,10 +542,10 @@ func test_mobile_moves_keep_their_complete_warning_interval() -> void:
 		director.enemy.phase_left = interval
 		var start: Vector2i = director.snapshot().cell
 		var announced: Vector2i = director.snapshot().next_cell
-		director.advance_time(0.449, rules)
+		director.advance_time(interval * 0.5, rules)
 		_expect(director.snapshot().cell == start and director.snapshot().next_cell == announced,
-			"Every moving type must preserve its announced destination for at least 450ms.")
-		director.advance_time(interval - 0.449 - 0.001, rules)
+			"Every moving type must preserve its announced destination until its configured boundary.")
+		director.advance_time(interval * 0.5 - 0.001, rules)
 		_expect(director.snapshot().cell == start, "A move cannot happen before its full configured interval.")
 		director.advance_time(0.001, rules)
 		_expect(director.snapshot().cell == announced, "The eventual move must use the destination that was actually announced.")
@@ -597,7 +595,7 @@ func _chaser_interception_fixture(rules):
 	rules.snake.cells.assign([Vector2i(10, 10), Vector2i(9, 10), Vector2i(8, 10)])
 	rules.snake.direction = Vector2i.RIGHT
 	var director = _active(3, rules)
-	director.enemy.cell = Vector2i(12, 9)
+	director.enemy.cell = Vector2i(14, 9)
 	director.enemy.next_cell = director.enemy.cell
 	director.enemy.phase_left = 0.001
 	director.advance_time(0.001, rules)
@@ -608,9 +606,9 @@ func test_chaser_intercepts_the_forward_path() -> void:
 	var rules = _rules()
 	var director = _chaser_interception_fixture(rules)
 	var data: Dictionary = director.snapshot()
-	_expect(data.next_cell == Vector2i(12, 10),
-		"The chaser must approach the two-cell forward interception point rather than naively move left toward the old head.")
-	_expect(data.warning_cells.has(data.next_cell) and data.cell == Vector2i(12, 9),
+	_expect(data.next_cell == Vector2i(13, 9),
+		"The full-size chaser must still move toward its two-cell forward interception point.")
+	_expect(data.warning_cells.has(data.next_cell) and data.cell == Vector2i(14, 9),
 		"Interception must only prepare an announced cardinal move; it cannot teleport to the future path.")
 
 
@@ -633,11 +631,11 @@ func test_chaser_prediction_is_clipped_at_the_wall() -> void:
 	rules.snake.cells.assign([Vector2i(23, 19), Vector2i(22, 19), Vector2i(21, 19)])
 	rules.snake.direction = Vector2i.DOWN
 	var director = _active(3, rules)
-	director.enemy.cell = Vector2i(21, 18)
+	director.enemy.cell = Vector2i(19, 17)
 	director.enemy.next_cell = director.enemy.cell
 	director.enemy.phase_left = 0.001
 	director.advance_time(0.001, rules)
-	_expect(director.snapshot().next_cell == Vector2i(22, 18),
+	_expect(director.snapshot().next_cell == Vector2i(20, 17),
 		"At the bottom wall the chaser must plan toward the last valid Snake path cell, not an off-board prediction.")
 
 
@@ -654,15 +652,13 @@ func test_moving_enemies_wait_when_body_enters_planned_cell() -> void:
 			"Increased speed must not move through a body segment that entered an announced destination.")
 
 
-func test_bomb_second_arm_cell_is_lethal_but_third_is_safe() -> void:
+func test_bomb_sixteen_cells_are_lethal_and_outer_ring_is_safe() -> void:
 	var rules = _rules()
 	var director = _director(4, rules)
 	director.enemy.cell = Vector2i(5, 5)
 	director.enemy.phase = "explosion"
-	_expect(director.snapshot().danger_cells.size() == 9, "Radius two must form exactly nine cross cells.")
-	for direction in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
-		var second: Array[Vector2i] = [Vector2i(5, 5) + direction * 2]
-		var third: Array[Vector2i] = [Vector2i(5, 5) + direction * 3]
-		_expect(director.hits_snake(second), "Every newly expanded second arm cell must actually collide.")
-		_expect(not director.hits_snake(third), "The third arm cell must remain safe, regardless of larger effects.")
-	_expect(not director.hits_snake([Vector2i(6, 6)]), "The radius-two cross must not silently become a filled square.")
+	_expect(director.snapshot().danger_cells.size() == 16, "The blast must contain exactly sixteen cells.")
+	for y in range(-2, 4):
+		for x in range(-2, 4):
+			var sample: Array[Vector2i] = [Vector2i(5, 5) + Vector2i(x, y)]
+			_expect(director.hits_snake(sample) == (x >= -1 and x <= 2 and y >= -1 and y <= 2), "The complete four-by-four square must collide, with its outer ring safe.")

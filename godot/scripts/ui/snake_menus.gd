@@ -20,6 +20,8 @@ const Catalog = preload("res://scripts/data/appearance_catalog.gd")
 const Preview = preload("res://scripts/ui/appearance_preview.gd")
 const SnakeArt = preload("res://scripts/presentation/snake_art.gd")
 const AppleIcon = preload("res://scripts/ui/apple_counter_icon.gd")
+# ROUND_TEST_TOOLS: temporary helper; remove this preload and the menu hook.
+const RoundTestTools = preload("res://scripts/dev/round_test_tools.gd")
 
 var action_buttons: Dictionary = {}
 var name_input: LineEdit
@@ -363,6 +365,8 @@ func _main_menu() -> void:
 	var banner_focus: StyleBoxFlat = _style(Color.TRANSPARENT, 18, MINT, 2)
 	banner_focus.draw_center = false
 	banner.add_theme_stylebox_override("focus", banner_focus)
+	# ROUND_TEST_TOOLS
+	RoundTestTools.add_menu_entry(self)
 	_button(actions, "quit", "Beenden")
 
 

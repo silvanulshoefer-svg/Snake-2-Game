@@ -189,6 +189,9 @@ func _set_name(app, value: String) -> void:
 
 
 func _check_buttons(app, expected: Array) -> void:
+	# ROUND_TEST_TOOLS: remove this allowance with the temporary helper.
+	if app.screen == "main" and preload("res://scripts/dev/round_test_tools.gd").ENABLED:
+		expected = expected + ["test_round_picker"]
 	var canvas: Rect2 = app.menus.get_global_rect()
 	_expect(app.menus.action_buttons.size() == expected.size(),
 		"Unexpected number of action buttons on " + app.screen)

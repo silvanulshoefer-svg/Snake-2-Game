@@ -161,6 +161,19 @@ func advance_step(previous: Array[Vector2i], rules) -> void:
 	queue_redraw()
 
 
+func hold_grid_pose(rules) -> void:
+	# Freeze on the actual contacted grid cells. Retire the last interpolation
+	# edge without deleting eating effects or playing back an old edge on resume.
+	_previous.assign(rules.snake.cells)
+	_current.assign(rules.snake.cells)
+	_cells.assign(rules.snake.cells)
+	_direction = rules.snake.direction
+	_heading_from = Vector2(_direction).angle()
+	_heading_to = _heading_from
+	_alpha = 1.0
+	queue_redraw()
+
+
 func present(rules, alpha: float) -> void:
 	if _animations_paused or _dying:
 		return

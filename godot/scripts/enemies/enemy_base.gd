@@ -13,10 +13,15 @@ var phase: String = "waiting"
 var cell: Vector2i = NO_CELL
 var next_cell: Vector2i = NO_CELL
 var heading: Vector2i = Vector2i.RIGHT
+## Dimensions while facing RIGHT/LEFT. Long actors rotate the rectangle vertically.
+var body_size: Vector2i = Vector2i.ONE
+var external_reserved: Array[Vector2i] = []
+var external_danger: Array[Vector2i] = []
 var phase_left: float = 0.0
 var time: float = 0.0
 var _random := RandomNumberGenerator.new()
 var _last_spawn: Vector2i = NO_CELL
+var _board_size: Vector2i = Vector2i.ZERO
 
 
 func _init(random_seed: int = -1) -> void:
@@ -27,6 +32,7 @@ func _init(random_seed: int = -1) -> void:
 
 
 func start(rules) -> void:
+	_board_size = Vector2i(rules.board.columns, rules.board.rows)
 	phase = "waiting"
 	cell = NO_CELL
 	next_cell = NO_CELL
@@ -62,8 +68,31 @@ func advance_time(delta: float, rules) -> Dictionary:
 
 func snapshot() -> Dictionary:
 	return {"enemy_id": enemy_id, "phase": phase, "cell": cell, "next_cell": next_cell,
-		"heading": heading, "phase_left": phase_left, "time": time,
+		"heading": heading, "next_heading": _heading_for_target(next_cell),
+		"body_cells": body_cells_at(cell),
+		"next_body_cells": body_cells_at(next_cell, _heading_for_target(next_cell)),
+		"footprint_size": footprint_size_for_heading(), "phase_left": phase_left, "time": time,
 		"warning_cells": warning_cells(), "danger_cells": danger_cells()}
+
+
+func footprint_size_for_heading(direction: Vector2i = Vector2i.ZERO) -> Vector2i:
+	var facing: Vector2i = heading if direction == Vector2i.ZERO else direction
+	return Vector2i(body_size.y, body_size.x) if facing.y != 0 else body_size
+
+
+func body_cells_at(anchor: Vector2i, heading_override: Vector2i = Vector2i.ZERO) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	if anchor == NO_CELL:
+		return result
+	var size: Vector2i = footprint_size_for_heading(heading_override)
+	for y in range(size.y):
+		for x in range(size.x):
+			result.append(anchor + Vector2i(x, y))
+	return result
+
+
+func _heading_for_target(target: Vector2i) -> Vector2i:
+	return target - cell if target != NO_CELL and _manhattan(cell, target) == 1 else heading
 
 
 func reserved_cells() -> Array[Vector2i]:
@@ -71,8 +100,9 @@ func reserved_cells() -> Array[Vector2i]:
 	if cell == NO_CELL:
 		return result
 	result.assign(_spawn_area(cell))
-	if next_cell != NO_CELL and not result.has(next_cell):
-		result.append(next_cell)
+	for spot: Vector2i in body_cells_at(next_cell, _heading_for_target(next_cell)):
+		if not result.has(spot):
+			result.append(spot)
 	return result
 
 
@@ -81,14 +111,14 @@ func warning_cells() -> Array[Vector2i]:
 	if phase == "warning":
 		result.assign(_spawn_area(cell))
 	elif phase == "active" and next_cell != NO_CELL and next_cell != cell:
-		result.append(next_cell)
+		result.assign(body_cells_at(next_cell, _heading_for_target(next_cell)))
 	return result
 
 
 func danger_cells() -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	if phase == "active" and cell != NO_CELL:
-		result.append(cell)
+		result.assign(body_cells_at(cell))
 	return result
 
 
@@ -118,11 +148,15 @@ func _try_spawn(rules) -> void:
 
 
 func _spawn_is_safe(candidate: Vector2i, rules) -> bool:
+	# The whole body must fit, even if an attack footprint is clipped at an edge.
+	for spot: Vector2i in body_cells_at(candidate):
+		if not rules.board.contains(spot):
+			return false
 	var area: Array[Vector2i] = _spawn_area(candidate)
 	if area.is_empty():
 		return false
 	for spot: Vector2i in area:
-		if not rules.board.contains(spot) or rules.snake.cells.has(spot) or spot == rules.food:
+		if not rules.board.contains(spot) or rules.snake.cells.has(spot) or spot == rules.food or external_reserved.has(spot):
 			return false
 		if _manhattan(spot, rules.snake.head) < Balance.SAFE_HEAD_DISTANCE:
 			return false
@@ -133,7 +167,7 @@ func _spawn_is_safe(candidate: Vector2i, rules) -> bool:
 
 
 func _spawn_area(candidate: Vector2i) -> Array[Vector2i]:
-	return [candidate]
+	return body_cells_at(candidate)
 
 
 func _after_spawn(_rules) -> void:
@@ -165,12 +199,17 @@ func _countdown(delta: float) -> bool:
 	return phase_left == 0.0
 
 
-func _can_move(target: Vector2i, rules, allow_head: bool = true) -> bool:
-	if not rules.board.contains(target):
+func _can_move(target: Vector2i, rules, allow_head: bool = true,
+		target_heading: Vector2i = Vector2i.ZERO) -> bool:
+	if target == NO_CELL:
 		return false
-	for index in range(rules.snake.cells.size()):
-		if rules.snake.cells[index] == target and (index != 0 or not allow_head):
+	var direction: Vector2i = _heading_for_target(target) if target_heading == Vector2i.ZERO else target_heading
+	for spot: Vector2i in body_cells_at(target, direction):
+		if not rules.board.contains(spot) or external_reserved.has(spot):
 			return false
+		for index in range(rules.snake.cells.size()):
+			if rules.snake.cells[index] == spot and (index != 0 or not allow_head):
+				return false
 	return true
 
 

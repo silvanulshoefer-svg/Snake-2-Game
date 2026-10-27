@@ -60,10 +60,10 @@ func toggle_pause() -> void:
 	elif phase == Phase.PAUSED:
 		phase = Phase.RUNNING
 
-func step() -> void:
+func step(allow_turn: bool = true) -> void:
 	if phase != Phase.RUNNING:
 		return
-	if not _turn_queue.is_empty():
+	if allow_turn and not _turn_queue.is_empty():
 		snake.direction = _turn_queue.pop_front()
 	var next: Vector2i = snake.head + snake.direction
 	var growing: bool = next == food

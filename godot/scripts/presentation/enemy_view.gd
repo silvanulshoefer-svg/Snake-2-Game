@@ -19,9 +19,11 @@ const DIGIT_SEGMENTS := [
 ## and both sin(time * 6) animation extrema. Sharp polyline joins project beyond
 ## half the line width, especially the urchin's decorative spines. An additional
 ## 0.5 local pixel, rounded outward to a half-pixel grid, reserves subpixel/AA
-## coverage. The largest reserved half-extent is 15.5 * 1.35 = 20.925 pixels:
-## about 7 decorative pixels beyond a cell (native measured overhang: 6 pixels).
-## Only the marked 28-pixel cell collides. Edge clamping moves art, never rules.
+## coverage. Unchanged single-cell actors retain their decorative overhang.
+## Enlarged bodies instead fit these envelopes uniformly into their real cell
+## footprint. Spiders are authored at the larger 52-pixel working size, and
+## the long chaser uses LONG_CHASER_BOUNDS below.
+## Rendering never changes the body's occupied cells or collision rules.
 const DESIGN_BOUNDS := {
 	"electro_mine": Rect2(-14.0, -14.0, 28.0, 28.0),
 	"thorn_flower": Rect2(-12.5, -14.0, 27.5, 28.0),
@@ -53,10 +55,45 @@ const DESIGN_BOUNDS := {
 	"pixel_thief": Rect2(-9.5, -11.0, 18.5, 20.5),
 	"fire_imp": Rect2(-13.5, -13.5, 25.5, 27.0),
 	"collector_fish": Rect2(-13.5, -11.0, 26.0, 22.0),
+	# New artwork stays inside a 30-pixel local envelope including outlines,
+	# moving legs/tendrils and AA. This deliberately conservative box is also
+	# used to clamp the 1.35-scaled silhouettes at the board edge.
+	"ice_drone": Rect2(-15, -15, 30, 30),
+	"frost_wisp": Rect2(-15, -15, 30, 30),
+	"cosmic_ice": Rect2(-15, -15, 30, 30),
+	"pixel_ice": Rect2(-15, -15, 30, 30),
+	"ash_wisp": Rect2(-15, -15, 30, 30),
+	"cold_jelly": Rect2(-15, -15, 30, 30),
+	"laser_turret": Rect2(-15, -15, 30, 30),
+	"plant_cannon": Rect2(-15, -15, 30, 30),
+	"orbital_cannon": Rect2(-15, -15, 30, 30),
+	"pixel_turret": Rect2(-15, -15, 30, 30),
+	"lava_cannon": Rect2(-15, -15, 30, 30),
+	"water_cannon": Rect2(-15, -15, 30, 30),
+	"hologram": Rect2(-15, -15, 30, 30),
+	"forest_wisp": Rect2(-15, -15, 30, 30),
+	"phase_alien": Rect2(-15, -15, 30, 30),
+	"pixel_phantom": Rect2(-15, -15, 30, 30),
+	"phase_flame": Rect2(-15, -15, 30, 30),
+	"abyss_wisp": Rect2(-15, -15, 30, 30),
+	"robot_spider": Rect2(-26, -26, 52, 52),
+	"jungle_spider": Rect2(-26, -26, 52, 52),
+	"orbital_spider": Rect2(-26, -26, 52, 52),
+	"pixel_spider": Rect2(-26, -26, 52, 52),
+	"lava_spider": Rect2(-26, -26, 52, 52),
+	"web_crab": Rect2(-26, -26, 52, 52),
+	"chemical_reactor": Rect2(-15, -15, 30, 30),
+	"poison_mushroom": Rect2(-15, -15, 30, 30),
+	"gas_entity": Rect2(-15, -15, 30, 30),
+	"pixel_mushroom": Rect2(-15, -15, 30, 30),
+	"sulfur_vent": Rect2(-15, -15, 30, 30),
+	"toxic_anemone": Rect2(-15, -15, 30, 30),
 }
 
 var _snapshot: Dictionary = {}
 var _appearance: Dictionary = {}
+var _background_id: String = "classic"
+const LONG_CHASER_BOUNDS := Rect2(-53.0, -25.0, 106.0, 50.0)
 
 
 func _init() -> void:
@@ -66,6 +103,7 @@ func _init() -> void:
 
 func present(snapshot: Dictionary, background_id: String) -> void:
 	_snapshot = snapshot.duplicate(true)
+	_background_id = background_id
 	_appearance = Catalog.appearance(String(snapshot.get("enemy_id", "")), background_id)
 	queue_redraw()
 
@@ -84,41 +122,122 @@ func geometry_snapshot() -> Array[Dictionary]:
 			regions.append({"kind": "warning", "cell": cell, "rect": _cell_rect(cell)})
 	for cell in hazards:
 		regions.append({"kind": "danger", "cell": cell, "rect": _cell_rect(cell)})
-	var cell: Vector2i = _snapshot.get("cell", Vector2i(-1, -1))
-	var phase: String = String(_snapshot.get("phase", "waiting"))
-	if _valid_cell(cell) and phase in ["active", "countdown"]:
-		var actor: Dictionary = {"kind": "actor", "cell": cell, "rect": _cell_rect(cell)}
-		actor.merge(_actor_geometry(cell))
-		regions.append(actor)
+	for effect in _visible_effects():
+		if not effect is Dictionary or not effect.get("cell") is Vector2i:
+			continue
+		var effect_cell: Vector2i = effect["cell"]
+		if not _valid_cell(effect_cell):
+			continue
+		var region: Dictionary = effect.duplicate(true)
+		region["effect_kind"] = String(effect.get("kind", ""))
+		region["kind"] = "effect"
+		region["rect"] = _cell_rect(effect_cell)
+		regions.append(region)
+	for state in _actor_snapshots():
+		var cell: Vector2i = state.get("cell", Vector2i(-1, -1))
+		var phase: String = String(state.get("phase", "waiting"))
+		if _valid_cell(cell) and (phase in ["active", "countdown"] or bool(state.get("body_lethal", false))):
+			var actor: Dictionary = {"kind": "actor", "cell": cell, "rect": _cell_rect(cell), "state": state}
+			actor.merge(_actor_geometry(cell, state))
+			regions.append(actor)
 	return regions
 
 
+func _visible_effects() -> Array[Dictionary]:
+	# Independent actors retain their own cloud timers in the model. Rendering
+	# shows one tile per effect kind, with active poison taking precedence over
+	# a second cloud's warning and the longest surviving lifetime staying visible.
+	var merged: Dictionary = {}
+	for effect in _snapshot.get("effect_cells", []):
+		if not effect is Dictionary or not effect.get("cell") is Vector2i:
+			continue
+		var key: String = "%s/%s" % [effect["cell"], effect.get("kind", "")]
+		if not merged.has(key):
+			merged[key] = effect
+			continue
+		var existing: Dictionary = merged[key]
+		var active: bool = String(effect.get("phase", "active")) == "active"
+		var previous_active: bool = String(existing.get("phase", "active")) == "active"
+		if (active and not previous_active) or (active == previous_active and float(effect.get("remaining", 0.0)) > float(existing.get("remaining", 0.0))):
+			merged[key] = effect
+	var effects: Array[Dictionary] = []
+	for effect in merged.values():
+		effects.append(effect)
+	return effects
+
+
 func actor_visual_bounds() -> Rect2:
-	## Decorative body bounds; the unchanged region.rect is the hit cell.
+	## Union of decorative bodies; each body's body_rect describes its footprint.
+	var bounds := Rect2()
 	for region in geometry_snapshot():
 		if region["kind"] == "actor":
-			return region["actor_rect"]
-	return Rect2()
+			bounds = bounds.merge(region["actor_rect"]) if bounds.has_area() else region["actor_rect"]
+	return bounds
 
 
-func _actor_geometry(cell: Vector2i) -> Dictionary:
+func _actor_snapshots() -> Array[Dictionary]:
+	var actors: Array[Dictionary] = []
+	if _snapshot.has("actors"):
+		for state in _snapshot["actors"]:
+			if state is Dictionary:
+				actors.append(state)
+	elif not _snapshot.is_empty():
+		actors.append(_snapshot)
+	return actors
+
+
+func _body_cells(state: Dictionary) -> Array[Vector2i]:
+	if state.has("body_cells"):
+		return _valid_cells(state["body_cells"])
+	return _valid_cells([state.get("cell", Vector2i(-1, -1))])
+
+
+func _body_rect(state: Dictionary) -> Rect2:
+	var rect := Rect2()
+	for occupied in _body_cells(state):
+		rect = rect.merge(_cell_rect(occupied)) if rect.has_area() else _cell_rect(occupied)
+	return rect
+
+
+func _actor_geometry(cell: Vector2i, state: Dictionary = {}) -> Dictionary:
+	if state.is_empty():
+		state = _snapshot
 	var angle: float = 0.0
-	if String(_snapshot.get("enemy_id", "")) in ["beetle", "chaser", "thief"]:
-		var heading: Vector2i = _snapshot.get("heading", Vector2i.RIGHT)
+	var enemy_id: String = String(state.get("enemy_id", ""))
+	if enemy_id in ["beetle", "chaser", "thief", "frost", "spider"]:
+		var heading: Vector2i = state.get("heading", Vector2i.RIGHT)
 		if heading != Vector2i.ZERO:
 			angle = Vector2(heading).angle()
+	elif enemy_id == "laser":
+		var axis: Vector2i = state.get("attack_axis", Vector2i.RIGHT)
+		if axis != Vector2i.ZERO:
+			angle = Vector2(axis).angle()
 	var local_bounds: Rect2 = DESIGN_BOUNDS.get(String(_appearance["design"]),
 		Rect2(-11.5, -11.5, 23.0, 23.0))
 	var scale_factor: float = Balance.VISUAL_SCALE
+	var body_rect: Rect2 = _body_rect(state)
+	var enlarged: bool = _body_cells(state).size() > 1
+	var long_chaser: bool = enemy_id == "chaser" and enlarged
+	if long_chaser:
+		local_bounds = LONG_CHASER_BOUNDS
+	if enlarged:
+		# Fit once, uniformly, inside the actual occupied area. The old 1.35
+		# decorative overhang applies only to unchanged single-cell actors.
+		var oriented_size: Vector2 = (Transform2D(angle, Vector2.ZERO) * local_bounds).size
+		scale_factor = minf((body_rect.size.x - 5.0) / oriented_size.x,
+			(body_rect.size.y - 5.0) / oriented_size.y)
 	var orientation := Transform2D(angle, Vector2.ZERO).scaled(Vector2.ONE * scale_factor)
 	var relative_bounds: Rect2 = orientation * local_bounds
-	var center: Vector2 = Layout.cell_center(cell)
+	# Some inherited silhouettes have an asymmetric analytic envelope. Centre
+	# that entire envelope, rather than shifting its edges outside the hitbox.
+	var center: Vector2 = body_rect.get_center() - relative_bounds.get_center() if enlarged else Layout.cell_center(cell)
 	center.x = clampf(center.x, Layout.BOARD_RECT.position.x - relative_bounds.position.x,
 		Layout.BOARD_RECT.end.x - relative_bounds.end.x)
 	center.y = clampf(center.y, Layout.BOARD_RECT.position.y - relative_bounds.position.y,
 		Layout.BOARD_RECT.end.y - relative_bounds.end.y)
 	return {"actor_scale": scale_factor, "actor_angle": angle, "actor_center": center,
 		"local_body_bounds": local_bounds,
+		"body_rect": body_rect, "body_cells": _body_cells(state), "long_chaser": long_chaser,
 		"actor_rect": Rect2(relative_bounds.position + center, relative_bounds.size)}
 
 
@@ -140,30 +259,54 @@ func _cell_rect(cell: Vector2i) -> Rect2:
 
 
 func _draw() -> void:
-	var phase: String = String(_snapshot.get("phase", "waiting"))
 	var seconds: float = float(_snapshot.get("time", 0.0))
 	var pulse: float = 0.5 + 0.5 * sin(seconds * 7.0)
-	var urgent: bool = phase == "countdown" and bool(_snapshot.get("urgent", false))
-	var enemy_id: String = String(_snapshot.get("enemy_id", ""))
+	var states: Array[Dictionary] = _actor_snapshots()
 	for region in geometry_snapshot():
 		var rect: Rect2 = region["rect"]
 		match String(region["kind"]):
 			"warning":
+				var urgent: bool = false
+				for state in states:
+					urgent = urgent or (region["cell"] in state.get("warning_cells", []) and bool(state.get("urgent", false)))
 				_draw_warning(rect, pulse, urgent)
+				for state in states:
+					if region["cell"] in state.get("warning_cells", []):
+						_draw_attack_mark(rect, region["cell"], false, pulse, state)
 			"danger":
-				_draw_danger(rect, phase == "explosion", pulse)
+				var explosion: bool = false
+				for state in states:
+					explosion = explosion or (String(state.get("phase", "")) == "explosion" and region["cell"] in state.get("danger_cells", []))
+				_draw_danger(rect, explosion, pulse)
+				for state in states:
+					if region["cell"] in state.get("danger_cells", []):
+						_draw_attack_mark(rect, region["cell"], true, pulse, state)
+			"effect":
+				_draw_effect(region, pulse)
 			"actor":
+				var state: Dictionary = region["state"]
+				var phase: String = String(state.get("phase", "waiting"))
+				var enemy_id: String = String(state.get("enemy_id", ""))
+				var urgent: bool = phase == "countdown" and bool(state.get("urgent", false))
 				var cell: Vector2i = region["cell"]
 				draw_set_transform(region["actor_center"], float(region["actor_angle"]),
 					Vector2.ONE * float(region["actor_scale"]))
-				_draw_actor(String(_appearance["design"]), seconds)
+				if region["long_chaser"]:
+					_draw_long_chaser(String(_appearance["design"]), float(state.get("time", seconds)))
+				else:
+					_draw_actor(String(_appearance["design"]), float(state.get("time", seconds)))
 				draw_set_transform(Vector2.ZERO)
-				# Enlarged details can overlap the cell edge. Reapply the unchanged
-				# hit-cell outline so decorative overhang is never a hidden hitbox.
-				if cell in _snapshot.get("danger_cells", []):
-					_draw_danger_frame(rect)
-				elif cell in _snapshot.get("warning_cells", []):
-					_draw_warning_frame(rect, pulse, urgent)
+				# Keep the exact footprint visible without running cell borders
+				# through eyes, head and the newly connected multi-cell body.
+				var danger_body: bool = true
+				var warning_body: bool = true
+				for occupied in region["body_cells"]:
+					danger_body = danger_body and occupied in state.get("danger_cells", [])
+					warning_body = warning_body and occupied in state.get("warning_cells", [])
+				if danger_body:
+					_draw_danger_frame(region["body_rect"])
+				elif warning_body:
+					_draw_warning_frame(region["body_rect"], pulse, urgent)
 				if enemy_id == "thief":
 					# Teal, open corners mean a harmless competitor, not a red hazard.
 					_draw_corners(rect.grow(-1.5), FRIENDLY, 4.0, 1.2)
@@ -171,10 +314,127 @@ func _draw() -> void:
 					_draw_apple_badge()
 					draw_set_transform(Vector2.ZERO)
 				elif enemy_id == "bomb" and phase == "countdown":
-					draw_set_transform(region["actor_center"], 0.0, Vector2.ONE * Balance.VISUAL_SCALE)
-					_draw_countdown(float(_snapshot.get("phase_left", 0.0)), urgent)
+					draw_set_transform(region["actor_center"], 0.0, Vector2.ONE * minf(2.2, float(region["actor_scale"])))
+					_draw_countdown(float(state.get("phase_left", 0.0)), urgent)
 					draw_set_transform(Vector2.ZERO)
-				_draw_intent(cell, _snapshot.get("next_cell", cell), enemy_id)
+				_draw_intent(cell, state.get("next_cell", cell), enemy_id, region["body_rect"])
+
+
+func _effect_color(kind: String) -> Color:
+	var thematic: Color = _appearance["accent"]
+	match kind:
+		"frost":
+			return Color("8cdef4").lerp(thematic, 0.23)
+		"web":
+			return Color("ede4dc").lerp(thematic, 0.18)
+		"poison":
+			return Color("b2df67").lerp(_appearance["detail"], 0.28)
+		"laser":
+			return (_appearance["body"] as Color).lerp(thematic, 0.60)
+		_:
+			return Color("eb94ef").lerp(thematic, 0.35)
+
+
+func _draw_attack_mark(rect: Rect2, cell: Vector2i, active: bool, pulse: float, state: Dictionary = {}) -> void:
+	if state.is_empty():
+		state = _snapshot
+	var enemy_id: String = String(state.get("enemy_id", ""))
+	var phase: String = String(state.get("phase", "waiting"))
+	if enemy_id == "laser" and phase in ["attack_warning", "attack_active"]:
+		var axis: Vector2i = state.get("attack_axis", Vector2i.RIGHT)
+		var along: Vector2 = Vector2(axis).normalized()
+		if along == Vector2.ZERO:
+			along = Vector2.RIGHT
+		var center: Vector2 = rect.get_center()
+		if active:
+			var beam: Color = _effect_color("laser").lerp(DANGER, 0.30)
+			draw_line(center - along * 13.3, center + along * 13.3, INK, 8.0, true)
+			draw_line(center - along * 13.3, center + along * 13.3, beam, 5.4, true)
+			draw_line(center - along * 13.3, center + along * 13.3, RIM, 1.8, true)
+		else:
+			for distance in [-10.5, -3.5, 3.5, 10.5]:
+				var start: Vector2 = center + along * float(distance)
+				draw_line(start - along * 2.1, start + along * 2.1, INK, 3.5, true)
+				draw_line(start - along * 2.1, start + along * 2.1, WARNING, 1.4, true)
+	elif enemy_id == "teleport" and not active and phase == "teleport_warning":
+		var center: Vector2 = rect.get_center()
+		var color: Color = _effect_color("teleport")
+		draw_arc(center, 8.3 + pulse * 0.7, 0.0, TAU, 24, INK, 3.4, true)
+		draw_arc(center, 8.3 + pulse * 0.7, 0.0, TAU, 24, color, 1.5, true)
+		_draw_corners(rect.grow(-3.7), color, 4.5, 1.4)
+		for direction in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+			draw_line(center + direction * 4.8, center + direction * 7.0, RIM, 1.2, true)
+
+
+func _draw_effect(region: Dictionary, pulse: float) -> void:
+	var rect: Rect2 = region["rect"]
+	var center: Vector2 = rect.get_center()
+	var kind: String = String(region.get("effect_kind", ""))
+	var active: bool = String(region.get("phase", "active")) == "active"
+	var color: Color = _effect_color(kind)
+	var remaining: float = maxf(0.0, float(region.get("remaining", 0.0)))
+	var duration: float = maxf(0.001, float(region.get("duration", 1.0)))
+	var opacity: float = clampf(remaining / minf(1.3, duration), 0.16, 1.0) if kind == "frost" else 1.0
+	if kind == "web":
+		opacity = clampf(remaining / 0.8, 0.24, 1.0) if active else 0.7
+		if not active:
+			color = WARNING
+	var ink: Color = Color(INK, opacity * 0.9)
+	var line: Color = Color(color, opacity * 0.9)
+	draw_rect(rect.grow(-2.4), Color(color, (0.10 if active else 0.035) * opacity))
+	match kind:
+		"frost":
+			# An inset blue square and snowflake mark delayed steering.
+			draw_rect(rect.grow(-3.0), ink, false, 2.7)
+			draw_rect(rect.grow(-3.0), line, false, 1.0)
+			for index in range(6):
+				var along := Vector2.from_angle(float(index) * TAU / 6.0)
+				var side := Vector2(-along.y, along.x)
+				draw_line(center, center + along * 7.8, ink, 3.0, true)
+				draw_line(center, center + along * 7.8, line, 1.1, true)
+				for sign_value in [-1, 1]:
+					draw_line(center + along * 5.1, center + along * 3.5 + side * sign_value * 2.0, line, 1.0, true)
+		"web":
+			# Thick radial strands and polygonal rings cannot be mistaken for
+			# the board's thin square grid. Neighboring webs share edge strands.
+			for index in range(8):
+				var along := Vector2.from_angle(float(index) * TAU / 8.0)
+				draw_line(center, center + along * 11.0, ink, 3.6, true)
+				draw_line(center, center + along * 11.0, line, 1.35, true)
+			for radius in [4.4, 8.6]:
+				var ring: PackedVector2Array = _regular(radius, 8)
+				for index in range(ring.size()):
+					ring[index] += center
+				ring.append(ring[0])
+				draw_polyline(ring, ink, 3.5, true)
+				draw_polyline(ring, line, 1.3, true)
+			for direction in [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]:
+				var neighbor: Vector2i = region["cell"] + direction
+				for effect in _snapshot.get("effect_cells", []):
+					if effect.get("cell", Vector2i(-1, -1)) == neighbor and effect.get("kind", "") == "web" and (effect.get("phase", "active") == "active") == active:
+						var end: Vector2 = center + Vector2(direction) * Layout.CELL_SIZE * 0.5
+						draw_line(center + Vector2(direction) * 8.6, end, ink, 3.6, true)
+						draw_line(center + Vector2(direction) * 8.6, end, line, 1.35, true)
+						break
+			draw_circle(center, 2.0, ink, true, -1.0, true)
+			draw_circle(center, 0.9, line, true, -1.0, true)
+		"poison":
+			if active:
+				# Filled clover clouds and a red closed frame mean lethal poison.
+				for offset in [Vector2(-3, 2), Vector2(3, 2), Vector2(0, -3)]:
+					draw_circle(center + offset, 4.4, INK, true, -1.0, true)
+					draw_circle(center + offset, 3.8, Color(color, 0.72 + pulse * 0.1), true, -1.0, true)
+				for offset in [Vector2(-2, -1), Vector2(2, -1)]:
+					draw_circle(center + offset, 1.1, INK, true, -1.0, true)
+				draw_line(center + Vector2(-1.6, 3), center + Vector2(1.6, 3), INK, 1.1, true)
+				_draw_danger_frame(rect)
+			else:
+				# Hollow rings/corners indicate the same cell before activation.
+				draw_arc(center, 6.5, 0.0, TAU, 20, INK, 3.2, true)
+				draw_arc(center, 6.5, 0.0, TAU, 20, WARNING, 1.2, true)
+				draw_line(center + Vector2(0, -3.5), center + Vector2(0, 0.8), WARNING, 1.6, true)
+				draw_circle(center + Vector2(0, 3.3), 0.9, WARNING, true, -1.0, true)
+				_draw_warning_frame(rect, pulse, false)
 
 
 func _draw_warning(rect: Rect2, pulse: float, urgent: bool) -> void:
@@ -203,7 +463,7 @@ func _draw_danger(rect: Rect2, explosion: bool, pulse: float) -> void:
 	_draw_danger_frame(rect)
 	if explosion:
 		var center: Vector2 = rect.get_center()
-		var flash: Color = Color("ffe4a8").lerp(DANGER, pulse * 0.35)
+		var flash: Color = (_appearance["accent"] as Color).lerp(DANGER, pulse * 0.35)
 		draw_set_transform(center)
 		_poly(_star(10.0, 4.0, 6, float(_snapshot.get("time", 0.0)) * 0.7), flash)
 		_disc(Vector2.ZERO, 3.1, Color("fff2c8"))
@@ -224,12 +484,14 @@ func _draw_corners(rect: Rect2, color: Color, length: float, width: float) -> vo
 			position, position + Vector2(0, inward.y * length)]), color, width, true)
 
 
-func _draw_intent(cell: Vector2i, next_cell: Vector2i, enemy_id: String) -> void:
+func _draw_intent(cell: Vector2i, next_cell: Vector2i, enemy_id: String, body_rect: Rect2 = Rect2()) -> void:
 	if enemy_id not in ["beetle", "chaser", "thief"] or next_cell == cell or not _valid_cell(next_cell):
 		return
 	var along: Vector2 = Vector2(next_cell - cell).normalized()
 	var side := Vector2(-along.y, along.x)
-	var tip: Vector2 = Layout.cell_center(cell) + along * 10.5
+	var center: Vector2 = body_rect.get_center() if body_rect.has_area() else Layout.cell_center(cell)
+	var reach: float = (absf(along.x) * body_rect.size.x + absf(along.y) * body_rect.size.y) * 0.5 - 4.5 if body_rect.has_area() else 10.5
+	var tip: Vector2 = center + along * reach
 	var points := PackedVector2Array([tip - along * 2.5 + side * 2.1,
 		tip, tip - along * 2.5 - side * 2.1])
 	draw_polyline(points, INK, 3.3, true)
@@ -438,8 +700,385 @@ func _draw_actor(design: String, seconds: float) -> void:
 			_fish(body, shade, accent, true)
 			for x in [-2, 1]:
 				draw_line(Vector2(x - 2, -4), Vector2(x, 4), detail, 1.5, true)
+		"ice_drone", "frost_wisp", "cosmic_ice", "pixel_ice", "ash_wisp", "cold_jelly":
+			_draw_frost_actor(design, body, shade, accent, detail, step)
+		"laser_turret", "plant_cannon", "orbital_cannon", "pixel_turret", "lava_cannon", "water_cannon":
+			_draw_cannon_actor(design, body, shade, accent, detail)
+		"hologram", "forest_wisp", "phase_alien", "pixel_phantom", "phase_flame", "abyss_wisp":
+			_draw_teleport_actor(design, body, shade, accent, detail, step)
+		"robot_spider", "jungle_spider", "orbital_spider", "pixel_spider", "lava_spider", "web_crab":
+			_draw_spider_actor(design, body, shade, accent, detail, step)
+		"chemical_reactor", "poison_mushroom", "gas_entity", "pixel_mushroom", "sulfur_vent", "toxic_anemone":
+			_draw_poison_actor(design, body, shade, accent, detail, step)
 		_:
 			_draw_themed_core(body, shade, accent, detail)
+
+
+func _draw_long_chaser(design: String, seconds: float) -> void:
+	## New lengthwise anatomy at native 106×50 scale. Head always faces +X;
+	## the enclosing actor transform rotates the whole body to its real heading.
+	var body: Color = _appearance["body"]
+	var shade: Color = _appearance["shade"]
+	var accent: Color = _appearance["accent"]
+	var detail: Color = _appearance["detail"]
+	var step: float = sin(seconds * 6.0)
+	match design:
+		"security_drone":
+			# Rear thruster, three armoured bays and a forward sensor cockpit.
+			_poly(PackedVector2Array([Vector2(-51, -10), Vector2(-34, -7), Vector2(-34, 7), Vector2(-51, 10), Vector2(-46, 0)]), detail)
+			_box(Rect2(-36, -15, 61, 30), shade)
+			for x in [-31, -12, 7]:
+				_box(Rect2(x, -12, 16, 24), body)
+				draw_line(Vector2(x + 3, -8), Vector2(x + 12, -8), accent, 1.4, true)
+			for side in [-1, 1]:
+				_poly(PackedVector2Array([Vector2(-29, side * 15), Vector2(-20, side * 22), Vector2(18, side * 19), Vector2(27, side * 12)]), shade)
+			_poly(PackedVector2Array([Vector2(22, -16), Vector2(39, -13), Vector2(50, -5), Vector2(50, 5), Vector2(39, 13), Vector2(22, 16)]), body)
+			_box(Rect2(33, -9, 11, 18), INK)
+			draw_line(Vector2(40, -6), Vector2(40, 6), DANGER, 3.0, true)
+		"jaguar":
+			# A low hunting body, articulated paws, curled tail and broad muzzle.
+			draw_polyline(PackedVector2Array([Vector2(-29, 3), Vector2(-40, 6), Vector2(-49, 0), Vector2(-46, -8)]), INK, 5.8, true)
+			draw_polyline(PackedVector2Array([Vector2(-29, 3), Vector2(-40, 6), Vector2(-49, 0), Vector2(-46, -8)]), body, 3.8, true)
+			for side in [-1, 1]:
+				for x in [-22, 12]:
+					_poly(PackedVector2Array([Vector2(x - 6, side * 8), Vector2(x - 4 + step, side * 20), Vector2(x + 5 + step, side * 21), Vector2(x + 8, side * 9)]), shade)
+			_poly(PackedVector2Array([Vector2(-34, -7), Vector2(-21, -13), Vector2(12, -13), Vector2(32, -9), Vector2(35, 8), Vector2(12, 13), Vector2(-21, 13), Vector2(-34, 7)]), body)
+			for x in [-24, -8, 8]:
+				for side in [-1, 1]:
+					draw_circle(Vector2(x, side * 7), 2.6, shade, true, -1.0, true)
+			_poly(PackedVector2Array([Vector2(23, -9), Vector2(25, -19), Vector2(34, -13), Vector2(41, -12), Vector2(48, -6), Vector2(48, 6), Vector2(41, 12), Vector2(34, 13), Vector2(25, 19), Vector2(23, 9)]), body)
+			_disc(Vector2(41, 0), 7.0, accent)
+			_eyes(Vector2(35, 0), INK, 7.0)
+			draw_line(Vector2(46, -2), Vector2(46, 2), INK, 2.2, true)
+		"tentacle_alien":
+			for side in [-1, 1]:
+				for x in [-33, -12, 9]:
+					_wire(Vector2(x, side * 6), Vector2(x - 7, side * (17 + step)), body, 3.0)
+					_wire(Vector2(x - 7, side * (17 + step)), Vector2(x - 16, side * 20), detail, 1.5)
+			for index in range(3):
+				_disc(Vector2(-29 + index * 19, 0), 11.0 + index * 1.5, shade if index % 2 == 0 else body)
+			_poly(PackedVector2Array([Vector2(12, -10), Vector2(28, -17), Vector2(42, -13), Vector2(50, 0), Vector2(42, 13), Vector2(28, 17), Vector2(12, 10)]), body)
+			_eyes(Vector2(35, 0), INK, 7.0)
+			_disc(Vector2(39, -7), 1.6, accent)
+			_disc(Vector2(39, 7), 1.6, accent)
+			draw_line(Vector2(44, -3), Vector2(44, 3), detail, 1.5, true)
+		"pixel_monster":
+			_box(Rect2(-48, -6, 19, 12), shade)
+			_box(Rect2(-36, -13, 65, 26), body)
+			for x in [-28, -8, 12]:
+				draw_rect(Rect2(x, -9, 12, 4), accent)
+				for side in [-1, 1]:
+					_box(Rect2(x - step, side * 17.0 - 3, 10, 6), shade)
+			_box(Rect2(24, -19, 25, 38), body)
+			draw_rect(Rect2(31, -13, 10, 7), INK)
+			draw_rect(Rect2(31, 6, 10, 7), INK)
+			draw_rect(Rect2(43, -8, 6, 16), shade)
+			for y in [-7, 3]:
+				draw_rect(Rect2(44, y, 5, 4), RIM)
+		"fire_spirit":
+			_poly(PackedVector2Array([Vector2(-46, -8), Vector2(-32, -7), Vector2(-39, -19), Vector2(-15, -12), Vector2(-8, -22), Vector2(7, -14), Vector2(21, -20), Vector2(37, -13), Vector2(49, -4), Vector2(49, 5), Vector2(34, 15), Vector2(20, 20), Vector2(8, 14), Vector2(-9, 22), Vector2(-18, 13), Vector2(-40, 18), Vector2(-33, 7), Vector2(-45, 9), Vector2(-40, 0)]), detail)
+			_poly(PackedVector2Array([Vector2(-34, 0), Vector2(-16, -5), Vector2(-22, -10), Vector2(4, -6), Vector2(22, -11), Vector2(42, -4), Vector2(44, 5), Vector2(26, 12), Vector2(6, 8), Vector2(-11, 10)]), body)
+			_poly(PackedVector2Array([Vector2(-18, 0), Vector2(8, -3), Vector2(30, -7), Vector2(39, 0), Vector2(25, 8), Vector2(7, 4)]), accent)
+			_eyes(Vector2(35, 0), INK, 7.0)
+		"predator_fish":
+			_poly(PackedVector2Array([Vector2(-49, -18), Vector2(-28, -7), Vector2(-28, 7), Vector2(-49, 18), Vector2(-45, 0)]), detail)
+			_poly(PackedVector2Array([Vector2(-11, -9), Vector2(1, -23), Vector2(19, -10)]), shade)
+			_poly(PackedVector2Array([Vector2(-8, 9), Vector2(10, 21), Vector2(20, 10)]), detail)
+			_poly(PackedVector2Array([Vector2(-33, -5), Vector2(-17, -13), Vector2(12, -15), Vector2(36, -11), Vector2(50, -3), Vector2(49, 6), Vector2(34, 13), Vector2(9, 15), Vector2(-17, 12), Vector2(-33, 5)]), body)
+			for x in [-13, -1, 11]:
+				draw_arc(Vector2(x, 0), 7.0, -1.0, 1.0, 10, shade, 1.7, true)
+			_disc(Vector2(35, -5), 3.0, INK)
+			draw_line(Vector2(38, 5), Vector2(49, 4), INK, 1.8, true)
+			for x in [40, 45]:
+				_poly(PackedVector2Array([Vector2(x, 5), Vector2(x + 2, 9), Vector2(x + 4, 5)]), RIM, false)
+
+
+func _draw_frost_actor(design: String, body: Color, shade: Color, accent: Color, detail: Color, step: float) -> void:
+	var ice: Color = body.lerp(Color("bcecf6"), 0.62)
+	match design:
+		"ice_drone":
+			for side in [-1, 1]:
+				_box(Rect2(-5, side * 8.0 - 1.5, 10, 3), shade)
+				_disc(Vector2(-4, side * 8.0), 1.4, accent)
+			_poly(PackedVector2Array([Vector2(-8, -4), Vector2(0, -7), Vector2(8, -4),
+				Vector2(9, 3), Vector2(0, 7), Vector2(-8, 4)]), ice)
+			_box(Rect2(2, -3, 4, 6), shade)
+			_eyes(Vector2(4, 0), Color("d4f7ff"), 1.7)
+		"frost_wisp":
+			_leaf(-1.5, 10.5, ice, accent)
+			_leaf(1.6, 10.5, ice, accent)
+			_poly(PackedVector2Array([Vector2(-8, 7), Vector2(-5, -5), Vector2(2, -8),
+				Vector2(8, -3), Vector2(7, 6), Vector2(2, 4), Vector2(-2, 9)]), ice)
+			_eyes(Vector2(3, 0), shade, 2.6)
+		"cosmic_ice":
+			draw_arc(Vector2.ZERO, 10.3, -0.7, 3.5, 20, INK, 3.1, true)
+			draw_arc(Vector2.ZERO, 10.3, -0.7, 3.5, 20, detail, 1.2, true)
+			_poly(PackedVector2Array([Vector2(-8, 3), Vector2(-5, -5), Vector2(1, -9),
+				Vector2(7, -5), Vector2(8, 4), Vector2(3, 8), Vector2(-2, 5), Vector2(-5, 9)]), ice)
+			_disc(Vector2(3, -1), 2.1, shade)
+			_disc(Vector2(9, -5), 1.1, accent)
+		"pixel_ice":
+			_pixel_ghost(ice, shade)
+			draw_rect(Rect2(-5, -9, 3, 2), accent)
+			draw_rect(Rect2(-6, 3, 3, 3), detail)
+		"ash_wisp":
+			ice = Color("c4cbd2")
+			_poly(PackedVector2Array([Vector2(-9, 6), Vector2(-6, -2), Vector2(-3, -8),
+				Vector2(0, -5), Vector2(5, -10), Vector2(7, -3), Vector2(9, 3),
+				Vector2(4, 7), Vector2(0, 5), Vector2(-4, 9)]), ice)
+			_poly(PackedVector2Array([Vector2(-4, 5), Vector2(-1, -1), Vector2(3, -5),
+				Vector2(5, 3), Vector2(1, 7)]), shade)
+			_eyes(Vector2(3, 0), Color("9de9f8"), 2.5)
+		"cold_jelly":
+			for index in range(4):
+				var x: float = -5.4 + float(index) * 3.6
+				_wire(Vector2(x, 2), Vector2(x + step * 1.1, 9.0 - float(index % 2)), ice, 1.5)
+			_poly(PackedVector2Array([Vector2(-9, 2), Vector2(-8, -4), Vector2(-4, -8),
+				Vector2(3, -9), Vector2(8, -5), Vector2(9, 2)]), ice)
+			draw_arc(Vector2(0, -1), 5.0, PI, TAU, 12, accent, 1.3, true)
+			_eyes(Vector2(2, -2), shade, 2.8)
+	# All six variants share an ice crystal, separate from the world's palette.
+	_draw_snowflake(Vector2(-2, 0), Color("e0f8fc"), 3.1)
+
+
+func _draw_cannon_actor(design: String, body: Color, shade: Color, accent: Color, detail: Color) -> void:
+	match design:
+		"laser_turret":
+			_box(Rect2(-8, -8, 13, 16), shade)
+			_box(Rect2(-6, -6, 11, 12), body)
+			_box(Rect2(0, -3, 10, 6), shade)
+			draw_rect(Rect2(7, -2, 3, 4), detail)
+			for y in [-5, 5]:
+				draw_line(Vector2(-5, y), Vector2(-1, y), accent, 1.2, true)
+		"plant_cannon":
+			for angle in [-2.6, -1.2, 1.2, 2.6]:
+				_leaf(angle, 10.3, shade, accent)
+			_disc(Vector2(-2, 0), 6.8, body)
+			_poly(PackedVector2Array([Vector2(-1, -4), Vector2(8, -5), Vector2(10, -2),
+				Vector2(10, 2), Vector2(8, 5), Vector2(-1, 4)]), body)
+			_disc(Vector2(8, 0), 2.8, shade)
+			_disc(Vector2(8, 0), 1.3, detail)
+		"orbital_cannon":
+			_poly(_regular(9.0, 6), shade)
+			_disc(Vector2(-2, 0), 5.4, body)
+			for side in [-1, 1]:
+				_box(Rect2(0, side * 4.5 - 1.5, 10, 3), body)
+				_disc(Vector2(9, side * 4.5), 1.2, detail)
+			draw_arc(Vector2(-2, 0), 7.0, 1.5, 4.8, 16, accent, 1.1, true)
+		"pixel_turret":
+			_box(Rect2(-8, -8, 12, 16), shade)
+			_box(Rect2(-6, -5, 11, 10), body)
+			_box(Rect2(1, -3, 9, 6), detail)
+			draw_rect(Rect2(8, -2, 2, 4), INK)
+			draw_rect(Rect2(-5, -4, 3, 3), accent)
+		"lava_cannon":
+			_poly(PackedVector2Array([Vector2(-10, 5), Vector2(-7, -6), Vector2(-2, -9),
+				Vector2(5, -7), Vector2(7, 5), Vector2(2, 9), Vector2(-6, 8)]), shade)
+			_poly(PackedVector2Array([Vector2(-1, -4), Vector2(9, -4), Vector2(10, 3),
+				Vector2(0, 5)]), body)
+			draw_line(Vector2(-5, -5), Vector2(-3, 1), detail, 2.0, true)
+			draw_line(Vector2(-3, 1), Vector2(-6, 5), accent, 1.2, true)
+			_disc(Vector2(8, 0), 2.3, detail)
+		"water_cannon":
+			_poly(PackedVector2Array([Vector2(-10, 0), Vector2(-7, -8), Vector2(0, -9),
+				Vector2(5, -5), Vector2(5, 5), Vector2(0, 9), Vector2(-7, 8)]), body)
+			for y in [-5, 0, 5]:
+				draw_line(Vector2(-7, y), Vector2(0, 0), accent, 1.0, true)
+			_box(Rect2(1, -3, 9, 6), shade)
+			_disc(Vector2(8, 0), 3.3, detail)
+			_disc(Vector2(8, 0), 1.7, accent)
+
+
+func _draw_teleport_actor(design: String, body: Color, shade: Color, accent: Color, detail: Color, step: float) -> void:
+	match design:
+		"hologram":
+			_poly(PackedVector2Array([Vector2(-7, 5), Vector2(-7, -5), Vector2(-3, -9),
+				Vector2(4, -9), Vector2(8, -4), Vector2(7, 6), Vector2(3, 4), Vector2(0, 8), Vector2(-3, 5)]), body)
+			for y in [-4, 0, 4]:
+				draw_line(Vector2(-5, y), Vector2(5, y), accent, 0.9, true)
+			_box(Rect2(-8, 9, 16, 2), shade)
+			_eyes(Vector2(3, -2), INK, 2.6)
+		"forest_wisp":
+			_leaf(-2.0, 10.0, shade, accent)
+			_leaf(-0.8, 10.0, shade, accent)
+			_poly(PackedVector2Array([Vector2(-8, 6), Vector2(-6, -5), Vector2(0, -8),
+				Vector2(7, -4), Vector2(8, 6), Vector2(2, 4), Vector2(-1, 9)]), body)
+			_disc(Vector2(-2, -1), 2.5, accent)
+			_eyes(Vector2(4, 0), INK, 2.7)
+		"phase_alien":
+			for side in [-1, 1]:
+				_wire(Vector2(-2, side * 5), Vector2(-7, side * 9), detail, 1.3)
+				_disc(Vector2(-7, side * 9), 1.2, accent)
+			_poly(PackedVector2Array([Vector2(-7, -5), Vector2(0, -8), Vector2(7, -5),
+				Vector2(9, 0), Vector2(5, 6), Vector2(0, 9), Vector2(-6, 5)]), body)
+			_eyes(Vector2(3, 0), INK, 3.0)
+			_eyes(Vector2(3, 0), accent, 3.0)
+		"pixel_phantom":
+			_pixel_ghost(body, INK)
+			draw_rect(Rect2(-6, 7, 3, 3), detail)
+			draw_rect(Rect2(5, -8, 3, 3), accent)
+		"phase_flame":
+			_poly(PackedVector2Array([Vector2(-9, 5), Vector2(-6, -1), Vector2(-7, -7),
+				Vector2(-2, -4), Vector2(2, -10), Vector2(5, -4), Vector2(8, -6),
+				Vector2(8, 3), Vector2(3, 8), Vector2(-2, 6), Vector2(-6, 9)]), detail)
+			_poly(PackedVector2Array([Vector2(-4, 4), Vector2(-2, -2), Vector2(3, -5),
+				Vector2(5, 2), Vector2(1, 7)]), accent)
+			_eyes(Vector2(3, 0), INK, 2.8)
+		"abyss_wisp":
+			for side in [-1, 1]:
+				_wire(Vector2(-3, side * 4), Vector2(-9, side * (7.0 + step)), detail, 1.4)
+				_disc(Vector2(-9, side * (7.0 + step)), 1.2, accent)
+			_poly(PackedVector2Array([Vector2(-7, 0), Vector2(-4, -7), Vector2(3, -8),
+				Vector2(8, -3), Vector2(9, 2), Vector2(4, 7), Vector2(-3, 6)]), body)
+			_disc(Vector2(2, -1), 3.5, shade)
+			_disc(Vector2(3, -1), 1.8, accent)
+	# Broken orbital arcs make this family recognizable across worlds.
+	for offset in [0.0, PI]:
+		draw_arc(Vector2.ZERO, 11.3, offset + 0.2, offset + 1.2, 10, INK, 3.0, true)
+		draw_arc(Vector2.ZERO, 11.3, offset + 0.2, offset + 1.2, 10, detail, 1.2, true)
+
+
+func _draw_spider_actor(design: String, body: Color, shade: Color, accent: Color, detail: Color, step: float) -> void:
+	# Authored for a 2x2 footprint: articulated legs, separate abdomen/head,
+	# world-specific carapace details and fangs. Only uniform fitting is used.
+	for side in [-1, 1]:
+		for index in range(4):
+			var x: float = -10.0 + float(index) * 6.5
+			var swing: float = step * (1.2 if index % 2 == 0 else -1.2)
+			var knee := Vector2(x - 3.0, float(side) * (13.0 + swing))
+			var foot := Vector2(x - 6.0 + swing, float(side) * 22.0)
+			if design == "pixel_spider":
+				# Orthogonal stepped legs belong to the pixel world.
+				_wire(Vector2(x, side * 6.0), Vector2(x, side * 13.0), body, 2.4)
+				_wire(Vector2(x, side * 13.0), Vector2(foot.x, side * 13.0), accent, 2.4)
+				_wire(Vector2(foot.x, side * 13.0), foot, accent, 2.4)
+			else:
+				_wire(Vector2(x, side * 5.0), knee, shade if design == "lava_spider" else body, 2.7)
+				_wire(knee, foot, detail if design == "robot_spider" else accent, 1.9)
+			if design == "robot_spider" or design == "orbital_spider":
+				_disc(knee, 1.9, detail)
+	match design:
+		"robot_spider":
+			_box(Rect2(-15, -10, 21, 20), shade)
+			_box(Rect2(-12, -8, 18, 16), body)
+			_box(Rect2(-9, -4, 10, 8), shade)
+			for x in [-7, -3]:
+				draw_line(Vector2(x, -3), Vector2(x, 3), accent, 1.4, true)
+			_disc(Vector2(12, 0), 6.8, shade)
+			_eyes(Vector2(14, 0), detail, 3.0)
+			for y in [-7, 7]:
+				_disc(Vector2(-10, y), 1.1, detail)
+		"jungle_spider":
+			_disc(Vector2(-5, 0), 12.0, body)
+			_poly(PackedVector2Array([Vector2(-13, 0), Vector2(-5, -7), Vector2(4, 0), Vector2(-5, 7)]), detail)
+			_wire(Vector2(-11, 0), Vector2(1, 0), shade, 1.0)
+			for side in [-1, 1]:
+				_wire(Vector2(-4, 0), Vector2(-7, side * 4.0), shade, 0.8)
+			_disc(Vector2(12, 0), 6.5, shade)
+			_eyes(Vector2(14, 0), accent, 3.1)
+			_disc(Vector2(9, -4), 1.0, detail)
+			_disc(Vector2(9, 4), 1.0, detail)
+		"orbital_spider":
+			_poly(PackedVector2Array([Vector2(-17, 0), Vector2(-11, -10), Vector2(1, -10), Vector2(7, 0), Vector2(1, 10), Vector2(-11, 10)]), shade)
+			draw_arc(Vector2(-5, 0), 7.7, 0.0, TAU, 28, detail, 1.8, true)
+			_disc(Vector2(-5, 0), 4.3, body)
+			_poly(PackedVector2Array([Vector2(-5, -3), Vector2(-2, 0), Vector2(-5, 3), Vector2(-8, 0)]), accent)
+			_disc(Vector2(13, 0), 6.2, body)
+			_disc(Vector2(15, 0), 3.0, accent)
+			_disc(Vector2(16, -1), 1.0, detail)
+		"pixel_spider":
+			_box(Rect2(-16, -10, 22, 20), shade)
+			_box(Rect2(-12, -8, 17, 16), body)
+			draw_rect(Rect2(-10, -5, 4, 4), detail)
+			draw_rect(Rect2(-4, 1, 4, 4), accent)
+			_box(Rect2(6, -6, 12, 12), detail)
+			draw_rect(Rect2(12, -4, 4, 3), INK)
+			draw_rect(Rect2(12, 1, 4, 3), INK)
+		"lava_spider":
+			_poly(PackedVector2Array([Vector2(-17, 0), Vector2(-12, -11), Vector2(-1, -10),
+				Vector2(7, 0), Vector2(-1, 10), Vector2(-12, 11)]), shade)
+			_wire(Vector2(-12, -6), Vector2(-5, 0), detail, 2.0)
+			_wire(Vector2(-5, 0), Vector2(-10, 8), detail, 2.0)
+			_wire(Vector2(-5, 0), Vector2(3, -3), accent, 1.4)
+			_poly(PackedVector2Array([Vector2(7, -6), Vector2(15, -7), Vector2(20, 0), Vector2(15, 7), Vector2(7, 6)]), body)
+			_eyes(Vector2(15, 0), accent, 3.0)
+		"web_crab":
+			_poly(PackedVector2Array([Vector2(-15, -7), Vector2(-5, -11), Vector2(10, -8),
+				Vector2(15, 0), Vector2(10, 8), Vector2(-5, 11), Vector2(-15, 7)]), body)
+			_poly(PackedVector2Array([Vector2(-9, 0), Vector2(-3, -6), Vector2(5, 0), Vector2(-3, 6)]), shade)
+			draw_arc(Vector2(-3, 0), 3.5, -1.8, 1.8, 12, detail, 1.2, true)
+			for side in [-1, 1]:
+				_wire(Vector2(9, side * 5.0), Vector2(16, side * 11.0), detail, 2.5)
+				_poly(PackedVector2Array([Vector2(14, side * 10), Vector2(20, side * 17),
+					Vector2(23, side * 8), Vector2(19, side * 10)]), detail)
+			_eyes(Vector2(12, 0), accent, 3.0)
+	if design != "web_crab":
+		for side in [-1, 1]:
+			_wire(Vector2(17, side * 3.0), Vector2(21, side * 5.0), detail, 1.5)
+			_wire(Vector2(21, side * 5.0), Vector2(21, side * 1.5), detail, 1.5)
+
+
+func _draw_poison_actor(design: String, body: Color, shade: Color, accent: Color, detail: Color, step: float) -> void:
+	var toxin: Color = _effect_color("poison")
+	match design:
+		"chemical_reactor":
+			_box(Rect2(-8, -6, 16, 14), shade)
+			_box(Rect2(-6, -4, 12, 10), body)
+			for x in [-5, 4]:
+				_box(Rect2(x - 1, -10, 3, 6), shade)
+			_disc(Vector2(0, 0), 3.5, toxin)
+			draw_line(Vector2(-7, 8), Vector2(7, 8), accent, 1.6, true)
+		"poison_mushroom":
+			_poly(PackedVector2Array([Vector2(-3, -1), Vector2(3, -1), Vector2(4, 9), Vector2(-4, 9)]), accent)
+			_poly(PackedVector2Array([Vector2(-10, 0), Vector2(-8, -5), Vector2(-3, -9),
+				Vector2(4, -9), Vector2(9, -5), Vector2(10, 0)]), body)
+			for dot in [Vector2(-4, -4), Vector2(2, -6), Vector2(6, -2)]:
+				_disc(dot, 1.4, detail)
+			draw_line(Vector2(-2, 3), Vector2(2, 3), shade, 1.0, true)
+		"gas_entity":
+			for offset in [Vector2(-6, -2), Vector2(0, -6), Vector2(6, -1), Vector2(3, 5), Vector2(-4, 5)]:
+				_disc(offset + Vector2(0, step * 0.4), 4.3, body)
+			_disc(Vector2.ZERO, 5.4, toxin)
+			_eyes(Vector2(2, 0), shade, 2.5)
+		"pixel_mushroom":
+			_box(Rect2(-3, -1, 6, 10), accent)
+			_poly(PackedVector2Array([Vector2(-10, 0), Vector2(-10, -5), Vector2(-6, -5),
+				Vector2(-6, -9), Vector2(6, -9), Vector2(6, -5), Vector2(10, -5), Vector2(10, 0)]), body)
+			draw_rect(Rect2(-5, -7, 3, 3), detail)
+			draw_rect(Rect2(3, -5, 3, 3), toxin)
+			draw_rect(Rect2(-2, 3, 1, 2), shade)
+			draw_rect(Rect2(1, 3, 1, 2), shade)
+		"sulfur_vent":
+			_poly(PackedVector2Array([Vector2(-10, 8), Vector2(-7, 0), Vector2(-4, -5),
+				Vector2(3, -5), Vector2(7, 1), Vector2(10, 8)]), shade)
+			_poly(PackedVector2Array([Vector2(-5, -2), Vector2(0, -5), Vector2(5, -2), Vector2(0, 1)]), toxin)
+			_disc(Vector2(-2, -7), 2.5, toxin)
+			_disc(Vector2(3, -9), 1.6, accent)
+			draw_line(Vector2(-4, 3), Vector2(-6, 7), detail, 1.6, true)
+		"toxic_anemone":
+			for index in range(7):
+				var angle: float = PI + float(index) * PI / 6.0
+				var end: Vector2 = Vector2.from_angle(angle) * 9.5 + Vector2(step * 0.5, -1)
+				_wire(Vector2(0, 5), end, detail, 1.9)
+				_disc(end, 1.2, toxin)
+			_poly(PackedVector2Array([Vector2(-8, 8), Vector2(-5, 2), Vector2(4, 2), Vector2(8, 8)]), body)
+			_disc(Vector2(0, 4), 3.4, toxin)
+
+
+func _pixel_ghost(body: Color, eye: Color) -> void:
+	_poly(PackedVector2Array([Vector2(-8, 7), Vector2(-8, -5), Vector2(-5, -5),
+		Vector2(-5, -9), Vector2(5, -9), Vector2(5, -5), Vector2(8, -5),
+		Vector2(8, 8), Vector2(4, 8), Vector2(4, 5), Vector2(0, 5),
+		Vector2(0, 9), Vector2(-4, 9), Vector2(-4, 7)]), body)
+	draw_rect(Rect2(-4, -4, 3, 4), eye)
+	draw_rect(Rect2(3, -4, 3, 4), eye)
+
+
+func _draw_snowflake(center: Vector2, color: Color, radius: float) -> void:
+	for index in range(3):
+		var along := Vector2.from_angle(float(index) * PI / 3.0) * radius
+		draw_line(center - along, center + along, INK, 2.8, true)
+		draw_line(center - along, center + along, color, 1.0, true)
 
 
 func _draw_themed_core(body: Color, shade: Color, accent: Color, detail: Color) -> void:

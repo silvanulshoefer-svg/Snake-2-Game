@@ -8,6 +8,7 @@ var _steps_since_turn: int = 0
 func _init(random_seed: int = -1) -> void:
 	super(random_seed)
 	enemy_id = "beetle"
+	body_size = Vector2i(2, 2)
 
 
 func _after_spawn(_rules) -> void:
@@ -33,15 +34,19 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 
 
 func _plan(rules) -> void:
+	var directions: Array[Vector2i] = []
+	var perpendicular := Vector2i(-heading.y, heading.x)
 	if _steps_since_turn >= Balance.BEETLE_TURN_STEPS:
-		var perpendicular := Vector2i(-heading.y, heading.x)
 		if _random.randi_range(0, 1) == 1:
 			perpendicular = -perpendicular
-		for direction: Vector2i in [perpendicular, -perpendicular]:
-			if _can_move(cell + direction, rules):
-				heading = direction
-				break
+		directions.assign([perpendicular, -perpendicular, heading, -heading])
 		_steps_since_turn = 0
-	if not rules.board.contains(cell + heading):
-		heading = -heading
-	next_cell = cell + heading
+	else:
+		directions.assign([heading, -heading, perpendicular, -perpendicular])
+	# Keep the visible body orientation until the announced step is committed.
+	# Every candidate checks all four destination cells, including edge turns.
+	for direction: Vector2i in directions:
+		if _can_move(cell + direction, rules, true, direction):
+			next_cell = cell + direction
+			return
+	next_cell = cell
