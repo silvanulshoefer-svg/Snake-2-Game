@@ -222,7 +222,7 @@ func test_clear_and_reserved_rounds_discard_effects_and_targets() -> void:
 		var empty: Dictionary = director.snapshot()
 		_expect(empty.enemy_id.is_empty() and empty.effect_cells.is_empty() and empty.danger_cells.is_empty() and director.reserved_cells().is_empty(), "Clear removes trails, attacks, actor and food reservations.")
 		_expect(not director.status_at(Vector2i(2, 2)).frost and not director.status_at(Vector2i(2, 2)).web, "Clear releases all status sources.")
-		for reserved_round in [10, 17, 19, 20]:
+		for reserved_round in [10, 20]:
 			director.start_round(number, rules)
 			director.start_round(reserved_round, rules)
 			_expect(director.snapshot().enemy_id.is_empty() and director.snapshot().effect_cells.is_empty(), "Unrequested and boss rounds must discard previous effects and remain empty.")

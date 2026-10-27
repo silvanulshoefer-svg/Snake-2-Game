@@ -57,6 +57,7 @@ var message: String = ""
 var message_error: bool = false
 var database_error: String = ""
 var elapsed: float = 0.0
+var gravity_active: bool = false
 var control_effects = ControlEffects.new()
 var frost_remaining: float:
 	get: return control_effects.frost_remaining
@@ -116,6 +117,20 @@ func _exit_tree() -> void:
 
 func step_seconds() -> float:
 	return float(STEP_SECONDS.get(difficulty, 0.12))
+
+func movement_step_seconds() -> float:
+	# A contact-derived multiplier has one owner and cannot accumulate. The
+	# original difficulty interval remains available to every earlier actor.
+	return step_seconds() / EnemyBalance.GRAVITY_SPEED_FACTOR if mode == "roguelike" and gravity_active else step_seconds()
+
+func _set_gravity_active(active: bool) -> void:
+	if gravity_active == active:
+		return
+	var previous_interval: float = movement_step_seconds()
+	gravity_active = active
+	# Preserve progress along the current raster edge, including activation
+	# and expiry between two steps. Never edit or replay the input queue.
+	elapsed *= movement_step_seconds() / previous_interval
 
 func _legacy_source() -> String:
 	if not import_legacy_scores:
@@ -449,9 +464,10 @@ func _advance_roguelike(seconds: float) -> void:
 	_apply_enemy_status()
 	# The clock consumes full real time. Movement and enemy attacks retain the
 	# one-step hitch cap; web hold/immunity also consume the real-time remainder.
-	var simulation: float = minf(seconds, step_seconds()) if rules.phase == RulesScript.Phase.RUNNING else 0.0
+	var simulation: float = minf(seconds, movement_step_seconds()) if rules.phase == RulesScript.Phase.RUNNING else 0.0
 	var consumed: float = 0.0
 	var moved: bool = false
+	var gravity_in_frame: bool = gravity_active
 	if enemy_director.hits_snake(rules.snake.cells):
 		_fail_from_enemy()
 		return
@@ -459,7 +475,7 @@ func _advance_roguelike(seconds: float) -> void:
 	while consumed < simulation:
 		var slice: float = minf(simulation - consumed, round_manager.remaining_seconds)
 		if not moved and not control_effects.movement_stopped():
-			slice = minf(slice, maxf(0.0, step_seconds() - elapsed))
+			slice = minf(slice, maxf(0.0, movement_step_seconds() - elapsed))
 		if enemy_director.enemy != null:
 			slice = minf(slice, maxf(0.000000001, float(enemy_director.snapshot()["phase_left"])))
 		if frost_remaining > 0.0:
@@ -486,8 +502,8 @@ func _advance_roguelike(seconds: float) -> void:
 				return
 			_apply_enemy_pickups()
 			_apply_enemy_status()
-		if not moved and not control_effects.movement_stopped() and elapsed + 0.000000001 >= step_seconds():
-			elapsed = maxf(0.0, elapsed - step_seconds())
+		if not moved and not control_effects.movement_stopped() and elapsed + 0.000000001 >= movement_step_seconds():
+			elapsed = maxf(0.0, elapsed - movement_step_seconds())
 			moved = true
 			var previous: Array[Vector2i] = rules.snake.cells.duplicate()
 			var old_score: int = rules.score
@@ -510,6 +526,11 @@ func _advance_roguelike(seconds: float) -> void:
 			_apply_enemy_status()
 		elif slice <= 0.0:
 			break
+		gravity_in_frame = gravity_in_frame or gravity_active
+		if moved and gravity_in_frame:
+			# Entering a faster field after the frame's one allowed Snake step
+			# must not bank multiple future steps during a slow/stalled frame.
+			elapsed = minf(elapsed, movement_step_seconds())
 	round_manager.advance_time(maxf(0.0, seconds - consumed))
 	if _finish_timed_round():
 		return
@@ -529,12 +550,15 @@ func _advance_enemy_status(seconds: float) -> void:
 func _apply_enemy_status() -> void:
 	if mode == "roguelike" and screen == "playing" and rules.phase == RulesScript.Phase.RUNNING:
 		var was_stopped: bool = control_effects.movement_stopped()
-		control_effects.apply_contacts(rules, enemy_director.status_at(rules.snake.head))
+		var contacts: Dictionary = enemy_director.status_at(rules.snake.head)
+		_set_gravity_active(bool(contacts.get("gravity", false)))
+		control_effects.apply_contacts(rules, contacts)
 		if not was_stopped and control_effects.movement_stopped():
 			board_view.hold_grid_pose(rules)
 
 func _clear_enemy_status() -> void:
 	control_effects.clear(rules)
+	_set_gravity_active(false)
 
 func _apply_enemy_pickups() -> void:
 	if mode != "roguelike" or screen != "playing" or rules.phase != RulesScript.Phase.RUNNING:
@@ -610,6 +634,6 @@ func _process(delta: float) -> void:
 	if automatic_ticks:
 		advance(0.0 if _ignore_frame_time else delta)
 	_ignore_frame_time = false
-	var alpha: float = elapsed / step_seconds() if screen in ["playing", "pause"] and rules.phase != RulesScript.Phase.WON else 1.0
+	var alpha: float = elapsed / movement_step_seconds() if screen in ["playing", "pause"] and rules.phase != RulesScript.Phase.WON else 1.0
 	board_view.present(rules, alpha)
 	_present_enemies()

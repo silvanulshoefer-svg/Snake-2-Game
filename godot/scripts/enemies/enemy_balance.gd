@@ -5,7 +5,7 @@ extends RefCounted
 const ROUND_ENEMIES: Dictionary = {1: "mine", 2: "beetle", 3: "chaser", 4: "bomb", 5: "thief",
 	6: "frost", 7: "laser", 8: "teleport", 9: "spider", 11: "poison",
 	12: "electric_beetle", 13: "projectile_hunter", 14: "rammer",
-	15: "shadow_snake", 16: "illusionist"}
+	15: "shadow_snake", 16: "illusionist", 17: "arsonist", 18: "gravity_core", 19: "summoner"}
 const VISUAL_SCALE: float = 1.35
 const MOBILE_SPEED_FACTOR: float = 1.5
 const MIN_MOVE_WARNING_SECONDS: float = 0.45
@@ -88,6 +88,39 @@ const FAKE_APPLE_LIFETIME_SECONDS: float = 6.5
 const FAKE_APPLE_MAX_COUNT: int = 6
 const FAKE_APPLE_BATCH_COUNT: int = 2
 const FAKE_APPLE_SHRINK_SEGMENTS: int = 3
+
+# Rounds 17–19. Earlier actors retain their existing values and rules.
+const ENDGAME_ESCAPE_STEPS: int = 12
+const ENDGAME_ESCAPE_SEARCH_LIMIT: int = 5000
+const ENDGAME_PLACEMENT_ATTEMPTS: int = 24
+const ARSONIST_STEP_SECONDS: float = 0.22
+const ARSONIST_TURN_STEPS: int = 3
+const ARSONIST_ATTACK_INTERVAL_SECONDS: float = 1.3
+const ARSONIST_WARNING_SECONDS: float = 0.85
+const ARSONIST_FIELD_SECONDS: float = 3.3
+const ARSONIST_MAX_FIELDS: int = 48
+const ARSONIST_PATCHES_PER_ATTACK: int = 2
+const ARSONIST_PATTERN_ATTEMPTS: int = 12
+const ARSONIST_PATTERN_RADIUS: int = 4
+const ARSONIST_LINE_MIN_LENGTH: int = 3
+const ARSONIST_LINE_MAX_LENGTH: int = 5
+const GRAVITY_FIELD_RADIUS: int = 3
+const GRAVITY_FIELD_INTERVAL_SECONDS: float = 4.0
+const GRAVITY_WARNING_SECONDS: float = 0.9
+const GRAVITY_FIELD_SECONDS: float = 2.8
+const GRAVITY_RELOCATE_SECONDS: float = 6.0
+const GRAVITY_RELOCATE_WARNING_SECONDS: float = 1.1
+const GRAVITY_SPEED_FACTOR: float = 1.45
+const SUMMONER_STEP_SECONDS: float = 0.75
+const SUMMONER_TURN_STEPS: int = 2
+const SUMMONER_INITIAL_INTERVAL_SECONDS: float = 2.8
+const SUMMONER_FINAL_INTERVAL_SECONDS: float = 1.25
+const SUMMONER_RAMP_SECONDS: float = 32.0
+const SUMMONER_WARNING_SECONDS: float = 0.9
+const SUMMONER_CREATURE_LIFETIME_SECONDS: float = 8.0
+const SUMMONER_CREATURE_STEP_SECONDS: float = 0.55
+const SUMMONER_MAX_CREATURES: int = 6
+const SUMMONER_INITIAL_MAX_CREATURES: int = 2
 
 
 static func enemy_id_for_round(number: int) -> String:
@@ -178,6 +211,30 @@ static func parameters_for(enemy_id: String) -> Dictionary:
 				"fake_lifetime_seconds": FAKE_APPLE_LIFETIME_SECONDS,
 				"max_fake_apples": FAKE_APPLE_MAX_COUNT, "batch_count": FAKE_APPLE_BATCH_COUNT,
 				"shrink_segments": FAKE_APPLE_SHRINK_SEGMENTS})
+		"arsonist":
+			result["minimum_move_warning_seconds"] = ARSONIST_STEP_SECONDS
+			result.merge({"step_seconds": ARSONIST_STEP_SECONDS, "turn_steps": ARSONIST_TURN_STEPS,
+				"attack_interval_seconds": ARSONIST_ATTACK_INTERVAL_SECONDS,
+				"attack_warning_seconds": ARSONIST_WARNING_SECONDS, "field_seconds": ARSONIST_FIELD_SECONDS,
+				"max_fields": ARSONIST_MAX_FIELDS, "patches_per_attack": ARSONIST_PATCHES_PER_ATTACK,
+				"pattern_attempts": ARSONIST_PATTERN_ATTEMPTS, "pattern_radius": ARSONIST_PATTERN_RADIUS,
+				"line_min_length": ARSONIST_LINE_MIN_LENGTH, "line_max_length": ARSONIST_LINE_MAX_LENGTH})
+		"gravity_core":
+			result.merge({"field_radius": GRAVITY_FIELD_RADIUS, "field_interval_seconds": GRAVITY_FIELD_INTERVAL_SECONDS,
+				"field_warning_seconds": GRAVITY_WARNING_SECONDS, "field_seconds": GRAVITY_FIELD_SECONDS,
+				"relocate_seconds": GRAVITY_RELOCATE_SECONDS, "relocate_warning_seconds": GRAVITY_RELOCATE_WARNING_SECONDS,
+				"speed_factor": GRAVITY_SPEED_FACTOR})
+		"summoner":
+			result["minimum_move_warning_seconds"] = SUMMONER_STEP_SECONDS
+			result.merge({"step_seconds": SUMMONER_STEP_SECONDS, "turn_steps": SUMMONER_TURN_STEPS,
+				"initial_interval_seconds": SUMMONER_INITIAL_INTERVAL_SECONDS,
+				"final_interval_seconds": SUMMONER_FINAL_INTERVAL_SECONDS, "ramp_seconds": SUMMONER_RAMP_SECONDS,
+				"summon_warning_seconds": SUMMONER_WARNING_SECONDS, "creature_lifetime_seconds": SUMMONER_CREATURE_LIFETIME_SECONDS,
+				"creature_step_seconds": SUMMONER_CREATURE_STEP_SECONDS, "max_creatures": SUMMONER_MAX_CREATURES,
+				"initial_max_creatures": SUMMONER_INITIAL_MAX_CREATURES})
+	if enemy_id in ["arsonist", "gravity_core", "summoner"]:
+		result.merge({"escape_steps": ENDGAME_ESCAPE_STEPS, "escape_search_limit": ENDGAME_ESCAPE_SEARCH_LIMIT,
+			"placement_attempts": ENDGAME_PLACEMENT_ATTEMPTS})
 	if enemy_id in ["frost", "laser", "teleport", "spider", "poison"]:
 		result.merge({"escape_steps": ADVANCED_ESCAPE_STEPS,
 			"mobile_safe_forward_cells": ADVANCED_MOBILE_SAFE_FORWARD_CELLS,
