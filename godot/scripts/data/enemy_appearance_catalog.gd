@@ -3,13 +3,16 @@ extends RefCounted
 ## Cosmetic metadata only: every world shares each type's actual cell footprint.
 
 const ENEMY_IDS := ["mine", "beetle", "chaser", "bomb", "thief",
-	"frost", "laser", "teleport", "spider", "poison"]
+	"frost", "laser", "teleport", "spider", "poison",
+	"electric_beetle", "projectile_hunter", "rammer", "shadow_snake", "illusionist"]
 const BACKGROUND_IDS := ["classic", "garden", "starlight", "paper", "dusk", "lagoon"]
 const ENEMY_LABELS := {
 	"mine": "Stachelmine", "beetle": "Wanderkäfer", "chaser": "Verfolger",
 	"bomb": "Zeitbombe", "thief": "Apfeldieb",
 	"frost": "Frostgeist", "laser": "Laserwächter", "teleport": "Teleportgeist",
 	"spider": "Netzspinne", "poison": "Giftpilz",
+	"electric_beetle": "Elektrokäfer", "projectile_hunter": "Projektiljäger",
+	"rammer": "Rammbock", "shadow_snake": "Schatten-Schlange", "illusionist": "Illusionist",
 }
 const WORLDS := {
 	"classic": {"label": "Cyber Neon", "body": Color("3ca9be"),
@@ -111,6 +114,46 @@ const VARIANTS := {
 		"paper": {"design": "pixel_mushroom", "label": "Pixel-Pilz"},
 		"dusk": {"design": "sulfur_vent", "label": "Schwefelquelle"},
 		"lagoon": {"design": "toxic_anemone", "label": "Giftige Seeanemone"},
+	},
+	"electric_beetle": {
+		"classic": {"design": "coil_scarab", "label": "Spulen-Roboterkäfer"},
+		"garden": {"design": "storm_firefly", "label": "Blitz-Leuchtkäfer"},
+		"starlight": {"design": "ion_drone", "label": "Ionen-Drohne"},
+		"paper": {"design": "pixel_sparkbug", "label": "Pixel-Blitzkäfer"},
+		"dusk": {"design": "voltaic_scarab", "label": "Glühender Lavakäfer"},
+		"lagoon": {"design": "electric_eel", "label": "Zitteraal"},
+	},
+	"projectile_hunter": {
+		"classic": {"design": "mobile_gunbot", "label": "Mobiles Robotergeschütz"},
+		"garden": {"design": "seed_stalker", "label": "Samen-Jäger"},
+		"starlight": {"design": "plasma_sentry", "label": "Plasma-Drohne"},
+		"paper": {"design": "pixel_gunner", "label": "Pixel-Kanone"},
+		"dusk": {"design": "fire_spitter", "label": "Feuerwerfer"},
+		"lagoon": {"design": "spiny_puffer", "label": "Kugelfisch"},
+	},
+	"rammer": {
+		"classic": {"design": "siege_robot", "label": "Sturm-Kampfroboter"},
+		"garden": {"design": "jungle_rhino", "label": "Nashorn"},
+		"starlight": {"design": "asteroid_beast", "label": "Asteroidenwesen"},
+		"paper": {"design": "pixel_golem", "label": "Pixel-Golem"},
+		"dusk": {"design": "magma_golem", "label": "Lavagolem"},
+		"lagoon": {"design": "armored_crab", "label": "Panzerkrabbe"},
+	},
+	"shadow_snake": {
+		"classic": {"design": "cyber_serpent", "label": "Cyber-Schlange"},
+		"garden": {"design": "jungle_serpent", "label": "Riesenschlange"},
+		"starlight": {"design": "alien_worm", "label": "Alien-Wurm"},
+		"paper": {"design": "pixel_serpent", "label": "Pixel-Schlange"},
+		"dusk": {"design": "lava_worm", "label": "Lavawurm"},
+		"lagoon": {"design": "sea_serpent", "label": "Seeschlange"},
+	},
+	"illusionist": {
+		"classic": {"design": "holo_trickster", "label": "Hologramm-Illusionist"},
+		"garden": {"design": "woodland_spirit", "label": "Waldgeist"},
+		"starlight": {"design": "cosmic_mage", "label": "Kosmischer Magier"},
+		"paper": {"design": "pixel_wizard", "label": "Pixel-Zauberer"},
+		"dusk": {"design": "fire_demon", "label": "Feuerdämon"},
+		"lagoon": {"design": "deepsea_ghost", "label": "Tiefseegeist"},
 	},
 }
 

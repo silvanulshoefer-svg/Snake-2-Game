@@ -12,8 +12,14 @@ const Laser = preload("res://scripts/enemies/laser_enemy.gd")
 const Teleport = preload("res://scripts/enemies/teleport_enemy.gd")
 const Spider = preload("res://scripts/enemies/spider_enemy.gd")
 const Poison = preload("res://scripts/enemies/poison_enemy.gd")
+const ElectricBeetle = preload("res://scripts/enemies/electric_beetle_enemy.gd")
+const ProjectileHunter = preload("res://scripts/enemies/projectile_hunter_enemy.gd")
+const Rammer = preload("res://scripts/enemies/rammer_enemy.gd")
+const ShadowSnake = preload("res://scripts/enemies/shadow_snake_enemy.gd")
+const Illusionist = preload("res://scripts/enemies/illusionist_enemy.gd")
 var enemy: RefCounted = null
 var actors: Array[RefCounted] = []
+var player_step_seconds: float = 0.12
 var _random := RandomNumberGenerator.new()
 var _round: int = 0
 var _round_elapsed: float = 0.0
@@ -38,6 +44,11 @@ func _create_actor(id: String):
 		"teleport": return Teleport.new(seed_value)
 		"spider": return Spider.new(seed_value)
 		"poison": return Poison.new(seed_value)
+		"electric_beetle": return ElectricBeetle.new(seed_value)
+		"projectile_hunter": return ProjectileHunter.new(seed_value)
+		"rammer": return Rammer.new(seed_value)
+		"shadow_snake": return ShadowSnake.new(seed_value)
+		"illusionist": return Illusionist.new(seed_value)
 	return null
 
 func start_round(number: int, rules) -> void:
@@ -46,7 +57,12 @@ func start_round(number: int, rules) -> void:
 	enemy = _create_actor(Balance.enemy_id_for_round(number))
 	if enemy != null:
 		actors.append(enemy)
+		_configure_actor(enemy)
 		enemy.start(rules)
+
+func _configure_actor(actor) -> void:
+	if actor.has_method("set_player_step_seconds"):
+		actor.set_player_step_seconds(player_step_seconds)
 
 func clear() -> void:
 	actors.clear()
@@ -92,6 +108,7 @@ func advance_time(delta: float, rules, round_elapsed_seconds: float = -1.0,
 		return result
 	for actor in actors:
 		_set_other_occupancy(actor)
+		_configure_actor(actor)
 		if actor.has_method("set_snake_stopped"):
 			actor.set_snake_stopped(snake_stopped)
 		var events: Dictionary = actor.advance_time(delta, rules)
@@ -116,6 +133,15 @@ func status_at(head: Vector2i) -> Dictionary:
 			var contact: Dictionary = actor.status_at(head)
 			result["frost"] = bool(result["frost"]) or bool(contact.get("frost", false))
 			result["web"] = bool(result["web"]) or bool(contact.get("web", false))
+	return result
+
+func resolve_head_contact(rules) -> Dictionary:
+	# Fake apples are head pickups, never hazards for trailing body segments.
+	# Consumption belongs to one explicit boundary, including after a Snake step.
+	var result: Dictionary = {"shrink_segments": 0}
+	for actor in actors:
+		if actor.has_method("consume_head_contact"):
+			result["shrink_segments"] += actor.consume_head_contact(rules.snake.head)
 	return result
 
 func reserved_cells() -> Array[Vector2i]:

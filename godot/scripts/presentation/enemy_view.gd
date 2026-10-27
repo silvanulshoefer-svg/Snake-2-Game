@@ -5,6 +5,7 @@ extends Node2D
 const Catalog = preload("res://scripts/data/enemy_appearance_catalog.gd")
 const Layout = preload("res://scripts/presentation/board_layout.gd")
 const Balance = preload("res://scripts/enemies/enemy_balance.gd")
+const LateArt = preload("res://scripts/presentation/late_enemy_art.gd")
 const WARNING := Color("f8d181")
 const DANGER := Color("ff8c91")
 const FRIENDLY := Color("8de2cd")
@@ -204,8 +205,10 @@ func _actor_geometry(cell: Vector2i, state: Dictionary = {}) -> Dictionary:
 		state = _snapshot
 	var angle: float = 0.0
 	var enemy_id: String = String(state.get("enemy_id", ""))
-	if enemy_id in ["beetle", "chaser", "thief", "frost", "spider"]:
+	if enemy_id in ["beetle", "chaser", "thief", "frost", "spider", "electric_beetle", "projectile_hunter", "rammer"]:
 		var heading: Vector2i = state.get("heading", Vector2i.RIGHT)
+		if enemy_id == "projectile_hunter" and String(state.get("phase", "")) in ["attack_warning", "attack_active"]:
+			heading = state.get("attack_axis", heading)
 		if heading != Vector2i.ZERO:
 			angle = Vector2(heading).angle()
 	elif enemy_id == "laser":
@@ -216,10 +219,19 @@ func _actor_geometry(cell: Vector2i, state: Dictionary = {}) -> Dictionary:
 		Rect2(-11.5, -11.5, 23.0, 23.0))
 	var scale_factor: float = Balance.VISUAL_SCALE
 	var body_rect: Rect2 = _body_rect(state)
+	if enemy_id == "shadow_snake":
+		# Bent snakes are rendered segment by segment inside these exact cells.
+		# Their union's bounding box is descriptive, never a filled hitbox.
+		return {"actor_scale": 1.0, "actor_angle": 0.0, "actor_center": body_rect.get_center(),
+			"local_body_bounds": Rect2(-body_rect.size * 0.5, body_rect.size),
+			"body_rect": body_rect, "body_cells": _body_cells(state), "long_chaser": false,
+			"actor_rect": body_rect}
 	var enlarged: bool = _body_cells(state).size() > 1
 	var long_chaser: bool = enemy_id == "chaser" and enlarged
 	if long_chaser:
 		local_bounds = LONG_CHASER_BOUNDS
+	elif enemy_id in LateArt.IDS:
+		local_bounds = LateArt.RAMMER_BOUNDS if enemy_id == "rammer" else LateArt.BODY_BOUNDS
 	if enlarged:
 		# Fit once, uniformly, inside the actual occupied area. The old 1.35
 		# decorative overhang applies only to unchanged single-cell actors.
@@ -289,12 +301,15 @@ func _draw() -> void:
 				var enemy_id: String = String(state.get("enemy_id", ""))
 				var urgent: bool = phase == "countdown" and bool(state.get("urgent", false))
 				var cell: Vector2i = region["cell"]
+				if enemy_id == "shadow_snake":
+					LateArt.draw_shadow(self, state, _appearance)
+					continue
 				draw_set_transform(region["actor_center"], float(region["actor_angle"]),
 					Vector2.ONE * float(region["actor_scale"]))
 				if region["long_chaser"]:
 					_draw_long_chaser(String(_appearance["design"]), float(state.get("time", seconds)))
 				else:
-					_draw_actor(String(_appearance["design"]), float(state.get("time", seconds)))
+					_draw_actor(String(_appearance["design"]), float(state.get("time", seconds)), state)
 				draw_set_transform(Vector2.ZERO)
 				# Keep the exact footprint visible without running cell borders
 				# through eyes, head and the newly connected multi-cell body.
@@ -340,6 +355,9 @@ func _draw_attack_mark(rect: Rect2, cell: Vector2i, active: bool, pulse: float, 
 		state = _snapshot
 	var enemy_id: String = String(state.get("enemy_id", ""))
 	var phase: String = String(state.get("phase", "waiting"))
+	if enemy_id in LateArt.IDS:
+		LateArt.draw_attack(self, rect, cell, active, pulse, state, _appearance)
+		return
 	if enemy_id == "laser" and phase in ["attack_warning", "attack_active"]:
 		var axis: Vector2i = state.get("attack_axis", Vector2i.RIGHT)
 		var along: Vector2 = Vector2(axis).normalized()
@@ -370,6 +388,9 @@ func _draw_effect(region: Dictionary, pulse: float) -> void:
 	var rect: Rect2 = region["rect"]
 	var center: Vector2 = rect.get_center()
 	var kind: String = String(region.get("effect_kind", ""))
+	if kind in ["projectile", "fake_apple"]:
+		LateArt.draw_effect(self, region, pulse, _appearance)
+		return
 	var active: bool = String(region.get("phase", "active")) == "active"
 	var color: Color = _effect_color(kind)
 	var remaining: float = maxf(0.0, float(region.get("remaining", 0.0)))
@@ -498,7 +519,11 @@ func _draw_intent(cell: Vector2i, next_cell: Vector2i, enemy_id: String, body_re
 	draw_polyline(points, FRIENDLY if enemy_id == "thief" else RIM, 1.2, true)
 
 
-func _draw_actor(design: String, seconds: float) -> void:
+func _draw_actor(design: String, seconds: float, state: Dictionary = {}) -> void:
+	var enemy_id: String = String(_appearance.get("enemy_id", ""))
+	if enemy_id in LateArt.IDS:
+		LateArt.draw_actor(self, enemy_id, _appearance, seconds, _snapshot if state.is_empty() else state)
+		return
 	var body: Color = _appearance["body"]
 	var shade: Color = _appearance["shade"]
 	var accent: Color = _appearance["accent"]

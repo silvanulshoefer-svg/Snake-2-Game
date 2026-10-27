@@ -6,7 +6,7 @@ Robin und Silvan entwickeln als Zweiergruppe für den Informatikunterricht eine 
 
 Klickt im Hauptmenü auf das gesamte **SNAKE-Banner** mit der Schlange, um **Klassisch** oder **Roguelike (20 Runden)** auszuwählen. Die Auswahl ist markiert und führt zurück ins Hauptmenü. Dort zeigt das Banner den gewählten Modus; **Spielen** startet ihn. Das Banner ist auch per Tastatur erreichbar. Die Auswahl bleibt in der vorhandenen `user://appearance.cfg` unter `[game] mode` gespeichert; ältere Dateien starten weiterhin klassisch. Bei einem Speicherfehler gilt die Auswahl für die Sitzung und eine Meldung informiert darüber.
 
-Der klassische Modus und seine SQLite-Highscores bleiben erhalten. Im Roguelike überlebt ihr genau 20 zeitgesteuerte Runden. Runden 1–9 und 11 enthalten jeweils einen eigenen Gegner; 10 und 20 bleiben für spätere Bosse reserviert, 12–19 bleiben ohne Gegner. Bosskämpfe, Shop und Power-ups sind noch nicht enthalten. Ein **roter Apfel** kennzeichnet die Rundenäpfel, eine **goldene Apfelmünze** das Guthaben, sowohl im HUD als auch auf dem Rundenabschluss.
+Der klassische Modus und seine SQLite-Highscores bleiben erhalten. Im Roguelike überlebt ihr genau 20 zeitgesteuerte Runden. Runden 1–9 und 11–16 enthalten jeweils einen eigenen Gegnertyp; 10 und 20 bleiben für spätere Bosse reserviert, 17–19 bleiben ohne Gegner. Bosskämpfe, Shop und Power-ups sind noch nicht enthalten. Ein **roter Apfel** kennzeichnet die Rundenäpfel, eine **goldene Apfelmünze** das Guthaben, sowohl im HUD als auch auf dem Rundenabschluss.
 
 | Runden | Dauer pro Runde |
 |---|---|
@@ -57,6 +57,18 @@ Neue Gegner spawnen mit Abstand zum Kopf auf freien Feldern; ein inzwischen bele
 Die Körper aller fünf neuen Gegner sind nach ihrer Spawnwarnung tödlich und entsprechend markiert. Neue Gefahren prüfen freien Platz und einen kurzen sicheren Ausweg; bei fehlendem Raum werden Angriffe verschoben oder ausgelassen. Das ist eine begrenzte technische Sicherheitsprüfung, keine Garantie für jede spätere Spielerroute. Jeder Typ besitzt sechs eigene Weltvarianten mit passenden Effekten; die Mechanik bleibt identisch. Runde 10, Rundendauern, Hintergründe und Highscore-Speicherung bleiben erhalten.
 
 Alle Werte stehen in [enemy_balance.gd](godot/scripts/enemies/enemy_balance.gd). Verhalten, Sicherheitsgrenzen, Parameter und manuelle Prüfung: [godot/ENEMIES.md](godot/ENEMIES.md). Tatsächliche Tests: [godot/TESTING.md](godot/TESTING.md). Mit «commit push and merge» hat der Nutzer am 27.10.2026 den aktuellen Stand allgemein freigegeben (ADV-03, REWORK-04, SPIDER-02). Konkrete Testmethoden, Geräte und Dauer wurden nicht genannt; die vorgeschlagenen Einzelprüfungen gelten dadurch nicht als nachgewiesen.
+
+### Neue Gegner in Runde 12–16 – 27.10.2026
+
+| Runde | Gegner | Verhalten |
+|---|---|---|
+| 12 | Elektrokäfer | Schneller 2×2-Körper. Hält beim Aufladen an und warnt 0,85 s vor dem umlaufenden elektrischen Ring; dieser ist 0,45 s tödlich. Körper und Ring ergeben maximal 4×4 Felder. |
+| 13 | Projektiljäger | Beweglicher 2×2-Jäger. Markiert während 0,7 s seine vier möglichen Schussbahnen und zielt auf den aktuellen Kopf. Beim Schuss wird eine Rasterrichtung festgelegt; bis zu fünf eigenständig fliegende Geschosse verlassen am Rand das Brett. |
+| 14 | Rammbock | Drei Felder lang, zwei breit. Warnt eine Sekunde vor seiner Drehung und gesamten Sturmspur; stürmt dann bis zu neun Zellen mit festgelegter Richtung und erholt sich kurz. |
+| 15 | Schatten-Schlange | Eigene fünf Startsegmente, erkennbarer Kopf und Schwanz. Sucht Äpfel ungefähr im Spielertempo, wächst beim Fressen und erzeugt neue Nahrung. Ihr gesamter Körper ist tödlich; ihre Äpfel zählen nicht für euch. |
+| 16 | Illusionist | Langsamer 2×2-Körper erzeugt bis zu sechs falsche Äpfel mit violetter Aura. Kopfkontakt entfernt drei Schwanzsegmente bis mindestens Länge drei, ohne Punkte oder Guthaben zu verändern. Unberührte Fakes verschwinden nach 6,5 s. |
+
+Alle fünf erhalten je sechs eigene Weltformen und passende Angriffszeichen. Die vorhandene **Teststart: Runde wählen**-Hilfe startet direkt die gewünschte Runde. Parameter, genaue Rasterregeln und Prüfanleitung: [godot/ENEMIES.md](godot/ENEMIES.md). Technische Ergebnisse: [godot/TESTING.md](godot/TESTING.md). Mit «commit push and merge» hat der Nutzer am 27.10.2026 den aktuellen Stand allgemein freigegeben (LATE-03/GIT-06). Konkrete Geräte, Dauer und Einzelmethoden wurden nicht mitgeteilt; die vorgeschlagenen Einzelprüfungen gelten dadurch nicht als nachgewiesen.
 
 ## Godot: sechs Themenskins, Themenwelten und freie Farben
 

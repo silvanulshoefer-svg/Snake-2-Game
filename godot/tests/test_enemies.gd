@@ -97,7 +97,8 @@ func test_only_configured_rounds_have_one_type() -> void:
 	var rules = _rules()
 	var director = Director.new(10)
 	var ids: Dictionary = {1: "mine", 2: "beetle", 3: "chaser", 4: "bomb", 5: "thief",
-		6: "frost", 7: "laser", 8: "teleport", 9: "spider", 11: "poison"}
+		6: "frost", 7: "laser", 8: "teleport", 9: "spider", 11: "poison",
+		12: "electric_beetle", 13: "projectile_hunter", 14: "rammer", 15: "shadow_snake", 16: "illusionist"}
 	for number in range(1, 21):
 		director.start_round(number, rules)
 		_expect(director.snapshot().enemy_id == ids.get(number, ""), "Round %d must have exactly its configured type; reserved rounds stay empty." % number)

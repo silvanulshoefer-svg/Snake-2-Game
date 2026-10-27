@@ -66,6 +66,12 @@ Der anschliessende Nutzerauftrag ersetzt das Schlangenleuchten und die viereckig
 
 ## 4. Gegner
 
+### Beschlossene Gegner für Runden 12–16 – 27.10.2026
+
+**Anschliessende Nutzerfreigabe:** «commit push and merge» bestätigt gemäss AGENTS Prüfung/Zufriedenheit mit dem aktuellen Stand und autorisiert die Veröffentlichung unter GIT-06. LATE-03 ist für diese allgemeine Abnahme abgeschlossen; konkrete Personen, Geräte, Dauer und Einzelmethoden wurden nicht genannt. Die nachfolgende damalige offene Abnahme bleibt als Entwicklungsverlauf erhalten.
+
+Der aktuelle Nutzeranhang gibt genau fünf weitere Typen frei: 2×2-Elektrokäfer mit angekündigter kurzer elektrischer Nachbarschaftsfläche (maximal 4×4 einschliesslich Körper); beweglicher 2×2-Projektiljäger mit geradlinigen unabhängigen Rastergeschossen; richtungsabhängig 3×2/2×3 grosser Rammbock mit vorgewarntem festem Sturmkorridor; eigene Schatten-Schlange ab Länge fünf mit Apfelsuche/Wachstum ohne Spielerguthaben; langsamer 2×2-Illusionist mit mehreren endlichen, unterscheidbaren falschen Äpfeln, die drei Schwanzsegmente bis mindestens Startlänge entfernen. Alle erhalten sechs thematische Darstellungen bei identischer Mechanik, zentrale Parameter und passende Tests. Bestehende Gegner/Mechaniken und Hintergrundassets bleiben erhalten. LATE-01/LATE-02 technisch abgeschlossen: 517 automatische Tests, 17 unabhängige Grenzkontrollen und 1637 native Kontrollen/92 Bilder erfolgreich; Grenzen in godot/TESTING.md. Neue menschliche Abnahme LATE-03 separat offen. Runde 10/20 weiter ohne Bossimplementierung; 17–19 bleiben ohne Gegner. Kein Commit, Push oder Merge beauftragt.
+
 **Freigabe des aktuellen Stands – 27.10.2026:** «commit push and merge» bestätigt gemäss AGENTS die Prüfung/Zufriedenheit des Nutzers und beauftragt die Veröffentlichung einschliesslich Testhilfe. ADV-03, REWORK-04 und SPIDER-02 sind damit für die allgemeine Abnahme abgeschlossen; Einzelmethoden, Geräte, Dauer und prüfende Personen wurden nicht genannt. Die nachfolgenden damaligen offenen Abnahmestände bleiben als Verlauf erhalten. Git-Ergebnisse: GIT-05 in TODO/JOURNAL.
 
 ### Beschlossene Netzspinnenänderung – 27.10.2026
@@ -94,9 +100,9 @@ Der neue Nutzeranhang beauftragt genau einen Typ pro früher Runde: 1 Stachelmin
 
 Umsetzung und Prüfstand: ENEMY-01 bis ENEMY-04 in TODO.md; Architektur, Parameter und manuelle Anleitung in [godot/ENEMIES.md](godot/ENEMIES.md). Runden 6–20 bleiben vorerst ohne Gegner; keine Bossmechanik, Kombinationen, Shop oder Power-ups freigegeben. Konkrete weitere Typen und Bossverhalten bleiben offen. Kein Commit, Push oder Merge im Gegnerauftrag.
 
-- **Bereich:** Freigegebenes Gegnersystem für Runden 1–9 und 11.
-- **Aktueller Stand:** Zehn getrennte Verhaltensklassen, Director und 60 kosmetische Weltvarianten; neue Statuswirkungen im Controller. Technische Ergebnisse und Grenzen in godot/TESTING.md.
-- **Planungsstatus:** Festgelegt für Runde 1–9 und 11; weitere Gegner/Bosse noch nicht konkretisiert.
+- **Bereich:** Freigegebenes Gegnersystem für Runden 1–9 und 11–16.
+- **Aktueller Stand:** 15 getrennte Verhaltensklassen, Director und 90 kosmetische Weltvarianten; Effekte und Apfelereignisse im Controller. Technische Ergebnisse und Grenzen in godot/TESTING.md.
+- **Planungsstatus:** Festgelegt für Runde 1–9 und 11–16; weitere Gegner/Bosse noch nicht konkretisiert.
 - **Entwicklungsstatus:** Ursprünglich ENEMY-01 bis ENEMY-03 technisch abgeschlossen (361 Tests/499 native Kontrollen). Anschliessende Balanceänderung BAL-01/BAL-02 ebenfalls technisch geprüft: 375 automatisierte Tests, 360 native Pixelprüfungen und Hauptszene mit 697 Kontrollen/50 Bildern erfolgreich. Nutzer meldete vorherige Gegner funktionierend, aber zu einfach; menschliches Spielgefühl der neuen Werte BAL-03 offen.
 - **Spätere Beschlüsse:** Weitere Runden und Bossmechaniken erst mit eigenem Auftrag konkretisieren.
 

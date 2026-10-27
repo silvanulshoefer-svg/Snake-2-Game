@@ -15,7 +15,51 @@ Checkbox nur bei `Abgeschlossen` setzen. Prioritäten sind nicht überliefert un
 
 Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ursprünglichen Abschlusskriterien. Frühere Status `Erledigt` werden zu `Abgeschlossen`; `Offen` wird nach dem tatsächlichen Teilstand eingeordnet. Historische Basisaufgaben gelten nicht als aktuelle Endabnahme. Unentschiedene Funktionsbereiche am Ende sind ausdrücklich kein aktiver Umsetzungsauftrag.
 
-## 0. Aktueller Auftrag: geprüften Gegnerstand veröffentlichen
+## 0. Aktueller Auftrag: Gegner 12–16 veröffentlichen
+
+### GIT-06 – Neue Gegner committen, pushen und mergen
+
+- [ ] **Status:** In Bearbeitung
+- **Beschreibung:** Den geprüften Stand mit fünf Gegnern für Runden 12–16 und ihren sechs Weltvarianten auf ausdrücklichen Nutzerauftrag veröffentlichen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Git-Ausführung und Dokumentation durch KI (Codex).
+- **Abschlusskriterien:** Geprüfte Projektdateien committed und auf Featurebranch gepusht; normaler PR-Merge nach main bei erhaltener Historie, lokale/entfernte main-Stände synchron. Keine persönlichen Datenbanken, Caches oder Laufzeiten aufgenommen; Freigabe und tatsächliche Ergebnisse dokumentiert.
+- **Nachweis / nächster Schritt:** «commit push and merge» bestätigt gemäss AGENTS die Prüfung/Zufriedenheit des Nutzers. 36 erwartete Projektdateien; bestehende 517/0 Tests, 1637/0 native Kontrollen und 17/0 Grenzprüfungen geprüft. Produktcode unverändert, keine neue Laufzeitsuite nötig. GitHub-Ziel bestätigt; fetch zeigt identische Basis da1f6c5, Index enthält keine vorgemerkten Änderungen. Statischer Umfangscheck, Commit, Push, PR und Merge folgen.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: Gegner für Runden 12–16
+
+### LATE-01 – Fünf neue Gegner und Interaktionen integrieren
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Elektrokäfer (12), Projektiljäger (13), Rammbock (14), Schatten-Schlange (15) und Illusionist (16) in das modulare System integrieren. Rasterkörper, angekündigte Angriffe, eigenständige Projektile, gegnerisches Wachstum und falsche Äpfel mit begrenzter Verkürzung.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Umsetzung und technische Prüfung durch KI (Codex).
+- **Abschlusskriterien:** Ganze sichere Spawn-/Körperflächen, sichtbare Warnzeiten, geradlinige Geschosse/Stürme ohne übersprungene Treffer, korrekte Apfelereignisse ohne Guthabenfehler und minimale Snake-Länge drei. Pause/Übergänge/Tod/Neustart räumen vollständig auf; übrige Runden/Klassisch erhalten. Geeignete reine und App-Tests erfolgreich, zentrale Parameter dokumentiert.
+- **Tests / Probleme / nächster Schritt:** Gesamtsuite 517/0, Exit 0, darunter 33 neue reine und 15 Appfälle; unabhängige Grenzprobe 17/0. Ganze Körper, Warnungen, Ring-/Randflächen, unabhängige geradlinige Projektile, gesperrter Sturm, Schattenwachstum/Apfeldiebstahl und Fake-Verkürzung bis drei geprüft. FIFO/Punkte/Wallet, Pause/Cleanup und alte Runden/Klassisch erhalten. Kein verbleibender Produktblocker; technische Grenzen in TESTING. Frühere Dateien/52 Balancekonstanten geschützt; lokale Namenskopien gesichert und inhaltsidentisch wiederhergestellt. Menschliches Spielgefühl separat LATE-03.
+- **GitHub Issue:** Keiner verknüpft.
+
+### LATE-02 – Sechs Weltdesigns, native Prüfung und Dokumentation
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Je sechs eigene prozedurale Formen für fünf neue Gegner und gut erkennbare thematische Angriffs-/Täuschungseffekte; bestehende Welten und Skins erhalten.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Darstellung, KI-Bildprüfung und Dokumentation durch Codex.
+- **Abschlusskriterien:** Alle 30 Varianten mit konsistenten Rasterflächen, Alpha-/Rand-/Mindestgrössenprüfung und tatsächlich betrachteten Bildern. Bestehende Regression erfolgreich; tatsächliche Befehle/Ergebnisse/Grenzen in TESTING/JOURNAL, README/ROADMAP/TODO aktuell. Keine Fremdassets, Commits, Pushes oder Merges.
+- **Tests / Probleme / nächster Schritt:** 30 neue eigene Formen und thematische Effekte. Finale native Prüfung 1637/0, Exit 0: 360 Alpha-/600 Rand-/60 Effektproben, 92 PNGs, Knickkörper pixelweise geprüft; Übersicht und ausgewählte Voll-/Mindestbilder durch KI betrachtet. Acht zwischenzeitliche Vulkan-Projektilkonturfehler korrigiert und vollständig nachgeprüft. Bekannter Zertifikatsspeicherhinweis dokumentiert, keine Skriptfehler. Gesamtsuite 517/0, Beenden QUIT_PASS; Schutz-/Link-/TODO-/UID-Abgleich erfolgreich. README/ROADMAP/TODO/JOURNAL, ENEMIES/FEATURES/ROGUELIKE/TESTING aktualisiert; menschliche Beurteilung LATE-03 offen. Keine externen Assets, kein Commit/Push/Merge.
+- **GitHub Issue:** Keiner verknüpft.
+
+### LATE-03 – Gegner 12–16 im echten Spiel beurteilen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Über die temporäre Rundenauswahl alle neuen Gegner mit drei Schwierigkeiten, längeren Schlangen und sechs Welten spielen; Warnungen, Tempo und falsche Äpfel auf Fairness beurteilen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet.
+- **Abschlusskriterien:** Tatsächliche menschliche Rückmeldung zu Lesbarkeit, Reaktionszeiten, Projektil-/Sturmrichtung, Apfelkonkurrenz und Verkürzung dokumentiert; nur bekannte Personen, Geräte und Methoden nennen.
+- **Tests / Probleme / nächster Schritt:** Allgemeine menschliche Prüfung/Zufriedenheit mit dem aktuellen Stand durch «commit push and merge» gemäss AGENTS bestätigt; GIT-06 veröffentlicht ihn. Konkrete Geräte, Dauer, prüfende Personen oder Einzelmethoden wurden nicht genannt und werden nicht daraus abgeleitet. Abschluss gilt für die allgemeine Abnahme, nicht als Nachweis sämtlicher vorgeschlagener Einzelprüfungen.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: geprüften Gegnerstand veröffentlichen
 
 ### GIT-05 – Erweiterte Gegner und Testhilfe committen, pushen und mergen
 
@@ -899,4 +943,4 @@ Die folgenden früheren Einträge bleiben zur Nachvollziehbarkeit erhalten. Ein 
 - Projektlizenz ist offen. Godot 4/GDScript und SQLite sind festgelegt; Python/Pygame bleibt als unveränderte Referenz erhalten.
 - Echte Spielabnahme, F5, zweites Gerät, andere Skalierung/Betriebssysteme sind nicht nachgewiesen; siehe T-03 und TESTING.md.
 - In den am 23.10.2026 ausgeführten 83 Tests wurden keine Fehler festgestellt; das schliesst ungetestete Probleme nicht aus.
-- Das Roguelike-Rundengrundsystem ist technisch geprüft und vom Nutzer freigegeben; konkrete nicht genannte Langzeit-/Gerätetests bleiben bei ROUND-04 dokumentiert. Neue Zeiten und die fünf Gegner für Runde 1–5 sind separat beauftragt; ihre menschliche Balancingbeurteilung steht unter ENEMY-04. Weitere Gegner ab Runde 6/Bosse, Power-ups/Shop, zusätzliche Modi, Maps und Sound benötigen eigene konkrete Beschlüsse; dafür keine Typen, Effekte, Preise oder Regeln vorausgewählt.
+- Das Roguelike-Rundengrundsystem und vorherige Gegnerstände sind technisch geprüft und allgemein vom Nutzer freigegeben; konkrete nicht genannte Langzeit-/Gerätetests bleiben separat dokumentiert. Gegner in Runde 12–16 sind neu beauftragt; ihre menschliche Balancingbeurteilung steht unter LATE-03. Weitere Gegner in 17–19/Bosse, Power-ups/Shop, zusätzliche Modi, Maps und Sound benötigen eigene konkrete Beschlüsse; dafür keine Typen, Effekte, Preise oder Regeln vorausgewählt.
