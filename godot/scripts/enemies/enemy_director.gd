@@ -17,6 +17,9 @@ const ProjectileHunter = preload("res://scripts/enemies/projectile_hunter_enemy.
 const Rammer = preload("res://scripts/enemies/rammer_enemy.gd")
 const ShadowSnake = preload("res://scripts/enemies/shadow_snake_enemy.gd")
 const Illusionist = preload("res://scripts/enemies/illusionist_enemy.gd")
+const Arsonist = preload("res://scripts/enemies/arsonist_enemy.gd")
+const GravityCore = preload("res://scripts/enemies/gravity_core_enemy.gd")
+const Summoner = preload("res://scripts/enemies/summoner_enemy.gd")
 var enemy: RefCounted = null
 var actors: Array[RefCounted] = []
 var player_step_seconds: float = 0.12
@@ -49,6 +52,9 @@ func _create_actor(id: String):
 		"rammer": return Rammer.new(seed_value)
 		"shadow_snake": return ShadowSnake.new(seed_value)
 		"illusionist": return Illusionist.new(seed_value)
+		"arsonist": return Arsonist.new(seed_value)
+		"gravity_core": return GravityCore.new(seed_value)
+		"summoner": return Summoner.new(seed_value)
 	return null
 
 func start_round(number: int, rules) -> void:
@@ -90,6 +96,9 @@ func synchronize_round_time(seconds: float, rules) -> void:
 	if not is_finite(seconds) or seconds < 0.0:
 		return
 	_round_elapsed = maxf(_round_elapsed, seconds)
+	for actor in actors:
+		if actor.has_method("set_round_elapsed_seconds"):
+			actor.set_round_elapsed_seconds(_round_elapsed)
 	if _round not in [7, 11] or _reinforced or _round_elapsed + 0.000000001 < Balance.SECOND_ACTOR_AFTER_SECONDS:
 		return
 	_reinforced = true
@@ -109,6 +118,9 @@ func advance_time(delta: float, rules, round_elapsed_seconds: float = -1.0,
 	for actor in actors:
 		_set_other_occupancy(actor)
 		_configure_actor(actor)
+		if actor.has_method("set_round_elapsed_seconds"):
+			var slice_start: float = round_elapsed_seconds - delta if round_elapsed_seconds >= 0.0 else _round_elapsed
+			actor.set_round_elapsed_seconds(maxf(_round_elapsed, slice_start))
 		if actor.has_method("set_snake_stopped"):
 			actor.set_snake_stopped(snake_stopped)
 		var events: Dictionary = actor.advance_time(delta, rules)
@@ -133,6 +145,8 @@ func status_at(head: Vector2i) -> Dictionary:
 			var contact: Dictionary = actor.status_at(head)
 			result["frost"] = bool(result["frost"]) or bool(contact.get("frost", false))
 			result["web"] = bool(result["web"]) or bool(contact.get("web", false))
+			if contact.has("gravity"):
+				result["gravity"] = bool(result.get("gravity", false)) or bool(contact["gravity"])
 	return result
 
 func resolve_head_contact(rules) -> Dictionary:

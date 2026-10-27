@@ -15,7 +15,51 @@ Checkbox nur bei `Abgeschlossen` setzen. Prioritäten sind nicht überliefert un
 
 Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ursprünglichen Abschlusskriterien. Frühere Status `Erledigt` werden zu `Abgeschlossen`; `Offen` wird nach dem tatsächlichen Teilstand eingeordnet. Historische Basisaufgaben gelten nicht als aktuelle Endabnahme. Unentschiedene Funktionsbereiche am Ende sind ausdrücklich kein aktiver Umsetzungsauftrag.
 
-## 0. Aktueller Auftrag: Gegner 12–16 veröffentlichen
+## 0. Aktueller Auftrag: letzte normale Gegner veröffentlichen
+
+### GIT-07 – Gegner 17–19 committen, pushen und mergen
+
+- [ ] **Status:** In Bearbeitung
+- **Beschreibung:** Den geprüften Stand mit Brandstifter, Gravitationskern und Beschwörer für Runden 17–19 auf ausdrücklichen Nutzerauftrag veröffentlichen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Git-Ausführung und Dokumentation durch KI (Codex).
+- **Abschlusskriterien:** Geprüfte Projektdateien committed und auf Featurebranch gepusht; normaler PR-Merge nach main bei erhaltener Historie. Lokaler und entfernter main synchron; keine persönlichen Datenbanken, Caches oder Laufzeiten aufgenommen. Nutzerfreigabe und tatsächliche Ergebnisse dokumentiert.
+- **Nachweis / nächster Schritt:** «commit push and merge» vom 27.10.2026 bestätigt gemäss AGENTS die allgemeine Prüfung/Zufriedenheit des Nutzers. Repositorypfad, Featurebranch und Remote geprüft, origin/main per Fetch unverändert f8e1521. Vorhandene technische Nachweise werden übernommen; Freigabedokumentation und statischer Abschlussaudit, danach Commit/Push/PR-Merge und Ergebniseintrag.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: normale Gegner für Runden 17–19
+
+### END-01 – Brandstifter, Gravitationskern und Beschwörer integrieren
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Runde 17 mit schnellem 2×2-Brandstifter und endlichen vorgewarnten Feuerlinien/-flächen; Runde 18 mit angekündigt versetzbarem 3×3-Gravitationskern und einmaligem Tempoeffekt im Feld; Runde 19 mit langsamem 2×2-Beschwörer und begrenzten, selbstständig verfolgenden Kreaturen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Umsetzung und technische Prüfung durch KI (Codex).
+- **Abschlusskriterien:** Ganze Rasterkörper/freie Spawnflächen, vollständige Warnungen und erneute Sicherheitsprüfungen; Feuer ohne erzwungene Todesfalle im geprüften Horizont. Gravitation nur bei aktivem Kopfkontakt, Faktor nicht stapelbar, sauberer Austritt/Ablauf und FIFO-/Schrittfortschritterhalt. Beschwörungsrampe folgt aktiver Rundenzeit, Kreaturen warnen/verfolgen/laufen aus und bleiben begrenzt. Pause/Cleanup/Timer/Äpfel und übrige Runden/Klassisch erhalten; geeignete reine und App-Tests erfolgreich.
+- **Tests / Probleme / nächster Schritt:** Gesamtsuite 569/0, Exit 0, inklusive 33 neuer Logik- und 19 Appfälle; unabhängige Grenzprobe 15/0. Ganze Körper, volle Warnung/Expiry, Feuerflucht über gesamte Dauer und lange Sackgasse, Gravitationsfeld/Faktor/normalisierter Fortschritt/FIFO und vollständiges Cleanup geprüft. Kreaturenwarnung/Verfolgung/eigene Timer/Limit und volle Rundenzeitrampe bis Sekunde 32 erfolgreich. Altbestand/Klassisch unverändert. Keine verbleibenden Produktblocker in diesen Prüfungen; menschliche Beurteilung END-03 offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### END-02 – Weltvarianten, native Nachweise und Dokumentation
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Je sechs eigenständige prozedurale Designs für drei neue Gegner, passende Feuer-/Gravitationseffekte und beschworene Weltkreaturen. Bestand und Hintergrundbilder erhalten.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Darstellung, KI-Bildprüfung und Dokumentation durch Codex.
+- **Abschlusskriterien:**18 neue Varianten mit exakt dargestellten Kollisions-/Statusflächen, klaren Warnungen und Effekten. Native Alpha-/Rand-/Mindestgrössenprüfung und tatsächlich betrachtete Bilder, geeignete Regression und begrenzte Leistungsproben. Tatsächliche Befehle/Ergebnisse/Grenzen in TESTING/JOURNAL; TODO/README/ROADMAP aktuell. Keine externen Assets oder Git-Veröffentlichung.
+- **Tests / Probleme / nächster Schritt:**18 neue eigene Weltformen und thematische Effekte/Kreaturen; native 1122/0 Kontrollen mit 216 Körper-/360 Rand-/96 Effekt-/144 Kreaturenproben,45 Bilder, Exit 0. Zu grosse Gravitations-Vollbildfixture korrigiert und 13 Bilder mit 52/0 gezielten Kontrollen erneuert; Produkt korrekt, finale 45 einzigartige Bilder. Übersicht und ausgewählte Voll-/Mindestbilder durch KI betrachtet. Bekannte Zertifikatsspeichergrenze und unnötiger Editor-Parseraufruf mit Schreibwarnungen dokumentiert. Gesamtsuite 569/0, Quit PASS; begrenzte Leistungsprobe und statischer Schutz-/Link-/TODO-/UID-Abgleich erfolgreich. Dokumentation aktuell, keine externen Assets oder Git-Veröffentlichung; END-03 offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### END-03 – Letzte normale Gegner im echten Spiel beurteilen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Runden 17–19 über die Testhilfe mit allen Welten, drei Schwierigkeiten und langen Schlangen spielen; Feuerwege, Tempowechsel und steigende Kreaturenzahl auf Fairness beurteilen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet.
+- **Abschlusskriterien:** Tatsächliche menschliche Rückmeldung zu Lesbarkeit, Warnzeiten, Ausweichen, FIFO/Tempo, Kreaturen und eigener Anzeige dokumentiert; nur bekannte Personen/Geräte/Methoden nennen.
+- **Tests / Probleme / nächster Schritt:** Allgemeine menschliche Prüfung/Zufriedenheit mit dem aktuellen Stand durch «commit push and merge» am 27.10.2026 gemäss AGENTS bestätigt; GIT-07 veröffentlicht ihn. Konkrete Geräte, Dauer, prüfende Personen oder Einzelmethoden wurden nicht genannt und werden nicht daraus abgeleitet. Abschluss gilt für die allgemeine Abnahme; sämtliche vorgeschlagenen Einzelprüfungen sind damit nicht nachgewiesen.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: Gegner 12–16 veröffentlichen
 
 ### GIT-06 – Neue Gegner committen, pushen und mergen
 
@@ -943,4 +987,4 @@ Die folgenden früheren Einträge bleiben zur Nachvollziehbarkeit erhalten. Ein 
 - Projektlizenz ist offen. Godot 4/GDScript und SQLite sind festgelegt; Python/Pygame bleibt als unveränderte Referenz erhalten.
 - Echte Spielabnahme, F5, zweites Gerät, andere Skalierung/Betriebssysteme sind nicht nachgewiesen; siehe T-03 und TESTING.md.
 - In den am 23.10.2026 ausgeführten 83 Tests wurden keine Fehler festgestellt; das schliesst ungetestete Probleme nicht aus.
-- Das Roguelike-Rundengrundsystem und vorherige Gegnerstände sind technisch geprüft und allgemein vom Nutzer freigegeben; konkrete nicht genannte Langzeit-/Gerätetests bleiben separat dokumentiert. Gegner in Runde 12–16 sind neu beauftragt; ihre menschliche Balancingbeurteilung steht unter LATE-03. Weitere Gegner in 17–19/Bosse, Power-ups/Shop, zusätzliche Modi, Maps und Sound benötigen eigene konkrete Beschlüsse; dafür keine Typen, Effekte, Preise oder Regeln vorausgewählt.
+- Das Roguelike-Rundengrundsystem und vorherige Gegnerstände sind technisch geprüft und allgemein vom Nutzer freigegeben; konkrete nicht genannte Langzeit-/Gerätetests bleiben separat dokumentiert. Gegner in17–19 sind neu umgesetzt; menschliche Balancingbeurteilung unter END-03 offen. Bosse für10/20, Power-ups/Shop, zusätzliche Modi, Maps und Sound benötigen eigene konkrete Beschlüsse; dafür keine Typen, Effekte, Preise oder Regeln vorausgewählt.

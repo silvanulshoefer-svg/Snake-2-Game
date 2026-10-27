@@ -189,7 +189,7 @@ func test_late_round_completion_cleans_every_effect_and_next_round() -> void:
 		_empty(app, "Round completion clears every late body, shot, corridor and fake apple.")
 		app.activate("next_round")
 		_expect(app.round_manager.round_number == number + 1 and app.rules.snake.cells.size() == 3, "Normal progression starts the next round with a fresh Snake.")
-		_expect(app.enemy_director.snapshot().enemy_id == IDS.get(number + 1, ""), "The next round cannot inherit an old late actor or effect.")
+		_expect(app.enemy_director.snapshot().enemy_id == Balance.enemy_id_for_round(number + 1), "The next round cannot inherit an old late actor or effect.")
 		await _dispose(app)
 
 

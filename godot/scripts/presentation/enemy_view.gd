@@ -6,6 +6,7 @@ const Catalog = preload("res://scripts/data/enemy_appearance_catalog.gd")
 const Layout = preload("res://scripts/presentation/board_layout.gd")
 const Balance = preload("res://scripts/enemies/enemy_balance.gd")
 const LateArt = preload("res://scripts/presentation/late_enemy_art.gd")
+const EndgameArt = preload("res://scripts/presentation/endgame_enemy_art.gd")
 const WARNING := Color("f8d181")
 const DANGER := Color("ff8c91")
 const FRIENDLY := Color("8de2cd")
@@ -141,6 +142,14 @@ func geometry_snapshot() -> Array[Dictionary]:
 			var actor: Dictionary = {"kind": "actor", "cell": cell, "rect": _cell_rect(cell), "state": state}
 			actor.merge(_actor_geometry(cell, state))
 			regions.append(actor)
+		if String(state.get("enemy_id", "")) == "summoner":
+			for creature in state.get("creatures", []):
+				if not creature is Dictionary or not creature.get("cell") is Vector2i:
+					continue
+				var creature_cell: Vector2i = creature["cell"]
+				if _valid_cell(creature_cell):
+					regions.append({"kind": "creature", "cell": creature_cell,
+						"rect": _cell_rect(creature_cell), "state": creature})
 	return regions
 
 
@@ -205,7 +214,7 @@ func _actor_geometry(cell: Vector2i, state: Dictionary = {}) -> Dictionary:
 		state = _snapshot
 	var angle: float = 0.0
 	var enemy_id: String = String(state.get("enemy_id", ""))
-	if enemy_id in ["beetle", "chaser", "thief", "frost", "spider", "electric_beetle", "projectile_hunter", "rammer"]:
+	if enemy_id in ["beetle", "chaser", "thief", "frost", "spider", "electric_beetle", "projectile_hunter", "rammer", "arsonist"]:
 		var heading: Vector2i = state.get("heading", Vector2i.RIGHT)
 		if enemy_id == "projectile_hunter" and String(state.get("phase", "")) in ["attack_warning", "attack_active"]:
 			heading = state.get("attack_axis", heading)
@@ -232,6 +241,8 @@ func _actor_geometry(cell: Vector2i, state: Dictionary = {}) -> Dictionary:
 		local_bounds = LONG_CHASER_BOUNDS
 	elif enemy_id in LateArt.IDS:
 		local_bounds = LateArt.RAMMER_BOUNDS if enemy_id == "rammer" else LateArt.BODY_BOUNDS
+	elif enemy_id in EndgameArt.IDS:
+		local_bounds = EndgameArt.GRAVITY_BOUNDS if enemy_id == "gravity_core" else EndgameArt.BODY_BOUNDS
 	if enlarged:
 		# Fit once, uniformly, inside the actual occupied area. The old 1.35
 		# decorative overhang applies only to unchanged single-cell actors.
@@ -295,6 +306,8 @@ func _draw() -> void:
 						_draw_attack_mark(rect, region["cell"], true, pulse, state)
 			"effect":
 				_draw_effect(region, pulse)
+			"creature":
+				EndgameArt.draw_creature(self, region, _appearance, seconds)
 			"actor":
 				var state: Dictionary = region["state"]
 				var phase: String = String(state.get("phase", "waiting"))
@@ -358,6 +371,9 @@ func _draw_attack_mark(rect: Rect2, cell: Vector2i, active: bool, pulse: float, 
 	if enemy_id in LateArt.IDS:
 		LateArt.draw_attack(self, rect, cell, active, pulse, state, _appearance)
 		return
+	if enemy_id in EndgameArt.IDS:
+		EndgameArt.draw_attack(self, rect, cell, active, pulse, state)
+		return
 	if enemy_id == "laser" and phase in ["attack_warning", "attack_active"]:
 		var axis: Vector2i = state.get("attack_axis", Vector2i.RIGHT)
 		var along: Vector2 = Vector2(axis).normalized()
@@ -390,6 +406,9 @@ func _draw_effect(region: Dictionary, pulse: float) -> void:
 	var kind: String = String(region.get("effect_kind", ""))
 	if kind in ["projectile", "fake_apple"]:
 		LateArt.draw_effect(self, region, pulse, _appearance)
+		return
+	if kind in ["fire", "gravity"]:
+		EndgameArt.draw_effect(self, region, pulse, _appearance, float(_snapshot.get("time", 0.0)))
 		return
 	var active: bool = String(region.get("phase", "active")) == "active"
 	var color: Color = _effect_color(kind)
@@ -506,7 +525,7 @@ func _draw_corners(rect: Rect2, color: Color, length: float, width: float) -> vo
 
 
 func _draw_intent(cell: Vector2i, next_cell: Vector2i, enemy_id: String, body_rect: Rect2 = Rect2()) -> void:
-	if enemy_id not in ["beetle", "chaser", "thief"] or next_cell == cell or not _valid_cell(next_cell):
+	if enemy_id not in ["beetle", "chaser", "thief", "arsonist", "summoner"] or next_cell == cell or not _valid_cell(next_cell):
 		return
 	var along: Vector2 = Vector2(next_cell - cell).normalized()
 	var side := Vector2(-along.y, along.x)
@@ -523,6 +542,9 @@ func _draw_actor(design: String, seconds: float, state: Dictionary = {}) -> void
 	var enemy_id: String = String(_appearance.get("enemy_id", ""))
 	if enemy_id in LateArt.IDS:
 		LateArt.draw_actor(self, enemy_id, _appearance, seconds, _snapshot if state.is_empty() else state)
+		return
+	if enemy_id in EndgameArt.IDS:
+		EndgameArt.draw_actor(self, enemy_id, _appearance, seconds, _snapshot if state.is_empty() else state)
 		return
 	var body: Color = _appearance["body"]
 	var shade: Color = _appearance["shade"]

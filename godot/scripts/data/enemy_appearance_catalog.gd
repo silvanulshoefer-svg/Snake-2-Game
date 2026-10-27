@@ -4,7 +4,8 @@ extends RefCounted
 
 const ENEMY_IDS := ["mine", "beetle", "chaser", "bomb", "thief",
 	"frost", "laser", "teleport", "spider", "poison",
-	"electric_beetle", "projectile_hunter", "rammer", "shadow_snake", "illusionist"]
+	"electric_beetle", "projectile_hunter", "rammer", "shadow_snake", "illusionist",
+	"arsonist", "gravity_core", "summoner"]
 const BACKGROUND_IDS := ["classic", "garden", "starlight", "paper", "dusk", "lagoon"]
 const ENEMY_LABELS := {
 	"mine": "Stachelmine", "beetle": "Wanderkäfer", "chaser": "Verfolger",
@@ -13,6 +14,7 @@ const ENEMY_LABELS := {
 	"spider": "Netzspinne", "poison": "Giftpilz",
 	"electric_beetle": "Elektrokäfer", "projectile_hunter": "Projektiljäger",
 	"rammer": "Rammbock", "shadow_snake": "Schatten-Schlange", "illusionist": "Illusionist",
+	"arsonist": "Brandstifter", "gravity_core": "Gravitationskern", "summoner": "Beschwörer",
 }
 const WORLDS := {
 	"classic": {"label": "Cyber Neon", "body": Color("3ca9be"),
@@ -146,6 +148,30 @@ const VARIANTS := {
 		"paper": {"design": "pixel_serpent", "label": "Pixel-Schlange"},
 		"dusk": {"design": "lava_worm", "label": "Lavawurm"},
 		"lagoon": {"design": "sea_serpent", "label": "Seeschlange"},
+	},
+	"arsonist": {
+		"classic": {"design": "flame_robot", "label": "Flammenroboter"},
+		"garden": {"design": "fire_beetle", "label": "Feuerkäfer"},
+		"starlight": {"design": "plasma_entity", "label": "Plasmawesen"},
+		"paper": {"design": "pixel_fire_wisp", "label": "Pixel-Feuergeist"},
+		"dusk": {"design": "ember_golem", "label": "Lavagolem"},
+		"lagoon": {"design": "thermal_angler", "label": "Heisse Tiefseekreatur"},
+	},
+	"gravity_core": {
+		"classic": {"design": "gravity_reactor", "label": "Energiekern"},
+		"garden": {"design": "runic_monolith", "label": "Mystischer Stein"},
+		"starlight": {"design": "black_hole", "label": "Schwarzes Loch"},
+		"paper": {"design": "pixel_energy_sphere", "label": "Pixel-Energiekugel"},
+		"dusk": {"design": "magma_heart", "label": "Magmakern"},
+		"lagoon": {"design": "abyss_vortex", "label": "Strudel"},
+	},
+	"summoner": {
+		"classic": {"design": "drone_commander", "label": "Drohnen-Kommandant"},
+		"garden": {"design": "jungle_shaman", "label": "Schamanenwesen"},
+		"starlight": {"design": "alien_commander", "label": "Alien-Kommandant"},
+		"paper": {"design": "pixel_necromancer", "label": "Pixel-Nekromant"},
+		"dusk": {"design": "infernal_caller", "label": "Feuerdämon"},
+		"lagoon": {"design": "abyss_summoner", "label": "Tiefsee-Beschwörer"},
 	},
 	"illusionist": {
 		"classic": {"design": "holo_trickster", "label": "Hologramm-Illusionist"},

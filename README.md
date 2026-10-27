@@ -6,7 +6,7 @@ Robin und Silvan entwickeln als Zweiergruppe für den Informatikunterricht eine 
 
 Klickt im Hauptmenü auf das gesamte **SNAKE-Banner** mit der Schlange, um **Klassisch** oder **Roguelike (20 Runden)** auszuwählen. Die Auswahl ist markiert und führt zurück ins Hauptmenü. Dort zeigt das Banner den gewählten Modus; **Spielen** startet ihn. Das Banner ist auch per Tastatur erreichbar. Die Auswahl bleibt in der vorhandenen `user://appearance.cfg` unter `[game] mode` gespeichert; ältere Dateien starten weiterhin klassisch. Bei einem Speicherfehler gilt die Auswahl für die Sitzung und eine Meldung informiert darüber.
 
-Der klassische Modus und seine SQLite-Highscores bleiben erhalten. Im Roguelike überlebt ihr genau 20 zeitgesteuerte Runden. Runden 1–9 und 11–16 enthalten jeweils einen eigenen Gegnertyp; 10 und 20 bleiben für spätere Bosse reserviert, 17–19 bleiben ohne Gegner. Bosskämpfe, Shop und Power-ups sind noch nicht enthalten. Ein **roter Apfel** kennzeichnet die Rundenäpfel, eine **goldene Apfelmünze** das Guthaben, sowohl im HUD als auch auf dem Rundenabschluss.
+Der klassische Modus und seine SQLite-Highscores bleiben erhalten. Im Roguelike überlebt ihr genau 20 zeitgesteuerte Runden. Alle normalen Runden 1–9 und 11–19 enthalten jeweils einen eigenen Gegnertyp; 10 und 20 bleiben für spätere Bosse reserviert. Bosskämpfe, Shop und Power-ups sind noch nicht enthalten. Ein **roter Apfel** kennzeichnet die Rundenäpfel, eine **goldene Apfelmünze** das Guthaben, sowohl im HUD als auch auf dem Rundenabschluss.
 
 | Runden | Dauer pro Runde |
 |---|---|
@@ -69,6 +69,16 @@ Alle Werte stehen in [enemy_balance.gd](godot/scripts/enemies/enemy_balance.gd).
 | 16 | Illusionist | Langsamer 2×2-Körper erzeugt bis zu sechs falsche Äpfel mit violetter Aura. Kopfkontakt entfernt drei Schwanzsegmente bis mindestens Länge drei, ohne Punkte oder Guthaben zu verändern. Unberührte Fakes verschwinden nach 6,5 s. |
 
 Alle fünf erhalten je sechs eigene Weltformen und passende Angriffszeichen. Die vorhandene **Teststart: Runde wählen**-Hilfe startet direkt die gewünschte Runde. Parameter, genaue Rasterregeln und Prüfanleitung: [godot/ENEMIES.md](godot/ENEMIES.md). Technische Ergebnisse: [godot/TESTING.md](godot/TESTING.md). Mit «commit push and merge» hat der Nutzer am 27.10.2026 den aktuellen Stand allgemein freigegeben (LATE-03/GIT-06). Konkrete Geräte, Dauer und Einzelmethoden wurden nicht mitgeteilt; die vorgeschlagenen Einzelprüfungen gelten dadurch nicht als nachgewiesen.
+
+### Letzte normale Gegner in Runde 17–19 – 27.10.2026
+
+| Runde | Gegner | Verhalten |
+|---|---|---|
+| 17 | Brandstifter | Schneller 2×2-Körper erzeugt mehrere zusammenhängende Feuerlinien und kleine Flächen. Nach 0,85 s Warnung brennen sie 3,3 s. Belegte oder nicht sicher umfahrbare neue Flächen werden verworfen. |
+| 18 | Gravitationskern | Tödlicher 3×3-Körper mit angekündigten Positionswechseln. Sein vorgewarntes Feld beschleunigt die Schlange bei aktivem Kopfkontakt auf das 1,45-Fache; beim Verlassen oder Ablauf gilt sofort wieder das normale Tempo. |
+| 19 | Beschwörer | Langsamer 2×2-Körper erzeugt vorgewarnte, eigenständig verfolgende Kreaturen. Sie verschwinden nach acht aktiven Sekunden; die Häufigkeit und erlaubte Anzahl steigen bis Sekunde 32 auf maximal sechs. |
+
+Jeder neue Typ besitzt sechs eigene Weltformen und passende Effekte. Gravitationsfelder sind violett markiert; nur der Kern selbst ist eine tödliche Körperfläche. Die bestehende Richtungsqueue bleibt erhalten, Tempoeffekte stapeln sich nicht. Über **Teststart: Runde wählen** könnt ihr jede neue Runde direkt testen. Werte und manuelle Checkliste: [godot/ENEMIES.md](godot/ENEMIES.md). Tatsächliche technische Prüfungen: [godot/TESTING.md](godot/TESTING.md). Mit «commit push and merge» hat der Nutzer am 27.10.2026 den aktuellen Stand allgemein freigegeben (END-03/GIT-07); konkrete Personen, Geräte, Dauer oder Einzelmethoden wurden nicht mitgeteilt. Runde 20 enthält weiterhin keinen implementierten Endboss.
 
 ## Godot: sechs Themenskins, Themenwelten und freie Farben
 

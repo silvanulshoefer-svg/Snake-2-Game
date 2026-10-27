@@ -66,6 +66,12 @@ Der anschliessende Nutzerauftrag ersetzt das Schlangenleuchten und die viereckig
 
 ## 4. Gegner
 
+### Beschlossene letzte normale Gegner – 27.10.2026
+
+**Anschliessende Nutzerfreigabe:** «commit push and merge» bestätigt gemäss AGENTS Prüfung/Zufriedenheit mit dem aktuellen Stand und autorisiert die Veröffentlichung unter GIT-07. END-03 ist für diese allgemeine Abnahme abgeschlossen; konkrete Personen, Geräte, Dauer und Einzelmethoden wurden nicht genannt. Die nachfolgende damalige offene Abnahme bleibt als Entwicklungsverlauf erhalten.
+
+Der neue Nutzeranhang konkretisiert Runde 17 als 2×2-Brandstifter mit häufigen angekündigten, zusammenhängenden und endlichen Feuerflächen; Runde 18 als 3×3-Gravitationskern mit vorgewarntem Positionswechsel und nicht stapelbarem Snake-Temposchub ausschliesslich im aktiven Kopfkontaktfeld; Runde 19 als langsamen 2×2-Beschwörer mit selbstständig verfolgenden, vorgewarnten und endlichen kleinen Kreaturen. Aktive Rundenzeit steigert die Beschwörungshäufigkeit bei fester Maximalzahl. Alle drei erhalten sechs passende Weltformen und thematische Effekte. Raster, Input-Queue, bisherige Gegner, Skins/Hintergründe, Rundendauern und klassischer Modus bleiben erhalten. END-01/END-02 technisch abgeschlossen:569 automatische Tests,15 unabhängige Grenzkontrollen und 1122 native Kontrollen erfolgreich;52 gezielte Gravitationsbild-Nachkontrollen separat,45 finale Bilder. Grenzen in godot/TESTING.md, neue menschliche Beurteilung END-03 offen. Runde 10/20 weiterhin für spätere Bosse reserviert; der Endboss wird nicht mitbeauftragt. Keine Commits, Pushes oder Merges.
+
 ### Beschlossene Gegner für Runden 12–16 – 27.10.2026
 
 **Anschliessende Nutzerfreigabe:** «commit push and merge» bestätigt gemäss AGENTS Prüfung/Zufriedenheit mit dem aktuellen Stand und autorisiert die Veröffentlichung unter GIT-06. LATE-03 ist für diese allgemeine Abnahme abgeschlossen; konkrete Personen, Geräte, Dauer und Einzelmethoden wurden nicht genannt. Die nachfolgende damalige offene Abnahme bleibt als Entwicklungsverlauf erhalten.
@@ -100,9 +106,9 @@ Der neue Nutzeranhang beauftragt genau einen Typ pro früher Runde: 1 Stachelmin
 
 Umsetzung und Prüfstand: ENEMY-01 bis ENEMY-04 in TODO.md; Architektur, Parameter und manuelle Anleitung in [godot/ENEMIES.md](godot/ENEMIES.md). Runden 6–20 bleiben vorerst ohne Gegner; keine Bossmechanik, Kombinationen, Shop oder Power-ups freigegeben. Konkrete weitere Typen und Bossverhalten bleiben offen. Kein Commit, Push oder Merge im Gegnerauftrag.
 
-- **Bereich:** Freigegebenes Gegnersystem für Runden 1–9 und 11–16.
-- **Aktueller Stand:** 15 getrennte Verhaltensklassen, Director und 90 kosmetische Weltvarianten; Effekte und Apfelereignisse im Controller. Technische Ergebnisse und Grenzen in godot/TESTING.md.
-- **Planungsstatus:** Festgelegt für Runde 1–9 und 11–16; weitere Gegner/Bosse noch nicht konkretisiert.
+- **Bereich:** Freigegebenes Gegnersystem für alle normalen Runden 1–9 und 11–19.
+- **Aktueller Stand:** 18 getrennte Verhaltensklassen, Director und 108 kosmetische Weltvarianten; Effekte, temporäres Gravitationstempo und Apfelereignisse im Controller. Technische Ergebnisse und Grenzen in godot/TESTING.md.
+- **Planungsstatus:** Alle normalen Gegnertypen festgelegt; Bossmechaniken noch nicht konkretisiert.
 - **Entwicklungsstatus:** Ursprünglich ENEMY-01 bis ENEMY-03 technisch abgeschlossen (361 Tests/499 native Kontrollen). Anschliessende Balanceänderung BAL-01/BAL-02 ebenfalls technisch geprüft: 375 automatisierte Tests, 360 native Pixelprüfungen und Hauptszene mit 697 Kontrollen/50 Bildern erfolgreich. Nutzer meldete vorherige Gegner funktionierend, aber zu einfach; menschliches Spielgefühl der neuen Werte BAL-03 offen.
 - **Spätere Beschlüsse:** Weitere Runden und Bossmechaniken erst mit eigenem Auftrag konkretisieren.
 
@@ -201,7 +207,7 @@ Die beschlossene Migration und gemeinsame Abnahme der vorhandenen Funktionen erf
 
 ## Offene Entscheidungen
 
-- Weitere Gegner für Runden 12–19 und spätere Bossmechaniken konkretisieren; Typen für 1–9 und 11 sind beschlossen.
+- Bossmechaniken für10/20 erst mit separatem konkretem Auftrag festlegen; alle normalen Typen für1–9 und11–19 sind beschlossen und implementiert.
 - Power-up- und Fähigkeitenkonzept festlegen.
 - Roguelike-Inhalte und allfällige weitere Spielmodi über das beschlossene Rundengrundsystem hinaus festlegen.
 - Weitere grafische Entwicklung festlegen; bestehender Stil ist dokumentiert.
