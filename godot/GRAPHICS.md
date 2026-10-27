@@ -1,0 +1,73 @@
+# Arcade-Darstellung und Grafikoptionen
+
+Stand: **27.10.2026**, ARC-01 bis ARC-05. Alle 24×20 Rasterfelder, 18 Gegnertypen, 108 Weltformen, elf Skins und beide Spielmodi bleiben erhalten. Allgemeine Nutzerfreigabe des Redesigns durch «commit, push and merge» gemäss AGENTS (ARC-05/GIT-08). Konkrete Personen, Geräte, Dauer oder Einzelmethoden wurden nicht genannt; die vorgeschlagenen manuellen Einzelprüfungen bleiben ohne eigenen Nachweis.
+
+## Bedienung und Speicherung
+
+**Hauptmenü → Einstellungen → Grafik & Anzeige** öffnet die Grafikseite.
+
+| Option | Verhalten |
+|---|---|
+| Fenster | Frei vergrösserbares Fenster mit gemerkter Inhaltsauflösung. |
+| Randlos | Godots `MODE_FULLSCREEN` füllt den aktuellen Bildschirm ohne Fensterrand. |
+| Exklusiv | `MODE_EXCLUSIVE_FULLSCREEN`, sofern das native Fenstersystem eine eigene Implementierung bietet. Fehlende Unterstützung deaktiviert die Auswahl; gespeicherte Auswahl fällt auf randlos zurück. |
+| Fensterauflösung | Bis sechs passende Grössen: 640×576, 880×792, 1280×720, 1440×900, 1920×1080, 2560×1080. Nur auf dem aktuellen Bildschirm nutzbare Grössen werden angeboten. |
+| VSync | Synchronisation ein/aus; der tatsächlich übernommene Treiberzustand wird zurückgelesen. |
+| F11 | Aus allen Ansichten ins zuletzt gewählte Vollbild und zurück zur gemerkten Fenstergrösse; Tastaturwiederholung wird ignoriert. |
+
+Im Vollbild ändert eine Auflösungsauswahl die gemerkte **Fenstergrösse** für die Rückkehr; Vollbild verwendet den aktuellen Bildschirm. Freies Fensterziehen merkt die neue Grösse nach 0,4 Sekunden; beim Beenden wird eine ausstehende Änderung gespeichert. Während eines F11-Wechsels wird vorübergehender Fokusverlust bis zu 0,3 Sekunden nachgeprüft; bleibender Fokusverlust pausiert weiterhin.
+
+`user://display.cfg` enthält ausschliesslich `[display] mode`, `window_size` und `vsync`. Appearance/Moduswahl bleiben in `appearance.cfg`, Highscores in SQLite. Die Datei wird über eine temporäre Datei atomisch ersetzt. Unlesbare Dateien bleiben erhalten; Änderungen gelten dann für die Sitzung mit sichtbarer Meldung. Ungültige oder nicht mehr passende Auflösungen verwenden einen passenden Standard. Laden allein schreibt keine Datei. Standard: Fenster 1280×720 mit VSync, soweit verfügbar. Der bisherige benutzerdefinierte Datenordner bleibt unverändert.
+
+## Gemeinsames Interface
+
+`ui/arcade_theme.gd` hält Farben, Abstände, Konturen, Schatten, Eingabefelder und native Buttonzustände zusammen. Installierte Systemschriften verwenden Segoe UI Variable Display/Bahnschrift/Segoe UI mit Arial-/Sans-Fallback; keine fremde Schriftdatei übernommen. `arcade_button.gd` ergänzt begrenzte Hover-, Klick- und Fokus-Tweens. Auswahl bleibt durch Kontur, Farbe und Markierung erkennbar.
+
+Banner, Moduswahl, Skin-Galerie, Weltvorschauen, Einstellungen, Highscores, Pause, Game Over, Rundenergebnis und Sieg verwenden dieselbe Designsprache. Kurze Alphaübergänge verschieben keine Klickziele. Rote Äpfel/goldene Apfelmünzen, Namensfeld, Fokusnavigation und temporäre Testhilfe bleiben erhalten. Menübuttons bleiben bei Pause bedienbar.
+
+## Responsives Brett und Ränder
+
+Das Brett bleibt **24×20**, im Verhältnis 6:5 mit quadratischen Zellen. Lokale Koordinaten `Rect2(32,106,672,560)` und 28 Designeinheiten pro Zelle bleiben erhalten. `board_layout.gd` berechnet den grössten in den freien Platz passenden **ganzzahligen physischen Zellabstand**. Eine uniforme Bretttransformation gilt gemeinsam für Snake, Äpfel, Gegner, Warnungen, Effekte und Raster. Gittergrenzen liegen auf Pixelzentren.
+
+Breite Ansichten verwenden rechts HUD-Karten. Kompakte/Hochformatansichten verwenden eine obere Leiste und einen unteren Bedienhinweis. Werte aktualisieren vorhandene Controls ohne Neuaufbau. Overlays werden im Fenster zentriert; Nichtspielmenüs nutzen ihre eigene proportionale Skalierung mit mindestens 16 Pixeln Aussenabstand. Live-Resize verändert weder Zellen, Richtungsqueue, Schrittfortschritt noch Timerzustand.
+
+`world_environment.gd` erhält tatsächlichen Brett-Ausschnitt und vollständige Fenstergrenzen. Vorhandene Hintergrundbilder werden proportional zugeschnitten. Neonimpulse, Blätter, Sterne, Pixel, Glut und Blasen liegen ausschliesslich in vier Aussenregionen. Ein zurückhaltender äusserer Rahmen ergänzt Tiefe. Dekoration erzeugt keine Spielfelder oder Kollisionen.
+
+## Gegneranimationen
+
+Alle sechs Weltformen jedes Typs bleiben erhalten; Weltpalette und Motiv werden auch für Animationen verwendet.
+
+| Gegner | Individuelle Animation |
+|---|---|
+| Mine | Warnlicht und Stacheln. |
+| Wanderkäfer | Wechselnde Beine und kleiner Körpernachlauf. |
+| Verfolger | Körperwelle und lebendiger Kopf. |
+| Zeitbombe | Zunehmend schnelles Blinken und endliche Explosionsfragmente. |
+| Apfeldieb | Laufgang und Fressreaktion beim tatsächlichen Diebstahl. |
+| Frostgeist | Schwebebewegung und Frostakzente. |
+| Laserwächter | Aufladen und Energiebewegung im Strahl. |
+| Teleportgeist | Auflösungs-/Materialisierungsfragmente nach tatsächlichem Positionswechsel. |
+| Netzspinne | Beinzyklus und Webbewegung. |
+| Giftpilz | Sporenatmung und bewegte Giftakzente. |
+| Elektrokäfer | Beine, elektrische Funken und Entladung. |
+| Projektiljäger | Geschützrückstoss und bewegte Projektilakzente. |
+| Rammbock | Anlauf, Sturmbetonung und Erholung. |
+| Schatten-Schlange | Segmentwelle und Fress-/Wachstumsreaktion. |
+| Illusionist | Magische Gesten und schimmernde Täuschungsäpfel. |
+| Brandstifter | Gehbewegung, Flammen und Hitzeakzente. |
+| Gravitationskern | Rotierende Energieringe und Feldwellen. |
+| Beschwörer | Beschwörungsgesten, Portale und Kreaturengang. |
+
+`enemy_animation_timeline.gd` beobachtet Kopien echter Snapshots und verwaltet reine Präsentationszeit; `enemy_animation_art.gd` zeichnet zusätzliche Motive. Spawn-/Verschwinde-/Treffereffekte sind endlich. Kollisionsfeedback verwendet tatsächlich getroffene Segmente vor dem normalen Cleanup; danach bleibt keine lebende Gefahr zurück. Fressen wird erst nach bestätigtem Logikereignis animiert.
+
+Aktive Körper/Gefahrrahmen bleiben sofort an den wirklichen Rasterflächen sichtbar. Bewegungsakzente bleiben innerhalb des aktuellen Körpers; kein Zellennachlauf verschiebt scheinbar Trefferflächen. Pause hält Präsentationszeit, Gegnerakzente, Weltpartikel und Weltübergänge an. Neustart/Übergänge leeren alte Zustände. Höchstens 24 Animationstracks, 32 kurzlebige Ereignisse und 32 Weltpartikelkommandos; keine zusätzlichen Physikobjekte oder Partikel-Node pro Zelle.
+
+## Architektur und Prüfung
+
+`data/display_preferences.gd` validiert und speichert; `presentation/display_manager.gd` verwaltet Fenstersystem, VSync, Resize und Testbackend. `board_layout.gd` liefert Geometrie, `snake_menus.gd` Navigation/Controls, `enemy_view.gd` reine Präsentation. Der Controller verbindet Grafikabsichten/F11, Geometrie und bestätigte Feedbackereignisse.
+
+Testszenen mit `automatic_ticks=false` öffnen keine echte Displaydatei und schalten kein natives Nutzerfenster um. Mockbackends und separate versteckte Testfenster prüfen Optionen ohne persönliche Einstellungen zu verändern. Ergebnisse, Befehle, native Bilder und Grenzen: [TESTING.md](TESTING.md).
+
+Für ARC-05 auf dem eigenen Gerät prüfen: F11 während Spiel/Pause/Namenseingabe, beide verfügbaren Vollbildmodi und Rückkehr, Neustart/Monitorwechsel, VSync und eigene DPI. Alle Gegner per Teststart in sechs Welten mit langen Schlangen auf Lesbarkeit und ruhige Effekte beurteilen. Andere Betriebssysteme, Exporte und ein vollständiger menschlicher Echtzeitdurchlauf bleiben ohne Nachweis.
+
+API-Grundlagen: offizielle Godot-Dokumentation [Window](https://docs.godotengine.org/en/stable/classes/class_window.html) und [DisplayServer](https://docs.godotengine.org/en/stable/classes/class_displayserver.html). Keine externen Assets oder neuen Abhängigkeiten.

@@ -15,14 +15,17 @@ func _run() -> void:
 			"res://tests/test_advanced_enemies.gd", "res://tests/test_advanced_enemy_app.gd",
 			"res://tests/test_late_enemies.gd", "res://tests/test_late_enemy_app.gd",
 			"res://tests/test_endgame_enemies.gd", "res://tests/test_endgame_enemy_app.gd",
-			"res://tests/test_round_tools.gd", "res://tests/test_control_effects.gd"]:
+			"res://tests/test_round_tools.gd", "res://tests/test_control_effects.gd",
+			"res://tests/test_display.gd", "res://tests/test_responsive_layout.gd",
+			"res://tests/test_arcade_app.gd", "res://tests/test_arcade_ui.gd",
+			"res://tests/test_enemy_animation.gd"]:
 		var script = load(path)
 		if script == null or not script.can_instantiate():
 			failures.append("Test suite could not be loaded: " + path)
 			continue
 		var suite = script.new()
 		var result: Dictionary
-		if path.ends_with("test_app.gd") or path.ends_with("test_presentation.gd") or path.ends_with("test_environment.gd") or path.ends_with("test_themed_skins.gd") or path.ends_with("test_roguelike_app.gd") or path.ends_with("test_mode_selection.gd") or path.ends_with("test_enemy_app.gd") or path.ends_with("test_advanced_enemy_app.gd") or path.ends_with("test_late_enemy_app.gd") or path.ends_with("test_endgame_enemy_app.gd") or path.ends_with("test_round_tools.gd"):
+		if path.ends_with("test_app.gd") or path.ends_with("test_presentation.gd") or path.ends_with("test_environment.gd") or path.ends_with("test_themed_skins.gd") or path.ends_with("test_roguelike_app.gd") or path.ends_with("test_mode_selection.gd") or path.ends_with("test_enemy_app.gd") or path.ends_with("test_advanced_enemy_app.gd") or path.ends_with("test_late_enemy_app.gd") or path.ends_with("test_endgame_enemy_app.gd") or path.ends_with("test_round_tools.gd") or path.ends_with("test_arcade_app.gd") or path.ends_with("test_arcade_ui.gd") or path.ends_with("test_enemy_animation.gd"):
 			result = await suite.run(self)
 		else:
 			result = suite.run()

@@ -39,7 +39,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED and is_inside_tree():
 		_update_processing()
 		if is_instance_valid(_transition) and _transition.is_valid():
-			if is_visible_in_tree():
+			if is_visible_in_tree() and not suspended:
 				_transition.play()
 			else:
 				_transition.pause()
@@ -74,7 +74,7 @@ func set_design(identifier: String, immediate: bool = false) -> void:
 	_transition.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_transition.tween_method(_blend_to_selected, 0.0, 1.0, TRANSITION_SECONDS)
 	_transition.tween_callback(_finish_transition)
-	if not is_visible_in_tree():
+	if not is_visible_in_tree() or suspended:
 		_transition.pause()
 
 
@@ -86,6 +86,11 @@ func set_animations_enabled(enabled: bool) -> void:
 
 func set_suspended(value: bool) -> void:
 	suspended = value
+	if is_instance_valid(_transition) and _transition.is_valid():
+		if suspended or not is_visible_in_tree():
+			_transition.pause()
+		else:
+			_transition.play()
 	_update_processing()
 	queue_redraw()
 
@@ -108,6 +113,7 @@ func _blend_to_selected(amount: float) -> void:
 func _finish_transition() -> void:
 	_weights = {design_id: 1.0}
 	_from_weights.clear()
+	_transition = null
 	theme_weights_changed.emit(_weights.duplicate())
 	queue_redraw()
 
@@ -136,6 +142,9 @@ func _draw() -> void:
 			remaining = maxf(0.0, remaining - weight)
 	for layer in layers:
 		draw_static(self, canvas_rect, playfield_rect, layer["id"], layer["alpha"])
+	# A restrained recessed bezel lives entirely outside the real cell area.
+	for command in frame_geometry(canvas_rect, playfield_rect, design_id):
+		draw_colored_polygon(command["points"], command["color"])
 	if animations_enabled:
 		# During a transition all effects use the same strict exclusion geometry.
 		var remaining_effects: int = MAX_EFFECTS
@@ -179,6 +188,22 @@ static func environment_regions(canvas: Rect2, playfield: Rect2) -> Array[Rect2]
 		Rect2(Vector2(playfield.end.x, playfield.position.y), Vector2(canvas.end.x - playfield.end.x, playfield.size.y))]:
 		if region.size.x > 0.0 and region.size.y > 0.0:
 			result.append(region)
+	return result
+
+
+static func frame_geometry(canvas: Rect2, playfield: Rect2, identifier: String) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var colors: Dictionary = Catalog.background(identifier)
+	var exterior: Array[Rect2] = environment_regions(canvas, playfield)
+	# Nested exterior bands provide depth without covering any edge cells.
+	for band in range(3):
+		var inner: Rect2 = playfield.grow(1.0 + float(band) * 3.0)
+		var outer: Rect2 = inner.grow(2.0)
+		var color := Color(colors["accent"], 0.30 if band == 0 else 0.045)
+		if band == 1:
+			color = Color(0.01, 0.02, 0.04, 0.62)
+		for strip in environment_regions(outer, inner):
+			_clip_effect(result, _rectangle_points(strip), color, exterior, identifier, "bezel")
 	return result
 
 

@@ -2,6 +2,12 @@
 
 Robin und Silvan entwickeln als Zweiergruppe für den Informatikunterricht eine Snake-Adaption. Das Spiel entsteht von Grund auf neu; ein bestehendes Open-Source-Spiel wird nicht übernommen. OpenAI Codex unterstützt als KI-Agent und übernimmt den grössten Teil der Programmierung. Das Team hat wenig Programmiererfahrung; Aufbau und Änderungen sollen deshalb verständlich und nachvollziehbar bleiben. Robin und Silvan prüfen das Grundspiel gemeinsam; weitere Zuständigkeiten sind offen. Tatsächliche menschliche Beiträge und KI-Einsatz werden getrennt dokumentiert.
 
+## Godot: Arcade-Redesign und Grafikoptionen
+
+Neu vom **27.10.2026**: gemeinsames Arcade-Theme, animierte Buttons und Menüübergänge, übersichtlichere Panels und individuelle Animationen für alle 18 Gegner in ihren sechs Welten. Das 24×20-Brett nutzt mit quadratischen Zellen den verfügbaren Platz; breite Fenster zeigen HUD-Karten seitlich, kompakte Fenster eine obere Leiste. Die sechs Themenwelten setzen sich im dynamischen Randbereich fort.
+
+Unter **Einstellungen → Grafik & Anzeige** stehen Fenster, randloses und unterstütztes exklusives Vollbild, passende Fensterauflösungen und VSync zur Auswahl. **F11** schaltet Vollbild/Fenster um und stellt die gemerkte Fenstergrösse wieder her. Anzeigeoptionen werden getrennt von Designs und Highscores gespeichert. Bedienung/Architektur: [godot/GRAPHICS.md](godot/GRAPHICS.md); tatsächliche Nachweise/Grenzen: [godot/TESTING.md](godot/TESTING.md). Mit «commit, push and merge» hat der Nutzer am27.10.2026 den aktuellen Stand allgemein freigegeben (ARC-05/GIT-08); konkrete Personen, Geräte, Dauer oder Einzelmethoden wurden nicht mitgeteilt.
+
 ## Godot: Roguelike – 20 Runden
 
 Klickt im Hauptmenü auf das gesamte **SNAKE-Banner** mit der Schlange, um **Klassisch** oder **Roguelike (20 Runden)** auszuwählen. Die Auswahl ist markiert und führt zurück ins Hauptmenü. Dort zeigt das Banner den gewählten Modus; **Spielen** startet ihn. Das Banner ist auch per Tastatur erreichbar. Die Auswahl bleibt in der vorhandenen `user://appearance.cfg` unter `[game] mode` gespeichert; ältere Dateien starten weiterhin klassisch. Bei einem Speicherfehler gilt die Auswahl für die Sitzung und eine Meldung informiert darüber.
@@ -16,7 +22,7 @@ Der klassische Modus und seine SQLite-Highscores bleiben erhalten. Im Roguelike 
 | 11–19 | 00:40 |
 | 20 | 01:00; intern für späteren Boss vorgesehen |
 
-Das HUD zeigt Runde, Countdown, Rundenäpfel und Apfelguthaben oberhalb des unveränderten Spielfelds. Jeder gefressene Apfel wächst wie bisher um ein Segment und erhöht beide Apfelzähler genau einmal. Pause mit **ESC/P** hält auch den Timer an. Bei **00:00** stoppt das Spiel und zeigt den Rundenabschluss. Dort könnt ihr beliebig lange bleiben; erst **Nächste Runde** startet weiter.
+Das HUD zeigt Runde, Countdown, Rundenäpfel und Apfelguthaben je nach Fensterformat oberhalb oder seitlich des Spielfelds. Jeder gefressene Apfel wächst wie bisher um ein Segment und erhöht beide Apfelzähler genau einmal. Pause mit **ESC/P** hält auch den Timer an. Bei **00:00** stoppt das Spiel und zeigt den Rundenabschluss. Dort könnt ihr beliebig lange bleiben; erst **Nächste Runde** startet weiter.
 
 Jede neue Runde beginnt mit der ursprünglichen Schlange aus **drei Segmenten**, Startrichtung rechts, gültiger Nahrung und leerem Eingabepuffer. Der Rundenapfelzähler startet bei null; das Guthaben bleibt im laufenden Durchlauf erhalten. Nach Runde 20 erscheint **SIEG!**, keine Runde 21. Eine Kollision beendet den gesamten Durchlauf mit der vorhandenen Todesanimation. **Neuer Durchlauf** beginnt wieder bei Runde 1 und Guthaben null, auch beim Neustart aus der Pause.
 

@@ -28,6 +28,14 @@ Umsetzung und technische Teilaufgaben: VIS-01 bis VIS-04 in TODO.md. Architektur
 
 ## 2. Grafik und Animationen
 
+### Beschlossenes Arcade-Redesign – 27.10.2026
+
+**Anschliessende Nutzerfreigabe:** «commit, push and merge» bestätigt gemäss AGENTS die allgemeine Prüfung/Zufriedenheit mit dem aktuellen Stand und beauftragt die Veröffentlichung unter GIT-08. ARC-05 ist für diese allgemeine Abnahme abgeschlossen; konkrete Personen, Geräte, Dauer und Einzelmethoden wurden nicht genannt. Die nachfolgenden damaligen offenen Abnahmestände bleiben als Entwicklungsverlauf erhalten.
+
+**Technischer Stand:** ARC-01 bis ARC-04 abgeschlossen:644 automatische Tests,5730 native Animationskontrollen und8684 native Gesamtansichtskontrollen/46 finale Bilder erfolgreich; Anzeige-/F11-/Speicherproben und begrenzte Präsentationsmessung dokumentiert. ARC-05 bleibt für menschliches Erscheinungsbild/Spielgefühl und eigene Monitore/DPI/Plattformen offen. Bedienung/Architektur in [godot/GRAPHICS.md](godot/GRAPHICS.md), tatsächliche Grenzen in [godot/TESTING.md](godot/TESTING.md). Keine Veröffentlichung vorgenommen.
+
+Der neue Nutzeranhang beauftragt ein einheitliches hochwertigeres Interface, typgerechte Präsentationsanimationen aller 18 bestehenden Gegner in sechs Welten, gespeicherte Grafikoptionen mit Fenster/randlosem/unterstütztem exklusivem Vollbild, Auflösungen, VSync und F11. Das vorhandene 24×20-Raster bleibt rechteckig mit exakt quadratischen Zellen. Brett, HUD und rein dekorative Themenränder passen sich dem verfügbaren Fenster an, einschliesslich Live-Resize und breiten Formaten. Vorhandene Spielmechaniken, Gegner-KI, Kollisionsregeln, Skins/Welten, Modi und Datenbanken bleiben erhalten; keine neuen Gegner, Bosse oder Spielregeln. Umsetzung/technische Nachweise ARC-01 bis ARC-04, menschliche Beurteilung ARC-05 separat. Lokaler Branch feature/arcade-redesign; keine Commits, Pushes oder Merges beauftragt.
+
 ### Beschlossene Themenskins – 26.10.2026
 
 Der aktuelle Nutzerauftrag gibt sechs zusätzliche rein kosmetische Designs nach Bildreferenz frei: Cyber, Wald, Galaxie, Pixel, Lava und Korallen. Alle müssen auf allen sechs Welten sichtbar bleiben; neue eigene Paletten, Muster, Köpfe und Schwanzdetails ergänzen die fünf erhaltenen klassischen Muster mit Wunschfarbe. Permanente Hell-/Dunkelkontur sichert die Darstellung unabhängig vom zusätzlichen Schimmer. Dieser ist über einen eigenen gespeicherten Skin-Effektschalter bedienbar. Auswahl/Vorschau in einer fokussierten Galerie; Regeln, Input-Queue, Highscores, Animationen und Brettgrösse bleiben erhalten. SKIN-01 bis SKIN-03 technisch umgesetzt und geprüft: 209 Godot-Tests, alle 36 neuen Kombinationen nativ, Galerie mit synthetischen nativen Eingaben und begrenzte lokale Renderzeitmessung. Menschliche Prüfung SKIN-04 offen. Umsetzung lokal auf feature/themed-snake-skins; kein Commit, Push oder Merge für diesen Auftrag. Architektur und spätere Ergänzungen: [godot/SKINS.md](godot/SKINS.md).
@@ -210,7 +218,7 @@ Die beschlossene Migration und gemeinsame Abnahme der vorhandenen Funktionen erf
 - Bossmechaniken für10/20 erst mit separatem konkretem Auftrag festlegen; alle normalen Typen für1–9 und11–19 sind beschlossen und implementiert.
 - Power-up- und Fähigkeitenkonzept festlegen.
 - Roguelike-Inhalte und allfällige weitere Spielmodi über das beschlossene Rundengrundsystem hinaus festlegen.
-- Weitere grafische Entwicklung festlegen; bestehender Stil ist dokumentiert.
+- Das beauftragte Arcade-Redesign auf eigenen Geräten beurteilen (ARC-05); weitere grafische Ideen bleiben offen.
 - Map- und Levelkonzept festlegen.
 - Sound- und Musikkonzept festlegen.
 - Weitere Erweiterungen festlegen.

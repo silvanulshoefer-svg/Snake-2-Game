@@ -15,7 +15,71 @@ Checkbox nur bei `Abgeschlossen` setzen. Prioritäten sind nicht überliefert un
 
 Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ursprünglichen Abschlusskriterien. Frühere Status `Erledigt` werden zu `Abgeschlossen`; `Offen` wird nach dem tatsächlichen Teilstand eingeordnet. Historische Basisaufgaben gelten nicht als aktuelle Endabnahme. Unentschiedene Funktionsbereiche am Ende sind ausdrücklich kein aktiver Umsetzungsauftrag.
 
-## 0. Aktueller Auftrag: letzte normale Gegner veröffentlichen
+## 0. Aktueller Auftrag: Arcade-Redesign veröffentlichen
+
+### GIT-08 – Redesign committen, pushen und mergen
+
+- [ ] **Status:** In Bearbeitung
+- **Beschreibung:** Den geprüften aktuellen Stand mit Arcade-Interface, Gegneranimationen, responsivem Layout und gespeicherten Grafikoptionen auf ausdrücklichen Nutzerauftrag veröffentlichen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Git-Ausführung und Dokumentation durch KI (Codex).
+- **Abschlusskriterien:** Geprüfte Projektdateien committed/gepusht; normaler PR-Merge nach main bei erhaltener Historie. Lokaler und entfernter main synchron; keine persönlichen Datenbanken, Caches oder Laufzeiten aufgenommen. Freigabe und tatsächliche Git-Ergebnisse dokumentiert.
+- **Nachweis / nächster Schritt:** «commit, push and merge» vom 27.10.2026 bestätigt gemäss AGENTS die allgemeine Prüfung/Zufriedenheit des Nutzers. Repository, Branch, Git-Identität und Remote geprüft; origin/main nach Fetch weiterhin78bfb86. Freigabe dokumentieren, statischen Audit ausführen und42 geprüfte Projektdateien committen/pushen/mergen; danach tatsächliche Ergebnisse nachtragen.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: Arcade-Redesign und Anzeigeeinstellungen
+
+### ARC-01 – Gemeinsames UI-Theme und Menüs überarbeiten
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Einheitlicher Arcade-Look mit wiederverwendbaren Buttons, klarer Typografie, Panels und dezenten Übergängen für alle vorhandenen Menüs und Spielanzeigen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** Vorhandene Menüaktionen, Fokus-/Mausnavigation und Namenseingabe erhalten; visuell konsistente Zustände/Übergänge, Grafikeinstieg und responsive HUD-Karten. Geeignete automatisierte und native Prüfungen dokumentiert.
+- **Tests / Probleme / nächster Schritt:** Gemeinsames Theme/ArcadeButton, alle Menüseiten und Overlays sowie adaptive HUD-Karten umgesetzt. UI7/0 und Gesamtsuite644/0, Exit0; native Gesamtszene8684/0 mit46 Bildern und betrachtetem Menüminimum. Name-/Maus-/Fokusnavigation und Beenden erhalten. Details/Grenzen in godot/TESTING.md; menschliches Designurteil ARC-05 offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ARC-02 – Alle Gegner lebendiger animieren
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Typgerechte Idle-, Bewegungs-, Angriffs-, Spawn-/Verschwinde- und Kollisionsanimationen für 18 vorhandene Typen mit ihren sechs Weltformen ergänzen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** Reine Präsentationsanimationen mit unveränderter KI/Kollisionslogik, klar erkennbaren aktiven Gefahren und begrenzten Effekten. Pause und Cleanup korrekt; passende Lifecycle-/Geometrie-/native Prüfungen.
+- **Tests / Probleme / nächster Schritt:** Alle18 Typen/108 Formen besitzen eigene Gang-/Angriffsakzente und pausierbare Lifecycle-/Trefferereignisse. Fressfeedback erst nach realem Diebstahl; Treffer am tatsächlichen Segment, normales Cleanup bleibt erhalten. Animation19/0, Gesamtsuite644/0; native5730/0 mit1296 Körper-/168 Effekt-/192 Kreaturenalphas, sechs pixelgleichen Pausebildern und Lifecycle-Ablauf, jeweils Exit0. Keine KI-/Balance-/Regeländerung; menschliches Urteil ARC-05 offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ARC-03 – Anzeigeoptionen und F11 implementieren
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Einstellungen → Grafik mit Fenster-, randlosem und unterstütztem exklusivem Vollbild, Fensterauflösungen und VSync. F11 umschalten, Auswahl speichern und beim Start sicher wiederherstellen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** Plattform-/Bildschirmprüfung, sinnvolle ungültige Auflösungsfallbacks, Rückkehr zur gemerkten Fenstergrösse, atomische isolierte Einstellungsdatei und sichtbare Fehler. Automatische Speichertests und verfügbare native Modus-/F11-Prüfung dokumentiert; keine Nutzerdatenänderung in Tests.
+- **Tests / Probleme / nächster Schritt:** Separater Manager/atomischer DisplayStore, Bildschirm-/Plattformprüfung, sechs gefilterte Presets, VSync, F11/Fenstergrössenrückkehr und Resize-Speicherung umgesetzt.31/0 Speicher-/Mockfälle,17/0 native Windowskontrollen,153/0 unabhängige Integration und getrennt12/0+12/0 Fokusguardprüfungen, Exit0. Gesamtsuite644/0. Kein Lesen persönlicher Displaydateien in Fixtures, bestehende SQLite/Appearance-Pfade erhalten. Dauerhaft fehlender echter OS-Fokus, andere Plattformen/DPI/Monitore bleiben manuell ARC-05.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ARC-04 – Spielfeld und dekorative Ränder responsiv anpassen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Möglichst grosses vollständig sichtbares 24×20-Spielfeld mit ganzzahligen quadratischen Zellen, adaptivem HUD und über das ganze Fenster fortgesetzten sechs Themenwelten.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** 16:9,16:10,21:9 sowie Mindest-/Hochformat geprüft; keine gestreckten Zellen, abgeschnittenen Menüs/HUD oder Dekorationen auf Spielfeldern. Live-Resize bewahrt Regeln, Queue und Pause; Regression, Bildprüfung und begrenzte Leistungsprobe dokumentiert.
+- **Tests / Probleme / nächster Schritt:** Maximaler ganzzahliger Zellabstand bei unveränderten lokalen Koordinaten; Sidebar/Topbar, zentrierte Overlays, grössere Nichtspielmenüs und dynamische Aussenregionen umgesetzt.7/0 Layout-,11/0 Controllerfälle und644/0 Gesamtsuite. Native8684/0,46 Bilder aller sechs Welten in fünf Formaten; zusätzliche63 Grössen bis7680×2160 integriert geprüft. Begrenzte CPU-Präsentationsprobe2160/0 mit48 Feuerfeldern/sechs Kreaturen: Mittel0,4893ms, Maximum2,2420ms; keine GPU-/FPS-Garantie. Statischer Schutz-/Link-/UID-Audit PASS, Details/Grenzen in TESTING/JOURNAL; ARC-05 offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ARC-05 – Redesign im echten Spiel beurteilen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Neues Erscheinungsbild, Gegneranimationen, Lesbarkeit und tatsächliche Anzeigewechsel auf eigenen Monitoren beurteilen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet.
+- **Abschlusskriterien:** Tatsächliche menschliche Rückmeldung mit bekannten Methoden/Geräten dokumentiert; allgemeine Freigabe und einzelne technische Nachweise auseinanderhalten.
+- **Tests / Probleme / nächster Schritt:** Allgemeine menschliche Prüfung/Zufriedenheit mit dem aktuellen Stand durch «commit, push and merge» am27.10.2026 gemäss AGENTS bestätigt; GIT-08 veröffentlicht ihn. Konkrete Personen, Geräte, Dauer oder Einzelmethoden wurden nicht genannt und werden nicht daraus abgeleitet. Abschluss gilt für die allgemeine Abnahme; vorgeschlagene Einzelprüfungen und bisherige technische Grenzen sind dadurch nicht zusätzlich nachgewiesen.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: letzte normale Gegner veröffentlichen
 
 ### GIT-07 – Gegner 17–19 committen, pushen und mergen
 

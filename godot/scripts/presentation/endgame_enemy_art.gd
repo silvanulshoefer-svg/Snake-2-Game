@@ -1,7 +1,8 @@
 extends RefCounted
 ## Pure snapshot artwork for rounds 17–19. Bodies are authored independently
 ## for each world and fitted uniformly into the model's actual occupied cells.
-## All time values below are supplied by the model; rendering never ticks them.
+## The view supplies a separate, pauseable visual clock; the snapshot alone
+## decides which cells and phases may be drawn as hazardous.
 
 const Layout = preload("res://scripts/presentation/board_layout.gd")
 const IDS := ["arsonist", "gravity_core", "summoner"]
@@ -15,7 +16,7 @@ const FIRE := Color("ff9a65")
 
 
 static func draw_actor(v, enemy_id: String, a: Dictionary, seconds: float, state: Dictionary) -> void:
-	var step: float = sin(seconds * 6.0)
+	var step: float = float((state.get("_visual", {}) as Dictionary).get("gait", sin(seconds * 6.0)))
 	match enemy_id:
 		"arsonist": _arsonist(v, a, step)
 		"gravity_core": _gravity_core(v, a, seconds)
@@ -301,7 +302,11 @@ static func draw_creature(v, region: Dictionary, a: Dictionary, seconds: float) 
 		return
 	var heading: Vector2i = creature.get("heading", Vector2i.RIGHT)
 	var angle: float = Vector2(heading).angle() if heading != Vector2i.ZERO else 0.0
-	v.draw_set_transform(rect.get_center(), angle)
+	var gait: float = sin(seconds * 11.0 + float(creature.get("id", 0)) * 1.7)
+	# Tiny gait squash stays within this currently lethal cell; the danger frame
+	# and the separately announced next cell never interpolate or disappear.
+	var body_scale: float = 0.94 + absf(gait) * 0.035
+	v.draw_set_transform(rect.get_center(), angle, Vector2.ONE * body_scale)
 	var body: Color = a.body
 	var shade: Color = a.shade
 	var accent: Color = a.accent
@@ -309,30 +314,31 @@ static func draw_creature(v, region: Dictionary, a: Dictionary, seconds: float) 
 	match String(a.background_id):
 		"classic":
 			v._box(Rect2(-6, -5, 11, 10), body)
-			for side in [-1, 1]: v._box(Rect2(-3, side * 7.0 - 1, 7, 2), shade)
+			for side in [-1, 1]: v._box(Rect2(-3 + gait * side * 0.8, side * 7.0 - 1, 7, 2), shade)
 			v._box(Rect2(3, -3, 5, 6), shade)
 			v._eyes(Vector2(6, 0), detail, 1.8)
 		"garden":
 			_poly(v, [Vector2(-7, 3), Vector2(-5, -5), Vector2(3, -6), Vector2(8, -1), Vector2(7, 5), Vector2(0, 7)], body)
-			for y in [-5, 5]: v._wire(Vector2(-4, y * 0.5), Vector2(-8, y), shade, 1.1)
+			for y in [-5, 5]: v._wire(Vector2(-4, y * 0.5), Vector2(-8 + gait * signf(y) * 0.7, y), shade, 1.1)
 			v._eyes(Vector2(5, 0), accent, 2.1)
 		"starlight":
 			v._poly(v._regular(7, 5), body)
-			for side in [-1, 1]: v._wire(Vector2(-3, side * 4), Vector2(-7, side * 7), detail, 1.1)
+			for side in [-1, 1]: v._wire(Vector2(-3, side * 4), Vector2(-7 + gait * side, side * 7), detail, 1.1)
 			v._disc(Vector2(3, 0), 3.3, shade)
 			v._disc(Vector2(4, 0), 1.4, accent)
 		"paper":
 			v._box(Rect2(-6, -6, 12, 12), body)
 			v.draw_rect(Rect2(1, -4, 4, 3), INK)
 			v.draw_rect(Rect2(1, 1, 4, 3), INK)
-			v.draw_rect(Rect2(-8, 3, 4, 4), detail)
+			v.draw_rect(Rect2(-8, 3 + signf(gait), 4, 3), detail)
 		"dusk":
 			v._poly(_rock(8), shade)
 			v._wire(Vector2(-5, -3), Vector2(0, 1), detail, 1.7)
 			v._wire(Vector2(0, 1), Vector2(-2, 6), accent, 1.1)
 			v._eyes(Vector2(4, 0), accent, 2.4)
+			v.draw_circle(Vector2(-4, -2 + gait * 0.5), 0.8, Color("fff0ac"), true, -1, true)
 		"lagoon":
-			_poly(v, [Vector2(-5, 0), Vector2(-9, -5), Vector2(-8, 0), Vector2(-9, 5)], detail)
+			_poly(v, [Vector2(-5, 0), Vector2(-9, -5 + gait * 0.7), Vector2(-8, gait), Vector2(-9, 5 + gait * 0.7)], detail)
 			_poly(v, [Vector2(-6, 0), Vector2(-1, -6), Vector2(5, -4), Vector2(9, 0), Vector2(4, 5), Vector2(-1, 6)], body)
 			v._disc(Vector2(5, -1), 1.5, accent)
 	v.draw_set_transform(Vector2.ZERO)

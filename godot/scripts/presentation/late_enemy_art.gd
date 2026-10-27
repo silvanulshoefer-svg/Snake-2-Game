@@ -18,7 +18,8 @@ static func draw_actor(v, enemy_id: String, a: Dictionary, seconds: float, state
 	var accent: Color = a.accent
 	var detail: Color = a.detail
 	var design: String = a.design
-	var step: float = sin(seconds * 6.0)
+	var visual: Dictionary = state.get("_visual", {})
+	var step: float = float(visual.get("gait", sin(seconds * 6.0)))
 	match enemy_id:
 		"electric_beetle":
 			_electric(v, design, body, shade, accent, detail, step)
@@ -278,6 +279,9 @@ static func draw_shadow(v, state: Dictionary, a: Dictionary) -> void:
 	var body: Color = _shadow_color(String(a.background_id))
 	var shade: Color = body.darkened(0.4)
 	var accent: Color = Color("e5b7ff").lerp(a.accent, 0.3)
+	var visual: Dictionary = state.get("_visual", {})
+	var seconds: float = float(visual.get("seconds", state.get("time", 0.0)))
+	var feeding: float = float(visual.get("feeding", 0.0))
 	# Draw every connection along the centreline; corners remain inside the
 	# union of the two adjacent occupied cells, including bent snakes.
 	for index in range(segments.size() - 1):
@@ -289,7 +293,11 @@ static func draw_shadow(v, state: Dictionary, a: Dictionary) -> void:
 	for index in range(segments.size() - 1, -1, -1):
 		var cell: Vector2i = segments[index]
 		var heading: Vector2i = state.get("heading", Vector2i.RIGHT) if index == 0 else segments[index - 1] - cell
-		v.draw_set_transform(Layout.cell_center(cell), Vector2(heading).angle())
+		# A travelling muscle ripple changes the anatomy inside each occupied
+		# cell. Neither segment centres nor the centreline ever leave the model.
+		var wave: float = sin(seconds * 7.2 - index * 0.85)
+		var body_scale: float = 0.97 + (wave * 0.5 + 0.5) * 0.025
+		v.draw_set_transform(Layout.cell_center(cell), Vector2(heading).angle(), Vector2.ONE * body_scale)
 		if index == segments.size() - 1 and index > 0:
 			_poly(v, [Vector2(11, -7), Vector2(11, 7), Vector2(-10, 0)], body)
 		elif index == 0:
@@ -317,6 +325,11 @@ static func draw_shadow(v, state: Dictionary, a: Dictionary) -> void:
 					for side in [-1, 1]:
 						_poly(v, [Vector2(-6, side * 5), Vector2(-8, side * 10), Vector2(4, side * 6)], accent)
 					v.draw_arc(Vector2.ZERO, 4, -1.1, 1.1, 10, shade, 1.4, true)
+		if index > 0:
+			var ripple: float = sin(seconds * 7.2 - index * 0.85)
+			v.draw_arc(Vector2.ZERO, 5.6 + ripple * 0.5, -1.1, 1.1, 10, Color(accent, 0.35 + 0.2 * absf(ripple)), 1.0, true)
+		elif feeding > 0.0:
+			v.draw_line(Vector2(4, -2 - feeding), Vector2(8, -2 - feeding), Color("ffe3a3"), 1.4, true)
 		v.draw_set_transform(Vector2.ZERO)
 
 
@@ -371,7 +384,7 @@ static func draw_attack(v, rect: Rect2, cell: Vector2i, active: bool, pulse: flo
 			v.draw_polyline(chevron, accent if active else WARNING, 1.8, true)
 
 
-static func draw_effect(v, region: Dictionary, pulse: float, a: Dictionary) -> void:
+static func draw_effect(v, region: Dictionary, pulse: float, a: Dictionary, seconds: float = 0.0) -> void:
 	var center: Vector2 = region.rect.get_center()
 	var kind: String = region.get("effect_kind", region.get("kind", ""))
 	if kind == "projectile":
@@ -421,7 +434,7 @@ static func draw_effect(v, region: Dictionary, pulse: float, a: Dictionary) -> v
 		v.draw_line(center + Vector2(0, -5), center + Vector2(1, -10), Color("c49369"), 1.7, true)
 		_poly(v, [center + Vector2(2, -9), center + Vector2(6, -11), center + Vector2(10, -9), center + Vector2(6, -7)], Color("7de5a2"), false)
 		for direction in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
-			var at: Vector2 = center + direction * 11.0
+			var at: Vector2 = center + direction.rotated(sin(seconds * 2.0) * 0.08) * 11.0
 			v.draw_circle(at, 1.2, VIOLET, true, -1, true)
 
 

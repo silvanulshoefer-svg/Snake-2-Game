@@ -7,15 +7,18 @@ signal name_changed(value: String)
 signal snake_color_changed(color: Color)
 signal snake_color_committed
 
-const NAVY := Color("080f1c")
-const PANEL := Color("101d2e")
-const BORDER := Color("25384d")
-const TEXT := Color("eff7fd")
-const MUTED := Color("94a9be")
-const MINT := Color("67edb7")
-const CYAN := Color("69cfec")
+const NAVY := Color("080d1b")
+const PANEL := Color("131d33")
+const BORDER := Color("30435f")
+const TEXT := Color("f1f6ff")
+const MUTED := Color("a2b4cc")
+const MINT := Color("70f3c2")
+const CYAN := Color("79d8ff")
 const CORAL := Color("ff7785")
+const VIOLET := Color("ae9aff")
 const WINDOW_SIZE := Vector2(736, 720)
+const Design = preload("res://scripts/ui/arcade_theme.gd")
+const AnimatedButton = preload("res://scripts/ui/arcade_button.gd")
 const Catalog = preload("res://scripts/data/appearance_catalog.gd")
 const Preview = preload("res://scripts/ui/appearance_preview.gd")
 const SnakeArt = preload("res://scripts/presentation/snake_art.gd")
@@ -46,6 +49,15 @@ var _updating_color: bool = false
 var _color_pending: bool = false
 var _hero_mesh: ArrayMesh
 var _round_hud_labels: Dictionary = {}
+var _canvas_rect := Rect2(Vector2.ZERO, WINDOW_SIZE)
+var _board_rect := Rect2(32, 100, 672, 560)
+var _hud_root: Control
+var _hud_brand: Control
+var _hud_metrics: Array[Control] = []
+var _footer_label: Label
+var _hud_backings: Array[Rect2] = []
+var _transition_tween: Tween
+var _overlay_nodes: Array[Control] = []
 var score_feedback: float = 0.0:
 	set(value):
 		score_feedback = value
@@ -77,9 +89,19 @@ func show_screen(screen: String, data: Dictionary) -> void:
 	_data = data.duplicate(true)
 	if not is_node_ready():
 		return
+	if _transition_tween != null and _transition_tween.is_valid():
+		_transition_tween.kill()
+	_content.modulate = Color.WHITE
+	_content.position = Vector2.ZERO
 	mouse_filter = Control.MOUSE_FILTER_IGNORE if screen in ["playing", "dying"] else Control.MOUSE_FILTER_STOP
 	_score_label = null
 	_round_hud_labels.clear()
+	_hud_root = null
+	_hud_brand = null
+	_hud_metrics.clear()
+	_hud_backings.clear()
+	_footer_label = null
+	_overlay_nodes.clear()
 	color_picker = null
 	_color_label = null
 	_custom_color_text = null
@@ -118,12 +140,20 @@ func show_screen(screen: String, data: Dictionary) -> void:
 		"settings":
 			_build_brand()
 			_settings_menu()
+		"graphics":
+			_build_brand()
+			_graphics_menu()
 		"skins":
 			_build_brand()
 			_skins_menu()
 		"modes":
 			_build_brand()
 			_modes_menu()
+	if screen in ["pause", "game_over", "round_complete", "victory"]:
+		for child in _content.get_children():
+			if child is Control and child != _hud_root:
+				child.set_meta("menu_base_position", child.position)
+				_overlay_nodes.append(child)
 	_database_warning()
 	_footer()
 	_wire_focus()
@@ -143,6 +173,8 @@ func show_screen(screen: String, data: Dictionary) -> void:
 			initial = "main"
 		"settings":
 			initial = str(_data.get("difficulty", "normal"))
+		"graphics":
+			initial = "display_mode:" + str(_data.get("display_mode", "windowed"))
 		"skins":
 			initial = "skin:" + str(_data.get("skin_id", "classic"))
 		"modes":
@@ -152,6 +184,9 @@ func show_screen(screen: String, data: Dictionary) -> void:
 	elif previous_focus == "color_picker":
 		initial = previous_focus
 	call_deferred("_focus_default", initial, screen)
+	_apply_viewport_layout()
+	if previous_screen != screen:
+		_animate_screen_entry()
 	queue_redraw()
 
 
@@ -162,18 +197,18 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if _screen in ["main", "highscores", "settings", "skins", "modes"]:
-		draw_rect(Rect2(Vector2.ZERO, WINDOW_SIZE), NAVY)
+	if _screen in ["main", "highscores", "settings", "graphics", "skins", "modes"]:
+		_draw_menu_backdrop()
 	elif _screen in ["pause", "game_over", "round_complete", "victory"]:
-		draw_rect(Rect2(Vector2.ZERO, WINDOW_SIZE), Color(0.016, 0.039, 0.082, 0.78))
+		draw_rect(_canvas_rect, Color(0.016, 0.025, 0.065, 0.82))
 	if _screen in ["playing", "dying", "pause", "game_over", "round_complete", "victory"]:
 		# Detailed environments may extend behind the HUD, but these quiet
 		# backings stay outside the unchanged local gameplay rectangle.
-		var backing: StyleBoxFlat = _style(Color(0.025, 0.060, 0.100, 0.95), 12, BORDER)
-		draw_style_box(backing, Rect2(16, 12, 704, 78))
-		draw_style_box(backing, Rect2(16, 678, 704, 36))
+		var backing: StyleBoxFlat = _style(Color(0.026, 0.045, 0.085, 0.95), 14, BORDER)
+		for rect in _hud_backings:
+			draw_style_box(backing, rect)
 	if _screen == "main" and _hero_style != null:
-		draw_style_box(_hero_style, Rect2(32, 112, 672, 244))
+		_draw_hero_card()
 		_draw_hero_snake()
 	if _screen == "victory":
 		_draw_victory_celebration()
@@ -181,60 +216,60 @@ func _draw() -> void:
 
 
 func _build_theme() -> void:
-	_font = SystemFont.new()
-	_font.font_names = PackedStringArray(["Segoe UI", "Arial", "sans-serif"])
-	_bold_font = SystemFont.new()
-	_bold_font.font_names = _font.font_names
-	_bold_font.font_weight = 700
-	var ui_theme := Theme.new()
-	ui_theme.default_font = _font
-	ui_theme.default_font_size = 16
-	ui_theme.set_color("font_color", "Label", TEXT)
-	ui_theme.set_color("font_color", "Button", TEXT)
-	ui_theme.set_color("font_hover_color", "Button", TEXT)
-	ui_theme.set_color("font_focus_color", "Button", TEXT)
-	ui_theme.set_color("font_pressed_color", "Button", TEXT)
-	ui_theme.set_color("font_disabled_color", "Button", Color("7792a0"))
-	ui_theme.set_font("font", "Button", _bold_font)
-	ui_theme.set_font_size("font_size", "Button", 18)
-	ui_theme.set_stylebox("normal", "Button", _style(Color("162537"), 12, BORDER))
-	ui_theme.set_stylebox("hover", "Button", _style(Color("1e3044"), 12, CYAN))
-	ui_theme.set_stylebox("pressed", "Button", _style(Color("244b49"), 12, MINT))
-	ui_theme.set_stylebox("disabled", "Button", _style(Color("1e2f3d"), 12, BORDER))
-	var focus_style := _style(Color.TRANSPARENT, 12, MINT, 2)
-	focus_style.draw_center = false
-	ui_theme.set_stylebox("focus", "Button", focus_style)
-	ui_theme.set_color("font_color", "LineEdit", TEXT)
-	ui_theme.set_color("font_uneditable_color", "LineEdit", MUTED)
-	ui_theme.set_color("font_placeholder_color", "LineEdit", MUTED)
-	ui_theme.set_color("caret_color", "LineEdit", MINT)
-	ui_theme.set_color("selection_color", "LineEdit", Color("285f57"))
-	ui_theme.set_font_size("font_size", "LineEdit", 18)
-	ui_theme.set_stylebox("normal", "LineEdit", _style(Color("0a1624"), 10, BORDER))
-	ui_theme.set_stylebox("read_only", "LineEdit", _style(Color("142333"), 10, BORDER))
-	ui_theme.set_stylebox("focus", "LineEdit", _style(Color.TRANSPARENT, 10, MINT, 2))
-	theme = ui_theme
+	_font = Design.font()
+	_bold_font = Design.font(true)
+	theme = Design.create()
+
+
+func _animate_screen_entry() -> void:
+	# UI transitions remain usable while the gameplay itself is paused.
+	if _screen in ["playing", "dying"]:
+		return
+	_content.modulate.a = 0.0
+	_transition_tween = create_tween().set_parallel(true)
+	_transition_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_transition_tween.tween_property(_content, "modulate:a", 1.0, 0.18)
+
+
+func _draw_menu_backdrop() -> void:
+	draw_rect(_canvas_rect, NAVY)
+	# Restrained gradient and orbital lines are bounded draw calls, not nodes.
+	for index in range(32):
+		var factor: float = float(index) / 31.0
+		var tint: Color = NAVY.lerp(Color("142743"), (1.0 - factor) * 0.5)
+		draw_rect(Rect2(_canvas_rect.position.x, _canvas_rect.position.y + factor * _canvas_rect.size.y,
+			_canvas_rect.size.x, _canvas_rect.size.y / 31.0 + 1.0), tint)
+	for index in range(5):
+		var radius: float = 165.0 + index * 48.0
+		draw_arc(Vector2(710, 225), radius, 1.5, 4.5, 40, Color(0.48, 0.62, 0.95, 0.045), 1.0, true)
+	draw_line(Vector2(32, 79), Vector2(704, 79), Color("28394f"), 1.0, true)
+	draw_line(Vector2(32, 79), Vector2(118, 79), MINT, 2.0, true)
+	draw_line(Vector2(32, 674), Vector2(704, 674), Color("25354a"), 1.0, true)
+
+
+func _draw_hero_card() -> void:
+	var shadow: StyleBoxFlat = _style(Color("142d3b"), 22, Color("3a6372"))
+	shadow.shadow_color = Color(0.08, 0.25, 0.27, 0.3)
+	shadow.shadow_size = 16
+	shadow.shadow_offset = Vector2(0, 6)
+	draw_style_box(shadow, Rect2(32, 112, 672, 244))
+	for index in range(12):
+		var x: float = 390.0 + index * 25.0
+		draw_line(Vector2(x, 124), Vector2(x - 65.0, 344), Color(0.4, 0.9, 0.82, 0.028), 1.0, true)
+	draw_arc(Vector2(563, 226), 93, 0.1, 5.8, 56, Color(0.45, 0.95, 0.81, 0.11), 1.0, true)
+	draw_arc(Vector2(563, 226), 108, 3.0, 5.3, 28, Color(0.55, 0.68, 1.0, 0.15), 2.0, true)
 
 
 func _style(color: Color, radius: int = 12, border: Color = BORDER, border_width: int = 1) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = color
-	style.set_corner_radius_all(radius)
-	style.border_color = border
-	style.set_border_width_all(border_width)
-	style.content_margin_left = 16.0
-	style.content_margin_right = 16.0
-	style.content_margin_top = 8.0
-	style.content_margin_bottom = 8.0
-	return style
+	return Design.box(color, radius, border, border_width)
 
 
 func _panel(rect: Rect2, color: Color = PANEL) -> Panel:
 	var panel := Panel.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var box: StyleBoxFlat = _style(color, 18)
-	box.shadow_color = Color(0, 0, 0, 0.15)
-	box.shadow_size = 8
+	box.shadow_color = Color(0, 0, 0, 0.28)
+	box.shadow_size = 12
 	box.shadow_offset = Vector2(0, 5)
 	panel.add_theme_stylebox_override("panel", box)
 	_content.add_child(panel)
@@ -287,7 +322,7 @@ func _vbox(rect: Rect2, separation: int = 12) -> VBoxContainer:
 
 func _button(parent: Node, identifier: String, text: String, height: float = 52,
 		primary: bool = false, disabled: bool = false) -> Button:
-	var button := Button.new()
+	var button: Button = AnimatedButton.new()
 	button.name = identifier
 	button.text = text
 	button.custom_minimum_size = Vector2(0, height)
@@ -315,12 +350,12 @@ func _button(parent: Node, identifier: String, text: String, height: float = 52,
 
 func _build_brand() -> void:
 	_label(_content, "SNAKE", Rect2(78, 24, 96, 36), 22, TEXT, true)
-	_label(_content, "2.0", Rect2(171, 32, 42, 25), 13, MINT)
+	_label(_content, "ARCADE", Rect2(171, 32, 100, 25), 11, MINT, true)
 	_label(_content, "ROBIN & SILVAN", Rect2(490, 32, 214, 25), 11, MUTED, true, HORIZONTAL_ALIGNMENT_RIGHT)
 
 
 func _draw_brand_icon() -> void:
-	if _screen not in ["main", "settings", "skins", "highscores", "modes"]:
+	if _screen not in ["main", "settings", "graphics", "skins", "highscores", "modes"]:
 		return
 	draw_style_box(_style(Color("183a37"), 10, Color("183a37"), 0), Rect2(32, 27, 34, 34))
 	var points := PackedVector2Array([Vector2(41, 38), Vector2(55, 38), Vector2(55, 50), Vector2(43, 50)])
@@ -402,29 +437,49 @@ func _modes_menu() -> void:
 
 
 func _hud() -> void:
+	_hud_root = Control.new()
+	_hud_root.name = "ResponsiveHud"
+	_hud_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_content.add_child(_hud_root)
+	_hud_brand = Control.new()
+	_hud_brand.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud_root.add_child(_hud_brand)
+	_label(_hud_brand, "SNAKE", Rect2(0, 8, 126, 31), 23, TEXT, true)
+	_label(_hud_brand, "ROGUELIKE" if _is_roguelike() else "KLASSISCH", Rect2(1, 40, 126, 20), 10, MINT, true)
 	if _is_roguelike():
 		_round_hud()
-		return
-	if str(_data.get("database_error", "")).is_empty():
-		_label(_content, "SNAKE", Rect2(32, 23, 170, 32), 22, TEXT, true)
-		_label(_content, "2.0 / KLASSISCH", Rect2(32, 55, 200, 20), 11, MINT, true)
 	else:
-		_label(_content, "SNAKE 2.0", Rect2(32, 8, 220, 32), 22, TEXT, true)
-	var values: Array = [
-		["PUNKTE", str(int(_data.get("score", 0))), MINT, 126],
-		["REKORD", _record_text(), CYAN, 126],
-		["TEMPO", _difficulty_label(), TEXT, 152],
-	]
-	var x: float = 280.0
-	for entry in values:
-		_panel(Rect2(x, 20, float(entry[3]), 66))
-		_label(_content, str(entry[0]), Rect2(x + 15, 27, 110, 18), 11, MUTED, true)
-		var value: Label = _label(_content, str(entry[1]), Rect2(x + 14, 44, float(entry[3]) - 25, 32), 22, entry[2], true)
-		if entry[0] == "PUNKTE":
-			_score_label = value
-			_score_label.name = "ScoreValue"
-			_apply_score_feedback()
-		x += float(entry[3]) + 10.0
+		_hud_metric("PUNKTE", str(int(_data.get("score", 0))), MINT, "ScoreValue")
+		_hud_metric("REKORD", _record_text(), CYAN, "RecordValue")
+		_hud_metric("TEMPO", _difficulty_label(), TEXT, "DifficultyValue")
+		_score_label = _hud_metrics[0].get_meta("value") as Label
+		_apply_score_feedback()
+
+
+func _hud_metric(heading: String, value: String, color: Color, identifier: String,
+		icon_kind: String = "", icon_name: String = "") -> Label:
+	var panel := Panel.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_theme_stylebox_override("panel", _style(Color("15233b"), 11, Color("334861")))
+	_hud_root.add_child(panel)
+	_hud_metrics.append(panel)
+	var caption: Label = _label(panel, heading, Rect2(12, 7, 150, 18), 10, MUTED, true)
+	var number: Label = _label(panel, value, Rect2(12, 27, 150, 31), 22, color, true)
+	number.name = identifier
+	number.clip_text = true
+	number.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	caption.clip_text = true
+	panel.set_meta("heading", caption)
+	panel.set_meta("value", number)
+	panel.set_meta("icon", not icon_kind.is_empty())
+	if not icon_kind.is_empty():
+		var icon = AppleIcon.new()
+		icon.name = icon_name
+		icon.kind = icon_kind
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		panel.add_child(icon)
+		_place(icon, Rect2(12, 31, 22, 22))
+	return number
 
 
 func _is_roguelike() -> bool:
@@ -432,34 +487,72 @@ func _is_roguelike() -> bool:
 
 
 func _round_hud() -> void:
-	_label(_content, "ROGUELIKE", Rect2(32, 24, 134, 28), 18, TEXT, true)
-	_label(_content, "20 RUNDEN", Rect2(32, 56, 134, 19), 11, MINT, true)
-	var columns: Array = [
-		["round", "RUNDE", 112, CYAN, "RoundNumberValue"],
-		["time", "ZEIT", 112, TEXT, "RoundTimeValue"],
-		["apples", "RUNDENÄPFEL", 130, MINT, "RoundApplesValue"],
-		["balance", "APFELGUTHABEN", 144, MINT, "AppleBalanceValue"],
-	]
-	var x: float = 174.0
-	for entry in columns:
-		var width: float = float(entry[2])
-		_panel(Rect2(x, 20, width, 66))
-		_label(_content, str(entry[1]), Rect2(x + 12, 27, width - 22, 18), 10, MUTED, true)
-		var value_x: float = 12.0
-		if entry[0] in ["apples", "balance"]:
-			var currency: bool = entry[0] == "balance"
-			_counter_icon("AppleBalanceIcon" if currency else "RoundApplesIcon",
-				"currency" if currency else "apple", Vector2(x + 12, 49))
-			value_x = 42.0
-		var value: Label = _label(_content, "", Rect2(x + value_x, 45, width - value_x - 10, 31), 22, entry[3], true)
-		value.name = str(entry[4])
-		value.clip_text = true
+	for entry in [
+		["round", "RUNDE", CYAN, "RoundNumberValue", "", ""],
+		["time", "ZEIT", TEXT, "RoundTimeValue", "", ""],
+		["apples", "RUNDENÄPFEL", MINT, "RoundApplesValue", "apple", "RoundApplesIcon"],
+		["balance", "APFELGUTHABEN", MINT, "AppleBalanceValue", "currency", "AppleBalanceIcon"],
+	]:
+		var value: Label = _hud_metric(str(entry[1]), "", entry[2], str(entry[3]), str(entry[4]), str(entry[5]))
 		_round_hud_labels[str(entry[0])] = value
 		if entry[0] == "apples":
 			_score_label = value
 			_apply_score_feedback()
-		x += width + 10.0
 	update_round_hud({})
+
+
+func set_viewport_layout(canvas_rect: Rect2, board_rect: Rect2) -> void:
+	# Rectangles use this control's local logical coordinates, independent of pixels.
+	# Resize never rebuilds the HUD or its focused controls and score animation.
+	_canvas_rect = canvas_rect
+	_board_rect = board_rect
+	if is_node_ready():
+		_apply_viewport_layout()
+		queue_redraw()
+
+
+func _apply_viewport_layout() -> void:
+	if _hud_root == null or not is_instance_valid(_hud_root):
+		return
+	_hud_backings.clear()
+	var sidebar: bool = _canvas_rect.end.x - _board_rect.end.x >= 208.0
+	var panel_width: float
+	if sidebar:
+		panel_width = minf(224.0, _canvas_rect.end.x - _board_rect.end.x - 48.0)
+		var x: float = _board_rect.end.x + 24.0
+		_place(_hud_brand, Rect2(x + 16.0, _board_rect.position.y + 6.0, panel_width - 32.0, 66))
+		_hud_backings.append(Rect2(x, _board_rect.position.y, panel_width, 84.0 + _hud_metrics.size() * 78.0))
+		for index in range(_hud_metrics.size()):
+			_place(_hud_metrics[index], Rect2(x + 12.0, _board_rect.position.y + 80.0 + index * 78.0, panel_width - 24.0, 66))
+	else:
+		var left: float = maxf(_canvas_rect.position.x + 16.0, _board_rect.position.x - 12.0)
+		var right: float = minf(_canvas_rect.end.x - 16.0, _board_rect.end.x + 12.0)
+		var width: float = right - left
+		var y: float = maxf(_canvas_rect.position.y + 8.0, _board_rect.position.y - 96.0)
+		_hud_backings.append(Rect2(left, y, width, 82))
+		var brand_width: float = 124.0 if width >= 660.0 else 102.0
+		_place(_hud_brand, Rect2(left + 16.0, y + 8.0, brand_width, 66))
+		panel_width = (width - brand_width - 28.0 - (_hud_metrics.size() - 1) * 8.0) / _hud_metrics.size()
+		for index in range(_hud_metrics.size()):
+			_place(_hud_metrics[index], Rect2(left + brand_width + 16.0 + index * (panel_width + 8.0), y + 8.0, panel_width, 66))
+	for metric in _hud_metrics:
+		var heading: Label = metric.get_meta("heading") as Label
+		var value: Label = metric.get_meta("value") as Label
+		heading.size.x = metric.size.x - 24.0
+		var value_x: float = 42.0 if bool(metric.get_meta("icon")) else 12.0
+		value.position.x = value_x
+		value.size.x = metric.size.x - value_x - 10.0
+	if _footer_label != null and is_instance_valid(_footer_label):
+		var footer_width: float = minf(maxf(_board_rect.size.x + 24.0, 672.0), _canvas_rect.size.x - 32.0)
+		var footer_x: float = clampf(_board_rect.get_center().x - footer_width * 0.5,
+			_canvas_rect.position.x + 16.0, _canvas_rect.end.x - footer_width - 16.0)
+		var footer_y: float = minf(_board_rect.end.y + 18.0, _canvas_rect.end.y - 40.0)
+		_place(_footer_label, Rect2(footer_x + 8.0, footer_y, footer_width - 16.0, 28))
+		_hud_backings.append(Rect2(footer_x, footer_y - 4.0, footer_width, 36))
+	var shift: Vector2 = _canvas_rect.get_center() - WINDOW_SIZE * 0.5
+	for node in _overlay_nodes:
+		if is_instance_valid(node):
+			node.position = Vector2(node.get_meta("menu_base_position")) + shift
 
 
 func update_round_hud(data: Dictionary) -> void:
@@ -809,8 +902,69 @@ func _settings_menu() -> void:
 	effects_button.add_theme_font_size_override("font_size", 13)
 	effects_button.tooltip_text = "Dezente Skin-Akzente. Konturen und Muster bleiben auch ohne Effekte sichtbar."
 	_selection_style(effects_button, skin_effects)
+	var back := HBoxContainer.new()
+	back.add_theme_constant_override("separation", 12)
+	_content.add_child(back)
+	_place(back, Rect2(32, 630, 672, 42))
+	_button(back, "graphics", "Grafik & Anzeige  →", 42)
+	_button(back, "main", "Hauptmenü", 42)
+
+
+func _graphics_menu() -> void:
+	_section_title("GRAFIK & ANZEIGE", "Mehr Raum fürs Spiel.",
+		"Änderungen werden gespeichert · F11 wechselt den Vollbildmodus.")
+	var mode: String = str(_data.get("display_mode", "windowed"))
+	_settings_heading("ANZEIGEMODUS", _display_mode_label(mode), 215)
+	var modes := HBoxContainer.new()
+	modes.add_theme_constant_override("separation", 12)
+	_content.add_child(modes)
+	_place(modes, Rect2(32, 243, 672, 76))
+	for entry in [["windowed", "Fenster", "Grösse frei ändern"],
+		["borderless", "Randlos", "Vollbild am Desktop"],
+		["exclusive", "Exklusiv", "Plattformabhängig"]]:
+		var supported: bool = str(entry[0]) != "exclusive" or bool(_data.get("exclusive_supported", true))
+		var button: Button = _button(modes, "display_mode:" + str(entry[0]), "", 76, false, not supported)
+		_selection_style(button, mode == str(entry[0]))
+		_label(button, str(entry[1]), Rect2(12, 12, 190, 27), 18,
+			MINT if mode == str(entry[0]) else TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
+		_label(button, str(entry[2]) if supported else "Nicht verfügbar",
+			Rect2(8, 43, 198, 21), 12, MUTED, false, HORIZONTAL_ALIGNMENT_CENTER)
+		button.tooltip_text = _display_mode_label(str(entry[0])) if supported else "Auf dieser Plattform nicht unterstützt."
+	var resolution: String = str(_data.get("display_resolution", "1280x720"))
+	_settings_heading("FENSTERAUFLÖSUNG", resolution.replace("x", " × "), 341)
+	var resolutions: Array = _data.get("display_resolutions", ["960x720", "1280x720", "1600x900", "1920x1080"])
+	# Two rows keep every available choice readable at the minimum UI size.
+	var cell_width: float = (672.0 - 24.0) / 3.0
+	for index in range(resolutions.size()):
+		var identifier: String = str(resolutions[index])
+		var choice: Button = _button(_content, "resolution:" + identifier, identifier.replace("x", " × "), 42)
+		choice.add_theme_font_size_override("font_size", 15)
+		_place(choice, Rect2(32.0 + (index % 3) * (cell_width + 12.0), 369.0 + (index / 3) * 52.0, cell_width, 42))
+		_selection_style(choice, resolution == identifier)
+		choice.tooltip_text = "Gespeicherte Fenstergrösse · wird beim Fenstermodus verwendet."
+	var enabled: bool = bool(_data.get("vsync", true))
+	_settings_heading("BILDSYNCHRONISATION", "Ein" if enabled else "Aus", 485)
+	var sync := HBoxContainer.new()
+	sync.add_theme_constant_override("separation", 12)
+	_content.add_child(sync)
+	_place(sync, Rect2(32, 511, 672, 44))
+	for value in [true, false]:
+		var button: Button = _button(sync, "vsync:" + ("on" if value else "off"), "VSync " + ("Ein" if value else "Aus"), 44)
+		_selection_style(button, enabled == value)
+	var error: String = str(_data.get("display_error", ""))
+	_wrapped(error if not error.is_empty() else "VSync stimmt die Bildausgabe auf den Bildschirm ab. Fenstergrössen bleiben proportional.",
+		Rect2(34, 570, 668, 38), CORAL if not error.is_empty() else MUTED, 13)
 	var back: VBoxContainer = _vbox(Rect2(32, 630, 672, 42), 0)
-	_button(back, "main", "Zurück zum Hauptmenü", 42)
+	_button(back, "settings", "Zurück zu den Einstellungen", 42)
+
+
+func _display_mode_label(identifier: String) -> String:
+	match identifier:
+		"borderless":
+			return "Randloser Vollbildmodus"
+		"exclusive":
+			return "Exklusiver Vollbildmodus"
+	return "Fenstermodus"
 
 
 func _skins_menu() -> void:
@@ -949,6 +1103,8 @@ func _settings_heading(title: String, selected: String, y: float) -> void:
 
 
 func _selection_style(button: Button, active: bool) -> void:
+	if button.has_method("set_selected"):
+		button.set_selected(active)
 	if active:
 		button.add_theme_stylebox_override("normal", _style(Color("18303a"), 12, MINT, 2))
 		button.add_theme_stylebox_override("hover", _style(Color("21404a"), 12, Color("b9ffe1"), 2))
@@ -986,20 +1142,24 @@ func _database_warning() -> void:
 	if _is_roguelike() and _screen in ["playing", "dying", "pause", "game_over", "round_complete", "victory"]:
 		return
 	var message: String = str(_data.get("database_error", ""))
-	if _screen in ["main", "modes", "settings", "skins"]:
+	if _screen in ["main", "modes", "settings", "graphics", "skins"]:
 		var preferences_error: String = str(_data.get("preferences_error", ""))
 		if not preferences_error.is_empty():
 			message = preferences_error if message.is_empty() else preferences_error + " " + message
 	if message.is_empty():
 		return
 	var playing: bool = _screen in ["playing", "dying"]
+	if playing:
+		# During play the responsive footer owns the warning. A fixed warning
+		# inside the header would cover score cards after a resize.
+		return
 	var rect := Rect2(32, 43, 235, 44) if playing else Rect2(32, 618, 672, 48)
-	if _screen in ["settings", "skins"]:
+	if _screen in ["settings", "graphics", "skins"]:
 		# Keep the toggle accessible; use the introductory line for warnings.
 		rect = Rect2(32, 171, 672, 31)
 	var panel: Panel = _panel(rect, Color("301f2b"))
 	panel.add_theme_stylebox_override("panel", _style(Color("301f2b"), 9, Color("6b424d")))
-	if _screen in ["settings", "skins"]:
+	if _screen in ["settings", "graphics", "skins"]:
 		var warning: Label = _label(_content, message,
 			Rect2(rect.position + Vector2(12, 3), rect.size - Vector2(24, 6)), 11, Color("edb9bb"))
 		warning.clip_text = true
@@ -1029,7 +1189,15 @@ func _footer() -> void:
 				text = "Name eingeben   ·   Tab  Weiter   ·   Enter  Bestätigen   ·   ESC  Menü"
 		"round_complete", "victory":
 			text = "↑ ↓ / Tab  Auswählen     ·     Enter  Bestätigen     ·     ESC  Hauptmenü"
-	_label(_content, text, Rect2(32, 683, 672, 28), 13, MUTED, false, HORIZONTAL_ALIGNMENT_CENTER)
+	var warning: String = str(_data.get("database_error", "")) if _screen in ["playing", "dying"] else ""
+	if not warning.is_empty():
+		text = "Speicherfehler · " + warning
+	_footer_label = _label(_content, text, Rect2(32, 683, 672, 28), 12 if warning.is_empty() else 11,
+		MUTED if warning.is_empty() else CORAL, false, HORIZONTAL_ALIGNMENT_CENTER)
+	_footer_label.clip_text = true
+	_footer_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_footer_label.tooltip_text = text
+	_footer_label.mouse_filter = Control.MOUSE_FILTER_PASS
 
 
 func _record_text() -> String:
