@@ -19,12 +19,12 @@ Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ur
 
 ### GIT-05 – Erweiterte Gegner und Testhilfe committen, pushen und mergen
 
-- [ ] **Status:** In Bearbeitung
+- [x] **Status:** Abgeschlossen
 - **Beschreibung:** Den vollständig geprüften aktuellen Stand mit Gegnern für 6–9/11, grösseren Körperflächen, Frostverzögerung, Netzstopp/Immunität, zweiten Angreifern und entfernbarer Rundentesthilfe veröffentlichen.
 - **Priorität:** Nicht festgelegt.
 - **Zuständige Person:** Nicht zugeordnet; Git-Ausführung durch KI (Codex).
 - **Abschlusskriterien:** Commit mit beauftragten Projektdateien, erfolgreicher Push und normaler PR-Merge nach main bei erhaltener Historie. Keine Datenbanken/Caches/Laufzeiten aufgenommen; lokaler und entfernter main synchron, Ergebnisse/Freigabe dokumentiert.
-- **Nachweis / nächster Schritt:** Nutzerfreigabe durch «commit push and merge» gemäss AGENTS. 54 veröffentlichbare Dateien sowie bestehende 469/0 Tests und 328/0 native Kontrollen geprüft; keine neue Spielregression bei unverändertem Produktcode. GitHub-Ziel und identische main-Basis bestätigt; fehlende lokale origin-Konfiguration wiederhergestellt. Tatsächliche Commit-/PR-/Mergeergebnisse folgen nach Ausführung.
+- **Nachweis / nächster Schritt:** Nutzerfreigabe durch «commit push and merge» gemäss AGENTS. Commit 522537141a9900e78a2bf6064d354374b9dd4b13 mit 54 geprüften Projektdateien auf feature/enemies-rounds-6-11 erfolgreich gepusht. [PR #8](https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/8) normal gemergt: 37224b0adc4936678c06a08d7798b65f2af08907; lokaler main per Fast-forward identisch zu origin/main, Mergeinhalt identisch zum Featurecommit, Arbeitsverzeichnis sauber. Bestehende 469/0 Tests und 328/0 native Kontrollen geprüft, keine neue Laufzeitprüfung bei unverändertem Produktcode. Statischer Abschlussaudit erfolgreich; GitHub meldete keine Commitstatus-/Workflowläufe. Fehlende lokale origin-/Branch-Referenzen gezielt wiederhergestellt, Historie erhalten. Dieser Ergebnisnachtrag wird separat als Dokumentation committed und gepusht; keine weiteren Spielaufgaben daraus abgeleitet.
 - **GitHub Issue:** Keiner verknüpft.
 
 ## Vorheriger Auftrag: Netzspinne und kurzer Bewegungsstopp
