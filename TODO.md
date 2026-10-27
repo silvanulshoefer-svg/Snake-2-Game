@@ -19,12 +19,12 @@ Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ur
 
 ### GIT-08 – Redesign committen, pushen und mergen
 
-- [ ] **Status:** In Bearbeitung
+- [x] **Status:** Abgeschlossen
 - **Beschreibung:** Den geprüften aktuellen Stand mit Arcade-Interface, Gegneranimationen, responsivem Layout und gespeicherten Grafikoptionen auf ausdrücklichen Nutzerauftrag veröffentlichen.
 - **Priorität:** Nicht festgelegt.
 - **Zuständige Person:** Nicht zugeordnet; Git-Ausführung und Dokumentation durch KI (Codex).
 - **Abschlusskriterien:** Geprüfte Projektdateien committed/gepusht; normaler PR-Merge nach main bei erhaltener Historie. Lokaler und entfernter main synchron; keine persönlichen Datenbanken, Caches oder Laufzeiten aufgenommen. Freigabe und tatsächliche Git-Ergebnisse dokumentiert.
-- **Nachweis / nächster Schritt:** «commit, push and merge» vom 27.10.2026 bestätigt gemäss AGENTS die allgemeine Prüfung/Zufriedenheit des Nutzers. Repository, Branch, Git-Identität und Remote geprüft; origin/main nach Fetch weiterhin78bfb86. Freigabe dokumentieren, statischen Audit ausführen und42 geprüfte Projektdateien committen/pushen/mergen; danach tatsächliche Ergebnisse nachtragen.
+- **Nachweis / nächster Schritt:** «commit, push and merge» vom27.10.2026 bestätigt gemäss AGENTS allgemeine Prüfung/Zufriedenheit. Commit55378b16ed7fe6c36e0ec3f59745b005b4f96374 mit42 geprüften Projektdateien auf feature/arcade-redesign gepusht. [PR #11](https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/11) nach bestätigter Mergefähigkeit mit erwartetem Head normal gemergt:2b3ee95694898caaa579637a7ead93bae0f0e213. Lokaler main per Fast-forward identisch zu origin/main, Mergeinhalt identisch zum Featurecommit, Arbeitsbaum vor Ergebnisnachtrag sauber. Vorhandene644/0 Tests,5730/0 Animations-/8684/0 Gesamtansichtskontrollen und17/0 native Anzeigeprüfungen geprüft; keine neue Laufzeitsuite bei unverändertem Produktcode. Abschlussaudit PASS:209 geschützt,117Links,95TODO-IDs,84Skripte/UIDs,42 erwartete Dateien, keine DB/Caches/Laufzeiten. GitHub meldete keine Commitstatus-/PR-Workfloweinträge; keine CI-Erfolge behauptet. Dieser reine Ergebnisnachtrag wird zusätzlich committed/gepusht. Der anschliessende Bossauftrag wird separat umgesetzt und ist nicht Teil dieser Veröffentlichung.
 - **GitHub Issue:** Keiner verknüpft.
 
 ## Vorheriger Auftrag: Arcade-Redesign und Anzeigeeinstellungen
