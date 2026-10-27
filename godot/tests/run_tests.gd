@@ -11,14 +11,16 @@ func _run() -> void:
 			"res://tests/test_backgrounds.gd", "res://tests/test_app.gd", "res://tests/test_presentation.gd",
 			"res://tests/test_environment.gd", "res://tests/test_grid_layout.gd", "res://tests/test_themed_skins.gd",
 			"res://tests/test_round_manager.gd", "res://tests/test_roguelike_app.gd", "res://tests/test_mode_selection.gd",
-			"res://tests/test_enemies.gd", "res://tests/test_enemy_app.gd"]:
+			"res://tests/test_enemies.gd", "res://tests/test_enemy_rebalance.gd", "res://tests/test_enemy_app.gd",
+			"res://tests/test_advanced_enemies.gd", "res://tests/test_advanced_enemy_app.gd",
+			"res://tests/test_round_tools.gd", "res://tests/test_control_effects.gd"]:
 		var script = load(path)
 		if script == null or not script.can_instantiate():
 			failures.append("Test suite could not be loaded: " + path)
 			continue
 		var suite = script.new()
 		var result: Dictionary
-		if path.ends_with("test_app.gd") or path.ends_with("test_presentation.gd") or path.ends_with("test_environment.gd") or path.ends_with("test_themed_skins.gd") or path.ends_with("test_roguelike_app.gd") or path.ends_with("test_mode_selection.gd") or path.ends_with("test_enemy_app.gd"):
+		if path.ends_with("test_app.gd") or path.ends_with("test_presentation.gd") or path.ends_with("test_environment.gd") or path.ends_with("test_themed_skins.gd") or path.ends_with("test_roguelike_app.gd") or path.ends_with("test_mode_selection.gd") or path.ends_with("test_enemy_app.gd") or path.ends_with("test_advanced_enemy_app.gd") or path.ends_with("test_round_tools.gd"):
 			result = await suite.run(self)
 		else:
 			result = suite.run()

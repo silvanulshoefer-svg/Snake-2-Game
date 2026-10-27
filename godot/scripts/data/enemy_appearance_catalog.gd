@@ -1,12 +1,15 @@
 class_name SnakeEnemyAppearanceCatalog
 extends RefCounted
-## Cosmetic metadata only: every world uses the same enemy mechanics/cell.
+## Cosmetic metadata only: every world shares each type's actual cell footprint.
 
-const ENEMY_IDS := ["mine", "beetle", "chaser", "bomb", "thief"]
+const ENEMY_IDS := ["mine", "beetle", "chaser", "bomb", "thief",
+	"frost", "laser", "teleport", "spider", "poison"]
 const BACKGROUND_IDS := ["classic", "garden", "starlight", "paper", "dusk", "lagoon"]
 const ENEMY_LABELS := {
 	"mine": "Stachelmine", "beetle": "Wanderkäfer", "chaser": "Verfolger",
 	"bomb": "Zeitbombe", "thief": "Apfeldieb",
+	"frost": "Frostgeist", "laser": "Laserwächter", "teleport": "Teleportgeist",
+	"spider": "Netzspinne", "poison": "Giftpilz",
 }
 const WORLDS := {
 	"classic": {"label": "Cyber Neon", "body": Color("3ca9be"),
@@ -68,6 +71,46 @@ const VARIANTS := {
 		"paper": {"design": "pixel_thief", "label": "Pixel-Dieb"},
 		"dusk": {"design": "fire_imp", "label": "Feuerkobold"},
 		"lagoon": {"design": "collector_fish", "label": "Apfelfisch"},
+	},
+	"frost": {
+		"classic": {"design": "ice_drone", "label": "Eis-Drohne"},
+		"garden": {"design": "frost_wisp", "label": "Frostwesen"},
+		"starlight": {"design": "cosmic_ice", "label": "Kosmischer Eisgeist"},
+		"paper": {"design": "pixel_ice", "label": "Pixel-Eisgeist"},
+		"dusk": {"design": "ash_wisp", "label": "Aschegeist"},
+		"lagoon": {"design": "cold_jelly", "label": "Kältequalle"},
+	},
+	"laser": {
+		"classic": {"design": "laser_turret", "label": "Laserturm"},
+		"garden": {"design": "plant_cannon", "label": "Pflanzenkanone"},
+		"starlight": {"design": "orbital_cannon", "label": "Weltraumgeschütz"},
+		"paper": {"design": "pixel_turret", "label": "Pixel-Turm"},
+		"dusk": {"design": "lava_cannon", "label": "Lavakanone"},
+		"lagoon": {"design": "water_cannon", "label": "Wasserstrahl-Geschütz"},
+	},
+	"teleport": {
+		"classic": {"design": "hologram", "label": "Hologramm"},
+		"garden": {"design": "forest_wisp", "label": "Waldgeist"},
+		"starlight": {"design": "phase_alien", "label": "Phasen-Alien"},
+		"paper": {"design": "pixel_phantom", "label": "Pixel-Phantom"},
+		"dusk": {"design": "phase_flame", "label": "Teleport-Feuergeist"},
+		"lagoon": {"design": "abyss_wisp", "label": "Leuchtendes Tiefseewesen"},
+	},
+	"spider": {
+		"classic": {"design": "robot_spider", "label": "Roboterspinne"},
+		"garden": {"design": "jungle_spider", "label": "Dschungelspinne"},
+		"starlight": {"design": "orbital_spider", "label": "Weltraumspinne"},
+		"paper": {"design": "pixel_spider", "label": "Pixel-Spinne"},
+		"dusk": {"design": "lava_spider", "label": "Lavaspinne"},
+		"lagoon": {"design": "web_crab", "label": "Netzkrabbe"},
+	},
+	"poison": {
+		"classic": {"design": "chemical_reactor", "label": "Chemie-Reaktor"},
+		"garden": {"design": "poison_mushroom", "label": "Giftpilz"},
+		"starlight": {"design": "gas_entity", "label": "Gasnebelwesen"},
+		"paper": {"design": "pixel_mushroom", "label": "Pixel-Pilz"},
+		"dusk": {"design": "sulfur_vent", "label": "Schwefelquelle"},
+		"lagoon": {"design": "toxic_anemone", "label": "Giftige Seeanemone"},
 	},
 }
 

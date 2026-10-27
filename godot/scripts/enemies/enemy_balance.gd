@@ -1,8 +1,9 @@
 class_name SnakeEnemyBalance
 extends RefCounted
-## Central first-five-round balance. No bosses or combinations.
+## Central round-specific balance. Round ten remains reserved for a later boss.
 
-const ROUND_ENEMIES: Dictionary = {1: "mine", 2: "beetle", 3: "chaser", 4: "bomb", 5: "thief"}
+const ROUND_ENEMIES: Dictionary = {1: "mine", 2: "beetle", 3: "chaser", 4: "bomb", 5: "thief",
+	6: "frost", 7: "laser", 8: "teleport", 9: "spider", 11: "poison"}
 const VISUAL_SCALE: float = 1.35
 const MOBILE_SPEED_FACTOR: float = 1.5
 const MIN_MOVE_WARNING_SECONDS: float = 0.45
@@ -12,16 +13,51 @@ const SAFE_HEAD_DISTANCE: int = 4
 const SAFE_FORWARD_CELLS: int = 3
 const MINE_ACTIVE_SECONDS: float = 2.1
 const MINE_COOLDOWN_SECONDS: float = 0.35
-const BEETLE_STEP_SECONDS: float = 0.8 / MOBILE_SPEED_FACTOR
+const BEETLE_STEP_SECONDS: float = 0.8 / MOBILE_SPEED_FACTOR / 2.0
 const BEETLE_TURN_STEPS: int = 3
 const CHASER_STEP_SECONDS: float = 0.85 / MOBILE_SPEED_FACTOR
 const CHASER_LOOKAHEAD_CELLS: int = 2
-const THIEF_STEP_SECONDS: float = 0.75 / MOBILE_SPEED_FACTOR
+const THIEF_STEP_SECONDS: float = 0.75 / MOBILE_SPEED_FACTOR / 2.0
 const BOMB_COUNTDOWN_SECONDS: float = 3.0
 const BOMB_URGENT_SECONDS: float = 1.3
 const BOMB_EXPLOSION_SECONDS: float = 0.7
 const BOMB_COOLDOWN_SECONDS: float = 0.5
-const BOMB_BLAST_RADIUS: int = 2
+const BOMB_BLAST_MARGIN: int = 1
+const SECOND_ACTOR_AFTER_SECONDS: float = 20.0
+
+# Bounded fields and shared control-effect durations.
+const ADVANCED_ESCAPE_STEPS: int = 6
+const ADVANCED_ESCAPE_SEARCH_LIMIT: int = 1200
+const ADVANCED_MOBILE_SAFE_FORWARD_CELLS: int = 3
+const ADVANCED_ATTACK_RETRY_SECONDS: float = 0.4
+const ADVANCED_MAX_ATTACK_RETRIES: int = 3
+const FROST_STEP_SECONDS: float = 0.32
+const FROST_TURN_STEPS: int = 3
+const FROST_FIELD_SECONDS: float = 3.2
+const FROST_FIELD_WARNING_SECONDS: float = 0.25
+const FROST_MAX_FIELDS: int = 7
+const FROST_TURN_DELAY_SECONDS: float = 0.30
+const FROST_STATUS_SECONDS: float = 1.6
+const LASER_COOLDOWN_SECONDS: float = 1.0
+const LASER_WARNING_SECONDS: float = 1.15
+const LASER_ACTIVE_SECONDS: float = 0.50
+const TELEPORT_IDLE_SECONDS: float = 0.85
+const TELEPORT_WARNING_SECONDS: float = 0.90
+const TELEPORT_PREFERRED_DISTANCE: int = 6
+const SPIDER_STEP_SECONDS: float = 0.30
+const SPIDER_TURN_STEPS: int = 2
+const WEB_FIELD_SECONDS: float = 4.0
+const WEB_FIELD_WARNING_SECONDS: float = 0.28
+const WEB_MAX_FIELDS: int = 32
+const WEB_DROP_STEPS: int = 2
+const WEB_STOP_SECONDS: float = 0.75
+const WEB_IMMUNITY_SECONDS: float = 0.50
+const POISON_COOLDOWN_SECONDS: float = 1.1
+const POISON_RING_WARNING_SECONDS: float = 0.90
+const POISON_RING_GAP_SECONDS: float = 0.45
+const POISON_FIELD_SECONDS: float = 4.4
+const POISON_RADIUS: int = 3
+const POISON_MAX_FIELDS: int = 24
 
 
 static func enemy_id_for_round(number: int) -> String:
@@ -41,15 +77,47 @@ static func parameters_for(enemy_id: String) -> Dictionary:
 		"mine":
 			result.merge({"active_seconds": MINE_ACTIVE_SECONDS, "cooldown_seconds": MINE_COOLDOWN_SECONDS})
 		"beetle":
+			result["minimum_move_warning_seconds"] = BEETLE_STEP_SECONDS
 			result["step_seconds"] = BEETLE_STEP_SECONDS
 			result["turn_steps"] = BEETLE_TURN_STEPS
 		"chaser":
 			result["step_seconds"] = CHASER_STEP_SECONDS
 			result["lookahead_cells"] = CHASER_LOOKAHEAD_CELLS
 		"thief":
+			result["minimum_move_warning_seconds"] = THIEF_STEP_SECONDS
 			result["step_seconds"] = THIEF_STEP_SECONDS
 		"bomb":
 			result.merge({"countdown_seconds": BOMB_COUNTDOWN_SECONDS,
 				"urgent_seconds": BOMB_URGENT_SECONDS, "explosion_seconds": BOMB_EXPLOSION_SECONDS,
-				"cooldown_seconds": BOMB_COOLDOWN_SECONDS, "blast_radius": BOMB_BLAST_RADIUS})
+				"cooldown_seconds": BOMB_COOLDOWN_SECONDS, "blast_margin": BOMB_BLAST_MARGIN})
+		"frost":
+			result["minimum_move_warning_seconds"] = FROST_STEP_SECONDS
+			result.merge({"step_seconds": FROST_STEP_SECONDS, "turn_steps": FROST_TURN_STEPS,
+				"field_seconds": FROST_FIELD_SECONDS, "field_warning_seconds": FROST_FIELD_WARNING_SECONDS,
+				"max_fields": FROST_MAX_FIELDS, "turn_delay_seconds": FROST_TURN_DELAY_SECONDS,
+				"status_seconds": FROST_STATUS_SECONDS})
+		"laser":
+			result.merge({"cooldown_seconds": LASER_COOLDOWN_SECONDS,
+				"attack_warning_seconds": LASER_WARNING_SECONDS, "active_seconds": LASER_ACTIVE_SECONDS,
+				"second_actor_after_seconds": SECOND_ACTOR_AFTER_SECONDS})
+		"teleport":
+			result.merge({"idle_seconds": TELEPORT_IDLE_SECONDS,
+				"teleport_warning_seconds": TELEPORT_WARNING_SECONDS,
+				"preferred_distance": TELEPORT_PREFERRED_DISTANCE})
+		"spider":
+			result["minimum_move_warning_seconds"] = SPIDER_STEP_SECONDS
+			result.merge({"step_seconds": SPIDER_STEP_SECONDS, "turn_steps": SPIDER_TURN_STEPS,
+				"field_seconds": WEB_FIELD_SECONDS, "field_warning_seconds": WEB_FIELD_WARNING_SECONDS,
+				"max_fields": WEB_MAX_FIELDS, "drop_steps": WEB_DROP_STEPS,
+				"stop_seconds": WEB_STOP_SECONDS, "immunity_seconds": WEB_IMMUNITY_SECONDS})
+		"poison":
+			result.merge({"cooldown_seconds": POISON_COOLDOWN_SECONDS,
+				"ring_warning_seconds": POISON_RING_WARNING_SECONDS, "ring_gap_seconds": POISON_RING_GAP_SECONDS,
+				"field_seconds": POISON_FIELD_SECONDS, "radius": POISON_RADIUS, "max_fields": POISON_MAX_FIELDS,
+				"second_actor_after_seconds": SECOND_ACTOR_AFTER_SECONDS})
+	if enemy_id in ["frost", "laser", "teleport", "spider", "poison"]:
+		result.merge({"escape_steps": ADVANCED_ESCAPE_STEPS,
+			"mobile_safe_forward_cells": ADVANCED_MOBILE_SAFE_FORWARD_CELLS,
+			"attack_retry_seconds": ADVANCED_ATTACK_RETRY_SECONDS,
+			"max_attack_retries": ADVANCED_MAX_ATTACK_RETRIES})
 	return result

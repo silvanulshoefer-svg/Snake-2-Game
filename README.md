@@ -6,7 +6,7 @@ Robin und Silvan entwickeln als Zweiergruppe für den Informatikunterricht eine 
 
 Klickt im Hauptmenü auf das gesamte **SNAKE-Banner** mit der Schlange, um **Klassisch** oder **Roguelike (20 Runden)** auszuwählen. Die Auswahl ist markiert und führt zurück ins Hauptmenü. Dort zeigt das Banner den gewählten Modus; **Spielen** startet ihn. Das Banner ist auch per Tastatur erreichbar. Die Auswahl bleibt in der vorhandenen `user://appearance.cfg` unter `[game] mode` gespeichert; ältere Dateien starten weiterhin klassisch. Bei einem Speicherfehler gilt die Auswahl für die Sitzung und eine Meldung informiert darüber.
 
-Der klassische Modus und seine SQLite-Highscores bleiben erhalten. Im Roguelike überlebt ihr genau 20 zeitgesteuerte Runden. Die ersten fünf enthalten jetzt jeweils einen eigenen Gegner; Runde 6–20 bleibt vorerst ohne Gegner. Bosskämpfe, Shop und Power-ups sind noch nicht enthalten. Ein **roter Apfel** kennzeichnet die Rundenäpfel, eine **goldene Apfelmünze** das Guthaben, sowohl im HUD als auch auf dem Rundenabschluss.
+Der klassische Modus und seine SQLite-Highscores bleiben erhalten. Im Roguelike überlebt ihr genau 20 zeitgesteuerte Runden. Runden 1–9 und 11 enthalten jeweils einen eigenen Gegner; 10 und 20 bleiben für spätere Bosse reserviert, 12–19 bleiben ohne Gegner. Bosskämpfe, Shop und Power-ups sind noch nicht enthalten. Ein **roter Apfel** kennzeichnet die Rundenäpfel, eine **goldene Apfelmünze** das Guthaben, sowohl im HUD als auch auf dem Rundenabschluss.
 
 | Runden | Dauer pro Runde |
 |---|---|
@@ -30,17 +30,33 @@ Der vorangegangene Stand mit Banner-Moduswahl bestand **296 Godot-Tests**; desse
 
 | Runde | Gegner | Verhalten |
 |---|---|---|
-| 1 | Stachelmine | Gelb angekündigt, danach vorübergehend tödlich; verschwindet und kündigt einen neuen Standort an. |
-| 2 | Wanderkäfer | Patrouilliert zügig, plant nach drei Schritten eine Rechts-/Linkskurve und kehrt am Rand um; das nächste Feld ist angekündigt. |
-| 3 | Verfolger | Verfolgt vorausschauend den Weg bis zwei Felder vor dem Kopf, über angekündigte waagrechte oder senkrechte Schritte. |
-| 4 | Zeitbombe | Markiert ein Kreuz aus neun Feldern, zählt drei Sekunden sichtbar herunter und macht genau diese Felder kurz gefährlich. |
-| 5 | Apfeldieb | Läuft zügig zum Apfel. Ein Diebstahl erzeugt neue Nahrung, ohne Punkte, Wachstum oder Guthaben zu verändern. Der Dieb ist ungefährlich. |
+| 1 | Stachelmine | Zusammenhängende 2×2-Mine: vier angekündigte und danach vorübergehend tödliche Felder; wechselt den Standort. |
+| 2 | Wanderkäfer | 2×2 Felder gross, doppelt so schnell wie vorher; angekündigte Kurven und Randumkehr berücksichtigen den ganzen Körper. |
+| 3 | Verfolger | Vier Felder lang, zwei breit, mit eigenem Kopf/Körper/Ende. Dreht mit der angekündigten Bewegung und verfolgt vorausschauend. |
+| 4 | Zeitbombe | 2×2-Körper, drei Sekunden Countdown; markiert Körper und umlaufenden Rand als 4×4-Explosion. Nur aktiv tödlich, am Brettrand abgeschnitten. |
+| 5 | Apfeldieb | Läuft doppelt so schnell wie vorher zum Apfel. Bleibt 1×1 und ungefährlich; Diebstahl erzeugt nur neue Nahrung ohne Guthabenabzug. |
 
 **Gelbe hohle Markierungen** kündigen Positionen oder den nächsten Schritt an; **rot umrandete Zellen** sind tödlich. Die Bombe zeigt ihre ganze spätere Fläche frühzeitig und hebt die letzten Countdownsekunden deutlicher hervor. Der Apfeldieb ist türkis markiert. Alle fünf Gegner erhalten je nach Welt eigene Formen und Motive; ihre Mechanik bleibt gleich.
 
-Die Gegner sind jetzt **35 % grösser** dargestellt; die beweglichen Typen sind **50 % schneller**. Neue Standorte erhalten weiterhin 1,1 Sekunden Vorwarnung, mobile Schritte mindestens 0,5 Sekunden. Mine und Bombe wechseln ihre Zyklen rund 44 % beziehungsweise 42 % häufiger. Die klar markierten Trefferzellen bleiben verbindlich: dekorative Spitzen ausserhalb einer einzelnen Zelle verletzen die Schlange dort nicht. Alle 30 Weltvarianten sowie Rundendauern, Steuerung und Apfelzählung bleiben erhalten. Der Nutzer hat den aktuellen Stand mit «push commit and merge» allgemein geprüft und freigegeben; konkrete Einzelmethoden, Geräte und Dauer wurden nicht genannt.
+Die neuen Grössen sind tatsächliche Rasterflächen und bestimmen Spawn, Bewegung, Warnung und Kollision. Der Verfolger ist richtungsabhängig 4×2 oder 2×4 Felder gross; seine sechs Designs besitzen eigenständige längliche Formen. Neue Formen und Effekte behalten ihre Weltvarianten. Details und aktuelle Balancingwerte: [godot/ENEMIES.md](godot/ENEMIES.md).
 
 Neue Gegner spawnen mit Abstand zum Kopf auf freien Feldern; ein inzwischen belegter Spawn wird vor Aktivierung verworfen. Fehlt bei einer langen Schlange sicherer Platz, wartet der Gegner. Pause stoppt Gegnerzeit und Animation; Abschluss, Tod oder Neustart entfernen Gegner und Angriffe. Balancingwerte stehen zentral in `godot/scripts/enemies/enemy_balance.gd`, Zeiten weiterhin in `round_schedule.gd`. Aufbau und manuelle Prüfung: [godot/ENEMIES.md](godot/ENEMIES.md).
+
+### Neue Gegner in Runde 6–9 und 11 – 27.10.2026
+
+**Temporäre Testhilfe:** Im Hauptmenü **Teststart: Runde wählen** anklicken, Runde 1–20 wählen und **Testrunde starten** drücken. Startet Roguelike mit frischer Schlange, vollem Rundentimer und Guthaben null direkt in der gewählten Runde. Normale nächste Runden funktionieren weiter; **Neuer Durchlauf** startet wieder bei 1. Auswahl und normal gewählter Spielmodus werden dadurch nicht gespeichert/verändert. Abschalten: `ENABLED = false` in `godot/scripts/dev/round_test_tools.gd`. Vollständige Entfernung: [Anleitung in ROGUELIKE.md](godot/ROGUELIKE.md#temporäre-startrundenauswahl).
+
+| Runde | Gegner | Verhalten |
+|---|---|---|
+| 6 | Frostgeist | Hinterlässt verblassende Eisfelder. Frost verzögert Richtungswechsel zunächst um 0,3 s, für 1,6 s Statusdauer. Das Bewegungstempo bleibt unverändert. |
+| 7 | Laserwächter | Warnt 1,15 s vor einer ganzen Reihe oder Spalte, feuert 0,5 s und wechselt die Achse. Ab Sekunde 20 erscheint ein zweiter unabhängiger Wächter. |
+| 8 | Teleportgeist | Belegt 3×3 Felder und markiert alle neun Zielfelder 0,9 s lang. Ein inzwischen belegtes oder unsicheres Ziel wird verworfen. |
+| 9 | Netzspinne | 2×2-Körper mit grösseren zusammenhängenden Netzen. Aktiver Kopfkontakt stoppt die ganze Schlange 0,75 s, danach 0,5 s Immunität. Spinne und Rundentimer laufen weiter; eingegebene Turns während Stopp werden verworfen. |
+| 11 | Giftpilz | Kündigt drei Rasterringe schrittweise an; aktive Wolken verschwinden nach 4,4 s. Ab Sekunde 20 erzeugt ein zweiter Pilz eigene, überlappbare Wolken. |
+
+Die Körper aller fünf neuen Gegner sind nach ihrer Spawnwarnung tödlich und entsprechend markiert. Neue Gefahren prüfen freien Platz und einen kurzen sicheren Ausweg; bei fehlendem Raum werden Angriffe verschoben oder ausgelassen. Das ist eine begrenzte technische Sicherheitsprüfung, keine Garantie für jede spätere Spielerroute. Jeder Typ besitzt sechs eigene Weltvarianten mit passenden Effekten; die Mechanik bleibt identisch. Runde 10, Rundendauern, Hintergründe und Highscore-Speicherung bleiben erhalten.
+
+Alle Werte stehen in [enemy_balance.gd](godot/scripts/enemies/enemy_balance.gd). Verhalten, Sicherheitsgrenzen, Parameter und manuelle Prüfung: [godot/ENEMIES.md](godot/ENEMIES.md). Tatsächliche Tests: [godot/TESTING.md](godot/TESTING.md). Mit «commit push and merge» hat der Nutzer am 27.10.2026 den aktuellen Stand allgemein freigegeben (ADV-03, REWORK-04, SPIDER-02). Konkrete Testmethoden, Geräte und Dauer wurden nicht genannt; die vorgeschlagenen Einzelprüfungen gelten dadurch nicht als nachgewiesen.
 
 ## Godot: sechs Themenskins, Themenwelten und freie Farben
 

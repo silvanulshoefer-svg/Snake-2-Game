@@ -1,18 +1,24 @@
 class_name SnakeBombEnemy
 extends "res://scripts/enemies/enemy_base.gd"
-## Its telegraph and lethal blast share the exact same bounded cross of cells.
+## A two-cell-square body surrounded by one announced ring; edges clip the blast.
 
 
 func _init(random_seed: int = -1) -> void:
 	super(random_seed)
 	enemy_id = "bomb"
+	body_size = Vector2i(2, 2)
 
 
 func _spawn_area(candidate: Vector2i) -> Array[Vector2i]:
-	var result: Array[Vector2i] = [candidate]
-	for distance in range(1, Balance.BOMB_BLAST_RADIUS + 1):
-		for direction: Vector2i in CARDINALS:
-			result.append(candidate + direction * distance)
+	var result: Array[Vector2i] = []
+	if candidate == NO_CELL:
+		return result
+	for y in range(-Balance.BOMB_BLAST_MARGIN, body_size.y + Balance.BOMB_BLAST_MARGIN):
+		for x in range(-Balance.BOMB_BLAST_MARGIN, body_size.x + Balance.BOMB_BLAST_MARGIN):
+			var spot: Vector2i = candidate + Vector2i(x, y)
+			if _board_size != Vector2i.ZERO and (spot.x < 0 or spot.y < 0 or spot.x >= _board_size.x or spot.y >= _board_size.y):
+				continue
+			result.append(spot)
 	return result
 
 

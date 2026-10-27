@@ -23,7 +23,7 @@ func run(tree: SceneTree) -> Dictionary:
 	var cases: Array[String] = [
 		"test_classic_starts_without_enemy_or_round_clock",
 		"test_each_early_round_starts_its_one_actor",
-		"test_rounds_six_through_twenty_have_no_actor",
+		"test_later_rounds_keep_configured_actors_and_reserved_bosses",
 		"test_pause_freezes_actor_and_warning_timer",
 		"test_pause_freezes_bomb_countdown_and_explosion",
 		"test_long_frame_caps_enemy_simulation_but_not_round_clock",
@@ -44,7 +44,7 @@ func run(tree: SceneTree) -> Dictionary:
 		"test_appearance_changes_do_not_change_enemy_mechanism",
 		"test_enemy_view_shares_existing_board_transform",
 		"test_rendered_danger_matches_collision_on_every_world",
-		"test_rendered_bomb_countdown_announces_complete_cross",
+		"test_rendered_bomb_countdown_announces_complete_square",
 		"test_enemy_move_can_kill_between_snake_steps",
 		"test_countdown_transition_activates_visible_blast_collision",
 		"test_enemy_blocked_food_waits_without_false_full_board_win",
@@ -53,8 +53,8 @@ func run(tree: SceneTree) -> Dictionary:
 		"test_existing_contact_consumes_no_round_time",
 		"test_bomb_exactly_at_deadline_completes_round_first",
 		"test_scaled_actor_bounds_stay_inside_board_for_all_designs",
-		"test_larger_actor_art_keeps_exact_single_cell_collision",
-		"test_enlarged_bomb_draws_all_nine_tiles_without_extra_hazards",
+		"test_actor_art_keeps_exact_full_footprint_collision",
+		"test_enlarged_bomb_draws_all_sixteen_tiles_without_extra_hazards",
 	]
 	for case_name in cases:
 		_case_name = case_name
@@ -172,11 +172,15 @@ func test_each_early_round_starts_its_one_actor() -> void:
 	await _dispose(app)
 
 
-func test_rounds_six_through_twenty_have_no_actor() -> void:
+func test_later_rounds_keep_configured_actors_and_reserved_bosses() -> void:
 	var app = await _new_app()
 	_start(app, 6)
+	var ids: Dictionary = {6: "frost", 7: "laser", 8: "teleport", 9: "spider", 11: "poison"}
 	for number in range(6, 21):
-		_expect_empty(app, "Round %d must not implement an unrequested enemy or boss." % number)
+		if ids.has(number):
+			_expect(app.enemy_director.snapshot().enemy_id == ids[number], "Round %d must select just its configured actor." % number)
+		else:
+			_expect_empty(app, "Round %d must not implement an unrequested enemy or boss." % number)
 		_expect(app.round_manager.remaining_seconds == (60.0 if number in [10, 20] else 40.0), "Later round durations must retain the new central schedule.")
 		_complete(app)
 		if number < 20:
@@ -281,10 +285,10 @@ func test_bomb_only_its_explosion_is_lethal() -> void:
 	_actor_fixture(app, "countdown", app.rules.snake.head + Vector2i.RIGHT)
 	app.rules.food = Vector2i.ZERO
 	app.advance(0.01)
-	_expect(app.screen == "playing", "The bomb's announced cross cannot kill during countdown.")
+	_expect(app.screen == "playing", "The bomb's announced square cannot kill during countdown.")
 	_actor_fixture(app, "explosion", app.rules.snake.head + Vector2i.UP)
 	app.advance(0.01)
-	_expect(app.screen == "dying", "An active blast must collide with its adjacent cross cell.")
+	_expect(app.screen == "dying", "An active blast must collide with its adjacent square cell.")
 	await _dispose(app)
 
 
@@ -454,7 +458,7 @@ func test_rendered_danger_matches_collision_on_every_world() -> void:
 	await _dispose(app)
 
 
-func test_rendered_bomb_countdown_announces_complete_cross() -> void:
+func test_rendered_bomb_countdown_announces_complete_square() -> void:
 	var app = await _new_app()
 	_start(app, 4)
 	_actor_fixture(app, "countdown", Vector2i(3, 3), 1.0)
@@ -466,14 +470,14 @@ func test_rendered_bomb_countdown_announces_complete_cross() -> void:
 			if region.kind == "warning":
 				warnings.append(region.cell)
 			_expect(region.kind != "danger", "Countdown geometry must contain no active blast.")
-		_expect(warnings == state.warning_cells and warnings.size() == 9, "All nine future blast cells must be visibly marked on every background.")
+		_expect(warnings == state.warning_cells and warnings.size() == 16, "All sixteen future blast cells must be visibly marked on every background.")
 	await _dispose(app)
 
 
 func test_enemy_move_can_kill_between_snake_steps() -> void:
 	var app = await _new_app()
 	_start(app, 3)
-	_actor_fixture(app, "active", app.rules.snake.head + Vector2i.UP, 0.001)
+	_actor_fixture(app, "active", app.rules.snake.head + Vector2i.RIGHT, 0.001)
 	app.enemy_director.enemy.next_cell = app.rules.snake.head
 	app.advance(0.01)
 	_expect(app.screen == "dying" and app.rules.phase == Rules.Phase.GAME_OVER, "An announced chaser move onto the head must collide even without a due Snake step.")
@@ -485,7 +489,7 @@ func test_countdown_transition_activates_visible_blast_collision() -> void:
 	_start(app, 4)
 	_actor_fixture(app, "countdown", app.rules.snake.head + Vector2i.UP, 0.001)
 	app.advance(0.01)
-	_expect(app.screen == "dying" and app.round_manager.state == Manager.State.GAME_OVER, "Expiry of the visible countdown must activate its marked cross collision immediately.")
+	_expect(app.screen == "dying" and app.round_manager.state == Manager.State.GAME_OVER, "Expiry of the visible countdown must activate its marked square collision immediately.")
 	_expect_empty(app, "A lethal blast transition must then clear every attack during the death animation.")
 	await _dispose(app)
 
@@ -530,7 +534,7 @@ func test_bomb_before_deadline_keeps_the_earlier_death() -> void:
 func test_chaser_before_deadline_keeps_the_earlier_death() -> void:
 	var app = await _new_app()
 	_start(app, 3)
-	_actor_fixture(app, "active", app.rules.snake.head + Vector2i.UP, 0.001)
+	_actor_fixture(app, "active", app.rules.snake.head + Vector2i.RIGHT, 0.001)
 	app.enemy_director.enemy.next_cell = app.rules.snake.head
 	_set_remaining(app, 0.005)
 	app.elapsed = 0.0
@@ -575,39 +579,37 @@ func test_bomb_exactly_at_deadline_completes_round_first() -> void:
 func test_scaled_actor_bounds_stay_inside_board_for_all_designs() -> void:
 	var app = await _new_app()
 	_start(app)
-	_expect(Balance.VISUAL_SCALE == 1.35, "All five actors must use the central 35-percent visual enlargement.")
-	var positions: Array[Vector2i] = [Vector2i.ZERO, Vector2i(23, 0), Vector2i(0, 19), Vector2i(23, 19), Vector2i(12, 10)]
 	for number in range(1, 6):
 		app.enemy_director.start_round(number, app.rules)
-		for position in positions:
-			_actor_fixture(app, "countdown" if number == 4 else "active", position)
-			for heading in [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]:
-				app.enemy_director.enemy.heading = heading
+		for heading: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]:
+			app.enemy_director.enemy.heading = heading
+			var size: Vector2i = app.enemy_director.enemy.footprint_size_for_heading()
+			var positions: Array[Vector2i] = [Vector2i.ZERO, Vector2i(24 - size.x, 0), Vector2i(0, 20 - size.y), Vector2i(24 - size.x, 20 - size.y), Vector2i(12, 10)]
+			for position: Vector2i in positions:
+				_actor_fixture(app, "countdown" if number == 4 else "active", position)
 				var state: Dictionary = app.enemy_director.snapshot()
+				var footprint := Rect2(Layout.cell_center(position) - Vector2.ONE * 14.0, Vector2(size) * 28.0)
 				for theme_id in Catalog.BACKGROUND_IDS:
 					app.enemy_view.present(state, theme_id)
 					var actor: Dictionary = {}
 					for region in app.enemy_view.geometry_snapshot():
 						if region.kind == "actor":
 							actor = region
-					_expect(not actor.is_empty(), "Every existing type/world/orientation needs a visible actor geometry record.")
+					_expect(not actor.is_empty(), "Every type/world/orientation needs a visible actor geometry record.")
 					if actor.is_empty():
 						continue
-					_expect(is_equal_approx(actor.actor_scale, 1.35), "No design may silently shrink its requested 1.35 visual scale.")
 					var bounds: Rect2 = actor.actor_rect
-					_expect(bounds == app.enemy_view.actor_visual_bounds() and bounds.has_area(), "The public visual bounds must describe the same actual nonempty actor geometry.")
-					_expect(Layout.BOARD_RECT.grow(0.001).encloses(bounds), "The complete rotated silhouette including edging must remain inside the board, even at a corner.")
-					var expected_size: Vector2 = actor.local_body_bounds.size * 1.35
-					if absf(sin(float(actor.actor_angle))) > 0.5:
-						expected_size = Vector2(expected_size.y, expected_size.x)
-					_expect(bounds.size.is_equal_approx(expected_size), "Board-edge containment must shift the drawing without reducing its true uniform enlargement.")
-					_expect(actor.rect == Rect2(Layout.cell_center(position) - Vector2.ONE * 14.0, Vector2.ONE * 28.0), "Visual enlargement cannot change the underlying grid rectangle.")
-					if position == Vector2i(12, 10):
-						_expect(actor.actor_center.is_equal_approx(Layout.cell_center(position)), "An interior actor must remain centered on its logical cell.")
+					_expect(bounds == app.enemy_view.actor_visual_bounds() and bounds.has_area(), "Visual bounds must describe the actual nonempty single actor.")
+					_expect(Layout.BOARD_RECT.grow(0.001).encloses(bounds), "The complete rotated silhouette must remain inside the board.")
+					_expect(actor.body_rect == footprint and actor.body_cells == state.body_cells, "Rendered body geometry must cover precisely its actual grid footprint.")
+					_expect(actor.rect == Rect2(Layout.cell_center(position) - Vector2.ONE * 14.0, Vector2.ONE * 28.0), "The anchor grid cell must preserve its original grid rectangle.")
+					if size != Vector2i.ONE:
+						_expect(footprint.grow(0.001).encloses(bounds), "Enlarged silhouettes must stay within their visible occupied footprint.")
+						_expect(actor.actor_rect.get_center().is_equal_approx(footprint.get_center()), "Multi-cell visual envelopes must be centered over their actual footprint.")
 	await _dispose(app)
 
 
-func test_larger_actor_art_keeps_exact_single_cell_collision() -> void:
+func test_actor_art_keeps_exact_full_footprint_collision() -> void:
 	var app = await _new_app()
 	_start(app)
 	var center := Vector2i(5, 5)
@@ -617,33 +619,34 @@ func test_larger_actor_art_keeps_exact_single_cell_collision() -> void:
 		var state: Dictionary = app.enemy_director.snapshot()
 		for theme_id in Catalog.BACKGROUND_IDS:
 			app.enemy_view.present(state, theme_id)
-			_expect(state.danger_cells == [center], "Larger actor art must retain precisely one lethal raster cell.")
-			for y in range(-1, 2):
-				for x in range(-1, 2):
-					var occupied: Array[Vector2i] = [center + Vector2i(x, y)]
-					_expect(app.enemy_director.hits_snake(occupied) == (x == 0 and y == 0), "Decorative overhang must never turn an adjacent grid cell into an invisible collision.")
-			_expect(app.enemy_director.snapshot() == state, "A larger theme-specific rendering cannot mutate the actor or its hitbox.")
+			_expect(state.danger_cells == state.body_cells and state.body_cells.size() == (8 if number == 3 else 4), "Actual dangerous cells must match the requested four/eight-cell body.")
+			for y in range(-1, 5):
+				for x in range(-1, 6):
+					var sample: Vector2i = center + Vector2i(x, y)
+					var occupied: Array[Vector2i] = [sample]
+					_expect(app.enemy_director.hits_snake(occupied) == state.body_cells.has(sample), "Every occupied body tile must collide, every outside tile must remain safe.")
+			_expect(app.enemy_director.snapshot() == state, "Themed rendering must never mutate grid collision.")
 	await _dispose(app)
 
 
-func test_enlarged_bomb_draws_all_nine_tiles_without_extra_hazards() -> void:
+func test_enlarged_bomb_draws_all_sixteen_tiles_without_extra_hazards() -> void:
 	var app = await _new_app()
 	_start(app, 4)
 	_actor_fixture(app, "countdown", Vector2i(5, 5), 0.001)
 	var before: Dictionary = app.enemy_director.snapshot()
-	_expect(before.warning_cells.size() == 9 and before.danger_cells.is_empty(), "The larger bomb must announce all nine future cells while its body stays harmless.")
+	_expect(before.warning_cells.size() == 16 and before.danger_cells.is_empty(), "The bomb must announce all sixteen future cells while its body stays harmless.")
 	app.enemy_director.advance_time(0.001, app.rules)
 	var after: Dictionary = app.enemy_director.snapshot()
-	_expect(after.phase == "explosion" and after.danger_cells == before.warning_cells, "The expanded explosion must use exactly the area announced by the countdown.")
+	_expect(after.phase == "explosion" and after.danger_cells == before.warning_cells, "Explosion must use exactly its announced square.")
 	for theme_id in Catalog.BACKGROUND_IDS:
 		app.enemy_view.present(after, theme_id)
 		var drawn: Array[Vector2i] = []
 		for region in app.enemy_view.geometry_snapshot():
 			if region.kind == "danger":
 				drawn.append(region.cell)
-		_expect(drawn == before.warning_cells, "Every world must render exactly the nine expanded lethal cells.")
-		_expect(not app.enemy_view.actor_visual_bounds().has_area(), "The exploded bomb body must disappear rather than persist as an extra actor.")
-	var third_arm: Array[Vector2i] = [Vector2i(8, 5)]
-	var diagonal: Array[Vector2i] = [Vector2i(6, 6)]
-	_expect(not app.enemy_director.hits_snake(third_arm) and not app.enemy_director.hits_snake(diagonal), "Neither a third arm cell nor a diagonal neighbor is part of the expanded cross.")
+		_expect(drawn == before.warning_cells, "Every world must render exactly the sixteen lethal cells.")
+		_expect(not app.enemy_view.actor_visual_bounds().has_area(), "The exploded bomb body must disappear.")
+	var outside: Array[Vector2i] = [Vector2i(8, 5)]
+	var corner: Array[Vector2i] = [Vector2i(7, 7)]
+	_expect(not app.enemy_director.hits_snake(outside) and app.enemy_director.hits_snake(corner), "The outer ring is safe and the announced diagonal corner is lethal.")
 	await _dispose(app)

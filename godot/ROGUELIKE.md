@@ -1,17 +1,33 @@
 # Roguelike-Grundsystem – 26.10.2026
 
-Der Modus ergänzt das klassische Snake um **20 aufeinanderfolgende Überlebensrunden**. Er nutzt dieselben Snake-Regeln, Steuerung, Geschwindigkeiten, 24 × 20 Zellen, Skins, Hintergründe und Animationen. Seit dem Folgeauftrag treten genau fünf Gegnertypen in Runde 1–5 auf; siehe [ENEMIES.md](ENEMIES.md). Runde 6–20 bleibt ohne Gegner. Bosskämpfe, Power-ups, Käufe, Shop und neue Maps sind nicht implementiert. Die klassische Rangliste bleibt unverändert und nimmt keine Roguelike-Ergebnisse auf.
+Der Modus ergänzt das klassische Snake um **20 aufeinanderfolgende Überlebensrunden**. Er nutzt dieselben Snake-Grundregeln, 24 × 20 Zellen, Skins, Hintergründe und Animationen. Runden 1–9 und 11 enthalten je einen eigenen Gegnertyp; Frost verzögert Richtungswechsel, Netze halten die ganze Schlange kurz an und gewähren danach Immunität. Gegner und Rundentimer laufen während des Netzstopps weiter. In Runde 7/11 kommt nach 20 aktiven Sekunden ein zweiter unabhängiger Wächter beziehungsweise Pilz hinzu; siehe [ENEMIES.md](ENEMIES.md). Runde 10/20 bleibt für spätere Bosse reserviert, 12–19 bleibt ohne Gegner. Bosskämpfe, Power-ups, Käufe, Shop und neue Maps sind nicht implementiert. Die klassische Rangliste bleibt unverändert und nimmt keine Roguelike-Ergebnisse auf.
 
 Zur Moduswahl das grosse SNAKE-Banner im Hauptmenü anklicken oder per Tastatur aktivieren. Die markierte Auswahl führt zurück ins Hauptmenü; **Spielen** verwendet den dort sichtbaren Modus. `selected_mode` ist von `mode` des laufenden Spiels getrennt und wird in der bestehenden `appearance.cfg` als `[game] mode` gespeichert. Diese Auswahl speichert keinen laufenden Durchlauf und kein Guthaben. Alte Dateien ohne den Schlüssel bleiben beim Laden unverändert und verwenden Klassisch.
+
+## Temporäre Startrundenauswahl
+
+Zum Testen gibt es im Hauptmenü **Teststart: Runde wählen**. Der Dialog bietet alle 20 Runden mit der jeweiligen Dauer und startet unabhängig vom normalen ausgewählten Modus einen frischen Roguelike-Test. Schlange, Queue, Gegner, Statuswerte und Guthaben werden zurückgesetzt; übersprungene Runden bringen keine Äpfel oder Belohnungen. Abbrechen startet nichts. Die Auswahl gilt nur für diesen Start, schreibt keine Einstellungsdatei und keine klassischen Highscores. Danach gelten normale Übergänge und Sieg nach 20; Neustart beginnt regulär wieder bei 1.
+
+Die gesamte Hilfe liegt in `scripts/dev/round_test_tools.gd`. **Sofort ausschalten:** dort `const ENABLED: bool = false` setzen. Button und Testaktionen sind dann deaktiviert. Die zugehörige Testsuite überspringt sich bei deaktivierter Hilfe.
+
+**Später vollständig entfernen:**
+
+1. Die mit `ROUND_TEST_TOOLS` markierten Preloads und Aufrufe in `scripts/game_controller.gd` und `scripts/ui/snake_menus.gd` entfernen.
+2. `scripts/dev/round_test_tools.gd` und `.gd.uid` löschen.
+3. `tests/test_round_tools.gd` und `.gd.uid` sowie dessen Registrierung/`await`-Zuordnung in `tests/run_tests.gd` entfernen. Die markierten Testbutton-Ausnahmen in `tests/test_app.gd` und `tests/test_mode_selection.gd` ebenfalls entfernen.
+4. Diese Bedienhinweise/README aktualisieren, TODO/JOURNAL ergänzen und die verbleibende Suite inklusive `test_quit.gd` prüfen. Historische Nachweise erhalten.
+
+Es wurden keine temporären Felder, Methoden oder Speicherformate in RoundManager, RoundSchedule oder Wallet ergänzt. Nur die Hilfsdatei verwendet den vorhandenen internen Rundenstart; nach Entfernen der markierten Anbindungen bleibt der normale Startpfad bestehen.
 
 ## Rundenplan
 
 | Runde | Sekunden | Besonderheit |
 |---|---:|---|
 | 1–5 | 20 | Je ein eigener Gegner |
-| 6–9 | 40 | Noch ohne Gegner |
+| 6–9 | 40 | Frostgeist, Laserwächter, Teleportgeist, Netzspinne |
 | 10 | 60 | Internes Bossrunden-Flag, kein Boss |
-| 11–19 | 40 | Noch ohne Gegner |
+| 11 | 40 | Giftpilz |
+| 12–19 | 40 | Noch ohne Gegner |
 | 20 | 60 | Internes Bossrunden-Flag, kein Boss, danach Sieg |
 
 `scripts/roguelike/round_schedule.gd` ist die zentrale Konfiguration: `ROUND_COUNT`, `ROUND_DURATIONS`, `BOSS_ROUNDS`, `duration_for`, `is_boss_round`, `round_data`. Änderungen an Zeiten benötigen keine Anpassung des HUD oder der Snake-Regeln. Aktuell haben Bossrunden ausschliesslich das Flag und 60 Sekunden Dauer. Der gesamte Plan umfasst **740 Sekunden / 12:20 Minuten reine Spielzeit**; Pausen und Abschlussbildschirme kommen hinzu. Die früheren Zeiten 30/60/90 Sekunden wurden mit dem Gegnerauftrag ausdrücklich ersetzt.
@@ -63,7 +79,7 @@ Das HUD bleibt oberhalb des ursprünglichen Bretts: Runde, Zeit, Rundenäpfel un
 
 Die gemeinsame Zeichen-Control `scripts/ui/apple_counter_icon.gd` zeichnet einen roten Apfel für Sammlung und eine goldene Apfelmünze für Guthaben. Die Icons sind jeweils 22 × 22 logische Pixel gross, fangen keine Eingaben ab und werden in HUD und Ergebnis-Statcards wiederverwendet. Es werden keine Emoji-Schriften, externen Bilder oder neuen Abhängigkeiten benötigt.
 
-Der Abschlussbildschirm ist der spätere **Shop-Einstiegspunkt**. Eine künftige Shop-Ansicht kann das bestehende Wallet lesen; erst mit einem späteren Auftrag würde eine geprüfte Ausgabemethode ergänzt, die `balance` reduziert und `total_collected` unverändert lässt. Bis dahin gibt es keine Kaufmechanik. Zusätzliche Rundeneigenschaften können `RoundSchedule.round_data()` erweitern. Boss-/Gegnersysteme könnten dessen Kennzeichnung lesen, sind aber weder vorhanden noch konkret ausgewählt. Keine vorsorglichen Gegner- oder Fähigkeitstypen beschlossen.
+Der Abschlussbildschirm ist der spätere **Shop-Einstiegspunkt**. Eine künftige Shop-Ansicht kann das bestehende Wallet lesen; erst mit einem späteren Auftrag würde eine geprüfte Ausgabemethode ergänzt, die `balance` reduziert und `total_collected` unverändert lässt. Bis dahin gibt es keine Kaufmechanik. Zusätzliche Rundeneigenschaften können `RoundSchedule.round_data()` erweitern. Der EnemyDirector verwendet die explizite Typzuordnung aus EnemyBalance. Bossverhalten und zusätzliche Fähigkeitstypen bleiben offen.
 
 ## Kurze manuelle Testanleitung
 
@@ -72,7 +88,7 @@ Der Abschlussbildschirm ist der spätere **Shop-Einstiegspunkt**. Eine künftige
 3. Während des Countdowns **ESC oder P** drücken, einige Sekunden warten und fortsetzen. Zeit und Schlange müssen während Pause unverändert bleiben. **Neuer Durchlauf** in der Pause startet absichtlich wieder bei Runde 1 mit Guthaben null.
 4. Runde 1 überleben und auf Warnfelder achten. Bei `00:00` müssen Bewegung, Timer und Gegner stoppen; Angriffe verschwinden. Auf dem Abschlussbildschirm einige Sekunden warten: keine automatische Fortsetzung. **Nächste Runde** wählen: Runde 2 mit `00:20`, Wanderkäfer, Länge drei und Rundenäpfeln null; bisheriges Guthaben erhalten.
 5. In einer neuen Runde eine Wand oder den Körper treffen. Timer stoppt sofort; nach der Todesanimation erscheinen erreichte/abgeschlossene Runden und Gesamtäpfel. Kein Next-/Highscore-Speichern. **Neuer Durchlauf** setzt alles zurück.
-6. Für die vollständige Langzeitabnahme alle 20 Runden spielen. Ab Runde 6 gilt `00:40`, bei 10/20 `01:00`; dort erscheinen vorerst keine Gegner/Bosse. Nach Runde 20 muss der eigene grüne Siegesbildschirm erscheinen, ohne Runde 21. **Erneut spielen** beginnt bei Runde 1.
+6. Für die vollständige Langzeitabnahme alle 20 Runden spielen. Ab Runde 6 gilt `00:40` mit den neuen Gegnern in 6–9 und 11; bei 10/20 `01:00` ohne Boss, 12–19 noch ohne Gegner. Nach Runde 20 muss der eigene grüne Siegesbildschirm erscheinen, ohne Runde 21. **Erneut spielen** beginnt bei Runde 1.
 7. Mehrere Skins/Welten, kleine und maximierte Fenster, eigene DPI-Einstellung und Menünavigation per Maus/Tastatur prüfen. Danach klassische Highscores erneut öffnen: Roguelike hat keine Einträge erzeugt. Tatsächliche Person, Datum, Gerät und Ergebnisse im Journal ergänzen.
 
 Automatisierte Übergänge verwenden künstlich vorgegebene Deltas und sind kein menschlich gespielter 12:20-Minuten-Durchlauf. Ausgeführte Tests, Fehler und Grenzen stehen in [TESTING.md](TESTING.md); die neue Gegner-/Balancingbeurteilung bleibt ENEMY-04 in der [TODO](../TODO.md).

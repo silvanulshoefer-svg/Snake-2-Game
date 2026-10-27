@@ -260,7 +260,10 @@ func test_reload_resets_previous_mode_to_default() -> void:
 
 func test_main_exposes_single_play_and_mode_banner() -> void:
 	var app = await _new_app()
-	_expect(app.menus.action_buttons.keys() == ["play", "scores", "settings", "modes", "quit"],
+	var actions: Array = app.menus.action_buttons.keys()
+	# ROUND_TEST_TOOLS: remove with the temporary helper.
+	actions.erase("test_round_picker")
+	_expect(actions == ["play", "scores", "settings", "modes", "quit"],
 		"Main must expose one Play button and preserve existing focus order around its new banner.")
 	_expect(app.context()["selected_mode"] == "classic" and app.menus.action_buttons["play"].has_focus(),
 		"The initial chosen mode must be classic while Play retains default focus.")

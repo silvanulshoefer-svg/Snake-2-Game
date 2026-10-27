@@ -1,17 +1,23 @@
 class_name SnakeEnemyDirector
 extends RefCounted
-## One round-specific actor. No scene, theme, Snake mutation or persistence.
-
+## Round actors and real-time reinforcement scheduling. No Snake mutations.
 const Balance = preload("res://scripts/enemies/enemy_balance.gd")
 const Mine = preload("res://scripts/enemies/mine_enemy.gd")
 const Beetle = preload("res://scripts/enemies/beetle_enemy.gd")
 const Chaser = preload("res://scripts/enemies/chaser_enemy.gd")
 const Bomb = preload("res://scripts/enemies/bomb_enemy.gd")
 const Thief = preload("res://scripts/enemies/thief_enemy.gd")
-
+const Frost = preload("res://scripts/enemies/frost_enemy.gd")
+const Laser = preload("res://scripts/enemies/laser_enemy.gd")
+const Teleport = preload("res://scripts/enemies/teleport_enemy.gd")
+const Spider = preload("res://scripts/enemies/spider_enemy.gd")
+const Poison = preload("res://scripts/enemies/poison_enemy.gd")
 var enemy: RefCounted = null
+var actors: Array[RefCounted] = []
 var _random := RandomNumberGenerator.new()
-
+var _round: int = 0
+var _round_elapsed: float = 0.0
+var _reinforced: bool = false
 
 func _init(random_seed: int = -1) -> void:
 	if random_seed < 0:
@@ -19,56 +25,130 @@ func _init(random_seed: int = -1) -> void:
 	else:
 		_random.seed = random_seed
 
+func _create_actor(id: String):
+	var seed_value: int = _random.randi()
+	match id:
+		"mine": return Mine.new(seed_value)
+		"beetle": return Beetle.new(seed_value)
+		"chaser": return Chaser.new(seed_value)
+		"bomb": return Bomb.new(seed_value)
+		"thief": return Thief.new(seed_value)
+		"frost": return Frost.new(seed_value)
+		"laser": return Laser.new(seed_value)
+		"teleport": return Teleport.new(seed_value)
+		"spider": return Spider.new(seed_value)
+		"poison": return Poison.new(seed_value)
+	return null
 
 func start_round(number: int, rules) -> void:
 	clear()
-	var random_seed: int = _random.randi()
-	match Balance.enemy_id_for_round(number):
-		"mine":
-			enemy = Mine.new(random_seed)
-		"beetle":
-			enemy = Beetle.new(random_seed)
-		"chaser":
-			enemy = Chaser.new(random_seed)
-		"bomb":
-			enemy = Bomb.new(random_seed)
-		"thief":
-			enemy = Thief.new(random_seed)
+	_round = number
+	enemy = _create_actor(Balance.enemy_id_for_round(number))
 	if enemy != null:
+		actors.append(enemy)
 		enemy.start(rules)
 
-
 func clear() -> void:
+	actors.clear()
 	enemy = null
+	_round = 0
+	_round_elapsed = 0.0
+	_reinforced = false
 
+func _other_cells(actor, danger_only: bool = false) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	for other in actors:
+		if other == actor:
+			continue
+		var cells: Array[Vector2i] = other.danger_cells() if danger_only else other.reserved_cells()
+		for spot in cells:
+			if spot not in result:
+				result.append(spot)
+	return result
 
-func advance_time(delta: float, rules) -> Dictionary:
-	var empty: Dictionary = {"lethal": false, "food_stolen": false}
+func _set_other_occupancy(actor) -> void:
+	actor.external_reserved = _other_cells(actor)
+	actor.external_danger = _other_cells(actor, true)
+
+func synchronize_round_time(seconds: float, rules) -> void:
+	if not is_finite(seconds) or seconds < 0.0:
+		return
+	_round_elapsed = maxf(_round_elapsed, seconds)
+	if _round not in [7, 11] or _reinforced or _round_elapsed + 0.000000001 < Balance.SECOND_ACTOR_AFTER_SECONDS:
+		return
+	_reinforced = true
+	var second = _create_actor(Balance.enemy_id_for_round(_round))
+	_set_other_occupancy(second)
+	actors.append(second)
+	second.start(rules)
+
+func advance_time(delta: float, rules, round_elapsed_seconds: float = -1.0,
+		snake_stopped: bool = false) -> Dictionary:
+	var result: Dictionary = {"lethal": false, "food_stolen": false}
 	if enemy == null or not is_finite(delta) or delta <= 0.0:
-		return empty
-	# Existing contact wins over an expiring hazard. The controller also checks
-	# after each Snake step, so crossing an active cell cannot be lost at a tick.
-	if enemy.hits_snake(rules.snake.cells):
-		empty["lethal"] = true
-		return empty
-	return enemy.advance_time(delta, rules)
-
+		return result
+	if hits_snake(rules.snake.cells):
+		result["lethal"] = true
+		return result
+	for actor in actors:
+		_set_other_occupancy(actor)
+		if actor.has_method("set_snake_stopped"):
+			actor.set_snake_stopped(snake_stopped)
+		var events: Dictionary = actor.advance_time(delta, rules)
+		result["lethal"] = bool(result["lethal"]) or bool(events.get("lethal", false))
+		result["food_stolen"] = bool(result["food_stolen"]) or bool(events.get("food_stolen", false))
+		if bool(result["lethal"]):
+			return result
+	# A newly appearing actor receives its complete warning after this slice.
+	synchronize_round_time(round_elapsed_seconds if round_elapsed_seconds >= 0.0 else _round_elapsed + delta, rules)
+	return result
 
 func hits_snake(cells: Array[Vector2i]) -> bool:
-	return enemy != null and enemy.hits_snake(cells)
+	for actor in actors:
+		if actor.hits_snake(cells):
+			return true
+	return false
 
+func status_at(head: Vector2i) -> Dictionary:
+	var result: Dictionary = {"frost": false, "web": false}
+	for actor in actors:
+		if actor.has_method("status_at"):
+			var contact: Dictionary = actor.status_at(head)
+			result["frost"] = bool(result["frost"]) or bool(contact.get("frost", false))
+			result["web"] = bool(result["web"]) or bool(contact.get("web", false))
+	return result
 
 func reserved_cells() -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
-	if enemy != null:
-		result.assign(enemy.reserved_cells())
+	for actor in actors:
+		for spot in actor.reserved_cells():
+			if spot not in result:
+				result.append(spot)
 	return result
 
-
 func snapshot() -> Dictionary:
-	if enemy != null:
-		return enemy.snapshot()
-	var cells: Array[Vector2i] = []
-	return {"enemy_id": "", "phase": "waiting", "cell": Vector2i(-1, -1),
-		"next_cell": Vector2i(-1, -1), "heading": Vector2i.ZERO, "phase_left": 0.0,
-		"time": 0.0, "warning_cells": cells.duplicate(), "danger_cells": cells.duplicate()}
+	var snapshots: Array[Dictionary] = []
+	for actor in actors:
+		snapshots.append(actor.snapshot())
+	var empty_cells: Array[Vector2i] = []
+	var result: Dictionary = {"enemy_id": "", "phase": "waiting", "cell": Vector2i(-1,-1),
+		"next_cell": Vector2i(-1,-1), "heading": Vector2i.ZERO, "phase_left": 0.0,
+		"time": 0.0, "body_lethal": false, "effect_cells": [], "teleport_target": Vector2i(-1,-1), "attack_axis": Vector2i.ZERO}
+	if not snapshots.is_empty():
+		result = snapshots[0].duplicate(true)
+	result["actors"] = snapshots
+	result["warning_cells"] = empty_cells.duplicate()
+	result["danger_cells"] = empty_cells.duplicate()
+	result["effect_cells"] = []
+	var boundary: float = INF
+	for state in snapshots:
+		boundary = minf(boundary, float(state["phase_left"]))
+		for key in ["warning_cells", "danger_cells"]:
+			for spot in state.get(key, []):
+				if spot not in result[key]:
+					result[key].append(spot)
+		result["effect_cells"].append_array(state.get("effect_cells", []).duplicate(true))
+	if _round in [7, 11] and not _reinforced:
+		boundary = minf(boundary, maxf(0.000000001, Balance.SECOND_ACTOR_AFTER_SECONDS - _round_elapsed))
+	result["phase_left"] = boundary if is_finite(boundary) else 0.0
+	return result

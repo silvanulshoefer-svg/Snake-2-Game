@@ -1,6 +1,6 @@
 # Aufgaben und Checklisten – Snake
 
-Stand: **2026-10-26**. Langfristige Bereiche und offene Beschlüsse stehen in [ROADMAP.md](ROADMAP.md); diese Datei verwaltet konkrete Arbeiten und erhält historische Nachweise. Ein TODO-Eintrag ist keine automatische Beauftragung von Codex.
+Stand: **2026-10-27**. Langfristige Bereiche und offene Beschlüsse stehen in [ROADMAP.md](ROADMAP.md); diese Datei verwaltet konkrete Arbeiten und erhält historische Nachweise. Ein TODO-Eintrag ist keine automatische Beauftragung von Codex.
 
 ## Regeln und Status
 
@@ -15,7 +15,127 @@ Checkbox nur bei `Abgeschlossen` setzen. Prioritäten sind nicht überliefert un
 
 Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ursprünglichen Abschlusskriterien. Frühere Status `Erledigt` werden zu `Abgeschlossen`; `Offen` wird nach dem tatsächlichen Teilstand eingeordnet. Historische Basisaufgaben gelten nicht als aktuelle Endabnahme. Unentschiedene Funktionsbereiche am Ende sind ausdrücklich kein aktiver Umsetzungsauftrag.
 
-## 0. Aktueller Auftrag: geprüfte Gegner committen, pushen und mergen
+## 0. Aktueller Auftrag: geprüften Gegnerstand veröffentlichen
+
+### GIT-05 – Erweiterte Gegner und Testhilfe committen, pushen und mergen
+
+- [ ] **Status:** In Bearbeitung
+- **Beschreibung:** Den vollständig geprüften aktuellen Stand mit Gegnern für 6–9/11, grösseren Körperflächen, Frostverzögerung, Netzstopp/Immunität, zweiten Angreifern und entfernbarer Rundentesthilfe veröffentlichen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Git-Ausführung durch KI (Codex).
+- **Abschlusskriterien:** Commit mit beauftragten Projektdateien, erfolgreicher Push und normaler PR-Merge nach main bei erhaltener Historie. Keine Datenbanken/Caches/Laufzeiten aufgenommen; lokaler und entfernter main synchron, Ergebnisse/Freigabe dokumentiert.
+- **Nachweis / nächster Schritt:** Nutzerfreigabe durch «commit push and merge» gemäss AGENTS. 54 veröffentlichbare Dateien sowie bestehende 469/0 Tests und 328/0 native Kontrollen geprüft; keine neue Spielregression bei unverändertem Produktcode. GitHub-Ziel und identische main-Basis bestätigt; fehlende lokale origin-Konfiguration wiederhergestellt. Tatsächliche Commit-/PR-/Mergeergebnisse folgen nach Ausführung.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: Netzspinne und kurzer Bewegungsstopp
+
+### SPIDER-01 – Grössere Spinne, Netzflächen und Bewegungsstopp
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Runde 9: echte 2×2-Spinne mit sechs angepassten Weltformen, mehr zusammenhängende endliche Netzzellen. Bisherige Abbiegesperre durch 0,75 s vollständigen Snake-Stopp und kurze anschliessende Immunität ersetzen. Gegner/Rundentimer laufen weiter; angekündigte Spinnenkontakte mit ruhenden Körpersegmenten sind tödlich.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Umsetzung und technische Prüfung durch KI (Codex).
+- **Abschlusskriterien:** Alle vier Körperzellen bei Spawn/Bewegung/Kollision korrekt, sichtbare zusammenhängende Netze mit Ablauf. Weder Bewegung noch Richtungswechsel während Stopp; keine Queue-Nachholbewegung oder Dauerfalle. Pause friert alle betroffenen Timer/Spinne, Übergänge/Neustart/Tod räumen auf. Klassische und übrige Gegnerregression erhalten, native sechs Varianten geprüft, Parameter dokumentiert.
+- **Tests / Probleme / nächster Schritt:** Finale Gesamtsuite 469/0, Exit 0, einschliesslich 15 neuer Fälle: 0,75-s-Stopp, 0,5-s-Immunität, Echtzeit bei langen Frames, Queue/Interpolation, Pause/Reset und tödliche angekündigte Spinnenkontakte an ruhenden Körpersegmenten. Native Ausgabe 328/0 mit 72 Alpha-/120 Randproben und 32 Bildern; alle sechs Varianten sowie Minimum-/Randbilder durch KI betrachtet. Unabhängige Szenenprobe erfolgreich. Native/review Sandbox meldete Zertifikatsspeicherhinweis, keine Skriptfehler; Details in TESTING. Kein Commit/Push/Merge. Menschliche Fairnessprüfung SPIDER-02 offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### SPIDER-02 – Neue Netzspinne menschlich beurteilen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Runde 9 über die Testauswahl auf eigenen Geräten spielen und 2×2-Körper, Netzerkennung, 0,75-s-Stopp, Immunität und tatsächliche Bedrohung beurteilen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet.
+- **Abschlusskriterien:** Tatsächliche Rückmeldung zu Fairness, langen Schlangen, drei Schwierigkeiten, allen Welten und Pause/Weiterlaufen dokumentiert; nur bekannte Personen/Methoden/Geräte nennen.
+- **Tests / Probleme / nächster Schritt:** Allgemeine menschliche Freigabe des aktuellen Stands durch «commit push and merge» gemäss AGENTS. Konkrete prüfende Personen, Geräte, Dauer und einzelne Methoden wurden nicht genannt. Diese Details und die vorgeschlagenen Einzelprüfungen werden nicht als durchgeführt behauptet; der Abschluss gilt für die allgemeine Abnahme/Zufriedenheit, nicht als zusätzlicher technischer Testnachweis.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: Gegnergrössen, Steuerungseffekte und Verstärkung
+
+### REWORK-01 – Rasterflächen und Gegnerbalance überarbeiten
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Mine/Käfer/Bombe auf 2×2, Verfolger richtungsabhängig 4×2 und Teleportgeist auf 3×3 echte Rasterfelder vergrössern. Bombenexplosion 4×4 mit Randbehandlung; Käfer/Dieb doppelt so schnell. Alle sechs Weltvarianten und bestehende Mechaniken erhalten.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Umsetzung/Prüfung durch KI (Codex).
+- **Abschlusskriterien:** Alle Körper-/Warn-/Gefahren-/Spawn-/Bewegungsflächen rastergenau und im Brett, ganze Körper kollidieren korrekt; Verfolger mit eigenständigem langen Design statt Verzerrung. Passende automatische und native Nachweise, klassische Regression erhalten.
+- **Tests / Probleme / nächster Schritt:** Finale Gesamtsuite 454/0, Exit 0; darunter 15 neue Geometrie-/Mehrinstanzfälle und angepasste bestehende Prüfungen. Native Ausgabe 1498/0, 360 Alpha-Konturproben, 600 Randproben, 80 Bilder und Übersicht. Echte Körperflächen, Verfolgerrotation, Warn-/Explosionsfläche und doppelte Schrittfrequenzen geprüft. Initial zu knappe Konturen zweier neuer Darstellungen korrigiert, finale native Prüfung sauber. Technische Grenzen in TESTING; menschliches Balancing separat REWORK-04.
+- **GitHub Issue:** Keiner verknüpft.
+
+### REWORK-02 – Frostverzögerung und zuverlässige Netzsperre
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Frosttempo vollständig durch zentral konfigurierbare Richtungsverzögerung ersetzen; Ursache übersprungener Netze beheben. Gemeinsame Verwaltung der zeitlich begrenzten Steuerungseffekte und sichere Input-Queue.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Umsetzung/Prüfung durch KI (Codex).
+- **Abschlusskriterien:** Normales Bewegungstempo bei Frost, spürbare Verzögerung von zunächst 0,3 s ohne FIFO-Verlust/Duplikate/Umkehr oder Queue-Bypass. Jedes neue aktive Netz löst Sperre aus, blockierte Eingaben werden verworfen. Pause und Ende/Neustart/Wechsel korrekt, Ursache und Prüfungen dokumentiert.
+- **Tests / Probleme / nächster Schritt:** Belegte Ursachen: _web_lock_is_safe konnte die Wirkung still unterdrücken; boolescher Dauerkontakt unterschied benachbarte Netze nicht. Zentrale Verwaltung implementiert; neun reine Fälle plus Appfälle für echte FIFO-Verzögerung, gepufferte Turns, Nachbar-Netze, Ablauf/Pause/Reset erfolgreich. Finale 454/0 mit klassischen Regel-/Steuerungsprüfungen. Grundtempo bleibt bei allen Schwierigkeiten gleich; Eingaben während Netzsperre werden verworfen. Reaktionszeit/Fairness manuell REWORK-04.
+- **GitHub Issue:** Keiner verknüpft.
+
+### REWORK-03 – Zweite Wächter und Pilze nach 20 Sekunden
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Runde 7/11 bekommen nach 20 aktiven Rundensekunden einen zweiten Gegner desselben Typs mit eigenem Angriffstimer. Überlappende Giftfelder korrekt verwalten und beide Instanzen bereinigen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Umsetzung/Prüfung durch KI (Codex).
+- **Abschlusskriterien:** Exakte Rundenschwelle unabhängig von Simulationscap, keine Spawnüberlappung mit Schlange oder Gegner, vollständige Warnung, unabhängige Zyklen und sichere kombinierte Gefahren. Pause, Übergänge und vollständiges Cleanup automatisiert geprüft; beide Instanzen sichtbar.
+- **Tests / Probleme / nächster Schritt:** Mehrinstanz-Director und native Darstellung implementiert; volle 454/0 Regression. Zusätzlich 30 Seeds pro Runde bei 19,9999/20,0 s, volle Warnzeit, keine Überlappung/Mehrfachverstärkung, getrennte Zyklen, aktive Giftquellen und Cleanup geprüft. Controller berücksichtigt auch lange Frames und Pause. Beide Typen auf allen sechs Welten nativ dargestellt; aktive Giftwolke bleibt bei überlappender Warnung sichtbar. Details/Logs in TESTING.
+- **GitHub Issue:** Keiner verknüpft.
+
+### REWORK-04 – Neue Balance menschlich prüfen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Neue Körpergrössen, verdoppeltes Tempo, Frostverzögerung, Netzsperren und zwei unabhängige Angreifer in echten Runden beurteilen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet.
+- **Abschlusskriterien:** Tatsächliche Rückmeldung zu Fairness, Reaktionszeit, Richtungsverzögerung, langen Schlangen und allen sechs Welten dokumentiert; nur genannte Methoden/Geräte/Personen eintragen.
+- **Tests / Probleme / nächster Schritt:** Allgemeine Nutzerfreigabe durch «commit push and merge» gemäss AGENTS, einschliesslich des aktuellen Nachfolgestands mit Netzstopp. Person/Gerät/Dauer/Einzelmethoden nicht genannt; weitergehende Detailprüfungen nicht daraus abgeleitet. Testauswahl DEV-01 bleibt verfügbar.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: temporär die Startrunde wählen
+
+### DEV-01 – Entfernbare Rundenauswahl zum Testen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Im Hauptmenü eine temporäre Auswahl von Runde 1–20 für frische Roguelike-Teststarts anbieten; eigener Abschaltschalter und dokumentierte einfache Entfernung.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Umsetzung/Prüfung durch KI (Codex).
+- **Abschlusskriterien:** Auswahl/Abbrechen funktionieren; korrekter Timer/Gegner und frische Schlange ohne übersprungene Belohnungen. Normale Starts, Neustarts und Rundenübergänge erhalten; keine Speicherung der Testauswahl. Hilfe vollständig abgegrenzt und Entfernung erklärt; passende Tests erfolgreich.
+- **Tests / Probleme / nächster Schritt:** Gesamtsuite 425/0, Exit 0, davon fünf neue Integrationsfälle: Dialog/Abbrechen/Bestätigen, alle 20 Startzustände, ungültige/veraltete Aktionen, normale Starts/Neustarts/Übergänge/Sieg sowie unveränderte Einstellungen/Highscores. Separater Quit-Test QUIT_PASS, Exit 0. Vier native Bilder bei 960×864 und 640×576 erstellt; kleine Menü-/Dialogansicht durch KI betrachtet, kein Clipping erkannt. Ein alter Menütest erwartete exakt fünf Buttons; gezielt um die temporäre Ausnahme ergänzt. Abschaltung/Entfernung in ROGUELIKE dokumentiert. Echte menschliche Bedienprüfung und tatsächliche spätere Entfernung noch nicht durchgeführt; keine Git-Veröffentlichung.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: Gegner für Runden 6–9 und 11
+
+### ADV-01 – Fünf neue Gegner und Statuswirkungen integrieren
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Frostgeist (6), Laserwächter (7), Teleportgeist (8), Netzspinne (9) und Giftpilz (11) modular ergänzen. Sichere Warnungen, begrenzte Felder, kontrolliertes Frosttempo, kurze Netzsperre mit sicherer Queue und vollständige Bereinigung. Runde 10 sowie Gegner 1–5 unverändert erhalten.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Umsetzung durch KI (Codex).
+- **Abschlusskriterien:** Richtige Rundenzuordnung, zentrale Parameter, faire rastergenaue Warn-/Angriffsphasen, geprüfte Statusabläufe und Pausen-/Übergangs-/Neustartbereinigung. Klassisch, Wallet, Highscores und frühere Gegner bestehen die passenden Regressionen.
+- **Tests / Probleme / nächster Schritt:** Modular implementiert; finale Gesamtsuite 420/0, davon 26 neue Simulationen und 19 neue Appfälle. Frostablauf inklusive Schrittgrenzen, Nichtstapeln, Netzsperre/Queue und sichere Geradeausroute, Laserphasen, Teleportprüfung, Giftringe/Expiration, lange Schlangen, Pause/Bereinigung, Äpfel/Wallet/Highscores und Classic geprüft. Review fand Frost-Folgeschritt nach Hitch; ganzzahlige unterdrückte Schritte werden nun verworfen, Regression erfolgreich. Alte Gegnerklassen/-werte, RoundSchedule und Kernregeln unverändert. Grenzen/Logs in godot/TESTING.md; menschliche Schwierigkeit/Fairness separat ADV-03.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ADV-02 – Weltvarianten und technische Nachweise
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Je sechs kosmetische Varianten und passende Effekte für die fünf neuen Gegner ergänzen, nativ prüfen und Architektur, Parameter sowie Testgrenzen dokumentieren.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Umsetzung und technische Prüfung durch KI (Codex).
+- **Abschlusskriterien:** 30 neue Varianten, identische Mechaniken/Rasterflächen pro Welt, gut erkennbare Warnungen und Gefahren, Frost-Verblassen, geprüfte native Ausgabe und aktualisierte Projektdokumentation. Bestehende Grafiken erhalten.
+- **Tests / Probleme / nächster Schritt:** 30 neue Designs plus 30 erhaltene Varianten; final nativ 1124/0, darunter 360 Alpha-Konturproben, 600 Randproben und 79 Bilder in zwei Grössen. Übersicht und ausgewählte Effektbilder durch KI betrachtet; keine blockierenden Darstellungsfehler erkannt. Identische Mechanik bei allen 30 neuen Weltpaaren automatisiert geprüft. Editorimport, Hauptszene und Quit Exit 0. Dokumentation/Links/UIDs/geschützte Dateien und Whitespace geprüft; siehe TESTING/JOURNAL. Neue Formen prozedural, keine fremden Assets. Eigene DPI/Geräte und menschliche Bewegungsbeurteilung offen in ADV-03.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ADV-03 – Neue Gegner in echten Runden beurteilen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Runde 6–9 und 11 auf eigenen Geräten mit allen Welten, verschiedenen Schwierigkeiten und längeren Schlangen spielen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet.
+- **Abschlusskriterien:** Tatsächliche menschliche Rückmeldung zu Reaktionszeiten, Frosttempo, Netzsperre/Steuerung, Teleports, Lasern, Gift-Routen und Sichtbarkeit dokumentiert; nur genannte Personen, Methoden und Geräte festhalten.
+- **Tests / Probleme / nächster Schritt:** Allgemeine Freigabe des aktuellen Nachfolgestands durch «commit push and merge» gemäss AGENTS. Frühere Frosttempo-/Netzsperrenmechaniken wurden inzwischen ausdrücklich ersetzt; ihre historischen Tests werden nicht nachträglich als menschlich geprüft ausgegeben. Einzelmethoden, Geräte, Dauer und Personen bleiben ohne gesonderte Angaben unbelegt; aktuelle Checkliste in [godot/ENEMIES.md](godot/ENEMIES.md) bleibt Referenz.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: geprüfte Gegner committen, pushen und mergen
 
 ### GIT-04 – Gegner und Balancing veröffentlichen
 
