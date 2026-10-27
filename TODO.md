@@ -19,12 +19,12 @@ Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ur
 
 ### GIT-07 – Gegner 17–19 committen, pushen und mergen
 
-- [ ] **Status:** In Bearbeitung
+- [x] **Status:** Abgeschlossen
 - **Beschreibung:** Den geprüften Stand mit Brandstifter, Gravitationskern und Beschwörer für Runden 17–19 auf ausdrücklichen Nutzerauftrag veröffentlichen.
 - **Priorität:** Nicht festgelegt.
 - **Zuständige Person:** Nicht zugeordnet; Git-Ausführung und Dokumentation durch KI (Codex).
 - **Abschlusskriterien:** Geprüfte Projektdateien committed und auf Featurebranch gepusht; normaler PR-Merge nach main bei erhaltener Historie. Lokaler und entfernter main synchron; keine persönlichen Datenbanken, Caches oder Laufzeiten aufgenommen. Nutzerfreigabe und tatsächliche Ergebnisse dokumentiert.
-- **Nachweis / nächster Schritt:** «commit push and merge» vom 27.10.2026 bestätigt gemäss AGENTS die allgemeine Prüfung/Zufriedenheit des Nutzers. Repositorypfad, Featurebranch und Remote geprüft, origin/main per Fetch unverändert f8e1521. Vorhandene technische Nachweise werden übernommen; Freigabedokumentation und statischer Abschlussaudit, danach Commit/Push/PR-Merge und Ergebniseintrag.
+- **Nachweis / nächster Schritt:** «commit push and merge» vom 27.10.2026 bestätigt gemäss AGENTS die allgemeine Prüfung/Zufriedenheit des Nutzers. Commit 10e0ffca16646e5f5be15619575c7fbf10481abd mit 34 geprüften Projektdateien erstellt und auf feature/enemies-rounds-17-19 gepusht. [PR #10](https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/10) nach bestätigter Mergefähigkeit mit erwartetem Head normal gemergt: a7325c114a35dfad0acde6bc9fee040ec96fb0a5. Lokaler main per Fast-forward identisch zu origin/main, Mergeinhalt identisch zum Featurecommit, Arbeitsverzeichnis vor Ergebnisnachtrag sauber. Vorhandene 569/0 Tests,15/0 Grenzprüfungen,1122/0 native plus separat52/0 Gravitationskontrollen geprüft; keine erneute Laufzeitsuite bei unverändertem Produktcode. Statischer Abschlussaudit PASS:194 geschützte Dateien,107 Links,89 TODO-IDs,73 Skripte/UIDs,78 alte Balancewerte; keine Legacy-/DB-/Cache-/Laufzeitaufnahme. Keine GitHub-Commitstatus-/Workfloweinträge; keine CI-Erfolge behauptet. Dieser reine Ergebnisnachtrag wird zusätzlich committed/gepusht.
 - **GitHub Issue:** Keiner verknüpft.
 
 ## Vorheriger Auftrag: normale Gegner für Runden 17–19
