@@ -19,12 +19,12 @@ Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ur
 
 ### GIT-06 – Neue Gegner committen, pushen und mergen
 
-- [ ] **Status:** In Bearbeitung
+- [x] **Status:** Abgeschlossen
 - **Beschreibung:** Den geprüften Stand mit fünf Gegnern für Runden 12–16 und ihren sechs Weltvarianten auf ausdrücklichen Nutzerauftrag veröffentlichen.
 - **Priorität:** Nicht festgelegt.
 - **Zuständige Person:** Nicht zugeordnet; Git-Ausführung und Dokumentation durch KI (Codex).
 - **Abschlusskriterien:** Geprüfte Projektdateien committed und auf Featurebranch gepusht; normaler PR-Merge nach main bei erhaltener Historie, lokale/entfernte main-Stände synchron. Keine persönlichen Datenbanken, Caches oder Laufzeiten aufgenommen; Freigabe und tatsächliche Ergebnisse dokumentiert.
-- **Nachweis / nächster Schritt:** «commit push and merge» bestätigt gemäss AGENTS die Prüfung/Zufriedenheit des Nutzers. 36 erwartete Projektdateien; bestehende 517/0 Tests, 1637/0 native Kontrollen und 17/0 Grenzprüfungen geprüft. Produktcode unverändert, keine neue Laufzeitsuite nötig. GitHub-Ziel bestätigt; fetch zeigt identische Basis da1f6c5, Index enthält keine vorgemerkten Änderungen. Statischer Umfangscheck, Commit, Push, PR und Merge folgen.
+- **Nachweis / nächster Schritt:** «commit push and merge» bestätigt gemäss AGENTS die Prüfung/Zufriedenheit des Nutzers. Commit 8e563891f18fbc6e8f3bab934dd3675cbb30e686 mit 36 geprüften Projektdateien erstellt und auf feature/enemies-rounds-12-16 gepusht. [PR #9](https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/9) nach bestätigter Mergefähigkeit mit erwartetem Head normal gemergt: f22a282182a6910fe66522d45312cbedf27b39ca. Lokaler main per Fast-forward identisch zu origin/main; Mergeinhalt identisch zum Featurecommit, Arbeitsverzeichnis vor Ergebnisnachtrag sauber. Bestehende 517/0 Tests, 1637/0 native Kontrollen und 17/0 Grenzprüfungen geprüft; keine erneute Laufzeitsuite bei unverändertem Produktcode. Statischer Audit vor Commit PASS:177geschützteDateien,102Links,85TODO-IDs,66Skripte/UIDs,52alteBalancekonstanten. Keine GitHub-Commitstatus-/Workfloweinträge; keine CI-Erfolge behauptet. Dieser reine Ergebnisnachtrag wird zusätzlich committed/gepusht.
 - **GitHub Issue:** Keiner verknüpft.
 
 ## Vorheriger Auftrag: Gegner für Runden 12–16
