@@ -175,7 +175,8 @@ func test_each_early_round_starts_its_one_actor() -> void:
 func test_later_rounds_keep_configured_actors_and_reserved_bosses() -> void:
 	var app = await _new_app()
 	_start(app, 6)
-	var ids: Dictionary = {6: "frost", 7: "laser", 8: "teleport", 9: "spider", 11: "poison"}
+	var ids: Dictionary = {6: "frost", 7: "laser", 8: "teleport", 9: "spider", 11: "poison",
+		12: "electric_beetle", 13: "projectile_hunter", 14: "rammer", 15: "shadow_snake", 16: "illusionist"}
 	for number in range(6, 21):
 		if ids.has(number):
 			_expect(app.enemy_director.snapshot().enemy_id == ids[number], "Round %d must select just its configured actor." % number)

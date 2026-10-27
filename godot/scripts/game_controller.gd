@@ -214,6 +214,7 @@ func _start_roguelike_round() -> void:
 	# The run owns its wallet; the unchanged Snake model owns each fresh board.
 	_clear_enemy_status()
 	rules.start_round()
+	enemy_director.player_step_seconds = step_seconds()
 	enemy_director.start_round(round_manager.round_number, rules)
 	saved = false
 	menus.reset_feedback()
@@ -454,6 +455,7 @@ func _advance_roguelike(seconds: float) -> void:
 	if enemy_director.hits_snake(rules.snake.cells):
 		_fail_from_enemy()
 		return
+	_apply_enemy_pickups()
 	while consumed < simulation:
 		var slice: float = minf(simulation - consumed, round_manager.remaining_seconds)
 		if not moved and not control_effects.movement_stopped():
@@ -474,6 +476,7 @@ func _advance_roguelike(seconds: float) -> void:
 			if not was_stopped:
 				elapsed += slice
 			_advance_enemy_status(slice)
+			enemy_director.player_step_seconds = step_seconds()
 			var events: Dictionary = enemy_director.advance_time(slice, rules, _round_elapsed_seconds(), was_stopped)
 			if bool(events.get("food_stolen", false)):
 				_relocate_enemy_food()
@@ -481,6 +484,7 @@ func _advance_roguelike(seconds: float) -> void:
 			if bool(events.get("lethal", false)) or enemy_director.hits_snake(rules.snake.cells):
 				_fail_from_enemy()
 				return
+			_apply_enemy_pickups()
 			_apply_enemy_status()
 		if not moved and not control_effects.movement_stopped() and elapsed + 0.000000001 >= step_seconds():
 			elapsed = maxf(0.0, elapsed - step_seconds())
@@ -502,6 +506,7 @@ func _advance_roguelike(seconds: float) -> void:
 			if enemy_director.hits_snake(rules.snake.cells):
 				_fail_from_enemy()
 				return
+			_apply_enemy_pickups()
 			_apply_enemy_status()
 		elif slice <= 0.0:
 			break
@@ -530,6 +535,13 @@ func _apply_enemy_status() -> void:
 
 func _clear_enemy_status() -> void:
 	control_effects.clear(rules)
+
+func _apply_enemy_pickups() -> void:
+	if mode != "roguelike" or screen != "playing" or rules.phase != RulesScript.Phase.RUNNING:
+		return
+	var contact: Dictionary = enemy_director.resolve_head_contact(rules)
+	if rules.shrink_tail(int(contact.get("shrink_segments", 0))) > 0:
+		board_view.sync_shrink(rules)
 
 func _ensure_enemy_safe_food() -> void:
 	if rules.phase == RulesScript.Phase.WON:

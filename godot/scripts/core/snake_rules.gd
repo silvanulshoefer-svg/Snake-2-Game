@@ -7,6 +7,7 @@ const BodyScript = preload("res://scripts/core/snake_body.gd")
 enum Phase { MENU, RUNNING, PAUSED, GAME_OVER, WON }
 
 const MAX_QUEUED_TURNS: int = 3
+const INITIAL_LENGTH: int = 3
 
 var board = BoardScript.new()
 var snake = BodyScript.new()
@@ -52,6 +53,16 @@ func clear_turns() -> void:
 
 func queued_turns() -> Array[Vector2i]:
 	return _turn_queue.duplicate()
+
+func shrink_tail(amount: int) -> int:
+	# Enemy penalties remove only existing tail segments. Scores and accepted
+	# future turns still describe the same run and must not be rewritten.
+	if phase != Phase.RUNNING or amount <= 0:
+		return 0
+	var removed: int = mini(amount, maxi(0, snake.cells.size() - INITIAL_LENGTH))
+	if removed > 0:
+		snake.cells.resize(snake.cells.size() - removed)
+	return removed
 
 func toggle_pause() -> void:
 	if phase == Phase.RUNNING:

@@ -1,8 +1,8 @@
 # Gegner – aktueller Stand 27.10.2026
 
-Roguelike enthält Gegner in Runden 1–9 und 11. Runden 10/20 bleiben ohne implementierten Boss, 12–19 ohne Gegner. Das Brett bleibt 24×20 Zellen; Zeiten und Guthabenregeln stehen in [ROGUELIKE.md](ROGUELIKE.md). Die temporäre Startrundenauswahl bleibt zum Testen verfügbar. Klassisches Snake verwendet keine Gegner oder Steuerungseffekte.
+Roguelike enthält Gegner in Runden 1–9 und 11–16. Runden 10/20 bleiben ohne implementierten Boss, 17–19 ohne Gegner. Das Brett bleibt 24×20 Zellen; Zeiten und Guthabenregeln stehen in [ROGUELIKE.md](ROGUELIKE.md). Die temporäre Startrundenauswahl bleibt zum Testen verfügbar. Klassisches Snake verwendet keine Gegner oder Steuerungseffekte.
 
-Allgemeine Nutzerfreigabe des aktuellen Stands am 27.10.2026 durch «commit push and merge» gemäss AGENTS (ADV-03, REWORK-04, SPIDER-02). Die folgende manuelle Checkliste bleibt eine Anleitung; einzelne Methoden, Geräte und Dauer wurden nicht mitgeteilt und gelten nicht als nachgewiesen.
+Allgemeine Nutzerfreigabe des aktuellen Stands einschliesslich Runden 12–16 am 27.10.2026 durch «commit push and merge» gemäss AGENTS (LATE-03/GIT-06; vorher ADV-03, REWORK-04, SPIDER-02). Die folgende manuelle Checkliste bleibt eine Anleitung; einzelne Methoden, Geräte und Dauer wurden nicht mitgeteilt und gelten nicht als nachgewiesen.
 
 ## Typen, Rastergrössen und Ablauf
 
@@ -18,6 +18,11 @@ Allgemeine Nutzerfreigabe des aktuellen Stands am 27.10.2026 durch «commit push
 | 8 | Teleportgeist | 3×3 | 0,85 s Aufenthalt, dann 0,9 s Warnung aller neun Zielfelder. Ganze Fläche vor Ankunft erneut geprüft; unsichere Ziele verfallen. Tempo sonst erhalten. |
 | 9 | Netzspinne | 2×2 | Alle 0,30 s ein angekündigter Schritt. Hinterlässt zusammenhängende Netzflächen nach je zwei Schritten: 0,28 s Warnung, 4 s aktiv, höchstens 32 Zellen. Aktiver Kopfkontakt stoppt die ganze Schlange 0,75 s; danach 0,5 s Immunität. |
 | 11 | Giftpilz | je 1×1 | Drei nacheinander angekündigte Manhattan-Ringe mit Radien 1–3, je 0,9 s Warnung/0,45 s Abstand. Aktive Wolken je 4,4 s. Ab 20 aktiven Sekunden ein zweiter unabhängiger Pilz. |
+| 12 | Elektrokäfer | 2×2 | 0,22 s pro angekündigtem Schritt; nach 1,7 s Bewegung 0,85 s Ringwarnung im Stillstand und 0,45 s Entladung. Maximal zwölf Nachbarfelder plus vier Körperfelder. |
+| 13 | Projektiljäger | 2×2 | 0,34 s pro Schritt; nach 1,1 s Bewegung 0,7 s Schusswarnung im Stillstand. Geschosse bewegen sich unabhängig alle 0,1 s eine Rasterzelle; höchstens fünf gleichzeitig. |
+| 14 | Rammbock | 3 lang, 2 breit | 0,55 s Stillstand, 1 s vollständige Spur-/Rotationswarnung, bis neun Schritte alle 0,065 s in fester Richtung, 0,8 s Erholung. Horizontal 3×2, vertikal 2×3. |
+| 15 | Schatten-Schlange | anfangs fünf Zellen | Eigener Kopf/Körper/Schwanz, normale Schwierigkeitsschrittzeit ×1,0. Sucht echte Äpfel, wächst und meldet Diebstahl; blockierte Züge warten. |
+| 16 | Illusionist | 2×2 | Schritt alle 0,65 s; alle 1,7 s bis zwei freie falsche Äpfel, maximal sechs. Lebensdauer 6,5 s; Kopfkontakt entfernt bis drei Schwanzsegmente bei Mindestlänge drei. |
 
 Alle Körper ausser Apfeldieb und Bombe sind nach der Spawnwarnung tödlich. Die Bombe verletzt ausschliesslich während ihrer Explosion. Gelbe hohle Rastermarkierungen sind Vorwarnungen; rot gerahmte Flächen sind tödlich. Frost und Netze selbst verursachen keinen direkten Tod. Dekorative Details begründen keine zusätzlichen Trefferzellen.
 
@@ -61,17 +66,31 @@ Giftwolken beider Pilze dürfen sich überschneiden. Jede Quelle verwaltet ihre 
 
 Pause stoppt Rundenzeit, sämtliche Gegnerphasen, Effekte und Snapshotanimationen. Abschluss, Tod, Neustart, Hauptmenü und Moduswechsel löschen alle Instanzen, Warnungen, Wolken und Steuerungseffekte. Bossrunden und bisher unbesetzte spätere Runden bleiben unverändert.
 
+## Neue Mechaniken in Runden 12–16
+
+Der Elektrokäfer stellt seine Bewegung während Aufladung/Entladung ein. Sein Ring enthält alle angrenzenden Zellen einschliesslich diagonaler Ecken; Körper und Ring ergeben im Inneren eine 4×4-Fläche. Am Rand werden ausschliesslich ausserhalb liegende Ringfelder entfernt. Die helle Aufladung und markierten Zellen warnen vor der kurzen tödlichen Phase.
+
+Der Projektiljäger warnt seine vier möglichen geraden Rasterbahnen vollständig vor. Ein zusätzliches Zielzeichen verfolgt den Kopf während des Ladens. Beim Schuss wird anhand des aktuellen Kopfs die dominante horizontale oder vertikale Richtung gewählt, danach bleibt jedes Geschoss geradlinig. Die vier vorbereiteten Bahnen ermöglichen diese Zielwahl am tatsächlichen Schusszeitpunkt ohne plötzlich unmarkierte neue Bahn. Geschosse besitzen eigene Positionen und Timer, bleiben beim Weiterlaufen des Jägers aktiv und verschwinden ausserhalb des Bretts. Jeder Rastergrenzübertritt wird separat auf Kopf und Körper geprüft.
+
+Der Rammbock sperrt seine Richtung am Warnbeginn. Alle sechs Felder der angekündigten Drehung und der gesamte mögliche Sturmkorridor werden gezeigt. Während dieser Warnung bleibt sein aktueller Körper tödlich und unverändert ausgerichtet; erst am Ende dreht er. Der Sturm bewegt den ganzen Körper an einzelnen Rastergrenzen, sodass auch ein zwischen Start und Ende liegendes Schlangensegment getroffen wird. Wand oder belegte externe Fläche beendet den Sturm; Erholung und nächste Warnung sind getrennt.
+
+Die Schatten-Schlange startet mit einer vollständig freien, vorgewarnten Fünferlinie. Sie wählt legale vorwärts/seitwärts führende Züge über Apfelentfernung und verfügbaren Raum; Wand, eigener Körper und Spielerschlange werden vermieden. Die freigegebene eigene Schwanzzelle darf ohne Wachstum betreten werden. Wenn kein legaler Zug frei ist, wartet sie. Beim eigenen Fressen wächst sie um eins und meldet einmal einen Apfeldiebstahl. Nur der Controller ersetzt die echte Nahrung, ohne Spielerpunkte, Länge oder Guthaben zu verändern. Die Suche ist begrenzt auf das vorhandene Brett und garantiert kein perfektes Langzeitverhalten.
+
+Illusionistenäpfel liegen getrennt von echter Nahrung, beiden Körpern und vorhandenen Fakes; Kopfabstand und unmittelbare Geradeausfelder bleiben beim Erscheinen frei. Sie besitzen eine violette Aura und ein kleines Täuschungszeichen. Allein der Spielerkopf sammelt sie einmalig ein; übrige Körpersegmente lösen keine Verkürzung aus. `SnakeRules.shrink_tail` entfernt nur das Schwanzende bis `INITIAL_LENGTH = 3`, bewahrt Score/Richtungsqueue und erzeugt kein Apfelereignis. Abgelaufene Fakes werden vor einem späteren Schritt entfernt. Pause friert auch Geschosse, Sturm, gegnerisches Wachstum und Fake-Lebensdauer ein; die bestehenden End-/Resetpfade löschen alles.
+
 ## Weltabhängige Darstellung
 
-Alle zehn Typen behalten sechs Weltvarianten: Cyber Neon, Dschungel, Weltraum, Retro Pixel, Vulkan und Unterwasser. Die vergrösserten Formen passen gleichmässig in ihre gesamte Körperfläche; der Verfolger erhält sechs neu aufgebaute längliche Kreaturen/Maschinen mit Kopf, Körper und Ende. Es werden keine quadratischen Sprites nur in die Länge gezogen. Mechanik und Rasterflächen sind in jeder Welt identisch; Hintergrundassets und Snake-Skins bleiben erhalten.
+Alle 15 Typen erhalten sechs Weltvarianten: Cyber Neon, Dschungel, Weltraum, Retro Pixel, Vulkan und Unterwasser. Die Formen passen gleichmässig in ihre gesamte Körperfläche; längliche Figuren besitzen eigenständige Motive mit Vorderseite, Körper und Ende. Die Schatten-Schlange zeichnet jedes einzelne belegte Segment samt eigenem Kopf und Schwanz. Mechanik und Rasterflächen sind in jeder Welt identisch; Hintergrundassets und Snake-Skins bleiben erhalten. Neue Motive reichen von Roboterkäfer/Geschützturm/Kampfroboter/Hologramm über Blitzinsekt/Nashorn/Waldgeist bis zu Zitteraal/Kugelfisch/Panzerkrabbe/Tiefseegeist. Der Pixelstil verwendet eigene gestufte Formen.
 
 [Neue native Übersicht der 30 vergrösserten Varianten](../docs/enemies/rebalance-overview.png). Die früheren Übersichten dokumentieren historische kleinere Körper und sind keine aktuellen Grössennachweise. Neue Zeichnungen entstehen als eigener prozeduraler Code, ohne externe Sprites oder neue Bibliotheken.
 
+[Native Übersicht der 30 neuen Varianten in Runden 12–16](../docs/enemies/late-overview.png). Diese Figuren und ihre thematischen Projektile/Angriffszeichen werden separat im neuen `late_enemy_art.gd` ergänzt; bestehende Zeichnungen bleiben erhalten.
+
 ## Zentrale Parameter und Dateien
 
-`enemy_balance.gd` enthält die Zuordnung Runde→Typ, `SPAWN_*`, `SAFE_*`, alle `*_STEP_SECONDS`, `*_WARNING_SECONDS`, `*_ACTIVE_SECONDS`, Feldlebensdauern/-zahlen, `FROST_TURN_DELAY_SECONDS`, `FROST_STATUS_SECONDS`, `WEB_STOP_SECONDS`, `WEB_IMMUNITY_SECONDS`, `SECOND_ACTOR_AFTER_SECONDS` und `BOMB_BLAST_MARGIN`. Körpergrössen werden je Typ als `body_size` festgelegt; `body_cells_at` berechnet sie richtungsabhängig.
+`enemy_balance.gd` enthält die Zuordnung Runde→Typ, `SPAWN_*`, `SAFE_*`, alle `*_STEP_SECONDS`, `*_WARNING_SECONDS`, `*_ACTIVE_SECONDS`, Feldlebensdauern/-zahlen, `FROST_TURN_DELAY_SECONDS`, `FROST_STATUS_SECONDS`, `WEB_STOP_SECONDS`, `WEB_IMMUNITY_SECONDS`, `SECOND_ACTOR_AFTER_SECONDS` und `BOMB_BLAST_MARGIN`. Neu: `ELECTRIC_BEETLE_*`, `PROJECTILE_HUNTER_*`, `PROJECTILE_STEP_SECONDS/MAX_COUNT`, `RAMMER_*`, `SHADOW_START_LENGTH/DEFAULT_STEP_SECONDS/STEP_FACTOR`, `ILLUSIONIST_*` und `FAKE_APPLE_*`. `parameters_for` liefert die Werte je Typ. Körpergrössen werden je Typ als `body_size` festgelegt; `body_cells_at` berechnet sie richtungsabhängig.
 
-`enemy_base.gd` enthält Körper-/Spawn-/Bewegungsgeometrie, `advanced_enemy_base.gd` endliche Effektfelder und Fluchtsuche; einzelne Typdateien enthalten das Verhalten. `enemy_director.gd` führt die Instanzen und ihre gemeinsame Rasterbelegung zusammen. `scripts/roguelike/control_effects.gd` verwaltet Frost/Netze und die Wartezeiten der bestehenden FIFO. `game_controller.gd` verbindet alles chronologisch mit dem Rundentimer und dem Regelmodell. `enemy_view.gd` zeichnet reine Snapshots ohne eigene Angriffstimer oder Physik; alle Animationen verwenden Snapshotzeit.
+`enemy_base.gd` enthält Körper-/Spawn-/Bewegungsgeometrie, `advanced_enemy_base.gd` endliche Effektfelder und Fluchtsuche; einzelne Typdateien enthalten das Verhalten. `enemy_director.gd` führt die Instanzen und ihre gemeinsame Rasterbelegung zusammen. `scripts/roguelike/control_effects.gd` verwaltet Frost/Netze und die Wartezeiten der bestehenden FIFO. `game_controller.gd` verbindet alles chronologisch mit dem Rundentimer und dem Regelmodell. `enemy_view.gd` und das neue `late_enemy_art.gd` zeichnen reine Snapshots ohne eigene Angriffstimer oder Physik; alle Animationen verwenden Snapshotzeit.
 
 ## Manuelle Prüfung (REWORK-04, Netzspinne zusätzlich SPIDER-02)
 
@@ -80,5 +99,14 @@ Alle zehn Typen behalten sechs Weltvarianten: Cyber Neon, Dschungel, Weltraum, R
 3. Runde 9: 2×2-Spinne und zusammenhängende Netze in allen Welten erkennen. Aktives Netz betreten: ganze Schlange 0,75 s unverändert, während Spinne und Countdown weiterlaufen. Tasten während Stopp verwerfen, danach automatisch weiterfahren und 0,5 s Immunität zum Verlassen prüfen. Pause mitten im Stopp und in der Immunität testen. Spinne in ein ruhendes Körpersegment laufen lassen: bekannte Todesanimation und Game Over; Neustart ohne alte Netz-/Statusreste.
 4. Runde 7/11 echt bis Sekunde 20 spielen, vorher pausieren und fortsetzen. Zweite Figur mit voller Warnung, beide Angriffszyklen und überlappende Giftfelder beobachten. Bei Abschluss/Tod darf kein Rest bleiben.
 5. Alle sechs Welten, verschiedene Skins, längere Schlangen, kleine/maximierte Fenster und eigene DPI prüfen. Danach klassisches Snake mit Turn-Queue, Nahrung und Highscores vergleichen. Tatsächliche Personen/Methoden/Geräte und Ergebnisse im Journal festhalten.
+
+## Manuelle Prüfung für Runden 12–16 (LATE-03)
+
+1. Teststart 12: schnellen 2×2-Käfer verfolgen, vollständigen umlaufenden Elektroring samt Ecken erkennen. Stillstand/Aufladung, 0,85-s-Warnzeit und kurze aktive Phase in allen Welten beurteilen; am Brettrand darf der Körper nicht abgeschnitten werden.
+2. Teststart 13: vier vorbereitete Flugbahnen und Zielzeichen unterscheiden. Kurz vor dem Schuss abbiegen; das abgefeuerte Geschoss muss anschliessend seine Richtung behalten. Mehrere Geschosse, Körpertreffer und Verschwinden am Rand beobachten.
+3. Teststart 14: geplante Drehung und gesamten Sturmkorridor erkennen. Während der Warnung ausweichen, danach nicht in die feste Spur fahren. Horizontalen/vertikalen Körper, Erholung und Pause während eines Sturms prüfen.
+4. Teststart 15: gegnerischen Kopf, Körper und Schwanz sicher unterscheiden. Die Schatten-Schlange einen echten Apfel fressen lassen: sie wächst und neue Nahrung erscheint, eigenes Guthaben/Rundenäpfel bleiben gleich. Selbst einen Apfel fressen und normale einmalige Gutschrift vergleichen. Längere Körper und enge Wendungen beobachten.
+5. Teststart 16: echte und falsche Äpfel auch im kleinen Fenster unterscheiden. Nach eigenem Wachstum Fake mit dem Kopf sammeln: drei Schwanzsegmente verschwinden, Mindestlänge drei bleibt. Kein Punkte-/Guthabenbonus; reiner Körperkontakt sammelt nichts. Ablauf unberührter Fakes und Pause mitten in deren Lebensdauer prüfen.
+6. Alle neuen Runden auf Einfach/Normal/Schwer mit längeren Schlangen, sechs Welten, verschiedenen Skins und eigener DPI spielen. Nach Pause, Tod, Neustart, Rundenabschluss und Hauptmenü dürfen keine Projektile, Fakeäpfel oder fremden Segmente übrig bleiben. Danach Runden 1–11 und Klassisch vergleichen. Tatsächliche Personen, Methoden, Geräte und Ergebnisse im Journal ergänzen.
 
 Automatische Tests, native Bilder, Fehler und tatsächliche Grenzen stehen in [TESTING.md](TESTING.md). Standbilder und beschleunigte Zustandsprüfungen sind keine menschliche Echtzeit-/Fairnessabnahme.

@@ -161,6 +161,20 @@ func advance_step(previous: Array[Vector2i], rules) -> void:
 	queue_redraw()
 
 
+func sync_shrink(rules) -> void:
+	# Keep the head's current interpolation and active eating/death animation.
+	# Retired tail segments must disappear from both sides of that history.
+	var length: int = rules.snake.cells.size()
+	if _previous.size() > length:
+		_previous.resize(length)
+	_current.assign(rules.snake.cells)
+	_cells.assign(rules.snake.cells)
+	for index in range(growth_effects.size() - 1, -1, -1):
+		if int(growth_effects[index]["index"]) >= length:
+			growth_effects.remove_at(index)
+	queue_redraw()
+
+
 func hold_grid_pose(rules) -> void:
 	# Freeze on the actual contacted grid cells. Retire the last interpolation
 	# edge without deleting eating effects or playing back an old edge on resume.

@@ -3,7 +3,9 @@ extends RefCounted
 ## Central round-specific balance. Round ten remains reserved for a later boss.
 
 const ROUND_ENEMIES: Dictionary = {1: "mine", 2: "beetle", 3: "chaser", 4: "bomb", 5: "thief",
-	6: "frost", 7: "laser", 8: "teleport", 9: "spider", 11: "poison"}
+	6: "frost", 7: "laser", 8: "teleport", 9: "spider", 11: "poison",
+	12: "electric_beetle", 13: "projectile_hunter", 14: "rammer",
+	15: "shadow_snake", 16: "illusionist"}
 const VISUAL_SCALE: float = 1.35
 const MOBILE_SPEED_FACTOR: float = 1.5
 const MIN_MOVE_WARNING_SECONDS: float = 0.45
@@ -58,6 +60,34 @@ const POISON_RING_GAP_SECONDS: float = 0.45
 const POISON_FIELD_SECONDS: float = 4.4
 const POISON_RADIUS: int = 3
 const POISON_MAX_FIELDS: int = 24
+
+# Rounds 12–16. These values do not change any earlier actor's parameters.
+const ELECTRIC_BEETLE_STEP_SECONDS: float = 0.22
+const ELECTRIC_BEETLE_TURN_STEPS: int = 3
+const ELECTRIC_BEETLE_ATTACK_INTERVAL_SECONDS: float = 1.7
+const ELECTRIC_BEETLE_WARNING_SECONDS: float = 0.85
+const ELECTRIC_BEETLE_ACTIVE_SECONDS: float = 0.45
+const PROJECTILE_HUNTER_STEP_SECONDS: float = 0.34
+const PROJECTILE_HUNTER_TURN_STEPS: int = 3
+const PROJECTILE_HUNTER_ATTACK_INTERVAL_SECONDS: float = 1.1
+const PROJECTILE_HUNTER_WARNING_SECONDS: float = 0.70
+const PROJECTILE_STEP_SECONDS: float = 0.10
+const PROJECTILE_MAX_COUNT: int = 5
+const RAMMER_IDLE_SECONDS: float = 0.55
+const RAMMER_WARNING_SECONDS: float = 1.0
+const RAMMER_CHARGE_STEP_SECONDS: float = 0.065
+const RAMMER_CHARGE_CELLS: int = 9
+const RAMMER_RECOVERY_SECONDS: float = 0.80
+const SHADOW_START_LENGTH: int = 5
+const SHADOW_DEFAULT_STEP_SECONDS: float = 0.12
+const SHADOW_STEP_FACTOR: float = 1.0
+const ILLUSIONIST_STEP_SECONDS: float = 0.65
+const ILLUSIONIST_TURN_STEPS: int = 2
+const ILLUSIONIST_CREATE_INTERVAL_SECONDS: float = 1.7
+const FAKE_APPLE_LIFETIME_SECONDS: float = 6.5
+const FAKE_APPLE_MAX_COUNT: int = 6
+const FAKE_APPLE_BATCH_COUNT: int = 2
+const FAKE_APPLE_SHRINK_SEGMENTS: int = 3
 
 
 static func enemy_id_for_round(number: int) -> String:
@@ -115,6 +145,39 @@ static func parameters_for(enemy_id: String) -> Dictionary:
 				"ring_warning_seconds": POISON_RING_WARNING_SECONDS, "ring_gap_seconds": POISON_RING_GAP_SECONDS,
 				"field_seconds": POISON_FIELD_SECONDS, "radius": POISON_RADIUS, "max_fields": POISON_MAX_FIELDS,
 				"second_actor_after_seconds": SECOND_ACTOR_AFTER_SECONDS})
+		"electric_beetle":
+			result["minimum_move_warning_seconds"] = ELECTRIC_BEETLE_STEP_SECONDS
+			result.merge({"step_seconds": ELECTRIC_BEETLE_STEP_SECONDS,
+				"turn_steps": ELECTRIC_BEETLE_TURN_STEPS,
+				"attack_interval_seconds": ELECTRIC_BEETLE_ATTACK_INTERVAL_SECONDS,
+				"attack_warning_seconds": ELECTRIC_BEETLE_WARNING_SECONDS,
+				"active_seconds": ELECTRIC_BEETLE_ACTIVE_SECONDS})
+		"projectile_hunter":
+			result["minimum_move_warning_seconds"] = PROJECTILE_HUNTER_STEP_SECONDS
+			result.merge({"step_seconds": PROJECTILE_HUNTER_STEP_SECONDS,
+				"turn_steps": PROJECTILE_HUNTER_TURN_STEPS,
+				"attack_interval_seconds": PROJECTILE_HUNTER_ATTACK_INTERVAL_SECONDS,
+				"attack_warning_seconds": PROJECTILE_HUNTER_WARNING_SECONDS,
+				"projectile_step_seconds": PROJECTILE_STEP_SECONDS,
+				"max_projectiles": PROJECTILE_MAX_COUNT})
+		"rammer":
+			result["minimum_move_warning_seconds"] = RAMMER_CHARGE_STEP_SECONDS
+			result.merge({"idle_seconds": RAMMER_IDLE_SECONDS,
+				"attack_warning_seconds": RAMMER_WARNING_SECONDS,
+				"charge_step_seconds": RAMMER_CHARGE_STEP_SECONDS,
+				"charge_cells": RAMMER_CHARGE_CELLS, "recovery_seconds": RAMMER_RECOVERY_SECONDS})
+		"shadow_snake":
+			result["minimum_move_warning_seconds"] = SHADOW_DEFAULT_STEP_SECONDS * SHADOW_STEP_FACTOR
+			result.merge({"start_length": SHADOW_START_LENGTH,
+				"default_step_seconds": SHADOW_DEFAULT_STEP_SECONDS, "step_factor": SHADOW_STEP_FACTOR})
+		"illusionist":
+			result["minimum_move_warning_seconds"] = ILLUSIONIST_STEP_SECONDS
+			result.merge({"step_seconds": ILLUSIONIST_STEP_SECONDS,
+				"turn_steps": ILLUSIONIST_TURN_STEPS,
+				"create_interval_seconds": ILLUSIONIST_CREATE_INTERVAL_SECONDS,
+				"fake_lifetime_seconds": FAKE_APPLE_LIFETIME_SECONDS,
+				"max_fake_apples": FAKE_APPLE_MAX_COUNT, "batch_count": FAKE_APPLE_BATCH_COUNT,
+				"shrink_segments": FAKE_APPLE_SHRINK_SEGMENTS})
 	if enemy_id in ["frost", "laser", "teleport", "spider", "poison"]:
 		result.merge({"escape_steps": ADVANCED_ESCAPE_STEPS,
 			"mobile_safe_forward_cells": ADVANCED_MOBILE_SAFE_FORWARD_CELLS,
