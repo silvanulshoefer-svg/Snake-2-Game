@@ -742,10 +742,10 @@ func test_appearance_and_board_geometry_survive_run_transitions() -> void:
 	app.activate("skin:coral")
 	app.activate("background:lagoon")
 	app.activate("main")
-	var transform: Transform2D = app.board_view.transform
 	var bounds: Rect2 = app.board_view.BOARD_RECT
 	var skin: Dictionary = app.board_view.skin.duplicate(true)
 	_start_roguelike(app)
+	var transform: Transform2D = app.board_view.transform
 	_eat_next(app)
 	_expect(not app.board_view.food_ghosts.is_empty() and not app.board_view.growth_effects.is_empty(),
 		"Roguelike collection must retain the established eating and growth animation events.")
@@ -755,7 +755,7 @@ func test_appearance_and_board_geometry_survive_run_transitions() -> void:
 		and app.board_view.background_id == "lagoon", "Run transitions cannot replace skin or background selection.")
 	_expect(app.board_view.transform == transform and app.board_view.BOARD_RECT == bounds
 		and bounds == Layout.BOARD_RECT and app.rules.board.columns == 24 and app.rules.board.rows == 20,
-		"Roguelike HUD and transitions cannot resize, distort or relocate the established board.")
+		"Roguelike round transitions must preserve the responsive board transform and unchanged local grid.")
 	await _dispose(app)
 
 

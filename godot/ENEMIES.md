@@ -1,5 +1,7 @@
 # Gegner – aktueller Stand 27.10.2026
 
+**Neues Präsentations-Redesign:** Alle 18 Typen/108 Weltformen besitzen individuelle pausierbare Animationen, endliche Spawn-/Verschwinde- und Kollisionsakzente. Mechaniken, Körperzellen, Warnzeiten und Parameter sind unverändert. Architektur und Animationstabelle: [GRAPHICS.md](GRAPHICS.md). Allgemeine Nutzerfreigabe durch «commit, push and merge» am27.10.2026 (ARC-05/GIT-08); konkrete manuelle Einzelmethoden wurden nicht mitgeteilt. Die nachfolgende historische Freigabe betrifft den vorherigen Stand.
+
 Roguelike enthält Gegner in allen normalen Runden 1–9 und 11–19. Runden10/20 bleiben ohne implementierten Boss. Das Brett bleibt24×20 Zellen; Zeiten und Guthabenregeln stehen in [ROGUELIKE.md](ROGUELIKE.md). Die temporäre Startrundenauswahl bleibt zum Testen verfügbar. Klassisches Snake verwendet keine Gegner oder Steuerungseffekte.
 
 Allgemeine Nutzerfreigabe des aktuellen Stands einschliesslich Runden 17–19 am 27.10.2026 durch «commit push and merge» gemäss AGENTS (END-03/GIT-07; vorher LATE-03/GIT-06, ADV-03, REWORK-04, SPIDER-02). Die folgende manuelle Checkliste bleibt eine Anleitung; einzelne Methoden, Geräte und Dauer wurden nicht mitgeteilt und gelten nicht als nachgewiesen.

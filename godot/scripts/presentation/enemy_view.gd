@@ -1,12 +1,15 @@
 class_name SnakeEnemyView
 extends Node2D
-## Pure snapshot renderer. No movement, collision checks, timer or live tween.
+## Authoritative grid snapshots plus an independent, pauseable visual clock.
+## Animations never advance model movement, warnings or collision phases.
 
 const Catalog = preload("res://scripts/data/enemy_appearance_catalog.gd")
 const Layout = preload("res://scripts/presentation/board_layout.gd")
 const Balance = preload("res://scripts/enemies/enemy_balance.gd")
 const LateArt = preload("res://scripts/presentation/late_enemy_art.gd")
 const EndgameArt = preload("res://scripts/presentation/endgame_enemy_art.gd")
+const Timeline = preload("res://scripts/presentation/enemy_animation_timeline.gd")
+const AnimationArt = preload("res://scripts/presentation/enemy_animation_art.gd")
 const WARNING := Color("f8d181")
 const DANGER := Color("ff8c91")
 const FRIENDLY := Color("8de2cd")
@@ -95,6 +98,7 @@ const DESIGN_BOUNDS := {
 var _snapshot: Dictionary = {}
 var _appearance: Dictionary = {}
 var _background_id: String = "classic"
+var _animations = Timeline.new()
 const LONG_CHASER_BOUNDS := Rect2(-53.0, -25.0, 106.0, 50.0)
 
 
@@ -107,11 +111,39 @@ func present(snapshot: Dictionary, background_id: String) -> void:
 	_snapshot = snapshot.duplicate(true)
 	_background_id = background_id
 	_appearance = Catalog.appearance(String(snapshot.get("enemy_id", "")), background_id)
+	_animations.synchronize(_actor_snapshots())
 	queue_redraw()
 
 
 func clear() -> void:
 	_snapshot.clear()
+	_animations.clear()
+	queue_redraw()
+
+
+func set_animations_paused(value: bool) -> void:
+	_animations.paused = value
+
+
+func play_collision_feedback(cells: Array[Vector2i]) -> void:
+	_animations.collision(_valid_cells(cells))
+	queue_redraw()
+
+
+func play_food_feedback(cell: Vector2i) -> void:
+	_animations.food(cell)
+	queue_redraw()
+
+
+func animation_snapshot() -> Dictionary:
+	## Read-only diagnostics for pause, lifecycle and bounded-effects checks.
+	return _animations.diagnostic_snapshot()
+
+
+func _process(delta: float) -> void:
+	if _animations.paused or (_snapshot.is_empty() and _animations.events.is_empty()):
+		return
+	_animations.advance(delta)
 	queue_redraw()
 
 
@@ -135,11 +167,14 @@ func geometry_snapshot() -> Array[Dictionary]:
 		region["kind"] = "effect"
 		region["rect"] = _cell_rect(effect_cell)
 		regions.append(region)
+	var actor_index: int = 0
 	for state in _actor_snapshots():
+		var visual_key: String = Timeline.actor_key(state, actor_index)
+		actor_index += 1
 		var cell: Vector2i = state.get("cell", Vector2i(-1, -1))
 		var phase: String = String(state.get("phase", "waiting"))
 		if _valid_cell(cell) and (phase in ["active", "countdown"] or bool(state.get("body_lethal", false))):
-			var actor: Dictionary = {"kind": "actor", "cell": cell, "rect": _cell_rect(cell), "state": state}
+			var actor: Dictionary = {"kind": "actor", "cell": cell, "rect": _cell_rect(cell), "state": state, "visual_key": visual_key}
 			actor.merge(_actor_geometry(cell, state))
 			regions.append(actor)
 		if String(state.get("enemy_id", "")) == "summoner":
@@ -149,7 +184,8 @@ func geometry_snapshot() -> Array[Dictionary]:
 				var creature_cell: Vector2i = creature["cell"]
 				if _valid_cell(creature_cell):
 					regions.append({"kind": "creature", "cell": creature_cell,
-						"rect": _cell_rect(creature_cell), "state": creature})
+						"rect": _cell_rect(creature_cell), "state": creature,
+						"visual_key": Timeline.creature_key(visual_key, creature)})
 	return regions
 
 
@@ -282,7 +318,7 @@ func _cell_rect(cell: Vector2i) -> Rect2:
 
 
 func _draw() -> void:
-	var seconds: float = float(_snapshot.get("time", 0.0))
+	var seconds: float = _animations.seconds
 	var pulse: float = 0.5 + 0.5 * sin(seconds * 7.0)
 	var states: Array[Dictionary] = _actor_snapshots()
 	for region in geometry_snapshot():
@@ -307,23 +343,18 @@ func _draw() -> void:
 			"effect":
 				_draw_effect(region, pulse)
 			"creature":
-				EndgameArt.draw_creature(self, region, _appearance, seconds)
+				var creature_region: Dictionary = region.duplicate(true)
+				creature_region["animation"] = _animations.sample(region.state, String(region.visual_key))
+				EndgameArt.draw_creature(self, creature_region, _appearance, seconds)
 			"actor":
 				var state: Dictionary = region["state"]
 				var phase: String = String(state.get("phase", "waiting"))
 				var enemy_id: String = String(state.get("enemy_id", ""))
 				var urgent: bool = phase == "countdown" and bool(state.get("urgent", false))
 				var cell: Vector2i = region["cell"]
+				_draw_animated_actor(region)
 				if enemy_id == "shadow_snake":
-					LateArt.draw_shadow(self, state, _appearance)
 					continue
-				draw_set_transform(region["actor_center"], float(region["actor_angle"]),
-					Vector2.ONE * float(region["actor_scale"]))
-				if region["long_chaser"]:
-					_draw_long_chaser(String(_appearance["design"]), float(state.get("time", seconds)))
-				else:
-					_draw_actor(String(_appearance["design"]), float(state.get("time", seconds)), state)
-				draw_set_transform(Vector2.ZERO)
 				# Keep the exact footprint visible without running cell borders
 				# through eyes, head and the newly connected multi-cell body.
 				var danger_body: bool = true
@@ -346,6 +377,54 @@ func _draw() -> void:
 					_draw_countdown(float(state.get("phase_left", 0.0)), urgent)
 					draw_set_transform(Vector2.ZERO)
 				_draw_intent(cell, state.get("next_cell", cell), enemy_id, region["body_rect"])
+	for event in _animations.events:
+		AnimationArt.draw_event(self, event, _appearance)
+
+
+func animated_actor_geometry(region: Dictionary) -> Dictionary:
+	## Only a small settling motion inside the *current* conservative envelope.
+	## Never interpolate between raster cells: a full-cell lag would put a lethal
+	## body behind its real collision. Fixed hazard frames always draw at once.
+	var state: Dictionary = region.state
+	var motion: Dictionary = _animations.sample(state, String(region.get("visual_key", "")))
+	var enemy_id: String = String(state.get("enemy_id", ""))
+	var scale_factor: float = float(region.actor_scale)
+	var factor: float = 1.0
+	var shift := Vector2.ZERO
+	if enemy_id in ["frost", "teleport", "illusionist"]:
+		factor = 0.96 + absf(float(motion.gait)) * 0.015
+		shift.y = float(motion.gait) * 0.65
+	elif enemy_id in ["beetle", "chaser", "thief", "spider", "electric_beetle", "arsonist", "summoner", "rammer", "projectile_hunter"]:
+		factor = 0.985 + absf(float(motion.gait)) * 0.01
+		shift = -Vector2(motion.direction) * float(motion.motion) * 0.75
+		shift.y += float(motion.gait) * 0.16
+	elif enemy_id == "poison":
+		factor = 0.98 + (0.5 + float(motion.gait) * 0.5) * 0.02
+	var orientation := Transform2D(float(region.actor_angle), Vector2.ZERO).scaled(Vector2.ONE * scale_factor * factor)
+	var relative_bounds: Rect2 = orientation * (region.local_body_bounds as Rect2)
+	var allowed: Rect2 = region.actor_rect
+	var center: Vector2 = Vector2(region.actor_center) + shift
+	center.x = clampf(center.x, allowed.position.x - relative_bounds.position.x, allowed.end.x - relative_bounds.end.x)
+	center.y = clampf(center.y, allowed.position.y - relative_bounds.position.y, allowed.end.y - relative_bounds.end.y)
+	return {"center": center, "angle": region.actor_angle, "scale": scale_factor * factor,
+		"rect": Rect2(center + relative_bounds.position, relative_bounds.size), "motion": motion}
+
+
+func _draw_animated_actor(region: Dictionary) -> void:
+	var state: Dictionary = region.state.duplicate(false)
+	var enemy_id: String = String(state.get("enemy_id", ""))
+	var pose: Dictionary = animated_actor_geometry(region)
+	state["_visual"] = pose.motion
+	if enemy_id == "shadow_snake":
+		LateArt.draw_shadow(self, state, _appearance)
+		return
+	draw_set_transform(pose.center, float(pose.angle), Vector2.ONE * float(pose.scale))
+	if region.long_chaser:
+		_draw_long_chaser(String(_appearance.design), _animations.seconds * float(pose.motion.speed) / 6.0)
+		AnimationArt.draw_actor(self, enemy_id, _appearance, _animations.seconds, state, pose.motion)
+	else:
+		_draw_actor(String(_appearance.design), _animations.seconds, state)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _effect_color(kind: String) -> Color:
@@ -405,10 +484,12 @@ func _draw_effect(region: Dictionary, pulse: float) -> void:
 	var center: Vector2 = rect.get_center()
 	var kind: String = String(region.get("effect_kind", ""))
 	if kind in ["projectile", "fake_apple"]:
-		LateArt.draw_effect(self, region, pulse, _appearance)
+		LateArt.draw_effect(self, region, pulse, _appearance, _animations.seconds)
+		AnimationArt.draw_effect(self, region, _appearance, _animations.seconds)
 		return
 	if kind in ["fire", "gravity"]:
-		EndgameArt.draw_effect(self, region, pulse, _appearance, float(_snapshot.get("time", 0.0)))
+		EndgameArt.draw_effect(self, region, pulse, _appearance, _animations.seconds)
+		AnimationArt.draw_effect(self, region, _appearance, _animations.seconds)
 		return
 	var active: bool = String(region.get("phase", "active")) == "active"
 	var color: Color = _effect_color(kind)
@@ -475,6 +556,7 @@ func _draw_effect(region: Dictionary, pulse: float) -> void:
 				draw_line(center + Vector2(0, -3.5), center + Vector2(0, 0.8), WARNING, 1.6, true)
 				draw_circle(center + Vector2(0, 3.3), 0.9, WARNING, true, -1.0, true)
 				_draw_warning_frame(rect, pulse, false)
+	AnimationArt.draw_effect(self, region, _appearance, _animations.seconds)
 
 
 func _draw_warning(rect: Rect2, pulse: float, urgent: bool) -> void:
@@ -505,7 +587,7 @@ func _draw_danger(rect: Rect2, explosion: bool, pulse: float) -> void:
 		var center: Vector2 = rect.get_center()
 		var flash: Color = (_appearance["accent"] as Color).lerp(DANGER, pulse * 0.35)
 		draw_set_transform(center)
-		_poly(_star(10.0, 4.0, 6, float(_snapshot.get("time", 0.0)) * 0.7), flash)
+		_poly(_star(10.0, 4.0, 6, _animations.seconds * 0.7), flash)
 		_disc(Vector2.ZERO, 3.1, Color("fff2c8"))
 		draw_set_transform(Vector2.ZERO)
 
@@ -540,17 +622,20 @@ func _draw_intent(cell: Vector2i, next_cell: Vector2i, enemy_id: String, body_re
 
 func _draw_actor(design: String, seconds: float, state: Dictionary = {}) -> void:
 	var enemy_id: String = String(_appearance.get("enemy_id", ""))
+	var motion: Dictionary = state.get("_visual", _animations.sample(state, ""))
 	if enemy_id in LateArt.IDS:
 		LateArt.draw_actor(self, enemy_id, _appearance, seconds, _snapshot if state.is_empty() else state)
+		AnimationArt.draw_actor(self, enemy_id, _appearance, seconds, state, motion)
 		return
 	if enemy_id in EndgameArt.IDS:
 		EndgameArt.draw_actor(self, enemy_id, _appearance, seconds, _snapshot if state.is_empty() else state)
+		AnimationArt.draw_actor(self, enemy_id, _appearance, seconds, state, motion)
 		return
 	var body: Color = _appearance["body"]
 	var shade: Color = _appearance["shade"]
 	var accent: Color = _appearance["accent"]
 	var detail: Color = _appearance["detail"]
-	var step: float = sin(seconds * 6.0)
+	var step: float = float(motion.get("gait", sin(seconds * 6.0)))
 	match design:
 		"electro_mine":
 			_poly(_star(10.3, 6.4, 8), shade)
@@ -617,7 +702,7 @@ func _draw_actor(design: String, seconds: float, state: Dictionary = {}) -> void
 		"pixel_beetle":
 			for side in [-1, 1]:
 				for x in [-5, 1, 5]:
-					_box(Rect2(x - 1, side * 7.0 - 2, 3, 4), shade)
+					_box(Rect2(x - 1 + step * side * 0.6, side * 7.0 - 2, 3, 4), shade)
 			_box(Rect2(-7, -5, 14, 10), body)
 			draw_rect(Rect2(-5, -3, 5, 2), accent)
 			draw_rect(Rect2(3, -3, 3, 2), INK)
@@ -759,6 +844,7 @@ func _draw_actor(design: String, seconds: float, state: Dictionary = {}) -> void
 			_draw_poison_actor(design, body, shade, accent, detail, step)
 		_:
 			_draw_themed_core(body, shade, accent, detail)
+	AnimationArt.draw_actor(self, enemy_id, _appearance, seconds, state, motion)
 
 
 func _draw_long_chaser(design: String, seconds: float) -> void:

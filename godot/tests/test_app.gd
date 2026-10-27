@@ -208,7 +208,7 @@ func _check_buttons(app, expected: Array) -> void:
 
 
 func _settings_actions() -> Array:
-	var actions: Array = ["easy", "normal", "hard", "main", "background_animations", "skin_effects", "skins"]
+	var actions: Array = ["easy", "normal", "hard", "main", "background_animations", "skin_effects", "skins", "graphics"]
 	for identifier in Catalog.BACKGROUND_IDS:
 		actions.append("background:" + identifier)
 	for identifier in Catalog.COLOR_PRESET_IDS:
@@ -1005,8 +1005,10 @@ func test_mouse_actions_follow_cell_aligned_resize() -> void:
 		_expect(app.screen == "playing", "Native Play must still work at each resized physical size.")
 		var board_transform: Transform2D = app.board_view.get_global_transform_with_canvas()
 		var head: Vector2 = board_transform * app.board_view._center(app.rules.snake.head)
-		var expected: Vector2 = app.display_transform * (Layout.CONTENT_ORIGIN + Layout.cell_center(app.rules.snake.head))
-		_expect(head.is_equal_approx(expected), "The head centre must use the same transformed grid origin as native UI.")
+		var geometry: Dictionary = Layout.responsive_geometry(Vector2i(window.get_visible_rect().size))
+		var physical_board: Rect2 = geometry["physical_board"]
+		var expected: Vector2 = physical_board.position + (Vector2(app.rules.snake.head) + Vector2(0.5, 0.5)) * float(geometry["cell_pixels"])
+		_expect(head.is_equal_approx(expected), "The head centre must use the same responsive physical grid as enemies and food.")
 	window.size = previous
 	await _settle()
 	await _dispose(app)

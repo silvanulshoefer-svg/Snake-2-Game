@@ -7,6 +7,7 @@ const StoreScript = preload("res://scripts/data/score_store.gd")
 const PreferencesScript = preload("res://scripts/data/preferences_store.gd")
 const AppearanceCatalog = preload("res://scripts/data/appearance_catalog.gd")
 const Layout = preload("res://scripts/presentation/board_layout.gd")
+const DisplayManagerScript = preload("res://scripts/presentation/display_manager.gd")
 const RoundManagerScript = preload("res://scripts/roguelike/round_manager.gd")
 const EnemyDirectorScript = preload("res://scripts/enemies/enemy_director.gd")
 const EnemyViewScript = preload("res://scripts/presentation/enemy_view.gd")
@@ -21,6 +22,7 @@ const STEP_SECONDS := {"easy": 0.18, "normal": 0.12, "hard": 0.075}
 @export var legacy_path_override: String = ""
 @export var automatic_ticks: bool = true
 @export var preferences_path: String = "user://appearance.cfg"
+@export var display_preferences_path: String = "user://display.cfg"
 @export_range(0.05, 3.0, 0.05) var death_duration: float = 1.0
 
 @onready var router = $Input
@@ -68,6 +70,10 @@ var web_remaining: float:
 var _store_ready: bool = false
 var _ignore_frame_time: bool = false
 var display_transform := Transform2D.IDENTITY
+var display_manager
+var responsive_geometry: Dictionary = {}
+var _display_focus_guard_until: int = 0
+var _display_focus_check_pending: bool = false
 
 func _ready() -> void:
 	_enemy_food_random.randomize()
@@ -85,6 +91,12 @@ func _ready() -> void:
 	board_view.death_finished.connect(_on_death_finished)
 	world_environment.theme_weights_changed.connect(board_view.set_environment_weights)
 	get_viewport().size_changed.connect(_apply_display_layout)
+	display_manager = DisplayManagerScript.new()
+	add_child(display_manager)
+	display_manager.changed.connect(_on_display_changed)
+	# Automated scene fixtures disable automatic ticks; they never read or
+	# write the player's display settings or switch the real desktop window.
+	display_manager.initialize(get_window() if automatic_ticks else null, display_preferences_path)
 	_apply_display_layout()
 	preferences.load_preferences(preferences_path)
 	skin_id = preferences.skin_id
@@ -104,15 +116,36 @@ func _ready() -> void:
 
 func _apply_display_layout() -> void:
 	var physical_size := Vector2i(get_viewport().get_visible_rect().size)
-	display_transform = Layout.fit_transform(physical_size)
+	var gameplay: bool = screen in ["playing", "pause", "dying", "game_over", "round_complete", "victory"]
+	display_transform = Layout.fit_transform(physical_size) if gameplay else Layout.menu_transform(physical_size)
+	responsive_geometry = Layout.responsive_geometry(physical_size)
 	world_environment.transform = display_transform
-	board_view.transform = display_transform * Transform2D(0.0, Layout.CONTENT_ORIGIN)
+	board_view.transform = responsive_geometry["board_transform"] if gameplay else display_transform * Transform2D(0.0, Layout.CONTENT_ORIGIN)
 	interface_layer.transform = display_transform
-	board_view.set_display_scale(display_transform.x.x)
-	world_environment.set_geometry(Layout.canvas_rect(physical_size, display_transform), Layout.GLOBAL_BOARD_RECT)
+	board_view.set_display_scale(board_view.transform.x.x)
+	var ui_board: Rect2 = responsive_geometry["board"] if gameplay else Layout.BOARD_RECT
+	world_environment.set_geometry(Layout.canvas_rect(physical_size, display_transform),
+		Rect2(ui_board.position + Layout.CONTENT_ORIGIN, ui_board.size))
+	var menu_canvas: Rect2 = Layout.canvas_rect(physical_size, display_transform)
+	menu_canvas.position -= Layout.CONTENT_ORIGIN
+	menus.set_viewport_layout(menu_canvas, ui_board)
+
+func _on_display_changed() -> void:
+	_apply_display_layout()
+	if screen == "graphics":
+		_refresh_ui()
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F11:
+		if is_instance_valid(display_manager):
+			_display_focus_guard_until = Time.get_ticks_msec() + 300
+			display_manager.toggle_fullscreen()
+		get_viewport().set_input_as_handled()
 
 func _exit_tree() -> void:
 	_commit_color(false)
+	if is_instance_valid(display_manager):
+		display_manager.shutdown()
 	store.close()
 
 func step_seconds() -> float:
@@ -185,6 +218,8 @@ func context() -> Dictionary:
 		"selected_mode": selected_mode,
 	}
 	data.merge(round_manager.snapshot())
+	if is_instance_valid(display_manager):
+		data.merge(display_manager.snapshot())
 	return data
 
 func _refresh_ui() -> void:
@@ -203,12 +238,14 @@ func _open_screen(next: String, preserve_motion: bool = false) -> void:
 	board_view.visible = screen in ["playing", "pause", "dying", "game_over", "round_complete", "victory"]
 	board_view.animate_effects = screen in ["playing", "dying"]
 	board_view.set_animations_paused(screen not in ["playing", "dying"])
+	enemy_view.set_animations_paused(screen not in ["playing", "dying"])
 	menus.set_animations_paused(screen == "pause")
 	world_environment.set_suspended(screen in ["pause", "game_over", "round_complete", "victory"])
 	if screen not in ["playing", "pause"]:
 		_clear_enemies()
 	_present_enemies()
 	_refresh_ui()
+	_apply_display_layout()
 
 func _start_round() -> void:
 	_clear_enemies()
@@ -309,6 +346,17 @@ func activate(action: String) -> void:
 				_select_appearance(action.trim_prefix("skin:"), background_id)
 			elif action == "settings":
 				_open_screen("settings")
+		"graphics":
+			if action == "settings":
+				_open_screen("settings")
+			elif action.begins_with("display_mode:"):
+				display_manager.set_mode(action.trim_prefix("display_mode:"))
+			elif action.begins_with("resolution:"):
+				var dimensions: PackedStringArray = action.trim_prefix("resolution:").split("x")
+				if dimensions.size() == 2 and dimensions[0].is_valid_int() and dimensions[1].is_valid_int():
+					display_manager.set_resolution(Vector2i(int(dimensions[0]), int(dimensions[1])))
+			elif action in ["vsync:on", "vsync:off"]:
+				display_manager.set_vsync(action == "vsync:on")
 		"settings":
 			if action in ["easy", "normal", "hard"]:
 				difficulty = action
@@ -339,6 +387,9 @@ func activate(action: String) -> void:
 			elif action == "skins":
 				_commit_color(false)
 				_open_screen("skins")
+			elif action == "graphics":
+				_commit_color(false)
+				_open_screen("graphics")
 			elif action == "main":
 				_main_menu()
 
@@ -422,13 +473,27 @@ func _on_pause() -> void:
 func _on_back() -> void:
 	if screen == "pause":
 		_on_pause()
-	elif screen == "skins":
+	elif screen in ["skins", "graphics"]:
 		_open_screen("settings")
 	elif screen in ["modes", "settings", "highscores", "game_over", "round_complete", "victory"]:
 		_main_menu()
 
 func _on_focus_exited() -> void:
 	if screen == "playing":
+		if Time.get_ticks_msec() < _display_focus_guard_until:
+			# Native mode changes may briefly recreate/focus the window. Recheck
+			# real focus afterwards; an actual switch to another app still pauses.
+			if not _display_focus_check_pending:
+				_display_focus_check_pending = true
+				_check_focus_after_display_change()
+		else:
+			_on_pause()
+
+func _check_focus_after_display_change() -> void:
+	while Time.get_ticks_msec() < _display_focus_guard_until:
+		await get_tree().create_timer(0.1).timeout
+	_display_focus_check_pending = false
+	if screen == "playing" and not get_window().has_focus():
 		_on_pause()
 
 func advance(seconds: float) -> void:
@@ -493,8 +558,11 @@ func _advance_roguelike(seconds: float) -> void:
 				elapsed += slice
 			_advance_enemy_status(slice)
 			enemy_director.player_step_seconds = step_seconds()
+			var previous_food: Vector2i = rules.food
 			var events: Dictionary = enemy_director.advance_time(slice, rules, _round_elapsed_seconds(), was_stopped)
 			if bool(events.get("food_stolen", false)):
+				_present_enemies()
+				enemy_view.play_food_feedback(previous_food)
 				_relocate_enemy_food()
 			_ensure_enemy_safe_food()
 			if bool(events.get("lethal", false)) or enemy_director.hits_snake(rules.snake.cells):
@@ -584,10 +652,18 @@ func _relocate_enemy_food() -> void:
 func _fail_from_enemy() -> void:
 	if screen != "playing" or mode != "roguelike":
 		return
+	var impacts: Array[Vector2i] = []
+	for segment in rules.snake.cells:
+		var one_cell: Array[Vector2i] = [segment]
+		if enemy_director.hits_snake(one_cell):
+			impacts.append(segment)
+	if impacts.is_empty():
+		impacts.append(rules.snake.head)
 	rules.phase = RulesScript.Phase.GAME_OVER
 	rules.clear_turns()
 	round_manager.fail_run()
 	_open_screen("dying")
+	enemy_view.play_collision_feedback(impacts)
 	board_view.present(rules, 1.0)
 	board_view.start_death(death_duration)
 
@@ -602,7 +678,7 @@ func _present_enemies() -> void:
 		return
 	if mode == "roguelike" and screen in ["playing", "pause"]:
 		enemy_view.present(enemy_director.snapshot(), background_id)
-	else:
+	elif screen != "dying":
 		enemy_view.clear()
 
 func _finish_timed_round() -> bool:
