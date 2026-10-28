@@ -2,7 +2,11 @@
 
 **Darstellung vom 27.10.2026:** HUD-Karten stehen je nach Fensterformat oben oder seitlich; Brett und sechs Themenränder passen sich ohne Rasterverzerrung an. Neue Gegneranimationen und gespeicherte Anzeigeoptionen/F11 ändern keine der hier beschriebenen Regeln. Details: [GRAPHICS.md](GRAPHICS.md).
 
-Der Modus ergänzt das klassische Snake um **20 aufeinanderfolgende Überlebensrunden**. Er nutzt dieselben Snake-Grundregeln, 24 × 20 Zellen, Skins, Hintergründe und Animationen. Alle normalen Runden 1–9 und 11–19 enthalten je einen eigenen Gegnertyp; Frost verzögert Richtungswechsel, Netze halten die ganze Schlange kurz an und gewähren danach Immunität. Gegner und Rundentimer laufen während des Netzstopps weiter. In Runde 7/11 kommt nach 20 aktiven Sekunden ein zweiter unabhängiger Wächter beziehungsweise Pilz hinzu. Ab 12: Elektrokäfer, Projektiljäger, Rammbock, apfelfressende Schatten-Schlange und Illusionist mit längenverkürzenden falschen Äpfeln. Neu17–19: Brandstifter mit Feuerflächen, versetzbarer Gravitationskern mit zonengebundenem Tempoeffekt und Beschwörer mit endlichen kleinen Verfolgern; siehe [ENEMIES.md](ENEMIES.md). Runde 10/20 bleibt für spätere Bosse reserviert. Bosskämpfe, Power-ups, Käufe, Shop und neue Maps sind nicht implementiert. Die klassische Rangliste bleibt unverändert und nimmt keine Roguelike-Ergebnisse auf.
+Der Modus ergänzt das klassische Snake um **20 aufeinanderfolgende Überlebensrunden**. Er nutzt dieselben Snake-Grundregeln,24×20 Zellen, Skins, Hintergründe und Animationen. Alle normalen Runden1–9 und11–19 enthalten je einen eigenen Gegnertyp; Frost verzögert Richtungswechsel, Netze halten die ganze Schlange kurz an und gewähren danach Immunität. Gegner und Rundentimer laufen während des Netzstopps weiter. In Runde7/11 kommt nach20 aktiven Sekunden ein zweiter unabhängiger Wächter beziehungsweise Pilz hinzu. Ab12: Elektrokäfer, Projektiljäger, Rammbock, apfelfressende Schatten-Schlange und Illusionist mit längenverkürzenden falschen Äpfeln.17–19: Brandstifter mit Feuerflächen, versetzbarer Gravitationskern mit zonengebundenem Tempoeffekt und Beschwörer mit endlichen kleinen Verfolgern; siehe [ENEMIES.md](ENEMIES.md). Runde10 enthält den Maschinenwurm, Runde20 die Chaos-Hydra. Power-ups, Käufe, Shop und neue Maps sind nicht implementiert. Die klassische Rangliste bleibt unverändert und nimmt keine Roguelike-Ergebnisse auf.
+
+**Maschinenwurm:** Vor Runde10 läuft ein überspringbares2,4s-Intro; erst danach beginnen volle60s. Enter/Leertaste überspringt, P/Esc pausiert auch das Intro. Bossname, Phase und eine zeitabhängig leerende Überlebensanzeige ergänzen das HUD. Aufbau, Laser-/Überlastungsphasen, Parameter und manuelle Abnahme: [BOSS.md](BOSS.md).
+
+**Chaos-Hydra:** Vor Runde20 läuft ein überspringbares3-s-Intro, danach ebenfalls volle60s. Drei Köpfe koordinieren Flächen, feste Projektilsalven und endliche Kreaturen/Blockfelder; die drei Phasen liegen bei40/20s Rest. Bei00:00 sofortiges Cleanup, dann pausierbare1,2-s-Auflösung und besonderer Sieg mit Gesamtsammlung/Guthaben, Replay/Hauptmenü und keiner21. Aufbau/Parameter: [HYDRA.md](HYDRA.md).
 
 Zur Moduswahl das grosse SNAKE-Banner im Hauptmenü anklicken oder per Tastatur aktivieren. Die markierte Auswahl führt zurück ins Hauptmenü; **Spielen** verwendet den dort sichtbaren Modus. `selected_mode` ist von `mode` des laufenden Spiels getrennt und wird in der bestehenden `appearance.cfg` als `[game] mode` gespeichert. Diese Auswahl speichert keinen laufenden Durchlauf und kein Guthaben. Alte Dateien ohne den Schlüssel bleiben beim Laden unverändert und verwenden Klassisch.
 
@@ -27,13 +31,13 @@ Es wurden keine temporären Felder, Methoden oder Speicherformate in RoundManage
 |---|---:|---|
 | 1–5 | 20 | Je ein eigener Gegner |
 | 6–9 | 40 | Frostgeist, Laserwächter, Teleportgeist, Netzspinne |
-| 10 | 60 | Internes Bossrunden-Flag, kein Boss |
+| 10 | 60 | Maschinenwurm; zusätzliches Intro vor dem Timer |
 | 11 | 40 | Giftpilz |
 | 12–16 | 40 | Elektrokäfer, Projektiljäger, Rammbock, Schatten-Schlange, Illusionist |
 | 17–19 | 40 | Brandstifter, Gravitationskern, Beschwörer |
-| 20 | 60 | Internes Bossrunden-Flag, kein Boss, danach Sieg |
+| 20 | 60 | Chaos-Hydra; Intro vor Timer, danach Auflösung und finaler Sieg |
 
-`scripts/roguelike/round_schedule.gd` ist die zentrale Konfiguration: `ROUND_COUNT`, `ROUND_DURATIONS`, `BOSS_ROUNDS`, `duration_for`, `is_boss_round`, `round_data`. Änderungen an Zeiten benötigen keine Anpassung des HUD oder der Snake-Regeln. Aktuell haben Bossrunden ausschliesslich das Flag und 60 Sekunden Dauer. Der gesamte Plan umfasst **740 Sekunden / 12:20 Minuten reine Spielzeit**; Pausen und Abschlussbildschirme kommen hinzu. Die früheren Zeiten 30/60/90 Sekunden wurden mit dem Gegnerauftrag ausdrücklich ersetzt.
+`scripts/roguelike/round_schedule.gd` ist die zentrale Rundenkonfiguration: `ROUND_COUNT`, `ROUND_DURATIONS`, `BOSS_ROUNDS`, `duration_for`, `is_boss_round`, `round_data`. Runde10/20 verwenden zusätzlich die festen60s/Phasengrenzen aus `scripts/enemies/boss_balance.gd` beziehungsweise `hydra_balance.gd`; spätere Daueränderungen müssten dort konsistent erfolgen. Der gesamte Plan umfasst **740 Sekunden / 12:20 Minuten reine Spielzeit**; Boss-Intros, Pausen und Abschlussbildschirme kommen hinzu. Die früheren Zeiten30/60/90s wurden mit dem Gegnerauftrag ausdrücklich ersetzt.
 
 ## Zustände und Zuständigkeiten
 
@@ -88,7 +92,7 @@ Das HUD bleibt oberhalb des ursprünglichen Bretts: Runde, Zeit, Rundenäpfel un
 
 Die gemeinsame Zeichen-Control `scripts/ui/apple_counter_icon.gd` zeichnet einen roten Apfel für Sammlung und eine goldene Apfelmünze für Guthaben. Die Icons sind jeweils 22 × 22 logische Pixel gross, fangen keine Eingaben ab und werden in HUD und Ergebnis-Statcards wiederverwendet. Es werden keine Emoji-Schriften, externen Bilder oder neuen Abhängigkeiten benötigt.
 
-Der Abschlussbildschirm ist der spätere **Shop-Einstiegspunkt**. Eine künftige Shop-Ansicht kann das bestehende Wallet lesen; erst mit einem späteren Auftrag würde eine geprüfte Ausgabemethode ergänzt, die `balance` reduziert und `total_collected` unverändert lässt. Bis dahin gibt es keine Kaufmechanik. Zusätzliche Rundeneigenschaften können `RoundSchedule.round_data()` erweitern. Der EnemyDirector verwendet die explizite Typzuordnung aus EnemyBalance. Bossverhalten und zusätzliche Fähigkeitstypen bleiben offen.
+Der Abschlussbildschirm ist der spätere **Shop-Einstiegspunkt**. Eine künftige Shop-Ansicht kann das bestehende Wallet lesen; erst mit einem späteren Auftrag würde eine geprüfte Ausgabemethode ergänzt, die `balance` reduziert und `total_collected` unverändert lässt. Bis dahin gibt es keine Kaufmechanik. Zusätzliche Rundeneigenschaften können `RoundSchedule.round_data()` erweitern. Der EnemyDirector verwendet die explizite Typzuordnung aus EnemyBalance, einschliesslich Maschinenwurm in10 und Chaos-Hydra in20. Zusätzliche Fähigkeitstypen bleiben offen.
 
 ## Kurze manuelle Testanleitung
 
@@ -97,7 +101,7 @@ Der Abschlussbildschirm ist der spätere **Shop-Einstiegspunkt**. Eine künftige
 3. Während des Countdowns **ESC oder P** drücken, einige Sekunden warten und fortsetzen. Zeit und Schlange müssen während Pause unverändert bleiben. **Neuer Durchlauf** in der Pause startet absichtlich wieder bei Runde 1 mit Guthaben null.
 4. Runde 1 überleben und auf Warnfelder achten. Bei `00:00` müssen Bewegung, Timer und Gegner stoppen; Angriffe verschwinden. Auf dem Abschlussbildschirm einige Sekunden warten: keine automatische Fortsetzung. **Nächste Runde** wählen: Runde 2 mit `00:20`, Wanderkäfer, Länge drei und Rundenäpfeln null; bisheriges Guthaben erhalten.
 5. In einer neuen Runde eine Wand oder den Körper treffen. Timer stoppt sofort; nach der Todesanimation erscheinen erreichte/abgeschlossene Runden und Gesamtäpfel. Kein Next-/Highscore-Speichern. **Neuer Durchlauf** setzt alles zurück.
-6. Für die vollständige Langzeitabnahme alle 20 Runden spielen. Ab Runde 6 gilt `00:40` mit Gegnern in 6–9 und 11–19; bei 10/20 `01:00` ohne Boss. Neue Mechaniken einzeln über die Testhilfe prüfen, besonders feste Geschoss-/Sturmrichtung, gegnerisches Wachstum, Verkürzung ohne Guthabenänderung sowie Feuerlinien, Tempowechsel und zunehmende Kreaturen. Nach Runde 20 muss der eigene grüne Siegesbildschirm erscheinen, ohne Runde 21. **Erneut spielen** beginnt bei Runde 1.
+6. Für die vollständige Langzeitabnahme alle20 Runden spielen. Ab Runde6 gilt `00:40` mit Gegnern in6–9 und11–19; Runde10 enthält den Maschinenwurm und Runde20 die Chaos-Hydra, beide mit Intro und `01:00`. Neue Mechaniken einzeln über die Testhilfe prüfen, besonders feste Geschoss-/Sturmrichtung, gegnerisches Wachstum, Verkürzung ohne Guthabenänderung, Feuerlinien, Tempowechsel, Kreaturen und die Bosschecklisten in BOSS.md/HYDRA.md. Nach Runde20 muss der besondere Siegesbildschirm nach der Kopfauflösung erscheinen, ohne Runde21. **Erneut spielen** beginnt bei Runde1.
 7. Mehrere Skins/Welten, kleine und maximierte Fenster, eigene DPI-Einstellung und Menünavigation per Maus/Tastatur prüfen. Danach klassische Highscores erneut öffnen: Roguelike hat keine Einträge erzeugt. Tatsächliche Person, Datum, Gerät und Ergebnisse im Journal ergänzen.
 
 Automatisierte Übergänge verwenden künstlich vorgegebene Deltas und sind kein menschlich gespielter 12:20-Minuten-Durchlauf. Ausgeführte Tests, Fehler und Grenzen stehen in [TESTING.md](TESTING.md); die neue Gegner-/Balancingbeurteilung für17–19 bleibt END-03 in der [TODO](../TODO.md).

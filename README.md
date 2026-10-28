@@ -2,6 +2,22 @@
 
 Robin und Silvan entwickeln als Zweiergruppe für den Informatikunterricht eine Snake-Adaption. Das Spiel entsteht von Grund auf neu; ein bestehendes Open-Source-Spiel wird nicht übernommen. OpenAI Codex unterstützt als KI-Agent und übernimmt den grössten Teil der Programmierung. Das Team hat wenig Programmiererfahrung; Aufbau und Änderungen sollen deshalb verständlich und nachvollziehbar bleiben. Robin und Silvan prüfen das Grundspiel gemeinsam; weitere Zuständigkeiten sind offen. Tatsächliche menschliche Beiträge und KI-Einsatz werden getrennt dokumentiert.
 
+## Godot: Chaos-Hydra – Finale in Runde 20
+
+**Freigabe vom28.10.2026:** «commit push and merge» bestätigt gemäss AGENTS die allgemeine menschliche Prüfung/Zufriedenheit mit beiden Bosskämpfen und der Wurmreparatur und beauftragt deren Veröffentlichung (GIT-09). BOSS-04/HYDRA-04/WORM-03 sind für diese allgemeine Abnahme abgeschlossen; konkrete Prüfpersonen, Geräte, Dauer oder einzelne Methoden wurden nicht mitgeteilt.
+
+Die **Chaos-Hydra** besitzt einen4×4-Körper und drei unabhängig bewegliche2×2-Köpfe: Zerstörung mit Gefahrenflächen, gezielte Projektile mit fester Flugbahn und Beschwörung endlicher kleiner Verfolger/Blockfelder. Nach einem überspringbaren3-s-Intro beginnen volle60s. Die Phasen **Erwachen**, **Chaos** und **Totales Chaos** erlauben bis zu einem, zwei und drei gleichzeitig angreifende Köpfe. Eine gemeinsame Steuerung begrenzt Gefahren und prüft Fluchtwege; sechs eigene Weltformen behalten dieselben Regeln.
+
+**Teststart: Runde wählen → Runde20** startet direkt das Finale. Bei00:00 enden alle Gefahren sofort, die Köpfe lösen sich nacheinander auf und **ROGUELIKE ABGESCHLOSSEN / ALLE20 RUNDEN ÜBERLEBT!** erscheint mit Apfelsumme/Guthaben und Replay/Hauptmenü. Es gibt keine Runde21. Intro mit Enter/Leertaste überspringen, P/Esc pausiert auch die Auflösung. Aufbau/Parameter und manuelle Spielcheckliste: [godot/HYDRA.md](godot/HYDRA.md); tatsächliche Nachweise/Grenzen: [godot/TESTING.md](godot/TESTING.md). Allgemeine Nutzerfreigabe und gesonderter Veröffentlichungsauftrag siehe oben; nicht genannte Detailprüfungen bleiben ohne Nachweis.
+
+## Godot: Maschinenwurm in Runde 10
+
+Neu vom **27.10.2026**: Der erste Boss besteht aus sieben verbundenen **3×3-Segmenten** mit vollständigen Körperkollisionen und sechs eigenen Weltformen. Nach einem überspringbaren **2,4-s-Intro** gilt es, genau **60 Sekunden** zu überleben: Verfolgung, ab 40 s Rest zusätzlich angekündigte Laser, ab 20 s höheres Tempo und temporäre Gefahrenflächen. Die Anzeige **ÜBERLEBEN** leert sich mit der Zeit; der Boss hat keine Lebenspunkte. Äpfel, Guthaben, Pause, Todesanimation und der normale Übergang zu Runde 11 bleiben erhalten.
+
+Direkt ausprobieren: **Hauptmenü → Teststart: Runde wählen → Runde 10**. Intro mit **Enter/Leertaste** überspringen, mit **P/Esc** pausieren. Aufbau, sechs Designs und zentrale Werte: [godot/BOSS.md](godot/BOSS.md). Technische Nachweise: [godot/TESTING.md](godot/TESTING.md). Die Umsetzung erfolgte auf `feature/chaos-hydra-boss`; Veröffentlichung und allgemeine Nutzerfreigabe vom28.10.2026 stehen unter GIT-09.
+
+**Gezielte Reparatur:** Der Wurm plant jetzt mehrere vollständige Körperzustände voraus, erkennt Stillstand und prüft erreichbaren Fluchtraum auch direkt vor der Bewegung erneut. Unsichere Kombinationen aus Körper/Laser/Feldern werden verworfen. Bei fehlender Route blendet er ungefährlich aus und erscheint erst nach neuer vollständiger Spawnwarnung sicher wieder. Design, Phasen und60s bleiben erhalten; allgemeine Nutzerfreigabe siehe oben.
+
 ## Godot: Arcade-Redesign und Grafikoptionen
 
 Neu vom **27.10.2026**: gemeinsames Arcade-Theme, animierte Buttons und Menüübergänge, übersichtlichere Panels und individuelle Animationen für alle 18 Gegner in ihren sechs Welten. Das 24×20-Brett nutzt mit quadratischen Zellen den verfügbaren Platz; breite Fenster zeigen HUD-Karten seitlich, kompakte Fenster eine obere Leiste. Die sechs Themenwelten setzen sich im dynamischen Randbereich fort.
@@ -12,15 +28,15 @@ Unter **Einstellungen → Grafik & Anzeige** stehen Fenster, randloses und unter
 
 Klickt im Hauptmenü auf das gesamte **SNAKE-Banner** mit der Schlange, um **Klassisch** oder **Roguelike (20 Runden)** auszuwählen. Die Auswahl ist markiert und führt zurück ins Hauptmenü. Dort zeigt das Banner den gewählten Modus; **Spielen** startet ihn. Das Banner ist auch per Tastatur erreichbar. Die Auswahl bleibt in der vorhandenen `user://appearance.cfg` unter `[game] mode` gespeichert; ältere Dateien starten weiterhin klassisch. Bei einem Speicherfehler gilt die Auswahl für die Sitzung und eine Meldung informiert darüber.
 
-Der klassische Modus und seine SQLite-Highscores bleiben erhalten. Im Roguelike überlebt ihr genau 20 zeitgesteuerte Runden. Alle normalen Runden 1–9 und 11–19 enthalten jeweils einen eigenen Gegnertyp; 10 und 20 bleiben für spätere Bosse reserviert. Bosskämpfe, Shop und Power-ups sind noch nicht enthalten. Ein **roter Apfel** kennzeichnet die Rundenäpfel, eine **goldene Apfelmünze** das Guthaben, sowohl im HUD als auch auf dem Rundenabschluss.
+Der klassische Modus und seine SQLite-Highscores bleiben erhalten. Im Roguelike überlebt ihr genau20 zeitgesteuerte Runden. Alle normalen Runden1–9 und11–19 enthalten jeweils einen eigenen Gegnertyp; Runde10 enthält den Maschinenwurm und Runde20 die Chaos-Hydra. Shop und Power-ups sind noch nicht enthalten. Ein **roter Apfel** kennzeichnet die Rundenäpfel, eine **goldene Apfelmünze** das Guthaben, sowohl im HUD als auch auf dem Rundenabschluss.
 
 | Runden | Dauer pro Runde |
 |---|---|
 | 1–5 | 00:20 |
 | 6–9 | 00:40 |
-| 10 | 01:00; intern für späteren Boss vorgesehen |
+| 10 | 01:00 Maschinenwurm; Timer erst nach dem Intro |
 | 11–19 | 00:40 |
-| 20 | 01:00; intern für späteren Boss vorgesehen |
+| 20 | 01:00 Chaos-Hydra; Timer erst nach dem Intro |
 
 Das HUD zeigt Runde, Countdown, Rundenäpfel und Apfelguthaben je nach Fensterformat oberhalb oder seitlich des Spielfelds. Jeder gefressene Apfel wächst wie bisher um ein Segment und erhöht beide Apfelzähler genau einmal. Pause mit **ESC/P** hält auch den Timer an. Bei **00:00** stoppt das Spiel und zeigt den Rundenabschluss. Dort könnt ihr beliebig lange bleiben; erst **Nächste Runde** startet weiter.
 
@@ -30,7 +46,7 @@ Das Guthaben wird **im Arbeitsspeicher des aktuellen Durchlaufs** gehalten. Es w
 
 Technischer Aufbau, Erweiterungspunkte und kurze manuelle Testanleitung: [godot/ROGUELIKE.md](godot/ROGUELIKE.md). Zentrale Zeiten und Bossflags stehen in `godot/scripts/roguelike/round_schedule.gd`. Keine Änderungen an Skins, Hintergrundwelten, Kollisionsregeln, Input-Queue oder bestehender Datenbank nötig. Tatsächliche Prüfnachweise und Grenzen: [godot/TESTING.md](godot/TESTING.md).
 
-Der vorangegangene Stand mit Banner-Moduswahl bestand **296 Godot-Tests**; dessen Ergebnisse bleiben historisch in der Testdokumentation erhalten. Aktuelle Gegnerprüfungen stehen in [godot/TESTING.md](godot/TESTING.md). Ein vollständiger Durchlauf benötigt mit den neuen Zeiten **12:20 Minuten aktive Spielzeit**, zuzüglich Pausen und Übergängen. Konkrete Langzeit-/Gerätemessungen werden nur dokumentiert, wenn tatsächlich durchgeführt.
+Der vorangegangene Stand mit Banner-Moduswahl bestand **296 Godot-Tests**; dessen Ergebnisse bleiben historisch in der Testdokumentation erhalten. Aktuelle Gegnerprüfungen stehen in [godot/TESTING.md](godot/TESTING.md). Ein vollständiger Durchlauf benötigt **12:20 Minuten aktive Spielzeit**, zuzüglich Boss-Intro, Pausen und Übergängen. Konkrete Langzeit-/Gerätemessungen werden nur dokumentiert, wenn tatsächlich durchgeführt.
 
 ### Gegner in Runde 1–5
 

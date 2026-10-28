@@ -10,6 +10,9 @@ const LateArt = preload("res://scripts/presentation/late_enemy_art.gd")
 const EndgameArt = preload("res://scripts/presentation/endgame_enemy_art.gd")
 const Timeline = preload("res://scripts/presentation/enemy_animation_timeline.gd")
 const AnimationArt = preload("res://scripts/presentation/enemy_animation_art.gd")
+const BossArt = preload("res://scripts/presentation/machine_worm_art.gd")
+const WormBalance = preload("res://scripts/enemies/boss_balance.gd")
+const HydraArt = preload("res://scripts/presentation/chaos_hydra_art.gd")
 const WARNING := Color("f8d181")
 const DANGER := Color("ff8c91")
 const FRIENDLY := Color("8de2cd")
@@ -99,6 +102,13 @@ var _snapshot: Dictionary = {}
 var _appearance: Dictionary = {}
 var _background_id: String = "classic"
 var _animations = Timeline.new()
+var _boss_turns: Dictionary = {}
+var _boss_phase: int = 0
+var _boss_phase_age: float = 60.0
+var _boss_finish: Dictionary = {}
+var _hydra_turns: Dictionary = {}
+var _hydra_phase: int = 0
+var _hydra_phase_age: float = 60.0
 const LONG_CHASER_BOUNDS := Rect2(-53.0, -25.0, 106.0, 50.0)
 
 
@@ -108,17 +118,143 @@ func _init() -> void:
 
 
 func present(snapshot: Dictionary, background_id: String) -> void:
+	_boss_finish.clear()
 	_snapshot = snapshot.duplicate(true)
 	_background_id = background_id
 	_appearance = Catalog.appearance(String(snapshot.get("enemy_id", "")), background_id)
-	_animations.synchronize(_actor_snapshots())
+	var hydra: Dictionary = _hydra_state()
+	if not hydra.is_empty():
+		_synchronize_hydra(hydra)
+		_animations.synchronize([])
+		queue_redraw()
+		return
+	_hydra_turns.clear()
+	_hydra_phase = 0
+	var boss: Dictionary = _boss_state()
+	if not boss.is_empty():
+		_synchronize_boss(boss)
+		_animations.synchronize([])
+	else:
+		_boss_turns.clear()
+		_boss_phase = 0
+		_animations.synchronize(_actor_snapshots())
 	queue_redraw()
 
 
 func clear() -> void:
 	_snapshot.clear()
 	_animations.clear()
+	_boss_turns.clear()
+	_boss_phase = 0
+	_boss_phase_age = 60.0
+	_boss_finish.clear()
+	_hydra_turns.clear()
+	_hydra_phase = 0
+	_hydra_phase_age = 60.0
 	queue_redraw()
+
+
+func present_boss_finish(snapshot: Dictionary, background_id: String) -> void:
+	## A bounded, harmless celebration after the controller removed the model.
+	## It holds no collision state and expires even if the next round is not begun.
+	var state: Dictionary = snapshot.duplicate(true)
+	var hydra: bool = String(state.get("enemy_id", "")) == "chaos_hydra"
+	if state.has("actors"):
+		for actor in state.actors:
+			if actor is Dictionary and String(actor.get("enemy_id", "")) in ["machine_worm", "chaos_hydra"]:
+				state = actor.duplicate(true)
+				hydra = String(state.get("enemy_id", "")) == "chaos_hydra"
+				break
+	state["phase"] = "finished"
+	state["body_lethal"] = false
+	state["danger_cells"] = []
+	state["warning_cells"] = []
+	state["effect_cells"] = []
+	state["lasers"] = []
+	state["blocks"] = []
+	if hydra:
+		state["attacks"] = []
+		state["projectiles"] = []
+		state["summons"] = []
+	state["finish_progress"] = 0.0
+	present(state, background_id)
+	_boss_finish = {"age": 0.0, "duration": HydraArt.FINISH_SECONDS if hydra else BossArt.FINISH_SECONDS}
+
+
+func _hydra_state() -> Dictionary:
+	if String(_snapshot.get("enemy_id", "")) == "chaos_hydra": return _snapshot
+	for actor in _snapshot.get("actors", []):
+		if actor is Dictionary and String(actor.get("enemy_id", "")) == "chaos_hydra": return actor
+	return {}
+
+
+func _synchronize_hydra(state: Dictionary) -> void:
+	var stage: int = int(state.get("boss_phase", 1))
+	if stage != _hydra_phase:
+		_hydra_phase = stage
+		_hydra_phase_age = 0.0
+	var seen: Dictionary = {}
+	for head in state.get("heads", []):
+		var id: int = int(head.get("id", 0))
+		var angle: float = Vector2(head.get("heading", Vector2i.UP)).angle()
+		seen[id] = true
+		if not _hydra_turns.has(id):
+			_hydra_turns[id] = {"from": angle, "to": angle, "age": HydraArt.TURN_SECONDS}
+		elif not is_equal_approx(float(_hydra_turns[id].to), angle):
+			_hydra_turns[id] = {"from": _hydra_angle(id), "to": angle, "age": 0.0}
+	for id in _hydra_turns.keys():
+		if not seen.has(id): _hydra_turns.erase(id)
+
+
+func _hydra_angle(id: int) -> float:
+	var turn: Dictionary = _hydra_turns.get(id, {"from": 0.0, "to": 0.0, "age": HydraArt.TURN_SECONDS})
+	var amount: float = smoothstep(0.0, 1.0, clampf(float(turn.age) / HydraArt.TURN_SECONDS, 0.0, 1.0))
+	return lerp_angle(float(turn.from), float(turn.to), amount)
+
+
+func _boss_state() -> Dictionary:
+	if String(_snapshot.get("enemy_id", "")) == "machine_worm":
+		return _worm_presentation_state(_snapshot)
+	for actor in _snapshot.get("actors", []):
+		if actor is Dictionary and String(actor.get("enemy_id", "")) == "machine_worm":
+			return _worm_presentation_state(actor)
+	return {}
+
+
+func _worm_presentation_state(state: Dictionary) -> Dictionary:
+	if String(state.get("phase", "")) != "spawn_warning":
+		return state
+	# Reuse the existing materialisation for a clearly harmless new arrival.
+	# The authoritative actor stays in spawn_warning for its entire interval.
+	var warning: Dictionary = state.duplicate(true)
+	warning["phase"] = "intro"
+	warning["intro_progress"] = clampf(1.0 - float(state.get("phase_left", WormBalance.SPAWN_WARNING_SECONDS)) / WormBalance.SPAWN_WARNING_SECONDS, 0.0, 1.0)
+	return warning
+
+
+func _synchronize_boss(state: Dictionary) -> void:
+	var stage: int = int(state.get("boss_phase", 1))
+	if stage != _boss_phase:
+		_boss_phase = stage
+		_boss_phase_age = 0.0
+	var seen: Dictionary = {}
+	for index in range((state.get("segments", []) as Array).size()):
+		var segment: Dictionary = state.segments[index]
+		var heading: Vector2i = segment.get("heading", Vector2i.RIGHT)
+		var angle: float = Vector2(heading).angle()
+		seen[index] = true
+		if not _boss_turns.has(index):
+			_boss_turns[index] = {"from": angle, "to": angle, "age": BossArt.TURN_SECONDS}
+		elif not is_equal_approx(float(_boss_turns[index].to), angle):
+			_boss_turns[index] = {"from": _boss_angle(index), "to": angle, "age": 0.0}
+	for index in _boss_turns.keys():
+		if not seen.has(index): _boss_turns.erase(index)
+
+
+func _boss_angle(index: int) -> float:
+	var turn: Dictionary = _boss_turns.get(index, {"from": 0.0, "to": 0.0, "age": BossArt.TURN_SECONDS})
+	var amount: float = smoothstep(0.0, 1.0, clampf(float(turn.age) / BossArt.TURN_SECONDS, 0.0, 1.0))
+	return lerp_angle(float(turn.from), float(turn.to), amount)
 
 
 func set_animations_paused(value: bool) -> void:
@@ -137,18 +273,56 @@ func play_food_feedback(cell: Vector2i) -> void:
 
 func animation_snapshot() -> Dictionary:
 	## Read-only diagnostics for pause, lifecycle and bounded-effects checks.
-	return _animations.diagnostic_snapshot()
+	var result: Dictionary = _animations.diagnostic_snapshot()
+	if not _hydra_state().is_empty():
+		result["hydra_turns"] = _hydra_turns.duplicate(true)
+		result["hydra_phase_age"] = _hydra_phase_age
+		result["boss_finish"] = _boss_finish.duplicate(true)
+	if not _boss_state().is_empty():
+		result["boss_turns"] = _boss_turns.duplicate(true)
+		result["boss_phase_age"] = _boss_phase_age
+		result["boss_finish"] = _boss_finish.duplicate(true)
+	return result
 
 
 func _process(delta: float) -> void:
 	if _animations.paused or (_snapshot.is_empty() and _animations.events.is_empty()):
 		return
+	if not is_finite(delta) or delta <= 0.0:
+		return
 	_animations.advance(delta)
+	if not _hydra_state().is_empty():
+		_hydra_phase_age = minf(60.0, _hydra_phase_age + delta)
+		for turn in _hydra_turns.values():
+			turn.age = minf(HydraArt.TURN_SECONDS, float(turn.age) + delta)
+	_boss_phase_age = minf(60.0, _boss_phase_age + delta)
+	for turn in _boss_turns.values():
+		turn.age = minf(BossArt.TURN_SECONDS, float(turn.age) + delta)
+	if not _boss_finish.is_empty():
+		_boss_finish.age += delta
+		_snapshot["finish_progress"] = clampf(float(_boss_finish.age) / float(_boss_finish.duration), 0.0, 1.0)
+		if float(_boss_finish.age) >= float(_boss_finish.duration):
+			clear()
+			return
 	queue_redraw()
 
 
 func geometry_snapshot() -> Array[Dictionary]:
 	## These are the very cell rectangles consumed by _draw, not collision rules.
+	var hydra: Dictionary = _hydra_state()
+	if not hydra.is_empty():
+		var hydra_regions: Array[Dictionary] = HydraArt.geometry(hydra)
+		for region in hydra_regions:
+			if String(region.kind) == "actor" and String(region.role) != "core":
+				region["visual_angle"] = _hydra_angle(int(region.part_id))
+		return hydra_regions
+	var boss: Dictionary = _boss_state()
+	if not boss.is_empty():
+		var boss_regions: Array[Dictionary] = BossArt.geometry(boss)
+		for region in boss_regions:
+			if String(region.kind) == "actor":
+				region["visual_angle"] = _boss_angle(int(region.segment_index))
+		return boss_regions
 	var regions: Array[Dictionary] = []
 	var hazards: Array[Vector2i] = _valid_cells(_snapshot.get("danger_cells", []))
 	for cell in _valid_cells(_snapshot.get("warning_cells", [])):
@@ -319,6 +493,14 @@ func _cell_rect(cell: Vector2i) -> Rect2:
 
 func _draw() -> void:
 	var seconds: float = _animations.seconds
+	var hydra: Dictionary = _hydra_state()
+	if not hydra.is_empty():
+		HydraArt.draw_boss(self, hydra, _appearance, seconds, geometry_snapshot(), _hydra_phase_age)
+		return
+	var boss: Dictionary = _boss_state()
+	if not boss.is_empty():
+		BossArt.draw_boss(self, boss, _appearance, seconds, geometry_snapshot(), _boss_phase_age)
+		return
 	var pulse: float = 0.5 + 0.5 * sin(seconds * 7.0)
 	var states: Array[Dictionary] = _actor_snapshots()
 	for region in geometry_snapshot():
@@ -385,6 +567,9 @@ func animated_actor_geometry(region: Dictionary) -> Dictionary:
 	## Only a small settling motion inside the *current* conservative envelope.
 	## Never interpolate between raster cells: a full-cell lag would put a lethal
 	## body behind its real collision. Fixed hazard frames always draw at once.
+	if bool(region.get("boss_segment", false)):
+		return {"center": region.actor_center, "angle": region.get("visual_angle", region.actor_angle),
+			"scale": 1.0, "rect": region.actor_rect, "motion": {"seconds": _animations.seconds}}
 	var state: Dictionary = region.state
 	var motion: Dictionary = _animations.sample(state, String(region.get("visual_key", "")))
 	var enemy_id: String = String(state.get("enemy_id", ""))

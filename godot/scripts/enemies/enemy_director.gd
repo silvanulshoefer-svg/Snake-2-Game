@@ -20,6 +20,8 @@ const Illusionist = preload("res://scripts/enemies/illusionist_enemy.gd")
 const Arsonist = preload("res://scripts/enemies/arsonist_enemy.gd")
 const GravityCore = preload("res://scripts/enemies/gravity_core_enemy.gd")
 const Summoner = preload("res://scripts/enemies/summoner_enemy.gd")
+const MachineWorm = preload("res://scripts/enemies/machine_worm_boss.gd")
+const ChaosHydra = preload("res://scripts/enemies/chaos_hydra_boss.gd")
 var enemy: RefCounted = null
 var actors: Array[RefCounted] = []
 var player_step_seconds: float = 0.12
@@ -55,6 +57,8 @@ func _create_actor(id: String):
 		"arsonist": return Arsonist.new(seed_value)
 		"gravity_core": return GravityCore.new(seed_value)
 		"summoner": return Summoner.new(seed_value)
+		"machine_worm": return MachineWorm.new(seed_value)
+		"chaos_hydra": return ChaosHydra.new(seed_value)
 	return null
 
 func start_round(number: int, rules) -> void:
@@ -71,11 +75,20 @@ func _configure_actor(actor) -> void:
 		actor.set_player_step_seconds(player_step_seconds)
 
 func clear() -> void:
+	for actor in actors:
+		if actor.has_method("clear"):
+			actor.clear()
 	actors.clear()
 	enemy = null
 	_round = 0
 	_round_elapsed = 0.0
 	_reinforced = false
+
+func begin_boss_fight(rules) -> bool:
+	if _round not in [10, 20] or enemy == null or not enemy.has_method("begin_fight"):
+		return false
+	_configure_actor(enemy)
+	return enemy.begin_fight(rules)
 
 func _other_cells(actor, danger_only: bool = false) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []

@@ -2,6 +2,10 @@
 
 Stand: **27.10.2026**, ARC-01 bis ARC-05. Alle 24×20 Rasterfelder, 18 Gegnertypen, 108 Weltformen, elf Skins und beide Spielmodi bleiben erhalten. Allgemeine Nutzerfreigabe des Redesigns durch «commit, push and merge» gemäss AGENTS (ARC-05/GIT-08). Konkrete Personen, Geräte, Dauer oder Einzelmethoden wurden nicht genannt; die vorgeschlagenen manuellen Einzelprüfungen bleiben ohne eigenen Nachweis.
 
+**Folgeauftrag Maschinenwurm, 27.10.2026:** Runde10 ergänzt sechs eigenständige Bossformen, Gelenke/Panzer, pausierbare Intro-/Laser-/Phasen-/Überhitzungs-/Abschlussanimationen sowie ein responsives Boss-HUD. Architektur/Parameter in [BOSS.md](BOSS.md), aktuelle technische Nachweise in [TESTING.md](TESTING.md). BOSS-04 ist eine eigene noch offene menschliche Beurteilung; die obige Freigabe betrifft das vorherige Redesign.
+
+**Finale Chaos-Hydra:** Sechs weitere eigenständige Bossformen mit4×4-Kern und drei2×2-Köpfen, animierten dekorativen Hälsen, rollenbezogenen Lade-/Schuss-/Beschwörungsakzenten und gestaffeltem Intro/Abschluss. Vorhandene Wurmgrafik bleibt erhalten;31 native Wurmbilder vor dessen separater Logikreparatur sind pixelgleich zur vorherigen Baseline geprüft. Aufbau und Parameter in [HYDRA.md](HYDRA.md), Prüfungen/Grenzen in TESTING.md. Eigene menschliche Beurteilung HYDRA-04/WORM-03 offen.
+
 ## Bedienung und Speicherung
 
 **Hauptmenü → Einstellungen → Grafik & Anzeige** öffnet die Grafikseite.

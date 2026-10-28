@@ -130,8 +130,9 @@ func test_exact_round_assignments_and_reserved_bosses() -> void:
 		var director = _director(number, rules)
 		_expect(director.snapshot().enemy_id == IDS[number] and director.actors.size() == 1, "Each requested round must contain exactly its own new actor.")
 		_expect(not Balance.parameters_for(IDS[number]).is_empty(), "Every actor exposes central balance values.")
-	for number in [0, 10, 20, 21]:
-		_expect(_director(number, rules).snapshot().enemy_id.is_empty(), "Reserved and unrequested rounds stay empty.")
+	_expect(_director(20, rules).snapshot().enemy_id == "chaos_hydra", "The final boss retains its distinct round-twenty assignment.")
+	for number in [0, 21]:
+		_expect(_director(number, rules).snapshot().enemy_id.is_empty(), "Invalid rounds stay empty.")
 
 
 func test_complete_spawn_footprints_avoid_snake_food_and_forward_lane() -> void:

@@ -81,7 +81,7 @@ func test_every_round_starts_clean() -> void:
 		app.web_remaining = 0.1
 		app.control_effects.web_immunity_remaining = 0.25
 		app.activate("test_round:%d" % number)
-		_check(app.screen == "playing" and app.mode == "roguelike", "test action starts Roguelike")
+		_check(app.screen == ("boss_intro" if number in [10, 20] else "playing") and app.mode == "roguelike", "test action starts both boss rounds with their own intros")
 		_check(app.round_manager.round_number == number and app.round_manager.remaining_seconds == Schedule.duration_for(number), "correct round and full timer")
 		_check(app.round_manager.wallet.balance == 0 and app.round_manager.wallet.total_collected == 0 and app.round_manager.completed_rounds == 0, "no skipped-round rewards")
 		_check(app.rules.snake.cells.size() == 3 and app.rules.queued_turns().is_empty() and app.frost_remaining == 0.0 and app.web_remaining == 0.0 and app.control_effects.web_immunity_remaining == 0.0, "fresh Snake, input and statuses including web immunity")
@@ -117,9 +117,13 @@ func test_normal_start_restart_and_progression() -> void:
 	_check(app.round_manager.round_number == 1, "normal restart still begins at one")
 	app._main_menu()
 	app.activate("test_round:20")
+	_check(app.screen == "boss_intro", "twenty begins with its real final intro")
+	app.activate("skip_boss_intro")
 	app.round_manager.advance_time(Schedule.duration_for(20))
 	app._finish_timed_round()
-	_check(app.screen == "victory", "twenty ends with normal victory")
+	_check(app.screen == "final_boss_finish", "twenty first presents its harmless closing sequence")
+	app.advance(preload("res://scripts/enemies/hydra_balance.gd").FINISH_SECONDS)
+	_check(app.screen == "victory", "twenty ends with final victory")
 	await _dispose(app)
 
 func test_helper_does_not_save_settings_or_scores() -> void:

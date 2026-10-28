@@ -111,6 +111,8 @@ func _start(app, target_round: int) -> void:
 
 
 func _complete(app) -> void:
+	if app.screen == "boss_intro":
+		app.activate("skip_boss_intro")
 	app.round_manager._elapsed_seconds = Schedule.duration_for(app.round_manager.round_number) - 0.001
 	app.round_manager._elapsed_compensation = 0.0
 	app.round_manager.remaining_seconds = 0.001
@@ -372,8 +374,10 @@ func test_round_completion_and_next_round_remove_every_status() -> void:
 	_expect_status_clear(app, "Round completion must clear all status durations.")
 	_expect(app.enemy_director.snapshot().effect_cells.is_empty() and app.enemy_view.geometry_snapshot().is_empty(), "Intermission must remove old trails and their render state.")
 	app.activate("next_round")
-	_expect(app.round_manager.round_number == 10 and app.enemy_director.snapshot().enemy_id.is_empty(), "The untouched reserved boss round must remain empty.")
-	_expect_status_clear(app, "The reserved next round cannot inherit speed or input restrictions.")
+	_expect(app.round_manager.round_number == 10 and app.screen == "boss_intro"
+		and app.enemy_director.snapshot().enemy_id == "machine_worm" and app.enemy_director.snapshot().danger_cells.is_empty(),
+		"The next round begins the first boss's nonlethal intro without old spider effects.")
+	_expect_status_clear(app, "The boss intro cannot inherit speed or input restrictions.")
 	await _dispose(app)
 
 

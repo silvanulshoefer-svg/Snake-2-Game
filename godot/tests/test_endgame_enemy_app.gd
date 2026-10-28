@@ -230,7 +230,8 @@ func test_deadline_cleans_all_effects_and_progresses_through_reserved_boss() -> 
 		app.activate("next_round")
 		_expect(app.round_manager.round_number == number + 1 and app.rules.snake.cells.size() == 3,
 			"The next round begins with a fresh Snake.")
-		_expect(app.enemy_director.snapshot().enemy_id == IDS.get(number + 1, ""), "Progression selects the next enemy and leaves the reserved round-twenty boss empty.")
+		_expect(app.enemy_director.snapshot().enemy_id == IDS.get(number + 1, "chaos_hydra"), "Progression selects the next normal enemy or the final Chaos-Hydra.")
+		_expect(app.screen == ("boss_intro" if number == 19 else "playing"), "Only progression into round twenty begins the final boss intro.")
 		await _dispose(app)
 
 

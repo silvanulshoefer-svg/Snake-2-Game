@@ -1,11 +1,11 @@
 class_name SnakeEnemyBalance
 extends RefCounted
-## Central round-specific balance. Round ten remains reserved for a later boss.
+## Central normal-enemy balance. Boss parameters live in boss_balance.gd.
 
 const ROUND_ENEMIES: Dictionary = {1: "mine", 2: "beetle", 3: "chaser", 4: "bomb", 5: "thief",
-	6: "frost", 7: "laser", 8: "teleport", 9: "spider", 11: "poison",
+	6: "frost", 7: "laser", 8: "teleport", 9: "spider", 10: "machine_worm", 11: "poison",
 	12: "electric_beetle", 13: "projectile_hunter", 14: "rammer",
-	15: "shadow_snake", 16: "illusionist", 17: "arsonist", 18: "gravity_core", 19: "summoner"}
+	15: "shadow_snake", 16: "illusionist", 17: "arsonist", 18: "gravity_core", 19: "summoner", 20: "chaos_hydra"}
 const VISUAL_SCALE: float = 1.35
 const MOBILE_SPEED_FACTOR: float = 1.5
 const MIN_MOVE_WARNING_SECONDS: float = 0.45

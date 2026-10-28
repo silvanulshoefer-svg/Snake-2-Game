@@ -1,8 +1,12 @@
 # Gegner – aktueller Stand 27.10.2026
 
+**Nutzerfreigabe28.10.2026:** Allgemeine Prüfung/Zufriedenheit mit beiden Bossen einschliesslich Wurmreparatur durch «commit push and merge» gemäss AGENTS bestätigt (BOSS-04/HYDRA-04/WORM-03, Veröffentlichung GIT-09). Keine konkreten Personen/Geräte/Dauer/Einzelmethoden mitgeteilt. Die nachfolgenden damaligen offenen Abnahmestände bleiben als Verlauf erhalten.
+
 **Neues Präsentations-Redesign:** Alle 18 Typen/108 Weltformen besitzen individuelle pausierbare Animationen, endliche Spawn-/Verschwinde- und Kollisionsakzente. Mechaniken, Körperzellen, Warnzeiten und Parameter sind unverändert. Architektur und Animationstabelle: [GRAPHICS.md](GRAPHICS.md). Allgemeine Nutzerfreigabe durch «commit, push and merge» am27.10.2026 (ARC-05/GIT-08); konkrete manuelle Einzelmethoden wurden nicht mitgeteilt. Die nachfolgende historische Freigabe betrifft den vorherigen Stand.
 
-Roguelike enthält Gegner in allen normalen Runden 1–9 und 11–19. Runden10/20 bleiben ohne implementierten Boss. Das Brett bleibt24×20 Zellen; Zeiten und Guthabenregeln stehen in [ROGUELIKE.md](ROGUELIKE.md). Die temporäre Startrundenauswahl bleibt zum Testen verfügbar. Klassisches Snake verwendet keine Gegner oder Steuerungseffekte.
+**Bossaufträge vom 27.10.2026:** Runde10 enthält den Maschinenwurm mit sieben verbundenen3×3-Teilen, Intro, drei Phasen, Lasern/Gefahrenfeldern und sechs eigenen Designs; Details in [BOSS.md](BOSS.md). Runde20 ergänzt die Chaos-Hydra mit4×4-Kern, drei2×2-Köpfen, koordinierten Flächen/Projektilen/Beschwörungen und sechs eigenen Formen; Details in [HYDRA.md](HYDRA.md). Neue menschliche Beurteilungen bleiben BOSS-04/HYDRA-04 offen. Der anschliessende gezielte Reparaturauftrag behebt Wurmnavigation/Einschluss separat unter WORM-01/WORM-02; WORM-03 für eigene Spielprüfung offen. Frühere Freigaben gelten für die jeweils damaligen Stände.
+
+Roguelike enthält Gegner in allen normalen Runden1–9 und11–19 sowie Bosse in10/20. Das Brett bleibt24×20 Zellen; Zeiten und Guthabenregeln stehen in [ROGUELIKE.md](ROGUELIKE.md). Die temporäre Startrundenauswahl bleibt zum Testen verfügbar. Klassisches Snake verwendet keine Gegner oder Steuerungseffekte.
 
 Allgemeine Nutzerfreigabe des aktuellen Stands einschliesslich Runden 17–19 am 27.10.2026 durch «commit push and merge» gemäss AGENTS (END-03/GIT-07; vorher LATE-03/GIT-06, ADV-03, REWORK-04, SPIDER-02). Die folgende manuelle Checkliste bleibt eine Anleitung; einzelne Methoden, Geräte und Dauer wurden nicht mitgeteilt und gelten nicht als nachgewiesen.
 
@@ -19,6 +23,7 @@ Allgemeine Nutzerfreigabe des aktuellen Stands einschliesslich Runden 17–19 am
 | 7 | Laserwächter | je 1×1 | Ganze Reihe/Spalte: 1 s Pause, 1,15 s Warnung, 0,5 s Laser; Achse wechselt. Nach 20 aktiven Rundensekunden kommt ein zweiter unabhängiger Wächter mit eigener Spawnwarnung hinzu. |
 | 8 | Teleportgeist | 3×3 | 0,85 s Aufenthalt, dann 0,9 s Warnung aller neun Zielfelder. Ganze Fläche vor Ankunft erneut geprüft; unsichere Ziele verfallen. Tempo sonst erhalten. |
 | 9 | Netzspinne | 2×2 | Alle 0,30 s ein angekündigter Schritt. Hinterlässt zusammenhängende Netzflächen nach je zwei Schritten: 0,28 s Warnung, 4 s aktiv, höchstens 32 Zellen. Aktiver Kopfkontakt stoppt die ganze Schlange 0,75 s; danach 0,5 s Immunität. |
+| 10 | Maschinenwurm | sieben Teile je3×3 | 2,4s Intro, dann60s Überleben; Verfolgung, ab40s Rest angekündigte Laser, ab20s zusätzlich schnellere Bewegung und temporäre Gefahrenfelder. Details in BOSS.md. |
 | 11 | Giftpilz | je 1×1 | Drei nacheinander angekündigte Manhattan-Ringe mit Radien 1–3, je 0,9 s Warnung/0,45 s Abstand. Aktive Wolken je 4,4 s. Ab 20 aktiven Sekunden ein zweiter unabhängiger Pilz. |
 | 12 | Elektrokäfer | 2×2 | 0,22 s pro angekündigtem Schritt; nach 1,7 s Bewegung 0,85 s Ringwarnung im Stillstand und 0,45 s Entladung. Maximal zwölf Nachbarfelder plus vier Körperfelder. |
 | 13 | Projektiljäger | 2×2 | 0,34 s pro Schritt; nach 1,1 s Bewegung 0,7 s Schusswarnung im Stillstand. Geschosse bewegen sich unabhängig alle 0,1 s eine Rasterzelle; höchstens fünf gleichzeitig. |
@@ -28,8 +33,9 @@ Allgemeine Nutzerfreigabe des aktuellen Stands einschliesslich Runden 17–19 am
 | 17 | Brandstifter | 2×2 | Schritt 0,22 s, alle 1,3 s bis zwei neue zusammenhängende Feuergruppen. Linien 3–5 Zellen oder 2×2 Flächen,0,85 sWarnung/3,3 saktiv, maximal 48 Felder. |
 | 18 | Gravitationskern | 3×3 | Stationärer Körper mit vorgewarntem Standortwechsel nach 6 s plus 1,1 sZielwarnung. Feldwarnung 0,9 s/aktiv 2,8 s, Intervall 4 s; Radius 3 ergibt im Inneren 40 Statusfelder. Aktiver Kopfkontakt beschleunigt einmalig×1,45. |
 | 19 | Beschwörer | 2×2 | Bewegung 0,75 s. Beschwörungsintervall 2,8→1,25 s und Limit 2→6 bis Sekunde 32. Kreaturen je 1×1,0,9 sSpawnwarnung/8 sLebensdauer/0,55 sSchritt; eigene Verfolgung und Bewegungsvorschau. |
+| 20 | Chaos-Hydra | Kern4×4, drei Köpfe je2×2 | 3s Intro, dann60s Überleben; Kopf1 Flächen, Kopf2 feste gezielte Projektile/Salven, Kopf3 endliche Kreaturen/Blockfelder. Phasen40/20s Rest mit maximal1/2/3 Kopfgruppen. Auflösung und finaler Sieg, keine21. Details in HYDRA.md. |
 
-Alle Körper ausser Apfeldieb und Bombe sind nach der Spawnwarnung tödlich. Die Bombe verletzt ausschliesslich während ihrer Explosion. Gelbe hohle Rastermarkierungen sind Vorwarnungen; rot gerahmte Flächen sind tödlich. Frost und Netze selbst verursachen keinen direkten Tod. Dekorative Details begründen keine zusätzlichen Trefferzellen.
+Alle Körper ausser Apfeldieb und Bombe sind nach der Spawnwarnung tödlich. Die Bombe verletzt ausschliesslich während ihrer Explosion. Bossintros, Rückzugs- und Abschlussdarstellungen sind ungefährlich; Hydra-Hälse rein dekorativ. Gelbe hohle Rastermarkierungen sind Vorwarnungen; rot gerahmte Flächen sind tödlich. Frost und Netze selbst verursachen keinen direkten Tod. Dekorative Details begründen keine zusätzlichen Trefferzellen.
 
 ## Ganze Körper, Bewegung und Rand
 

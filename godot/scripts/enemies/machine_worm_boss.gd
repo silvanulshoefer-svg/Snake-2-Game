@@ -1,0 +1,759 @@
+class_name SnakeMachineWormBoss
+extends RefCounted
+## A seven-part 3x3 creature following its actual one-cell head history.
+## Pure grid logic: the controller owns intro, pause, round clock and death UI.
+
+const Balance = preload("res://scripts/enemies/boss_balance.gd")
+const Navigation = preload("res://scripts/enemies/worm_navigation.gd")
+const NO_CELL: Vector2i = Vector2i(-1, -1)
+const CARDINALS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
+const EPSILON: float = Balance.TIME_EPSILON_SECONDS
+
+var enemy_id: String = "machine_worm"
+var phase: String = "waiting"
+var boss_phase: int = 1
+var cell: Vector2i = NO_CELL
+var next_cell: Vector2i = NO_CELL
+var heading: Vector2i = Vector2i.RIGHT
+var body_size: Vector2i = Vector2i(3, 3)
+var phase_left: float = 0.0
+var time: float = 0.0
+var round_elapsed_seconds: float = 0.0
+var head_path: Array[Vector2i] = []
+var segments: Array[Dictionary] = []
+var previous_segments: Array[Dictionary] = []
+var next_segments: Array[Dictionary] = []
+var attacks: Array[Dictionary] = []
+var external_reserved: Array[Vector2i] = []
+var external_danger: Array[Vector2i] = []
+var _next_head_path: Array[Vector2i] = []
+var _random := RandomNumberGenerator.new()
+var _player_step_seconds: float = 0.12
+var _move_seconds: float = Balance.PHASE_ONE_STEP_SECONDS
+var _move_left: float = 0.0
+var _spawn_left: float = 0.0
+var _laser_left: float = Balance.LASER_PHASE_TWO_INTERVAL_SECONDS
+var _block_left: float = Balance.BLOCK_INTERVAL_SECONDS
+var _next_attack_id: int = 1
+var _fight_started: bool = false
+var _phase_changed_at: float = 0.0
+var _route: Array[Vector2i] = []
+var _route_target: Vector2i = NO_CELL
+var _recent_heads: Array[Vector2i] = []
+var _failed_steps: int = 0
+var _last_progress_round_seconds: float = 0.0
+var _retreat_left: float = 0.0
+var _recovery_count: int = 0
+var _navigation_expanded: int = 0
+var _escape_seen: Dictionary = {}
+
+
+func _init(random_seed: int = -1) -> void:
+	if random_seed < 0:
+		_random.randomize()
+	else:
+		_random.seed = random_seed
+
+
+func clear() -> void:
+	phase = "waiting"
+	boss_phase = 1
+	cell = NO_CELL
+	next_cell = NO_CELL
+	heading = Vector2i.RIGHT
+	head_path.clear()
+	_next_head_path.clear()
+	segments.clear()
+	previous_segments.clear()
+	next_segments.clear()
+	attacks.clear()
+	external_reserved.clear()
+	external_danger.clear()
+	phase_left = 0.0
+	time = 0.0
+	round_elapsed_seconds = 0.0
+	_move_seconds = _duration_for_phase(1)
+	_move_left = 0.0
+	_spawn_left = 0.0
+	_laser_left = Balance.LASER_PHASE_TWO_INTERVAL_SECONDS
+	_block_left = Balance.BLOCK_INTERVAL_SECONDS
+	_next_attack_id = 1
+	_fight_started = false
+	_phase_changed_at = 0.0
+	_route.clear()
+	_route_target = NO_CELL
+	_recent_heads.clear()
+	_failed_steps = 0
+	_last_progress_round_seconds = 0.0
+	_retreat_left = 0.0
+	_recovery_count = 0
+	_navigation_expanded = 0
+	_escape_seen.clear()
+
+
+func start(rules) -> void:
+	clear()
+	_try_spawn(rules)
+	_refresh_boundary()
+
+
+func begin_fight(rules) -> bool:
+	if _fight_started or phase == "finished":
+		return false
+	_fight_started = true
+	round_elapsed_seconds = 0.0
+	boss_phase = 1
+	_move_seconds = _duration_for_phase(1)
+	if not head_path.is_empty() and _spawn_path_is_safe(head_path, rules):
+		phase = "active"
+		_move_left = _move_seconds
+		_last_progress_round_seconds = round_elapsed_seconds
+		_plan_step(rules)
+	else:
+		_forget_body()
+		phase = "waiting"
+		_spawn_left = Balance.SPAWN_RETRY_SECONDS
+	_refresh_boundary()
+	return phase == "active"
+
+
+func finish() -> void:
+	phase = "finished"
+	attacks.clear()
+	next_cell = cell
+	next_segments = segments.duplicate(true)
+	_next_head_path = head_path.duplicate()
+	phase_left = 0.0
+	_fight_started = false
+	_route.clear()
+	_retreat_left = 0.0
+
+
+func set_player_step_seconds(seconds: float) -> void:
+	if not is_finite(seconds) or seconds <= EPSILON:
+		return
+	_player_step_seconds = seconds
+	_set_move_duration(_duration_for_phase(boss_phase))
+
+
+func set_round_elapsed_seconds(seconds: float) -> void:
+	if not _fight_started or not is_finite(seconds) or seconds < 0.0:
+		return
+	round_elapsed_seconds = maxf(round_elapsed_seconds, seconds)
+	var next_phase: int = 3 if round_elapsed_seconds + EPSILON >= Balance.PHASE_THREE_ELAPSED_SECONDS else (
+		2 if round_elapsed_seconds + EPSILON >= Balance.PHASE_TWO_ELAPSED_SECONDS else 1)
+	if next_phase != boss_phase:
+		boss_phase = next_phase
+		_phase_changed_at = time
+		_set_move_duration(_duration_for_phase(boss_phase))
+		_laser_left = minf(_laser_left, Balance.FIRST_LASER_DELAY_SECONDS)
+		if boss_phase == 3:
+			_block_left = minf(_block_left, Balance.FIRST_BLOCK_DELAY_SECONDS)
+	_refresh_boundary()
+
+
+func _duration_for_phase(number: int) -> float:
+	if number == 1:
+		return maxf(Balance.PHASE_ONE_STEP_SECONDS, _player_step_seconds * Balance.PHASE_ONE_PLAYER_STEP_FACTOR)
+	return Balance.PHASE_TWO_STEP_SECONDS if number == 2 else Balance.PHASE_THREE_STEP_SECONDS
+
+
+func _set_move_duration(duration: float) -> void:
+	if _move_seconds > EPSILON and _move_left > 0.0:
+		_move_left *= duration / _move_seconds
+	_move_seconds = duration
+	_refresh_boundary()
+
+
+func advance_time(delta: float, rules) -> Dictionary:
+	var result: Dictionary = {"lethal": false, "food_stolen": false}
+	if not is_finite(delta) or delta <= 0.0 or not _fight_started or phase == "finished":
+		return result
+	# Existing contact wins over a later movement or expiry, including body tips.
+	if hits_snake(rules.snake.cells):
+		result["lethal"] = true
+		return result
+	time += delta
+	var slice_end: float = round_elapsed_seconds + delta
+	if phase == "retreating":
+		_retreat_left = maxf(0.0, _retreat_left - delta)
+		if _retreat_left <= EPSILON:
+			_forget_body()
+			phase = "waiting"
+			_spawn_left = Balance.SPAWN_RETRY_SECONDS
+	elif phase == "waiting":
+		_spawn_left = maxf(0.0, _spawn_left - delta)
+		if _spawn_left <= EPSILON:
+			_try_spawn(rules)
+	elif phase == "spawn_warning":
+		_spawn_left = maxf(0.0, _spawn_left - delta)
+		if _spawn_left <= EPSILON:
+			if _spawn_path_is_safe(head_path, rules):
+				phase = "active"
+				_move_left = _move_seconds
+				_last_progress_round_seconds = slice_end
+				_failed_steps = 0
+				_plan_step(rules)
+			else:
+				_forget_body()
+				phase = "waiting"
+				_spawn_left = Balance.SPAWN_RETRY_SECONDS
+	elif phase == "active":
+		_tick_attacks(delta, rules)
+		_move_left = maxf(0.0, _move_left - delta)
+		if _move_left <= EPSILON:
+			if not _commit_step(rules):
+				_failed_steps += 1
+			if hits_snake(rules.snake.cells):
+				result["lethal"] = true
+				set_round_elapsed_seconds(slice_end)
+				_refresh_boundary()
+				return result
+			if _failed_steps >= Balance.STUCK_FAILED_STEPS or slice_end - _last_progress_round_seconds >= Balance.STUCK_SECONDS:
+				_begin_recovery()
+			else:
+				_plan_step(rules)
+				_move_left = _move_seconds
+		if phase == "active":
+			_tick_attack_planning(delta, rules)
+	# The interval ending at a phase boundary still uses the previous phase's
+	# speed. Only its unspent fraction is rescaled for the phase starting now.
+	set_round_elapsed_seconds(slice_end)
+	_refresh_boundary()
+	result["lethal"] = hits_snake(rules.snake.cells)
+	return result
+
+
+func _forget_body() -> void:
+	cell = NO_CELL
+	next_cell = NO_CELL
+	head_path.clear()
+	_next_head_path.clear()
+	segments.clear()
+	previous_segments.clear()
+	next_segments.clear()
+	_route.clear()
+	_recent_heads.clear()
+	_route_target = NO_CELL
+
+
+func _try_spawn(rules) -> void:
+	# Seven non-overlapping 3x3 parts fit a horizontal 21x3 strip on 24x20.
+	# Test every complete strip cheaply before bounded complete escape searches.
+	var candidates: Array[Dictionary] = []
+	var path_length: int = (Balance.SEGMENT_COUNT - 1) * Balance.SEGMENT_PATH_SPACING + 1
+	var forbidden: Dictionary = {}
+	for spot: Vector2i in rules.snake.cells + external_reserved:
+		forbidden[spot] = true
+	forbidden[rules.food] = true
+	for y in range(rules.snake.head.y - Balance.SAFE_HEAD_DISTANCE, rules.snake.head.y + Balance.SAFE_HEAD_DISTANCE + 1):
+		for x in range(rules.snake.head.x - Balance.SAFE_HEAD_DISTANCE, rules.snake.head.x + Balance.SAFE_HEAD_DISTANCE + 1):
+			var spot := Vector2i(x, y)
+			if _manhattan(spot, rules.snake.head) < Balance.SAFE_HEAD_DISTANCE:
+				forbidden[spot] = true
+	for distance in range(1, Balance.SAFE_FORWARD_CELLS + 1):
+		forbidden[rules.snake.head + rules.snake.direction * distance] = true
+	for y in range(maxi(0, rules.board.rows - Balance.SEGMENT_SIZE + 1)):
+		for x in range(maxi(0, rules.board.columns - path_length - Balance.SEGMENT_SIZE + 2)):
+			var available: bool = true
+			for row in range(y, y + Balance.SEGMENT_SIZE):
+				for column in range(x, x + path_length + Balance.SEGMENT_SIZE - 1):
+					if forbidden.has(Vector2i(column, row)):
+						available = false
+						break
+				if not available:
+					break
+			if not available:
+				continue
+			for direction: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT]:
+				var head := Vector2i(x + path_length - 1, y) if direction == Vector2i.RIGHT else Vector2i(x, y)
+				candidates.append({"head": head, "heading": direction,
+					"score": _manhattan(head + Vector2i.ONE, rules.snake.head)})
+	candidates.sort_custom(func(a: Dictionary, b: Dictionary): return int(a["score"]) > int(b["score"]))
+	for attempt in range(mini(Balance.SPAWN_SEARCH_ATTEMPTS, candidates.size())):
+		var selected: Dictionary = candidates[attempt]
+		var proposed: Array[Vector2i] = []
+		for index in range(path_length):
+			proposed.append(selected["head"] - selected["heading"] * index)
+		if not _spawn_path_is_safe(proposed, rules):
+			continue
+		head_path = proposed.duplicate()
+		heading = selected["heading"]
+		segments = _segments_for_path(head_path)
+		previous_segments = segments.duplicate(true)
+		next_segments = segments.duplicate(true)
+		_next_head_path = head_path.duplicate()
+		_recent_heads.assign([head_path[0]])
+		_route.clear()
+		_failed_steps = 0
+		cell = head_path[0]
+		next_cell = cell
+		phase = "spawn_warning" if _fight_started else "intro"
+		_spawn_left = Balance.SPAWN_WARNING_SECONDS if _fight_started else 0.0
+		return
+	_forget_body()
+	phase = "waiting"
+	_spawn_left = Balance.SPAWN_RETRY_SECONDS
+
+
+func _spawn_path_is_safe(proposed: Array[Vector2i], rules, check_escape: bool = true) -> bool:
+	if not _path_geometry_is_valid(proposed, rules):
+		return false
+	var occupied: Array[Vector2i] = _cells_for_segments(_segments_for_path(proposed))
+	for spot: Vector2i in occupied:
+		if rules.snake.cells.has(spot) or spot == rules.food or external_reserved.has(spot):
+			return false
+		if _manhattan(spot, rules.snake.head) < Balance.SAFE_HEAD_DISTANCE:
+			return false
+		for distance in range(1, Balance.SAFE_FORWARD_CELLS + 1):
+			if spot == rules.snake.head + rules.snake.direction * distance:
+				return false
+	return not check_escape or _has_escape_with(occupied, rules, Balance.ESCAPE_MIN_STEPS)
+
+
+func _segments_for_path(path: Array[Vector2i]) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if path.size() < (Balance.SEGMENT_COUNT - 1) * Balance.SEGMENT_PATH_SPACING + 1:
+		return result
+	for index in range(Balance.SEGMENT_COUNT):
+		var path_index: int = index * Balance.SEGMENT_PATH_SPACING
+		var direction: Vector2i = path[path_index] - path[path_index + 1] if path_index + 1 < path.size() else path[path_index - 1] - path[path_index]
+		var old: Dictionary = segments[index] if index < segments.size() else {}
+		result.append({"cell": path[path_index], "heading": direction,
+			"previous_cell": old.get("cell", path[path_index]),
+			"previous_heading": old.get("heading", direction), "index": index})
+	return result
+
+
+func _path_geometry_is_valid(path: Array[Vector2i], rules) -> bool:
+	return Navigation.geometry_is_valid(path, rules.board.columns, rules.board.rows)
+
+
+func _candidate_path(direction: Vector2i, rules, allow_snake: bool = false) -> Array[Vector2i]:
+	var proposed: Array[Vector2i] = []
+	if head_path.is_empty() or not CARDINALS.has(direction) or direction == -heading:
+		return proposed
+	proposed = head_path.duplicate()
+	proposed.push_front(head_path[0] + direction)
+	proposed.pop_back()
+	if not _path_geometry_is_valid(proposed, rules):
+		return []
+	var body: Array[Vector2i] = _cells_for_segments(_segments_for_path(proposed))
+	for spot: Vector2i in body:
+		if external_reserved.has(spot) or (not allow_snake and rules.snake.cells.has(spot)):
+			return []
+	return proposed
+
+
+func _plan_step(rules) -> void:
+	if phase != "active":
+		return
+	if _manhattan(_route_target, rules.snake.head) > 3:
+		_route.clear()
+	if not _route.is_empty():
+		var cached: Array[Vector2i] = _candidate_path(_route[0] - cell, rules)
+		if not cached.is_empty() and _safe_new_hazard(_cells_for_segments(_segments_for_path(cached)), rules, true):
+			_announce_path(cached)
+			return
+		_route.clear()
+	var choices: Array[Vector2i] = [heading, Vector2i(-heading.y, heading.x), Vector2i(heading.y, -heading.x)]
+	var first_directions: Array[Vector2i] = []
+	for direction: Vector2i in choices:
+		var proposed: Array[Vector2i] = _candidate_path(direction, rules)
+		if not proposed.is_empty() and _safe_new_hazard(_cells_for_segments(_segments_for_path(proposed)), rules, true):
+			first_directions.append(direction)
+	if not first_directions.is_empty():
+		var blocked: Dictionary = {}
+		for spot: Vector2i in rules.snake.cells + external_reserved:
+			blocked[spot] = true
+		var planned: Dictionary = Navigation.find_route(head_path, heading, rules.snake.head,
+			rules.board.columns, rules.board.rows, blocked, first_directions, _recent_heads)
+		_navigation_expanded = int(planned["expanded"])
+		_route.assign(planned["route"].slice(0, Balance.NAVIGATION_CACHE_STEPS))
+		_route_target = rules.snake.head
+		if not _route.is_empty():
+			var selected: Array[Vector2i] = _candidate_path(_route[0] - cell, rules)
+			if not selected.is_empty():
+				_announce_path(selected)
+				return
+	next_cell = cell
+	_next_head_path = head_path.duplicate()
+	next_segments = segments.duplicate(true)
+	_failed_steps += 1
+	if _failed_steps >= Balance.STUCK_FAILED_STEPS:
+		_begin_recovery()
+
+
+func _announce_path(path: Array[Vector2i]) -> void:
+	_next_head_path = path
+	next_cell = path[0]
+	next_segments = _segments_for_path(path)
+
+
+func _commit_step(rules) -> bool:
+	if next_cell == cell or next_cell == NO_CELL or _manhattan(next_cell, cell) != 1:
+		return false
+	# The exact complete next body was announced for a full movement interval.
+	# Its arrival may catch any Snake segment; never choose a fresh route here.
+	var direction: Vector2i = next_cell - cell
+	var proposed: Array[Vector2i] = _candidate_path(direction, rules, true)
+	if proposed.is_empty() or proposed != _next_head_path:
+		_route.clear()
+		return false
+	var proposed_body: Array[Vector2i] = _cells_for_segments(_segments_for_path(proposed))
+	var warned_contact: bool = false
+	for spot: Vector2i in proposed_body:
+		if rules.snake.cells.has(spot):
+			warned_contact = true
+			break
+	# A player deliberately entering the visible incoming body is still hit.
+	# Otherwise every changed FIFO/body/attack combination is checked again;
+	# arrival never closes a newly formed last exit just because planning passed.
+	if not warned_contact and not _safe_new_hazard(proposed_body, rules, true):
+		_route.clear()
+		return false
+	previous_segments = segments.duplicate(true)
+	head_path = proposed
+	segments = next_segments.duplicate(true)
+	heading = direction
+	cell = head_path[0]
+	_failed_steps = 0
+	_last_progress_round_seconds = round_elapsed_seconds
+	_recent_heads.append(cell)
+	while _recent_heads.size() > Balance.NAVIGATION_RECENT_CELLS:
+		_recent_heads.pop_front()
+	if not _route.is_empty() and _route[0] == cell:
+		_route.pop_front()
+	else:
+		_route.clear()
+	return true
+
+
+func _begin_recovery() -> void:
+	if phase != "active":
+		return
+	phase = "retreating"
+	_retreat_left = Balance.RECOVERY_RETREAT_SECONDS
+	_recovery_count += 1
+	attacks.clear()
+	_route.clear()
+	next_cell = cell
+	next_segments = segments.duplicate(true)
+	_next_head_path = head_path.duplicate()
+	_refresh_boundary()
+
+
+func _tick_attack_planning(delta: float, rules) -> void:
+	if boss_phase >= 2:
+		_laser_left = maxf(0.0, _laser_left - delta)
+		if _laser_left <= EPSILON:
+			_plan_laser(rules)
+			_laser_left = Balance.LASER_PHASE_TWO_INTERVAL_SECONDS if boss_phase == 2 else Balance.LASER_PHASE_THREE_INTERVAL_SECONDS
+	if boss_phase == 3:
+		_block_left = maxf(0.0, _block_left - delta)
+		if _block_left <= EPSILON:
+			_plan_blocks(rules)
+			_block_left = Balance.BLOCK_INTERVAL_SECONDS
+
+
+func _plan_laser(rules) -> bool:
+	var count: int = 0
+	for attack: Dictionary in attacks:
+		if attack["kind"] == "boss_laser":
+			count += 1
+	if count >= Balance.LASER_MAX_COUNT or cell == NO_CELL:
+		return false
+	var origin: Vector2i = cell + Vector2i.ONE
+	var choices: Array[Vector2i] = CARDINALS.duplicate()
+	choices.sort_custom(func(a: Vector2i, b: Vector2i): return _manhattan(origin + a * 4, rules.snake.head) < _manhattan(origin + b * 4, rules.snake.head))
+	for direction: Vector2i in choices:
+		var proposed: Array[Vector2i] = []
+		var cursor: Vector2i = origin + direction * 2
+		while rules.board.contains(cursor):
+			proposed.append(cursor)
+			cursor += direction
+		if proposed.is_empty() or not _attack_cells_available(proposed, rules) or not _safe_new_hazard(proposed, rules):
+			continue
+		_add_attack("boss_laser", proposed, origin, direction, Balance.LASER_WARNING_SECONDS, Balance.LASER_ACTIVE_SECONDS)
+		return true
+	return false
+
+
+func _plan_blocks(rules) -> bool:
+	var total: int = 0
+	for attack: Dictionary in attacks:
+		if attack["kind"] == "boss_block":
+			total += attack["cells"].size()
+	var patch_cells: int = Balance.BLOCK_PATCH_SIZE * Balance.BLOCK_PATCH_SIZE
+	if total + patch_cells > Balance.BLOCK_MAX_CELLS:
+		return false
+	for attempt in range(Balance.BLOCK_PATTERN_ATTEMPTS):
+		var anchor: Vector2i = rules.snake.head + rules.snake.direction * 3 + Vector2i(
+			_random.randi_range(-Balance.BLOCK_TARGET_RADIUS, Balance.BLOCK_TARGET_RADIUS),
+			_random.randi_range(-Balance.BLOCK_TARGET_RADIUS, Balance.BLOCK_TARGET_RADIUS))
+		var proposed: Array[Vector2i] = []
+		for y in range(Balance.BLOCK_PATCH_SIZE):
+			for x in range(Balance.BLOCK_PATCH_SIZE):
+				proposed.append(anchor + Vector2i(x, y))
+		if not _attack_cells_available(proposed, rules, true) or not _safe_new_hazard(proposed, rules):
+			continue
+		_add_attack("boss_block", proposed, cell + Vector2i.ONE, Vector2i.ZERO,
+			Balance.BLOCK_WARNING_SECONDS, Balance.BLOCK_ACTIVE_SECONDS)
+		return true
+	return false
+
+
+func _attack_cells_available(proposed: Array[Vector2i], rules, exclude_body: bool = false) -> bool:
+	var own_body: Array[Vector2i] = []
+	if exclude_body:
+		own_body.assign(body_cells_at(cell))
+	for spot: Vector2i in proposed:
+		if not rules.board.contains(spot) or rules.snake.cells.has(spot) or spot == rules.food or external_reserved.has(spot) or own_body.has(spot):
+			return false
+		for attack: Dictionary in attacks:
+			if attack["cells"].has(spot):
+				return false
+	return true
+
+
+func _add_attack(kind: String, proposed: Array[Vector2i], origin: Vector2i, axis: Vector2i,
+		warning: float, duration: float) -> void:
+	attacks.append({"id": _next_attack_id, "kind": kind, "cells": proposed.duplicate(),
+		"origin": origin, "axis": axis, "phase": "warning", "remaining": warning,
+		"duration": duration, "warning_duration": warning})
+	_next_attack_id += 1
+
+
+func _tick_attacks(delta: float, rules) -> void:
+	for index in range(attacks.size() - 1, -1, -1):
+		var attack: Dictionary = attacks[index]
+		attack["remaining"] = maxf(0.0, float(attack["remaining"]) - delta)
+		if float(attack["remaining"]) > EPSILON:
+			continue
+		if attack["phase"] == "active":
+			attacks.remove_at(index)
+			continue
+		var proposed: Array[Vector2i] = []
+		proposed.assign(attack["cells"])
+		# Never move a telegraph to another row, activate beneath a newly arrived
+		# body or combine individually safe attacks into an inescapable enclosure.
+		if not _safe_new_hazard(proposed, rules, false, int(attack["id"])):
+			attacks.remove_at(index)
+			continue
+		attack["phase"] = "active"
+		attack["remaining"] = float(attack["duration"])
+		# A freshly active group keeps its complete lifetime even after a hitch.
+
+
+func _safe_new_hazard(proposed: Array[Vector2i], rules, moving_body: bool = false, own_attack_id: int = -1) -> bool:
+	# The current tail remains dangerous until the announced arrival. Keeping
+	# both footprints is conservative and cannot invent an early tail escape.
+	var hazards: Array[Vector2i] = body_cells_at(cell)
+	if not moving_body:
+		_append_cells(hazards, _cells_for_segments(next_segments))
+	var horizon_seconds: float = maxf(Balance.LASER_WARNING_SECONDS + Balance.LASER_ACTIVE_SECONDS,
+		Balance.BLOCK_WARNING_SECONDS + Balance.BLOCK_ACTIVE_SECONDS)
+	for attack: Dictionary in attacks:
+		if int(attack["id"]) != own_attack_id:
+			_append_cells(hazards, attack["cells"])
+		var remaining: float = float(attack["remaining"])
+		if attack["phase"] == "warning":
+			remaining += float(attack["duration"])
+		horizon_seconds = maxf(horizon_seconds, remaining)
+	for spot: Vector2i in proposed:
+		if not rules.board.contains(spot) or rules.snake.cells.has(spot) or external_reserved.has(spot):
+			return false
+		if not hazards.has(spot):
+			hazards.append(spot)
+	var horizon: int = maxi(Balance.ESCAPE_MIN_STEPS, ceili(horizon_seconds / _player_step_seconds))
+	return _has_escape_with(hazards, rules, horizon)
+
+
+func _has_escape_with(hazards: Array[Vector2i], rules, steps: int) -> bool:
+	if rules.snake.cells.is_empty():
+		return false
+	var blocked: Dictionary = {}
+	for spot: Vector2i in hazards + external_danger:
+		blocked[spot] = true
+	if not Navigation.escape_region_is_open(rules.snake.head, rules.snake.cells.size(), blocked,
+		rules.board.columns, rules.board.rows):
+		return false
+	var budget: Array[int] = [Balance.ESCAPE_SEARCH_LIMIT]
+	_escape_seen.clear()
+	return _search_escape(rules.snake.cells, rules.snake.direction, steps, blocked,
+		rules.food, false, rules, budget, rules.queued_turns(), 0)
+
+
+func _search_escape(body: Array[Vector2i], direction: Vector2i, steps: int,
+		hazards: Dictionary, food: Vector2i, ate: bool, rules, budget: Array[int],
+		planned: Array[Vector2i], step_index: int) -> bool:
+	if steps <= 0:
+		return Navigation.terminal_space_is_usable(body, hazards, rules.board.columns, rules.board.rows)
+	budget[0] -= 1
+	if budget[0] <= 0:
+		return false
+	var key: Vector2i = Vector2i(hash(body), steps)
+	if _escape_seen.has(key):
+		return false
+	_escape_seen[key] = true
+	var choices: Array[Vector2i] = [direction, Vector2i(-direction.y, direction.x), Vector2i(direction.y, -direction.x)]
+	if step_index < planned.size():
+		choices.assign([planned[step_index]])
+	for next_direction: Vector2i in choices:
+		var target: Vector2i = body[0] + next_direction
+		if not rules.board.contains(target) or hazards.has(target):
+			continue
+		var growing: bool = not ate and target == food
+		var occupied: Array[Vector2i] = body.duplicate()
+		if not growing:
+			occupied.pop_back()
+		if occupied.has(target):
+			continue
+		occupied.push_front(target)
+		if _search_escape(occupied, next_direction, steps - 1, hazards, food,
+			ate or growing, rules, budget, planned, step_index + 1):
+			return true
+	return false
+
+
+func _cells_for_segments(parts: Array[Dictionary]) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	var seen: Dictionary = {}
+	for part: Dictionary in parts:
+		var anchor: Vector2i = part["cell"]
+		for y in range(Balance.SEGMENT_SIZE):
+			for x in range(Balance.SEGMENT_SIZE):
+				var spot: Vector2i = anchor + Vector2i(x, y)
+				if not seen.has(spot):
+					seen[spot] = true
+					result.append(spot)
+	return result
+
+
+func body_cells_at(anchor: Vector2i, _heading_override: Vector2i = Vector2i.ZERO) -> Array[Vector2i]:
+	if anchor == NO_CELL or segments.is_empty():
+		return []
+	if anchor == next_cell and next_cell != cell:
+		return _cells_for_segments(next_segments)
+	var result: Array[Vector2i] = _cells_for_segments(segments)
+	if anchor != cell:
+		for index in range(result.size()):
+			result[index] += anchor - cell
+	return result
+
+
+func body_is_lethal() -> bool:
+	return phase == "active" and not segments.is_empty()
+
+
+func warning_cells() -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	if phase in ["intro", "spawn_warning"]:
+		result.assign(body_cells_at(cell))
+	elif phase == "active":
+		var current: Array[Vector2i] = body_cells_at(cell)
+		for spot: Vector2i in _cells_for_segments(next_segments):
+			if not current.has(spot):
+				result.append(spot)
+	for attack: Dictionary in attacks:
+		if attack["phase"] == "warning":
+			_append_cells(result, attack["cells"])
+	return result
+
+
+func danger_cells() -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	if body_is_lethal():
+		result.assign(body_cells_at(cell))
+	if phase != "active":
+		return result
+	for attack: Dictionary in attacks:
+		if attack["phase"] == "active":
+			_append_cells(result, attack["cells"])
+	return result
+
+
+func reserved_cells() -> Array[Vector2i]:
+	if phase in ["finished", "retreating"]:
+		return []
+	var result: Array[Vector2i] = body_cells_at(cell)
+	_append_cells(result, _cells_for_segments(next_segments))
+	for attack: Dictionary in attacks:
+		_append_cells(result, attack["cells"])
+	return result
+
+
+func hits_snake(cells: Array[Vector2i]) -> bool:
+	for spot: Vector2i in danger_cells():
+		if cells.has(spot):
+			return true
+	return false
+
+
+func status_at(_head: Vector2i) -> Dictionary:
+	return {"frost": false, "web": false}
+
+
+func _refresh_boundary() -> void:
+	var boundary: float = INF
+	if phase in ["waiting", "spawn_warning"]:
+		boundary = maxf(EPSILON, _spawn_left)
+	elif phase == "retreating":
+		boundary = maxf(EPSILON, _retreat_left)
+	elif phase == "active":
+		boundary = maxf(EPSILON, _move_left)
+		if boss_phase >= 2:
+			boundary = minf(boundary, maxf(EPSILON, _laser_left))
+		if boss_phase == 3:
+			boundary = minf(boundary, maxf(EPSILON, _block_left))
+		for attack: Dictionary in attacks:
+			boundary = minf(boundary, maxf(EPSILON, float(attack["remaining"])))
+		var next_phase_at: float = Balance.PHASE_TWO_ELAPSED_SECONDS if boss_phase == 1 else Balance.PHASE_THREE_ELAPSED_SECONDS
+		if boss_phase < 3:
+			boundary = minf(boundary, maxf(EPSILON, next_phase_at - round_elapsed_seconds))
+	phase_left = boundary if is_finite(boundary) else 0.0
+
+
+func snapshot() -> Dictionary:
+	var lasers: Array[Dictionary] = []
+	var blocks: Array[Dictionary] = []
+	var effects: Array[Dictionary] = []
+	for attack: Dictionary in attacks:
+		if attack["kind"] == "boss_laser":
+			lasers.append(attack.duplicate(true))
+		else:
+			blocks.append(attack.duplicate(true))
+		for spot: Vector2i in attack["cells"]:
+			effects.append({"cell": spot, "kind": attack["kind"], "phase": attack["phase"],
+				"remaining": attack["remaining"], "duration": attack["duration"],
+				"warning_duration": attack["warning_duration"], "origin": attack["origin"],
+				"axis": attack["axis"], "id": attack["id"]})
+	return {"enemy_id": enemy_id, "phase": "finished" if phase == "retreating" else phase, "boss_phase": boss_phase,
+		"cell": cell, "next_cell": next_cell, "heading": heading,
+		"next_heading": next_cell - cell if next_cell != cell else heading,
+		"time": time, "round_elapsed_seconds": round_elapsed_seconds,
+		"phase_changed_at": _phase_changed_at, "phase_left": phase_left,
+		"body_lethal": body_is_lethal(), "body_cells": body_cells_at(cell),
+		"body_cells_union": body_cells_at(cell), "next_body_cells": _cells_for_segments(next_segments),
+		"footprint_size": body_size, "head_path": head_path.duplicate(),
+		"segments": segments.duplicate(true), "previous_segments": previous_segments.duplicate(true),
+		"next_segments": next_segments.duplicate(true), "attacks": attacks.duplicate(true),
+		"lasers": lasers, "blocks": blocks, "effect_cells": effects,
+		"move_seconds": _move_seconds, "step_seconds": _move_seconds,
+		"move_progress": clampf(1.0 - _move_left / _move_seconds, 0.0, 1.0),
+		"navigation_state": phase, "navigation_route": _route.duplicate(),
+		"navigation_expanded": _navigation_expanded, "navigation_failed_steps": _failed_steps,
+		"recovery_count": _recovery_count, "recovery_active": phase == "retreating",
+		"finish_progress": clampf(1.0 - _retreat_left / Balance.RECOVERY_RETREAT_SECONDS, 0.0, 1.0) if phase == "retreating" else 0.0,
+		"warning_cells": warning_cells(), "danger_cells": danger_cells(),
+		"teleport_target": NO_CELL, "attack_axis": heading}
+
+
+func _append_cells(target: Array[Vector2i], source: Array) -> void:
+	for spot: Vector2i in source:
+		if not target.has(spot):
+			target.append(spot)
+
+
+func _manhattan(first: Vector2i, second: Vector2i) -> int:
+	return absi(first.x - second.x) + absi(first.y - second.y)

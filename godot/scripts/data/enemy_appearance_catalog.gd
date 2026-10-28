@@ -6,6 +6,8 @@ const ENEMY_IDS := ["mine", "beetle", "chaser", "bomb", "thief",
 	"frost", "laser", "teleport", "spider", "poison",
 	"electric_beetle", "projectile_hunter", "rammer", "shadow_snake", "illusionist",
 	"arsonist", "gravity_core", "summoner"]
+## Bosses remain separate from the eighteen normal round opponents.
+const BOSS_IDS := ["machine_worm", "chaos_hydra"]
 const BACKGROUND_IDS := ["classic", "garden", "starlight", "paper", "dusk", "lagoon"]
 const ENEMY_LABELS := {
 	"mine": "Stachelmine", "beetle": "Wanderkäfer", "chaser": "Verfolger",
@@ -15,6 +17,8 @@ const ENEMY_LABELS := {
 	"electric_beetle": "Elektrokäfer", "projectile_hunter": "Projektiljäger",
 	"rammer": "Rammbock", "shadow_snake": "Schatten-Schlange", "illusionist": "Illusionist",
 	"arsonist": "Brandstifter", "gravity_core": "Gravitationskern", "summoner": "Beschwörer",
+	"machine_worm": "Maschinenwurm",
+	"chaos_hydra": "Chaos-Hydra",
 }
 const WORLDS := {
 	"classic": {"label": "Cyber Neon", "body": Color("3ca9be"),
@@ -37,6 +41,22 @@ const WORLDS := {
 		"motif": "marine"},
 }
 const VARIANTS := {
+	"chaos_hydra": {
+		"classic": {"design": "cyber_trinity_dragon", "label": "Neon-Dreifaltigkeitsdrache"},
+		"garden": {"design": "ancient_jungle_hydra", "label": "Uralte Dschungelhydra"},
+		"starlight": {"design": "cosmic_crown_hydra", "label": "Kosmische Kronenhydra"},
+		"paper": {"design": "pixel_overlord_hydra", "label": "Pixel-Endboss-Hydra"},
+		"dusk": {"design": "obsidian_demon_hydra", "label": "Obsidian-Lavahydra"},
+		"lagoon": {"design": "abyssal_tentacle_hydra", "label": "Biolumineszente Tiefseehydra"},
+	},
+	"machine_worm": {
+		"classic": {"design": "titan_robot_worm", "label": "Neon-Titanenwurm"},
+		"garden": {"design": "armored_centipede", "label": "Gepanzerter Riesentausendfüssler"},
+		"starlight": {"design": "alien_engine_worm", "label": "Mechanischer Weltraumwurm"},
+		"paper": {"design": "pixel_mech_worm", "label": "Pixel-Mech-Wurm"},
+		"dusk": {"design": "molten_plate_worm", "label": "Glühender Panzer-Lavawurm"},
+		"lagoon": {"design": "abyssal_mech_eel", "label": "Mechanischer Tiefsee-Aal"},
+	},
 	"mine": {
 		"classic": {"design": "electro_mine", "label": "Elektronische Mine"},
 		"garden": {"design": "thorn_flower", "label": "Stachelblüte"},
