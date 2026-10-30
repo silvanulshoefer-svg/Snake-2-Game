@@ -23,6 +23,7 @@ const Catalog = preload("res://scripts/data/appearance_catalog.gd")
 const Preview = preload("res://scripts/ui/appearance_preview.gd")
 const SnakeArt = preload("res://scripts/presentation/snake_art.gd")
 const AppleIcon = preload("res://scripts/ui/apple_counter_icon.gd")
+const ShopView = preload("res://scripts/ui/power_up_shop_view.gd")
 # ROUND_TEST_TOOLS: temporary helper; remove this preload and the menu hook.
 const RoundTestTools = preload("res://scripts/dev/round_test_tools.gd")
 
@@ -64,6 +65,7 @@ var _footer_label: Label
 var _hud_backings: Array[Rect2] = []
 var _transition_tween: Tween
 var _overlay_nodes: Array[Control] = []
+var shop_view: Control
 var score_feedback: float = 0.0:
 	set(value):
 		score_feedback = value
@@ -116,6 +118,7 @@ func show_screen(screen: String, data: Dictionary) -> void:
 	_hud_backings.clear()
 	_footer_label = null
 	_overlay_nodes.clear()
+	shop_view = null
 	color_picker = null
 	_color_label = null
 	_custom_color_text = null
@@ -136,7 +139,7 @@ func show_screen(screen: String, data: Dictionary) -> void:
 		"boss_intro":
 			_hud()
 			_boss_intro_menu()
-		"final_boss_finish":
+		"boss_finish", "final_boss_finish":
 			_hud()
 		"pause":
 			_hud()
@@ -150,6 +153,8 @@ func show_screen(screen: String, data: Dictionary) -> void:
 		"round_complete":
 			_hud()
 			_round_complete_menu()
+		"shop":
+			_shop_menu()
 		"victory":
 			_hud()
 			_victory_menu()
@@ -188,6 +193,8 @@ func show_screen(screen: String, data: Dictionary) -> void:
 			initial = "restart" if _is_roguelike() or bool(_data.get("saved", false)) else "name"
 		"round_complete":
 			initial = "next_round"
+		"shop":
+			initial = "next_round"
 		"victory":
 			initial = "restart"
 		"highscores":
@@ -222,7 +229,7 @@ func _draw() -> void:
 		_draw_menu_backdrop()
 	elif _screen in ["boss_intro", "pause", "game_over", "round_complete", "victory"]:
 		draw_rect(_canvas_rect, Color(0.016, 0.025, 0.065, 0.52 if _screen == "boss_intro" else 0.82))
-	if _screen in ["playing", "boss_intro", "final_boss_finish", "dying", "pause", "game_over", "round_complete", "victory"]:
+	if _screen in ["playing", "boss_intro", "boss_finish", "final_boss_finish", "dying", "pause", "game_over", "round_complete", "victory"]:
 		# Detailed environments may extend behind the HUD, but these quiet
 		# backings stay outside the unchanged local gameplay rectangle.
 		var backing: StyleBoxFlat = _style(Color(0.026, 0.045, 0.085, 0.95), 14, BORDER)
@@ -593,6 +600,9 @@ func set_viewport_layout(canvas_rect: Rect2, board_rect: Rect2) -> void:
 
 
 func _apply_viewport_layout() -> void:
+	if shop_view != null and is_instance_valid(shop_view):
+		_place(shop_view, _canvas_rect)
+		return
 	if _hud_root == null or not is_instance_valid(_hud_root):
 		return
 	_hud_backings.clear()
@@ -756,6 +766,35 @@ func _round_complete_menu() -> void:
 	_button(actions, "main", "Hauptmenü", 50)
 	_label(_content, "Es geht erst weiter, wenn du bereit bist.", Rect2(120, 551, 496, 24),
 		13, MUTED, false, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _shop_menu() -> void:
+	shop_view = ShopView.new()
+	shop_view.name = "PowerUpShop"
+	_content.add_child(shop_view)
+	shop_view.action_requested.connect(func(action: String) -> void: action_requested.emit(action))
+	update_shop_context(_data)
+	shop_view.play_entry()
+
+
+func update_shop_context(data: Dictionary) -> void:
+	if _screen != "shop" or shop_view == null or not is_instance_valid(shop_view):
+		return
+	var previous_focus: Control = get_viewport().gui_get_focus_owner()
+	_data.merge(data, true)
+	shop_view.update_shop(_data)
+	action_buttons = shop_view.action_buttons.duplicate()
+	_focus_controls.assign(shop_view.focus_controls)
+	_wire_focus()
+	if is_instance_valid(previous_focus) and previous_focus is BaseButton and previous_focus.disabled:
+		_focus_default("next_round", "shop")
+	_apply_viewport_layout()
+
+
+func close_shop(callback: Callable) -> bool:
+	if _screen != "shop" or shop_view == null or not is_instance_valid(shop_view):
+		return false
+	return shop_view.play_close(callback)
 
 
 func _roguelike_game_over_menu() -> void:
@@ -1273,6 +1312,8 @@ func _appearance_row(kind: String, identifiers: Array, skin_id: String, backgrou
 
 
 func _database_warning() -> void:
+	if _screen == "shop":
+		return
 	if _is_roguelike() and _screen in ["playing", "dying", "pause", "game_over", "round_complete", "victory"]:
 		return
 	var message: String = str(_data.get("database_error", ""))
@@ -1306,12 +1347,16 @@ func _database_warning() -> void:
 
 
 func _footer() -> void:
+	if _screen == "shop":
+		return
 	var text: String = "↑ ↓ / Tab  Auswählen     ·     Enter  Bestätigen     ·     ESC  Zurück"
 	match _screen:
 		"main":
 			text = "↑ ↓ / Tab  Auswählen     ·     Enter  Bestätigen"
 		"playing":
 			text = "WASD / Pfeiltasten  Bewegen     ·     ESC / P  Pause"
+		"boss_finish":
+			text = "MASCHINENWURM BESIEGT  ·  Abschluss läuft  ·  ESC / P  Pause"
 		"final_boss_finish":
 			text = "CHAOS-HYDRA AUFGELÖST  ·  Finale läuft  ·  ESC / P  Pause"
 		"dying":
@@ -1406,7 +1451,11 @@ func _focus_default(identifier: String, for_screen: String) -> void:
 		target = color_picker
 	else:
 		target = action_buttons.get(identifier)
-	if target != null and is_instance_valid(target) and target.is_visible_in_tree():
+	# A fast Next action can start the shop's close transition before this
+	# deferred callback runs. The closing button has already relinquished focus.
+	if target != null and is_instance_valid(target) and target.is_visible_in_tree() \
+			and target.focus_mode != Control.FOCUS_NONE \
+			and not (target is BaseButton and target.disabled):
 		target.grab_focus()
 		if target is LineEdit:
 			var field := target as LineEdit

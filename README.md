@@ -2,6 +2,16 @@
 
 Robin und Silvan entwickeln als Zweiergruppe für den Informatikunterricht eine Snake-Adaption. Das Spiel entsteht von Grund auf neu; ein bestehendes Open-Source-Spiel wird nicht übernommen. OpenAI Codex unterstützt als KI-Agent und übernimmt den grössten Teil der Programmierung. Das Team hat wenig Programmiererfahrung; Aufbau und Änderungen sollen deshalb verständlich und nachvollziehbar bleiben. Robin und Silvan prüfen das Grundspiel gemeinsam; weitere Zuständigkeiten sind offen. Tatsächliche menschliche Beiträge und KI-Einsatz werden getrennt dokumentiert.
 
+## Godot: Warnanzeigen, Elektrozone und Fake-Äpfel
+
+Anpassung vom **30.10.2026**: Gewöhnliche Gegner- und Bossbewegungen zeigen keine Zielraster, roten Körper-Kollisionsrahmen oder Richtungspfeile mehr. Gegner und flüssige Animationen bleiben sichtbar, Kollisionen unverändert. Spezialangriffe werden weiterhin gelb angekündigt, auch Rammbockbahnen, Projektile, Laser und Bossangriffe. Der Elektrokäfer entlädt eine maximal6×6 grosse Zone inklusive seines2×2-Körpers. Fake-Äpfel ziehen einmalig einen Guthabenapfel ab, minimal0, ohne Länge oder Punkte zu verändern. Details: [godot/ENEMIES.md](godot/ENEMIES.md); Prüfungen und Grenzen: [godot/TESTING.md](godot/TESTING.md).
+
+## Godot: Power-up-Shop als Grundlage
+
+Neu vom **30.10.2026**: Nach überlebten Runden1–19 öffnet der **POWER-UP-SHOP**, nach Boss10 erst nach dessen bestehender Abschlussanimation. Der Shop hält das Spiel an, zeigt das vorhandene Apfelguthaben und besitzt drei feste Angebotsplätze sowie eine Besitzübersicht. **Nächste Runde** funktioniert ohne Kauf; es gibt kein Neuwürfeln. Nach20 bleibt der finale Sieg, Classic ohne Shop.
+
+Der echte Pool ist bewusst leer: **Noch keine Power-ups verfügbar**. Konkrete Wirkungen, Preise und maximale Stufen entscheidet der Nutzer später. Resource-Definitionen, gewichtete Seltenheiten (Gewöhnlich54,95%, Selten30%, Episch12%, Legendär3%, Galaktisch0,05%), einmalige Käufe, Stufen/Ladungen und Runreset sind vorbereitet. Anleitung und Dateien: [godot/SHOP.md](godot/SHOP.md); tatsächliche Prüfungen und Grenzen: [godot/TESTING.md](godot/TESTING.md). Keine neuen Spielwirkungen, Speicherdateien oder Git-Veröffentlichung für diesen Auftrag.
+
 ## Godot: Chaos-Hydra – Finale in Runde 20
 
 **Freigabe vom28.10.2026:** «commit push and merge» bestätigt gemäss AGENTS die allgemeine menschliche Prüfung/Zufriedenheit mit beiden Bosskämpfen und der Wurmreparatur und beauftragt deren Veröffentlichung (GIT-09). BOSS-04/HYDRA-04/WORM-03 sind für diese allgemeine Abnahme abgeschlossen; konkrete Prüfpersonen, Geräte, Dauer oder einzelne Methoden wurden nicht mitgeteilt.
@@ -30,7 +40,7 @@ Unter **Einstellungen → Grafik & Anzeige** stehen Fenster, randloses und unter
 
 Klickt im Hauptmenü auf das gesamte **SNAKE-Banner** mit der Schlange, um **Klassisch** oder **Roguelike (20 Runden)** auszuwählen. Die Auswahl ist markiert und führt zurück ins Hauptmenü. Dort zeigt das Banner den gewählten Modus; **Spielen** startet ihn. Das Banner ist auch per Tastatur erreichbar. Die Auswahl bleibt in der vorhandenen `user://appearance.cfg` unter `[game] mode` gespeichert; ältere Dateien starten weiterhin klassisch. Bei einem Speicherfehler gilt die Auswahl für die Sitzung und eine Meldung informiert darüber.
 
-Der klassische Modus und seine SQLite-Highscores bleiben erhalten. Im Roguelike überlebt ihr genau20 zeitgesteuerte Runden. Alle normalen Runden1–9 und11–19 enthalten jeweils einen eigenen Gegnertyp; Runde10 enthält den Maschinenwurm und Runde20 die Chaos-Hydra. Shop und Power-ups sind noch nicht enthalten. Ein **roter Apfel** kennzeichnet die Rundenäpfel, eine **goldene Apfelmünze** das Guthaben, sowohl im HUD als auch auf dem Rundenabschluss.
+Der klassische Modus und seine SQLite-Highscores bleiben erhalten. Im Roguelike überlebt ihr genau20 zeitgesteuerte Runden. Alle normalen Runden1–9 und11–19 enthalten jeweils einen eigenen Gegnertyp; Runde10 enthält den Maschinenwurm und Runde20 die Chaos-Hydra. Die Shopgrundlage ist integriert; konkrete Power-ups sind noch nicht enthalten. Ein **roter Apfel** kennzeichnet die Rundenäpfel, eine **goldene Apfelmünze** das Guthaben, sowohl im HUD als auch auf dem Rundenabschluss.
 
 | Runden | Dauer pro Runde |
 |---|---|
@@ -40,7 +50,7 @@ Der klassische Modus und seine SQLite-Highscores bleiben erhalten. Im Roguelike 
 | 11–19 | 00:40 |
 | 20 | 01:00 Chaos-Hydra; Timer erst nach dem Intro |
 
-Das HUD zeigt Runde, Countdown, Rundenäpfel und Apfelguthaben je nach Fensterformat oberhalb oder seitlich des Spielfelds. Jeder gefressene Apfel wächst wie bisher um ein Segment und erhöht beide Apfelzähler genau einmal. Pause mit **ESC/P** hält auch den Timer an. Bei **00:00** stoppt das Spiel und zeigt den Rundenabschluss. Dort könnt ihr beliebig lange bleiben; erst **Nächste Runde** startet weiter.
+Das HUD zeigt Runde, Countdown, Rundenäpfel und Apfelguthaben je nach Fensterformat oberhalb oder seitlich des Spielfelds. Jeder gefressene Apfel wächst wie bisher um ein Segment und erhöht beide Apfelzähler genau einmal. Pause mit **ESC/P** hält auch den Timer an. Bei **00:00** stoppt das Spiel und öffnet nach Runden1–19 den Shop (nach10 zuerst die bisherige harmlose Bossauflösung). Dort könnt ihr beliebig lange bleiben; erst **Nächste Runde** startet nach kurzem Schliessen weiter.
 
 Jede neue Runde beginnt mit der ursprünglichen Schlange aus **drei Segmenten**, Startrichtung rechts, gültiger Nahrung und leerem Eingabepuffer. Der Rundenapfelzähler startet bei null; das Guthaben bleibt im laufenden Durchlauf erhalten. Nach Runde 20 erscheint **SIEG!**, keine Runde 21. Eine Kollision beendet den gesamten Durchlauf mit der vorhandenen Todesanimation. **Neuer Durchlauf** beginnt wieder bei Runde 1 und Guthaben null, auch beim Neustart aus der Pause.
 
@@ -86,11 +96,11 @@ Alle Werte stehen in [enemy_balance.gd](godot/scripts/enemies/enemy_balance.gd).
 
 | Runde | Gegner | Verhalten |
 |---|---|---|
-| 12 | Elektrokäfer | Schneller 2×2-Körper. Hält beim Aufladen an und warnt 0,85 s vor dem umlaufenden elektrischen Ring; dieser ist 0,45 s tödlich. Körper und Ring ergeben maximal 4×4 Felder. |
+| 12 | Elektrokäfer | Schneller 2×2-Körper. Hält beim Aufladen an und warnt 0,85 s gelb vor einer6×6-Entladung inklusive Körper (zwei zusätzliche Felder je Seite). Maximal36 Felder, am Brettrand abgeschnitten;0,45 s elektrisch gefährlich. |
 | 13 | Projektiljäger | Beweglicher 2×2-Jäger. Markiert während 0,7 s seine vier möglichen Schussbahnen und zielt auf den aktuellen Kopf. Beim Schuss wird eine Rasterrichtung festgelegt; bis zu fünf eigenständig fliegende Geschosse verlassen am Rand das Brett. |
 | 14 | Rammbock | Drei Felder lang, zwei breit. Warnt eine Sekunde vor seiner Drehung und gesamten Sturmspur; stürmt dann bis zu neun Zellen mit festgelegter Richtung und erholt sich kurz. |
 | 15 | Schatten-Schlange | Eigene fünf Startsegmente, erkennbarer Kopf und Schwanz. Sucht Äpfel ungefähr im Spielertempo, wächst beim Fressen und erzeugt neue Nahrung. Ihr gesamter Körper ist tödlich; ihre Äpfel zählen nicht für euch. |
-| 16 | Illusionist | Langsamer 2×2-Körper erzeugt bis zu sechs falsche Äpfel mit violetter Aura. Kopfkontakt entfernt drei Schwanzsegmente bis mindestens Länge drei, ohne Punkte oder Guthaben zu verändern. Unberührte Fakes verschwinden nach 6,5 s. |
+| 16 | Illusionist | Langsamer 2×2-Körper erzeugt bis zu sechs falsche Äpfel mit violetter Aura. Kopfkontakt entfernt den Fake und zieht einmalig einen Guthabenapfel ab, minimal0; Länge und Punkte bleiben erhalten. Unberührte Fakes verschwinden nach6,5 s. |
 
 Alle fünf erhalten je sechs eigene Weltformen und passende Angriffszeichen. Die vorhandene **Teststart: Runde wählen**-Hilfe startet direkt die gewünschte Runde. Parameter, genaue Rasterregeln und Prüfanleitung: [godot/ENEMIES.md](godot/ENEMIES.md). Technische Ergebnisse: [godot/TESTING.md](godot/TESTING.md). Mit «commit push and merge» hat der Nutzer am 27.10.2026 den aktuellen Stand allgemein freigegeben (LATE-03/GIT-06). Konkrete Geräte, Dauer und Einzelmethoden wurden nicht mitgeteilt; die vorgeschlagenen Einzelprüfungen gelten dadurch nicht als nachgewiesen.
 

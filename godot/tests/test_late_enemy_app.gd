@@ -25,9 +25,9 @@ func run(tree: SceneTree) -> Dictionary:
 		"test_pause_freezes_each_late_actor_and_all_its_effect_timers",
 		"test_late_round_completion_cleans_every_effect_and_next_round",
 		"test_each_late_enemy_uses_the_existing_death_and_game_over_path",
-		"test_fake_apple_shrinks_three_preserving_score_wallet_and_fifo",
-		"test_fake_apple_respects_original_minimum_length",
-		"test_body_only_fake_contact_and_expired_fakes_never_shrink",
+		"test_fake_apple_debits_one_preserving_score_length_and_fifo",
+		"test_fake_apple_preserves_every_original_length",
+		"test_body_only_fake_contact_and_expired_fakes_never_debit",
 		"test_fake_contact_at_head_is_resolved_before_a_later_move",
 		"test_real_apple_still_grows_and_credits_once_in_every_late_round",
 		"test_shadow_apple_is_replaced_without_player_credit_or_double_theft",
@@ -67,6 +67,7 @@ func _new_app():
 	var app = MainScene.instantiate()
 	app.database_path = _path("sqlite3")
 	app.preferences_path = _path("cfg")
+	app.display_preferences_path = _path("display.cfg")
 	app.import_legacy_scores = false
 	app.automatic_ticks = false
 	app.death_duration = 0.05
@@ -185,9 +186,9 @@ func test_late_round_completion_cleans_every_effect_and_next_round() -> void:
 		elif number == 16:
 			_fake(app, Vector2i(6, 6))
 		_complete(app)
-		_expect(app.screen == "round_complete", "The ordinary round deadline still completes each late round.")
+		_expect(app.screen == "shop", "The ordinary round deadline still completes each late round.")
 		_empty(app, "Round completion clears every late body, shot, corridor and fake apple.")
-		app.activate("next_round")
+		await _next_round(app)
 		_expect(app.round_manager.round_number == number + 1 and app.rules.snake.cells.size() == 3, "Normal progression starts the next round with a fresh Snake.")
 		_expect(app.enemy_director.snapshot().enemy_id == Balance.enemy_id_for_round(number + 1), "The next round cannot inherit an old late actor or effect.")
 		await _dispose(app)
@@ -209,7 +210,7 @@ func test_each_late_enemy_uses_the_existing_death_and_game_over_path() -> void:
 		await _dispose(app)
 
 
-func test_fake_apple_shrinks_three_preserving_score_wallet_and_fifo() -> void:
+func test_fake_apple_debits_one_preserving_score_length_and_fifo() -> void:
 	var app = await _new_app()
 	_start(app, 16)
 	_safe_fixture(app)
@@ -222,16 +223,16 @@ func test_fake_apple_shrinks_three_preserving_score_wallet_and_fifo() -> void:
 	var destination: Vector2i = app.rules.snake.head + Vector2i.UP
 	_fake(app, destination)
 	app.advance(app.step_seconds())
-	_expect(app.rules.snake.head == destination and app.rules.snake.cells.size() == 5 and app.rules.snake.direction == Vector2i.UP, "Head pickup removes exactly three tail segments after the normal turn and grid step.")
-	_expect(app.rules.queued_turns() == [Vector2i.LEFT], "A shrink preserves remaining native FIFO turns in their original order.")
-	_expect(app.rules.score == 5 and app.round_manager.round_apples == 2 and app.round_manager.wallet.balance == 2, "A fake changes neither score, round apple counter nor wallet.")
-	_expect(app.enemy_director.enemy.fake_apples.is_empty() and app.board_view.visual_positions().size() == 5, "The consumed fake disappears and the visual Snake is synchronized to its shortened body.")
+	_expect(app.rules.snake.head == destination and app.rules.snake.cells.size() == 8 and app.rules.snake.direction == Vector2i.UP, "Head pickup keeps all eight segments after the normal turn and grid step.")
+	_expect(app.rules.queued_turns() == [Vector2i.LEFT], "A wallet penalty preserves remaining native FIFO turns in their original order.")
+	_expect(app.rules.score == 5 and app.round_manager.round_apples == 2 and app.round_manager.wallet.balance == 1, "A fake debits one available apple without changing score or round apple counter.")
+	_expect(app.enemy_director.enemy.fake_apples.is_empty() and app.board_view.visual_positions().size() == 8, "The consumed fake disappears while the visual Snake retains its full body.")
 	app.advance(app.step_seconds())
-	_expect(app.rules.snake.direction == Vector2i.LEFT and app.rules.snake.cells.size() == 5, "The following queued turn executes once without a repeated fake penalty.")
+	_expect(app.rules.snake.direction == Vector2i.LEFT and app.rules.snake.cells.size() == 8 and app.round_manager.wallet.balance == 1, "The following queued turn executes once without a repeated fake penalty.")
 	await _dispose(app)
 
 
-func test_fake_apple_respects_original_minimum_length() -> void:
+func test_fake_apple_preserves_every_original_length() -> void:
 	for length in [3, 4, 5, 6, 9]:
 		var app = await _new_app()
 		_start(app, 16)
@@ -239,22 +240,23 @@ func test_fake_apple_respects_original_minimum_length() -> void:
 		_snake_length(app, length)
 		_fake(app, app.rules.snake.head + Vector2i.RIGHT)
 		app.advance(app.step_seconds())
-		_expect(app.rules.snake.cells.size() == maxi(3, length - 3) and app.screen == "playing", "A fake may remove three segments but never cross the original minimum length three.")
+		_expect(app.rules.snake.cells.size() == length and app.screen == "playing" and app.round_manager.wallet.balance == 0, "A fake at zero balance leaves every original Snake length intact and cannot create debt.")
 		await _dispose(app)
 
 
-func test_body_only_fake_contact_and_expired_fakes_never_shrink() -> void:
+func test_body_only_fake_contact_and_expired_fakes_never_debit() -> void:
 	var app = await _new_app()
 	_start(app, 16)
 	_safe_fixture(app)
 	_snake_length(app, 8)
+	app.round_manager.wallet.balance = 3
 	_fake(app, app.rules.snake.cells[3])
 	app.advance(0.01)
-	_expect(app.rules.snake.cells.size() == 8 and app.enemy_director.enemy.fake_apples.size() == 1, "Only head contact consumes a fake; middle-body overlap does nothing.")
+	_expect(app.rules.snake.cells.size() == 8 and app.enemy_director.enemy.fake_apples.size() == 1 and app.round_manager.wallet.balance == 3, "Only head contact consumes a fake; middle-body overlap cannot debit the wallet.")
 	app.enemy_director.enemy.fake_apples.clear()
 	_fake(app, app.rules.snake.head + Vector2i.RIGHT, 0.02)
 	app.advance(app.step_seconds())
-	_expect(app.rules.snake.cells.size() == 8 and app.enemy_director.enemy.fake_apples.is_empty(), "A fake that expires before the incoming movement tick cannot shrink the Snake.")
+	_expect(app.rules.snake.cells.size() == 8 and app.enemy_director.enemy.fake_apples.is_empty() and app.round_manager.wallet.balance == 3, "A fake that expires before the incoming movement tick cannot debit the wallet or change length.")
 	await _dispose(app)
 
 
@@ -263,10 +265,11 @@ func test_fake_contact_at_head_is_resolved_before_a_later_move() -> void:
 	_start(app, 16)
 	_safe_fixture(app)
 	_snake_length(app, 8)
+	app.round_manager.wallet.balance = 3
 	_fake(app, app.rules.snake.head)
 	var head: Vector2i = app.rules.snake.head
 	app.advance(0.001)
-	_expect(app.rules.snake.head == head and app.rules.snake.cells.size() == 5 and app.enemy_director.enemy.fake_apples.is_empty(), "An already contacting fake is consumed once before the next grid movement.")
+	_expect(app.rules.snake.head == head and app.rules.snake.cells.size() == 8 and app.enemy_director.enemy.fake_apples.is_empty() and app.round_manager.wallet.balance == 2, "An already contacting fake debits once before the next grid movement without changing length.")
 	await _dispose(app)
 
 
@@ -383,3 +386,9 @@ func test_tail_shrink_is_bounded_and_preserves_core_queue_and_score() -> void:
 	_expect(rules.shrink_tail(100) == 3 and rules.snake.cells.size() == 3 and rules.snake.head == head, "Oversized shrink requests remove only available tail cells down to original minimum.")
 	_expect(rules.score == 9 and rules.queued_turns() == [Vector2i.UP, Vector2i.LEFT] and rules.snake.direction == Vector2i.RIGHT, "Tail shrinking preserves score, position, direction and buffered FIFO turns.")
 	_expect(rules.shrink_tail(3) == 0, "Repeated penalties cannot shorten the original three-cell body.")
+
+
+func _next_round(app) -> void:
+	app.activate("next_round")
+	await _tree.create_timer(0.18).timeout
+	await _settle()

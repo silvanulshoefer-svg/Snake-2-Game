@@ -87,7 +87,7 @@ const ILLUSIONIST_CREATE_INTERVAL_SECONDS: float = 1.7
 const FAKE_APPLE_LIFETIME_SECONDS: float = 6.5
 const FAKE_APPLE_MAX_COUNT: int = 6
 const FAKE_APPLE_BATCH_COUNT: int = 2
-const FAKE_APPLE_SHRINK_SEGMENTS: int = 3
+const FAKE_APPLE_WALLET_PENALTY: int = 1
 
 # Rounds 17–19. Earlier actors retain their existing values and rules.
 const ENDGAME_ESCAPE_STEPS: int = 12
@@ -210,7 +210,7 @@ static func parameters_for(enemy_id: String) -> Dictionary:
 				"create_interval_seconds": ILLUSIONIST_CREATE_INTERVAL_SECONDS,
 				"fake_lifetime_seconds": FAKE_APPLE_LIFETIME_SECONDS,
 				"max_fake_apples": FAKE_APPLE_MAX_COUNT, "batch_count": FAKE_APPLE_BATCH_COUNT,
-				"shrink_segments": FAKE_APPLE_SHRINK_SEGMENTS})
+				"apple_penalty": FAKE_APPLE_WALLET_PENALTY})
 		"arsonist":
 			result["minimum_move_warning_seconds"] = ARSONIST_STEP_SECONDS
 			result.merge({"step_seconds": ARSONIST_STEP_SECONDS, "turn_steps": ARSONIST_TURN_STEPS,

@@ -153,6 +153,8 @@ func _complete_current_round(app) -> void:
 	_set_remaining(app, 0.01)
 	app.elapsed = 0.0
 	app.advance(0.02)
+	if app.screen == "boss_finish":
+		app.advance(preload("res://scripts/enemies/boss_balance.gd").FINISH_SECONDS)
 	if app.screen == "final_boss_finish":
 		app.advance(preload("res://scripts/enemies/hydra_balance.gd").FINISH_SECONDS)
 
@@ -359,7 +361,9 @@ func _check_exact_remaining_time(target_round: int) -> void:
 	for number in range(1, target_round):
 		app.rules.food = Vector2i.ZERO
 		app.advance(app.round_manager.remaining_seconds + 1.0)
-		app.activate("next_round")
+		if app.screen == "boss_finish":
+			app.advance(preload("res://scripts/enemies/boss_balance.gd").FINISH_SECONDS)
+		await _next_round(app)
 	if app.screen == "boss_intro":
 		app.activate("skip_boss_intro")
 	_expect(app.round_manager.round_number == target_round and app.screen == "playing",
@@ -368,7 +372,7 @@ func _check_exact_remaining_time(target_round: int) -> void:
 	app.rules.food = Vector2i.ZERO
 	var exact_remaining: float = app.round_manager.remaining_seconds
 	app.advance(exact_remaining)
-	_expect(app.screen == "round_complete" and app.round_manager.state == Manager.State.ROUND_COMPLETE,
+	_expect(app.screen == ("boss_finish" if target_round == 10 else "shop") and app.round_manager.state == Manager.State.ROUND_COMPLETE,
 		"Consuming exactly the reported remainder must complete round %d, not leave %s seconds." % [
 			target_round, str(app.round_manager.remaining_seconds)])
 	_expect(app.round_manager.remaining_seconds == 0.0 and app.context()["time_text"] == "00:00",
@@ -410,7 +414,7 @@ func test_deadline_wins_over_simultaneous_collision() -> void:
 	_place_at_wall(app)
 	_set_remaining(app, app.step_seconds())
 	app.advance(app.step_seconds())
-	_expect(app.screen == "round_complete" and app.round_manager.completed_rounds == 1,
+	_expect(app.screen == "shop" and app.round_manager.completed_rounds == 1,
 		"A timer deadline simultaneous with the next wall step must complete the round first.")
 	_expect(not app.board_view.is_dying() and app.rules.snake.head == Vector2i(23, 10),
 		"No collision or movement may happen after the successful deadline.")
@@ -440,7 +444,7 @@ func test_elapsed_timer_completes_without_an_apple() -> void:
 	_start_roguelike(app)
 	app.rules.food = Vector2i.ZERO
 	_complete_current_round(app)
-	_expect(app.screen == "round_complete" and app.round_manager.remaining_seconds == 0.0,
+	_expect(app.screen == "shop" and app.round_manager.remaining_seconds == 0.0,
 		"Time alone must complete a living round and clamp the timer at zero.")
 	_expect(app.round_manager.round_apples == 0 and app.round_manager.wallet.balance == 0,
 		"A zero-apple round is valid and cannot create currency.")
@@ -456,11 +460,13 @@ func test_round_complete_waits_for_explicit_next_action() -> void:
 	app.advance(3600.0)
 	await _key(app, KEY_P)
 	await _key(app, KEY_UP)
-	_expect(app.screen == "round_complete" and app.round_manager.round_number == 1,
+	_expect(app.screen == "shop" and app.round_manager.round_number == 1,
 		"Waiting, pause keys and directions cannot start the next round automatically.")
 	_expect(app.rules.snake.cells == cells and app.rules.food == food and app.round_manager.remaining_seconds == 0.0,
 		"Completion must freeze the actual board and timer indefinitely.")
 	await _click(app, "next_round")
+	await _tree.create_timer(0.18).timeout
+	await _settle()
 	_expect(app.screen == "playing" and app.round_manager.round_number == 2,
 		"The native Next round button must explicitly begin round two.")
 	await _dispose(app)
@@ -473,7 +479,7 @@ func test_next_round_resets_snake_food_queue_and_effects() -> void:
 	app._on_direction(Vector2i.UP)
 	_expect(app.rules.snake.cells.size() == 4 and not app.board_view.particles.is_empty(), "The fixture needs growth and active eating feedback.")
 	_complete_current_round(app)
-	app.activate("next_round")
+	await _next_round(app)
 	_expect(app.round_manager.round_number == 2 and app.round_manager.remaining_seconds == 20.0,
 		"Accepted Next must reset the new round's countdown.")
 	_expect(app.rules.snake.cells == [Vector2i(12, 10), Vector2i(11, 10), Vector2i(10, 10)]
@@ -498,7 +504,7 @@ func test_wallet_survives_round_but_round_apples_reset() -> void:
 	_complete_current_round(app)
 	_expect(app.context()["round_apples"] == 3 and app.context()["balance"] == 3,
 		"Completion statistics must report actual collected apples.")
-	app.activate("next_round")
+	await _next_round(app)
 	_expect(app.round_manager.round_apples == 0 and app.round_manager.wallet.balance == 3
 		and app.round_manager.wallet.total_collected == 3, "Snake and round reset must preserve the accumulated wallet.")
 	_eat_next(app)
@@ -510,12 +516,14 @@ func test_wallet_survives_round_but_round_apples_reset() -> void:
 func test_repeated_next_round_action_cannot_skip_rounds() -> void:
 	var app = await _new_app()
 	_start_roguelike(app)
-	app.activate("next_round")
+	await _next_round(app)
 	_expect(app.round_manager.round_number == 1, "A stale Next action during play must be ignored.")
 	_complete_current_round(app)
 	app.activate("next_round")
 	app.activate("next_round")
 	app.activate("next_round")
+	await _tree.create_timer(0.18).timeout
+	await _settle()
 	_expect(app.round_manager.round_number == 2 and app.round_manager.completed_rounds == 1,
 		"Duplicate activation events must not skip rounds or repeat completion.")
 	await _dispose(app)
@@ -540,8 +548,8 @@ func test_all_twenty_durations_and_victory_no_round_twenty_one() -> void:
 		_complete_current_round(app)
 		_expect(app.round_manager.completed_rounds == number, "Each deadline must increase completed rounds once.")
 		if number < 20:
-			_expect(app.screen == "round_complete", "Rounds one through nineteen must end at the intermission.")
-			app.activate("next_round")
+			_expect(app.screen == "shop", "Rounds one through nineteen must end at the intermission.")
+			await _next_round(app)
 	_expect(app.screen == "victory" and app.round_manager.state == Manager.State.VICTORY,
 		"The twentieth successful timer must open the distinct victory screen.")
 	_expect(app.context()["total_apples"] == 20 and app.context()["completed_rounds"] == 20,
@@ -559,7 +567,7 @@ func test_paused_restart_resets_entire_run() -> void:
 	_start_roguelike(app)
 	_eat_next(app)
 	_complete_current_round(app)
-	app.activate("next_round")
+	await _next_round(app)
 	_eat_next(app)
 	app._on_pause()
 	await _settle()
@@ -594,7 +602,7 @@ func test_game_over_restart_resets_entire_run() -> void:
 	_start_roguelike(app)
 	_eat_next(app)
 	_complete_current_round(app)
-	app.activate("next_round")
+	await _next_round(app)
 	_eat_next(app)
 	_place_at_wall(app)
 	app.advance(app.step_seconds())
@@ -632,7 +640,7 @@ func test_victory_restart_resets_entire_run() -> void:
 	for number in range(1, 21):
 		_complete_current_round(app)
 		if number < 20:
-			app.activate("next_round")
+			await _next_round(app)
 	await _settle()
 	await _click(app, "restart")
 	_expect_new_run(app)
@@ -650,7 +658,7 @@ func test_main_menu_aborts_and_clears_run() -> void:
 		"Main menu must abort the run and clear active mode/state.")
 	_expect(app.round_manager.round_number == 0 and app.round_manager.wallet.balance == 0
 		and app.round_manager.wallet.total_collected == 0, "Aborted run currency cannot leak into later runs.")
-	app.activate("next_round")
+	await _next_round(app)
 	app.advance(1000.0)
 	_expect(app.screen == "main" and app.round_manager.round_number == 0, "Old intermission events must be ignored on Main.")
 	_start_roguelike(app)
@@ -696,8 +704,8 @@ func test_full_board_waits_for_timer_and_supports_pause() -> void:
 		"Resume must retain full-board immobility and restore only its timer.")
 	_expect_full_board_visual_centers(app, "resumed")
 	_complete_current_round(app)
-	_expect(app.screen == "round_complete", "Only the actual deadline completes a full-board round.")
-	app.activate("next_round")
+	_expect(app.screen == "shop", "Only the actual deadline completes a full-board round.")
+	await _next_round(app)
 	_expect(app.rules.phase == Rules.Phase.RUNNING and app.rules.snake.cells.size() == 3
 		and app.round_manager.wallet.balance == 1, "The next round must reset a full board without losing its apple.")
 	await _dispose(app)
@@ -766,7 +774,7 @@ func test_appearance_and_board_geometry_survive_run_transitions() -> void:
 	_expect(not app.board_view.food_ghosts.is_empty() and not app.board_view.growth_effects.is_empty(),
 		"Roguelike collection must retain the established eating and growth animation events.")
 	_complete_current_round(app)
-	app.activate("next_round")
+	await _next_round(app)
 	_expect(app.board_view.skin == skin and app.background_id == "lagoon"
 		and app.board_view.background_id == "lagoon", "Run transitions cannot replace skin or background selection.")
 	_expect(app.board_view.transform == transform and app.board_view.BOARD_RECT == bounds
@@ -791,3 +799,9 @@ func test_difficulty_changes_movement_but_not_round_duration() -> void:
 		app._on_pause()
 		app.activate("main")
 	await _dispose(app)
+
+
+func _next_round(app) -> void:
+	app.activate("next_round")
+	await _tree.create_timer(0.18).timeout
+	await _settle()

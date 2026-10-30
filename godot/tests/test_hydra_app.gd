@@ -260,7 +260,7 @@ func test_nineteenth_round_transition_resets_length_but_preserves_apples() -> vo
 	app.round_manager.collect_apple()
 	app.rules.snake.cells.append(Vector2i(8, 10))
 	app.advance(app.round_manager.remaining_seconds)
-	app.activate("next_round")
+	await _next_round(app)
 	_expect(app.screen == "boss_intro" and app.round_manager.round_number == 20
 		and app.rules.snake.cells.size() == 3 and app.rules.score == 0 and app.rules.queued_turns().is_empty(),
 		"The real nineteenth-to-final transition begins an intro with an ordinary fresh Snake.")
@@ -545,8 +545,10 @@ func test_machine_worm_intro_and_normal_eleventh_round_are_retained() -> void:
 		"The first boss retains its own intro duration and seven-part body.")
 	app.activate("skip_boss_intro")
 	app.advance(60.0)
-	_expect(app.screen == "round_complete", "The machine worm still ends in the ordinary intermission, never final victory.")
-	app.activate("next_round")
+	_expect(app.screen == "boss_finish", "The machine worm retains its harmless closing sequence before the shop, never final victory.")
+	app.advance(preload("res://scripts/enemies/boss_balance.gd").FINISH_SECONDS)
+	_expect(app.screen == "shop", "The first boss reaches its shop before round eleven.")
+	await _next_round(app)
 	_expect(app.screen == "playing" and app.round_manager.round_number == 11 and app.enemy_director.snapshot().enemy_id == "poison",
 		"Its original eleventh-round follow-up remains intact.")
 	await _dispose(app)
@@ -567,3 +569,9 @@ func test_classic_after_hydra_keeps_original_movement_food_and_wallet() -> void:
 		and app.rules.snake.direction == Vector2i.UP and app.round_manager.state == Manager.State.IDLE
 		and app.round_manager.wallet.balance == 0, "Classic keeps the original movement, food, growth and separate empty run wallet.")
 	await _dispose(app)
+
+
+func _next_round(app) -> void:
+	app.activate("next_round")
+	await _tree.create_timer(0.18).timeout
+	await _settle()

@@ -238,8 +238,8 @@ func test_round_deadline_next_round_and_main_clear_motion_history() -> void:
 	app.round_manager._elapsed_compensation = 0.0
 	app.round_manager.remaining_seconds = 0.001
 	app.advance(0.002)
-	_expect(app.screen == "round_complete" and app.enemy_view.geometry_snapshot().is_empty() and app.enemy_view.animation_snapshot().motion.tracks.is_empty(), "deadline cleans old interpolation at the existing boundary")
-	app.activate("next_round")
+	_expect(app.screen == "shop" and app.enemy_view.geometry_snapshot().is_empty() and app.enemy_view.animation_snapshot().motion.tracks.is_empty(), "deadline cleans old interpolation at the existing boundary")
+	await _next_round(app)
 	_expect(app.round_manager.round_number == 14, "normal next-round path remains available")
 	app._on_pause()
 	app.activate("main")
@@ -286,3 +286,9 @@ func test_classic_returns_to_the_existing_snake_interpolation() -> void:
 	for index in range(positions.size()):
 		_near(positions[index], Layout.cell_center(old[index]).lerp(Layout.cell_center(actual[index]), 0.5), "classic still uses its unchanged segment interpolation")
 	await _dispose(app)
+
+
+func _next_round(app) -> void:
+	app.activate("next_round")
+	await _tree.create_timer(0.18).timeout
+	await _settle()

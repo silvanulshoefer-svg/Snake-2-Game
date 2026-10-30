@@ -317,7 +317,7 @@ func test_exact_deadline_completes_and_round_eleven_starts_normally() -> void:
 	app.round_manager.collect_apple()
 	app.enemy_director.enemy.attacks.append(_attack(Vector2i(8, 5), "boss_block", "warning"))
 	app.advance(app.round_manager.remaining_seconds)
-	_expect(app.screen == "round_complete" and app.round_manager.remaining_seconds == 0.0
+	_expect(app.screen == "boss_finish" and app.round_manager.remaining_seconds == 0.0
 		and app.round_manager.completed_rounds == 10 and app.round_manager.wallet.balance == 1,
 		"Surviving exactly sixty active seconds uses the normal manual round completion and retains the wallet.")
 	_expect(app.enemy_director.actors.is_empty() and app.enemy_director.reserved_cells().is_empty()
@@ -326,7 +326,7 @@ func test_exact_deadline_completes_and_round_eleven_starts_normally() -> void:
 	app.advance(Balance.FINISH_SECONDS + 0.01)
 	await _settle()
 	_empty(app, "The bounded closing animation also disappears without advancing the next round.")
-	app.activate("next_round")
+	await _next_round(app)
 	_expect(app.screen == "playing" and app.round_manager.round_number == 11 and app.round_manager.remaining_seconds == 40.0
 		and app.enemy_director.snapshot().enemy_id == "poison", "Round eleven starts with its existing normal opponent and forty-second duration.")
 	_expect(app.rules.snake.cells.size() == 3 and app.rules.queued_turns().is_empty() and app.round_manager.wallet.balance == 1,
@@ -342,7 +342,7 @@ func test_deadline_wins_over_a_simultaneous_future_collision() -> void:
 	app.rules.snake.direction = Vector2i.RIGHT
 	app.elapsed = app.step_seconds() - 0.001
 	app.advance(0.001)
-	_expect(app.screen == "round_complete" and not app.board_view.is_dying(), "The precise survival deadline owns its boundary before a future wall collision.")
+	_expect(app.screen == "boss_finish" and not app.board_view.is_dying(), "The precise survival deadline owns its boundary before a future wall collision.")
 	await _dispose(app)
 
 
@@ -394,3 +394,9 @@ func test_classic_after_the_boss_retains_original_rules_and_wallet() -> void:
 		and app.rules.snake.direction == Vector2i.UP and app.round_manager.state == Manager.State.IDLE
 		and app.round_manager.wallet.balance == 0, "Classic retains its unchanged base movement, input, food and isolated wallet.")
 	await _dispose(app)
+
+
+func _next_round(app) -> void:
+	app.activate("next_round")
+	await _tree.create_timer(0.18).timeout
+	await _settle()

@@ -2,7 +2,7 @@ class_name SnakeAppleWallet
 extends RefCounted
 ## Run-local currency. Lifetime collection and available balance are independent
 ## fields so a later shop can spend balance without losing the run statistics.
-## Spending, purchases and persistence are deliberately not implemented yet.
+## Shop spending changes only the available balance, never the run statistics.
 
 var total_collected: int = 0
 var balance: int = 0
@@ -11,6 +11,13 @@ var balance: int = 0
 func collect_apple() -> void:
 	total_collected += 1
 	balance += 1
+
+
+func try_spend(amount: int) -> bool:
+	if amount < 0 or amount > balance:
+		return false
+	balance -= amount
+	return true
 
 
 func reset() -> void:

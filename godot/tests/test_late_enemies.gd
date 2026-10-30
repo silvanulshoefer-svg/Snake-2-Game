@@ -28,9 +28,10 @@ func run() -> Dictionary:
 		"test_every_large_actor_corner_is_lethal_after_spawn",
 		"test_hitches_do_not_skip_a_new_attack_warning",
 		"test_electric_beetle_moves_one_announced_cardinal_step",
-		"test_electric_ring_is_exactly_twelve_surrounding_cells",
-		"test_electric_ring_clips_to_the_board_at_every_corner",
+		"test_electric_zone_is_exactly_six_by_six_including_body",
+		"test_electric_zone_clips_to_the_board_at_all_edges_and_corners",
 		"test_electric_warning_is_nonlethal_and_active_ring_hits_body",
+		"test_electric_zone_preserves_warning_and_active_durations",
 		"test_electric_attack_expires_and_movement_resumes",
 		"test_hunter_warns_all_possible_straight_shot_lanes",
 		"test_hunter_aims_at_shot_time_then_keeps_a_fixed_cardinal_course",
@@ -229,7 +230,7 @@ func test_clear_releases_all_late_attacks_and_reservations() -> void:
 			director.enemy.advance_time(0.05, rules)
 		director.clear()
 		_expect(director.actors.is_empty() and director.reserved_cells().is_empty() and director.snapshot().effect_cells.is_empty(), "Clearing removes body, projectile, charge, fake apple and food reservations.")
-		_expect(director.resolve_head_contact(rules).get("shrink_segments", 0) == 0, "Removed fake apples cannot shorten a later Snake.")
+		_expect(director.resolve_head_contact(rules).get("apple_penalty", 0) == 0, "Removed fake apples cannot debit a later wallet.")
 
 
 func test_all_thirty_late_world_variants_are_distinct() -> void:
@@ -278,7 +279,7 @@ func test_electric_beetle_moves_one_announced_cardinal_step() -> void:
 			_expect(warning.has(spot), "All four incoming body cells were visible before moving.")
 
 
-func test_electric_ring_is_exactly_twelve_surrounding_cells() -> void:
+func test_electric_zone_is_exactly_six_by_six_including_body() -> void:
 	var rules = _rules()
 	var actor = _actor(12, rules)
 	_expect(_until(actor, rules, ["attack_warning"]), "Electric beetle must begin charging regularly.")
@@ -287,29 +288,45 @@ func test_electric_ring_is_exactly_twelve_surrounding_cells() -> void:
 	actor.next_cell = actor.cell
 	actor.attack_cells = actor._charge_ring(rules)
 	var state: Dictionary = actor.snapshot()
-	var expected: Array[Vector2i] = []
-	for y in range(state.cell.y - 1, state.cell.y + 3):
-		for x in range(state.cell.x - 1, state.cell.x + 3):
+	_expect(actor.body_size == Vector2i(2, 2) and state.body_cells.size() == 4, "The discharge must not enlarge the beetle's actual body.")
+	_expect(state.attack_cells.size() == 36 and _unique(state.attack_cells), "A centered six-by-six discharge has exactly thirty-six unique cells including the body.")
+	for y in range(20):
+		for x in range(24):
 			var spot := Vector2i(x, y)
-			if not state.body_cells.has(spot):
-				expected.append(spot)
-	_expect(state.attack_cells.size() == 12 and _same_cells(state.attack_cells, expected), "A two-by-two beetle needs exactly the twelve-cell surrounding ring.")
+			var in_zone: bool = x >= 6 and x <= 11 and y >= 3 and y <= 8
+			_expect(state.attack_cells.has(spot) == in_zone, "Electricity extends exactly two grid cells beyond each side of the two-by-two body.")
+	for spot: Vector2i in state.body_cells:
+		_expect(state.attack_cells.has(spot), "The discharge includes all four beetle body cells.")
+	_expect(_same_cells(state.warning_cells, state.attack_cells), "The complete electrical zone must be announced without extra movement cells.")
 	var anchor: Vector2i = actor.cell
 	actor.advance_time(actor.phase_left * 0.5, rules)
 	_expect(actor.cell == anchor and actor.phase == "attack_warning", "A charging beetle stops and retains a genuine warning interval.")
 
 
-func test_electric_ring_clips_to_the_board_at_every_corner() -> void:
-	for anchor in [Vector2i.ZERO, Vector2i(22, 0), Vector2i(0, 18), Vector2i(22, 18)]:
+func test_electric_zone_clips_to_the_board_at_all_edges_and_corners() -> void:
+	# Full corners, each straight edge, and positions one cell from every edge.
+	var examples: Dictionary = {
+		Vector2i.ZERO: 16, Vector2i(22, 0): 16, Vector2i(0, 18): 16, Vector2i(22, 18): 16,
+		Vector2i(0, 8): 24, Vector2i(22, 8): 24, Vector2i(8, 0): 24, Vector2i(8, 18): 24,
+		Vector2i(1, 8): 30, Vector2i(21, 8): 30, Vector2i(8, 1): 30, Vector2i(8, 17): 30,
+		Vector2i(1, 1): 25, Vector2i(21, 1): 25, Vector2i(1, 17): 25, Vector2i(21, 17): 25,
+	}
+	for anchor: Vector2i in examples:
 		var rules = _rules()
 		var actor = _actor(12, rules)
 		actor.cell = anchor
 		actor.next_cell = anchor
+		actor.phase = "attack_warning"
 		actor.attack_cells = actor._charge_ring(rules)
-		var ring: Array = actor.snapshot().attack_cells
-		_expect(ring.size() == 5, "A board-corner ring has five available external cells.")
-		for spot: Vector2i in ring:
-			_expect(rules.board.contains(spot) and not actor.body_cells_at(anchor).has(spot), "Clipped electricity may neither escape the board nor duplicate the beetle body.")
+		var zone: Array = actor.snapshot().attack_cells.duplicate()
+		_expect(zone.size() == examples[anchor] and _unique(zone), "Clipping must retain exactly the available part of the thirty-six-cell zone at %s." % anchor)
+		for spot: Vector2i in zone:
+			_expect(rules.board.contains(spot), "Clipped electricity may not escape the board.")
+		for spot: Vector2i in actor.body_cells_at(anchor):
+			_expect(zone.has(spot), "Clipping must retain every body cell.")
+		_expect(_same_cells(actor.warning_cells(), zone), "Every clipped warning must show exactly the forthcoming discharge.")
+		actor.advance_time(actor.phase_left, rules)
+		_expect(actor.phase == "attack_active" and _same_cells(actor.danger_cells(), zone), "After the warning, the clipped danger zone must match it exactly.")
 
 
 func test_electric_warning_is_nonlethal_and_active_ring_hits_body() -> void:
@@ -318,11 +335,33 @@ func test_electric_warning_is_nonlethal_and_active_ring_hits_body() -> void:
 	_expect(_until(actor, rules, ["attack_warning"]), "The electric warning must be reachable.")
 	var ring: Array = actor.snapshot().attack_cells.duplicate()
 	for spot: Vector2i in ring:
-		_expect(not _hits(actor, [spot]), "Charging electricity is a harmless warning.")
+		_expect(_hits(actor, [spot]) == actor.body_cells_at(actor.cell).has(spot), "Charging electricity adds no collision; the existing beetle body remains lethal.")
 	_expect(_until(actor, rules, ["attack_active"]), "A safe ring activates after its complete warning.")
 	for spot: Vector2i in ring:
 		_expect(_hits(actor, [Vector2i(23, 19), spot]), "Active ring contact must include every player body segment.")
 	_expect(_same_cells(actor.snapshot().attack_cells, ring), "The active hazard must retain the warned ring.")
+	_expect(_same_cells(actor.danger_cells(), ring), "All and only the warned electrical cells become dangerous.")
+
+
+func test_electric_zone_preserves_warning_and_active_durations() -> void:
+	var rules = _rules()
+	var actor = _actor(12, rules)
+	_expect(_until(actor, rules, ["attack_warning"]), "The electric warning must be reachable.")
+	_expect(is_equal_approx(actor.phase_left, Balance.ELECTRIC_BEETLE_WARNING_SECONDS), "The enlarged zone keeps the existing complete charge time.")
+	var warned: Array = actor.warning_cells().duplicate()
+	var before: Dictionary = actor.snapshot()
+	for delta in [0.0, -1.0, NAN, INF, -INF]:
+		actor.advance_time(delta, rules)
+		_expect(actor.snapshot() == before, "Nonadvancing clocks cannot consume the electrical warning or alter its zone.")
+	actor.advance_time(Balance.ELECTRIC_BEETLE_WARNING_SECONDS - 0.0001, rules)
+	_expect(actor.phase == "attack_warning" and _same_cells(actor.warning_cells(), warned), "The whole warning persists until its existing deadline.")
+	actor.advance_time(0.0001, rules)
+	_expect(actor.phase == "attack_active" and is_equal_approx(actor.phase_left, Balance.ELECTRIC_BEETLE_ACTIVE_SECONDS), "Activation starts the unchanged full discharge lifetime.")
+	actor.advance_time(Balance.ELECTRIC_BEETLE_ACTIVE_SECONDS - 0.0001, rules)
+	_expect(actor.phase == "attack_active" and _same_cells(actor.danger_cells(), warned), "The enlarged discharge retains its exact zone for the complete active interval.")
+	actor.advance_time(0.0001, rules)
+	_expect(actor.phase == "active" and actor.attack_cells.is_empty(), "The attack expires at its existing deadline and releases every electrical field.")
+	_expect(is_equal_approx(actor.phase_left, Balance.ELECTRIC_BEETLE_STEP_SECONDS), "Movement resumes with the original grid step interval.")
 
 
 func test_electric_attack_expires_and_movement_resumes() -> void:
@@ -333,7 +372,7 @@ func test_electric_attack_expires_and_movement_resumes() -> void:
 	actor.advance_time(actor.phase_left, rules)
 	_expect(actor.phase != "attack_active", "Electricity must end after its configured short lifetime.")
 	for spot: Vector2i in ring:
-		_expect(not actor.danger_cells().has(spot), "Expired outer ring fields cannot remain lethal.")
+		_expect(actor.danger_cells().has(spot) == actor.body_cells_at(actor.cell).has(spot), "Expired electrical fields cannot remain lethal outside the unchanged beetle body.")
 	_expect(_until(actor, rules, ["active"]), "The beetle resumes ordinary mobile activity after discharging.")
 
 
@@ -572,8 +611,8 @@ func test_fake_apple_is_head_only_and_consumed_exactly_once() -> void:
 	var actor = _actor(16, rules)
 	var body_cell: Vector2i = rules.snake.cells[1]
 	actor.fake_apples.assign([{"cell": body_cell, "remaining": 1.0, "duration": 1.0}])
-	_expect(actor.consume_head_contact(rules.snake.head) == 0 and actor.fake_apples.size() == 1, "Player body contact cannot consume a fake or shorten the Snake.")
-	_expect(actor.consume_head_contact(body_cell) == 3 and actor.fake_apples.is_empty(), "Head contact consumes one fake and requests exactly three lost segments.")
+	_expect(actor.consume_head_contact(rules.snake.head) == 0 and actor.fake_apples.size() == 1, "Player body contact cannot consume a fake or debit the wallet.")
+	_expect(actor.consume_head_contact(body_cell) == 1 and actor.fake_apples.is_empty(), "Head contact consumes one fake and requests exactly one wallet apple.")
 	_expect(actor.consume_head_contact(body_cell) == 0, "A consumed fake cannot be triggered again.")
 	_expect(rules.score == 0 and rules.snake.cells.size() == 3, "Actor contact reports a penalty without mutating the player model itself.")
 

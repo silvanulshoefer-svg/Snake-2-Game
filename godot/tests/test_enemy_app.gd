@@ -111,7 +111,7 @@ func _start(app, target_round: int = 1) -> void:
 	app.activate("play")
 	for number in range(1, target_round):
 		_complete(app)
-		app.activate("next_round")
+		await _next_round(app)
 
 
 func _set_remaining(app, seconds: float) -> void:
@@ -126,6 +126,8 @@ func _complete(app) -> void:
 	_set_remaining(app, 0.001)
 	app.elapsed = 0.0
 	app.advance(0.002)
+	if app.screen == "boss_finish":
+		app.advance(preload("res://scripts/enemies/boss_balance.gd").FINISH_SECONDS)
 	if app.screen == "final_boss_finish":
 		app.advance(preload("res://scripts/enemies/hydra_balance.gd").FINISH_SECONDS)
 
@@ -165,7 +167,7 @@ func test_classic_starts_without_enemy_or_round_clock() -> void:
 
 func test_each_early_round_starts_its_one_actor() -> void:
 	var app = await _new_app()
-	_start(app)
+	await _start(app)
 	var ids: Array[String] = ["mine", "beetle", "chaser", "bomb", "thief"]
 	for number in range(1, 6):
 		var data: Dictionary = app.enemy_director.snapshot()
@@ -174,13 +176,13 @@ func test_each_early_round_starts_its_one_actor() -> void:
 		_expect(not app.rules.snake.cells.has(data.cell) and data.cell != app.rules.food, "The real round spawn must be free of Snake and food.")
 		_complete(app)
 		if number < 5:
-			app.activate("next_round")
+			await _next_round(app)
 	await _dispose(app)
 
 
 func test_later_rounds_keep_configured_actors_and_reserved_bosses() -> void:
 	var app = await _new_app()
-	_start(app, 6)
+	await _start(app, 6)
 	var ids: Dictionary = {6: "frost", 7: "laser", 8: "teleport", 9: "spider", 10: "machine_worm", 11: "poison",
 		12: "electric_beetle", 13: "projectile_hunter", 14: "rammer", 15: "shadow_snake", 16: "illusionist",
 		17: "arsonist", 18: "gravity_core", 19: "summoner", 20: "chaos_hydra"}
@@ -193,14 +195,14 @@ func test_later_rounds_keep_configured_actors_and_reserved_bosses() -> void:
 		_expect(app.round_manager.remaining_seconds == (60.0 if number in [10, 20] else 40.0), "Later round durations must retain the new central schedule.")
 		_complete(app)
 		if number < 20:
-			app.activate("next_round")
+			await _next_round(app)
 	_expect(app.screen == "victory" and app.round_manager.round_number == 20, "The same twenty-round sequence must still end in victory without round twenty-one.")
 	await _dispose(app)
 
 
 func test_pause_freezes_actor_and_warning_timer() -> void:
 	var app = await _new_app()
-	_start(app)
+	await _start(app)
 	app.advance(0.04)
 	app._on_pause()
 	var actor: Dictionary = app.enemy_director.snapshot()
@@ -216,7 +218,7 @@ func test_pause_freezes_actor_and_warning_timer() -> void:
 
 func test_pause_freezes_bomb_countdown_and_explosion() -> void:
 	var app = await _new_app()
-	_start(app, 4)
+	await _start(app, 4)
 	for phase in ["countdown", "explosion"]:
 		_actor_fixture(app, phase, Vector2i(2, 2), 0.5)
 		app._on_pause()
@@ -230,7 +232,7 @@ func test_pause_freezes_bomb_countdown_and_explosion() -> void:
 
 func test_long_frame_caps_enemy_simulation_but_not_round_clock() -> void:
 	var app = await _new_app()
-	_start(app)
+	await _start(app)
 	app.rules.food = Vector2i.ZERO
 	var before: Dictionary = app.enemy_director.snapshot()
 	app.advance(5.0)
@@ -243,7 +245,7 @@ func test_long_frame_caps_enemy_simulation_but_not_round_clock() -> void:
 
 func test_mine_contact_uses_existing_death_animation() -> void:
 	var app = await _new_app()
-	_start(app)
+	await _start(app)
 	_actor_fixture(app, "active", app.rules.snake.head + Vector2i.RIGHT)
 	app.rules.food = Vector2i.ZERO
 	app.advance(app.step_seconds())
@@ -260,7 +262,7 @@ func test_mine_contact_uses_existing_death_animation() -> void:
 
 func test_body_contact_also_ends_the_run() -> void:
 	var app = await _new_app()
-	_start(app)
+	await _start(app)
 	_actor_fixture(app, "active", app.rules.snake.cells[1])
 	app.advance(0.01)
 	_expect(app.screen == "dying" and app.round_manager.state == Manager.State.GAME_OVER, "A body segment, not only the head, must register a mine contact.")
@@ -269,7 +271,7 @@ func test_body_contact_also_ends_the_run() -> void:
 
 func test_warning_contact_is_nonlethal() -> void:
 	var app = await _new_app()
-	_start(app)
+	await _start(app)
 	_actor_fixture(app, "warning", app.rules.snake.head + Vector2i.RIGHT)
 	app.rules.food = Vector2i.ZERO
 	app.advance(app.step_seconds())
@@ -280,7 +282,7 @@ func test_warning_contact_is_nonlethal() -> void:
 func test_beetle_and_chaser_contacts_end_run() -> void:
 	for number in [2, 3]:
 		var app = await _new_app()
-		_start(app, number)
+		await _start(app, number)
 		_actor_fixture(app, "active", app.rules.snake.head + Vector2i.RIGHT)
 		app.rules.food = Vector2i.ZERO
 		app.advance(app.step_seconds())
@@ -290,7 +292,7 @@ func test_beetle_and_chaser_contacts_end_run() -> void:
 
 func test_bomb_only_its_explosion_is_lethal() -> void:
 	var app = await _new_app()
-	_start(app, 4)
+	await _start(app, 4)
 	_actor_fixture(app, "countdown", app.rules.snake.head + Vector2i.RIGHT)
 	app.rules.food = Vector2i.ZERO
 	app.advance(0.01)
@@ -303,7 +305,7 @@ func test_bomb_only_its_explosion_is_lethal() -> void:
 
 func test_thief_contact_is_nonlethal() -> void:
 	var app = await _new_app()
-	_start(app, 5)
+	await _start(app, 5)
 	_actor_fixture(app, "active", app.rules.snake.head + Vector2i.RIGHT)
 	app.rules.food = Vector2i.ZERO
 	app.advance(app.step_seconds())
@@ -313,7 +315,7 @@ func test_thief_contact_is_nonlethal() -> void:
 
 func test_theft_respawns_free_food_without_credit_or_growth() -> void:
 	var app = await _new_app()
-	_start(app, 5)
+	await _start(app, 5)
 	_eat_next(app)
 	var balance: int = app.round_manager.wallet.balance
 	var apples: int = app.round_manager.round_apples
@@ -333,7 +335,7 @@ func test_theft_respawns_free_food_without_credit_or_growth() -> void:
 
 func test_real_food_still_grows_and_credits_once() -> void:
 	var app = await _new_app()
-	_start(app, 5)
+	await _start(app, 5)
 	_eat_next(app)
 	_expect(app.rules.score == 1 and app.rules.snake.cells.size() == 4 and app.round_manager.round_apples == 1 and app.round_manager.wallet.balance == 1, "A player apple in the thief round must still count exactly once.")
 	_expect(not app.board_view.growth_effects.is_empty() and not app.board_view.food_ghosts.is_empty(), "Existing eating and growth feedback must remain active.")
@@ -342,10 +344,10 @@ func test_real_food_still_grows_and_credits_once() -> void:
 
 func test_round_completion_removes_actor_and_effects() -> void:
 	var app = await _new_app()
-	_start(app, 4)
+	await _start(app, 4)
 	_actor_fixture(app, "explosion", Vector2i(2, 2))
 	_complete(app)
-	_expect(app.screen == "round_complete", "The deadline must still show the explicit round intermission.")
+	_expect(app.screen == "shop", "The deadline must still show the explicit round intermission.")
 	_expect_empty(app, "Rounding out a bomb round must remove every attack cell.")
 	var before: Dictionary = app.enemy_director.snapshot()
 	app.advance(1000.0)
@@ -355,11 +357,11 @@ func test_round_completion_removes_actor_and_effects() -> void:
 
 func test_next_round_resets_snake_but_preserves_wallet() -> void:
 	var app = await _new_app()
-	_start(app)
+	await _start(app)
 	_eat_next(app)
 	app._on_direction(Vector2i.UP)
 	_complete(app)
-	app.activate("next_round")
+	await _next_round(app)
 	_expect(app.enemy_director.snapshot().enemy_id == "beetle" and app.enemy_director.snapshot().phase == "warning", "Next must replace the mine with a freshly announced beetle.")
 	_expect(app.rules.snake.cells.size() == 3 and app.rules.queued_turns().is_empty() and app.rules.snake.direction == Vector2i.RIGHT, "The original per-round Snake reset must remain intact.")
 	_expect(app.round_manager.round_apples == 0 and app.round_manager.wallet.balance == 1 and app.round_manager.remaining_seconds == 20.0, "The next round must reset only round-local apples and time.")
@@ -368,7 +370,7 @@ func test_next_round_resets_snake_but_preserves_wallet() -> void:
 
 func test_restart_clears_prior_attack_and_run_currency() -> void:
 	var app = await _new_app()
-	_start(app, 4)
+	await _start(app, 4)
 	_eat_next(app)
 	_actor_fixture(app, "explosion", Vector2i(2, 2))
 	app._on_pause()
@@ -380,7 +382,7 @@ func test_restart_clears_prior_attack_and_run_currency() -> void:
 
 func test_main_clears_actor_and_restarting_classic_is_clean() -> void:
 	var app = await _new_app()
-	_start(app, 3)
+	await _start(app, 3)
 	app._on_pause()
 	app.activate("main")
 	_expect_empty(app, "Main must fully remove the aborted round's actor.")
@@ -395,11 +397,11 @@ func test_main_clears_actor_and_restarting_classic_is_clean() -> void:
 
 func test_deadline_wins_over_enemy_contact_at_same_step() -> void:
 	var app = await _new_app()
-	_start(app)
+	await _start(app)
 	_actor_fixture(app, "active", app.rules.snake.head + Vector2i.RIGHT)
 	_set_remaining(app, app.step_seconds())
 	app.advance(app.step_seconds())
-	_expect(app.screen == "round_complete" and not app.board_view.is_dying(), "A deadline simultaneous with the next dangerous Snake step must complete first.")
+	_expect(app.screen == "shop" and not app.board_view.is_dying(), "A deadline simultaneous with the next dangerous Snake step must complete first.")
 	_expect_empty(app, "The simultaneous deadline must remove the would-be contact.")
 	await _dispose(app)
 
@@ -408,7 +410,7 @@ func test_enemy_death_does_not_write_classic_database() -> void:
 	var app = await _new_app()
 	_expect(app.store.save_score("Enemy fixture", 19), "The isolated classic score fixture must save.")
 	var before: Array[Dictionary] = app.store.top_scores()
-	_start(app)
+	await _start(app)
 	_actor_fixture(app, "active", app.rules.snake.head)
 	app.advance(0.01)
 	await _tree.create_timer(0.15).timeout
@@ -422,7 +424,7 @@ func test_enemy_death_does_not_write_classic_database() -> void:
 
 func test_appearance_changes_do_not_change_enemy_mechanism() -> void:
 	var app = await _new_app()
-	_start(app, 2)
+	await _start(app, 2)
 	var before: Dictionary = app.enemy_director.snapshot()
 	var skin: Dictionary = app.board_view.skin.duplicate(true)
 	for theme_id in Catalog.BACKGROUND_IDS:
@@ -436,7 +438,7 @@ func test_appearance_changes_do_not_change_enemy_mechanism() -> void:
 
 func test_enemy_view_shares_existing_board_transform() -> void:
 	var app = await _new_app()
-	_start(app, 4)
+	await _start(app, 4)
 	_expect(app.enemy_view.get_parent() == app.board_view, "Enemy rendering must inherit the board's exact physical scale and origin.")
 	_expect(app.enemy_view.transform == Transform2D.IDENTITY, "Enemy nodes cannot add a second grid offset or nonuniform scale.")
 	_expect(app.board_view.BOARD_RECT == Layout.BOARD_RECT and app.rules.board.columns == 24 and app.rules.board.rows == 20, "Adding enemies cannot resize the established 24 by 20 board.")
@@ -445,7 +447,7 @@ func test_enemy_view_shares_existing_board_transform() -> void:
 
 func test_rendered_danger_matches_collision_on_every_world() -> void:
 	var app = await _new_app()
-	_start(app)
+	await _start(app)
 	for number in range(1, 6):
 		app.enemy_director.start_round(number, app.rules)
 		_actor_fixture(app, "explosion" if number == 4 else "active", Vector2i(3, 3))
@@ -458,10 +460,13 @@ func test_rendered_danger_matches_collision_on_every_world() -> void:
 				_expect(region.rect == Rect2(Layout.cell_center(cell) - Vector2.ONE * Layout.CELL_SIZE * 0.5, Vector2.ONE * Layout.CELL_SIZE), "Every drawn cell must use the same original grid rectangle.")
 				if region.kind == "danger":
 					visible_danger.append(cell)
-			_expect(visible_danger == state.danger_cells, "The renderer must show exactly every lethal cell, identically across all six worlds.")
-			for cell in visible_danger:
+			if number == 4:
+				_expect(visible_danger == state.danger_cells, "The active bomb attack must still show its exact lethal area on all six worlds.")
+			else:
+				_expect(visible_danger.is_empty(), "Ordinary enemy bodies must not paint red collision previews on the grid.")
+			for cell in state.danger_cells:
 				var one_cell: Array[Vector2i] = [cell]
-				_expect(app.enemy_director.hits_snake(one_cell), "A visibly lethal tile must have the corresponding exact grid collision.")
+				_expect(app.enemy_director.hits_snake(one_cell), "Removing body overlays must preserve every authoritative grid collision.")
 	app.enemy_view.clear()
 	_expect(app.enemy_view.geometry_snapshot().is_empty(), "Clearing the view must remove every warning, actor and danger region.")
 	await _dispose(app)
@@ -469,7 +474,7 @@ func test_rendered_danger_matches_collision_on_every_world() -> void:
 
 func test_rendered_bomb_countdown_announces_complete_square() -> void:
 	var app = await _new_app()
-	_start(app, 4)
+	await _start(app, 4)
 	_actor_fixture(app, "countdown", Vector2i(3, 3), 1.0)
 	var state: Dictionary = app.enemy_director.snapshot()
 	for theme_id in Catalog.BACKGROUND_IDS:
@@ -485,7 +490,7 @@ func test_rendered_bomb_countdown_announces_complete_square() -> void:
 
 func test_enemy_move_can_kill_between_snake_steps() -> void:
 	var app = await _new_app()
-	_start(app, 3)
+	await _start(app, 3)
 	_actor_fixture(app, "active", app.rules.snake.head + Vector2i.RIGHT, 0.001)
 	app.enemy_director.enemy.next_cell = app.rules.snake.head
 	app.advance(0.01)
@@ -495,7 +500,7 @@ func test_enemy_move_can_kill_between_snake_steps() -> void:
 
 func test_countdown_transition_activates_visible_blast_collision() -> void:
 	var app = await _new_app()
-	_start(app, 4)
+	await _start(app, 4)
 	_actor_fixture(app, "countdown", app.rules.snake.head + Vector2i.UP, 0.001)
 	app.advance(0.01)
 	_expect(app.screen == "dying" and app.round_manager.state == Manager.State.GAME_OVER, "Expiry of the visible countdown must activate its marked square collision immediately.")
@@ -505,7 +510,7 @@ func test_countdown_transition_activates_visible_blast_collision() -> void:
 
 func test_enemy_blocked_food_waits_without_false_full_board_win() -> void:
 	var app = await _new_app()
-	_start(app)
+	await _start(app)
 	var enemy_cell := Vector2i(3, 3)
 	var cells: Array[Vector2i] = [Vector2i(12, 10)]
 	for y in range(20):
@@ -527,7 +532,7 @@ func test_enemy_blocked_food_waits_without_false_full_board_win() -> void:
 
 func test_bomb_before_deadline_keeps_the_earlier_death() -> void:
 	var app = await _new_app()
-	_start(app, 4)
+	await _start(app, 4)
 	_actor_fixture(app, "countdown", app.rules.snake.head + Vector2i.UP, 0.001)
 	_set_remaining(app, 0.005)
 	app.elapsed = 0.0
@@ -542,7 +547,7 @@ func test_bomb_before_deadline_keeps_the_earlier_death() -> void:
 
 func test_chaser_before_deadline_keeps_the_earlier_death() -> void:
 	var app = await _new_app()
-	_start(app, 3)
+	await _start(app, 3)
 	_actor_fixture(app, "active", app.rules.snake.head + Vector2i.RIGHT, 0.001)
 	app.enemy_director.enemy.next_cell = app.rules.snake.head
 	_set_remaining(app, 0.005)
@@ -558,7 +563,7 @@ func test_chaser_before_deadline_keeps_the_earlier_death() -> void:
 
 func test_existing_contact_consumes_no_round_time() -> void:
 	var app = await _new_app()
-	_start(app)
+	await _start(app)
 	_actor_fixture(app, "active", app.rules.snake.head)
 	_set_remaining(app, 0.005)
 	app.elapsed = 0.0
@@ -572,12 +577,12 @@ func test_existing_contact_consumes_no_round_time() -> void:
 
 func test_bomb_exactly_at_deadline_completes_round_first() -> void:
 	var app = await _new_app()
-	_start(app, 4)
+	await _start(app, 4)
 	_actor_fixture(app, "countdown", app.rules.snake.head + Vector2i.UP, 0.005)
 	_set_remaining(app, 0.005)
 	app.elapsed = 0.0
 	app.advance(0.01)
-	_expect(app.screen == "round_complete" and app.round_manager.state == Manager.State.ROUND_COMPLETE,
+	_expect(app.screen == "shop" and app.round_manager.state == Manager.State.ROUND_COMPLETE,
 		"A bomb explosion exactly at the successful round deadline must yield to completion.")
 	_expect(app.round_manager.remaining_seconds == 0.0 and app.round_manager.completed_rounds == 4 and not app.board_view.is_dying(),
 		"An exact deadline tie must stop the attack at zero without invoking the death animation.")
@@ -587,7 +592,7 @@ func test_bomb_exactly_at_deadline_completes_round_first() -> void:
 
 func test_scaled_actor_bounds_stay_inside_board_for_all_designs() -> void:
 	var app = await _new_app()
-	_start(app)
+	await _start(app)
 	for number in range(1, 6):
 		app.enemy_director.start_round(number, app.rules)
 		for heading: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]:
@@ -620,7 +625,7 @@ func test_scaled_actor_bounds_stay_inside_board_for_all_designs() -> void:
 
 func test_actor_art_keeps_exact_full_footprint_collision() -> void:
 	var app = await _new_app()
-	_start(app)
+	await _start(app)
 	var center := Vector2i(5, 5)
 	for number in [1, 2, 3]:
 		app.enemy_director.start_round(number, app.rules)
@@ -640,7 +645,7 @@ func test_actor_art_keeps_exact_full_footprint_collision() -> void:
 
 func test_enlarged_bomb_draws_all_sixteen_tiles_without_extra_hazards() -> void:
 	var app = await _new_app()
-	_start(app, 4)
+	await _start(app, 4)
 	_actor_fixture(app, "countdown", Vector2i(5, 5), 0.001)
 	var before: Dictionary = app.enemy_director.snapshot()
 	_expect(before.warning_cells.size() == 16 and before.danger_cells.is_empty(), "The bomb must announce all sixteen future cells while its body stays harmless.")
@@ -659,3 +664,9 @@ func test_enlarged_bomb_draws_all_sixteen_tiles_without_extra_hazards() -> void:
 	var corner: Array[Vector2i] = [Vector2i(7, 7)]
 	_expect(not app.enemy_director.hits_snake(outside) and app.enemy_director.hits_snake(corner), "The outer ring is safe and the announced diagonal corner is lethal.")
 	await _dispose(app)
+
+
+func _next_round(app) -> void:
+	app.activate("next_round")
+	await _tree.create_timer(0.18).timeout
+	await _settle()

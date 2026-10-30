@@ -20,9 +20,9 @@ Der zentrale Körper belegt **4×4 Zellen**, jeder der drei unabhängig beweglic
 |---|---|---|
 | 1 – Zerstörung | Hörner, aggressive Energie | Kreuz-, Linien- oder kleine zusammenhängende Flächen: zunächst hohl markiert, danach kurz tödlich, anschliessend entfernt. |
 | 2 – Projektile | Geschützmaul, Ladesensor | Zielt bei der Warnung auf die aktuelle Kopfposition der Schlange. Vollständige feste Rasterflugbahn sichtbar; einzelne Schüsse beziehungsweise spätere Salven folgen ihr geradlinig ohne Nachführen. |
-| 3 – Beschwörung | Runenkrone, Beschwörungslicht | Vorgewarnte kleine Kreaturen auf freien Feldern, langsame angekündigte Verfolgung und begrenzte Lebensdauer. Ab Phase2 zusätzlich angekündigte temporäre einzelne Blockfelder. |
+| 3 – Beschwörung | Runenkrone, Beschwörungslicht | Gelb vorgewarntes Erscheinen kleiner Kreaturen auf freien Feldern, langsame Verfolgung ohne normale Bewegungsvorschau und begrenzte Lebensdauer. Ab Phase2 zusätzlich gelb angekündigte temporäre einzelne Blockfelder. |
 
-Der Projektilkopf hält seine Position während einer angekündigten Salve. So bleiben sichtbarer Emitter und festgelegter Schussursprung zusammen; andere Köpfe können sich unabhängig bewegen. Projektile verschwinden nach der letzten gültigen Flugbahnzelle. Kontakt mit Körper, Köpfen oder aktiven Angriffen verwendet die bestehende Todesanimation und Game-Over-Logik.
+Der Projektilkopf hält seine Position während einer angekündigten Salve. So bleiben sichtbarer Emitter und festgelegter Schussursprung zusammen; andere Köpfe können sich unabhängig bewegen. Alle Angriffswarnflächen bleiben gelb. Normale Körper-, Kopf- und Kreaturbewegungen besitzen seit ADJUST-01 keine Ziel-/Kollisionsraster oder Richtungspfeile; Interpolation und Kollisionsflächen sind unverändert. Projektile verschwinden nach der letzten gültigen Flugbahnzelle. Kontakt mit Körper, Köpfen oder aktiven Angriffen verwendet die bestehende Todesanimation und Game-Over-Logik.
 
 | Restzeit | Phase | Koordination und Steigerung |
 |---|---|---|

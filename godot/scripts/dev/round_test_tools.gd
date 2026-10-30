@@ -60,6 +60,7 @@ static func handle_action(app, action: String) -> bool:
 	# All temporary access to the round manager's internal start boundary stays
 	# here. No skipped-round rewards, saved settings or production API changes.
 	app.mode = "roguelike"
+	app._reset_power_up_run()
 	app.round_manager.start_run()
 	app.round_manager._begin_round(number)
 	app._start_roguelike_round()

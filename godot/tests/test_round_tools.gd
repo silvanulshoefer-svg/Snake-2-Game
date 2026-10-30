@@ -110,7 +110,7 @@ func test_normal_start_restart_and_progression() -> void:
 	app.activate("test_round:11")
 	app.round_manager.advance_time(Schedule.duration_for(11))
 	app._finish_timed_round()
-	app.activate("next_round")
+	await _next_round(app)
 	_check(app.round_manager.round_number == 12, "normal progression after test start")
 	app._on_pause()
 	app.activate("restart")
@@ -136,3 +136,9 @@ func test_helper_does_not_save_settings_or_scores() -> void:
 	app._save_score()
 	_check(app.store.top_scores() == scores, "classic highscores unchanged")
 	await _dispose(app)
+
+
+func _next_round(app) -> void:
+	app.activate("next_round")
+	await _tree.create_timer(0.18).timeout
+	await _settle()

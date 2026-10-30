@@ -22,7 +22,7 @@ static func draw_actor(v, enemy_id: String, a: Dictionary, seconds: float, state
 		"gravity_core": _gravity_core(v, a, seconds)
 		"summoner": _summoner(v, a, step)
 	if String(state.get("phase", "")) in ["attack_warning", "summon_warning"]:
-		# A small charging crest leaves the lethal body and its frame readable.
+		# A small charging crest leaves the enemy silhouette readable.
 		v.draw_arc(Vector2.ZERO, 25.5, -2.8, -0.35, 20, INK, 3.4, true)
 		v.draw_arc(Vector2.ZERO, 25.5, -2.8, -0.35, 20, WARNING, 1.4, true)
 
@@ -285,7 +285,7 @@ static func draw_attack(v, rect: Rect2, cell: Vector2i, active: bool, pulse: flo
 	if cell.x < target.x or cell.y < target.y or cell.x >= target.x + 3 or cell.y >= target.y + 3: return
 	var center: Vector2 = rect.get_center()
 	v.draw_arc(center, 8.0 + pulse, 0, TAU, 24, INK, 3.2, true)
-	v.draw_arc(center, 8.0 + pulse, 0, TAU, 24, GRAVITY, 1.5, true)
+	v.draw_arc(center, 8.0 + pulse, 0, TAU, 24, WARNING, 1.5, true)
 	if cell == target:
 		var target_rect := Rect2(rect.position, Vector2.ONE * Layout.CELL_SIZE * 3)
 		v._draw_warning_frame(target_rect, pulse, false)
@@ -299,13 +299,13 @@ static func draw_creature(v, region: Dictionary, a: Dictionary, seconds: float) 
 	if not active:
 		v._draw_warning(rect, 0.5 + 0.5 * sin(seconds * 7), false)
 		v.draw_arc(rect.get_center(), 8.5, 0.0, TAU, 24, INK, 3.4, true)
-		v.draw_arc(rect.get_center(), 8.5, 0.0, TAU, 24, a.detail, 1.5, true)
+		v.draw_arc(rect.get_center(), 8.5, 0.0, TAU, 24, WARNING, 1.5, true)
 		return
 	var heading: Vector2i = creature.get("heading", Vector2i.RIGHT)
 	var angle: float = float(region.get("visual_angle", Vector2(heading).angle() if heading != Vector2i.ZERO else 0.0))
 	var gait: float = sin(seconds * 11.0 + float(creature.get("id", 0)) * 1.7)
-	# Gait follows the interpolated body. The danger frame and separately
-	# announced next cell remain fixed at their authoritative raster positions.
+	# Gait follows the interpolated body. Ordinary movement has no separate
+	# current-cell frame, destination marker or direction arrow.
 	var body_scale: float = 0.94 + absf(gait) * 0.035
 	v.draw_set_transform(visual_rect.get_center(), angle, Vector2.ONE * body_scale)
 	var body: Color = a.body
@@ -343,20 +343,9 @@ static func draw_creature(v, region: Dictionary, a: Dictionary, seconds: float) 
 			_poly(v, [Vector2(-6, 0), Vector2(-1, -6), Vector2(5, -4), Vector2(9, 0), Vector2(4, 5), Vector2(-1, 6)], body)
 			v._disc(Vector2(5, -1), 1.5, accent)
 	v.draw_set_transform(Vector2.ZERO)
-	v._draw_danger_frame(rect)
 	# End-of-life cue never makes the lethal body disappear or flicker.
 	if float(creature.get("remaining", 3.0)) < 1.0:
 		v.draw_arc(visual_rect.get_center(), 8.5, -PI * 0.5, -PI * 0.5 + TAU * maxf(0.05, float(creature.remaining)), 24, RIM, 1.2, true)
-	var next: Vector2i = creature.get("next_cell", creature.cell)
-	if next != creature.cell and v._valid_cell(next):
-		var next_rect: Rect2 = v._cell_rect(next)
-		v._draw_warning_frame(next_rect, 0.65, false)
-		var along := Vector2(next - creature.cell).normalized()
-		var side := along.orthogonal()
-		var tip: Vector2 = next_rect.get_center()
-		var points := PackedVector2Array([tip - along * 3 + side * 2.5, tip, tip - along * 3 - side * 2.5])
-		v.draw_polyline(points, INK, 3.4, true)
-		v.draw_polyline(points, WARNING, 1.4, true)
 
 
 static func _flame(v, at: Vector2, radius: float, outer: Color, inner: Color, step: float) -> void:

@@ -429,13 +429,13 @@ func test_mode_selection_preserves_sqlite_highscores() -> void:
 	await _dispose(app)
 
 
-func _expect_icon(app, node_name: String, kind: String) -> void:
+func _expect_icon(app, node_name: String, kind: String, expected_size: Vector2 = Vector2(22, 22)) -> void:
 	var node = app.menus.find_child(node_name, true, false)
 	_expect(node != null, "A semantic counter icon must exist: " + node_name)
 	if node == null:
 		return
 	_expect(node.get_script() == Icon and node.kind == kind, "Round fruit and available currency must use the appropriate distinct icon.")
-	_expect(node.size == Vector2(22, 22) and node.mouse_filter == Control.MOUSE_FILTER_IGNORE,
+	_expect(node.size == expected_size and node.mouse_filter == Control.MOUSE_FILTER_IGNORE,
 		"Small decorative icons must not intercept menu or gameplay inputs.")
 
 
@@ -449,6 +449,11 @@ func test_icons_distinguish_round_apples_and_currency() -> void:
 	app.advance(app.step_seconds())
 	app.rules.food = Vector2i.ZERO
 	app.advance(app.round_manager.remaining_seconds)
+	_expect(app.screen == "shop", "The completed round now opens the actual shop before the next round.")
+	_expect_icon(app, "ShopAppleBalanceIcon", "currency", Vector2(29, 29))
+	# Retain the old overlay's direct component coverage. It is no longer the
+	# controller destination; the dedicated shop above owns the real flow.
+	app.menus.show_screen("round_complete", app.context())
 	_expect_icon(app, "RoundCompleteApplesValueIcon", "apple")
 	_expect_icon(app, "RoundCompleteBalanceValueIcon", "currency")
 	_expect(app.round_manager.round_apples == 1 and app.round_manager.wallet.balance == 1,

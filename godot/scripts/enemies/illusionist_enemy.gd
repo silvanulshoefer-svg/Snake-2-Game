@@ -79,7 +79,7 @@ func consume_head_contact(head: Vector2i) -> int:
 	for index in range(fake_apples.size() - 1, -1, -1):
 		if fake_apples[index]["cell"] == head and float(fake_apples[index]["remaining"]) > 0.0:
 			fake_apples.remove_at(index)
-			return Balance.FAKE_APPLE_SHRINK_SEGMENTS
+			return Balance.FAKE_APPLE_WALLET_PENALTY
 	return 0
 
 

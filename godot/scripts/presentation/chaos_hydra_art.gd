@@ -34,6 +34,7 @@ static func geometry(state: Dictionary) -> Array[Dictionary]:
 	if not finishing:
 		for effect in state.get("effect_cells", []):
 			if not effect is Dictionary or not effect.get("cell") is Vector2i or not _valid(effect.cell): continue
+			if _summon_body_or_movement_effect(effect, state): continue
 			var region: Dictionary = effect.duplicate(true)
 			region["effect_kind"] = String(effect.get("kind", ""))
 			region["kind"] = "danger" if String(effect.get("phase", "warning")) == "active" else "warning"
@@ -63,6 +64,24 @@ static func geometry(state: Dictionary) -> Array[Dictionary]:
 			"local_body_bounds": Rect2(-rect.size * 0.5 + Vector2.ONE * 0.5, rect.size - Vector2.ONE),
 			"state": state, "part": entry.part, "visual_key": "chaos_hydra/part/%s" % entry.id})
 	return regions
+
+
+static func _summon_body_or_movement_effect(effect: Dictionary, state: Dictionary) -> bool:
+	# Snapshot reservations are still used by the boss AI/collision model.
+	# Existing servants are drawn as sprites; their ordinary next tile is not
+	# an attack telegraph. Preserve a coincident, genuinely new summon attack.
+	if String(effect.get("kind", "")) != "hydra_summon": return false
+	for creature in state.get("summons", []):
+		if not creature is Dictionary: continue
+		var phase: String = String(effect.get("phase", "warning"))
+		if phase == "active" and effect.cell == creature.get("cell"):
+			return true
+		if phase == "warning" and effect.cell == creature.get("next_cell") and effect.cell != creature.get("cell"):
+			for attack in state.get("attacks", []):
+				if attack is Dictionary and String(attack.get("phase", "")) == "warning" and String(attack.get("kind", "")) == "hydra_summon" and effect.cell in attack.get("future_cells", []):
+					return false
+			return true
+	return false
 
 
 static func draw_boss(v, state: Dictionary, a: Dictionary, seconds: float,

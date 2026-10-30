@@ -106,7 +106,7 @@ func _start(app, target_round: int) -> void:
 	app.activate("play")
 	for number in range(1, target_round):
 		_complete(app)
-		app.activate("next_round")
+		await _next_round(app)
 	app.rules.food = Vector2i.ZERO
 
 
@@ -118,6 +118,8 @@ func _complete(app) -> void:
 	app.round_manager.remaining_seconds = 0.001
 	app.elapsed = 0.0
 	app.advance(0.002)
+	if app.screen == "boss_finish":
+		app.advance(preload("res://scripts/enemies/boss_balance.gd").FINISH_SECONDS)
 
 
 func _stationary_fixture(app) -> void:
@@ -152,7 +154,7 @@ func test_frost_entry_preserves_every_difficulty_movement_interval() -> void:
 	for difficulty in ["easy", "normal", "hard"]:
 		var app = await _new_app()
 		app.difficulty = difficulty
-		_start(app, 6)
+		await _start(app, 6)
 		_stationary_fixture(app)
 		var base: float = app.step_seconds()
 		var target: Vector2i = app.rules.snake.head + Vector2i.RIGHT
@@ -166,7 +168,7 @@ func test_frost_entry_preserves_every_difficulty_movement_interval() -> void:
 
 func test_frost_expires_to_normal_during_real_controller_time() -> void:
 	var app = await _new_app()
-	_start(app, 6)
+	await _start(app, 6)
 	_stationary_fixture(app)
 	app.rules.snake.cells.assign([Vector2i(2, 10), Vector2i(1, 10), Vector2i(0, 10)])
 	var base: float = app.step_seconds()
@@ -183,7 +185,7 @@ func test_frost_expires_to_normal_during_real_controller_time() -> void:
 
 func test_frost_never_refreshes_while_staying_or_crossing_adjacent_fields() -> void:
 	var app = await _new_app()
-	_start(app, 6)
+	await _start(app, 6)
 	_stationary_fixture(app)
 	_field(app, app.rules.snake.head, "frost")
 	_field(app, app.rules.snake.head + Vector2i.RIGHT, "frost")
@@ -199,7 +201,7 @@ func test_frost_never_refreshes_while_staying_or_crossing_adjacent_fields() -> v
 
 func test_frost_can_apply_again_after_expiry_and_a_new_entry() -> void:
 	var app = await _new_app()
-	_start(app, 6)
+	await _start(app, 6)
 	_stationary_fixture(app)
 	var cell: Vector2i = app.rules.snake.head
 	_field(app, cell, "frost")
@@ -215,7 +217,7 @@ func test_frost_can_apply_again_after_expiry_and_a_new_entry() -> void:
 
 func test_frost_expiration_inside_frame_preserves_step_progress() -> void:
 	var app = await _new_app()
-	_start(app, 6)
+	await _start(app, 6)
 	_stationary_fixture(app)
 	var base: float = app.step_seconds()
 	app.frost_remaining = 0.01
@@ -233,7 +235,7 @@ func test_frost_expiration_inside_frame_preserves_step_progress() -> void:
 
 func test_frost_hitch_does_not_bank_second_due_step() -> void:
 	var app = await _new_app()
-	_start(app, 6)
+	await _start(app, 6)
 	_stationary_fixture(app)
 	var head: Vector2i = app.rules.snake.head
 	_field(app, head + Vector2i.RIGHT, "frost")
@@ -253,7 +255,7 @@ func test_frost_hitch_does_not_bank_second_due_step() -> void:
 
 func test_web_clears_pending_turns_and_ignores_native_input() -> void:
 	var app = await _new_app()
-	_start(app, 9)
+	await _start(app, 9)
 	_stationary_fixture(app)
 	await _key(app, KEY_UP)
 	await _key(app, KEY_LEFT)
@@ -272,7 +274,7 @@ func test_web_clears_pending_turns_and_ignores_native_input() -> void:
 
 func test_web_expiry_restores_turns_without_replaying_blocked_keys() -> void:
 	var app = await _new_app()
-	_start(app, 9)
+	await _start(app, 9)
 	_stationary_fixture(app)
 	_field(app, app.rules.snake.head, "web")
 	app._apply_enemy_status()
@@ -289,7 +291,7 @@ func test_web_expiry_restores_turns_without_replaying_blocked_keys() -> void:
 
 func test_short_web_expiry_inside_frame_preserves_later_turns() -> void:
 	var app = await _new_app()
-	_start(app, 9)
+	await _start(app, 9)
 	_stationary_fixture(app)
 	app.web_remaining = 0.01
 	app.elapsed = app.step_seconds() - 0.02
@@ -305,7 +307,7 @@ func test_short_web_expiry_inside_frame_preserves_later_turns() -> void:
 func test_web_always_stops_on_active_head_contact_including_near_danger() -> void:
 	for obstruction in ["wall", "body", "warning"]:
 		var app = await _new_app()
-		_start(app, 9)
+		await _start(app, 9)
 		_stationary_fixture(app)
 		if obstruction == "wall":
 			app.rules.snake.cells.assign([Vector2i(22, 10), Vector2i(21, 10), Vector2i(20, 10)])
@@ -322,7 +324,7 @@ func test_web_always_stops_on_active_head_contact_including_near_danger() -> voi
 func test_body_only_and_warning_contacts_apply_no_status() -> void:
 	for number in [6, 9]:
 		var app = await _new_app()
-		_start(app, number)
+		await _start(app, number)
 		_stationary_fixture(app)
 		var kind: String = "frost" if number == 6 else "web"
 		_field(app, app.rules.snake.cells[1], kind)
@@ -335,7 +337,7 @@ func test_body_only_and_warning_contacts_apply_no_status() -> void:
 func test_pause_freezes_all_new_actor_effect_status_and_round_timers() -> void:
 	for number in [6, 7, 8, 9, 11]:
 		var app = await _new_app()
-		_start(app, number)
+		await _start(app, number)
 		_stationary_fixture(app)
 		if number == 7:
 			app.enemy_director.enemy.phase = "attack_active"
@@ -364,16 +366,16 @@ func test_pause_freezes_all_new_actor_effect_status_and_round_timers() -> void:
 
 func test_round_completion_and_next_round_remove_every_status() -> void:
 	var app = await _new_app()
-	_start(app, 9)
+	await _start(app, 9)
 	_stationary_fixture(app)
 	_field(app, app.rules.snake.head, "web")
 	app._apply_enemy_status()
 	app.frost_remaining = 0.8
 	_complete(app)
-	_expect(app.screen == "round_complete", "The actual deadline must open intermission.")
+	_expect(app.screen == "shop", "The actual deadline must open intermission.")
 	_expect_status_clear(app, "Round completion must clear all status durations.")
 	_expect(app.enemy_director.snapshot().effect_cells.is_empty() and app.enemy_view.geometry_snapshot().is_empty(), "Intermission must remove old trails and their render state.")
-	app.activate("next_round")
+	await _next_round(app)
 	_expect(app.round_manager.round_number == 10 and app.screen == "boss_intro"
 		and app.enemy_director.snapshot().enemy_id == "machine_worm" and app.enemy_director.snapshot().danger_cells.is_empty(),
 		"The next round begins the first boss's nonlethal intro without old spider effects.")
@@ -385,7 +387,7 @@ func test_death_clears_status_and_keeps_classic_scores_unchanged() -> void:
 	var app = await _new_app()
 	_expect(app.store.save_score("Advanced fixture", 27), "The temporary classic highscore fixture must save.")
 	var before: Array[Dictionary] = app.store.top_scores()
-	_start(app, 6)
+	await _start(app, 6)
 	_stationary_fixture(app)
 	_field(app, app.rules.snake.head, "frost")
 	app._apply_enemy_status()
@@ -404,7 +406,7 @@ func test_death_clears_status_and_keeps_classic_scores_unchanged() -> void:
 
 func test_restart_and_main_clear_old_fields_status_and_wallet() -> void:
 	var app = await _new_app()
-	_start(app, 9)
+	await _start(app, 9)
 	_stationary_fixture(app)
 	app.round_manager.collect_apple()
 	_field(app, app.rules.snake.head, "web")
@@ -426,7 +428,7 @@ func test_restart_and_main_clear_old_fields_status_and_wallet() -> void:
 func test_new_round_apple_still_grows_and_credits_exactly_once() -> void:
 	for number in [6, 7, 8, 9, 11]:
 		var app = await _new_app()
-		_start(app, number)
+		await _start(app, number)
 		_stationary_fixture(app)
 		app.rules.food = app.rules.snake.head + Vector2i.RIGHT
 		app.advance(app.step_seconds())
@@ -440,7 +442,7 @@ func test_new_round_apple_still_grows_and_credits_exactly_once() -> void:
 func test_new_actor_deaths_use_existing_death_path() -> void:
 	for number in [6, 8, 9]:
 		var app = await _new_app()
-		_start(app, number)
+		await _start(app, number)
 		_stationary_fixture(app)
 		app.enemy_director.enemy.cell = app.rules.snake.head + Vector2i.RIGHT
 		app.advance(app.step_seconds())
@@ -451,7 +453,7 @@ func test_new_actor_deaths_use_existing_death_path() -> void:
 
 func test_classic_after_status_round_keeps_original_speed_input_and_scores() -> void:
 	var app = await _new_app()
-	_start(app, 6)
+	await _start(app, 6)
 	_stationary_fixture(app)
 	_field(app, app.rules.snake.head, "frost")
 	app._apply_enemy_status()
@@ -473,7 +475,7 @@ func test_classic_after_status_round_keeps_original_speed_input_and_scores() -> 
 func test_every_background_keeps_new_actor_mechanics_and_collisions() -> void:
 	for number in [6, 7, 8, 9, 11]:
 		var app = await _new_app()
-		_start(app, number)
+		await _start(app, number)
 		_stationary_fixture(app)
 		_field(app, Vector2i(4, 4), "poison", "active")
 		_field(app, Vector2i(5, 4), "frost", "warning")
@@ -496,7 +498,7 @@ func test_every_background_keeps_new_actor_mechanics_and_collisions() -> void:
 
 func test_frost_delays_native_fifo_without_losing_or_repeating_turns() -> void:
 	var app = await _new_app()
-	_start(app, 6)
+	await _start(app, 6)
 	_stationary_fixture(app)
 	_field(app, app.rules.snake.head, "frost")
 	app._apply_enemy_status()
@@ -519,7 +521,7 @@ func test_frost_delays_native_fifo_without_losing_or_repeating_turns() -> void:
 
 func test_frost_delays_turns_already_buffered_before_entry() -> void:
 	var app = await _new_app()
-	_start(app, 6)
+	await _start(app, 6)
 	_stationary_fixture(app)
 	await _key(app, KEY_UP)
 	await _key(app, KEY_LEFT)
@@ -536,7 +538,7 @@ func test_frost_delays_turns_already_buffered_before_entry() -> void:
 
 func test_connected_webs_allow_escape_during_immunity_without_replaying_input() -> void:
 	var app = await _new_app()
-	_start(app, 9)
+	await _start(app, 9)
 	_stationary_fixture(app)
 	_field(app, app.rules.snake.head, "web")
 	_field(app, app.rules.snake.head + Vector2i.RIGHT, "web")
@@ -559,7 +561,7 @@ func test_web_stop_consumes_real_time_without_moving_or_banking_steps() -> void:
 	for difficulty in ["easy", "normal", "hard"]:
 		var app = await _new_app()
 		app.difficulty = difficulty
-		_start(app,9)
+		await _start(app,9)
 		_stationary_fixture(app)
 		app.elapsed = app.step_seconds() * 0.4
 		var progress: float = app.elapsed
@@ -577,7 +579,7 @@ func test_web_stop_consumes_real_time_without_moving_or_banking_steps() -> void:
 		_expect(app.rules.snake.head == before[0]+Vector2i.RIGHT and app.rules.queued_turns().is_empty(), "Automatic forward movement resumes at precisely the remaining grid interval.")
 		await _dispose(app)
 	var hitch = await _new_app()
-	_start(hitch,9)
+	await _start(hitch,9)
 	_stationary_fixture(hitch)
 	_field(hitch,hitch.rules.snake.head,"web")
 	hitch._apply_enemy_status()
@@ -592,7 +594,7 @@ func test_web_stop_consumes_real_time_without_moving_or_banking_steps() -> void:
 func test_spider_moves_during_stop_and_kills_any_frozen_body_segment() -> void:
 	for segment_index in range(3):
 		var app = await _new_app()
-		_start(app,9)
+		await _start(app,9)
 		_stationary_fixture(app)
 		# Deliberately separated segments isolate head, middle, and tail contact.
 		app.rules.snake.cells.assign([Vector2i(12,10),Vector2i(8,10),Vector2i(4,10)])
@@ -620,7 +622,7 @@ func test_spider_moves_during_stop_and_kills_any_frozen_body_segment() -> void:
 
 func test_spider_stop_pause_and_immunity_preserve_every_clock() -> void:
 	var app = await _new_app()
-	_start(app,9)
+	await _start(app,9)
 	_stationary_fixture(app)
 	_field(app,app.rules.snake.head,"web")
 	app._apply_enemy_status()
@@ -648,7 +650,7 @@ func test_spider_stop_pause_and_immunity_preserve_every_clock() -> void:
 
 func test_stopped_snake_keeps_still_visual_interpolation() -> void:
 	var app = await _new_app()
-	_start(app,9)
+	await _start(app,9)
 	_stationary_fixture(app)
 	_field(app,app.rules.snake.head+Vector2i.RIGHT,"web")
 	app.advance(app.step_seconds())
@@ -665,7 +667,7 @@ func test_stopped_snake_keeps_still_visual_interpolation() -> void:
 
 func test_web_stop_round_deadline_wins_and_cleans_immunity() -> void:
 	var app = await _new_app()
-	_start(app,9)
+	await _start(app,9)
 	_stationary_fixture(app)
 	_field(app,app.rules.snake.head,"web")
 	app._apply_enemy_status()
@@ -674,7 +676,7 @@ func test_web_stop_round_deadline_wins_and_cleans_immunity() -> void:
 	app.round_manager._elapsed_compensation = 0.0
 	app.round_manager.remaining_seconds = 0.05
 	app.advance(0.1)
-	_expect(app.screen == "round_complete" and app.rules.snake.cells == before, "The normal survival deadline can complete during a movement stop.")
+	_expect(app.screen == "shop" and app.rules.snake.cells == before, "The normal survival deadline can complete during a movement stop.")
 	_expect_status_clear(app,"Round completion clears stopped time and immunity.")
 	_expect(app.enemy_director.actors.is_empty() and app.enemy_view.geometry_snapshot().is_empty(), "Round completion during stop clears spider and every connected net.")
 	await _dispose(app)
@@ -683,7 +685,7 @@ func test_web_stop_round_deadline_wins_and_cleans_immunity() -> void:
 func test_web_stop_does_not_freeze_unrelated_actor_clocks() -> void:
 	for number in [2,3,6,7,8,11]:
 		var app = await _new_app()
-		_start(app,number)
+		await _start(app,number)
 		var actor = app.enemy_director.enemy
 		actor.cell = Vector2i(2,2)
 		actor.next_cell = actor.cell
@@ -701,7 +703,7 @@ func test_web_stop_does_not_freeze_unrelated_actor_clocks() -> void:
 func test_both_reinforcement_rounds_use_active_real_time_and_clear_all() -> void:
 	for number in [7, 11]:
 		var app = await _new_app()
-		_start(app, number)
+		await _start(app, number)
 		_stationary_fixture(app)
 		app.round_manager._elapsed_seconds = 19.99
 		app.round_manager._elapsed_compensation = 0.0
@@ -724,7 +726,7 @@ func test_both_reinforcement_rounds_use_active_real_time_and_clear_all() -> void
 		_expect(app.enemy_director.snapshot() == frozen, "Pause must freeze both actors and all their independent timers.")
 		app.activate("resume")
 		_complete(app)
-		_expect(app.screen == "round_complete" and app.enemy_director.actors.is_empty(), "Round completion must remove both actors.")
+		_expect(app.screen == "shop" and app.enemy_director.actors.is_empty(), "Round completion must remove both actors.")
 		_expect(app.enemy_director.snapshot().effect_cells.is_empty() and app.enemy_view.geometry_snapshot().is_empty(), "Round completion must also remove every cloud, warning, beam and rendered body.")
 		await _dispose(app)
 
@@ -732,10 +734,16 @@ func test_both_reinforcement_rounds_use_active_real_time_and_clear_all() -> void
 func test_long_frame_spawns_reinforcement_at_twenty_real_seconds() -> void:
 	for number in [7, 11]:
 		var app = await _new_app()
-		_start(app, number)
+		await _start(app, number)
 		_stationary_fixture(app)
 		app.advance(20.0)
 		_expect(app.screen == "playing" and app.enemy_director.actors.size() == 2, "A capped movement frame must still spawn reinforcement after twenty actual round seconds.")
 		_expect(is_equal_approx(app.round_manager.remaining_seconds, 20.0), "Reinforcement timing must use the independent real-time survival clock.")
 		_expect(app.enemy_director.snapshot().actors[1].phase == "warning", "A hitch must never consume the newly spawned actor's warning unseen.")
 		await _dispose(app)
+
+
+func _next_round(app) -> void:
+	app.activate("next_round")
+	await _tree.create_timer(0.18).timeout
+	await _settle()

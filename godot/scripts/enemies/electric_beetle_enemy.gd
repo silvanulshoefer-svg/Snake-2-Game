@@ -1,6 +1,6 @@
 class_name SnakeElectricBeetleEnemy
 extends "res://scripts/enemies/advanced_enemy_base.gd"
-## A mobile 2x2 body surrounded by a fully announced, clipped 4x4 pulse.
+## A mobile 2x2 body centered in a fully announced, clipped 6x6 pulse.
 
 var _steps: int = 0
 var _attack_left: float = 0.0
@@ -49,11 +49,11 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 
 func _charge_ring(rules) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
-	var body: Array[Vector2i] = body_cells_at(cell)
-	for y in range(cell.y - 1, cell.y + 3):
-		for x in range(cell.x - 1, cell.x + 3):
+	# Include the body so the full warned area is exactly the later discharge.
+	for y in range(cell.y - 2, cell.y + 4):
+		for x in range(cell.x - 2, cell.x + 4):
 			var spot := Vector2i(x, y)
-			if rules.board.contains(spot) and not body.has(spot):
+			if rules.board.contains(spot):
 				result.append(spot)
 	return result
 

@@ -24,11 +24,12 @@ static func draw_actor(v, enemy_id: String, a: Dictionary, seconds: float, state
 		"electric_beetle":
 			_electric(v, design, body, shade, accent, detail, step)
 			if String(state.get("phase", "")) in ["attack_warning", "attack_active"]:
+				var charge_color: Color = WARNING if String(state.get("phase", "")) == "attack_warning" else accent
 				# Steady perimeter plus breathing bright coils makes charging
 				# readable without moving the body or obscuring its silhouette.
 				v.draw_arc(Vector2.ZERO, 23.0, -0.9, 0.9, 16, INK, 3.5, true)
-				v.draw_arc(Vector2.ZERO, 23.0, -0.9, 0.9, 16, Color(accent, 0.7 + 0.3 * absf(step)), 1.8, true)
-				v.draw_arc(Vector2.ZERO, 23.0, PI - 0.9, PI + 0.9, 16, accent, 1.8, true)
+				v.draw_arc(Vector2.ZERO, 23.0, -0.9, 0.9, 16, Color(charge_color, 0.7 + 0.3 * absf(step)), 1.8, true)
+				v.draw_arc(Vector2.ZERO, 23.0, PI - 0.9, PI + 0.9, 16, charge_color, 1.8, true)
 		"projectile_hunter":
 			_hunter(v, design, body, shade, accent, detail)
 			if String(state.get("phase", "")) == "attack_warning":
