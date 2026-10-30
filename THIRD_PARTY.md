@@ -2,12 +2,30 @@
 
 Es wird kein vorhandenes Snake-Spiel übernommen. Der Spielcode wurde für dieses Projekt durch KI neu erstellt. Eine Lizenz für diesen Projektcode wurde vom Team noch nicht festgelegt.
 
+## Aktuelles Godot-Spiel
+
+Das Spiel unter `godot/` verwendet Godot 4 mit GDScript und native SQLite-Anbindung. Es benötigt keine Python- oder Pygame-Laufzeit.
+
+| Komponente | Verwendung | Version | Herkunft und Lizenz |
+|---|---|---|---|
+| Godot Engine | Editor, GDScript, Fenster, Eingaben und Darstellung | Lokale Prüflaufzeit: 4.7.2 | [Godot-Projekt](https://godotengine.org/), [MIT-Lizenz und Drittkomponentenhinweise](https://godotengine.org/license/). Die Engine wird nicht im Repository verteilt. |
+| godot-sqlite | Native SQLite-Anbindung über GDExtension | v4.8 | [Offizielles Release](https://github.com/2shady4u/godot-sqlite/releases/tag/v4.8); MIT, Copyright Piet Bronders und Jeroen De Geeter. Die mitgelieferte [Lizenzdatei](godot/addons/godot-sqlite/LICENSE.md) bleibt unverändert erhalten. |
+| SQLite | Lokale, dauerhafte Highscore-Datenbank | In godot-sqlite enthalten | [Herkunft und Public-Domain-Hinweis](https://www.sqlite.org/copyright.html). Kein Datenbankserver und keine Python-Abhängigkeit. |
+
+Enthaltene Plattformbibliotheken, Schnittstelle und Verteilungsgrenzen stehen in [godot/DEPENDENCIES.md](godot/DEPENDENCIES.md). Bei einer Weitergabe von Engine oder Erweiterung deren Lizenz- und Copyright-Hinweise mitliefern; die Werkzeuglizenzen legen keine Lizenz für unseren eigenen Spielcode fest.
+
+Schlange, Raster, Buttons und Äpfel werden im Spiel gezeichnet. Die lokalen Umgebungsgrafiken und Böden stammen aus dem eingebauten Bildgenerator; Herkunft und Prompts stehen in der [Umgebungsdokumentation](godot/assets/backgrounds/README.md) und [Bodendokumentation](godot/assets/backgrounds/floors/README.md). Es sind keine externen Musik- oder Schriftdateien eingebunden.
+
+## Historische Komponenten des abgelösten Python/Pygame-Prototyps
+
+Die folgenden Hinweise dokumentieren die Herkunft der früheren Version und bleiben als Nachweis erhalten. Der Python-Spielcode, seine ausschliesslichen Prototyptests und `requirements.txt` wurden auf Nutzerauftrag entfernt; der alte Stand ist weiterhin in der Git-Historie enthalten. Diese Komponenten sind keine Abhängigkeiten des aktuellen Godot-Spiels.
+
 | Komponente | Verwendung | Version | Herkunft und Lizenz |
 |---|---|---|---|
 | Pygame | Fenster, Eingaben, 2D-Zeichenfunktionen, Schriften und Zeitmessung | 2.6.1 | [Projekt und Paket](https://pypi.org/project/pygame/2.6.1/), [Quellcode](https://github.com/pygame/pygame); LGPL 2.1, Lizenztext im installierten Paket unter `pygame/docs/generated/LGPL.txt`. |
 | Python | Laufzeit und Standardbibliothek einschliesslich unittest | Testlauf: 3.13.9 | [Python](https://www.python.org/), [Lizenz](https://docs.python.org/3/license.html). Python wird nicht im Repository verteilt. |
 | SQLite über `sqlite3` | Lokale, dauerhafte Highscore-Datenbank | Testlauf: SQLite 3.50.4 | Bestandteil der hier verwendeten Python-Laufzeit; [Python-sqlite3-Dokumentation](https://docs.python.org/3.13/library/sqlite3.html), [SQLite-Herkunft und Lizenz](https://www.sqlite.org/copyright.html). Keine zusätzliche pip-Abhängigkeit. |
 
-Pygame wird unverändert über `requirements.txt` installiert; seine Dateien und mitgelieferten Hinweise bleiben im installierten Paket erhalten. Das Repository enthält keine Pygame-Binärdateien. Mitgelieferte Komponenten besitzen zusätzliche Hinweise im Pygame-Paket. Vor einer späteren Verteilung als ausführbares Gesamtpaket die dann mitzuliefernden Lizenz- und Herkunftshinweise prüfen.
+Pygame wurde damals unverändert über `requirements.txt` installiert; seine Dateien und mitgelieferten Hinweise liegen im installierten Paket. Das Repository enthält keine Pygame-Binärdateien. Mitgelieferte Komponenten besitzen zusätzliche Hinweise im Pygame-Paket. Bei einer Weitergabe des historischen Prototyps dessen Lizenz- und Herkunftshinweise berücksichtigen.
 
-Schlange, Raster, Buttons und Apfel werden zur Laufzeit selbst gezeichnet. Die Oberfläche nutzt eine Systemschrift oder Pygames Ersatzschrift. Es werden keine externen Bild-, Musik- oder Schriftdateien ins Repository aufgenommen.
+Der Prototyp zeichnete Schlange, Raster, Buttons und Apfel selbst und verwendete eine Systemschrift oder Pygames Ersatzschrift. Für diese damalige Version wurden keine externen Bild-, Musik- oder Schriftdateien ins Repository aufgenommen.

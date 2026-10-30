@@ -15,7 +15,39 @@ Checkbox nur bei `Abgeschlossen` setzen. Prioritäten sind nicht überliefert un
 
 Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ursprünglichen Abschlusskriterien. Frühere Status `Erledigt` werden zu `Abgeschlossen`; `Offen` wird nach dem tatsächlichen Teilstand eingeordnet. Historische Basisaufgaben gelten nicht als aktuelle Endabnahme. Unentschiedene Funktionsbereiche am Ende sind ausdrücklich kein aktiver Umsetzungsauftrag.
 
-## 0. Aktueller Auftrag: Shop und Gegneranpassungen veröffentlichen
+## 0. Aktueller Auftrag: Abgelösten Python-Prototyp entfernen
+
+### CLEAN-01 – Python-Bestand und Abhängigkeiten prüfen und bereinigen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Alte Python-Spielversion von weiterhin nötigen Test-/Werkzeugskripten unterscheiden und nur nachweislich ungenutzte Prototypdateien samt ausschliesslichen Tests/Startkonfiguration entfernen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Analyse und Ausführung durch Codex.
+- **Abschlusskriterien:** Import-/Aufruferprüfung für gesamtes versioniertes Repository sowie lokale Helfer; keine benötigten Godot-/Build-/Automatisierungsdateien entfernt. Persönliche Daten/Legacy-Import, Godot und weiterhin nötige Python-Werkzeuge erhalten. Entfernte und behaltene Dateien mit Begründung dokumentiert.
+- **Tests / Probleme / nächster Schritt:**310-Dateien-Baseline gesichert.15 versionierte Pythondateien gehören nur zum Prototyp; fünf davon sind ausschliessliche Alttests, keine Godot-Tests. requirements.txt enthält nur Pygame, zwei VSCode-Dateien nur Pythonstart/-empfehlungen.18 versionierte Dateien nach Hashprüfung gezielt entfernt, dazu zwei nicht versionierte reine Alt-Pygame-Helfer und14 zugehörige Bytecodecaches.36 andere lokale Pythonhelfer und portable Pythonlaufzeit behalten. Persönliche Datenbank nachweislich noch für optionalen Godot-Import relevant; erhalten.
+- **GitHub Issue:** Keiner verknüpft.
+
+### CLEAN-02 – Godot unverändert prüfen und Dokumentation aktualisieren
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Aktive Pythonstart-/Testanleitungen und überholte Erhaltssperren bereinigen, historische Nachweise erhalten. Unveränderten Godotcode und dessen Tests verifizieren.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** Godot-Gesamtsuite erfolgreich, sämtlicher Laufzeit-/Testcode und Assets byteidentisch zur Baseline; persönliche Daten unverändert. Aktuelle Dokus/Regeln konsistent, historische Journal-/Testbeiträge erhalten und lokale Links gültig.
+- **Tests / Probleme / nächster Schritt:** Nach Entfernung959/0 in43Godotsuiten, Exit0, keine Script-/Parserfehler.18 erwartete Negativdiagnosen, bekannter SHOP-06-Aggregatshutdown unverändert dokumentiert.281geschützte Ausgangsdateien byteidentisch, nur18 genehmigte Löschungen/elf Dokus. Historische Ergebnisse/Lizenzen/Journal erhalten, Dokumentlinks/IDs/Diff geprüft; keine neuen Laufzeit-/Test-/Assetänderungen. Aktuelle Befehle/Grenzen in godot/TESTING.md.
+- **GitHub Issue:** Keiner verknüpft.
+
+### GIT-12 – Pythonbereinigung committen, pushen und mergen
+
+- [ ] **Status:** In Bearbeitung
+- **Beschreibung:** Geprüfte Bereinigung auf ausdrücklichen Nutzerauftrag «commit push und merge» veröffentlichen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Git-Ausführung durch Codex.
+- **Abschlusskriterien:** Ausschliesslich geprüfte Löschungen/Dokumentationsänderungen committen, Featurebranch pushen, PR mit geprüftem Head normal nach main mergen und finalen Gitstatus synchron/sauber bestätigen. Tatsächliche Ergebnisse im Journal festhalten.
+- **Tests / Probleme / nächster Schritt:** Eigener Branch chore/remove-python-prototype, Ausgang2f30f00adae34ff36809e728f038803c3c254e4a=origin/main. Gitauftrag gilt als ausdrückliche Freigabe dieser Bereinigung; keine zusätzliche allgemeine Bestätigung nötig. Laufende technische Abschlussprüfung zuerst auswerten; keine Issueerstellung beauftragt.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: Shop und Gegneranpassungen veröffentlichen
 
 ### GIT-11 – Geprüften Shop und Gegneranpassungen committen, pushen und mergen
 
@@ -1062,7 +1094,7 @@ Der separate Folgeauftrag vom 23.10.2026 erlaubt Commit und Push der Migration a
 - **Priorität:** Nicht festgelegt.
 - **Zuständige Person:** Robin und Silvan gemeinsam (bestehende Vereinbarung zur menschlichen Spielprüfung).
 - **Abschlusskriterien:** Godot-Import/F5, echte Tastatur/Maus, Pause/Fokuswechsel, Spielrunden, Schwierigkeit, Speichern über vollständigen Prozessneustart und Darstellung/Performance auf Teamgeräten mit tatsächlichen Ergebnissen dokumentiert; Freigabe oder konkrete Fehler festgehalten.
-- **Nachweis / nächster Schritt:** Laut Nutzermitteilungen vom 23.10.2026 hat **Silvan alle Funktionen und Menüs des Spiels geprüft und keine Fehler festgestellt**. Der menschliche Funktionstest ist damit als durchgeführt und ohne festgestellte Fehler dokumentiert. Ein Beitrag von Robin wird nicht behauptet. Prüfgerät, tatsächliches Testdatum und einzelne Methoden (etwa Editor-F5, andere Skalierungen oder Prozessneustart) sind nicht gesondert angegeben. Die ausdrückliche Freigabe zur Ablösung der Pygame-Version bleibt separat offen; deshalb ist die Gesamtaufgabe noch nicht abgeschlossen. Kein Löschen, Merge oder Push aus dieser Mitteilung ableiten.
+- **Nachweis / nächster Schritt:** Laut Nutzermitteilungen vom 23.10.2026 hat **Silvan alle Funktionen und Menüs des Spiels geprüft und keine Fehler festgestellt**. Der menschliche Funktionstest ist damit als durchgeführt und ohne festgestellte Fehler dokumentiert. Ein Beitrag von Robin wird nicht behauptet. Prüfgerät, tatsächliches Testdatum und einzelne Methoden (etwa Editor-F5, andere Skalierungen oder Prozessneustart) sind nicht gesondert angegeben. Historischer Teilstand: Die Mitteilung vom23.10. allein enthielt keine Ablöse-/Gitfreigabe. Neuer ausdrücklicher Auftrag vom30.10. erlaubt das Entfernen des nachweislich abgelösten Prototyps samt Commit/Push/Merge (CLEAN-01/CLEAN-02/GIT-12). Nicht genannte gemeinsame Geräte-/Einzelmethoden bleiben ohne Nachweis; der offene Detailprüfumfang dieser Aufgabe wird dadurch nicht erfunden.
 - **GitHub Issue:** Keiner verknüpft.
 
 ## 1. Vorbereitung und Rahmenbedingungen
@@ -1107,7 +1139,7 @@ Der separate Folgeauftrag vom 23.10.2026 erlaubt Commit und Push der Migration a
 - **Priorität:** Nicht festgelegt.
 - **Zuständige Person:** Nicht zugeordnet
 - **Abschlusskriterien:** Sprache, Architektur und Datenbanksystem festgelegt; Lizenz für neuen Code geklärt; bei externen Bibliotheken und Assets Herkunft, Lizenzen und erforderliche Hinweise dokumentiert.
-- **Nachweis / Teilstand / Hindernis:** Teilweise erledigt: ursprüngliche Python/Pygame-Struktur erhalten; am 23.10.2026 Godot-4/GDScript-Migration ausdrücklich beauftragt, SQLite bleibt erhalten. Externe Komponenten in THIRD_PARTY.md und godot/DEPENDENCIES.md dokumentiert. Weiterhin blockiert durch ausstehende Lizenzentscheidung für eigenen Code.
+- **Nachweis / Teilstand / Hindernis:** Godot4/GDScript und SQLite festgelegt; alter Python-Prototyp am30.10.2026 nach nachgewiesener Ablösung zur Entfernung freigegeben (CLEAN-01). Historischer Migrationsauftrag vom23.10. blieb damals mit Referenzerhalt. Externe Komponenten in THIRD_PARTY.md und godot/DEPENDENCIES.md dokumentiert. Weiterhin blockiert durch ausstehende Lizenzentscheidung für eigenen Code.
 - **Bisherige Zuordnung (historisch):** Nicht zugewiesen
 - **GitHub Issue:** Keiner verknüpft.
 
@@ -1118,7 +1150,7 @@ Der separate Folgeauftrag vom 23.10.2026 erlaubt Commit und Push der Migration a
 - **Priorität:** Nicht festgelegt.
 - **Zuständige Person:** Nicht zugeordnet
 - **Abschlusskriterien:** Installation und Start auf zweitem Teamgerät nachvollzogen; GitHub-Ablauf vereinbart und Issues angelegt.
-- **Nachweis / Teilstand / Hindernis:** Teilweise erledigt: lokale portable Laufzeit und gültige VS-Code-Konfiguration vorhanden. Echte F5-/Zweitgeräteprüfung und Teamvereinbarung zum GitHub-Ablauf nicht belegt. Die Issue-Suche am 23.10.2026 lieferte keine Treffer; es wurde kein Issue angelegt.
+- **Nachweis / Teilstand / Hindernis:** Teilweise erledigt: lokale portable Godotlaufzeit vorhanden; die ausschliessliche alte Python-VSCode-Startkonfiguration wird mit CLEAN-01 entfernt. Echte F5-/Zweitgeräteprüfung und Teamvereinbarung zum GitHub-Ablauf nicht belegt. Die Issue-Suche am 23.10.2026 lieferte keine Treffer; es wurde kein Issue angelegt.
 - **Bisherige Zuordnung (historisch):** Nicht zugewiesen
 - **GitHub Issue:** Keiner verknüpft.
 
@@ -1368,7 +1400,7 @@ Die folgenden früheren Einträge bleiben zur Nachvollziehbarkeit erhalten. Ein 
 
 - Genauer Schulauftrag, Bewertungsraster, Termine, Präsentations-/Fachgesprächsvorgaben und schulische KI-Regeln fehlen.
 - Gemeinsame menschliche Prüfung ist Robin und Silvan zugeordnet; weitere Aufgabenverteilung und Prioritäten fehlen.
-- Projektlizenz ist offen. Godot 4/GDScript und SQLite sind festgelegt; Python/Pygame bleibt als unveränderte Referenz erhalten.
+- Projektlizenz ist offen. Godot4/GDScript und SQLite sind festgelegt; Python/Pygame-Spielcode ist nach ausdrücklicher Freigabe vom30.10. abgelöst, historische Nachweise und persönliche Daten bleiben erhalten.
 - Echte Spielabnahme, F5, zweites Gerät, andere Skalierung/Betriebssysteme sind nicht nachgewiesen; siehe T-03 und TESTING.md.
 - In den am 23.10.2026 ausgeführten 83 Tests wurden keine Fehler festgestellt; das schliesst ungetestete Probleme nicht aus.
 - Roguelike, normale Gegner, Arcade-Redesign und beide Bosse einschliesslich Wurmreparatur sind technisch geprüft und allgemein vom Nutzer freigegeben (GIT-09/BOSS-04/HYDRA-04/WORM-03). Konkrete nicht genannte Langzeit-/Geräte-/Einzelmethoden bleiben ohne eigenen Nachweis. Die Shopgrundlage ist separat unter SHOP-01 bis SHOP-04 beauftragt und technisch umgesetzt. Konkrete Power-up-Definitionen und Wirkungen, zusätzliche Modi, Maps und Sound benötigen weitere Beschlüsse; dafür keine Typen, Effekte, Preise oder Regeln vorausgewählt.

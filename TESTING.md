@@ -1,8 +1,16 @@
 # Testnachweise und manueller Testplan
 
-## Snake 2.0 – tatsächlich ausgeführt am 2026-10-22
+## Aktuelles Godot-Spiel
 
-Ausführung durch KI (Codex), Windows, Python 3.13.9 (64 Bit), Pygame 2.6.1, SQLite 3.50.4. Die ignorierte portable Laufzeit liegt unter `.tools/python`; auf anderen Geräten die Umgebung gemäss README einrichten. Tests verwenden unittest und temporäre SQLite-Dateien. Es werden keine erfundenen Ranglisten-Einträge in der tatsächlichen Spieldatenbank angelegt.
+Das Spiel und die automatisierte Regression verwenden **Godot 4 mit GDScript**. Die aktuellen Befehle, Ergebnisse, bekannten Diagnosen und manuellen Prüfpunkte stehen in [godot/TESTING.md](godot/TESTING.md); Installation und Start in [README.md](README.md#godot-öffnen-und-starten).
+
+Die weiterhin benötigten Spieltests liegen unter `godot/tests/` und laufen mit der Godot-Engine. Die früheren Python-Tests unter `tests/` prüften ausschliesslich den inzwischen abgelösten Pygame-Prototyp; sie sind keine Godot-Testskripte und wurden mit diesem entfernt. Der alte Quell- und Teststand bleibt in der Git-Historie vor der Bereinigung erhalten, beispielsweise im Commit `2f30f00`.
+
+## Historischer Nachweis: Python/Pygame – 2026-10-22
+
+Die nachfolgenden Ergebnisse und die damalige manuelle Checkliste dokumentieren ausschliesslich den **früheren Python/Pygame-Stand**. Sie sind keine aktuellen Godot-Ergebnisse oder heutigen Installationsanweisungen. Alte Dateinamen und Befehle beziehen sich auf diesen historischen Git-Stand.
+
+Ausführung durch KI (Codex), Windows, Python 3.13.9 (64 Bit), Pygame 2.6.1, SQLite 3.50.4. Damals wurde die ignorierte portable Laufzeit unter `.tools/python` verwendet. Die Tests verwendeten unittest und temporäre SQLite-Dateien; es wurden keine erfundenen Ranglisten-Einträge in der tatsächlichen Spieldatenbank angelegt.
 
 | Prüfung | Ausgeführter Befehl / Methode | Ergebnis |
 |---|---|---|
@@ -16,11 +24,7 @@ Ausführung durch KI (Codex), Windows, Python 3.13.9 (64 Bit), Pygame 2.6.1, SQL
 | Bildprüfung | Alle sechs Screens sowie Namens-/DB-Fehlerzustand in 736 × 720 Pixel gerendert und als Bilder durch KI geprüft | Keine überlappenden Elemente in den geprüften Ansichten festgestellt; lange Namen, zehn Ranglistenzeilen, Fehlermeldungen und unbekannter Rekord dargestellt. Bilder unter `.artifacts`, nicht versioniert. |
 | Projektdateien | VS-Code-JSON geparst, lokale Dokumentationslinks, TODO-Spalten/Status/eindeutige IDs und unveränderte requirements.txt geprüft; `git diff --check` | Erfolgreich. Spieldaten, Laufzeit und QA-Bilder werden von Git ignoriert. |
 
-Die verkürzten `python`-Befehle wurden mit `.\.tools\python\python.exe` ausgeführt. Nach regulärer Installation den Interpreter `.\.venv\Scripts\python.exe` verwenden. Reproduzierbarer Gesamtlauf:
-
-```powershell
-.\.venv\Scripts\python.exe -m unittest discover -v
-```
+Die verkürzten `python`-Befehle wurden damals mit `.\.tools\python\python.exe` ausgeführt. Eine Wiederholung erfordert den damaligen Quell-/Teststand aus der Git-Historie und dessen Python/Pygame-Umgebung.
 
 ### Gemessene Zeichenzeiten
 
@@ -40,9 +44,9 @@ Das Ziel von 60 Bildern pro Sekunde entspricht rund 16,7 ms pro Bild. Die Messun
 
 Beim Review fiel ein visueller Rücksprung nach Pause auf: alte Interpolationspositionen wurden nach dem Fortsetzen erneut abgespielt. Die Anzeigehistorie wird beim Fortsetzen jetzt zurückgesetzt. Ein App-Regressionstest erzeugt einen echten Wachstumsschritt und prüft identische sichtbare Positionen vor und nach Fortsetzen sowie unveränderte Spielsegmente und Punkte.
 
-## Noch manuell durchzuführen – Robin und Silvan gemeinsam
+### Historisch offene manuelle Prüfung des Pygame-Prototyps
 
-Diese Prüfungen sind **nicht** als durchgeführt markiert. Datum, Gerät, Ergebnis und Fehler nach dem Test im Journal ergänzen.
+Diese damaligen Prüfungen sind **nicht** als durchgeführt markiert und werden durch die Ablösung nicht nachträglich als bestanden ausgegeben. Der aktuelle Godot-Prüfumfang steht in [godot/TESTING.md](godot/TESTING.md).
 
 - [ ] Installation nach README auf euren regulären Entwicklungsumgebungen und einem zweiten Teamgerät; Startbutton und F5 in VS Code ausprobieren.
 - [ ] Alle Hauptmenü- und Untermenüaktionen mit Maus sowie ↑/↓, Tab, Umschalt+Tab, Enter und ESC bedienen; Hover und Fokus prüfen.
@@ -55,12 +59,12 @@ Diese Prüfungen sind **nicht** als durchgeführt markiert. Datum, Gerät, Ergeb
 - [ ] Darstellung, Animationen, Partikel, lange Namen und Lesbarkeit bei eurer Auflösung und Windows-Skalierung beurteilen; längere Spielrunde auf spürbare Aussetzer prüfen.
 - [ ] Fenster aus Spiel und Untermenüs schliessen; kein hängen bleibender Prozess.
 
-Offen bleiben menschliches Spielgefühl, echte Tastatur-/Mausbedienung, F5, Installation auf zweitem Gerät, andere Betriebssysteme und andere Python-Versionen. In den ausgeführten Tests sind keine offenen Fehler bekannt. Gegner und Power-ups existieren noch nicht und wurden nicht getestet.
+Damals offen blieben menschliches Spielgefühl, echte Tastatur-/Mausbedienung, F5, Installation auf zweitem Gerät, andere Betriebssysteme und andere Python-Versionen. In den damaligen Tests waren keine offenen Fehler bekannt. Gegner und Power-ups waren in dieser Version noch nicht vorhanden und wurden nicht getestet.
 
 ## Historischer Nachweis: Basisversion am 2026-10-21
 
-Damals waren 18 Modell- und 19 App-Tests erfolgreich (37 insgesamt). Zusätzlich wurden nativer unsichtbarer Start, vier gerenderte Ansichten, JSON-Konfiguration, Dokumentationslinks, TODO-Konsistenz und `git diff --check` geprüft. Die damalige Version hatte noch keine Highscore-Datenbank. Die aktuelle manuelle Checkliste steht oben.
+Damals waren 18 Modell- und 19 App-Tests erfolgreich (37 insgesamt). Zusätzlich wurden nativer unsichtbarer Start, vier gerenderte Ansichten, JSON-Konfiguration, Dokumentationslinks, TODO-Konsistenz und `git diff --check` geprüft. Die damalige Version hatte noch keine Highscore-Datenbank. Die zugehörige historische manuelle Checkliste steht oben.
 
 ## Fehler festhalten
 
-Ein Fehlerbericht enthält Version/Commit, Betriebssystem, Python/Pygame-Version, Reproduktionsschritte, erwartetes und tatsächliches Verhalten sowie gegebenenfalls Fehlermeldung oder Bildschirmfoto. Im Journal und bei Bedarf als GitHub Issue dokumentieren. Nach einer Korrektur den betroffenen Fall erneut prüfen.
+Ein Fehlerbericht zum aktuellen Spiel enthält Version/Commit, Betriebssystem, Godot-Version, Reproduktionsschritte, erwartetes und tatsächliches Verhalten sowie gegebenenfalls Fehlermeldung oder Bildschirmfoto. Im Journal und bei Bedarf als GitHub Issue dokumentieren. Nach einer Korrektur den betroffenen Fall erneut prüfen.
