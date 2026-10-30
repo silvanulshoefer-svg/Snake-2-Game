@@ -60,12 +60,12 @@ Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ur
 
 ### GIT-10 – Flüssige Gegnerdarstellung veröffentlichen
 
-- [ ] **Status:** In Bearbeitung
+- [x] **Status:** Abgeschlossen
 - **Beschreibung:** Nach Abschluss der technischen Prüfungen die neue Gegnerinterpolation auf ausdrücklichen Nutzerauftrag «commit, push and merge» vom30.10.2026 committen, pushen und normal nach main mergen.
 - **Priorität:** Nicht festgelegt.
 - **Zuständige Person:** Nicht zugeordnet; Git-Ausführung durch Codex.
 - **Abschlusskriterien:** Passende Tests/Schutzdateiaudit/Dokumentation abgeschlossen, nur geprüfte Projektdateien committen und pushen. PR mit erwartetem Head normal mergen; main synchronisieren, tatsächliche Ergebnisse im Journal dokumentieren. Keine Geheimnisse oder lokalen Testartefakte veröffentlichen.
-- **Tests / Probleme / nächster Schritt:** Allgemeine Nutzerfreigabe liegt vor, keine erneute Abnahmefrage erforderlich. Technische Abschlussprüfungen und Dokumentation laufen; noch keine Git-Veröffentlichung der neuen Änderung.
+- **Tests / Probleme / nächster Schritt:**21 geprüfte Projektdateien als cadee598470dd66db6aeace4d7224e865b96981e committed/gepusht. [PR #13](https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/13) mit geprüftem Head normal gemergt: b7dfa06833ab5e2511deca93e5df8dca8400d8f8. Lokaler main per Fast-forward synchronisiert, Inhalt identisch zum getesteten Featurecommit und Arbeitsbaum sauber vor Ergebnisnachtrag.843/0 Tests,79042/0 native Gegner-/3859/0 Mainkontrollen und Schutzdateiaudit erfolgreich, unabhängiger Review ohne offene Befunde. GitHub statuses=[]/workflow_runs=[]; kein CI-Erfolg behauptet. Zwischenzeitlich fehlende .git/config aus geprüfter vorhandener config-4-Kopie wiederhergestellt; kein Projektcode betroffen. Reinen Ergebnisnachtrag committen/pushen, neuen Shopauftrag danach separat beginnen.
 - **GitHub Issue:** Keiner verknüpft.
 
 ## Vorheriger Auftrag: Bosskämpfe und Wurmreparatur veröffentlichen
