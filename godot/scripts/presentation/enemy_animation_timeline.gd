@@ -71,7 +71,7 @@ func _update(key: String, state: Dictionary, seen: Dictionary, creature: bool = 
 	var previous_cell: Vector2i = record.cell
 	if cell != previous_cell:
 		var distance: int = absi(cell.x - previous_cell.x) + absi(cell.y - previous_cell.y)
-		if distance == 1:
+		if distance == 1 and String(state.get("enemy_id", "")) not in ["teleport", "gravity_core"]:
 			record.motion = Vector2(cell - previous_cell)
 			record.move_age = 0.0
 		else:

@@ -77,6 +77,7 @@ static func draw_boss(v, state: Dictionary, a: Dictionary, seconds: float,
 			_draw_unit(v, region, a, seconds)
 		else: _draw_hazard(v, region, a, seconds)
 	if core.is_empty(): return
+	var core_center: Vector2 = core.get("visual_center", core.actor_center)
 	var stage: int = clampi(int(state.get("boss_phase", 1)), 1, 3)
 	var energy: Color = (a.accent as Color).lerp(HOT, [0.0, 0.18, 0.65][stage - 1])
 	var world: String = String(a.background_id)
@@ -90,9 +91,9 @@ static func draw_boss(v, state: Dictionary, a: Dictionary, seconds: float,
 		var id: int = int(head.part_id)
 		var alpha: float = smoothstep(float(id - 1) * 0.14, float(id - 1) * 0.14 + 0.20, build)
 		alpha *= 1.0 - smoothstep(float(id - 1) * 0.19, float(id - 1) * 0.19 + 0.30, dissolve) if finish else 1.0
-		if alpha > 0.001: _neck(v, core.actor_center, head.actor_center, id, a, energy, seconds, stage, alpha)
+		if alpha > 0.001: _neck(v, core_center, head.get("visual_center", head.actor_center), id, a, energy, seconds, stage, alpha)
 	if core_alpha > 0.001:
-		v.draw_set_transform(core.actor_center)
+		v.draw_set_transform(core_center)
 		_core(v, a, energy, seconds, stage, core_alpha, bool(state.get("body_lethal", false)))
 		v.draw_set_transform(Vector2.ZERO)
 	for head in heads:
@@ -100,22 +101,23 @@ static func draw_boss(v, state: Dictionary, a: Dictionary, seconds: float,
 		var alpha: float = smoothstep(float(id - 1) * 0.14, float(id - 1) * 0.14 + 0.20, build)
 		alpha *= 1.0 - smoothstep(float(id - 1) * 0.19, float(id - 1) * 0.19 + 0.30, dissolve) if finish else 1.0
 		if alpha <= 0.001: continue
-		v.draw_set_transform(head.actor_center)
+		var head_center: Vector2 = head.get("visual_center", head.actor_center)
+		v.draw_set_transform(head_center)
 		_footprint(v, Vector2.ONE * 28.0, energy, alpha, bool(state.get("body_lethal", false)))
 		# Rotating inner details fit a 25px circle within each fixed 56px hull.
-		v.draw_set_transform(head.actor_center, float(head.get("visual_angle", head.actor_angle)))
+		v.draw_set_transform(head_center, float(head.get("visual_angle", head.actor_angle)))
 		_head(v, head.part, String(head.role), a, energy, seconds, stage, alpha)
 		v.draw_set_transform(Vector2.ZERO)
 	if phase_age < 0.65 and not intro and not finish:
 		var ratio: float = clampf(phase_age / 0.65, 0.0, 1.0)
-		v.draw_set_transform(core.actor_center)
+		v.draw_set_transform(core_center)
 		v.draw_arc(Vector2.ZERO, 34.0 + ratio * 17.0, -PI, PI, 48, Color(energy, (1.0 - ratio) * 0.7), 2.1, world != "paper")
 		v.draw_set_transform(Vector2.ZERO)
 	if intro or finish:
 		# Bounded scan shards stay within the physical core's footprint.
 		for index in range(10):
 			var amount: float = fmod(seconds * 0.7 + index * 0.137, 1.0)
-			var at: Vector2 = core.actor_center + Vector2.from_angle(index * 2.4) * (12.0 + amount * 35.0)
+			var at: Vector2 = core_center + Vector2.from_angle(index * 2.4) * (12.0 + amount * 35.0)
 			var opacity: float = (1.0 - amount) * (1.0 - dissolve if finish else build) * 0.6
 			v.draw_line(at, at + Vector2.from_angle(index * 2.4) * 4.0, Color(energy, opacity), 1.5, world != "paper")
 
@@ -393,10 +395,10 @@ static func _draw_hazard(v, region: Dictionary, a: Dictionary, time: float) -> v
 
 
 static func _draw_unit(v, region: Dictionary, a: Dictionary, time: float) -> void:
-	var center: Vector2 = region.rect.get_center()
+	var center: Vector2 = (region.get("visual_rect", region.rect) as Rect2).get_center()
 	var state: Dictionary = region.state
 	var heading: Vector2 = Vector2(state.get("heading", Vector2i.RIGHT))
-	var angle: float = heading.angle() if heading != Vector2.ZERO else 0.0
+	var angle: float = float(region.get("visual_angle", heading.angle() if heading != Vector2.ZERO else 0.0))
 	# The 0.84 inner fit includes sharp polygon joins at diagonal headings;
 	# the true occupied tile remains fixed, including all warning/collision data.
 	v.draw_set_transform(center, angle, Vector2.ONE * 0.84)

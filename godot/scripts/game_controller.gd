@@ -784,6 +784,11 @@ func _present_enemies() -> void:
 		enemy_view.present(snapshot, background_id)
 	elif mode == "roguelike" and screen in ["playing", "boss_intro", "pause"]:
 		var snapshot: Dictionary = enemy_director.snapshot()
+		# Public phase_left is the earliest attack/field boundary. Presentation
+		# needs the actor's movement clock, without changing that scheduling API.
+		var actor_states: Array = snapshot.get("actors", [])
+		for index in range(mini(actor_states.size(), enemy_director.actors.size())):
+			actor_states[index]["_motion"] = {"left": float(enemy_director.actors[index].phase_left)}
 		if _is_boss_round():
 			snapshot["intro_progress"] = 1.0 - boss_intro_remaining / _boss_intro_seconds()
 			for actor in snapshot.get("actors", []):

@@ -20,6 +20,8 @@ Direkt ausprobieren: **Hauptmenü → Teststart: Runde wählen → Runde 10**. I
 
 ## Godot: Arcade-Redesign und Grafikoptionen
 
+**Flüssige Gegnerbewegung, 30.10.2026:** Alle vorhandenen beweglichen Gegner und beide Bosse erhalten zeitbasierte Zwischenpositionen wie die Spielerschlange. Wurmteile, Hydra-Köpfe, Schattenkörper, Projektile und Kreaturen bleiben verbunden beziehungsweise unabhängig animiert. Designs und Spielregeln bleiben erhalten; Treffer und farbige Warn-/Gefahrfelder verwenden weiterhin die echten Rasterpositionen. Aufbau und Prüfungen: [GRAPHICS](godot/GRAPHICS.md), [TESTING](godot/TESTING.md). Neue menschliche Freigabe und Git-Veröffentlichung werden unter MOTION/GIT-10 in TODO/JOURNAL dokumentiert.
+
 Neu vom **27.10.2026**: gemeinsames Arcade-Theme, animierte Buttons und Menüübergänge, übersichtlichere Panels und individuelle Animationen für alle 18 Gegner in ihren sechs Welten. Das 24×20-Brett nutzt mit quadratischen Zellen den verfügbaren Platz; breite Fenster zeigen HUD-Karten seitlich, kompakte Fenster eine obere Leiste. Die sechs Themenwelten setzen sich im dynamischen Randbereich fort.
 
 Unter **Einstellungen → Grafik & Anzeige** stehen Fenster, randloses und unterstütztes exklusives Vollbild, passende Fensterauflösungen und VSync zur Auswahl. **F11** schaltet Vollbild/Fenster um und stellt die gemerkte Fenstergrösse wieder her. Anzeigeoptionen werden getrennt von Designs und Highscores gespeichert. Bedienung/Architektur: [godot/GRAPHICS.md](godot/GRAPHICS.md); tatsächliche Nachweise/Grenzen: [godot/TESTING.md](godot/TESTING.md). Mit «commit, push and merge» hat der Nutzer am27.10.2026 den aktuellen Stand allgemein freigegeben (ARC-05/GIT-08); konkrete Personen, Geräte, Dauer oder Einzelmethoden wurden nicht mitgeteilt.

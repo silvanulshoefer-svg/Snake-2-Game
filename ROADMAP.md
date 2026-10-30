@@ -1,6 +1,6 @@
 # Roadmap – Snake
 
-Stand der Bestandsprüfung: **2026-10-27**. Dies ist die langfristige Bereichsplanung von Robin und Silvan, keine Aufgabenliste zur selbstständigen Abarbeitung durch Codex. Konkrete Aufträge stehen in [TODO.md](TODO.md); der aktuelle Funktionsumfang und die Bedienung in [README.md](README.md). Nachweise: [JOURNAL.md](JOURNAL.md) und [TESTING.md](TESTING.md).
+Stand der Bestandsprüfung: **2026-10-30**. Dies ist die langfristige Bereichsplanung von Robin und Silvan, keine Aufgabenliste zur selbstständigen Abarbeitung durch Codex. Konkrete Aufträge stehen in [TODO.md](TODO.md); der aktuelle Funktionsumfang und die Bedienung in [README.md](README.md). Nachweise: [JOURNAL.md](JOURNAL.md) und [TESTING.md](TESTING.md).
 
 Planung und Entwicklung werden getrennt beurteilt. `Noch nicht besprochen` bedeutet hier: kein konkreter Beschluss in den bekannten Unterlagen dokumentiert; über Gespräche ausserhalb von Codex liegen keine Angaben vor. `Festgelegt` bezieht sich ausschliesslich auf den bereits ausdrücklich beauftragten Umfang. `Abgeschlossen` bewertet nur diesen Umfang und die genannten Prüfungen, nicht alle denkbaren künftigen Arbeiten oder eine unbekannte menschliche Abnahme. Für neue Bereiche wird keine Funktion vorausgewählt.
 
@@ -27,6 +27,10 @@ Umsetzung und technische Teilaufgaben: VIS-01 bis VIS-04 in TODO.md. Architektur
 - **Spätere Beschlüsse:** Offen; noch keine weiteren Beschlüsse eingetragen.
 
 ## 2. Grafik und Animationen
+
+### Beschlossene flüssigere Gegnerbewegung – 30.10.2026
+
+Der Nutzer bestätigt das funktionierende Ausgangsspiel und beauftragt ausschliesslich eine grafische Verbesserung aller vorhandenen beweglichen Gegner einschliesslich beider Bosse, Projektile und Kreaturen. Das bisherige Schlangenprinzip (vorherige/aktuelle Rasterposition und zeitbasierter Zwischenstand) wird in einer gemeinsamen reinen Präsentationskomponente verwendet. Warn-/Gefahrflächen bleiben autoritativ, Teleports und Lifecyclewechsel bewusst abrupt, bestehende Designs und sämtliche Spielregeln unverändert. MOTION-01 bis MOTION-03 technisch abgeschlossen:843/0 Gesamttests,79042/0 native Gegner- und3859/0 native Mainkontrollen; Modelle/Balance/Navigation/Input/DB/Display/Snake unverändert. Allgemeine menschliche Freigabe MOTION-04 separat dokumentiert. Neuer lokaler Branch feature/smooth-enemy-motion auf968f7b3. Die anschliessende ausdrückliche Nachricht «commit, push and merge» vom30.10.2026 bestätigt gemäss AGENTS allgemeine Prüfung/Zufriedenheit (MOTION-04) und autorisiert GIT-10 nach den laufenden technischen Abschlussprüfungen; konkrete menschliche Detailmethoden/Geräte nicht genannt.
 
 ### Beschlossenes Arcade-Redesign – 27.10.2026
 
