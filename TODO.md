@@ -1,6 +1,6 @@
 # Aufgaben und Checklisten – Snake
 
-Stand: **2026-10-28**. Langfristige Bereiche und offene Beschlüsse stehen in [ROADMAP.md](ROADMAP.md); diese Datei verwaltet konkrete Arbeiten und erhält historische Nachweise. Ein TODO-Eintrag ist keine automatische Beauftragung von Codex.
+Stand: **2026-10-30**. Langfristige Bereiche und offene Beschlüsse stehen in [ROADMAP.md](ROADMAP.md); diese Datei verwaltet konkrete Arbeiten und erhält historische Nachweise. Ein TODO-Eintrag ist keine automatische Beauftragung von Codex.
 
 ## Regeln und Status
 
@@ -19,12 +19,12 @@ Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ur
 
 ### GIT-09 – Bosskämpfe und Wurmreparatur committen, pushen und mergen
 
-- [ ] **Status:** In Bearbeitung
+- [x] **Status:** Abgeschlossen
 - **Beschreibung:** Den aktuellen Stand mit Maschinenwurm10, Chaos-Hydra20 und gezielter Wurmreparatur auf ausdrücklichen Nutzerauftrag «commit push and merge» vom28.10.2026 veröffentlichen.
 - **Priorität:** Nicht festgelegt.
 - **Zuständige Person:** Nicht zugeordnet; Git-Ausführung und Dokumentation durch Codex.
 - **Abschlusskriterien:** Allgemeine Nutzerfreigabe dokumentiert, Umfang/Schutzdateien/Tests geprüft,58 Projektdateien sinnvoll committed/gepusht, PR mit erwartetem Head normal nach main gemergt; lokalen main synchronisiert und tatsächliche Ergebnisse nachgetragen. Keine Geheimnisse, ignorierten Daten oder neue Features veröffentlichen.
-- **Nachweis / nächster Schritt:** Nutzerfreigabe gilt gemäss AGENTS für den aktuellen Gesamtstand. Verantwortliche Prüfperson, Geräte, Dauer und einzelne Methoden nicht mitgeteilt. Vorhandene796/0 Tests und finale native Nachweise geprüft, unabhängiger Releaseaudit ohne Befund; keine neue Laufzeitsuite bei unverändertem Produktcode. Commit/Push/PR/Merge und Ergebniskontrolle folgen.
+- **Nachweis / nächster Schritt:** Ausdrückliche allgemeine Nutzerfreigabe vom28.10.2026 gemäss AGENTS.58 geprüfte Projektdateien als b9a59616a9db98e5d061c5ef15968e288311abe1 committed und auf feature/chaos-hydra-boss gepusht. [PR #12](https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/12) nach bestätigter Mergefähigkeit mit erwartetem Head normal gemergt:4b8093cd69a1d9f620f79d0f804516b55f4daf5f. Lokaler main per Fast-forward identisch zu origin/main; Mergeinhalt identisch zum Featurecommit, Arbeitsbaum vor Ergebnisnachtrag sauber. Vorhandene796/0 Tests,6921/0 Hydra-Art-,3859/0 Main-/6421/0 Recoverykontrollen und QUIT_PASS geprüft, unabhängiger Audit ohne Befund. Keine erneute Laufzeitsuite, keine zusätzlichen menschlichen Detailmethoden behauptet. GitHub meldete statuses=[]/workflow_runs=[], kein CI-Erfolg daraus abgeleitet. Reiner Ergebnisnachtrag zusätzlich auf main committen/pushen; neuer Animationsauftrag wird danach separat entwickelt.
 - **GitHub Issue:** Keiner verknüpft.
 
 ## Vorherige Aufträge: Chaos-Hydra und Maschinenwurm-Reparatur
