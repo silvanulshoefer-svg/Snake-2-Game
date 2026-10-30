@@ -19,12 +19,12 @@ Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ur
 
 ### GIT-11 – Geprüften Shop und Gegneranpassungen committen, pushen und mergen
 
-- [ ] **Status:** In Bearbeitung
+- [x] **Status:** Abgeschlossen
 - **Beschreibung:** Aktuellen Stand mit Shopgrundlage und gezielten Gegnerwarnungs-/Elektro-/Fake-Apfeländerungen auf ausdrücklichen Nutzerauftrag veröffentlichen. Keine zusätzlichen Verbesserungen oder umfangreichen neuen Tests.
 - **Priorität:** Nicht festgelegt.
 - **Zuständige Person:** Nicht zugeordnet; Git-Ausführung und Dokumentation durch Codex.
 - **Abschlusskriterien:** Nur geprüfte56 Projektdateien committen/pushen, PR mit geprüftem Head nach main mergen, lokalen main synchronisieren und finalen Gitstatus kontrollieren. Tatsächliche Ergebnisse und bekannte Diagnosen transparent festhalten; keine lokalen Artefakte oder persönlichen Daten veröffentlichen.
-- **Tests / Probleme / nächster Schritt:** Bestehende959/0 Gesamttests und finaler103/0 Fokus, native532/0 und5231/0 mit Exit0 geprüft; keine neuen Laufzeittests. Bekanntes SHOP-06/ADJUST-06 separat offen, keine fehlgeschlagenen finalen Assertions/Scriptfehler. Kurzer unabhängiger Releasecheck ohne kritischen Befund.56-Dateien-Manifest bestätigt,254 übrige Basisdateien unverändert, Index zunächst leer, grober Geheimnismustercheck ohne Treffer. Fetch bestätigt origin/main=HEAD=c7a08cb8. Nutzerauftrag gilt gemäss AGENTS als allgemeine Freigabe; keine konkreten menschlichen Testdetails mitgeteilt. Commit/Push/PR/Merge werden jetzt ausgeführt.
+- **Tests / Probleme / nächster Schritt:**56 geprüfte Dateien als21d1ba99049c81d5cc035a8948e8f33ffb506ce7 committed und gepusht. [PR #14](https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/14) mit erwartetem Head normal gemergt:1abe072711f8f8a446ae130aa9bb4032f2dc4fbc. Lokaler main per Fast-forward synchronisiert, HEAD=origin/main=Merge und Inhalt identisch zum geprüften Featurecommit; Arbeitsbaum vor Ergebnisnachtrag sauber. Bestehende959/0/Fokus103/0/native532/0+5231/0 geprüft; keine neuen Laufzeittests oder Codeänderungen. GitHub statuses=[]/workflow_runs=[], kein CI-Erfolg behauptet. Bekannte SHOP-06/ADJUST-06 offen; keine kritischen Blocker. Allgemeine Nutzerfreigabe ohne erfundene Detailmethoden dokumentiert. Nur Ergebnisnachtrag in TODO/JOURNAL noch separat veröffentlichen und finalen Remotestatus bestätigen.
 - **GitHub Issue:** Keiner verknüpft.
 
 ## Vorheriger Auftrag: Gegnerwarnungen, Elektrokäfer und Fake-Äpfel
