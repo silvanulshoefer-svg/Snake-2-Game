@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SnakePowerUpDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"wall_portal"
+display_name = "Wandportal"
+description = "Durch die Wand zur gegenüberliegenden Seite."
+rarity = "common"
+price = 5
+max_level = 3
+permanent = true
+consumable = true
+level_prices = Array[int]([5, 6, 11])
+level_descriptions = PackedStringArray("Ein Wandteleport zur gegenüberliegenden Seite. Eine Ladung für den gesamten Durchlauf.", "Setzt die verfügbaren Wandteleports auf zwei Ladungen.", "Unbegrenzte Wandteleports ohne Abklingzeit für den restlichen Durchlauf.")
+level_charges = Array[int]([1, 2, -1])

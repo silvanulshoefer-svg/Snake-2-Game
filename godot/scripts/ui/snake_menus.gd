@@ -24,6 +24,7 @@ const Preview = preload("res://scripts/ui/appearance_preview.gd")
 const SnakeArt = preload("res://scripts/presentation/snake_art.gd")
 const AppleIcon = preload("res://scripts/ui/apple_counter_icon.gd")
 const ShopView = preload("res://scripts/ui/power_up_shop_view.gd")
+const AbilityStatus = preload("res://scripts/ui/ability_status_view.gd")
 # ROUND_TEST_TOOLS: temporary helper; remove this preload and the menu hook.
 const RoundTestTools = preload("res://scripts/dev/round_test_tools.gd")
 
@@ -66,6 +67,7 @@ var _hud_backings: Array[Rect2] = []
 var _transition_tween: Tween
 var _overlay_nodes: Array[Control] = []
 var shop_view: Control
+var ability_hud: Control
 var score_feedback: float = 0.0:
 	set(value):
 		score_feedback = value
@@ -119,6 +121,7 @@ func show_screen(screen: String, data: Dictionary) -> void:
 	_footer_label = null
 	_overlay_nodes.clear()
 	shop_view = null
+	ability_hud = null
 	color_picker = null
 	_color_label = null
 	_custom_color_text = null
@@ -586,6 +589,9 @@ func _round_hud() -> void:
 		if entry[0] == "apples":
 			_score_label = value
 			_apply_score_feedback()
+	ability_hud = AbilityStatus.new()
+	ability_hud.name = "AbilityHUD"
+	_hud_root.add_child(ability_hud)
 	update_round_hud({})
 
 
@@ -651,9 +657,24 @@ func _apply_viewport_layout() -> void:
 		_place(_footer_label, Rect2(footer_x + 8.0, footer_y, footer_width - 16.0, 28))
 		_hud_backings.append(Rect2(footer_x, footer_y - 4.0, footer_width, 36))
 	var shift: Vector2 = _canvas_rect.get_center() - WINDOW_SIZE * 0.5
+	_layout_ability_hud()
 	for node in _overlay_nodes:
 		if is_instance_valid(node):
 			node.position = Vector2(node.get_meta("menu_base_position")) + shift
+
+
+func _layout_ability_hud() -> void:
+	if not is_instance_valid(ability_hud): return
+	var sidebar: bool = _canvas_rect.end.x - _board_rect.end.x >= 208.0
+	ability_hud.compact = not sidebar
+	if sidebar:
+		var width: float = minf(224.0, _canvas_rect.end.x - _board_rect.end.x - 48.0)
+		var y: float = _board_rect.position.y + 90.0 + _hud_metrics.size() * 78.0 + (68.0 if _boss_hud_active() else 0.0)
+		_place(ability_hud, Rect2(_board_rect.end.x + 24, y, width, 52))
+	elif is_instance_valid(_footer_label):
+		_place(ability_hud, Rect2(_footer_label.position - Vector2(0, 2), Vector2(_footer_label.size.x, 32)))
+	if is_instance_valid(_footer_label): _footer_label.visible = sidebar or not ability_hud.visible
+	ability_hud._layout()
 
 
 func update_round_hud(data: Dictionary) -> void:
@@ -661,6 +682,9 @@ func update_round_hud(data: Dictionary) -> void:
 	_data.merge(data, true)
 	if not _is_roguelike() or _round_hud_labels.is_empty():
 		return
+	if is_instance_valid(ability_hud):
+		ability_hud.present(_data.get("abilities", {}))
+		_layout_ability_hud()
 	var values: Dictionary = {
 		"round": "%d / %d" % [int(_data.get("round_number", 1)), int(_data.get("round_count", 20))],
 		"time": str(_data.get("time_text", "00:00")),

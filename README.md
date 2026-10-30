@@ -6,11 +6,13 @@ Robin und Silvan entwickeln als Zweiergruppe für den Informatikunterricht eine 
 
 Anpassung vom **30.10.2026**: Gewöhnliche Gegner- und Bossbewegungen zeigen keine Zielraster, roten Körper-Kollisionsrahmen oder Richtungspfeile mehr. Gegner und flüssige Animationen bleiben sichtbar, Kollisionen unverändert. Spezialangriffe werden weiterhin gelb angekündigt, auch Rammbockbahnen, Projektile, Laser und Bossangriffe. Der Elektrokäfer entlädt eine maximal6×6 grosse Zone inklusive seines2×2-Körpers. Fake-Äpfel ziehen einmalig einen Guthabenapfel ab, minimal0, ohne Länge oder Punkte zu verändern. Details: [godot/ENEMIES.md](godot/ENEMIES.md); Prüfungen und Grenzen: [godot/TESTING.md](godot/TESTING.md).
 
-## Godot: Power-up-Shop als Grundlage
+## Godot: Power-up-Shop und vier Fähigkeiten
 
 Neu vom **30.10.2026**: Nach überlebten Runden1–19 öffnet der **POWER-UP-SHOP**, nach Boss10 erst nach dessen bestehender Abschlussanimation. Der Shop hält das Spiel an, zeigt das vorhandene Apfelguthaben und besitzt drei feste Angebotsplätze sowie eine Besitzübersicht. **Nächste Runde** funktioniert ohne Kauf; es gibt kein Neuwürfeln. Nach20 bleibt der finale Sieg, Classic ohne Shop.
 
-Der echte Pool ist bewusst leer: **Noch keine Power-ups verfügbar**. Konkrete Wirkungen, Preise und maximale Stufen entscheidet der Nutzer später. Resource-Definitionen, gewichtete Seltenheiten (Gewöhnlich54,95%, Selten30%, Episch12%, Legendär3%, Galaktisch0,05%), einmalige Käufe, Stufen/Ladungen und Runreset sind vorbereitet. Anleitung und Dateien: [godot/SHOP.md](godot/SHOP.md); tatsächliche Prüfungen und Grenzen: [godot/TESTING.md](godot/TESTING.md). Keine neuen Spielwirkungen, Speicherdateien oder Git-Veröffentlichung für diesen Auftrag.
+**Schutzschild** (Selten/Blau, Stufenpreise 6/8/12 Äpfel) und **Wandportal** (Gewöhnlich/Grau, 5/6/11 Äpfel) bleiben erhalten. Der Schild schützt einmal vor Gegnern/Angriffen, ab Stufe 2 auch vor Selbstkontakt und lädt ab Stufe 3 nach 20 aktiven Spielsekunden nach. Das Portal erlaubt 1/2/unbegrenzte Grenzübertritte; Kopf und Körper folgen rastergenau auf die Gegenseite. HUD zeigt Ladungen und Schildladezeit.
+
+Neu sind **Glück** (Selten/Blau, Preise 7/9/16 Äpfel) und **Apfelmagnet** (Gewöhnlich/Grau, 4/6/10 Äpfel). Glück gibt je nach Stufe 10/10/20 % Goldchance und verbessert ab Stufe 2 den nächsten Shop. Der Magnet zieht echte Äpfel aus 2/4/6 Feldern kreisförmiger Reichweite sichtbar zum bewegten Kopf; erst bei Ankunft gibt es Guthaben. Stufe 3 addiert 2 Prozentpunkte Goldchance, gemeinsam maximal 22 %. Ein metallisch goldener Apfel gibt 5 Guthabenäpfel, zählt als ein gesammelter Apfel und wächst um ein Segment. Beim Magnetfang folgt das Wachstum im nächsten gültigen Rasterschritt. Fake-Äpfel bleiben unverändert. Alle vier Fähigkeiten haben maximal drei Stufen, bleiben über Runden erhalten und entfallen danach aus dem Angebot. Ein neuer Durchlauf setzt alles zurück. Preise, genaue Shopchancen und Architektur: [godot/SHOP.md](godot/SHOP.md); Nachweise/Grenzen: [godot/TESTING.md](godot/TESTING.md). Keine neue Speicherdatei oder Git-Veröffentlichung für diesen Auftrag.
 
 ## Godot: Chaos-Hydra – Finale in Runde 20
 
@@ -40,7 +42,7 @@ Unter **Einstellungen → Grafik & Anzeige** stehen Fenster, randloses und unter
 
 Klickt im Hauptmenü auf das gesamte **SNAKE-Banner** mit der Schlange, um **Klassisch** oder **Roguelike (20 Runden)** auszuwählen. Die Auswahl ist markiert und führt zurück ins Hauptmenü. Dort zeigt das Banner den gewählten Modus; **Spielen** startet ihn. Das Banner ist auch per Tastatur erreichbar. Die Auswahl bleibt in der vorhandenen `user://appearance.cfg` unter `[game] mode` gespeichert; ältere Dateien starten weiterhin klassisch. Bei einem Speicherfehler gilt die Auswahl für die Sitzung und eine Meldung informiert darüber.
 
-Der klassische Modus und seine SQLite-Highscores bleiben erhalten. Im Roguelike überlebt ihr genau20 zeitgesteuerte Runden. Alle normalen Runden1–9 und11–19 enthalten jeweils einen eigenen Gegnertyp; Runde10 enthält den Maschinenwurm und Runde20 die Chaos-Hydra. Die Shopgrundlage ist integriert; konkrete Power-ups sind noch nicht enthalten. Ein **roter Apfel** kennzeichnet die Rundenäpfel, eine **goldene Apfelmünze** das Guthaben, sowohl im HUD als auch auf dem Rundenabschluss.
+Der klassische Modus und seine SQLite-Highscores bleiben erhalten. Im Roguelike überlebt ihr genau20 zeitgesteuerte Runden. Alle normalen Runden1–9 und11–19 enthalten jeweils einen eigenen Gegnertyp; Runde10 enthält den Maschinenwurm und Runde20 die Chaos-Hydra. Der Shop enthält Schutzschild, Wandportal, Glück und Apfelmagnet. Ein **roter Apfel** kennzeichnet die Rundenäpfel, eine **goldene Apfelmünze** das Guthaben, sowohl im HUD als auch auf dem Rundenabschluss.
 
 | Runden | Dauer pro Runde |
 |---|---|
@@ -52,7 +54,7 @@ Der klassische Modus und seine SQLite-Highscores bleiben erhalten. Im Roguelike 
 
 Das HUD zeigt Runde, Countdown, Rundenäpfel und Apfelguthaben je nach Fensterformat oberhalb oder seitlich des Spielfelds. Jeder gefressene Apfel wächst wie bisher um ein Segment und erhöht beide Apfelzähler genau einmal. Pause mit **ESC/P** hält auch den Timer an. Bei **00:00** stoppt das Spiel und öffnet nach Runden1–19 den Shop (nach10 zuerst die bisherige harmlose Bossauflösung). Dort könnt ihr beliebig lange bleiben; erst **Nächste Runde** startet nach kurzem Schliessen weiter.
 
-Jede neue Runde beginnt mit der ursprünglichen Schlange aus **drei Segmenten**, Startrichtung rechts, gültiger Nahrung und leerem Eingabepuffer. Der Rundenapfelzähler startet bei null; das Guthaben bleibt im laufenden Durchlauf erhalten. Nach Runde 20 erscheint **SIEG!**, keine Runde 21. Eine Kollision beendet den gesamten Durchlauf mit der vorhandenen Todesanimation. **Neuer Durchlauf** beginnt wieder bei Runde 1 und Guthaben null, auch beim Neustart aus der Pause.
+Jede neue Runde beginnt mit der ursprünglichen Schlange aus **drei Segmenten**, Startrichtung rechts, gültiger Nahrung und leerem Eingabepuffer. Der Rundenapfelzähler startet bei null; das Guthaben bleibt im laufenden Durchlauf erhalten. Nach Runde 20 erscheint **SIEG!**, keine Runde 21. Eine nicht durch Schild oder Portal abgefangene Kollision beendet den gesamten Durchlauf mit der vorhandenen Todesanimation. **Neuer Durchlauf** beginnt wieder bei Runde 1 und Guthaben null, auch beim Neustart aus der Pause.
 
 Das Guthaben wird **im Arbeitsspeicher des aktuellen Durchlaufs** gehalten. Es wird nicht als klassischer Highscore gespeichert; eine Fortsetzung nach Schliessen der App ist nicht implementiert. Hauptmenü oder neuer Durchlauf beendet den bisherigen Run. Die Wahl von Skins, Hintergrund und Effekten bleibt wie bisher separat gespeichert.
 

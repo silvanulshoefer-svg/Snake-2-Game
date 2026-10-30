@@ -19,6 +19,10 @@ const Rarities = preload("res://scripts/powerups/power_up_rarities.gd")
 @export var allow_at_max_level: bool = false
 # Required power-up IDs mapped to their minimum owned levels.
 @export var prerequisites: Dictionary = {}
+@export var level_prices: Array[int] = []
+@export var level_descriptions: PackedStringArray = []
+# Optional exact charge count on each upgrade; -1 denotes unlimited charges.
+@export var level_charges: Array[int] = []
 
 
 func validation_error() -> String:
@@ -28,11 +32,32 @@ func validation_error() -> String:
 		return "invalid_rarity"
 	if price < 0 or max_level < 1 or charges_per_purchase < -1:
 		return "invalid_values"
+	for values in [level_prices, level_descriptions, level_charges]:
+		if not values.is_empty() and values.size() != max_level:
+			return "invalid_level_data"
+	for value in level_prices:
+		if value < 0: return "invalid_level_price"
+	for value in level_charges:
+		if value < -1: return "invalid_level_charges"
 	for required_id in prerequisites:
 		var level: Variant = prerequisites[required_id]
 		if String(required_id).strip_edges().is_empty() or typeof(level) != TYPE_INT or int(level) < 1:
 			return "invalid_prerequisite"
 	return ""
+
+
+func price_for_level(level: int) -> int:
+	return level_prices[clampi(level, 1, max_level) - 1] if not level_prices.is_empty() else price
+
+
+func description_for_level(level: int) -> String:
+	return level_descriptions[clampi(level, 1, max_level) - 1] if not level_descriptions.is_empty() else description
+
+
+func charges_after_purchase(level: int, previous: int) -> int:
+	if not level_charges.is_empty():
+		return level_charges[clampi(level, 1, max_level) - 1]
+	return maxi(0, previous) + charges_per_purchase if charges_per_purchase >= 0 else previous
 
 
 func purchase_requirement(_context: Dictionary) -> bool:

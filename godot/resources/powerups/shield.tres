@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SnakePowerUpDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"shield"
+display_name = "Schutzschild"
+description = "Eine blaue Schutzladung."
+rarity = "rare"
+price = 6
+max_level = 3
+permanent = true
+consumable = true
+level_prices = Array[int]([6, 8, 12])
+level_descriptions = PackedStringArray("Fängt einen tödlichen Gegner- oder Angriffstreffer ab. Eine Ladung; kein Schutz vor Körper oder Wand.", "Schützt zusätzlich vor Selbstkollisionen. Eine Ladung; kein Wandschutz.", "Gegner- und Selbstschutz mit einer Ladung. Lädt nach Verbrauch in 20 aktiven Spielsekunden nach.")
+level_charges = Array[int]([1, 1, 1])

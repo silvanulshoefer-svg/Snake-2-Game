@@ -14,6 +14,10 @@ var snake = BodyScript.new()
 var score: int = 0
 var phase: int = Phase.MENU
 var food: Vector2i = Vector2i(-1, -1)
+var food_golden: bool = false
+var food_in_flight: bool = false
+var golden_chance: float = 0.0
+var _pending_growth: int = 0
 var _turn_queue: Array[Vector2i] = []
 var _random := RandomNumberGenerator.new()
 
@@ -30,6 +34,8 @@ func _reset() -> void:
 	var initial: Array[Vector2i] = [center, center + Vector2i.LEFT, center + Vector2i.LEFT * 2]
 	snake = BodyScript.new(initial, Vector2i.RIGHT)
 	score = 0
+	food_in_flight = false
+	_pending_growth = 0
 	clear_turns()
 	_spawn_food()
 
@@ -71,30 +77,87 @@ func toggle_pause() -> void:
 	elif phase == Phase.PAUSED:
 		phase = Phase.RUNNING
 
-func step(allow_turn: bool = true) -> void:
+func step(allow_turn: bool = true, abilities: Dictionary = {}) -> Dictionary:
 	if phase != Phase.RUNNING:
-		return
+		return {}
+	var previous_direction: Vector2i = snake.direction
 	if allow_turn and not _turn_queue.is_empty():
 		snake.direction = _turn_queue.pop_front()
 	var next: Vector2i = snake.head + snake.direction
-	var growing: bool = next == food
+	var portal: bool = not board.contains(next) and bool(abilities.get("wall_portal", false))
+	var result: Dictionary = {"portal_used": portal, "from": snake.head}
+	if portal:
+		next = Vector2i(posmod(next.x, board.columns), posmod(next.y, board.rows))
+	result["to"] = next
+	var eating: bool = next == food and not food_in_flight
+	var growing: bool = eating or _pending_growth > 0
 	var occupied: Array[Vector2i] = snake.cells.duplicate()
 	if not growing:
 		occupied.pop_back()
+	if board.contains(next) and occupied.has(next) and bool(abilities.get("self_protection", false)):
+		# Reject the invalid step, never overlap body segments or shrink the snake.
+		# Restore a controllable pose and discard the now-invalid queued chain.
+		snake.direction = previous_direction
+		clear_turns()
+		return {"self_blocked": true, "portal_used": false}
 	if not board.contains(next) or occupied.has(next):
 		phase = Phase.GAME_OVER
 		clear_turns()
-		return
+		return result
 	snake.cells.push_front(next)
 	if growing:
-		score += 1
-		_spawn_food()
-		if food == Vector2i(-1, -1):
+		if eating:
+			result["apple_value"] = 5 if food_golden else 1
+			score += 1
+			_spawn_food()
+		else:
+			_pending_growth -= 1
+			result["deferred_growth"] = true
+		if snake.cells.size() == board.columns * board.rows:
 			phase = Phase.WON
 			clear_turns()
 	else:
 		snake.cells.pop_back()
+	return result
 
 func _spawn_food() -> void:
 	var free: Array[Vector2i] = board.free_cells(snake.cells)
-	food = free[_random.randi_range(0, free.size() - 1)] if not free.is_empty() else Vector2i(-1, -1)
+	place_food(free, true)
+
+
+func place_food(candidates: Array[Vector2i], new_apple: bool = false) -> void:
+	if food_in_flight: return
+	# A claimed apple's growth already owns the last free cell. Do not spawn
+	# another apple there before the owed tail segment materializes.
+	if new_apple and candidates.size() <= _pending_growth:
+		food = Vector2i(-1, -1)
+		return
+	food = candidates[_random.randi_range(0, candidates.size() - 1)] if not candidates.is_empty() else Vector2i(-1, -1)
+	# Occupancy-only relocation preserves the existing apple's kind. Each actual
+	# spawn makes one independent decision, never one decision per power-up.
+	if new_apple and food != Vector2i(-1, -1):
+		food_golden = golden_chance > 0.0 and _random.randf() < clampf(golden_chance, 0.0, 1.0)
+
+
+func claim_food() -> Dictionary:
+	if phase != Phase.RUNNING or food_in_flight or food == Vector2i(-1, -1): return {}
+	var claimed := {"golden": food_golden, "value": 5 if food_golden else 1, "cell": food}
+	food_in_flight = true
+	food = Vector2i(-1, -1)
+	return claimed
+
+
+func collect_claimed_food() -> int:
+	if phase != Phase.RUNNING or not food_in_flight: return 0
+	var value: int = 5 if food_golden else 1
+	food_in_flight = false
+	score += 1
+	# Growth retains the tail on the next legal grid step. Appending a duplicate
+	# tail at a sub-cell arrival would create an invalid collision footprint.
+	_pending_growth += 1
+	_spawn_food()
+	return value
+
+
+func cancel_food_flight() -> void:
+	food_in_flight = false

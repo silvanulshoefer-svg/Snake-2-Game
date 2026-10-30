@@ -54,11 +54,11 @@ func advance_time(delta: float) -> bool:
 	return true
 
 
-func collect_apple() -> bool:
+func collect_apple(value: int = 1) -> bool:
 	if state != State.RUNNING:
 		return false
 	round_apples += 1
-	wallet.collect_apple()
+	wallet.collect_apple(value)
 	return true
 
 

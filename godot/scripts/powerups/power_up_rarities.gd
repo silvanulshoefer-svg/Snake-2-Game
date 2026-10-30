@@ -1,10 +1,14 @@
 class_name SnakePowerUpRarities
 extends RefCounted
 ## Integer tickets preserve the exact 0.05% Galactic base probability.
-## Missing eligible tiers use their original relative weights as a fallback.
+## Missing eligible tiers use the chosen profile's relative weights as fallback.
 
 const ORDER: Array[String] = ["common", "rare", "epic", "legendary", "galactic"]
 const WEIGHTS := {"common": 5495, "rare": 3000, "epic": 1200, "legendary": 300, "galactic": 5}
+const LUCK_TWO_WEIGHTS := {"common": 4090, "rare": 3500, "epic": 1800, "legendary": 600, "galactic": 10}
+# Level three raises each improved higher tier by one fifth; common is the
+# remainder. Integer tickets keep all profiles at exactly 100 percent.
+const LUCK_THREE_WEIGHTS := {"common": 2908, "rare": 4200, "epic": 2160, "legendary": 720, "galactic": 12}
 const LABELS := {"common": "Gewöhnlich", "rare": "Selten", "epic": "Episch", "legendary": "Legendär", "galactic": "Galaktisch"}
 const COLORS := {"common": Color("aeb8c7"), "rare": Color("579eff"),
 	"epic": Color("bd80ff"), "legendary": Color("ffd36a"), "galactic": Color("57f5ed")}
@@ -15,43 +19,52 @@ static func is_valid(id: String) -> bool:
 	return id in ORDER
 
 
-static func configuration() -> Array[Dictionary]:
+static func weights_for_luck(luck_level: int = 0) -> Dictionary:
+	if luck_level >= 3:
+		return LUCK_THREE_WEIGHTS.duplicate()
+	return (LUCK_TWO_WEIGHTS if luck_level == 2 else WEIGHTS).duplicate()
+
+
+static func configuration(luck_level: int = 0) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
+	var weights: Dictionary = weights_for_luck(luck_level)
 	for id in ORDER:
-		result.append({"id": id, "name": LABELS[id], "weight": WEIGHTS[id],
+		result.append({"id": id, "name": LABELS[id], "weight": weights[id],
 			"total_weight": TOTAL_WEIGHT, "color": COLORS[id]})
 	return result
 
 
-static func rarity_for_ticket(ticket: int) -> String:
+static func rarity_for_ticket(ticket: int, luck_level: int = 0) -> String:
 	if ticket < 0 or ticket >= TOTAL_WEIGHT:
 		return ""
 	var boundary: int = 0
+	var weights: Dictionary = weights_for_luck(luck_level)
 	for id in ORDER:
-		boundary += int(WEIGHTS[id])
+		boundary += int(weights[id])
 		if ticket < boundary:
 			return id
 	return ""
 
 
-static func roll(random: RandomNumberGenerator, available: Array[String]) -> String:
+static func roll(random: RandomNumberGenerator, available: Array[String], luck_level: int = 0) -> String:
 	if available.is_empty():
 		return ""
-	# Always roll the unchanged base distribution first, independently per slot.
-	var rolled: String = rarity_for_ticket(random.randi_range(0, TOTAL_WEIGHT - 1))
+	# One profile applies to the whole shop generation, independently per slot.
+	var weights: Dictionary = weights_for_luck(luck_level)
+	var rolled: String = rarity_for_ticket(random.randi_range(0, TOTAL_WEIGHT - 1), luck_level)
 	if rolled in available:
 		return rolled
 	var available_weight: int = 0
 	for id in ORDER:
 		if id in available:
-			available_weight += int(WEIGHTS[id])
+			available_weight += int(weights[id])
 	if available_weight <= 0:
 		return ""
 	var ticket: int = random.randi_range(0, available_weight - 1)
 	for id in ORDER:
 		if id not in available:
 			continue
-		ticket -= int(WEIGHTS[id])
+		ticket -= int(weights[id])
 		if ticket < 0:
 			return id
 	return ""
