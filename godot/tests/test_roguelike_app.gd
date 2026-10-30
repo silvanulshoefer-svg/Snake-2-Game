@@ -148,12 +148,18 @@ func _set_remaining(app, seconds: float) -> void:
 
 
 func _complete_current_round(app) -> void:
+	if app.screen == "boss_intro":
+		app.activate("skip_boss_intro")
 	_set_remaining(app, 0.01)
 	app.elapsed = 0.0
 	app.advance(0.02)
+	if app.screen == "final_boss_finish":
+		app.advance(preload("res://scripts/enemies/hydra_balance.gd").FINISH_SECONDS)
 
 
 func _eat_next(app) -> void:
+	if app.screen == "boss_intro":
+		app.activate("skip_boss_intro")
 	app.rules.food = app.rules.snake.head + app.rules.snake.direction
 	app.advance(app.step_seconds())
 
@@ -354,6 +360,8 @@ func _check_exact_remaining_time(target_round: int) -> void:
 		app.rules.food = Vector2i.ZERO
 		app.advance(app.round_manager.remaining_seconds + 1.0)
 		app.activate("next_round")
+	if app.screen == "boss_intro":
+		app.activate("skip_boss_intro")
 	_expect(app.round_manager.round_number == target_round and app.screen == "playing",
 		"The target duration must be reached through actual round transitions.")
 	_eat_next(app)
@@ -519,6 +527,14 @@ func test_all_twenty_durations_and_victory_no_round_twenty_one() -> void:
 	for number in range(1, 21):
 		_expect(app.round_manager.round_number == number and app.round_manager.remaining_seconds == Schedule.duration_for(number),
 			"A real transition must load the configured duration for round %d." % number)
+		if number == 10:
+			_expect(app.screen == "boss_intro" and app.enemy_director.snapshot().enemy_id == "machine_worm", "Round ten first announces its real boss.")
+			app.activate("skip_boss_intro")
+			_expect(app.screen == "playing" and app.round_manager.remaining_seconds == 60.0, "An explicit skip starts the entire sixty-second fight.")
+		elif number == 20:
+			_expect(app.screen == "boss_intro" and app.enemy_director.snapshot().enemy_id == "chaos_hydra", "Round twenty announces its separate final boss.")
+			app.activate("skip_boss_intro")
+			_expect(app.screen == "playing" and app.round_manager.remaining_seconds == 60.0, "The final intro also leaves a complete sixty-second fight.")
 		_expect(bool(app.context()["boss_round"]) == (number in [10, 20]), "Only rounds ten and twenty carry boss metadata.")
 		_eat_next(app)
 		_complete_current_round(app)

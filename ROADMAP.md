@@ -74,6 +74,22 @@ Der anschliessende Nutzerauftrag ersetzt das Schlangenleuchten und die viereckig
 
 ## 4. Gegner
 
+**Nutzerfreigabe vom28.10.2026:** «commit push and merge» bestätigt gemäss AGENTS allgemeine Prüfung/Zufriedenheit mit Maschinenwurm10, Chaos-Hydra20 und Wurmreparatur und autorisiert GIT-09. BOSS-04/HYDRA-04/WORM-03 sind für diese allgemeine Abnahme abgeschlossen. Konkrete Personen, Geräte, Dauer oder Einzelmethoden wurden nicht mitgeteilt; die nachfolgenden offenen Abnahmestände vom27.10. bleiben als Verlauf erhalten.
+
+### Beschlossene Maschinenwurm-Reparatur – 27.10.2026
+
+Während der Endbossbearbeitung meldete der Nutzer Festfahren und vollständiges Einschliessen beim Maschinenwurm. Der zusätzliche Auftrag gibt gezielte Vollkörper-Routenplanung, Stillstandserkennung und sichere angekündigte Wiederherstellung sowie eine stärkere Erreichbarkeits-/Fluchtprüfung vor kritischer Bewegung und Angriffen frei. Raster,60s, drei Phasen, Angriffstypen und sechs bestehende Designs/Animationen bleiben erhalten; Hydra, andere Gegner und Kernsteuerung werden durch diese Reparatur nicht geändert. WORM-01/WORM-02 technisch abgeschlossen:16 Navigations-/9 Recovery-Appfälle, finale796/0 Gesamtsuite und6421/0 native Wiederherstellungskontrollen/88 Bilder; Fehlerrepros und begrenzte60s-/CPU-Proben in godot/TESTING.md. Menschliche Prüfung WORM-03 separat offen. Keine Git-Veröffentlichung.
+
+### Beschlossener finaler Boss – 27.10.2026
+
+Der neue Nutzeranhang konkretisiert Runde20 als **Chaos-Hydra**: 4×4-Zentralkörper, drei unabhängig bewegliche2×2-Köpfe und dekorative verbundene Hälse bei unverändertem24×20-Raster. Die Kopfrollen sind vorgewarnte endliche Flächen, feste gezielte Projektilbahnen sowie begrenzte endliche Verfolger/Blockfelder. Zentrale Koordination erlaubt in Phase1 normalerweise einen, in Phase2 zwei und in Phase3 drei gleichzeitig angreifende Köpfe mit Caps und gemeinsamer Fluchtprüfung. Etwa3s überspringbares Intro, danach genau60s Überleben ohne Boss-HP; Phasen bei40/20s Rest. Sechs eigene Weltformen, passendes HUD, pausierbare Animationen und sequenzielle Auflösung vor besonderem Endbildschirm sind beauftragt. Äpfel/Guthaben bleiben erhalten, keine Runde21. HYDRA-01 bis HYDRA-03 technisch abgeschlossen auf feature/chaos-hydra-boss:33/24/14 neue Fälle, finale796/0 Gesamt,1019908 Raster-/6921 nativeArt-/3859 nativeMainkontrollen erfolgreich. Menschliche Prüfung HYDRA-04 separat offen. Der spätere Maschinenwurm-Reparaturauftrag ist oben getrennt erfasst; klassischer Modus unverändert. Keine weiteren Mechaniken oder Git-Veröffentlichungen.
+
+### Beschlossener erster Boss – 27.10.2026
+
+Der neue Nutzeranhang beauftragt ausschliesslich Runde10 mit dem Maschinenwurm: ungefähr sieben verbundene3×3-Segmente inklusive Kopf und Schwanz, Verfolgung und vollständige Rasterkollisionen. Überspringbares2–3s-Intro ohne Spielerbewegung/Kollision/Timer, danach genau60s Überleben ohne Boss-Lebenspunkte. Bei40s Rest kommen angekündigte endliche Laser hinzu, bei20s höheres Tempo, häufigere Laser und angekündigte temporäre Felder mit Fluchtprüfung. Sechs eigene Weltformen, passende Animationen und Boss-Überlebensanzeige sind beschlossen. Normale Startschlange, Äpfel/Guthaben, Pause/Cleanup und normaler Abschluss→11 bleiben erhalten. BOSS-01 bis BOSS-03 technisch abgeschlossen auf feature/machine-worm-boss; menschliche Beurteilung BOSS-04 separat. Runde20 bleibt ohne konkretisierten Endboss; keine weiteren Mechaniken oder Git-Veröffentlichungen beauftragt.
+
+**Technischer Abschluss:** BOSS-01 bis BOSS-03 implementiert und geprüft:700/0 automatische Tests,997/0 native Bossdarstellungskontrollen und3724/0 native Gesamtansichtskontrollen mit63 Bildern; zusätzliche Raster-/Zeitgrenz- und begrenzte CPU-Proben in [godot/TESTING.md](godot/TESTING.md). Aufbau, drei Phasen und zentrale Parameter in [godot/BOSS.md](godot/BOSS.md). Menschliche Fairness-/Gestaltungsbeurteilung BOSS-04 offen; keine Boss-Git-Veröffentlichung.
+
 ### Beschlossene letzte normale Gegner – 27.10.2026
 
 **Anschliessende Nutzerfreigabe:** «commit push and merge» bestätigt gemäss AGENTS Prüfung/Zufriedenheit mit dem aktuellen Stand und autorisiert die Veröffentlichung unter GIT-07. END-03 ist für diese allgemeine Abnahme abgeschlossen; konkrete Personen, Geräte, Dauer und Einzelmethoden wurden nicht genannt. Die nachfolgende damalige offene Abnahme bleibt als Entwicklungsverlauf erhalten.
@@ -114,11 +130,11 @@ Der neue Nutzeranhang beauftragt genau einen Typ pro früher Runde: 1 Stachelmin
 
 Umsetzung und Prüfstand: ENEMY-01 bis ENEMY-04 in TODO.md; Architektur, Parameter und manuelle Anleitung in [godot/ENEMIES.md](godot/ENEMIES.md). Runden 6–20 bleiben vorerst ohne Gegner; keine Bossmechanik, Kombinationen, Shop oder Power-ups freigegeben. Konkrete weitere Typen und Bossverhalten bleiben offen. Kein Commit, Push oder Merge im Gegnerauftrag.
 
-- **Bereich:** Freigegebenes Gegnersystem für alle normalen Runden 1–9 und 11–19.
-- **Aktueller Stand:** 18 getrennte Verhaltensklassen, Director und 108 kosmetische Weltvarianten; Effekte, temporäres Gravitationstempo und Apfelereignisse im Controller. Technische Ergebnisse und Grenzen in godot/TESTING.md.
-- **Planungsstatus:** Alle normalen Gegnertypen festgelegt; Bossmechaniken noch nicht konkretisiert.
-- **Entwicklungsstatus:** Ursprünglich ENEMY-01 bis ENEMY-03 technisch abgeschlossen (361 Tests/499 native Kontrollen). Anschliessende Balanceänderung BAL-01/BAL-02 ebenfalls technisch geprüft: 375 automatisierte Tests, 360 native Pixelprüfungen und Hauptszene mit 697 Kontrollen/50 Bildern erfolgreich. Nutzer meldete vorherige Gegner funktionierend, aber zu einfach; menschliches Spielgefühl der neuen Werte BAL-03 offen.
-- **Spätere Beschlüsse:** Weitere Runden und Bossmechaniken erst mit eigenem Auftrag konkretisieren.
+- **Bereich:** Freigegebenes Gegnersystem für alle normalen Runden1–9 und11–19 sowie Bosse in10/20.
+- **Aktueller Stand:**18 normale Verhaltensklassen mit108 Weltvarianten sowie Maschinenwurm/Chaos-Hydra in10/20 mit je sechs eigenen Bossformen. Director und Controller verbinden Effekte, Boss-Intro/-HUD, temporäres Gravitationstempo und Apfelereignisse. Gezielte Wurmreparatur technisch geprüft; Ergebnisse und Grenzen in godot/TESTING.md.
+- **Planungsstatus:** Alle normalen Gegnertypen und beide Bosse festgelegt; keine weiteren Typen vorausgewählt.
+- **Entwicklungsstatus:** Alle normalen Gegner und Maschinenwurm technisch geprüft; aktuelle Nachweise oben und in godot/TESTING.md, neue menschliche Bossbeurteilung BOSS-04 offen. Historisch: Ursprünglich ENEMY-01 bis ENEMY-03 technisch abgeschlossen (361 Tests/499 native Kontrollen). Anschliessende Balanceänderung BAL-01/BAL-02 ebenfalls technisch geprüft: 375 automatisierte Tests, 360 native Pixelprüfungen und Hauptszene mit 697 Kontrollen/50 Bildern erfolgreich. Nutzer meldete vorherige Gegner funktionierend, aber zu einfach; damaliges menschliches Spielgefühl der neuen Werte BAL-03 offen.
+- **Spätere Beschlüsse:** Weitere Mechaniken erst mit eigenem Auftrag konkretisieren.
 
 ## 5. Power-ups und Fähigkeiten
 
@@ -215,7 +231,7 @@ Die beschlossene Migration und gemeinsame Abnahme der vorhandenen Funktionen erf
 
 ## Offene Entscheidungen
 
-- Bossmechaniken für10/20 erst mit separatem konkretem Auftrag festlegen; alle normalen Typen für1–9 und11–19 sind beschlossen und implementiert.
+- Alle normalen Typen für1–9/11–19 und beide Bosse für10/20 sind konkret beauftragt; weitere Mechaniken erst separat beschliessen. Neue menschliche Boss-/Reparaturbeurteilung bleibt offen.
 - Power-up- und Fähigkeitenkonzept festlegen.
 - Roguelike-Inhalte und allfällige weitere Spielmodi über das beschlossene Rundengrundsystem hinaus festlegen.
 - Das beauftragte Arcade-Redesign auf eigenen Geräten beurteilen (ARC-05); weitere grafische Ideen bleiben offen.

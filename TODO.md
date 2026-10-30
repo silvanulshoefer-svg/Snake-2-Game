@@ -1,6 +1,6 @@
 # Aufgaben und Checklisten – Snake
 
-Stand: **2026-10-27**. Langfristige Bereiche und offene Beschlüsse stehen in [ROADMAP.md](ROADMAP.md); diese Datei verwaltet konkrete Arbeiten und erhält historische Nachweise. Ein TODO-Eintrag ist keine automatische Beauftragung von Codex.
+Stand: **2026-10-28**. Langfristige Bereiche und offene Beschlüsse stehen in [ROADMAP.md](ROADMAP.md); diese Datei verwaltet konkrete Arbeiten und erhält historische Nachweise. Ein TODO-Eintrag ist keine automatische Beauftragung von Codex.
 
 ## Regeln und Status
 
@@ -15,7 +15,136 @@ Checkbox nur bei `Abgeschlossen` setzen. Prioritäten sind nicht überliefert un
 
 Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ursprünglichen Abschlusskriterien. Frühere Status `Erledigt` werden zu `Abgeschlossen`; `Offen` wird nach dem tatsächlichen Teilstand eingeordnet. Historische Basisaufgaben gelten nicht als aktuelle Endabnahme. Unentschiedene Funktionsbereiche am Ende sind ausdrücklich kein aktiver Umsetzungsauftrag.
 
-## 0. Aktueller Auftrag: Arcade-Redesign veröffentlichen
+## 0. Aktueller Auftrag: Bosskämpfe und Wurmreparatur veröffentlichen
+
+### GIT-09 – Bosskämpfe und Wurmreparatur committen, pushen und mergen
+
+- [ ] **Status:** In Bearbeitung
+- **Beschreibung:** Den aktuellen Stand mit Maschinenwurm10, Chaos-Hydra20 und gezielter Wurmreparatur auf ausdrücklichen Nutzerauftrag «commit push and merge» vom28.10.2026 veröffentlichen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Git-Ausführung und Dokumentation durch Codex.
+- **Abschlusskriterien:** Allgemeine Nutzerfreigabe dokumentiert, Umfang/Schutzdateien/Tests geprüft,58 Projektdateien sinnvoll committed/gepusht, PR mit erwartetem Head normal nach main gemergt; lokalen main synchronisiert und tatsächliche Ergebnisse nachgetragen. Keine Geheimnisse, ignorierten Daten oder neue Features veröffentlichen.
+- **Nachweis / nächster Schritt:** Nutzerfreigabe gilt gemäss AGENTS für den aktuellen Gesamtstand. Verantwortliche Prüfperson, Geräte, Dauer und einzelne Methoden nicht mitgeteilt. Vorhandene796/0 Tests und finale native Nachweise geprüft, unabhängiger Releaseaudit ohne Befund; keine neue Laufzeitsuite bei unverändertem Produktcode. Commit/Push/PR/Merge und Ergebniskontrolle folgen.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorherige Aufträge: Chaos-Hydra und Maschinenwurm-Reparatur
+
+### WORM-01 – Vorausschauende Routen und sichere Wiederherstellung
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Gemeldetes Festfahren an Wand/eigenem Körper reproduzieren und gezielt durch rasterbasierte Vollkörper-Routenplanung, Alternativen, Anti-Oszillation und sichere Wiederherstellung beheben. Bestehendes Design/Phasen/Angriffsarten erhalten.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** Ganze19-Anker-Kopfhistorie und sieben3×3-Teile samt freiwerdendem Schwanz berücksichtigen; sichere angekündigte Einzelschritte. Stillstand zuverlässig erkennen, Route neu suchen und bei Unlösbarkeit sichtbar/ungefährlich zurückziehen, erst nach vollständiger sicherer Spawnwarnung wieder auftreten. Reproduzierte Wand-/Ecken-/Körperfälle sowie begrenzte60s-Proben und Leistungsprüfung bestehen.
+- **Tests / Probleme / nächster Schritt:** Ursprüngliche46,25–52s-Stillstände reproduziert, nach Reparatur fünf60s-Ziele durchgehend bis zum Ende beweglich beziehungsweise sicher wiederhergestellt. Neue16 Navigations-/9 Recovery-Appfälle und finale796/0 Gesamtsuite erfolgreich;6421/0 native Wiederherstellungskontrollen/88 Bilder/12 pixelgleiche Pausen. Zwei weitere60s-Angriffsläufe/4520 Geometrie-/Raumkontrollen, begrenzte CPU-Probe bestanden; Grenzen in godot/TESTING.md. Unveränderte Art für Rückzug und sichtbare Materialisierung wiederverwendet. Menschliche Prüfung WORM-03 offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### WORM-02 – Einschliessen verhindern und Angriffe koordinieren
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Tatsächlich erreichbaren nutzbaren Fluchtraum prüfen, kleine geschlossene Taschen ausschliessen und Bossbewegung mit Laserwarnungen/aktiven Lasern/temporären Feldern koordinieren.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** Komponenten-/Erreichbarkeitsprüfung plus Länge/Richtung/FIFO/Schwanz/Wachstum; keine Nachbarfeld- oder kurze Kreisfahrprüfung als alleiniger Nachweis. Planung und tatsächliche Ankunft gemeinsam mit aktueller/nächster Körperfläche sowie Warn-/Aktivangriffen revalidieren. Letztes Tor/nahezu geschlossener Ring/lange Snake/Kanten und spätere Eingabeänderung automatisiert geprüft. Unsichere Bewegung/Angriff auslassen, verschieben oder sicher zurückziehen.
+- **Tests / Probleme / nächster Schritt:** Alte9-Zellen-Ring-/6-Zellen-Randtasche und blind schliessender Commit unabhängig reproduziert. Komponentenprüfung (mindestens24 bzw.Länge+12, grösster nutzbarer Raum), FIFO-/Tail-/Growth-Suche und terminal12 freie Zellen lehnen diese Fälle ab; Prüfung vor Planung/Ankunft/Angriffsaktivierung. Neue16/0 Navigation,9/0 Main und796/0 Gesamt erfolgreich. Unabhängiger Codereview ohne Befund; eigene zukünftige Steuerfehler bleiben ausserhalb begrenzter Prognose, WORM-03 offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### WORM-03 – Reparatur im echten Spiel beurteilen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Wurm an Wänden/Ecken/eigenem Körper, mit langer Schlange, fast geschlossenen Ringen und kombinierten Phasen2/3-Angriffen über den echten60s-Kampf prüfen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet.
+- **Abschlusskriterien:** Allgemeine menschliche Freigabe gemäss AGENTS-Vereinbarung dokumentiert; konkrete nicht genannte Detailmethoden/Geräte nicht als getestet ausgeben.
+- **Ursprüngliche Detailkriterien (Einzelmethoden nicht nachgewiesen):** Tatsächliche menschliche Rückmeldung zu Beweglichkeit, Warnung/Wiederherstellung, Auswegen und unveränderter Gestaltung dokumentiert; nur bekannte Personen/Methoden/Geräte nennen.
+- **Tests / Probleme / nächster Schritt:** «commit push and merge» vom28.10.2026 bestätigt gemäss AGENTS allgemeine Prüfung/Zufriedenheit mit dem aktuellen Stand und autorisiert GIT-09. Keine Prüfpersonen, Geräte, Dauer oder Einzelmethoden mitgeteilt; vorgeschlagene Einzelprüfungen bleiben ohne eigenen Nachweis. Frühere offene Abnahmestände im Journal bleiben historisch erhalten.
+- **GitHub Issue:** Keiner verknüpft.
+
+### HYDRA-01 – Drei Köpfe und koordinierte Angriffe
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Separater Endboss nur in Runde 20: 4×4-Körper und drei unabhängig bewegliche 2×2-Köpfe; Flächen, feste Projektilbahnen, endliche Kreaturen und vorgewarnte Blockfelder. Drei Phasen mit begrenzter gemeinsamer Angriffssteuerung.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** Vollständige Körper-/Kopfkollisionen und Bounds, sichere angekündigte Bewegung/Spawn, drei Kopfrollen, Warnung/Aktivierung/Ablauf und Caps; kombinierte Fluchtprüfung mit Länge/FIFO/Schwanz/Wachstum. Zentrale Parameter, passende Logiktests und begrenzte Leistungsprobe; Maschinenwurm unverändert.
+- **Tests / Probleme / nächster Schritt:**33/0 Actorfälle,1019908/0 Rasterkontrollen über9172 Ticks/491 Bewegungen und finale796/0 Gesamtsuite erfolgreich. Natürlich alle drei Angriffe/1–2–3 Gruppen beobachtet; Caps und fail-closed1000/2000 Suchbudgets geprüft. Begrenzte CPU-Probe mit3/65 Segmenten, keine FPS-Garantie; Nachweise/Grenzen in godot/TESTING.md. Hydra durch Wurmreparatur unverändert; menschliche Fairnessbeurteilung HYDRA-04 offen. Kein Commit/Push/Merge.
+- **GitHub Issue:** Keiner verknüpft.
+
+### HYDRA-02 – Finales Intro, HUD und Sieg integrieren
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Überspringbares 3-s-Intro, danach volle 60 s Überleben; Phasen bei 40/20 s Rest. FINAL BOSS/CHAOS-HYDRA, Überlebensanzeige und besondere Auflösung vor finalem Siegesbildschirm.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** Introinput/Timer/FIFO, Pause einschliesslich Abschlussanimation, Game Over/Reset/Äpfel/Guthaben korrekt. Sofortiges logisches Cleanup bei Ablauf, danach endliche harmlose Auflösung und Siegtexte/Statistiken/restart/main; keine Runde 21. Runde 10 und Klassisch weiterhin geprüft.
+- **Tests / Probleme / nächster Schritt:**24/0 neue Mainfälle und796/0 Gesamt erfolgreich: echtes Intro/Skip/full60, Phasen, aktiveKugel/Kreaturpause, Finale-Pause, exakte Siegtexte/Stats/Replay/Main, keine21 und Boss10/Klassisch erhalten. Elf alte Prüffiles nur an20/Intro/Delay/BOSS_IDS angepasst, keine Fälle entfernt. Native Main3859/0 über6 Welten×5 Formate/66 Bilder; Quit-Test QUIT_PASS/Exit0. Details/Grenzen in godot/TESTING.md, eigene Spielprüfung HYDRA-04 offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### HYDRA-03 – Sechs Hydraformen, Animationen und Nachweise
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Eigenständiger Cyberdrache, Dschungelhydra, kosmische Hydra, Pixel-Endboss, Lavadämon und Tiefseemonster mit erkennbaren Kopfrollen und thematischen Angriffen. Sequenzielles Intro/Auflösung, Hälse, Idle/Bewegung, Laden/Schuss/Beschwörung und Phasenakzente.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung/Bildreview durch Codex.
+- **Abschlusskriterien:** Körper/Köpfe deckungsgleich zu Rasterflächen, animierte Hälse klar dekorativ; sechs eigenständige Formen bei identischen Regeln. Native Alpha-/Bounds-/Pause-/Lifecycleprüfung und tatsächliche Bildreview, vollständige Regression und konsistente Dokumentation mit Befehlen/Ergebnissen/Grenzen.
+- **Tests / Probleme / nächster Schritt:**14/0 Artfälle,6921/0 nativeKontrollen/33 Bilder,3859/0 zusammengesetzteMain/66 Bilder und tatsächliche KI-Bildreview aller sechs Motive/Phasen erfolgreich. Frühe22 Überhänge gezielt korrigiert und vollständig erneut geprüft.2160/0 Präsentationskontrollen/720 CPU-Samples, Mittel0,868469ms, keine GPU/FPS-Garantie. AlteWurmprobe997/0 und31 PNG pixelgleich; Artdatei weiterhin unverändert. Dokumentation/Schutzaudit, keine externen Assets/Git. Menschliche Gestaltung/Flüssigkeit HYDRA-04 offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### HYDRA-04 – Finale Fairness und Darstellung im echten Spiel prüfen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Hydra über Teststart20 mit allen Welten/Schwierigkeiten, langen Schlangen und eigenen Displays auf Reaktion, kombinierte Fluchtwege, Lesbarkeit und Flüssigkeit beurteilen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet.
+- **Abschlusskriterien:** Allgemeine menschliche Freigabe gemäss AGENTS-Vereinbarung dokumentiert; konkrete nicht genannte Detailmethoden/Geräte nicht als getestet ausgeben.
+- **Ursprüngliche Detailkriterien (Einzelmethoden nicht nachgewiesen):** Tatsächliche menschliche Rückmeldung zu Intro, drei Köpfen/Phasen, gleichzeitigen Angriffen, Pause/Neustart/Sieg dokumentiert; keine unbekannten Geräte/Methoden/Personen erfinden.
+- **Tests / Probleme / nächster Schritt:** Allgemeine Prüfung/Zufriedenheit durch «commit push and merge» vom28.10.2026 gemäss AGENTS bestätigt; Veröffentlichung unter GIT-09 beauftragt. Konkrete Prüfpersonen, Geräte, Dauer oder Einzelmethoden wurden nicht mitgeteilt. Frühere offene Abnahmestände bleiben als Verlauf erhalten.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: Maschinenwurm in Runde 10
+
+### BOSS-01 – Körperpfad, Verfolgung und drei Angriffsphasen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Sieben verbundene3×3-Segmente mit echter Kopfhistorie, vollständigen Rasterkollisionen und sicherem Spawn.60s Überleben; Phasen bei40/20s mit Laserwarnungen und temporären Gefahrenfeldern, kein Boss-HP.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** Boss nur10, alle Körperfelder/Bounds/Verfolgung konsistent, Angriffe endlich/voll vorgewarnt und bei Aktivierung revalidiert. Lange Snake/FIFO/Fluchtkombinationen berücksichtigt, zentrale Parameter, passende reine/integrierte Tests und begrenzte Leistungsprobe.
+- **Tests / Probleme / nächster Schritt:**27/0 Logikfälle,700/0 Gesamtsuite,182813/0 zusätzliche Rasterkontrollen und9/0 Zeitgrenzassertions erfolgreich. Sichere vollständige Spawnfilterung optimiert; begrenzte Actor-CPU-Probe mit3/65 Segmenten final Mittel4,100/4,421ms, keine FPS-Garantie. Normale Gegnerparameter erhalten. Nachweise/Grenzen in godot/TESTING.md; menschliche Fairnessbeurteilung separat BOSS-04.
+- **GitHub Issue:** Keiner verknüpft.
+
+### BOSS-02 – Intro, Überlebens-HUD und Rundenzustände integrieren
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Überspringbares2,4s-Intro ohne Bewegung/Kollision/Rundenzeit, danach volle60s. Bossname/Phase/Äpfel/Guthaben und sich leerende Überlebensanzeige; Pause/Reset/Tod/Abschluss/Runde11 erhalten.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** Intro/Skip/Pause mit sauberer Queue, Rundentimer beginnt erst nach Intro. Phasenwechsel/HUD, Äpfel/Wallet und klassische Regeln korrekt. Sofortiges logisches Cleanup, endliche harmlose Abschlussanimation, native Menü-/Layoutkontrolle und Appregression erfolgreich.
+- **Tests / Probleme / nächster Schritt:**17/0 Boss-Appfälle und700/0 Gesamt erfolgreich; Intro/Skip/Pause/full60/Phasen, Äpfel/Wallet/FIFO, Tod/Reset/Klassisch und Deadline/Finish→11 geprüft. Acht alte Prüffiles gezielt an Bossintro/Zuordnung angepasst. Native Gesamtansicht3724/0 mit63 Bildern über6 Welten×5 Formate; keine HUD-/Brettüberlappung. Separater Quit-Test QUIT_PASS/Exit0. Grenzen in godot/TESTING.md, eigene Spielprüfung BOSS-04 offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### BOSS-03 – Sechs Bossdesigns, Animationen und technische Nachweise
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Eigenständiger Roboterwurm, Tausendfüssler, Weltraumwurm, Pixelmech, Lavapanzer und Tiefsee-Aal mit identischen Mechaniken; Kopf/Panzer/Gelenke/Schwanz, Spawn/Bewegung/Laser/Phasen/Überhitzung/Abschluss.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung und Bildprüfung durch Codex.
+- **Abschlusskriterien:** Lesbare vollständige Rasterflächen trotz Animation, kein dekorativer Trefferüberhang, native Alpha-/Rand-/Kurven-/Pauseprüfung und tatsächliche Bildreview in allen Welten. Regression und Dokumentation mit tatsächlichen Befehlen/Ergebnissen/Grenzen; keine externen Assets oder eigenständige Git-Veröffentlichung.
+- **Tests / Probleme / nächster Schritt:**12/0 Artfälle,997/0 native Bosskontrollen/31 Bilder, separate19/0 Atlasauffrischung sowie3724/0 zusammengesetzte Mainkontrollen/63 Bilder erfolgreich. Alle sechs Formen/Phasen, Segmentalphas, Kurven/Bounds, Warnungen, pixelgleiche Pause und endliche Effekte geprüft; tatsächliche KI-Bildreview dokumentiert.2160/0 Präsentationskontrollen/720 begrenzte CPU-Samples, Mittel0,5709ms. Dokumentation samt godot/BOSS.md und Schutzaudit; keine externen Assets/Git-Veröffentlichung. Menschliche Gestaltung/Flüssigkeit BOSS-04 offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### BOSS-04 – Ersten Boss im echten Spiel beurteilen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Kampf über Teststart10 mit allen Welten/Schwierigkeiten, langen Schlangen und eigenem Display auf Fairness/Lesbarkeit beurteilen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet.
+- **Abschlusskriterien:** Allgemeine menschliche Freigabe des jetzigen Bossstands einschliesslich Reparatur gemäss AGENTS-Vereinbarung dokumentiert; unbekannte Detailmethoden nicht als nachgewiesen darstellen.
+- **Ursprüngliche Detailkriterien (Einzelmethoden nicht nachgewiesen):** Tatsächliche menschliche Rückmeldung zu Intro, Verfolgung, Warnzeiten, Fluchtwegen, Phasen und Grafik dokumentiert; nur bekannte Personen/Methoden/Geräte nennen.
+- **Tests / Probleme / nächster Schritt:** «commit push and merge» vom28.10.2026 bestätigt gemäss AGENTS allgemeine Prüfung/Zufriedenheit mit beiden Bossen und Reparatur. Keine konkreten Prüfpersonen, Geräte, Dauer oder Einzelmethoden mitgeteilt. Git-Veröffentlichung unter GIT-09, frühere offene Stände bleiben im Journal erhalten.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: Arcade-Redesign veröffentlichen
 
 ### GIT-08 – Redesign committen, pushen und mergen
 
@@ -1051,4 +1180,4 @@ Die folgenden früheren Einträge bleiben zur Nachvollziehbarkeit erhalten. Ein 
 - Projektlizenz ist offen. Godot 4/GDScript und SQLite sind festgelegt; Python/Pygame bleibt als unveränderte Referenz erhalten.
 - Echte Spielabnahme, F5, zweites Gerät, andere Skalierung/Betriebssysteme sind nicht nachgewiesen; siehe T-03 und TESTING.md.
 - In den am 23.10.2026 ausgeführten 83 Tests wurden keine Fehler festgestellt; das schliesst ungetestete Probleme nicht aus.
-- Das Roguelike-Rundengrundsystem und vorherige Gegnerstände sind technisch geprüft und allgemein vom Nutzer freigegeben; konkrete nicht genannte Langzeit-/Gerätetests bleiben separat dokumentiert. Gegner in17–19 sind neu umgesetzt; menschliche Balancingbeurteilung unter END-03 offen. Bosse für10/20, Power-ups/Shop, zusätzliche Modi, Maps und Sound benötigen eigene konkrete Beschlüsse; dafür keine Typen, Effekte, Preise oder Regeln vorausgewählt.
+- Roguelike, normale Gegner, Arcade-Redesign und nun beide Bosse einschliesslich Wurmreparatur sind technisch geprüft und allgemein vom Nutzer freigegeben (GIT-09/BOSS-04/HYDRA-04/WORM-03). Konkrete nicht genannte Langzeit-/Geräte-/Einzelmethoden bleiben ohne eigenen Nachweis. Power-ups/Shop, zusätzliche Modi, Maps und Sound benötigen eigene konkrete Beschlüsse; dafür keine Typen, Effekte, Preise oder Regeln vorausgewählt.

@@ -49,6 +49,12 @@ var _updating_color: bool = false
 var _color_pending: bool = false
 var _hero_mesh: ArrayMesh
 var _round_hud_labels: Dictionary = {}
+var _boss_progress: ProgressBar
+var _boss_survival_caption: Label
+var _boss_phase_label: Label
+var _boss_intro_bar: ProgressBar
+var _boss_phase_tween: Tween
+var _boss_phase_number: int = 0
 var _canvas_rect := Rect2(Vector2.ZERO, WINDOW_SIZE)
 var _board_rect := Rect2(32, 100, 672, 560)
 var _hud_root: Control
@@ -96,6 +102,14 @@ func show_screen(screen: String, data: Dictionary) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE if screen in ["playing", "dying"] else Control.MOUSE_FILTER_STOP
 	_score_label = null
 	_round_hud_labels.clear()
+	if _boss_phase_tween != null and _boss_phase_tween.is_valid():
+		_boss_phase_tween.kill()
+	_boss_phase_tween = null
+	_boss_progress = null
+	_boss_survival_caption = null
+	_boss_phase_label = null
+	_boss_intro_bar = null
+	_boss_phase_number = 0
 	_hud_root = null
 	_hud_brand = null
 	_hud_metrics.clear()
@@ -118,6 +132,11 @@ func show_screen(screen: String, data: Dictionary) -> void:
 			_build_brand()
 			_main_menu()
 		"playing", "dying":
+			_hud()
+		"boss_intro":
+			_hud()
+			_boss_intro_menu()
+		"final_boss_finish":
 			_hud()
 		"pause":
 			_hud()
@@ -149,7 +168,7 @@ func show_screen(screen: String, data: Dictionary) -> void:
 		"modes":
 			_build_brand()
 			_modes_menu()
-	if screen in ["pause", "game_over", "round_complete", "victory"]:
+	if screen in ["boss_intro", "pause", "game_over", "round_complete", "victory"]:
 		for child in _content.get_children():
 			if child is Control and child != _hud_root:
 				child.set_meta("menu_base_position", child.position)
@@ -161,6 +180,8 @@ func show_screen(screen: String, data: Dictionary) -> void:
 		_wire_skin_focus()
 	var initial: String = "play"
 	match screen:
+		"boss_intro":
+			initial = "skip_boss_intro"
 		"pause":
 			initial = "resume"
 		"game_over":
@@ -199,9 +220,9 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if _screen in ["main", "highscores", "settings", "graphics", "skins", "modes"]:
 		_draw_menu_backdrop()
-	elif _screen in ["pause", "game_over", "round_complete", "victory"]:
-		draw_rect(_canvas_rect, Color(0.016, 0.025, 0.065, 0.82))
-	if _screen in ["playing", "dying", "pause", "game_over", "round_complete", "victory"]:
+	elif _screen in ["boss_intro", "pause", "game_over", "round_complete", "victory"]:
+		draw_rect(_canvas_rect, Color(0.016, 0.025, 0.065, 0.52 if _screen == "boss_intro" else 0.82))
+	if _screen in ["playing", "boss_intro", "final_boss_finish", "dying", "pause", "game_over", "round_complete", "victory"]:
 		# Detailed environments may extend behind the HUD, but these quiet
 		# backings stay outside the unchanged local gameplay rectangle.
 		var backing: StyleBoxFlat = _style(Color(0.026, 0.045, 0.085, 0.95), 14, BORDER)
@@ -444,16 +465,76 @@ func _hud() -> void:
 	_hud_brand = Control.new()
 	_hud_brand.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hud_root.add_child(_hud_brand)
-	_label(_hud_brand, "SNAKE", Rect2(0, 8, 126, 31), 23, TEXT, true)
-	_label(_hud_brand, "ROGUELIKE" if _is_roguelike() else "KLASSISCH", Rect2(1, 40, 126, 20), 10, MINT, true)
+	var boss: bool = _boss_hud_active()
+	var boss_title: String = str(_data.get("boss_title", "BOSS"))
+	_label(_hud_brand, boss_title if boss else "SNAKE", Rect2(0, 8, 126, 31), 17 if boss_title == "FINAL BOSS" else 23, TEXT, true)
+	var brand_label: Label = _label(_hud_brand, str(_data.get("boss_name", "")) if boss else ("ROGUELIKE" if _is_roguelike() else "KLASSISCH"), Rect2(1, 40, 126, 20), 10, MINT, true)
+	if boss:
+		brand_label.name = "BossNameValue"
 	if _is_roguelike():
 		_round_hud()
+		if boss:
+			_build_boss_hud()
 	else:
 		_hud_metric("PUNKTE", str(int(_data.get("score", 0))), MINT, "ScoreValue")
 		_hud_metric("REKORD", _record_text(), CYAN, "RecordValue")
 		_hud_metric("TEMPO", _difficulty_label(), TEXT, "DifficultyValue")
 		_score_label = _hud_metrics[0].get_meta("value") as Label
 		_apply_score_feedback()
+
+func _boss_hud_active() -> bool:
+	return _is_roguelike() and not str(_data.get("boss_name", "")).is_empty()
+
+func _build_boss_hud() -> void:
+	_boss_progress = ProgressBar.new()
+	_boss_progress.name = "BossSurvivalProgress"
+	_boss_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boss_progress.max_value = 1.0
+	_boss_progress.step = 0.0001
+	_boss_progress.show_percentage = false
+	_boss_progress.tooltip_text = "Verbleibende Überlebenszeit – der Boss hat keine Lebenspunkte."
+	_boss_progress.add_theme_stylebox_override("background", _boss_meter_style(Color("0a1220")))
+	_boss_progress.add_theme_stylebox_override("fill", _boss_meter_style(CORAL))
+	_hud_root.add_child(_boss_progress)
+	_boss_survival_caption = _label(_hud_root, "ÜBERLEBEN", Rect2(), 10, MUTED, true)
+	_boss_phase_label = _label(_hud_root, "", Rect2(), 12, CYAN, true)
+	_boss_phase_label.name = "BossPhaseValue"
+	update_round_hud({})
+
+func _boss_meter_style(color: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.set_corner_radius_all(4)
+	style.content_margin_left = 0
+	style.content_margin_right = 0
+	style.content_margin_top = 0
+	style.content_margin_bottom = 0
+	return style
+
+func _boss_intro_menu() -> void:
+	_panel(Rect2(72, 208, 592, 292), Color("152239"))
+	_label(_content, "⚠  " + str(_data.get("boss_title", "BOSS")), Rect2(96, 226, 544, 34), 20, Color("ffd278"), true, HORIZONTAL_ALIGNMENT_CENTER)
+	_label(_content, str(_data.get("boss_name", "MASCHINENWURM")), Rect2(92, 270, 552, 52), 34, TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
+	_label(_content, "60 Sekunden überleben · Kein Lebensbalken", Rect2(96, 328, 544, 30), 16, CYAN, false, HORIZONTAL_ALIGNMENT_CENTER)
+	if str(_data.get("boss_title", "")) == "FINAL BOSS":
+		_label(_content, "FLÄCHEN  ·  PROJEKTILE  ·  BESCHWÖRUNG", Rect2(96, 358, 544, 20), 11, MUTED, true, HORIZONTAL_ALIGNMENT_CENTER)
+	_boss_intro_bar = ProgressBar.new()
+	_boss_intro_bar.name = "BossIntroProgress"
+	_boss_intro_bar.max_value = 1.0
+	_boss_intro_bar.step = 0.0001
+	_boss_intro_bar.show_percentage = false
+	_boss_intro_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boss_intro_bar.add_theme_stylebox_override("background", _boss_meter_style(Color("0a1220")))
+	_boss_intro_bar.add_theme_stylebox_override("fill", _boss_meter_style(CYAN))
+	_content.add_child(_boss_intro_bar)
+	_place(_boss_intro_bar, Rect2(120, 380, 496, 8))
+	var actions: VBoxContainer = _vbox(Rect2(120, 414, 496, 54))
+	_button(actions, "skip_boss_intro", "Intro überspringen  ·  Enter / Leertaste", 54, true)
+	update_boss_intro(float(_data.get("boss_intro_progress", 0.0)))
+
+func update_boss_intro(progress: float) -> void:
+	if _boss_intro_bar != null and is_instance_valid(_boss_intro_bar):
+		_boss_intro_bar.value = clampf(progress, 0.0, 1.0)
 
 
 func _hud_metric(heading: String, value: String, color: Color, identifier: String,
@@ -516,25 +597,35 @@ func _apply_viewport_layout() -> void:
 		return
 	_hud_backings.clear()
 	var sidebar: bool = _canvas_rect.end.x - _board_rect.end.x >= 208.0
+	var boss: bool = _boss_hud_active()
 	var panel_width: float
 	if sidebar:
 		panel_width = minf(224.0, _canvas_rect.end.x - _board_rect.end.x - 48.0)
 		var x: float = _board_rect.end.x + 24.0
 		_place(_hud_brand, Rect2(x + 16.0, _board_rect.position.y + 6.0, panel_width - 32.0, 66))
-		_hud_backings.append(Rect2(x, _board_rect.position.y, panel_width, 84.0 + _hud_metrics.size() * 78.0))
+		_hud_backings.append(Rect2(x, _board_rect.position.y, panel_width, 84.0 + _hud_metrics.size() * 78.0 + (68.0 if boss else 0.0)))
 		for index in range(_hud_metrics.size()):
 			_place(_hud_metrics[index], Rect2(x + 12.0, _board_rect.position.y + 80.0 + index * 78.0, panel_width - 24.0, 66))
+		if boss and _boss_progress != null:
+			var y: float = _board_rect.position.y + 84.0 + _hud_metrics.size() * 78.0
+			_place(_boss_survival_caption, Rect2(x + 16, y, panel_width - 32, 18))
+			_place(_boss_progress, Rect2(x + 16, y + 24, panel_width - 32, 8))
+			_place(_boss_phase_label, Rect2(x + 16, y + 38, panel_width - 32, 22))
 	else:
 		var left: float = maxf(_canvas_rect.position.x + 16.0, _board_rect.position.x - 12.0)
 		var right: float = minf(_canvas_rect.end.x - 16.0, _board_rect.end.x + 12.0)
 		var width: float = right - left
-		var y: float = maxf(_canvas_rect.position.y + 8.0, _board_rect.position.y - 96.0)
-		_hud_backings.append(Rect2(left, y, width, 82))
+		var y: float = maxf(_canvas_rect.position.y + 8.0, _board_rect.position.y - (120.0 if boss else 96.0))
+		_hud_backings.append(Rect2(left, y, width, 106 if boss else 82))
 		var brand_width: float = 124.0 if width >= 660.0 else 102.0
 		_place(_hud_brand, Rect2(left + 16.0, y + 8.0, brand_width, 66))
 		panel_width = (width - brand_width - 28.0 - (_hud_metrics.size() - 1) * 8.0) / _hud_metrics.size()
 		for index in range(_hud_metrics.size()):
 			_place(_hud_metrics[index], Rect2(left + brand_width + 16.0 + index * (panel_width + 8.0), y + 8.0, panel_width, 66))
+		if boss and _boss_progress != null:
+			_place(_boss_survival_caption, Rect2(left + 16, y + 81, 96, 18))
+			_place(_boss_progress, Rect2(left + 112, y + 87, width - 344, 7))
+			_place(_boss_phase_label, Rect2(left + width - 216, y + 79, 200, 22))
 	for metric in _hud_metrics:
 		var heading: Label = metric.get_meta("heading") as Label
 		var value: Label = metric.get_meta("value") as Label
@@ -573,6 +664,21 @@ func update_round_hud(data: Dictionary) -> void:
 	var time_label: Label = _round_hud_labels["time"]
 	var urgent: bool = float(_data.get("remaining_seconds", 0.0)) <= 10.0
 	time_label.add_theme_color_override("font_color", CORAL if urgent else TEXT)
+	if _boss_progress != null and is_instance_valid(_boss_progress):
+		_boss_progress.value = float(_data.get("boss_progress", 1.0))
+		var phase: int = clampi(int(_data.get("boss_phase", 1)), 1, 3)
+		var phase_labels: Array = _data.get("boss_phase_labels", ["JÄGER", "LASER", "ÜBERLASTUNG"])
+		_boss_phase_label.text = "PHASE %d · %s" % [phase, phase_labels[phase - 1]]
+		_boss_phase_label.add_theme_color_override("font_color", [CYAN, Color("ffd278"), CORAL][phase - 1])
+		if phase != _boss_phase_number:
+			if _boss_phase_number > 0:
+				if _boss_phase_tween != null and _boss_phase_tween.is_valid():
+					_boss_phase_tween.kill()
+				_boss_phase_label.self_modulate = Color(1.8, 1.8, 1.8)
+				_boss_phase_tween = create_tween()
+				_boss_phase_tween.tween_property(_boss_phase_label, "self_modulate", Color.WHITE, 0.65)
+				_boss_phase_tween.tween_callback(func(): _boss_phase_tween = null)
+			_boss_phase_number = phase
 
 
 func pulse_score() -> void:
@@ -589,6 +695,11 @@ func pulse_score() -> void:
 
 func set_animations_paused(paused: bool) -> void:
 	_animations_paused = paused
+	if _boss_phase_tween != null and _boss_phase_tween.is_valid():
+		if paused:
+			_boss_phase_tween.pause()
+		else:
+			_boss_phase_tween.play()
 	if _score_tween != null and _score_tween.is_valid():
 		if paused:
 			_score_tween.pause()
@@ -666,6 +777,9 @@ func _roguelike_game_over_menu() -> void:
 
 
 func _victory_menu() -> void:
+	if bool(_data.get("final_boss_victory", false)):
+		_final_boss_victory_menu()
+		return
 	_panel(Rect2(104, 132, 528, 472), Color("102c2b"))
 	_label(_content, "ROGUELIKE · DURCHLAUF GESCHAFFT", Rect2(128, 150, 480, 24),
 		11, Color("ffd58a"), true, HORIZONTAL_ALIGNMENT_CENTER)
@@ -680,6 +794,26 @@ func _victory_menu() -> void:
 	_stat_card(Rect2(376, 357, 224, 78), "APFELGUTHABEN", str(int(_data.get("balance", 0))), Color("ffd58a"),
 		"currency", "VictoryBalanceIcon")
 	var actions: VBoxContainer = _vbox(Rect2(136, 459, 464, 112), 12)
+	_button(actions, "restart", "Erneut spielen", 52, true)
+	_button(actions, "main", "Hauptmenü", 48)
+
+
+func _final_boss_victory_menu() -> void:
+	_panel(Rect2(72, 126, 592, 484), Color("102c2b"))
+	var title: Label = _label(_content, "ROGUELIKE ABGESCHLOSSEN", Rect2(96, 150, 544, 34), 24,
+		Color("ffd58a"), true, HORIZONTAL_ALIGNMENT_CENTER)
+	title.name = "FinalVictoryTitle"
+	_label(_content, "SIEG!", Rect2(96, 188, 544, 72), 56, MINT, true, HORIZONTAL_ALIGNMENT_CENTER)
+	var summary: Label = _label(_content, "ALLE 20 RUNDEN ÜBERLEBT!", Rect2(96, 268, 544, 34), 23,
+		TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
+	summary.name = "FinalVictorySummary"
+	_label(_content, "Die Chaos-Hydra ist aufgelöst. Dein Durchlauf ist geschafft.",
+		Rect2(96, 310, 544, 28), 14, Color("c2d9d4"), false, HORIZONTAL_ALIGNMENT_CENTER)
+	_stat_card(Rect2(104, 358, 256, 78), "ÄPFEL GESAMMELT", str(int(_data.get("total_apples", 0))), MINT,
+		"apple", "VictoryTotalApplesIcon")
+	_stat_card(Rect2(376, 358, 256, 78), "APFELGUTHABEN", str(int(_data.get("balance", 0))), Color("ffd58a"),
+		"currency", "VictoryBalanceIcon")
+	var actions: VBoxContainer = _vbox(Rect2(104, 462, 528, 112), 12)
 	_button(actions, "restart", "Erneut spielen", 52, true)
 	_button(actions, "main", "Hauptmenü", 48)
 
@@ -1178,6 +1312,8 @@ func _footer() -> void:
 			text = "↑ ↓ / Tab  Auswählen     ·     Enter  Bestätigen"
 		"playing":
 			text = "WASD / Pfeiltasten  Bewegen     ·     ESC / P  Pause"
+		"final_boss_finish":
+			text = "CHAOS-HYDRA AUFGELÖST  ·  Finale läuft  ·  ESC / P  Pause"
 		"dying":
 			text = "Durchlauf beendet · Gleich geht es weiter." if _is_roguelike() else "Runde beendet · Gleich geht es weiter."
 		"pause":

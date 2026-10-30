@@ -121,9 +121,13 @@ func _set_remaining(app, seconds: float) -> void:
 
 
 func _complete(app) -> void:
+	if app.screen == "boss_intro":
+		app.activate("skip_boss_intro")
 	_set_remaining(app, 0.001)
 	app.elapsed = 0.0
 	app.advance(0.002)
+	if app.screen == "final_boss_finish":
+		app.advance(preload("res://scripts/enemies/hydra_balance.gd").FINISH_SECONDS)
 
 
 func _actor_fixture(app, phase: String, cell: Vector2i, phase_left: float = 5.0) -> void:
@@ -141,6 +145,8 @@ func _expect_empty(app, detail: String) -> void:
 
 
 func _eat_next(app) -> void:
+	if app.screen == "boss_intro":
+		app.activate("skip_boss_intro")
 	app.rules.food = app.rules.snake.head + app.rules.snake.direction
 	app.advance(app.step_seconds())
 
@@ -175,10 +181,11 @@ func test_each_early_round_starts_its_one_actor() -> void:
 func test_later_rounds_keep_configured_actors_and_reserved_bosses() -> void:
 	var app = await _new_app()
 	_start(app, 6)
-	var ids: Dictionary = {6: "frost", 7: "laser", 8: "teleport", 9: "spider", 11: "poison",
+	var ids: Dictionary = {6: "frost", 7: "laser", 8: "teleport", 9: "spider", 10: "machine_worm", 11: "poison",
 		12: "electric_beetle", 13: "projectile_hunter", 14: "rammer", 15: "shadow_snake", 16: "illusionist",
-		17: "arsonist", 18: "gravity_core", 19: "summoner"}
+		17: "arsonist", 18: "gravity_core", 19: "summoner", 20: "chaos_hydra"}
 	for number in range(6, 21):
+		_expect(app.screen == ("boss_intro" if number in [10, 20] else "playing"), "Both implemented bosses begin with their nonlethal intro.")
 		if ids.has(number):
 			_expect(app.enemy_director.snapshot().enemy_id == ids[number], "Round %d must select just its configured actor." % number)
 		else:

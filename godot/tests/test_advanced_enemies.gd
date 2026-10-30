@@ -222,10 +222,18 @@ func test_clear_and_reserved_rounds_discard_effects_and_targets() -> void:
 		var empty: Dictionary = director.snapshot()
 		_expect(empty.enemy_id.is_empty() and empty.effect_cells.is_empty() and empty.danger_cells.is_empty() and director.reserved_cells().is_empty(), "Clear removes trails, attacks, actor and food reservations.")
 		_expect(not director.status_at(Vector2i(2, 2)).frost and not director.status_at(Vector2i(2, 2)).web, "Clear releases all status sources.")
-		for reserved_round in [10, 20]:
+		director.start_round(number, rules)
+		director.start_round(10, rules)
+		_expect(director.snapshot().enemy_id == "machine_worm" and director.snapshot().phase == "intro"
+			and director.snapshot().effect_cells.is_empty() and director.snapshot().danger_cells.is_empty(),
+			"The first boss intro discards previous effects and remains nonlethal.")
+		director.start_round(20, rules)
+		_expect(director.snapshot().enemy_id == "chaos_hydra" and director.snapshot().effect_cells.is_empty()
+			and director.snapshot().danger_cells.is_empty(), "The final boss intro also discards all previous effects and remains harmless.")
+		for reserved_round in [0, 21]:
 			director.start_round(number, rules)
 			director.start_round(reserved_round, rules)
-			_expect(director.snapshot().enemy_id.is_empty() and director.snapshot().effect_cells.is_empty(), "Unrequested and boss rounds must discard previous effects and remain empty.")
+			_expect(director.snapshot().enemy_id.is_empty() and director.snapshot().effect_cells.is_empty(), "Invalid rounds discard previous effects and remain empty.")
 
 
 func test_frost_and_spider_are_cardinal_fast_mobile_actors() -> void:

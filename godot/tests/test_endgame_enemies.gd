@@ -140,8 +140,9 @@ func test_exact_endgame_assignments_and_reserved_bosses() -> void:
 		_expect(director.snapshot().enemy_id == IDS[number] and director.actors.size() == 1,
 			"Every requested round creates exactly its assigned actor.")
 		_expect(not Balance.parameters_for(IDS[number]).is_empty(), "Important tuning values must be central.")
-	for number in [0, 10, 20, 21]:
-		_expect(_director(number, rules).snapshot().enemy_id.is_empty(), "Reserved bosses and invalid rounds stay empty.")
+	_expect(_director(20, rules).snapshot().enemy_id == "chaos_hydra", "The final boss retains its distinct round-twenty assignment.")
+	for number in [0, 21]:
+		_expect(_director(number, rules).snapshot().enemy_id.is_empty(), "Invalid rounds stay empty.")
 
 
 func test_complete_spawn_footprints_are_free_and_announced() -> void:
