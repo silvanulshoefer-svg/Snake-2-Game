@@ -15,7 +15,145 @@ Checkbox nur bei `Abgeschlossen` setzen. Prioritäten sind nicht überliefert un
 
 Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ursprünglichen Abschlusskriterien. Frühere Status `Erledigt` werden zu `Abgeschlossen`; `Offen` wird nach dem tatsächlichen Teilstand eingeordnet. Historische Basisaufgaben gelten nicht als aktuelle Endabnahme. Unentschiedene Funktionsbereiche am Ende sind ausdrücklich kein aktiver Umsetzungsauftrag.
 
-## 0. Aktueller Auftrag: Flüssige Gegnerdarstellung
+## 0. Aktueller Auftrag: Shop und Gegneranpassungen veröffentlichen
+
+### GIT-11 – Geprüften Shop und Gegneranpassungen committen, pushen und mergen
+
+- [ ] **Status:** In Bearbeitung
+- **Beschreibung:** Aktuellen Stand mit Shopgrundlage und gezielten Gegnerwarnungs-/Elektro-/Fake-Apfeländerungen auf ausdrücklichen Nutzerauftrag veröffentlichen. Keine zusätzlichen Verbesserungen oder umfangreichen neuen Tests.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Git-Ausführung und Dokumentation durch Codex.
+- **Abschlusskriterien:** Nur geprüfte56 Projektdateien committen/pushen, PR mit geprüftem Head nach main mergen, lokalen main synchronisieren und finalen Gitstatus kontrollieren. Tatsächliche Ergebnisse und bekannte Diagnosen transparent festhalten; keine lokalen Artefakte oder persönlichen Daten veröffentlichen.
+- **Tests / Probleme / nächster Schritt:** Bestehende959/0 Gesamttests und finaler103/0 Fokus, native532/0 und5231/0 mit Exit0 geprüft; keine neuen Laufzeittests. Bekanntes SHOP-06/ADJUST-06 separat offen, keine fehlgeschlagenen finalen Assertions/Scriptfehler. Kurzer unabhängiger Releasecheck ohne kritischen Befund.56-Dateien-Manifest bestätigt,254 übrige Basisdateien unverändert, Index zunächst leer, grober Geheimnismustercheck ohne Treffer. Fetch bestätigt origin/main=HEAD=c7a08cb8. Nutzerauftrag gilt gemäss AGENTS als allgemeine Freigabe; keine konkreten menschlichen Testdetails mitgeteilt. Commit/Push/PR/Merge werden jetzt ausgeführt.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: Gegnerwarnungen, Elektrokäfer und Fake-Äpfel
+
+### ADJUST-01 – Bewegungsvorschauen entfernen, Angriffswarnungen gelb erhalten
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Rein visuelle nächste Positionen, Körper-Kollisionsraster, Wege und Richtungsindikatoren normaler Gegner, Kreaturen und beweglicher Bosskörper entfernen. Spezialangriffe einschliesslich Rammbockbahn sowie sichere Erscheinungswarnungen erhalten und gelb darstellen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** Keine sichtbaren normalen Bewegungsvorschauen; erkennbare gelbe Angriffswarnungen bei unveränderten Phasenzeiten, logischen Warn-/Gefahrzellen, KI, Kollisionen und flüssiger Interpolation. Alle sechs Welten prüfen.
+- **Tests / Probleme / nächster Schritt:** 20 neue Warnungsfälle plus finale103/0 Animation/Motion/BossArt, native532/0/24PNG und108 pixelidentische next-only-Vergleiche über18Typen×6Welten. Alle24 finalen Bilder betrachtet, gelbe Warnpixel geprüft; unabhängiger Review ohne Befund. Modelle/Motion unverändert.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ADJUST-02 – Elektrische Entladung auf 6 × 6 Felder erweitern
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Elektrokäfer bleibt 2 × 2; Entladung umfasst symmetrisch zwei zusätzliche Zellen je Seite, maximal36 Felder inklusive Körper. Warn- und Entladezone stimmen nach Boardclipping überein.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** Innen36 eindeutige Zellen und korrekte Ränder/Ecken; vollständige gelbe Vorwarnung und erst danach aktive zusätzliche Gefahr. Bestehende Körperkollision, Tempo, KI, Warn-/Aktivdauer und Pause unverändert.
+- **Tests / Probleme / nächster Schritt:** Elektro6/0 gezielt und LateModel34/0, Vollsuite959/0. Innen36 eindeutige Zellen,16 Rand-/Eckkonfigurationen, gleiche Warn-/Aktivzone und unveränderte Phasenfristen. Native Main5231/0 bestätigt gelbe36er-Zone und Ecke16 in6Welten/2Formaten; beauftragte Zonenänderung exakt gegen Baseline rekonstruiert.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ADJUST-03 – Fake-Äpfel kosten ein Guthaben statt Schlangenlänge
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Einmaliger Kopfpickup entfernt Fake und zieht genau einen verfügbaren Apfel ab, minimal0. Keine Verkürzung, kein Wachstum oder normaler Einsammeleffekt; vorhandenes Wallet/HUD/Shop verwenden.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** 10→9,3→2,1→0,0→0; wiederholte Kontaktchecks buchen nicht erneut ab. Körperkontakte sammeln nichts, Score/Länge/Queue und normale Äpfel bleiben unverändert. HUD und folgender Shop zeigen echtes Restguthaben.
+- **Tests / Probleme / nächster Schritt:** Neue App15/0 plus alteLateApp15/0, Exit0/stderrleer. Guthabenmatrix, Einmalabzug, HUD, unveränderte Länge/FIFO/Punkte/Nahrung, Pause/Körper/Ablauf und Shopanzeige/Kauf geprüft. Native Main bestätigt echten Schritt3→2, HUD2 und anschliessenden Shop2 in allen6Welten.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ADJUST-04 – Regression und technische Dokumentation
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Gezielte automatisierte und native Prüfungen sowie Gesamtregression ausführen und tatsächliche Grenzen dokumentieren. Vorhandene uncommittete Shoparbeit schützen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** Passende neue Tests plus bestehende Boss-/Shop-/Motionfälle erfolgreich; aktuelle306-Dateien-Baseline auf erlaubten Umfang prüfen. JOURNAL/TODO/TESTING und betroffene Bedien-/Mechanikdokumentation konsistent. Keine Gitveröffentlichung.
+- **Tests / Probleme / nächster Schritt:** Vollsuite959/0 in43Suiten, Exit0; finale visuelle103/0 und native532/0/24PNG nach letzter kosmetischer Korrektur. Native Main5231/0/64PNG mit explizit separat dokumentierten15 Diagnosen in unveränderter Partikelfunktion (ADJUST-06); SHOP-06 unverändert. Alle923 alten Fälle erhalten,36 neue. Statischer Baseline-/Dokumentationsaudit und unabhängiger Review; Details und Grenzen in godot/TESTING.md. Keine Gitaktionen; menschliche Beurteilung ADJUST-05 offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ADJUST-05 – Neue Warnanzeigen und beide geänderten Effekte selbst spielen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Auf eigenem Gerät fehlende Bewegungsvorschauen, gelbe Angriffe, grössere Elektrowirkung und Fake-Guthabenabzug beurteilen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet.
+- **Abschlusskriterien:** Allgemeine menschliche Freigabe gemäss AGENTS dokumentiert; nicht genannte Detailmethoden bleiben ohne eigenen Nachweis.
+- **Ursprüngliche Detailkriterien (nicht einzeln nachgewiesen):** Tatsächliche menschliche Rückmeldung dokumentiert, nur bekannte Personen/Methoden/Geräte nennen.
+- **Tests / Probleme / nächster Schritt:** Neuer ausdrücklicher Auftrag zum Commit-/Push-/Merge-Abschluss bestätigt gemäss AGENTS die allgemeine Freigabe des aktuellen Stands und autorisiert GIT-11. Keine Personen, Geräte, Dauer oder Einzelmethoden genannt; diese Details nicht als geprüft ausgeben.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ADJUST-06 – Garten-Partikeldiagnose aus nativer Prüfung eingrenzen
+
+- [ ] **Status:** Bereit
+- **Beschreibung:** Bei nativer Main-Prüfung beobachtete Triangulationsdiagnosen aus der unveränderten Garten-Partikelfunktion separat untersuchen; kein automatischer Auftrag zur Änderung bestehender Animationen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Beobachtung durch Codex.
+- **Abschlusskriterien:** Ursache reproduzierbar eingrenzen und gegebenenfalls gezielt korrigieren, ohne vorhandene Designs oder Animationen zu verändern; Prüfung mit echter nativer Ausgabe.
+- **Tests / Probleme / nächster Schritt:** Mainprobe5231/0/64PNG/Exit0 meldet15mal Invalid polygon data, triangulation failed in enemy_animation_art.gd:212 via draw_event:198. Datei ist SHA256-identisch zur306-Dateien-Baseline; konkrete Ereignisart/Ursache nicht belegt. Sieben betrachtete Mainbilder ohne sichtbaren Befund. Getrennte finale EnemyViewprobe532/0/24PNG ohne diese Renderdiagnosen. Logpfade und Grenzen in godot/TESTING.md; nächster Schritt wäre eine isolierte native Ereignis-/Radiusprobe.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: Roguelike-Shop vorbereiten
+
+### SHOP-01 – Datengetriebene Definitionen, Seltenheiten und Kaufverwaltung
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Leeren registrierbaren Power-up-Pool, Resource-Definitionen, fünf zentrale Seltenheiten und feste drei einzigartige Angebote je Shopbesuch vorbereiten. Vorhandenes Apfelwallet für atomare Käufe verwenden, Levels/Ladungen/Voraussetzungen und wirkungsfreie Lifecycle-Schnittstellen verwalten.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** Gewichte5495/3000/1200/300/5 von10000 exakt, nachvollziehbarer Fallback ohne Änderung der Grundgewichte, leere Pools und Maximalstufen korrekt; einmaliger Kauf/Session-/Reentrancyguard, keine Doppelabbuchung. Keine konkreten Produktions-Power-ups oder tatsächlichen Spieleffekte.
+- **Tests / Probleme / nächster Schritt:** Resource-Definitionen, zentrale Gewichte und Manager fertig, Produktionsregister leer.34/0 Domainfälle, vollständige10000-Ticketauszählung und80/0 kombinierte neue Shopfälle erfolgreich, jeweilsExit0. Originalwallet bis Runreset gebunden, atomare Ausgaben/Levels/Ladungen/Prereqs/Maxlevel/Session-/Reentrancyguards geprüft. Keine Spielwirkungen oder temporäre Dauer erfunden.
+- **GitHub Issue:** Keiner verknüpft.
+
+### SHOP-02 – Hochwertige responsive Shopoberfläche
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** POWER-UP-SHOP mit abgeschlossener Runde, Apfelguthaben, drei Karten, Leerzustand, Besitzübersicht und Nächste Runde. Seltenheitsrahmen und begrenzte Animationen einschliesslich Legendär/Galaktisch.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** Alle fünf Stile, Hover/Klick/Öffnen/Schliessen, lesbare Karten/Preise/Buttons bei Mindestgrösse und16:9/16:10/21:9 in sechs Welten; keine Neuwürfelaktion oder unsichtbaren Eingabeblocker. Nach Kauf Karten/Balance ohne neue Auswahl aktualisieren. Keine erfundenen Produktangebote.
+- **Tests / Probleme / nächster Schritt:** 16/0 UI,882/0 native ShopViewkontrollen/30PNG,13 ausgewählte Ansichten vom UI-Agenten betrachtet. Tatsächliche SubViewportklicks in vier Formaten, alle sechs Themen/fünf Raritäten, Fokus/Badge/Text/Schliessgrenzen geprüft. Main3528/0/64PNG bestätigt echte Integration; Details und Grenzen in godot/TESTING.md. Menschliche Beurteilung SHOP-05 offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### SHOP-03 – Shop zwischen Runden integrieren
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Runden1–19 führen nach erfolgreichem Abschluss zum Shop, danach per Nächste Runde in die nächste Runde. Wurm10 behält vorher seine harmlose Abschlussanimation; Hydra20 führt unverändert zum Sieg. Classic ohne Shop.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** Während Shop kein laufender Timer/Schlange/Gegner oder sichtbare Gefahr, beliebig lange Wartezeit, kein mehrfaches Öffnen/Reroll, sichere asynchrone Schliessgrenze. Guthaben und gekaufte Zustände im Run erhalten; neue Runs einschliesslich Teststart setzen sie zurück. Unveränderte Bossmechaniken/Steuerung/Kollision/Design-/Displayfunktionen.
+- **Tests / Probleme / nächster Schritt:** 30/0 neue Mainfälle plus102/0 Boss/Hydra/Roguelike-Fokus,3528/0 native Mainkontrollen über sechs Welten/fünf Formate und64PNG, jeweilsExit0. Erster-Boss-Finish einschliesslich echtem P/Transform erhalten; keine Gegner/Gefahr im Shop. Weiter/Kauf/Wallet/900s-Warten/Reset/alte Callbacks/Endehooks bei Erfolg und Tod geprüft. Klassisch/Finalboss erhalten.
+- **GitHub Issue:** Keiner verknüpft.
+
+### SHOP-04 – Regression und Erweiterungsanleitung
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Verfügbare automatische und native Prüfungen auf Shopintegration erweitern; Architektur, exakte Wahrscheinlichkeiten, Transaktionen und spätere Definitionserweiterung dokumentieren.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** Passende Unit-/UI-/Appfälle und vollständige Regression erfolgreich, bestehende Tests erhalten und nur notwendige Shop-Flow-Erwartungen angepasst. Schutzdateiaudit gegen289 Ausgangshashes, native Bilder/Eingaben, konkrete Testbefehle/Resultate/Grenzen in TESTING/JOURNAL. Produktionspool bleibt leer, keine Git-Veröffentlichung für diesen Auftrag.
+- **Tests / Probleme / nächster Schritt:** Finale 923/0 in 41 Suiten, Exit 0; native ShopView882/0 und Main3528/0 erfolgreich. Runner gibt erst nach allen Assertions zwei Texturcaches frei und wartet zwei Frames; A/B bestätigt unverändert923/0 und keine verbleibenden Textur-/RIDwarnungen. Restliche Diagnosen beim Aggregatprozessende betreffen vier unveränderte Darstellungsskripte, separat als SHOP-06 offen; keine solche Diagnose in nativen Produktproben oder den kombinierten80 neuen Fällen. Statischer Abschlussaudit:267 geschützte Dateien unverändert,18Dokumente/148Links/111Skript-UIDs/118TODO-IDs, historischer Journalprefix erhalten. Erweiterungsanleitung in godot/SHOP.md, konkrete Nachweise/Grenzen in godot/TESTING.md; unabhängiger Review ohne Shopbefunde. Menschliche Beurteilung SHOP-05 offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### SHOP-05 – Shop im echten Spiel beurteilen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Fertige leere Shopansicht, Lesbarkeit, Maus/Tastatur und Übergänge nach normalen Runden/Boss10 auf dem eigenen Gerät beurteilen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet.
+- **Abschlusskriterien:** Allgemeine menschliche Freigabe gemäss AGENTS dokumentiert; nicht genannte Detailmethoden bleiben ohne eigenen Nachweis.
+- **Ursprüngliche Detailkriterien (nicht einzeln nachgewiesen):** Tatsächliche menschliche Rückmeldung zur neuen Shopgrundlage dokumentiert; nur bekannte Personen/Geräte/Methoden/Dauer nennen.
+- **Tests / Probleme / nächster Schritt:** Neuer ausdrücklicher Auftrag zum Commit-/Push-/Merge-Abschluss bestätigt gemäss AGENTS die allgemeine Freigabe des aktuellen Stands und autorisiert GIT-11. Keine Personen, Geräte, Dauer oder Einzelmethoden genannt; diese Details nicht als geprüft ausgeben.
+- **GitHub Issue:** Keiner verknüpft.
+
+### SHOP-06 – Ressourcenwarnungen am Ende des aggregierten Testprozesses einordnen
+
+- [ ] **Status:** Bereit
+- **Beschreibung:** Verbleibende Godot-Shutdowndiagnosen des vollständigen headless Testrunners untersuchen; keine automatische Beauftragung zu einer Umstrukturierung der geschützten Darstellung.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; bisherige technische Eingrenzung durch Codex.
+- **Abschlusskriterien:** Ursache reproduzierbar belegen und entweder gezielt korrigieren oder eine belegte Enginegrenze dokumentieren; alle923 Assertions und Produktdarstellung erhalten.
+- **Tests / Probleme / nächster Schritt:** Reproduktion: Godotconsole --headless --verbose --path godot --script res://tests/run_tests.gd. Finale923/0/Exit0, danach7 ObjectDB-Instanzen/4Scriptresources/PagedAllocatorwarnung: appearance_catalog.gd, board_layout.gd, world_environment.gd, board_background.gd. Reines Runnercleanup beseitigt12 Textur-/RIDreste. Native Main/UI, neue Suiten einzeln und kombiniert80/0 sowie isolierte Background29/0 beenden ohne diese Diagnosen. Keine Ursache oder Produktlaufzeitwirkung belegt; nächster Schritt wäre eine getrennte Baseline-/Aggregationsprobe. Details/Logs in godot/TESTING.md.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: Flüssige Gegnerdarstellung
 
 ### MOTION-01 – Gemeinsame visuelle Bewegungsinterpolation
 
@@ -65,7 +203,7 @@ Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ur
 - **Priorität:** Nicht festgelegt.
 - **Zuständige Person:** Nicht zugeordnet; Git-Ausführung durch Codex.
 - **Abschlusskriterien:** Passende Tests/Schutzdateiaudit/Dokumentation abgeschlossen, nur geprüfte Projektdateien committen und pushen. PR mit erwartetem Head normal mergen; main synchronisieren, tatsächliche Ergebnisse im Journal dokumentieren. Keine Geheimnisse oder lokalen Testartefakte veröffentlichen.
-- **Tests / Probleme / nächster Schritt:**21 geprüfte Projektdateien als cadee598470dd66db6aeace4d7224e865b96981e committed/gepusht. [PR #13](https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/13) mit geprüftem Head normal gemergt: b7dfa06833ab5e2511deca93e5df8dca8400d8f8. Lokaler main per Fast-forward synchronisiert, Inhalt identisch zum getesteten Featurecommit und Arbeitsbaum sauber vor Ergebnisnachtrag.843/0 Tests,79042/0 native Gegner-/3859/0 Mainkontrollen und Schutzdateiaudit erfolgreich, unabhängiger Review ohne offene Befunde. GitHub statuses=[]/workflow_runs=[]; kein CI-Erfolg behauptet. Zwischenzeitlich fehlende .git/config aus geprüfter vorhandener config-4-Kopie wiederhergestellt; kein Projektcode betroffen. Reinen Ergebnisnachtrag committen/pushen, neuen Shopauftrag danach separat beginnen.
+- **Tests / Probleme / nächster Schritt:**21 geprüfte Projektdateien als cadee598470dd66db6aeace4d7224e865b96981e committed/gepusht. [PR #13](https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/13) mit geprüftem Head normal gemergt: b7dfa06833ab5e2511deca93e5df8dca8400d8f8. Lokaler main per Fast-forward synchronisiert, Inhalt identisch zum getesteten Featurecommit und Arbeitsbaum sauber vor Ergebnisnachtrag.843/0 Tests,79042/0 native Gegner-/3859/0 Mainkontrollen und Schutzdateiaudit erfolgreich, unabhängiger Review ohne offene Befunde. GitHub statuses=[]/workflow_runs=[]; kein CI-Erfolg behauptet. Zwischenzeitlich fehlende .git/config aus geprüfter vorhandener config-4-Kopie wiederhergestellt; kein Projektcode betroffen. Ergebnisnachtrag c7a08cb8c3518f54c2321b7bf1bf2238a90fee97 auf main committed/gepusht; HEAD=origin/main=Remote main und sauberer Arbeitsbaum bestätigt. Shopauftrag danach auf eigenem Branch separat begonnen.
 - **GitHub Issue:** Keiner verknüpft.
 
 ## Vorheriger Auftrag: Bosskämpfe und Wurmreparatur veröffentlichen
@@ -1233,4 +1371,4 @@ Die folgenden früheren Einträge bleiben zur Nachvollziehbarkeit erhalten. Ein 
 - Projektlizenz ist offen. Godot 4/GDScript und SQLite sind festgelegt; Python/Pygame bleibt als unveränderte Referenz erhalten.
 - Echte Spielabnahme, F5, zweites Gerät, andere Skalierung/Betriebssysteme sind nicht nachgewiesen; siehe T-03 und TESTING.md.
 - In den am 23.10.2026 ausgeführten 83 Tests wurden keine Fehler festgestellt; das schliesst ungetestete Probleme nicht aus.
-- Roguelike, normale Gegner, Arcade-Redesign und nun beide Bosse einschliesslich Wurmreparatur sind technisch geprüft und allgemein vom Nutzer freigegeben (GIT-09/BOSS-04/HYDRA-04/WORM-03). Konkrete nicht genannte Langzeit-/Geräte-/Einzelmethoden bleiben ohne eigenen Nachweis. Power-ups/Shop, zusätzliche Modi, Maps und Sound benötigen eigene konkrete Beschlüsse; dafür keine Typen, Effekte, Preise oder Regeln vorausgewählt.
+- Roguelike, normale Gegner, Arcade-Redesign und beide Bosse einschliesslich Wurmreparatur sind technisch geprüft und allgemein vom Nutzer freigegeben (GIT-09/BOSS-04/HYDRA-04/WORM-03). Konkrete nicht genannte Langzeit-/Geräte-/Einzelmethoden bleiben ohne eigenen Nachweis. Die Shopgrundlage ist separat unter SHOP-01 bis SHOP-04 beauftragt und technisch umgesetzt. Konkrete Power-up-Definitionen und Wirkungen, zusätzliche Modi, Maps und Sound benötigen weitere Beschlüsse; dafür keine Typen, Effekte, Preise oder Regeln vorausgewählt.

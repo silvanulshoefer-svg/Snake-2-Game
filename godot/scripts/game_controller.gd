@@ -15,6 +15,7 @@ const EnemyBalance = preload("res://scripts/enemies/enemy_balance.gd")
 const BossBalance = preload("res://scripts/enemies/boss_balance.gd")
 const HydraBalance = preload("res://scripts/enemies/hydra_balance.gd")
 const ControlEffects = preload("res://scripts/roguelike/control_effects.gd")
+const PowerUpManager = preload("res://scripts/powerups/power_up_manager.gd")
 # ROUND_TEST_TOOLS: temporary helper; remove this preload and the action hook.
 const RoundTestTools = preload("res://scripts/dev/round_test_tools.gd")
 const STEP_SECONDS := {"easy": 0.18, "normal": 0.12, "hard": 0.075}
@@ -38,6 +39,7 @@ var store = StoreScript.new()
 var preferences = PreferencesScript.new()
 var round_manager = RoundManagerScript.new()
 var enemy_director = EnemyDirectorScript.new()
+var power_up_manager = PowerUpManager.new()
 var enemy_view
 var _enemy_food_random := RandomNumberGenerator.new()
 var mode: String = "classic"
@@ -80,6 +82,8 @@ var boss_intro_remaining: float = 0.0
 var _pause_return_screen: String = "playing"
 var _boss_finish_remaining: float = 0.0
 var _boss_finish_snapshot: Dictionary = {}
+var _shop_closing: bool = false
+var _shop_exit_session: int = -1
 
 func _ready() -> void:
 	_enemy_food_random.randomize()
@@ -122,7 +126,7 @@ func _ready() -> void:
 
 func _apply_display_layout() -> void:
 	var physical_size := Vector2i(get_viewport().get_visible_rect().size)
-	var gameplay: bool = screen in ["playing", "boss_intro", "final_boss_finish", "pause", "dying", "game_over", "round_complete", "victory"]
+	var gameplay: bool = screen in ["playing", "boss_intro", "boss_finish", "final_boss_finish", "pause", "dying", "game_over", "round_complete", "victory"]
 	display_transform = Layout.fit_transform(physical_size) if gameplay else Layout.menu_transform(physical_size)
 	responsive_geometry = Layout.responsive_geometry(physical_size, _is_boss_round())
 	world_environment.transform = display_transform
@@ -147,7 +151,7 @@ func _input(event: InputEvent) -> void:
 			_display_focus_guard_until = Time.get_ticks_msec() + 300
 			display_manager.toggle_fullscreen()
 		get_viewport().set_input_as_handled()
-	elif screen in ["boss_intro", "final_boss_finish"] and event is InputEventKey and event.pressed and not event.echo:
+	elif screen in ["boss_intro", "boss_finish", "final_boss_finish"] and event is InputEventKey and event.pressed and not event.echo:
 		if screen == "boss_intro" and event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
 			activate("skip_boss_intro")
 			get_viewport().set_input_as_handled()
@@ -231,6 +235,8 @@ func context() -> Dictionary:
 		"selected_mode": selected_mode,
 	}
 	data.merge(round_manager.snapshot())
+	if mode == "roguelike":
+		data["shop"] = power_up_manager.shop_snapshot()
 	if _is_boss_round():
 		var boss_phase: int = 1 if round_manager.remaining_seconds > 40.0 else (2 if round_manager.remaining_seconds > 20.0 else 3)
 		data.merge({"boss_name": "CHAOS-HYDRA" if _is_hydra_round() else "MASCHINENWURM", "boss_phase": boss_phase,
@@ -274,13 +280,13 @@ func _open_screen(next: String, preserve_motion: bool = false) -> void:
 	message_error = false
 	router.playing = screen == "playing"
 	router.paused = screen == "pause"
-	board_view.visible = screen in ["playing", "boss_intro", "final_boss_finish", "pause", "dying", "game_over", "round_complete", "victory"]
+	board_view.visible = screen in ["playing", "boss_intro", "boss_finish", "final_boss_finish", "pause", "dying", "game_over", "round_complete", "victory"]
 	board_view.animate_effects = screen in ["playing", "dying"]
 	board_view.set_animations_paused(screen not in ["playing", "dying"])
-	enemy_view.set_animations_paused(screen not in ["playing", "boss_intro", "final_boss_finish", "dying"])
+	enemy_view.set_animations_paused(screen not in ["playing", "boss_intro", "boss_finish", "final_boss_finish", "dying"])
 	menus.set_animations_paused(screen == "pause")
-	world_environment.set_suspended(screen in ["pause", "game_over", "round_complete", "final_boss_finish", "victory"])
-	if screen not in ["playing", "boss_intro", "final_boss_finish", "pause"]:
+	world_environment.set_suspended(screen in ["pause", "game_over", "round_complete", "boss_finish", "final_boss_finish", "shop", "victory"])
+	if screen not in ["playing", "boss_intro", "boss_finish", "final_boss_finish", "pause"]:
 		_clear_enemies()
 	_present_enemies()
 	_refresh_ui()
@@ -288,6 +294,7 @@ func _open_screen(next: String, preserve_motion: bool = false) -> void:
 
 func _start_round() -> void:
 	_clear_enemies()
+	_reset_power_up_run()
 	mode = "classic"
 	round_manager.reset()
 	rules.start_round()
@@ -298,6 +305,7 @@ func _start_round() -> void:
 
 func _start_roguelike_run() -> void:
 	mode = "roguelike"
+	_reset_power_up_run()
 	round_manager.start_run()
 	_start_roguelike_round()
 
@@ -308,6 +316,7 @@ func _start_roguelike_round() -> void:
 	rules.start_round()
 	enemy_director.player_step_seconds = step_seconds()
 	enemy_director.start_round(round_manager.round_number, rules)
+	power_up_manager.on_round_started(round_manager.round_number)
 	saved = false
 	menus.reset_feedback()
 	board_view.reset_visuals(rules)
@@ -351,6 +360,7 @@ func _restart_current_mode() -> void:
 
 func _main_menu() -> void:
 	_commit_color(false)
+	_reset_power_up_run()
 	round_manager.reset()
 	mode = "classic"
 	rules.phase = RulesScript.Phase.MENU
@@ -359,13 +369,60 @@ func _main_menu() -> void:
 	board_view.reset_visuals(rules)
 	_open_screen("main")
 
+func _reset_power_up_run() -> void:
+	_shop_closing = false
+	_shop_exit_session = -1
+	power_up_manager.reset_run()
+
+func _open_shop() -> void:
+	if mode != "roguelike" or round_manager.state != RoundManagerScript.State.ROUND_COMPLETE:
+		return
+	if screen == "shop":
+		return
+	# One manager session owns the fixed offers and the existing run wallet.
+	# Clearing presentation before opening removes even harmless boss remnants.
+	power_up_manager.open_shop(round_manager.round_number, round_manager.wallet)
+	_shop_closing = false
+	_shop_exit_session = -1
+	_open_screen("shop")
+
+func _buy_shop_offer(session_id: int, slot: int) -> void:
+	if screen != "shop" or mode != "roguelike" or _shop_closing:
+		return
+	power_up_manager.purchase(session_id, slot)
+	menus.update_shop_context(context())
+
+func _leave_shop() -> void:
+	if screen != "shop" or mode != "roguelike" or _shop_closing or round_manager.state != RoundManagerScript.State.ROUND_COMPLETE:
+		return
+	var session: Dictionary = power_up_manager.shop_snapshot()
+	if not bool(session.get("active", false)):
+		return
+	_shop_closing = true
+	_shop_exit_session = int(session["session_id"])
+	var finished: Callable = _finish_shop_exit.bind(_shop_exit_session)
+	if not menus.close_shop(finished):
+		finished.call()
+
+func _finish_shop_exit(session_id: int) -> void:
+	# A delayed UI callback must never start a round after Main/restart/reset.
+	if screen != "shop" or not _shop_closing or session_id != _shop_exit_session:
+		return
+	if not power_up_manager.close_shop(session_id):
+		_shop_closing = false
+		return
+	_shop_closing = false
+	_shop_exit_session = -1
+	if round_manager.start_next_round():
+		_start_roguelike_round()
+
 func activate(action: String) -> void:
 	# ROUND_TEST_TOOLS
 	if RoundTestTools.handle_action(self, action):
 		return
 	# Native buttons emit identifiers; screen checks also reject stale events.
 	match screen:
-		"final_boss_finish":
+		"boss_finish", "final_boss_finish":
 			if action == "pause":
 				_on_pause()
 		"boss_intro":
@@ -406,10 +463,13 @@ func activate(action: String) -> void:
 				"save": _save_score()
 				"restart": _restart_current_mode()
 				"main": _main_menu()
-		"round_complete":
-			if mode == "roguelike" and action == "next_round":
-				if round_manager.start_next_round():
-					_start_roguelike_round()
+		"shop":
+			if action == "next_round":
+				_leave_shop()
+			elif action.begins_with("shop_buy:"):
+				var parts: PackedStringArray = action.split(":")
+				if parts.size() == 3 and parts[1].is_valid_int() and parts[2].is_valid_int():
+					_buy_shop_offer(int(parts[1]), int(parts[2]))
 			elif action == "main":
 				_main_menu()
 		"victory":
@@ -536,12 +596,12 @@ func _on_direction(direction: Vector2i) -> void:
 			rules.request_turn(direction)
 
 func _on_pause() -> void:
-	if screen == "final_boss_finish":
-		# The run is already victorious; pause only the harmless presentation.
+	if screen in ["boss_finish", "final_boss_finish"]:
+		# The round is already complete; pause only its harmless presentation.
 		_pause_return_screen = screen
 		_open_screen("pause", true)
-	elif screen == "pause" and _pause_return_screen == "final_boss_finish":
-		_open_screen("final_boss_finish", true)
+	elif screen == "pause" and _pause_return_screen in ["boss_finish", "final_boss_finish"]:
+		_open_screen(_pause_return_screen, true)
 	elif screen in ["playing", "boss_intro"]:
 		_pause_return_screen = screen
 		if mode == "roguelike" and not round_manager.pause():
@@ -556,15 +616,15 @@ func _on_pause() -> void:
 		_open_screen(_pause_return_screen, true)
 
 func _on_back() -> void:
-	if screen in ["pause", "boss_intro", "final_boss_finish"]:
+	if screen in ["pause", "boss_intro", "boss_finish", "final_boss_finish"]:
 		_on_pause()
 	elif screen in ["skins", "graphics"]:
 		_open_screen("settings")
-	elif screen in ["modes", "settings", "highscores", "game_over", "round_complete", "victory"]:
+	elif screen in ["modes", "settings", "highscores", "game_over", "round_complete", "shop", "victory"]:
 		_main_menu()
 
 func _on_focus_exited() -> void:
-	if screen in ["playing", "boss_intro", "final_boss_finish"]:
+	if screen in ["playing", "boss_intro", "boss_finish", "final_boss_finish"]:
 		if Time.get_ticks_msec() < _display_focus_guard_until:
 			# Native mode changes may briefly recreate/focus the window. Recheck
 			# real focus afterwards; an actual switch to another app still pauses.
@@ -578,23 +638,24 @@ func _check_focus_after_display_change() -> void:
 	while Time.get_ticks_msec() < _display_focus_guard_until:
 		await get_tree().create_timer(0.1).timeout
 	_display_focus_check_pending = false
-	if screen in ["playing", "boss_intro", "final_boss_finish"] and not get_window().has_focus():
+	if screen in ["playing", "boss_intro", "boss_finish", "final_boss_finish"] and not get_window().has_focus():
 		_on_pause()
 
 func advance(seconds: float) -> void:
 	if screen == "boss_intro":
 		_advance_boss_intro(seconds)
 		return
-	if screen == "final_boss_finish":
+	if screen in ["boss_finish", "final_boss_finish"]:
 		if is_finite(seconds) and seconds > 0.0:
 			_boss_finish_remaining = maxf(0.0, _boss_finish_remaining - seconds)
 			if _boss_finish_remaining <= 0.000000001:
-				_open_screen("victory")
+				if screen == "final_boss_finish":
+					_open_screen("victory")
+				else:
+					_open_shop()
 			else:
 				_present_enemies()
 		return
-	if _boss_finish_remaining > 0.0 and screen == "round_complete" and is_finite(seconds) and seconds > 0.0:
-		_boss_finish_remaining = maxf(0.0, _boss_finish_remaining - seconds)
 	if mode == "roguelike":
 		_advance_roguelike(seconds)
 		return
@@ -681,6 +742,7 @@ func _advance_roguelike(seconds: float) -> void:
 				menus.pulse_score()
 			if rules.phase == RulesScript.Phase.GAME_OVER:
 				round_manager.fail_run()
+				power_up_manager.on_round_ended(round_manager.round_number)
 				_open_screen("dying")
 				board_view.present(rules, 1.0)
 				board_view.start_death(death_duration)
@@ -730,8 +792,12 @@ func _apply_enemy_pickups() -> void:
 	if mode != "roguelike" or screen != "playing" or rules.phase != RulesScript.Phase.RUNNING:
 		return
 	var contact: Dictionary = enemy_director.resolve_head_contact(rules)
-	if rules.shrink_tail(int(contact.get("shrink_segments", 0))) > 0:
-		board_view.sync_shrink(rules)
+	var penalty: int = int(contact.get("apple_penalty", 0))
+	if penalty > 0:
+		# The actor removes the decoy before reporting it. Repeated checks in the
+		# same frame cannot charge again, and the existing wallet rejects overdrafts.
+		round_manager.wallet.try_spend(penalty)
+		_update_round_hud()
 
 func _ensure_enemy_safe_food() -> void:
 	if rules.phase == RulesScript.Phase.WON:
@@ -760,6 +826,7 @@ func _fail_from_enemy() -> void:
 	rules.phase = RulesScript.Phase.GAME_OVER
 	rules.clear_turns()
 	round_manager.fail_run()
+	power_up_manager.on_round_ended(round_manager.round_number)
 	_open_screen("dying")
 	enemy_view.play_collision_feedback(impacts)
 	board_view.present(rules, 1.0)
@@ -775,7 +842,7 @@ func _clear_enemies() -> void:
 func _present_enemies() -> void:
 	if not is_instance_valid(enemy_view):
 		return
-	var finish_visible: bool = screen in ["round_complete", "final_boss_finish"] or (screen == "pause" and _pause_return_screen == "final_boss_finish")
+	var finish_visible: bool = screen in ["boss_finish", "final_boss_finish"] or (screen == "pause" and _pause_return_screen in ["boss_finish", "final_boss_finish"])
 	if finish_visible and _boss_finish_remaining > 0.0 and not _boss_finish_snapshot.is_empty():
 		var snapshot: Dictionary = _boss_finish_snapshot.duplicate(true)
 		snapshot["finish_progress"] = 1.0 - _boss_finish_remaining / _boss_finish_seconds()
@@ -800,9 +867,12 @@ func _present_enemies() -> void:
 func _finish_timed_round() -> bool:
 	if round_manager.state not in [RoundManagerScript.State.ROUND_COMPLETE, RoundManagerScript.State.VICTORY]:
 		return false
+	if screen != "playing":
+		return false
 	rules.clear_turns()
 	rules.phase = RulesScript.Phase.PAUSED
 	board_view.present(rules, 1.0)
+	power_up_manager.on_round_ended(round_manager.round_number)
 	var finished_boss: Dictionary = {}
 	if _is_boss_round() and enemy_director.enemy != null:
 		enemy_director.enemy.finish()
@@ -815,12 +885,13 @@ func _finish_timed_round() -> bool:
 		_boss_finish_remaining = HydraBalance.FINISH_SECONDS
 		_open_screen("final_boss_finish")
 		return true
-	_open_screen("victory" if round_manager.state == RoundManagerScript.State.VICTORY else "round_complete")
-	if not finished_boss.is_empty():
+	if _is_machine_worm_round() and not finished_boss.is_empty():
+		_clear_enemies()
 		_boss_finish_snapshot = finished_boss
 		_boss_finish_remaining = BossBalance.FINISH_SECONDS
-		enemy_view.set_animations_paused(false)
-		_present_enemies()
+		_open_screen("boss_finish")
+	else:
+		_open_shop()
 	return true
 
 func _update_round_hud() -> void:

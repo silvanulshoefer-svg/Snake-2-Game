@@ -1,8 +1,10 @@
 # Roguelike-Grundsystem – 26.10.2026
 
+**Shopgrundlage vom30.10.2026:** Runden1–19 führen jetzt zum pausierten Power-up-Shop, Wurm10 nach seiner vorhandenen harmlosen Abschlussanimation. Drei feste Angebotsplätze, vorhandenes Wallet und Runbesitzverwaltung vorbereitet; Produktionspool leer, keine konkreten Spielwirkungen. Nach20 bleibt der Sieg, Classic unverändert. Architektur/Bedienung und spätere Erweiterung: [SHOP.md](SHOP.md).
+
 **Darstellung vom 27.10.2026:** HUD-Karten stehen je nach Fensterformat oben oder seitlich; Brett und sechs Themenränder passen sich ohne Rasterverzerrung an. Neue Gegneranimationen und gespeicherte Anzeigeoptionen/F11 ändern keine der hier beschriebenen Regeln. Details: [GRAPHICS.md](GRAPHICS.md).
 
-Der Modus ergänzt das klassische Snake um **20 aufeinanderfolgende Überlebensrunden**. Er nutzt dieselben Snake-Grundregeln,24×20 Zellen, Skins, Hintergründe und Animationen. Alle normalen Runden1–9 und11–19 enthalten je einen eigenen Gegnertyp; Frost verzögert Richtungswechsel, Netze halten die ganze Schlange kurz an und gewähren danach Immunität. Gegner und Rundentimer laufen während des Netzstopps weiter. In Runde7/11 kommt nach20 aktiven Sekunden ein zweiter unabhängiger Wächter beziehungsweise Pilz hinzu. Ab12: Elektrokäfer, Projektiljäger, Rammbock, apfelfressende Schatten-Schlange und Illusionist mit längenverkürzenden falschen Äpfeln.17–19: Brandstifter mit Feuerflächen, versetzbarer Gravitationskern mit zonengebundenem Tempoeffekt und Beschwörer mit endlichen kleinen Verfolgern; siehe [ENEMIES.md](ENEMIES.md). Runde10 enthält den Maschinenwurm, Runde20 die Chaos-Hydra. Power-ups, Käufe, Shop und neue Maps sind nicht implementiert. Die klassische Rangliste bleibt unverändert und nimmt keine Roguelike-Ergebnisse auf.
+Der Modus ergänzt das klassische Snake um **20 aufeinanderfolgende Überlebensrunden**. Er nutzt dieselben Snake-Grundregeln,24×20 Zellen, Skins, Hintergründe und Animationen. Alle normalen Runden1–9 und11–19 enthalten je einen eigenen Gegnertyp; Frost verzögert Richtungswechsel, Netze halten die ganze Schlange kurz an und gewähren danach Immunität. Gegner und Rundentimer laufen während des Netzstopps weiter. In Runde7/11 kommt nach20 aktiven Sekunden ein zweiter unabhängiger Wächter beziehungsweise Pilz hinzu. Ab12: Elektrokäfer, Projektiljäger, Rammbock, apfelfressende Schatten-Schlange und Illusionist mit längenverkürzenden falschen Äpfeln.17–19: Brandstifter mit Feuerflächen, versetzbarer Gravitationskern mit zonengebundenem Tempoeffekt und Beschwörer mit endlichen kleinen Verfolgern; siehe [ENEMIES.md](ENEMIES.md). Runde10 enthält den Maschinenwurm, Runde20 die Chaos-Hydra. Shopoberfläche und Kaufverwaltung sind vorbereitet; konkrete Power-ups/Wirkungen und neue Maps sind nicht implementiert. Die klassische Rangliste bleibt unverändert und nimmt keine Roguelike-Ergebnisse auf.
 
 **Maschinenwurm:** Vor Runde10 läuft ein überspringbares2,4s-Intro; erst danach beginnen volle60s. Enter/Leertaste überspringt, P/Esc pausiert auch das Intro. Bossname, Phase und eine zeitabhängig leerende Überlebensanzeige ergänzen das HUD. Aufbau, Laser-/Überlastungsphasen, Parameter und manuelle Abnahme: [BOSS.md](BOSS.md).
 
@@ -49,8 +51,8 @@ flowchart TD
     B -->|ESC / P / Fokusverlust| C[Pause]
     C -->|Fortsetzen| B
     B -->|Kollision| D[Game Over nach Todesanimation]
-    B -->|Zeit abgelaufen, Runde 1–19| E[Rundenabschluss: kein Timer]
-    E -->|Nächste Runde| F[Schlange und Rundenwerte zurücksetzen]
+    B -->|Zeit abgelaufen, Runde 1–19| E[Power-up-Shop: kein Timer]
+    E -->|Nächste Runde nach Schliessanimation| F[Schlange und Rundenwerte zurücksetzen]
     F --> B
     B -->|Zeit abgelaufen, Runde 20| G[Sieg]
     C -->|Neuer Durchlauf| A
@@ -58,7 +60,7 @@ flowchart TD
     G -->|Erneut spielen| A
 ```
 
-Nur `ROUND_COMPLETE` erlaubt `start_next_round()`. Während Spiel, Pause, Tod oder Sieg bleiben veraltete Next-Aktionen wirkungslos. Wiederholte Abschlüsse verändern Zähler/Guthaben nicht erneut. Nach Runde 20 liefert Next immer false. Hauptmenü bricht den Run ab und leert seinen Zustand; klassisches Spielen bleibt direkt startbar.
+Nur `ROUND_COMPLETE` erlaubt `start_next_round()`. Der Controller zeigt dafür den Shop und startet erst nach dessen0,14s-Schliessanimation weiter; Session- und Screenguards verwerfen alte Callbacks. Nach Wurm10 bleibt zuerst `boss_finish` mit unveränderter Dauer und pausierbarer harmloser Grafik erhalten. Während Spiel, Pause, Tod oder Sieg bleiben veraltete Next-Aktionen wirkungslos. Wiederholte Abschlüsse verändern Zähler/Guthaben nicht erneut. Nach Runde 20 liefert Next immer false. Hauptmenü bricht den Run ab und leert seinen Zustand; klassisches Spielen bleibt direkt startbar.
 
 ## Timer und Grenzfälle
 
@@ -76,7 +78,7 @@ Falls alle 480 Zellen vorzeitig gefüllt sind, bleibt das klassische Regelmodell
 
 `scripts/roguelike/apple_wallet.gd` trennt `total_collected` und `balance`. Aktuell erhöht jeder echte Apfel beide Werte um eins. Der Controller meldet die Sammlung ausschliesslich nach einer tatsächlichen Score-Erhöhung des unveränderten Snake-Schritts. Grafik, UI-Refresh oder erneute Darstellung desselben Zustands zählen keinen Apfel. Der Rundenmanager führt `round_apples` separat.
 
-Beim Rundenwechsel bleibt dasselbe Wallet-Objekt erhalten; nur `round_apples` und Timer werden neu initialisiert. Der Controller ruft `rules.start_round()` auf und setzt dadurch ursprüngliche Startposition, drei Segmente, Richtung rechts, Score null, freie neue Nahrung und leere Turn-Queue zurück. BoardView/Feedback werden mit ihren bestehenden Reset-Methoden bereinigt; alte Todestweens können keine neue Runde beenden.
+Shopkäufe verwenden `try_spend()` desselben Wallets; nur `balance` wird vermindert, `total_collected` bleibt erhalten. Shopdefinitionen/-zustände sind von den Snake-Regeln getrennt. Beim Rundenwechsel bleibt dasselbe Wallet-Objekt erhalten; nur `round_apples` und Timer werden neu initialisiert. Der Controller ruft `rules.start_round()` auf und setzt dadurch ursprüngliche Startposition, drei Segmente, Richtung rechts, Score null, freie neue Nahrung und leere Turn-Queue zurück. BoardView/Feedback werden mit ihren bestehenden Reset-Methoden bereinigt; alte Todestweens können keine neue Runde beenden.
 
 Der Apfeldieb meldet Diebstahl als separates Ereignis; nur die Nahrung wird auf ein freies, nicht reserviertes Feld versetzt. Score, Länge und Wallet bleiben gleich. Die Schatten-Schlange verwendet denselben Ereignisweg, wächst dabei ausschliesslich selbst. Ihr nächster geplanter Kopf reserviert das Ziel nicht vorzeitig, damit sie den Apfel tatsächlich erreichen kann. Alle aktuellen Körpersegmente bleiben belegt.
 
@@ -92,7 +94,7 @@ Das HUD bleibt oberhalb des ursprünglichen Bretts: Runde, Zeit, Rundenäpfel un
 
 Die gemeinsame Zeichen-Control `scripts/ui/apple_counter_icon.gd` zeichnet einen roten Apfel für Sammlung und eine goldene Apfelmünze für Guthaben. Die Icons sind jeweils 22 × 22 logische Pixel gross, fangen keine Eingaben ab und werden in HUD und Ergebnis-Statcards wiederverwendet. Es werden keine Emoji-Schriften, externen Bilder oder neuen Abhängigkeiten benötigt.
 
-Der Abschlussbildschirm ist der spätere **Shop-Einstiegspunkt**. Eine künftige Shop-Ansicht kann das bestehende Wallet lesen; erst mit einem späteren Auftrag würde eine geprüfte Ausgabemethode ergänzt, die `balance` reduziert und `total_collected` unverändert lässt. Bis dahin gibt es keine Kaufmechanik. Zusätzliche Rundeneigenschaften können `RoundSchedule.round_data()` erweitern. Der EnemyDirector verwendet die explizite Typzuordnung aus EnemyBalance, einschliesslich Maschinenwurm in10 und Chaos-Hydra in20. Zusätzliche Fähigkeitstypen bleiben offen.
+Der bisherige Abschlussgrenzpunkt öffnet jetzt den **Power-up-Shop**. Resource-Definitionen, feste gewichtete Angebote, Kauf-/Besitzverwaltung und `Wallet.try_spend()` sind vorbereitet; der Produktionspool ist leer. Konkrete Spielwirkungen bleiben einem späteren Auftrag vorbehalten. Aufbau und Erweiterung: [SHOP.md](SHOP.md). Zusätzliche Rundeneigenschaften können `RoundSchedule.round_data()` erweitern. Der EnemyDirector verwendet die explizite Typzuordnung aus EnemyBalance, einschliesslich Maschinenwurm in10 und Chaos-Hydra in20. Zusätzliche Fähigkeitstypen bleiben offen.
 
 ## Kurze manuelle Testanleitung
 

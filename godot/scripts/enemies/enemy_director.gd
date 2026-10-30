@@ -165,10 +165,10 @@ func status_at(head: Vector2i) -> Dictionary:
 func resolve_head_contact(rules) -> Dictionary:
 	# Fake apples are head pickups, never hazards for trailing body segments.
 	# Consumption belongs to one explicit boundary, including after a Snake step.
-	var result: Dictionary = {"shrink_segments": 0}
+	var result: Dictionary = {"apple_penalty": 0}
 	for actor in actors:
 		if actor.has_method("consume_head_contact"):
-			result["shrink_segments"] += actor.consume_head_contact(rules.snake.head)
+			result["apple_penalty"] += actor.consume_head_contact(rules.snake.head)
 	return result
 
 func reserved_cells() -> Array[Vector2i]:

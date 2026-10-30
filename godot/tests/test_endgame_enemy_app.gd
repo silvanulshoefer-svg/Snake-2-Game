@@ -225,9 +225,9 @@ func test_deadline_cleans_all_effects_and_progresses_through_reserved_boss() -> 
 			app.enemy_director.enemy.effects.append({"cell": Vector2i(8, 6), "kind": "fire", "phase": "active",
 				"remaining": 1.0, "duration": 1.0, "group_id": 99})
 		_complete(app)
-		_expect(app.screen == "round_complete", "The deadline still completes each ordinary endgame round.")
+		_expect(app.screen == "shop", "The deadline still completes each ordinary endgame round.")
 		_empty(app, "Completion removes every old body, field and summoned creature.")
-		app.activate("next_round")
+		await _next_round(app)
 		_expect(app.round_manager.round_number == number + 1 and app.rules.snake.cells.size() == 3,
 			"The next round begins with a fresh Snake.")
 		_expect(app.enemy_director.snapshot().enemy_id == IDS.get(number + 1, "chaos_hydra"), "Progression selects the next normal enemy or the final Chaos-Hydra.")
@@ -507,3 +507,9 @@ func test_restart_main_and_classic_clear_gravity_and_all_owned_effects() -> void
 		and app.round_manager.wallet.balance == 0 and app.round_manager.state == Manager.State.IDLE,
 		"Classic input, base tempo, food/growth and isolated wallet remain unchanged after endgame play.")
 	await _dispose(app)
+
+
+func _next_round(app) -> void:
+	app.activate("next_round")
+	await _tree.create_timer(0.18).timeout
+	await _settle()

@@ -1,0 +1,264 @@
+class_name PowerUpShopView
+extends Control
+## Persistent native shop controls. All purchase decisions belong to the domain.
+
+signal action_requested(action: String)
+
+const Design = preload("res://scripts/ui/arcade_theme.gd")
+const AnimatedButton = preload("res://scripts/ui/arcade_button.gd")
+const Card = preload("res://scripts/ui/power_up_shop_card.gd")
+const Catalog = preload("res://scripts/data/appearance_catalog.gd")
+const AppleIcon = preload("res://scripts/ui/apple_counter_icon.gd")
+
+var cards: Array[Control] = []
+var next_button: Button
+var action_buttons: Dictionary = {}
+var focus_controls: Array[Control] = []
+var data: Dictionary = {}
+var closing: bool = false
+var _title: Label
+var _round_label: Label
+var _wallet_caption: Label
+var _wallet_value: Label
+var _wallet_icon: Control
+var _offers_caption: Label
+var _offers_hint: Label
+var _owned_caption: Label
+var _owned_empty: Label
+var _owned_scroll: ScrollContainer
+var _owned_items: HBoxContainer
+var _owned_signature: Array = []
+var _retained_hint: Label
+var _footer: Label
+var _accent := Design.CYAN
+var _content_rect := Rect2(32, 24, 672, 672)
+var _wallet_rect := Rect2()
+var _owned_rect := Rect2()
+var _close_tween: Tween
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	theme = Design.create()
+	_title = _label("POWER-UP-SHOP", 31, Design.TEXT, true)
+	_title.name = "ShopTitle"
+	_round_label = _label("", 11, Design.MINT, true)
+	_round_label.name = "ShopCompletedRound"
+	_wallet_caption = _label("APFELGUTHABEN", 10, Design.MUTED, true)
+	_wallet_value = _label("0", 29, Color("ffdb91"), true)
+	_wallet_value.name = "ShopAppleBalance"
+	_wallet_icon = AppleIcon.new()
+	_wallet_icon.kind = "currency"
+	_wallet_icon.name = "ShopAppleBalanceIcon"
+	add_child(_wallet_icon)
+	_offers_caption = _label("", 16, Design.TEXT, true)
+	_offers_caption.name = "ShopOfferStatus"
+	_offers_hint = _label("", 11, Design.MUTED)
+	_offers_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	for index in range(3):
+		var card = Card.new()
+		card.name = "ShopOffer%d" % index
+		card.slot = index
+		card.purchase_requested.connect(_request_purchase)
+		add_child(card)
+		cards.append(card)
+	_owned_caption = _label("DEINE POWER-UPS", 10, Design.MUTED, true)
+	_owned_empty = _label("Noch keine Power-ups gekauft.", 14, Design.MUTED)
+	_owned_empty.name = "ShopOwnedEmpty"
+	_owned_scroll = ScrollContainer.new()
+	_owned_scroll.name = "ShopOwnedScroll"
+	_owned_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+	_owned_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	_owned_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(_owned_scroll)
+	_owned_items = HBoxContainer.new()
+	_owned_items.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_owned_items.add_theme_constant_override("separation", 8)
+	_owned_items.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_owned_scroll.add_child(_owned_items)
+	next_button = AnimatedButton.new()
+	next_button.name = "NextShopRound"
+	next_button.text = "Nächste Runde  →"
+	next_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		next_button.add_theme_color_override(key, Color("082620"))
+	next_button.add_theme_stylebox_override("normal", Design.box(Design.MINT, 11, Design.MINT))
+	next_button.add_theme_stylebox_override("hover", Design.box(Color("99ffda"), 11, Color("dbfff2")))
+	next_button.add_theme_stylebox_override("pressed", Design.box(Color("55cda1"), 11, Design.MINT))
+	next_button.pressed.connect(func() -> void:
+		if not closing:
+			action_requested.emit("next_round"))
+	add_child(next_button)
+	_retained_hint = _label("Dein Guthaben bleibt erhalten.", 13, Design.MUTED)
+	_footer = _label("Tab / Pfeiltasten  Auswählen   ·   Enter  Bestätigen   ·   ESC  Hauptmenü", 11, Design.MUTED)
+	_footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	resized.connect(_layout)
+	update_shop(data)
+	_layout()
+
+
+func _label(text: String, font_size: int, color: Color, bold: bool = false) -> Label:
+	var result := Label.new()
+	result.text = text
+	result.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	result.clip_text = true
+	result.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	result.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	result.add_theme_font_size_override("font_size", font_size)
+	result.add_theme_color_override("font_color", color)
+	if bold:
+		result.add_theme_font_override("font", Design.font(true))
+	add_child(result)
+	return result
+
+
+func update_shop(context: Dictionary) -> void:
+	data = context.duplicate(true)
+	if not is_node_ready():
+		return
+	var snapshot: Dictionary = data.get("shop", {})
+	var world: Dictionary = Catalog.background(str(data.get("background_id", "classic")))
+	_accent = world.get("accent", Design.CYAN)
+	_round_label.text = "RUNDE %02d ABGESCHLOSSEN" % int(snapshot.get("completed_round", data.get("round_number", 1)))
+	_wallet_value.text = str(int(snapshot.get("balance", data.get("balance", 0))))
+	_wallet_value.tooltip_text = _wallet_value.text + " Äpfel"
+	var empty: bool = bool(snapshot.get("empty", true))
+	_offers_caption.text = "Noch keine Power-ups verfügbar" if empty else "DEINE ANGEBOTE"
+	_offers_hint.text = "" if empty else "FÜR DIESEN SHOPBESUCH FESTGELEGT"
+	var message: String = str(snapshot.get("message", ""))
+	if not message.is_empty() and not empty:
+		_offers_hint.text = message
+	_offers_hint.tooltip_text = message
+	var offers: Array = snapshot.get("offers", [])
+	action_buttons.clear()
+	focus_controls.clear()
+	for index in range(3):
+		var offer: Dictionary = offers[index] if index < offers.size() and offers[index] is Dictionary else {}
+		cards[index].update_offer(offer, index)
+		var identifier: String = "shop_buy:%d:%d" % [int(snapshot.get("session_id", 0)), index]
+		cards[index].buy_button.name = "ShopBuy%d" % index
+		action_buttons[identifier] = cards[index].buy_button
+		if not cards[index].buy_button.disabled:
+			focus_controls.append(cards[index].buy_button)
+	var owned: Array = snapshot.get("owned", [])
+	_update_owned(owned)
+	_owned_caption.text = "DEINE POWER-UPS  ·  %d" % owned.size()
+	_owned_empty.visible = owned.is_empty()
+	_owned_scroll.visible = not owned.is_empty()
+	action_buttons["next_round"] = next_button
+	next_button.disabled = closing
+	if not closing:
+		focus_controls.append(next_button)
+	_layout()
+	queue_redraw()
+
+
+func _update_owned(owned: Array) -> void:
+	if _owned_signature == owned:
+		return
+	_owned_signature = owned.duplicate(true)
+	for child in _owned_items.get_children():
+		_owned_items.remove_child(child)
+		child.queue_free()
+	for item in owned:
+		var name_text: String = str(item.get("name", item.get("id", "")))
+		var detail: String = "Stufe %d" % int(item.get("level", 1))
+		if int(item.get("charges", -1)) >= 0:
+			detail += "  ·  %d Ladungen" % int(item.get("charges", 0))
+		var tint: Color = Card.STYLES.get(str(item.get("rarity", "common")), Card.STYLES.common).color
+		var panel := PanelContainer.new()
+		panel.mouse_filter = Control.MOUSE_FILTER_PASS
+		panel.add_theme_stylebox_override("panel", Design.box(Color("17253a"), 8, tint.darkened(0.55)))
+		panel.tooltip_text = name_text + " · " + detail
+		var text := Label.new()
+		text.text = name_text + "  ·  " + detail
+		text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		text.add_theme_font_size_override("font_size", 12)
+		text.add_theme_color_override("font_color", tint)
+		text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		text.custom_maximum_size.x = 440.0
+		var text_width: float = Design.font().get_string_size(text.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+		panel.custom_minimum_size = Vector2(clampf(text_width + 32.0, 160.0, 440.0), 32)
+		panel.add_child(text)
+		_owned_items.add_child(panel)
+
+
+func _request_purchase(slot: int) -> void:
+	if closing:
+		return
+	var snapshot: Dictionary = data.get("shop", {})
+	action_requested.emit("shop_buy:%d:%d" % [int(snapshot.get("session_id", 0)), slot])
+
+
+func play_entry() -> void:
+	for index in range(cards.size()):
+		cards[index].play_reveal(float(index) * 0.045)
+
+
+func play_close(callback: Callable) -> bool:
+	if closing or not is_inside_tree():
+		return false
+	closing = true
+	for card in cards:
+		card.set_closing(true)
+	next_button.disabled = true
+	next_button.focus_mode = Control.FOCUS_NONE
+	focus_controls.clear()
+	_close_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	_close_tween.tween_property(self, "modulate:a", 0.0, 0.14)
+	_close_tween.tween_callback(callback)
+	return true
+
+
+func _place(control: Control, rect: Rect2) -> void:
+	control.position = rect.position
+	control.size = rect.size
+
+
+func _layout() -> void:
+	if next_button == null:
+		return
+	var width: float = minf(1120.0, maxf(600.0, size.x - 64.0))
+	_content_rect = Rect2((size.x - width) * 0.5, 24, width, size.y - 48.0)
+	var x: float = _content_rect.position.x
+	var y: float = _content_rect.position.y
+	var card_height: float = clampf(size.y - 360.0, 328.0, 380.0)
+	var card_width: float = (width - 32.0) / 3.0
+	_wallet_rect = Rect2(x + width - 190.0, y + 2, 190, 80)
+	_place(_round_label, Rect2(x, y, width - 220, 22))
+	_place(_title, Rect2(x, y + 25, width - 214, 48))
+	_place(_wallet_caption, Rect2(_wallet_rect.position + Vector2(16, 9), Vector2(160, 18)))
+	_place(_wallet_icon, Rect2(_wallet_rect.position + Vector2(15, 37), Vector2(29, 29)))
+	_place(_wallet_value, Rect2(_wallet_rect.position + Vector2(54, 29), Vector2(120, 43)))
+	_place(_offers_caption, Rect2(x, y + 94, width - 260, 26))
+	_place(_offers_hint, Rect2(x + width - 350, y + 96, 350, 24))
+	for index in range(cards.size()):
+		_place(cards[index], Rect2(x + index * (card_width + 16.0), y + 130, card_width, card_height))
+	var owned_y: float = y + 130.0 + card_height + 16.0
+	_owned_rect = Rect2(x, owned_y, width, 83)
+	_place(_owned_caption, Rect2(x + 16, owned_y + 6, width - 32, 21))
+	_place(_owned_empty, Rect2(x + 16, owned_y + 32, width - 32, 30))
+	_place(_owned_scroll, Rect2(x + 14, owned_y + 31, width - 28, 46))
+	var actions_y: float = size.y - 80.0
+	_place(next_button, Rect2(x + width - 246, actions_y, 246, 47))
+	_place(_retained_hint, Rect2(x, actions_y, width - 270, 47))
+	_place(_footer, Rect2(x, size.y - 28, width, 22))
+	queue_redraw()
+
+
+func _draw() -> void:
+	# An opaque shop backdrop hides the paused board and every previous hazard.
+	draw_rect(Rect2(Vector2.ZERO, size), Color("080e1c"))
+	for index in range(24):
+		var factor: float = float(index) / 23.0
+		var tint: Color = Color("080e1c").lerp(_accent.darkened(0.86), (1.0 - factor) * 0.65)
+		draw_rect(Rect2(0, factor * size.y, size.x, size.y / 23.0 + 1), tint)
+	var center: Vector2 = Vector2(size.x * 0.82, 115)
+	for index in range(4):
+		draw_arc(center, 90.0 + index * 38.0, 0.2, 4.3, 44, Color(_accent, 0.04), 1.0, true)
+	var x: float = _content_rect.position.x
+	var y: float = _content_rect.position.y
+	draw_line(Vector2(x, y + 84), Vector2(x + _content_rect.size.x, y + 84), Color("293b51"), 1.0, true)
+	draw_line(Vector2(x, y + 84), Vector2(x + 112, y + 84), _accent, 2.0, true)
+	draw_style_box(Design.box(Color("17273a"), 12, Color("6c5638")), _wallet_rect)
+	draw_style_box(Design.box(Color("101c2e"), 10, Color("293c54")), _owned_rect)

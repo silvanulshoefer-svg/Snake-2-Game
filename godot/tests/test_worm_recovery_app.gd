@@ -242,13 +242,13 @@ func test_exact_round_deadline_supersedes_recovery_and_never_respawns() -> void:
 	app.round_manager._elapsed_compensation = 0.0
 	app.round_manager.remaining_seconds = 0.1
 	app.advance(0.1)
-	_expect(app.screen == "round_complete" and app.round_manager.remaining_seconds == 0.0
+	_expect(app.screen == "boss_finish" and app.round_manager.remaining_seconds == 0.0
 		and app.round_manager.completed_rounds == 10, "The original sixty-second survival deadline supersedes unfinished recovery.")
 	_expect(app.enemy_director.actors.is_empty() and app.enemy_director.reserved_cells().is_empty(), "The completed round owns no future recovery or dangerous model.")
 	app.advance(Balance.FINISH_SECONDS + 0.01)
 	await _settle()
 	_empty(app, "The final harmless closing pose expires without resuming recovery.")
-	app.activate("next_round")
+	await _next_round(app)
 	_expect(app.screen == "playing" and app.round_manager.round_number == 11 and app.enemy_director.snapshot().enemy_id == "poison", "The next ordinary round is still eleven with its normal opponent.")
 	await _dispose(app)
 
@@ -262,3 +262,9 @@ func test_all_six_worlds_render_the_same_harmless_retreat_state() -> void:
 		app._present_enemies()
 		_expect(app.enemy_director.snapshot() == state and not app.enemy_view.geometry_snapshot().is_empty(), "Each existing world renders recovery without editing body, phases or collision data.")
 	await _dispose(app)
+
+
+func _next_round(app) -> void:
+	app.activate("next_round")
+	await _tree.create_timer(0.18).timeout
+	await _settle()

@@ -78,6 +78,10 @@ Der anschliessende Nutzerauftrag ersetzt das Schlangenleuchten und die viereckig
 
 ## 4. Gegner
 
+### Beschlossene Warnungs-, Elektro- und Fake-Apfel-Anpassung – 30.10.2026
+
+Der Nutzer beauftragt ausschliesslich drei gezielte Änderungen: Keine visuellen normalen Bewegungsvorschauen oder roten Körper-Kollisionsraster mehr, weiterhin gelbe Spezialangriffswarnungen einschliesslich Rammbockbahn; Elektrokäferentladung als abgeschnittener6×6-Bereich inklusive unverändertem2×2-Körper; Fake-Äpfel ziehen einmalig ein vorhandenes Guthaben ab, minimal0, statt die Schlange zu verkürzen. Logische Kollisionsfelder, Bewegungsplanung/-interpolation, alle anderen Angriffsmuster/-zeiten, Bossmechaniken und Shop bleiben erhalten. ADJUST-01 bis ADJUST-04 technisch abgeschlossen:959/0 Gesamttests, finale103/0 Warnungs-/Motion-/BossArtfälle sowie native532/0 und5231/0; Grenzen und Rendererdiagnosen in godot/TESTING.md. Menschliche Beurteilung ADJUST-05 und separat beobachtete Diagnose einer unveränderten Garten-Partikelfunktion ADJUST-06 offen. Vorhandene uncommittete Shopgrundlage bleibt erhalten; kein Commit/Push/Merge für diesen Auftrag.
+
 **Nutzerfreigabe vom28.10.2026:** «commit push and merge» bestätigt gemäss AGENTS allgemeine Prüfung/Zufriedenheit mit Maschinenwurm10, Chaos-Hydra20 und Wurmreparatur und autorisiert GIT-09. BOSS-04/HYDRA-04/WORM-03 sind für diese allgemeine Abnahme abgeschlossen. Konkrete Personen, Geräte, Dauer oder Einzelmethoden wurden nicht mitgeteilt; die nachfolgenden offenen Abnahmestände vom27.10. bleiben als Verlauf erhalten.
 
 ### Beschlossene Maschinenwurm-Reparatur – 27.10.2026
@@ -142,11 +146,15 @@ Umsetzung und Prüfstand: ENEMY-01 bis ENEMY-04 in TODO.md; Architektur, Paramet
 
 ## 5. Power-ups und Fähigkeiten
 
+### Beschlossene Shopgrundlage – 30.10.2026
+
+Der Nutzer beauftragt ausschliesslich technische Grundlage und vollständige Shopoberfläche zwischen erfolgreich abgeschlossenen Runden1–19, einschliesslich Boss10. Nach20 bleibt der Sieg, Classic ohne Shop. Drei feste einzigartige Angebote ohne Neuwürfeln, vorhandene Apfelwährung, fünf Seltenheiten Gewöhnlich54,95%/Selten30%/Episch12%/Legendär3%/Galaktisch0,05%, Resource-Definitionen und zentrale Kauf-/Besitz-/Lifecycleverwaltung sind festgelegt. Konkrete Power-ups, Wirkungen, Preise, maximale Stufen und weitere Eigenschaften einzelner Typen entwirft der Nutzer später; Produktionspool deshalb leer. Keine tatsächlichen Spieleffekte oder weiteren Gameplayfunktionen freigegeben. Technische Umsetzung SHOP-01 bis SHOP-04, menschliche Beurteilung SHOP-05 separat. Neuer lokaler Branch feature/roguelike-shop-foundation aufc7a08cb8, keine Commit-/Push-/Mergefreigabe für diese neue Arbeit.
+
 - **Bereich:** Künftige Arbeiten an Power-ups und Fähigkeiten.
-- **Aktueller Stand:** Keine Power-ups oder Fähigkeiten implementiert; kein konkretes Konzept dokumentiert.
-- **Planungsstatus:** Noch nicht besprochen.
-- **Entwicklungsstatus:** Nicht begonnen.
-- **Spätere Beschlüsse:** Offen; werden von Robin und Silvan festgelegt.
+- **Aktueller Stand:** Vollständige leere Shopgrundlage implementiert und technisch geprüft; keine konkreten Power-ups oder Fähigkeiten implementiert.
+- **Planungsstatus:** Shopgrundlage festgelegt; einzelne Power-ups/Wirkungen weiterhin offen.
+- **Entwicklungsstatus:** SHOP-01 bis SHOP-04 technisch abgeschlossen:923 automatische Tests,882 native ShopView- und3528 Mainkontrollen erfolgreich. Menschliche Beurteilung SHOP-05 offen; begrenzte Ressourcenwarnung am Ende des aggregierten Testprozesses separat als SHOP-06 dokumentiert. Keine fertige Spielwirkung.
+- **Spätere Beschlüsse:** Konkrete Definitionen/Wirkungen entscheidet der Nutzer später; keine vorausgewählten Beispiele oder Preise.
 
 ## 6. Spielmodi
 
@@ -166,7 +174,7 @@ ROUND-01 bis ROUND-03 technisch umgesetzt und geprüft: **272 Godot-Tests**, nat
 - **Aktueller Stand:** Klassisches Snake erhalten; Roguelike-Grundsystem implementiert und technisch geprüft. Einfach/Normal/Schwer bleiben Geschwindigkeiten der Snake-Mechanik.
 - **Planungsstatus:** Festgelegt für das 20-Runden-Grundsystem; konkrete spätere Inhalte offen.
 - **Entwicklungsstatus:** Abgeschlossen für ROUND-01 bis ROUND-03; menschliche Abnahme und spätere Systeme offen.
-- **Spätere Beschlüsse:** Gegner-/Bossverhalten, Power-ups/Shop und weitere Modi erst nach ausdrücklicher Konkretisierung umsetzen.
+- **Spätere Beschlüsse:** Weitere Gegner-/Bossmechaniken, konkrete Power-up-Wirkungen und weitere Modi erst nach ausdrücklicher Konkretisierung umsetzen. Die jetzt beschlossene Shopgrundlage ist separat in Abschnitt5 erfasst.
 
 ## 7. Maps und Level
 

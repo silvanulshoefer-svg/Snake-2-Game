@@ -319,7 +319,7 @@ func _process(delta: float) -> void:
 
 func geometry_snapshot() -> Array[Dictionary]:
 	## Grid geometry stays authoritative. The separate visual_* fields are used
-	## only by artwork; warning/danger frames continue using original rectangles.
+	## only by artwork; special-attack fields keep their exact grid rectangles.
 	var regions: Array[Dictionary] = _grid_geometry_snapshot()
 	for region in regions:
 		var pose: Dictionary = _motion.sample(String(region.get("visual_key", "")))
@@ -347,8 +347,9 @@ func _grid_geometry_snapshot() -> Array[Dictionary]:
 				region["visual_angle"] = _boss_angle(int(region.segment_index))
 		return boss_regions
 	var regions: Array[Dictionary] = []
-	var hazards: Array[Vector2i] = _valid_cells(_snapshot.get("danger_cells", []))
-	for cell in _valid_cells(_snapshot.get("warning_cells", [])):
+	var visible_hazards: Dictionary = _presentation_hazard_cells()
+	var hazards: Array[Vector2i] = _valid_cells(visible_hazards.danger)
+	for cell in visible_hazards.warning:
 		if cell not in hazards:
 			regions.append({"kind": "warning", "cell": cell, "rect": _cell_rect(cell)})
 	for cell in hazards:
@@ -386,6 +387,54 @@ func _grid_geometry_snapshot() -> Array[Dictionary]:
 						"rect": _cell_rect(creature_cell), "state": creature,
 						"visual_key": Timeline.creature_key(visual_key, creature)})
 	return regions
+
+
+func _presentation_hazard_cells() -> Dictionary:
+	## Model warnings also reserve ordinary next bodies for AI/collision safety.
+	## Only the view omits those movement cues and current-body raster frames.
+	## Build each actor's contribution separately so another actor's overlapping
+	## attack remains visible, even where a moving body currently stands.
+	var result: Dictionary = {"warning": [], "danger": []}
+	for state in _actor_snapshots():
+		var phase: String = String(state.get("phase", "waiting"))
+		var enemy_id: String = String(state.get("enemy_id", ""))
+		var original_warnings: Array[Vector2i] = _valid_cells(state.get("warning_cells", []))
+		var original_danger: Array[Vector2i] = _valid_cells(state.get("danger_cells", []))
+		var warnings: Array[Vector2i] = []
+		if phase != "active":
+			warnings.assign(original_warnings)
+		var danger: Array[Vector2i] = original_danger.duplicate()
+		# A full bomb blast and a firing laser are attacks, including their
+		# source tile. Ordinary bodies are represented by the sprites alone.
+		if not (enemy_id == "bomb" and phase == "explosion") and not (enemy_id == "laser" and phase == "attack_active"):
+			for occupied in _body_cells(state):
+				danger.erase(occupied)
+		for creature in state.get("creatures", []):
+			if not creature is Dictionary: continue
+			if String(creature.get("phase", "warning")) == "active":
+				danger.erase(creature.get("cell", Vector2i(-1, -1)))
+				warnings.erase(creature.get("next_cell", Vector2i(-1, -1)))
+		for creature in state.get("creatures", []):
+			if not creature is Dictionary: continue
+			if String(creature.get("phase", "warning")) != "active" and creature.get("cell") in original_warnings and not warnings.has(creature.cell):
+				warnings.append(creature.cell)
+		# Restore real field/projectile attacks at any omitted body/next tile.
+		# Status fields remain harmless because only model-danger cells qualify.
+		for effect in state.get("effect_cells", []):
+			if not effect is Dictionary: continue
+			var cell: Vector2i = effect.get("cell", Vector2i(-1, -1))
+			if String(effect.get("phase", "active")) == "warning":
+				if cell in original_warnings and not warnings.has(cell): warnings.append(cell)
+			elif cell in original_danger and not danger.has(cell):
+				danger.append(cell)
+		if enemy_id == "electric_beetle" and phase == "attack_active":
+			for cell in _valid_cells(state.get("attack_cells", [])):
+				if cell in original_danger and not danger.has(cell): danger.append(cell)
+		for cell in warnings:
+			if not result.warning.has(cell): result.warning.append(cell)
+		for cell in danger:
+			if not result.danger.has(cell): result.danger.append(cell)
+	return result
 
 
 func _synchronize_motion() -> void:
@@ -646,13 +695,11 @@ func _draw() -> void:
 	if not hydra.is_empty():
 		var regions: Array[Dictionary] = geometry_snapshot()
 		HydraArt.draw_boss(self, hydra, _appearance, seconds, regions, _hydra_phase_age)
-		_draw_boss_collision_corners(regions, hydra)
 		return
 	var boss: Dictionary = _boss_state()
 	if not boss.is_empty():
 		var regions: Array[Dictionary] = geometry_snapshot()
 		BossArt.draw_boss(self, boss, _appearance, seconds, regions, _boss_phase_age)
-		_draw_boss_collision_corners(regions, boss)
 		return
 	var pulse: float = 0.5 + 0.5 * sin(seconds * 7.0)
 	var states: Array[Dictionary] = _actor_snapshots()
@@ -686,51 +733,26 @@ func _draw() -> void:
 				var phase: String = String(state.get("phase", "waiting"))
 				var enemy_id: String = String(state.get("enemy_id", ""))
 				var urgent: bool = phase == "countdown" and bool(state.get("urgent", false))
-				var cell: Vector2i = region["cell"]
 				_draw_animated_actor(region)
 				if enemy_id == "shadow_snake":
 					continue
-				# Keep the exact footprint visible without running cell borders
-				# through eyes, head and the newly connected multi-cell body.
-				var danger_body: bool = true
-				var warning_body: bool = true
-				for occupied in region["body_cells"]:
-					danger_body = danger_body and occupied in state.get("danger_cells", [])
-					warning_body = warning_body and occupied in state.get("warning_cells", [])
-				if danger_body:
-					_draw_danger_frame(region["body_rect"])
-				elif warning_body:
-					_draw_warning_frame(region["body_rect"], pulse, urgent)
 				if enemy_id == "thief":
-					# Teal, open corners mean a harmless competitor, not a red hazard.
-					_draw_corners(rect.grow(-1.5), FRIENDLY, 4.0, 1.2)
-					draw_set_transform(rect.get_center() + Vector2(7, 7))
+					# The harmless competitor's apple badge follows its sprite,
+					# without a separate marker at the newly committed raster cell.
+					draw_set_transform(Vector2(region.get("visual_center", region.actor_center)) + Vector2(7, 7))
 					_draw_apple_badge()
 					draw_set_transform(Vector2.ZERO)
 				elif enemy_id == "bomb" and phase == "countdown":
 					draw_set_transform(region["actor_center"], 0.0, Vector2.ONE * minf(2.2, float(region["actor_scale"])))
 					_draw_countdown(float(state.get("phase_left", 0.0)), urgent)
 					draw_set_transform(Vector2.ZERO)
-				_draw_intent(cell, state.get("next_cell", cell), enemy_id, region["body_rect"])
 	for event in _animations.events:
 		AnimationArt.draw_event(self, event, _appearance)
 
 
-func _draw_boss_collision_corners(regions: Array[Dictionary], state: Dictionary) -> void:
-	if String(state.get("phase", "")) != "active" or not bool(state.get("body_lethal", false)):
-		return
-	for region in regions:
-		if String(region.kind) != "actor": continue
-		var center: Vector2 = region.get("visual_center", region.actor_center)
-		if center.is_equal_approx(region.actor_center): continue
-		# A quiet raster cue exposes the current collision immediately while
-		# the unchanged authored hull glides towards it for at most one step.
-		_draw_corners((region.body_rect as Rect2).grow(-2.0), Color(DANGER, 0.75), 5.0, 1.0)
-
-
 func animated_actor_geometry(region: Dictionary) -> Dictionary:
-	## Artwork follows the previous committed pose. Exact current-cell hazard
-	## frames are drawn separately, just as Snake collision stays raster-based.
+	## Artwork follows the previous committed pose while collision stays
+	## raster-based. Ordinary bodies have no separate collision preview.
 	if bool(region.get("boss_segment", false)):
 		return {"center": region.get("visual_center", region.actor_center), "angle": region.get("visual_angle", region.actor_angle),
 			"scale": 1.0, "rect": region.get("visual_rect", region.actor_rect), "motion": {"seconds": _animations.seconds}}
@@ -858,7 +880,7 @@ func _draw_attack_mark(rect: Rect2, cell: Vector2i, active: bool, pulse: float, 
 				draw_line(start - along * 2.1, start + along * 2.1, WARNING, 1.4, true)
 	elif enemy_id == "teleport" and not active and phase == "teleport_warning":
 		var center: Vector2 = rect.get_center()
-		var color: Color = _effect_color("teleport")
+		var color: Color = WARNING
 		draw_arc(center, 8.3 + pulse * 0.7, 0.0, TAU, 24, INK, 3.4, true)
 		draw_arc(center, 8.3 + pulse * 0.7, 0.0, TAU, 24, color, 1.5, true)
 		_draw_corners(rect.grow(-3.7), color, 4.5, 1.4)
@@ -879,7 +901,7 @@ func _draw_effect(region: Dictionary, pulse: float) -> void:
 		AnimationArt.draw_effect(self, region, _appearance, _animations.seconds)
 		return
 	var active: bool = String(region.get("phase", "active")) == "active"
-	var color: Color = _effect_color(kind)
+	var color: Color = _effect_color(kind) if active else WARNING
 	var remaining: float = maxf(0.0, float(region.get("remaining", 0.0)))
 	var duration: float = maxf(0.001, float(region.get("duration", 1.0)))
 	var opacity: float = clampf(remaining / minf(1.3, duration), 0.16, 1.0) if kind == "frost" else 1.0
@@ -947,7 +969,7 @@ func _draw_effect(region: Dictionary, pulse: float) -> void:
 
 
 func _draw_warning(rect: Rect2, pulse: float, urgent: bool) -> void:
-	var color: Color = DANGER.lerp(WARNING, 0.3) if urgent else WARNING
+	var color: Color = WARNING
 	# Allow for the dark stroke and antialias fringe even on edge cells.
 	var inner: Rect2 = rect.grow(-2.2)
 	draw_rect(inner, Color(color, 0.09 + pulse * 0.035))
@@ -959,8 +981,8 @@ func _draw_warning(rect: Rect2, pulse: float, urgent: bool) -> void:
 		Color(color, 0.7), 1.0, true)
 
 
-func _draw_warning_frame(rect: Rect2, pulse: float, urgent: bool) -> void:
-	var color: Color = DANGER.lerp(WARNING, 0.3) if urgent else WARNING
+func _draw_warning_frame(rect: Rect2, pulse: float, _urgent: bool) -> void:
+	var color: Color = WARNING
 	var inner: Rect2 = rect.grow(-2.2)
 	_draw_corners(inner, Color(INK, 0.95), 5.0, 3.1)
 	_draw_corners(inner, Color(color, 0.72 + pulse * 0.28), 5.0, 1.3)
@@ -991,20 +1013,6 @@ func _draw_corners(rect: Rect2, color: Color, length: float, width: float) -> vo
 		var inward := Vector2(1.0 if corner.x == 0 else -1.0, 1.0 if corner.y == 0 else -1.0)
 		draw_polyline(PackedVector2Array([position + Vector2(inward.x * length, 0),
 			position, position + Vector2(0, inward.y * length)]), color, width, true)
-
-
-func _draw_intent(cell: Vector2i, next_cell: Vector2i, enemy_id: String, body_rect: Rect2 = Rect2()) -> void:
-	if enemy_id not in ["beetle", "chaser", "thief", "arsonist", "summoner"] or next_cell == cell or not _valid_cell(next_cell):
-		return
-	var along: Vector2 = Vector2(next_cell - cell).normalized()
-	var side := Vector2(-along.y, along.x)
-	var center: Vector2 = body_rect.get_center() if body_rect.has_area() else Layout.cell_center(cell)
-	var reach: float = (absf(along.x) * body_rect.size.x + absf(along.y) * body_rect.size.y) * 0.5 - 4.5 if body_rect.has_area() else 10.5
-	var tip: Vector2 = center + along * reach
-	var points := PackedVector2Array([tip - along * 2.5 + side * 2.1,
-		tip, tip - along * 2.5 - side * 2.1])
-	draw_polyline(points, INK, 3.3, true)
-	draw_polyline(points, FRIENDLY if enemy_id == "thief" else RIM, 1.2, true)
 
 
 func _draw_actor(design: String, seconds: float, state: Dictionary = {}) -> void:
@@ -1711,7 +1719,7 @@ func _draw_apple_badge() -> void:
 	draw_line(Vector2(0.6, -2.1), Vector2(2.9, -2.8), FRIENDLY, 1.3, true)
 
 
-func _draw_countdown(seconds: float, urgent: bool) -> void:
+func _draw_countdown(seconds: float, _urgent: bool) -> void:
 	var number: int = clampi(ceili(maxf(0.0, seconds)), 0, 9)
 	draw_circle(Vector2.ZERO, 5.6, INK, true, -1.0, true)
 	var segments: String = DIGIT_SEGMENTS[number]
@@ -1726,4 +1734,4 @@ func _draw_countdown(seconds: float, urgent: bool) -> void:
 	}
 	for key in segments:
 		var line: Array = endpoints[key]
-		draw_line(line[0], line[1], DANGER if urgent else WARNING, 1.25, true)
+		draw_line(line[0], line[1], WARNING, 1.25, true)
