@@ -19,12 +19,12 @@ Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ur
 
 ### GIT-13 – Verfolgerkorrekturen und Gravitationsoptimierung veröffentlichen
 
-- [ ] **Status:** In Bearbeitung
+- [x] **Status:** Abgeschlossen
 - **Beschreibung:** Geprüfte starre Verfolgerdrehung, Spawnkorrektur und Gravitationsoptimierung samt Tests/Dokumentation committen, pushen und über Pull Request nach main mergen.
 - **Priorität:** Nicht festgelegt.
 - **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
 - **Abschlusskriterien:** Ausdrückliche Nutzerfreigabe dokumentiert; nur geprüften17-Dateien-Umfang veröffentlichen. Aussagekräftiger Commit/PR, erwarteten Head beim Merge prüfen, main synchronisieren und sauberen Gitstatus bestätigen. Ergebnisse in TODO/JOURNAL festhalten, keine zusätzlichen Produktänderungen oder umfangreichen Tests.
-- **Tests / Probleme / nächster Schritt:** Nutzer schreibt «commit push and merge» und bestätigt damit gemäss AGENTS allgemeine Prüfung/Zufriedenheit für beide noch uncommitteten Aufträge. Keine konkreten Personen/Geräte/Einzelmethoden genannt. Vorhandene1020/0Gesamttests,96/0finaleRenderingfälle,98735/0nativeKontrollen und475/0Profilnachweis geprüft.294-Dateien-Baselineaudit erfolgreich,283geschützte Dateien unverändert; origin/main und HEADf0f7c53 identisch. Bekannte SHOP-06/ADJUST-06 und synthetische Stressspitzen bleiben dokumentiert. Commit/Push/PR/Merge folgen; keine neue Laufzeitsuite nötig.
+- **Tests / Probleme / nächster Schritt:** Nutzerfreigabe «commit push and merge» gemäss AGENTS; konkrete menschliche Einzelmethoden nicht genannt. Featurecommit7c108ad5e7137697776eb01129a52ea03be0d64f erstellt/gepusht; [PR#16](https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/16) mit erwartetemHead normal gemergt: b15a0e6ec8884493ba02ef42730a6748158df345. Lokaler main perFast-forward identisch zu origin/main; Mergeinhalt exakt Featurecommit, Arbeitsbaum vor Ergebnisnachtrag sauber. Vorhandene1020/0Tests,96/0Rendering,98735/0Native und475/0Profil geprüft; kein neuer Laufzeittest. Abschlussaudit283geschützte Dateien/177Links/116UIDs/136TODO-IDs ohne Befund;17Pfade exakt gestaged. GitHub statuses=[]/workflow_runs=[], kein CI-Erfolg behauptet. Nur Ergebnisnachtrag TODO/JOURNAL zusätzlich committen/pushen; bekannte SHOP-06/ADJUST-06 bleiben separat dokumentiert.
 - **GitHub Issue:** Keiner verknüpft.
 
 ### REPAIR-01 – Horizontal feststeckenden Verfolger verhindern
