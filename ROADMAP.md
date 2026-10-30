@@ -4,6 +4,10 @@ Stand der Bestandsprüfung: **2026-10-30**. Dies ist die langfristige Bereichspl
 
 Planung und Entwicklung werden getrennt beurteilt. `Noch nicht besprochen` bedeutet hier: kein konkreter Beschluss in den bekannten Unterlagen dokumentiert; über Gespräche ausserhalb von Codex liegen keine Angaben vor. `Festgelegt` bezieht sich ausschliesslich auf den bereits ausdrücklich beauftragten Umfang. `Abgeschlossen` bewertet nur diesen Umfang und die genannten Prüfungen, nicht alle denkbaren künftigen Arbeiten oder eine unbekannte menschliche Abnahme. Für neue Bereiche wird keine Funktion vorausgewählt.
 
+## Gezielte Fehlerkorrekturen Runde3 und Runde18 – 30.10.2026
+
+Der Nutzer beauftragt ausschliesslich echte Vier-Richtungs-Bewegung des Verfolgers und die Profilierung/Optimierung der Gravitationsaktivierung. Keine neue Mechanik beschlossen. REPAIR-01 schliesst die nachgewiesene geometrische Spawnfalle der untersten horizontalen Ankerreihe aus; Planung/Tempo/Kollision und der vorherige starre Drehtransform bleiben erhalten. REPAIR-02 bündelt nur die nachweislich teure Gravitationsdarstellung und ersetzt den wiederholten Standort-Körperfilter durch eine gleichwertige Ankersperrmaske. Warn-/Feldzeiten,3×3-Kern,40Statusfelder, sechs Designs und alle übrigen Systeme erhalten. Tatsächliche technische Ergebnisse und Grenzen in [godot/TESTING.md](godot/TESTING.md), Abschlussstatus in TODO.md; menschliche Prüfung REPAIR-04 separat offen. Kein Commit/Push/Merge für diesen Auftrag.
+
 ## Freigegebene Ablösung des Python-Prototyps – 30.10.2026
 
 Der Nutzer bestätigt Godot4/GDScript als aktuelles Spiel und beauftragt, den nachweislich ungenutzten Python/Pygame-Prototyp vollständig zu entfernen. Prüfung:15 versionierte Python-Dateien bestehen ausschliesslich aus altem Einstieg, Spielpaket und dessen Tests; keine Godot-/Build-/Automatisierungsabhängigkeit. Nur diese Dateien, Pygame-Anforderung und alte Python-Editorstartkonfiguration werden entfernt. Lokale Godot-/Dokumentationsprüfwerkzeuge, originale persönliche Highscores und alle Godot-Skripte/Tests/Assets bleiben erhalten. Git-Historie und historische Testergebnisse werden nicht umgeschrieben. CLEAN-01/CLEAN-02 und GIT-12 in TODO.md erfassen Prüfung, Bereinigung, Regression und ausdrücklich autorisierten Commit/Push/Merge. Die früheren Referenzerhalt-/Ablösesperren unten beschreiben den damaligen Stand und sind für diese freigegebene Bereinigung überholt; daraus wird keine zusätzliche menschliche Detailprüfung abgeleitet.
@@ -31,6 +35,10 @@ Umsetzung und technische Teilaufgaben: VIS-01 bis VIS-04 in TODO.md. Architektur
 - **Spätere Beschlüsse:** Offen; noch keine weiteren Beschlüsse eingetragen.
 
 ## 2. Grafik und Animationen
+
+### Beschlossene Verfolger-Drehkorrektur – 30.10.2026
+
+Der Nutzer beauftragt ausschliesslich die Verfolgerdarstellung in Runde3: flüssig drehen ohne Schrumpfen/Wachsen oder Körperverformung, vier Drehrichtungen, schnelle Wechsel und Brettränder/Ecken in sechs Welten prüfen. Ein chaserspezifischer Renderpfad ersetzt den automatischen Fit in wechselnde Rechteckgrössen durch starre lokale Körpermasse und vorhandene Winkel-/Zentrumsinterpolation. Modelle,4×2/2×4-Kollision, Geschwindigkeit, KI, gemeinsame Bewegungsinterpolation und alle anderen Systeme bleiben erhalten. CHASER-01/CHASER-02 technisch abgeschlossen:983/0 Gesamttests und3433/0 native Kontrollen über sechs Welten, konstante Körpermasse und Randkorrektur unter einer Zelle in den geprüften Fällen. Menschliche Beurteilung CHASER-03 separat offen; ausdrücklich kein Commit/Push/Merge.
 
 ### Beschlossene flüssigere Gegnerbewegung – 30.10.2026
 

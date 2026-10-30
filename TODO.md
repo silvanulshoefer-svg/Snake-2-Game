@@ -15,7 +15,91 @@ Checkbox nur bei `Abgeschlossen` setzen. Prioritäten sind nicht überliefert un
 
 Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ursprünglichen Abschlusskriterien. Frühere Status `Erledigt` werden zu `Abgeschlossen`; `Offen` wird nach dem tatsächlichen Teilstand eingeordnet. Historische Basisaufgaben gelten nicht als aktuelle Endabnahme. Unentschiedene Funktionsbereiche am Ende sind ausdrücklich kein aktiver Umsetzungsauftrag.
 
-## 0. Aktueller Auftrag: Abgelösten Python-Prototyp entfernen
+## 0. Aktueller Auftrag: Bewegungsfehler Runde3 und Performance Runde18
+
+### GIT-13 – Verfolgerkorrekturen und Gravitationsoptimierung veröffentlichen
+
+- [ ] **Status:** In Bearbeitung
+- **Beschreibung:** Geprüfte starre Verfolgerdrehung, Spawnkorrektur und Gravitationsoptimierung samt Tests/Dokumentation committen, pushen und über Pull Request nach main mergen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** Ausdrückliche Nutzerfreigabe dokumentiert; nur geprüften17-Dateien-Umfang veröffentlichen. Aussagekräftiger Commit/PR, erwarteten Head beim Merge prüfen, main synchronisieren und sauberen Gitstatus bestätigen. Ergebnisse in TODO/JOURNAL festhalten, keine zusätzlichen Produktänderungen oder umfangreichen Tests.
+- **Tests / Probleme / nächster Schritt:** Nutzer schreibt «commit push and merge» und bestätigt damit gemäss AGENTS allgemeine Prüfung/Zufriedenheit für beide noch uncommitteten Aufträge. Keine konkreten Personen/Geräte/Einzelmethoden genannt. Vorhandene1020/0Gesamttests,96/0finaleRenderingfälle,98735/0nativeKontrollen und475/0Profilnachweis geprüft.294-Dateien-Baselineaudit erfolgreich,283geschützte Dateien unverändert; origin/main und HEADf0f7c53 identisch. Bekannte SHOP-06/ADJUST-06 und synthetische Stressspitzen bleiben dokumentiert. Commit/Push/PR/Merge folgen; keine neue Laufzeitsuite nötig.
+- **GitHub Issue:** Keiner verknüpft.
+
+### REPAIR-01 – Horizontal feststeckenden Verfolger verhindern
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Tatsächliche Vier-Richtungs-Rasterbewegung und vertikale Verfolgung wiederherstellen; vorherige starre Drehanimation erhalten.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** Reproduzierte Ursache mit Modelltest; echte Schritte in vier Richtungen, vertikale Zielwechsel, gültige Rand-/Eckstarts und schnelle Turns geprüft. Tempo,8Kollisionszellen, Bewegungsinterpolation und sechs Designs erhalten; keine Änderung anderer Gegner.
+- **Tests / Probleme / nächster Schritt:** Neuer21erModelllauf erfolgreich,200/200Seedstarts mit tatsächlichem vertikalem Erstschritt; vor Fix18/2Fälle,10von200Starts vertikal blockiert. Innenraum führte bereits vorher alle vier Richtungen aus. Ursache war der horizontal zulässige4×2-Startanker y18 ohne passenden2×4-UP/DOWN-Schritt; nur diese unbeweglichen Starts werden ausgeschlossen. Vollständiger erreichbarer Zustandsgraph, echte vertikale Snakeverfolgung,20Turns, Tempo/Kollision/Warnrecheck/Ränder erfolgreich; bestehende Enemy/Rebalance/Turnfälle84/0. Der vorherige reine Viewfix verursachte den Modellfehler nicht und bleibt erhalten. Menschliche Prüfung separat REPAIR-04.
+- **GitHub Issue:** Keiner verknüpft.
+
+### REPAIR-02 – Gravitationsfelder anhand nativer Messungen optimieren
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Framedrops der Runde18 mit echter Hauptszene und Renderer messen, nachgewiesene Engpässe gezielt beheben und Vorher/Nachher vergleichen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** Erste/wiederholte/maximal40Feldzellen mit zusätzlichen Effekten in sechs Welten nativ messen; unveränderte Grafikqualität und Mechanik prüfen.3×3-Körper, Feldflächen, Warn-/Wirkzeiten, Tempoeffekt und Sicherheitsprüfungen erhalten. Messmethode und Grenzen dokumentieren.
+- **Tests / Probleme / nächster Schritt:** Hauptengpass Renderaufrufe für geglättete Bögen/Warnmarker, zusätzlicher480-Anker-Scan. Finale identische native396Frameprobe über6Welten×3Zyklen475/0: Warnphase117,09→26,35msØ, Aktivierung77,07→21,57, aktiv65,16→19,74; Aktivmaximum106,21→24,78. Drawcalls2808→565Warn/1516→412aktiv. Neun wiederverwendbare View-Meshes, gleiche Geometrie/Farben/Zeiten/Anzahl; finale98735/0Grafik-/Pause-/Cachekontrollen/36Bilder/8betrachteteAtlanten, alle9Meshes nachViewfreefreigegeben. Standortsuche isoliert22,143→0,197msØ, identische Kandidaten/Seedziele/RNG. Synthetischer24Ereignis-Stress weiterSpitzenbis65,82ms und bekannte ADJUST-06-Polygonlogs; keine60FPS-/Langzeitgarantie. Menschliches Spielgefühl REPAIR-04 offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### REPAIR-03 – Regression, Schutzvergleich und Nachweise abschliessen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Neue Modelltests registrieren, verfügbare Gesamtsuite ausführen, native Messungen/Bilder prüfen und tatsächliche Grenzen dokumentieren.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** Bestehende Tests einschliesslich Bosse/Shop/Gravitation/Animation erhalten und erfolgreich; Schutzvergleich zur294-Dateien-Ausgangsbasis einschliesslich vorheriger uncommitteter Drehanimation. TODO/JOURNAL/TESTING aktuell, menschliche Prüfung separat offen; keine Git-Veröffentlichung.
+- **Tests / Probleme / nächster Schritt:** Gesamtsuite1020/0 in46Suiten/Exit0,983bestehende+37neue Fälle. Nach abschliessendem reinen MeshAA-Detail nochmals Renderingregression96/0 und native98735/0/36PNG sowie finales Profil475/0; kein erneuter Gesamtlauf behauptet.18erwartete Negativdiagnosen und bekannter SHOP-06-Shutdown erhalten, keine neuen Script-/Parserfehler.283geschützteBaselinepfade unverändert; vorheriger Chasertransform und alle anderen Zeichen-/Feuerzweige nachgewiesen erhalten.18Dokus/177Links/116UIDs/135TODO-IDs, Journalhistorie/HEAD/Index und Diff geprüft; Nachweise/Probleme/AA-Versuche in TESTING/JOURNAL. Keine Gitaktionen; REPAIR-04 separat offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### REPAIR-04 – Beide reparierten Runden im echten Spiel beurteilen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Runde3 mit hauptsächlich vertikal bewegter Schlange und Runde18 mit ersten/wiederholten Gravitationsfeldern in sechs Welten auf eigenem Gerät spielen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet.
+- **Abschlusskriterien:** Tatsächliche menschliche Rückmeldung zu Vier-Richtungs-Verfolgung, konstantem Drehkörper, Frametimes/Spielgefühl und korrekt zurückgesetztem Gravitytempo dokumentiert.
+- **Tests / Probleme / nächster Schritt:** Allgemeine menschliche Freigabe durch Nutzerauftrag «commit push and merge» vom30.10.2026 gemäss AGENTS dokumentiert. Konkrete Personen, Geräte, Dauer und einzelne Prüfschritte nicht genannt; deren Durchführung wird nicht behauptet. Technische Nachweise und weiter nutzbare Detailcheckliste in godot/TESTING.md; Gitabschluss unter GIT-13.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: Drehanimation des Verfolgers aus Runde3
+
+### CHASER-01 – Starre Körpergrösse beim weichen Drehen erhalten
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Ursache des Schrumpfens analysieren und ausschliesslich Verfolgerdarstellung so korrigieren, dass der längliche Körper bei Drehungen konstante lokale Länge/Breite/Skalierung behält.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** Kein Rotations-Fit in interpolierte verschieden grosse Rechtecke, keine Gait-Gesamtskalierung beim Verfolger. Vorhandene Winkel-/Zentrumsinterpolation und sechs Designs erhalten; kürzeste Rotation, Retargeting und feste Körperverbindungen. An Wänden/Ecken minimal begrenzte Translation statt Verkleinerung, kein Endsprung. Logische4×2/2×4-Fläche, Tempo, KI und andere Gegner unverändert.
+- **Tests / Probleme / nächster Schritt:** Vorfixverlust0,9943→0,5294 bei45° reproduziert, derselbe Helper nach Fix konstanteScale1,009433962/Exit0.24 neue Fälle und983/0 Gesamttests erfolgreich; native3433/0/13Atlanten, alle6Designs/vierDrehungen/Ecken/12schnelleRetargets betrachtet. Konstanter Körpertransform, keine neuen Lücken/Grössensprünge; Endoffset0. Maximaler Zusatzversatz26,1184px in umfassenden Randfällen, also weniger als eine Zelle. Unabhängiger Review ohne Befund.
+- **GitHub Issue:** Keiner verknüpft.
+
+### CHASER-02 – Drehfolgen, Randfälle und unveränderte Spielregeln prüfen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Vier Drehrichtungen, schnelle Folgewechsel, Wände/Ecken und sechs Welten automatisiert/native prüfen sowie bestehende Godot-Regression ausführen und tatsächliche Grenzen dokumentieren.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** Passende neue Darstellungs-/Retarget-/Randtests und Regression erfolgreich; natürliche verbundene Motive nativ prüfen. Alle Modelle/Balance/EnemyMotion/andereDarstellungszweige/Bosse/Shop/Input/DB/Designs per Baselinevergleich schützen. JOURNAL/TODO/TESTING und aktuelle Grafikbeschreibung konsistent; kein Commit/Push/Merge.
+- **Tests / Probleme / nächster Schritt:**292-Dateien-Baseline auf f0f7c5344974bd3e78ca28e62ad035665decdecb gesichert; damalige Produktänderung ausschliesslich enemy_view.gd.24/0 neue Fälle,983/0 Gesamtsuite und3433/0 native Kontrollen/13betrachteteAtlanten erfolgreich, tatsächlicher maximaler Zusatzversatz26,1184px. Historischer technischer Abschluss der visuellen Aufgabe; die spätere Nutzermeldung zur realen vertikalen Bewegung wird separat unter REPAIR-01 geprüft und behebt eine damals nicht getestete Spawnfalle. Keine rückwirkende Behauptung einer vollständigen Modellpfadprüfung.
+- **GitHub Issue:** Keiner verknüpft.
+
+### CHASER-03 – Verbesserte Verfolgerkurven im echten Spiel beurteilen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Verfolger in Runde3 auf eigenem Gerät bei Kurven, schnellen Wechseln und an Wänden/Ecken in sechs Welten beurteilen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet.
+- **Abschlusskriterien:** Tatsächliche menschliche Rückmeldung dokumentiert; nur bekannte Personen/Geräte/Methoden nennen.
+- **Tests / Probleme / nächster Schritt:** Allgemeine menschliche Freigabe durch Nutzerauftrag «commit push and merge» vom30.10.2026 gemäss AGENTS dokumentiert. Konkrete Personen, Geräte, Dauer und einzelne Prüfschritte nicht genannt; deren Durchführung wird nicht behauptet. Technische Nachweise und weiter nutzbare Detailcheckliste in godot/TESTING.md; Gitabschluss unter GIT-13.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: Abgelösten Python-Prototyp entfernen
 
 ### CLEAN-01 – Python-Bestand und Abhängigkeiten prüfen und bereinigen
 

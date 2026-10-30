@@ -759,6 +759,8 @@ func animated_actor_geometry(region: Dictionary) -> Dictionary:
 	var state: Dictionary = region.state
 	var motion: Dictionary = _animations.sample(state, String(region.get("visual_key", "")))
 	var enemy_id: String = String(state.get("enemy_id", ""))
+	if bool(region.get("long_chaser", false)):
+		return _animated_chaser_geometry(region, motion)
 	var scale_factor: float = float(region.actor_scale)
 	var factor: float = 1.0
 	var shift := Vector2.ZERO
@@ -794,6 +796,26 @@ func animated_actor_geometry(region: Dictionary) -> Dictionary:
 	center.x = clampf(center.x, allowed.position.x - relative_bounds.position.x, allowed.end.x - relative_bounds.end.x)
 	center.y = clampf(center.y, allowed.position.y - relative_bounds.position.y, allowed.end.y - relative_bounds.end.y)
 	return {"center": center, "angle": angle, "scale": scale_factor * factor,
+		"rect": Rect2(center + relative_bounds.position, relative_bounds.size), "motion": motion}
+
+
+func _animated_chaser_geometry(region: Dictionary, motion: Dictionary) -> Dictionary:
+	# The 4x2 footprint swaps axes instantly, while the existing motion track
+	# turns through intermediate angles. Fitting that rigid body to a lerped
+	# axis-aligned rectangle shrinks it. Keep its authored dimensions and scale;
+	# the faster existing turn leads the head while the centre keeps gliding.
+	var angle: float = float(region.get("visual_angle", region.actor_angle))
+	var scale_factor: float = float(region.actor_scale)
+	var orientation := Transform2D(angle, Vector2.ZERO).scaled(Vector2.ONE * scale_factor)
+	var relative_bounds: Rect2 = orientation * LONG_CHASER_BOUNDS
+	var center: Vector2 = region.get("visual_center", region.actor_center)
+	# Near a wall, shift only as far inward as necessary. No scaling or tween
+	# is introduced; this continuous projection vanishes again at the endpoint.
+	center.x = clampf(center.x, Layout.BOARD_RECT.position.x - relative_bounds.position.x,
+		Layout.BOARD_RECT.end.x - relative_bounds.end.x)
+	center.y = clampf(center.y, Layout.BOARD_RECT.position.y - relative_bounds.position.y,
+		Layout.BOARD_RECT.end.y - relative_bounds.end.y)
+	return {"center": center, "angle": angle, "scale": scale_factor,
 		"rect": Rect2(center + relative_bounds.position, relative_bounds.size), "motion": motion}
 
 
@@ -898,7 +920,10 @@ func _draw_effect(region: Dictionary, pulse: float) -> void:
 		return
 	if kind in ["fire", "gravity"]:
 		EndgameArt.draw_effect(self, region, pulse, _appearance, _animations.seconds)
-		AnimationArt.draw_effect(self, region, _appearance, _animations.seconds)
+		if kind == "gravity":
+			EndgameArt.draw_gravity_spark(self, region, _animations.seconds)
+		else:
+			AnimationArt.draw_effect(self, region, _appearance, _animations.seconds)
 		return
 	var active: bool = String(region.get("phase", "active")) == "active"
 	var color: Color = _effect_color(kind) if active else WARNING
@@ -969,6 +994,9 @@ func _draw_effect(region: Dictionary, pulse: float) -> void:
 
 
 func _draw_warning(rect: Rect2, pulse: float, urgent: bool) -> void:
+	if String(_appearance.get("enemy_id", "")) == "gravity_core":
+		EndgameArt.draw_gravity_warning(self, rect, pulse)
+		return
 	var color: Color = WARNING
 	# Allow for the dark stroke and antialias fringe even on edge cells.
 	var inner: Rect2 = rect.grow(-2.2)

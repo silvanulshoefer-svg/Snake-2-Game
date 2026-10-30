@@ -53,6 +53,8 @@ Während einer Bewegung liegt das Motiv kurz zwischen vorheriger und aktueller Z
 
 ### Bisherige typbezogene Akzente
 
+**Verfolgerkurven (CHASER-01,30.10.2026):** Der längliche Runde3-Körper verwendet einen eigenen reinen Renderpfad mit fester106×50-Lokalgeometrie und konstantem Kardinalmassstab107/106. Er wird nicht mehr in das zwischen112×56 und56×112 interpolierte Rechteck eingepasst und erhält keine zusätzliche Gesamtkörper-Gaitskalierung. Das beseitigt den früheren Grössenverlust bei Zwischenwinkeln. Vorhandene Körperzeichnungen/Beinakzente und alle sechs Designs bleiben erhalten. Der vorhandene kurze Winkelbogen richtet die Kopfspitze vor dem Ende des normalen linearen Schritts aus; alle Körperteile bleiben im gemeinsamen starren Transform verbunden. An Bretträndern wird nur die kleinstmögliche nötige Translation des rotierten Motivs vorgenommen, ohne Skalierung. Diese Korrektur ist zustandslos und geht am gültigen Endpose wieder auf null zurück. Logische4×2/2×4-Kollision, KI, Tempo und gemeinsame EnemyMotion-Komponente bleiben unverändert. Tatsächliche Vor-/Nachtests und Grenzen unter CHASER in [TESTING.md](TESTING.md); menschliches Spielgefühl separat CHASER-03.
+
 | Gegner | Individuelle Animation |
 |---|---|
 | Mine | Warnlicht und Stacheln. |
@@ -73,6 +75,8 @@ Während einer Bewegung liegt das Motiv kurz zwischen vorheriger und aktueller Z
 | Brandstifter | Gehbewegung, Flammen und Hitzeakzente. |
 | Gravitationskern | Rotierende Energieringe und Feldwellen. |
 | Beschwörer | Beschwörungsgesten, Portale und Kreaturengang. |
+
+**Gravitationsfeld-Optimierung (REPAIR-02,30.10.2026):** Nur Runde18 zeichnet seine unveränderten Feldbögen, Warnrahmenecken/Rauten, Chevrons und kleinen Funken mit wiederverwendbarer Geometrie. Vier Bögen mit je14Stützpunkten, Radien/Winkel/Farben, gelbe Warnung,40Feldzellen und Funkenbewegung bleiben erhalten; weiche Alpharänder übernehmen das Antialiasing. Höchstens neun Meshes gehören jeweils der EnemyView und werden mit ihr freigegeben. Es entstehen keine zusätzlichen Nodes, globalen Caches, Shader oder neuen Timer; vorhandene Präsentationsuhr pausiert weiterhin. Die beiden View-Delegationen betreffen nur gravity_core-Warnmarker und gravity-Feldeffekte. Andere Gegner/Feuer und der feste Verfolgertransform bleiben unverändert. Tatsächliche native Vorher-/Nachherwerte, AA-Bildvergleich und Grenzen: [TESTING.md](TESTING.md).
 
 `enemy_animation_timeline.gd` beobachtet Kopien echter Snapshots und verwaltet reine Präsentationszeit; `enemy_animation_art.gd` zeichnet zusätzliche Motive. Spawn-/Verschwinde-/Treffereffekte sind endlich. Kollisionsfeedback verwendet tatsächlich getroffene Segmente vor dem normalen Cleanup; danach bleibt keine lebende Gefahr zurück. Fressen wird erst nach bestätigtem Logikereignis animiert.
 

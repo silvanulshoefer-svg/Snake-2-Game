@@ -68,12 +68,7 @@ func _warn_field(rules) -> void:
 
 
 func _choose_destination(rules) -> Vector2i:
-	var candidates: Array[Vector2i] = []
-	for y in range(rules.board.rows):
-		for x in range(rules.board.columns):
-			var target := Vector2i(x, y)
-			if target != cell and _spawn_area_is_available(target, rules) and not _overlaps_current_body(target):
-				candidates.append(target)
+	var candidates: Array[Vector2i] = _relocation_candidates(rules)
 	for attempt in range(Balance.ENDGAME_PLACEMENT_ATTEMPTS):
 		if candidates.is_empty():
 			break
@@ -83,6 +78,40 @@ func _choose_destination(rules) -> Vector2i:
 		if _safe_new_hazard(body_cells_at(target), rules, false):
 			return target
 	return NO_CELL
+
+
+func _relocation_candidates(rules) -> Array[Vector2i]:
+	# Mark unavailable 3x3 anchors once instead of allocating/checking two body
+	# arrays for every board cell. This is the same placement filter as before;
+	# the random candidate order and bounded escape searches remain unchanged.
+	var columns: int = rules.board.columns
+	var rows: int = rules.board.rows
+	var anchor_columns: int = maxi(0, columns - body_size.x + 1)
+	var anchor_rows: int = maxi(0, rows - body_size.y + 1)
+	var unavailable := PackedByteArray()
+	unavailable.resize(anchor_columns * anchor_rows)
+	unavailable.fill(0)
+	var blocked: Array[Vector2i] = rules.snake.cells.duplicate()
+	blocked.append(rules.food)
+	blocked.append_array(external_reserved)
+	blocked.append_array(body_cells_at(cell))
+	var head: Vector2i = rules.snake.head
+	for dy in range(-Balance.SAFE_HEAD_DISTANCE + 1, Balance.SAFE_HEAD_DISTANCE):
+		for dx in range(-Balance.SAFE_HEAD_DISTANCE + 1, Balance.SAFE_HEAD_DISTANCE):
+			if absi(dx) + absi(dy) < Balance.SAFE_HEAD_DISTANCE:
+				blocked.append(head + Vector2i(dx, dy))
+	for distance in range(1, Balance.SAFE_FORWARD_CELLS + 1):
+		blocked.append(head + rules.snake.direction * distance)
+	for spot: Vector2i in blocked:
+		for y in range(maxi(0, spot.y - body_size.y + 1), mini(anchor_rows - 1, spot.y) + 1):
+			for x in range(maxi(0, spot.x - body_size.x + 1), mini(anchor_columns - 1, spot.x) + 1):
+				unavailable[y * anchor_columns + x] = 1
+	var candidates: Array[Vector2i] = []
+	for y in range(anchor_rows):
+		for x in range(anchor_columns):
+			if unavailable[y * anchor_columns + x] == 0:
+				candidates.append(Vector2i(x, y))
+	return candidates
 
 
 func _relocation_is_safe(target: Vector2i, rules) -> bool:
