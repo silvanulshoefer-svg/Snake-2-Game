@@ -294,6 +294,7 @@ static func draw_attack(v, rect: Rect2, cell: Vector2i, active: bool, pulse: flo
 static func draw_creature(v, region: Dictionary, a: Dictionary, seconds: float) -> void:
 	var creature: Dictionary = region.state
 	var rect: Rect2 = region.rect
+	var visual_rect: Rect2 = region.get("visual_rect", rect)
 	var active: bool = String(creature.get("phase", "warning")) == "active"
 	if not active:
 		v._draw_warning(rect, 0.5 + 0.5 * sin(seconds * 7), false)
@@ -301,12 +302,12 @@ static func draw_creature(v, region: Dictionary, a: Dictionary, seconds: float) 
 		v.draw_arc(rect.get_center(), 8.5, 0.0, TAU, 24, a.detail, 1.5, true)
 		return
 	var heading: Vector2i = creature.get("heading", Vector2i.RIGHT)
-	var angle: float = Vector2(heading).angle() if heading != Vector2i.ZERO else 0.0
+	var angle: float = float(region.get("visual_angle", Vector2(heading).angle() if heading != Vector2i.ZERO else 0.0))
 	var gait: float = sin(seconds * 11.0 + float(creature.get("id", 0)) * 1.7)
-	# Tiny gait squash stays within this currently lethal cell; the danger frame
-	# and the separately announced next cell never interpolate or disappear.
+	# Gait follows the interpolated body. The danger frame and separately
+	# announced next cell remain fixed at their authoritative raster positions.
 	var body_scale: float = 0.94 + absf(gait) * 0.035
-	v.draw_set_transform(rect.get_center(), angle, Vector2.ONE * body_scale)
+	v.draw_set_transform(visual_rect.get_center(), angle, Vector2.ONE * body_scale)
 	var body: Color = a.body
 	var shade: Color = a.shade
 	var accent: Color = a.accent
@@ -345,7 +346,7 @@ static func draw_creature(v, region: Dictionary, a: Dictionary, seconds: float) 
 	v._draw_danger_frame(rect)
 	# End-of-life cue never makes the lethal body disappear or flicker.
 	if float(creature.get("remaining", 3.0)) < 1.0:
-		v.draw_arc(rect.get_center(), 8.5, -PI * 0.5, -PI * 0.5 + TAU * maxf(0.05, float(creature.remaining)), 24, RIM, 1.2, true)
+		v.draw_arc(visual_rect.get_center(), 8.5, -PI * 0.5, -PI * 0.5 + TAU * maxf(0.05, float(creature.remaining)), 24, RIM, 1.2, true)
 	var next: Vector2i = creature.get("next_cell", creature.cell)
 	if next != creature.cell and v._valid_cell(next):
 		var next_rect: Rect2 = v._cell_rect(next)

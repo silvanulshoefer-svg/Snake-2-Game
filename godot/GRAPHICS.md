@@ -41,6 +41,18 @@ Breite Ansichten verwenden rechts HUD-Karten. Kompakte/Hochformatansichten verwe
 
 Alle sechs Weltformen jedes Typs bleiben erhalten; Weltpalette und Motiv werden auch für Animationen verwendet.
 
+### Flüssige Rasterbewegung – 30.10.2026 / MOTION-01 bis MOTION-04
+
+Zuvor wechselten die gezeichneten Körper sofort zur aktuellen Rasterposition; die Timeline ergänzte nur kleine lokale Bewegungs- und Drehakzente. Die neue `enemy_motion.gd` verwendet dasselbe Prinzip wie die Spielerschlange: vorherige und aktuelle bestätigte Position getrennt speichern und anhand des echten Schrittintervalls linear dazwischen zeichnen. Richtungswechsel verwenden den kurzen Winkelbogen. Das vorhandene Schlangenmodul selbst bleibt unverändert; die neue Komponente berücksichtigt stattdessen die unterschiedlichen Gegnerintervalle und unabhängigen Teilobjekte.
+
+`enemy_view.gd` hält autoritative Geometrie und zusätzliche `visual_center`, `visual_rect`, `visual_angle` getrennt. Normale Körper, Schattensegmente, Wurmteile, Hydra-Kern/Köpfe, Projektile und Kreaturen besitzen eigene stabile Präsentationsspuren. Gelenke und Hälse verbinden die gezeichneten Posen; der Schattenkörper behält echte Rasterecken. Es wird nie auf eine lediglich angekündigte `next_cell` zugefahren. Teleports, Relokation und neue Spawnphasen setzen die passende Spur zurück. Stationäre Gegner erhalten keine künstliche Ortsbewegung.
+
+Der Controller ergänzt ausschliesslich seine Renderkopie um den originalen Bewegungsresttimer `_motion.left`. Der öffentliche `phase_left` kann wegen eines früheren Projektil-/Feldablaufs kürzer sein und bleibt für die bestehende Spielplanung unverändert. Bossteile und Einheiten liefern ihre vorhandenen Fortschritts-/Schritttimer. Modellzeit und Renderdelta werden nicht doppelt addiert; eine fehlende Modelluhr in isolierten Präsentationsfixtures fällt auf Delta zurück. Es entstehen keine Bewegungs-Tweens und keine Änderungen an KI, Kollisionsregeln oder Attacken.
+
+Während einer Bewegung liegt das Motiv kurz zwischen vorheriger und aktueller Zelle, höchstens innerhalb des jeweiligen bestätigten Schritts. Warn-/Gefahrrahmen und sämtliche Trefferentscheidungen bleiben sofort auf den echten Rasterfeldern. Pause hält auch unfertige visuelle Kanten an; Cleanup verwirft alte Spuren, damit Neustart/Rundenwechsel keine Bewegung übernehmen. Die bisherigen Zeichnungen, Paletten und sechs Weltvarianten bleiben erhalten. Prüfungen und Grenzen stehen unter MOTION in [TESTING.md](TESTING.md); allgemeine menschliche Freigabe MOTION-04 durch den anschliessenden ausdrücklichen Git-Auftrag liegt vor. Nicht genannte Detailmethoden/Geräte bleiben ohne eigenen Nachweis.
+
+### Bisherige typbezogene Akzente
+
 | Gegner | Individuelle Animation |
 |---|---|
 | Mine | Warnlicht und Stacheln. |
@@ -64,7 +76,7 @@ Alle sechs Weltformen jedes Typs bleiben erhalten; Weltpalette und Motiv werden 
 
 `enemy_animation_timeline.gd` beobachtet Kopien echter Snapshots und verwaltet reine Präsentationszeit; `enemy_animation_art.gd` zeichnet zusätzliche Motive. Spawn-/Verschwinde-/Treffereffekte sind endlich. Kollisionsfeedback verwendet tatsächlich getroffene Segmente vor dem normalen Cleanup; danach bleibt keine lebende Gefahr zurück. Fressen wird erst nach bestätigtem Logikereignis animiert.
 
-Aktive Körper/Gefahrrahmen bleiben sofort an den wirklichen Rasterflächen sichtbar. Bewegungsakzente bleiben innerhalb des aktuellen Körpers; kein Zellennachlauf verschiebt scheinbar Trefferflächen. Pause hält Präsentationszeit, Gegnerakzente, Weltpartikel und Weltübergänge an. Neustart/Übergänge leeren alte Zustände. Höchstens 24 Animationstracks, 32 kurzlebige Ereignisse und 32 Weltpartikelkommandos; keine zusätzlichen Physikobjekte oder Partikel-Node pro Zelle.
+Gefahrrahmen bleiben sofort an den wirklichen Rasterflächen sichtbar. Die oben ergänzte Ortsinterpolation bewegt nur das Motiv; die bisherigen lokalen Bewegungsakzente bleiben innerhalb seiner Zeichenfläche. Pause hält Präsentationszeit, Gegnerakzente, Weltpartikel und Weltübergänge an. Neustart/Übergänge leeren alte Zustände. Höchstens24 Akzenttracks,32 kurzlebige Ereignisse und32 Weltpartikelkommandos; die getrennte Bewegungsinterpolation ist ebenfalls begrenzt. Keine zusätzlichen Physikobjekte oder Partikel-Node pro Zelle.
 
 ## Architektur und Prüfung
 

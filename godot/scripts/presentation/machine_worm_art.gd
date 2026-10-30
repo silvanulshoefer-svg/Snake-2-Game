@@ -1,8 +1,8 @@
 extends RefCounted
 ## Authored boss artwork. Only the snapshot supplies cells and hazard phases.
 ## Rotating details use a uniform inner fit within each fixed 84px hull.
-## The articulated joints join the actual adjacent footprints, never shortcuts
-## across the empty interior of a bent worm's overall bounding rectangle.
+## Articulated joints join adjacent interpolated segment centres. Their model
+## footprints remain separate and authoritative for warning and collision.
 
 const Layout = preload("res://scripts/presentation/board_layout.gd")
 const INK := Color("111923")
@@ -89,15 +89,15 @@ static func draw_boss(v, state: Dictionary, appearance: Dictionary, seconds: flo
 	for index in range(actors.size() - 1, -1, -1):
 		var region: Dictionary = actors[index]
 		var delayed_build: float = clampf(build * 1.5 - float(index) * 0.075, 0.0, 1.0)
-		v.draw_set_transform(region.actor_center)
+		v.draw_set_transform(region.get("visual_center", region.actor_center))
 		_hull(v, appearance, energy, stage, seconds, index, delayed_build, finishing, amount,
 			bool(state.get("body_lethal", false)))
 		v.draw_set_transform(Vector2.ZERO)
 	# Three nested hoses and travelling bolts give each articulation structure.
-	# Both endpoints are real current centres; no body-position interpolation.
+	# Both endpoints use the same sampled movement as their attached hulls.
 	for index in range(actors.size() - 1):
-		var start: Vector2 = actors[index].actor_center
-		var end: Vector2 = actors[index + 1].actor_center
+		var start: Vector2 = actors[index].get("visual_center", actors[index].actor_center)
+		var end: Vector2 = actors[index + 1].get("visual_center", actors[index + 1].actor_center)
 		var along: Vector2 = (end - start).normalized()
 		var side: Vector2 = along.orthogonal()
 		v.draw_line(start, end, INK, 29.0, true)
@@ -118,9 +118,9 @@ static func draw_boss(v, state: Dictionary, appearance: Dictionary, seconds: flo
 		var tail: bool = index == actors.size() - 1
 		var head: bool = index == 0
 		var delayed_build: float = clampf(build * 1.5 - float(index) * 0.075, 0.0, 1.0)
-		# Circular mechanical/organic interiors can turn smoothly while the
-		# fixed square hull always marks all nine lethal raster fields.
-		v.draw_set_transform(region.actor_center, float(region.get("visual_angle", region.actor_angle)), Vector2.ONE * 0.9)
+		# Interiors and their square hull share one sampled translation; only
+		# inner details rotate. Collision still uses all nine model fields.
+		v.draw_set_transform(region.get("visual_center", region.actor_center), float(region.get("visual_angle", region.actor_angle)), Vector2.ONE * 0.9)
 		match String(appearance.background_id):
 			"classic": _robot(v, appearance, energy, seconds, index, head, tail, stage)
 			"garden": _centipede(v, appearance, energy, seconds, index, head, tail, stage)
@@ -137,11 +137,13 @@ static func draw_boss(v, state: Dictionary, appearance: Dictionary, seconds: flo
 		if stage == 3 and not finishing:
 			_overheat(v, energy, seconds, index, String(appearance.background_id))
 		v.draw_set_transform(Vector2.ZERO)
-	# A short change pulse stays INSIDE each already dangerous footprint.
+	# The phase pulse follows its visual hull; it never changes model cells.
 	if phase_age < 0.55 and not intro and not finishing:
 		for region in actors:
 			var fade: float = (1.0 - phase_age / 0.55) * 0.7
-			v.draw_rect((region.body_rect as Rect2).grow(-5.0), Color(energy, fade), false, 2.0, true)
+			var offset: Vector2 = Vector2(region.get("visual_center", region.actor_center)) - Vector2(region.actor_center)
+			var pulse_rect := Rect2((region.body_rect as Rect2).position + offset, (region.body_rect as Rect2).size)
+			v.draw_rect(pulse_rect.grow(-5.0), Color(energy, fade), false, 2.0, true)
 	_draw_emitters(v, state, energy, seconds)
 
 

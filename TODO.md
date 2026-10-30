@@ -15,7 +15,60 @@ Checkbox nur bei `Abgeschlossen` setzen. Prioritäten sind nicht überliefert un
 
 Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ursprünglichen Abschlusskriterien. Frühere Status `Erledigt` werden zu `Abgeschlossen`; `Offen` wird nach dem tatsächlichen Teilstand eingeordnet. Historische Basisaufgaben gelten nicht als aktuelle Endabnahme. Unentschiedene Funktionsbereiche am Ende sind ausdrücklich kein aktiver Umsetzungsauftrag.
 
-## 0. Aktueller Auftrag: Bosskämpfe und Wurmreparatur veröffentlichen
+## 0. Aktueller Auftrag: Flüssige Gegnerdarstellung
+
+### MOTION-01 – Gemeinsame visuelle Bewegungsinterpolation
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Alle vorhandenen beweglichen Gegner nach dem bisherigen Schlangenprinzip zwischen bestätigten Rasterpositionen zeichnen; zentrale zeitbasierte Präsentationskomponente mit weichen Drehungen, getrennten Teilobjekten und sauberem Lifecycle.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** Reale Schrittintervalle verwenden, keine Vorhersage nach next_cell, keine Änderung von Raster-/Kollisions-/KI-/Angriffs-/Spawn-/Rundenlogik. Pause/Resume, Tod/Reset, Teleports und stationäre Typen korrekt; keine gestapelten Tweens.
+- **Tests / Probleme / nächster Schritt:** Gemeinsame Motion-Komponente mit echten Modelluhren, stabilen Teilspuren, begrenzter Historie und weichen Winkeln umgesetzt. Finale843/0 Gesamtsuite,47/0 neue Fokusfälle und unabhängiger Review ohne offene Befunde; Modelle/Balance/Steuerung byteidentisch zur Baseline.
+- **GitHub Issue:** Keiner verknüpft.
+
+### MOTION-02 – Verbundene Boss- und Teilobjektgrafiken
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Vorhandene Wurmteile, Hydra-Kern/Köpfe/Hälse, Schattenkörper, Projektile und beschworene Kreaturen an gemeinsame visuelle Posen anbinden. Alle sechs Designs erhalten.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** Köpfe/Segmente folgen ihren echten vorherigen Rasterpositionen, Gelenke/Hälse bleiben verbunden, Teilobjekte bewegen sich unabhängig. Autoritative Warn-/Gefahrfelder bleiben am Raster. Keine neuen Assets oder Designänderungen.
+- **Tests / Probleme / nächster Schritt:** 79042/0 native Releasekontrollen,17760 Samples,480 Randpositionen,27 PNG über alle18+2 Typen und sechs Welten. Alle27 Bilder byteidentisch zu den zuvor vollständig betrachteten Bildern;3859/0 Mainkontrollen mit66 Bildern. Grafikbefunde und Grenzen in godot/TESTING.md.
+- **GitHub Issue:** Keiner verknüpft.
+
+### MOTION-03 – Regression, FPS-Proben und Dokumentation
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Interpolation bei synthetischen30/60/120/144FPS sowie alle bisherigen Regeln und Bedienwege automatisch prüfen; native Darstellung untersuchen und tatsächliche Grenzen dokumentieren.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** Passende neue Tests und vollständige Regression erfolgreich; schreibgeschützte Modell-/Balance-/Input-/DB-/Displaydateien per Hashvergleich unverändert. Native Bilder aller Welten/Typen prüfen, konkrete Befehle/Resultate/Fehlversuche/Grenzen in TESTING/JOURNAL festhalten. Ursprünglicher Animationsauftrag ohne Gitfreigabe; anschliessender ausdrücklicher Auftrag GIT-10 separat dokumentiert.
+- **Tests / Probleme / nächster Schritt:** Finale843/0 in38Suiten,Exit0 (796 bestehende+38 Motion+9 Main), keine alten Tests geändert. Native79042/0 und3859/0, QUIT_PASS, drei UID-Roundtrips3/0. Statischer Audit268 geschützte Dateien,17Dokumente/142Links/103Skript-UIDs/112TODO-IDs, Journalprefix erhalten; unabhängiger Review ohne offene Befunde. Tatsächliche Befehle/Fehlversuche/Grenzen in TESTING/JOURNAL; allgemeine Freigabe MOTION-04 und Gitauftrag GIT-10 separat.
+- **GitHub Issue:** Keiner verknüpft.
+
+### MOTION-04 – Flüssigkeit im echten Spiel beurteilen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Neue Gegnerinterpolation auf dem eigenen Gerät mit schnellen Kurven, beiden Bossen, Pause/Resume und allen sechs Welten beurteilen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet.
+- **Abschlusskriterien:** Allgemeine menschliche Freigabe gemäss AGENTS dokumentiert; nicht genannte Detailmethoden/Geräte nicht als getestet ausgeben.
+- **Ursprüngliche Detailkriterien (Einzelmethoden nicht nachgewiesen):** Tatsächliche menschliche Rückmeldung zur neuen Darstellung dokumentiert; nur mitgeteilte Personen, Geräte, Dauer und Methoden nennen.
+- **Tests / Probleme / nächster Schritt:** Neue Nachricht «commit, push and merge» vom30.10.2026 bestätigt gemäss AGENTS allgemeine Prüfung/Zufriedenheit und autorisiert GIT-10. Keine Prüfperson, Geräte, Dauer oder Einzelmethoden genannt. Laufende technische Prüfungen werden vor Veröffentlichung abgeschlossen; daraus keine zusätzlichen menschlichen Details ableiten.
+- **GitHub Issue:** Keiner verknüpft.
+
+### GIT-10 – Flüssige Gegnerdarstellung veröffentlichen
+
+- [ ] **Status:** In Bearbeitung
+- **Beschreibung:** Nach Abschluss der technischen Prüfungen die neue Gegnerinterpolation auf ausdrücklichen Nutzerauftrag «commit, push and merge» vom30.10.2026 committen, pushen und normal nach main mergen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Git-Ausführung durch Codex.
+- **Abschlusskriterien:** Passende Tests/Schutzdateiaudit/Dokumentation abgeschlossen, nur geprüfte Projektdateien committen und pushen. PR mit erwartetem Head normal mergen; main synchronisieren, tatsächliche Ergebnisse im Journal dokumentieren. Keine Geheimnisse oder lokalen Testartefakte veröffentlichen.
+- **Tests / Probleme / nächster Schritt:** Allgemeine Nutzerfreigabe liegt vor, keine erneute Abnahmefrage erforderlich. Technische Abschlussprüfungen und Dokumentation laufen; noch keine Git-Veröffentlichung der neuen Änderung.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: Bosskämpfe und Wurmreparatur veröffentlichen
 
 ### GIT-09 – Bosskämpfe und Wurmreparatur committen, pushen und mergen
 
@@ -24,7 +77,7 @@ Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ur
 - **Priorität:** Nicht festgelegt.
 - **Zuständige Person:** Nicht zugeordnet; Git-Ausführung und Dokumentation durch Codex.
 - **Abschlusskriterien:** Allgemeine Nutzerfreigabe dokumentiert, Umfang/Schutzdateien/Tests geprüft,58 Projektdateien sinnvoll committed/gepusht, PR mit erwartetem Head normal nach main gemergt; lokalen main synchronisiert und tatsächliche Ergebnisse nachgetragen. Keine Geheimnisse, ignorierten Daten oder neue Features veröffentlichen.
-- **Nachweis / nächster Schritt:** Ausdrückliche allgemeine Nutzerfreigabe vom28.10.2026 gemäss AGENTS.58 geprüfte Projektdateien als b9a59616a9db98e5d061c5ef15968e288311abe1 committed und auf feature/chaos-hydra-boss gepusht. [PR #12](https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/12) nach bestätigter Mergefähigkeit mit erwartetem Head normal gemergt:4b8093cd69a1d9f620f79d0f804516b55f4daf5f. Lokaler main per Fast-forward identisch zu origin/main; Mergeinhalt identisch zum Featurecommit, Arbeitsbaum vor Ergebnisnachtrag sauber. Vorhandene796/0 Tests,6921/0 Hydra-Art-,3859/0 Main-/6421/0 Recoverykontrollen und QUIT_PASS geprüft, unabhängiger Audit ohne Befund. Keine erneute Laufzeitsuite, keine zusätzlichen menschlichen Detailmethoden behauptet. GitHub meldete statuses=[]/workflow_runs=[], kein CI-Erfolg daraus abgeleitet. Reiner Ergebnisnachtrag zusätzlich auf main committen/pushen; neuer Animationsauftrag wird danach separat entwickelt.
+- **Nachweis / nächster Schritt:** Ausdrückliche allgemeine Nutzerfreigabe vom28.10.2026 gemäss AGENTS.58 geprüfte Projektdateien als b9a59616a9db98e5d061c5ef15968e288311abe1 committed und auf feature/chaos-hydra-boss gepusht. [PR #12](https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/12) nach bestätigter Mergefähigkeit mit erwartetem Head normal gemergt:4b8093cd69a1d9f620f79d0f804516b55f4daf5f. Lokaler main per Fast-forward identisch zu origin/main; Mergeinhalt identisch zum Featurecommit, Arbeitsbaum vor Ergebnisnachtrag sauber. Vorhandene796/0 Tests,6921/0 Hydra-Art-,3859/0 Main-/6421/0 Recoverykontrollen und QUIT_PASS geprüft, unabhängiger Audit ohne Befund. Keine erneute Laufzeitsuite, keine zusätzlichen menschlichen Detailmethoden behauptet. GitHub meldete statuses=[]/workflow_runs=[], kein CI-Erfolg daraus abgeleitet. Reiner Ergebnisnachtrag als968f7b313e5a587c89c152c46d34d76cf6530aa7 auf main committed/gepusht; HEAD=origin/main=Remote main bestätigt, Arbeitsbaum sauber. Neuer Animationsauftrag anschliessend separat begonnen.
 - **GitHub Issue:** Keiner verknüpft.
 
 ## Vorherige Aufträge: Chaos-Hydra und Maschinenwurm-Reparatur

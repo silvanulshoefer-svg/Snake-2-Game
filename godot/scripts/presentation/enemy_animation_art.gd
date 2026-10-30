@@ -134,7 +134,7 @@ static func draw_actor(v, enemy_id: String, a: Dictionary, seconds: float, state
 
 
 static func draw_effect(v, region: Dictionary, a: Dictionary, seconds: float) -> void:
-	var rect: Rect2 = region.rect
+	var rect: Rect2 = region.get("visual_rect", region.rect)
 	var center: Vector2 = rect.get_center()
 	var kind: String = String(region.get("effect_kind", ""))
 	var phase: String = String(region.get("phase", "active"))
@@ -199,7 +199,9 @@ static func draw_event(v, event: Dictionary, a: Dictionary) -> void:
 
 
 static func _spark(v, at: Vector2, world: String, color: Color, seconds: float, radius: float) -> void:
-	if radius <= 0.0:
+	# Vanishing lifecycle polygons can collapse to identical Float32 canvas
+	# points before their last transparent frame. Retire that invisible remnant.
+	if radius <= 0.01:
 		return
 	match world:
 		"classic":

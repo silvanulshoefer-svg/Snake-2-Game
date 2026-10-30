@@ -9,6 +9,7 @@ const Balance = preload("res://scripts/enemies/enemy_balance.gd")
 const LateArt = preload("res://scripts/presentation/late_enemy_art.gd")
 const EndgameArt = preload("res://scripts/presentation/endgame_enemy_art.gd")
 const Timeline = preload("res://scripts/presentation/enemy_animation_timeline.gd")
+const Motion = preload("res://scripts/presentation/enemy_motion.gd")
 const AnimationArt = preload("res://scripts/presentation/enemy_animation_art.gd")
 const BossArt = preload("res://scripts/presentation/machine_worm_art.gd")
 const WormBalance = preload("res://scripts/enemies/boss_balance.gd")
@@ -102,6 +103,8 @@ var _snapshot: Dictionary = {}
 var _appearance: Dictionary = {}
 var _background_id: String = "classic"
 var _animations = Timeline.new()
+var _motion = Motion.new()
+var _projectile_visuals: Array[Dictionary] = []
 var _boss_turns: Dictionary = {}
 var _boss_phase: int = 0
 var _boss_phase_age: float = 60.0
@@ -126,6 +129,7 @@ func present(snapshot: Dictionary, background_id: String) -> void:
 	if not hydra.is_empty():
 		_synchronize_hydra(hydra)
 		_animations.synchronize([])
+		_synchronize_motion()
 		queue_redraw()
 		return
 	_hydra_turns.clear()
@@ -138,12 +142,15 @@ func present(snapshot: Dictionary, background_id: String) -> void:
 		_boss_turns.clear()
 		_boss_phase = 0
 		_animations.synchronize(_actor_snapshots())
+	_synchronize_motion()
 	queue_redraw()
 
 
 func clear() -> void:
 	_snapshot.clear()
 	_animations.clear()
+	_motion.clear()
+	_projectile_visuals.clear()
 	_boss_turns.clear()
 	_boss_phase = 0
 	_boss_phase_age = 60.0
@@ -259,6 +266,7 @@ func _boss_angle(index: int) -> float:
 
 func set_animations_paused(value: bool) -> void:
 	_animations.paused = value
+	_motion.paused = value
 
 
 func play_collision_feedback(cells: Array[Vector2i]) -> void:
@@ -274,6 +282,7 @@ func play_food_feedback(cell: Vector2i) -> void:
 func animation_snapshot() -> Dictionary:
 	## Read-only diagnostics for pause, lifecycle and bounded-effects checks.
 	var result: Dictionary = _animations.diagnostic_snapshot()
+	result["motion"] = _motion.diagnostic_snapshot()
 	if not _hydra_state().is_empty():
 		result["hydra_turns"] = _hydra_turns.duplicate(true)
 		result["hydra_phase_age"] = _hydra_phase_age
@@ -291,6 +300,7 @@ func _process(delta: float) -> void:
 	if not is_finite(delta) or delta <= 0.0:
 		return
 	_animations.advance(delta)
+	_motion.advance(delta)
 	if not _hydra_state().is_empty():
 		_hydra_phase_age = minf(60.0, _hydra_phase_age + delta)
 		for turn in _hydra_turns.values():
@@ -308,7 +318,20 @@ func _process(delta: float) -> void:
 
 
 func geometry_snapshot() -> Array[Dictionary]:
-	## These are the very cell rectangles consumed by _draw, not collision rules.
+	## Grid geometry stays authoritative. The separate visual_* fields are used
+	## only by artwork; warning/danger frames continue using original rectangles.
+	var regions: Array[Dictionary] = _grid_geometry_snapshot()
+	for region in regions:
+		var pose: Dictionary = _motion.sample(String(region.get("visual_key", "")))
+		if pose.is_empty():
+			continue
+		region["visual_center"] = pose.center
+		region["visual_rect"] = pose.rect
+		region["visual_angle"] = pose.angle
+	return regions
+
+
+func _grid_geometry_snapshot() -> Array[Dictionary]:
 	var hydra: Dictionary = _hydra_state()
 	if not hydra.is_empty():
 		var hydra_regions: Array[Dictionary] = HydraArt.geometry(hydra)
@@ -340,6 +363,8 @@ func geometry_snapshot() -> Array[Dictionary]:
 		region["effect_kind"] = String(effect.get("kind", ""))
 		region["kind"] = "effect"
 		region["rect"] = _cell_rect(effect_cell)
+		if String(region.effect_kind) == "projectile":
+			region["visual_key"] = _projectile_effect_key(effect)
 		regions.append(region)
 	var actor_index: int = 0
 	for state in _actor_snapshots():
@@ -361,6 +386,130 @@ func geometry_snapshot() -> Array[Dictionary]:
 						"rect": _cell_rect(creature_cell), "state": creature,
 						"visual_key": Timeline.creature_key(visual_key, creature)})
 	return regions
+
+
+func _synchronize_motion() -> void:
+	var sources: Array[Dictionary] = []
+	_projectile_visuals.clear()
+	var actors: Array[Dictionary] = _actor_snapshots()
+	for index in range(actors.size()):
+		var state: Dictionary = actors[index]
+		if String(state.get("enemy_id", "")) != "projectile_hunter":
+			continue
+		var owner: String = Timeline.actor_key(state, index)
+		var shots: Array = state.get("projectiles", [])
+		var keys: Array[String] = _motion.projectile_keys(owner, shots,
+			float(state.get("time", 0.0)), Balance.PROJECTILE_STEP_SECONDS)
+		for shot_index in range(shots.size()):
+			var shot: Dictionary = shots[shot_index]
+			var cell: Vector2i = shot.get("cell", Vector2i(-1, -1))
+			if not _valid_cell(cell): continue
+			var direction: Vector2i = shot.get("direction", Vector2i.RIGHT)
+			var source: Dictionary = _motion_source(keys[shot_index], owner, cell,
+				Layout.cell_center(cell), _cell_rect(cell), Vector2(direction).angle(),
+				Balance.PROJECTILE_STEP_SECONDS, state)
+			source["clocked"] = state.has("time") and shot.has("remaining")
+			source["progress"] = clampf(1.0 - float(shot.get("remaining", Balance.PROJECTILE_STEP_SECONDS)) / Balance.PROJECTILE_STEP_SECONDS, 0.0, 1.0)
+			sources.append(source)
+			_projectile_visuals.append({"key": keys[shot_index], "cell": cell, "heading": direction})
+	for region in _grid_geometry_snapshot():
+		var kind: String = String(region.kind)
+		if kind == "actor":
+			var state: Dictionary = region.state
+			var enemy_id: String = String(state.get("enemy_id", ""))
+			var key: String = String(region.visual_key)
+			var duration: float = _movement_seconds(state)
+			if enemy_id == "shadow_snake":
+				var segments: Array = state.get("segments", [])
+				for segment_index in range(segments.size()):
+					var cell: Vector2i = segments[segment_index]
+					var heading: Vector2i = state.get("heading", Vector2i.RIGHT) if segment_index == 0 else Vector2i(segments[segment_index - 1]) - cell
+					var source: Dictionary = _motion_source("%s/segment/%d" % [key, segment_index], key,
+						cell, Layout.cell_center(cell), _cell_rect(cell), Vector2(heading).angle(), duration, state)
+					_apply_normal_clock(source, state, duration)
+					sources.append(source)
+				continue
+			var source: Dictionary = _motion_source(key, key, region.cell, region.actor_center,
+				region.body_rect, float(region.actor_angle), duration, state)
+			if bool(region.get("boss_segment", false)):
+				_apply_progress_clock(source, state, state)
+				source["turn_seconds"] = BossArt.TURN_SECONDS
+			elif bool(region.get("hydra_part", false)):
+				_apply_progress_clock(source, state if String(region.role) == "core" else region.part, state)
+			else:
+				_apply_normal_clock(source, state, duration)
+				source["continuous"] = enemy_id not in ["teleport", "gravity_core", "mine", "bomb", "laser", "poison"]
+			sources.append(source)
+		elif kind in ["creature", "projectile"]:
+			var unit: Dictionary = region.state
+			var hydra_unit: bool = String(region.visual_key).begins_with("chaos_hydra/")
+			var state: Dictionary = _hydra_state() if hydra_unit else _creature_owner(String(region.visual_key))
+			var fallback_duration: float = float(unit.get("duration", Balance.PROJECTILE_STEP_SECONDS)) if kind == "projectile" else Balance.SUMMONER_CREATURE_STEP_SECONDS
+			var duration: float = maxf(0.000000001, float(unit.get("move_seconds", fallback_duration)))
+			var heading: Vector2i = unit.get("heading", Vector2i.RIGHT)
+			var source: Dictionary = _motion_source(String(region.visual_key), String(region.visual_key),
+				region.cell, (region.rect as Rect2).get_center(), region.rect, Vector2(heading).angle(), duration, state)
+			var has_clock: bool = unit.has("move_left") or unit.has("move_progress") or (kind == "projectile" and unit.has("remaining"))
+			source["clocked"] = has_clock and state.has("time")
+			var left: float = float(unit.get("move_left", unit.get("remaining", duration))) if kind == "projectile" else float(unit.get("move_left", duration))
+			source["progress"] = clampf(float(unit.get("move_progress", 1.0 - left / duration)), 0.0, 1.0)
+			source["diagonal"] = kind == "projectile" and hydra_unit
+			source["continuous"] = String(unit.get("phase", "active")) == "active"
+			sources.append(source)
+	_motion.synchronize(sources)
+
+
+func _movement_seconds(state: Dictionary) -> float:
+	if state.has("move_seconds"): return maxf(0.000000001, float(state.move_seconds))
+	if state.has("step_seconds"): return maxf(0.000000001, float(state.step_seconds))
+	var parameters: Dictionary = Balance.parameters_for(String(state.get("enemy_id", "")))
+	# The last charged cell and the cooldown phase arrive in the same snapshot.
+	# All rammer translations still belong to its original short charge step.
+	var value: float = float(parameters.get("charge_step_seconds", Motion.TURN_SECONDS)) if String(state.get("enemy_id", "")) == "rammer" else float(parameters.get("step_seconds", Motion.TURN_SECONDS))
+	return maxf(0.000000001, value)
+
+
+func _motion_source(key: String, owner: String, cell: Vector2i, center: Vector2,
+		rect: Rect2, angle: float, duration: float, state: Dictionary) -> Dictionary:
+	return {"key": key, "owner": owner, "cell": cell, "center": center, "rect": rect,
+		"angle": angle, "duration": duration, "time": float(state.get("time", 0.0)),
+		"clocked": false, "continuous": true, "progress": 0.0}
+
+
+func _apply_normal_clock(source: Dictionary, state: Dictionary, duration: float) -> void:
+	var clock: Dictionary = state.get("_motion", {})
+	source["clocked"] = clock.has("left")
+	if String(state.get("phase", "")) in ["active", "charging"] and clock.has("left"):
+		source["progress"] = clampf(1.0 - float(clock.left) / duration, 0.0, 1.0)
+	if String(state.get("enemy_id", "")) == "rammer" and clock.has("left"):
+		if String(state.get("phase", "")) == "charging":
+			source["pose_progress"] = source.progress
+		elif String(state.get("phase", "")) == "cooldown":
+			source["progress"] = clampf((Balance.RAMMER_RECOVERY_SECONDS - float(clock.left)) / duration, 0.0, 1.0)
+	source["rescale"] = String(state.get("enemy_id", "")) == "shadow_snake"
+
+
+func _apply_progress_clock(source: Dictionary, clock: Dictionary, state: Dictionary) -> void:
+	source["duration"] = maxf(0.000000001, float(clock.get("move_seconds", source.duration)))
+	source["clocked"] = clock.has("move_progress") and state.has("time")
+	source["progress"] = clampf(float(clock.get("move_progress", 0.0)), 0.0, 1.0)
+	source["rescale"] = true
+	source["continuous"] = String(state.get("phase", "")) == "active"
+
+
+func _projectile_effect_key(effect: Dictionary) -> String:
+	for projectile in _projectile_visuals:
+		if projectile.cell == effect.get("cell") and projectile.heading == effect.get("heading", Vector2i.RIGHT):
+			return String(projectile.key)
+	return ""
+
+
+func _creature_owner(key: String) -> Dictionary:
+	var actors: Array[Dictionary] = _actor_snapshots()
+	for index in range(actors.size()):
+		if key.begins_with(Timeline.actor_key(actors[index], index) + "/creature/"):
+			return actors[index]
+	return {}
 
 
 func _visible_effects() -> Array[Dictionary]:
@@ -495,11 +644,15 @@ func _draw() -> void:
 	var seconds: float = _animations.seconds
 	var hydra: Dictionary = _hydra_state()
 	if not hydra.is_empty():
-		HydraArt.draw_boss(self, hydra, _appearance, seconds, geometry_snapshot(), _hydra_phase_age)
+		var regions: Array[Dictionary] = geometry_snapshot()
+		HydraArt.draw_boss(self, hydra, _appearance, seconds, regions, _hydra_phase_age)
+		_draw_boss_collision_corners(regions, hydra)
 		return
 	var boss: Dictionary = _boss_state()
 	if not boss.is_empty():
-		BossArt.draw_boss(self, boss, _appearance, seconds, geometry_snapshot(), _boss_phase_age)
+		var regions: Array[Dictionary] = geometry_snapshot()
+		BossArt.draw_boss(self, boss, _appearance, seconds, regions, _boss_phase_age)
+		_draw_boss_collision_corners(regions, boss)
 		return
 	var pulse: float = 0.5 + 0.5 * sin(seconds * 7.0)
 	var states: Array[Dictionary] = _actor_snapshots()
@@ -563,13 +716,24 @@ func _draw() -> void:
 		AnimationArt.draw_event(self, event, _appearance)
 
 
+func _draw_boss_collision_corners(regions: Array[Dictionary], state: Dictionary) -> void:
+	if String(state.get("phase", "")) != "active" or not bool(state.get("body_lethal", false)):
+		return
+	for region in regions:
+		if String(region.kind) != "actor": continue
+		var center: Vector2 = region.get("visual_center", region.actor_center)
+		if center.is_equal_approx(region.actor_center): continue
+		# A quiet raster cue exposes the current collision immediately while
+		# the unchanged authored hull glides towards it for at most one step.
+		_draw_corners((region.body_rect as Rect2).grow(-2.0), Color(DANGER, 0.75), 5.0, 1.0)
+
+
 func animated_actor_geometry(region: Dictionary) -> Dictionary:
-	## Only a small settling motion inside the *current* conservative envelope.
-	## Never interpolate between raster cells: a full-cell lag would put a lethal
-	## body behind its real collision. Fixed hazard frames always draw at once.
+	## Artwork follows the previous committed pose. Exact current-cell hazard
+	## frames are drawn separately, just as Snake collision stays raster-based.
 	if bool(region.get("boss_segment", false)):
-		return {"center": region.actor_center, "angle": region.get("visual_angle", region.actor_angle),
-			"scale": 1.0, "rect": region.actor_rect, "motion": {"seconds": _animations.seconds}}
+		return {"center": region.get("visual_center", region.actor_center), "angle": region.get("visual_angle", region.actor_angle),
+			"scale": 1.0, "rect": region.get("visual_rect", region.actor_rect), "motion": {"seconds": _animations.seconds}}
 	var state: Dictionary = region.state
 	var motion: Dictionary = _animations.sample(state, String(region.get("visual_key", "")))
 	var enemy_id: String = String(state.get("enemy_id", ""))
@@ -585,13 +749,29 @@ func animated_actor_geometry(region: Dictionary) -> Dictionary:
 		shift.y += float(motion.gait) * 0.16
 	elif enemy_id == "poison":
 		factor = 0.98 + (0.5 + float(motion.gait) * 0.5) * 0.02
-	var orientation := Transform2D(float(region.actor_angle), Vector2.ZERO).scaled(Vector2.ONE * scale_factor * factor)
+	var angle: float = float(region.get("visual_angle", region.actor_angle))
+	var footprint: Rect2 = region.get("visual_rect", region.body_rect)
+	if (region.body_cells as Array).size() > 1:
+		# A long actor may turn while its rectangular footprint changes aspect.
+		# Fit uniformly throughout that rotation; never shear existing designs.
+		var rotated: Rect2 = Transform2D(angle, Vector2.ZERO) * (region.local_body_bounds as Rect2)
+		scale_factor = minf(scale_factor, minf(maxf(1.0, footprint.size.x - 5.0) / rotated.size.x,
+			maxf(1.0, footprint.size.y - 5.0) / rotated.size.y))
+	var orientation := Transform2D(angle, Vector2.ZERO).scaled(Vector2.ONE * scale_factor * factor)
 	var relative_bounds: Rect2 = orientation * (region.local_body_bounds as Rect2)
-	var allowed: Rect2 = region.actor_rect
-	var center: Vector2 = Vector2(region.actor_center) + shift
+	var base_center: Vector2 = region.get("visual_center", region.actor_center)
+	# Idle settling stays within its moving artwork envelope. Enlarged hulls
+	# additionally stay in the interpolated footprint, and all art in the board.
+	var full_orientation := Transform2D(angle, Vector2.ZERO).scaled(Vector2.ONE * scale_factor)
+	var allowed: Rect2 = full_orientation * (region.local_body_bounds as Rect2)
+	allowed.position += base_center
+	if (region.body_cells as Array).size() > 1:
+		allowed = allowed.intersection(footprint.grow(-1.0))
+	allowed = allowed.intersection(Layout.BOARD_RECT)
+	var center: Vector2 = base_center + shift
 	center.x = clampf(center.x, allowed.position.x - relative_bounds.position.x, allowed.end.x - relative_bounds.end.x)
 	center.y = clampf(center.y, allowed.position.y - relative_bounds.position.y, allowed.end.y - relative_bounds.end.y)
-	return {"center": center, "angle": region.actor_angle, "scale": scale_factor * factor,
+	return {"center": center, "angle": angle, "scale": scale_factor * factor,
 		"rect": Rect2(center + relative_bounds.position, relative_bounds.size), "motion": motion}
 
 
@@ -601,6 +781,7 @@ func _draw_animated_actor(region: Dictionary) -> void:
 	var pose: Dictionary = animated_actor_geometry(region)
 	state["_visual"] = pose.motion
 	if enemy_id == "shadow_snake":
+		_apply_shadow_pose(state, String(region.visual_key))
 		LateArt.draw_shadow(self, state, _appearance)
 		return
 	draw_set_transform(pose.center, float(pose.angle), Vector2.ONE * float(pose.scale))
@@ -610,6 +791,27 @@ func _draw_animated_actor(region: Dictionary) -> void:
 	else:
 		_draw_actor(String(_appearance.design), _animations.seconds, state)
 	draw_set_transform(Vector2.ZERO)
+
+
+func _apply_shadow_pose(state: Dictionary, key: String) -> void:
+	var centers: Array[Vector2] = []
+	var angles: Array[float] = []
+	var segments: Array = state.get("segments", [])
+	for index in range(segments.size()):
+		var pose: Dictionary = _motion.sample("%s/segment/%d" % [key, index])
+		centers.append(pose.get("center", Layout.cell_center(segments[index])))
+		var heading: Vector2i = state.get("heading", Vector2i.RIGHT) if index == 0 else Vector2i(segments[index - 1]) - Vector2i(segments[index])
+		angles.append(float(pose.get("angle", Vector2(heading).angle())))
+	var path := PackedVector2Array()
+	for index in range(centers.size()):
+		path.append(centers[index])
+		if index + 1 < centers.size():
+			var corner: Vector2 = Layout.cell_center(segments[index + 1])
+			if not corner.is_equal_approx(centers[index]) and not corner.is_equal_approx(centers[index + 1]):
+				path.append(corner)
+	state["_visual_segment_centers"] = centers
+	state["_visual_segment_angles"] = angles
+	state["_visual_segment_path"] = path
 
 
 func _effect_color(kind: String) -> Color:

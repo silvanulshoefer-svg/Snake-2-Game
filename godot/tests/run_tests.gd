@@ -22,14 +22,15 @@ func _run() -> void:
 			"res://tests/test_boss_app.gd", "res://tests/test_machine_worm_art.gd",
 			"res://tests/test_chaos_hydra.gd", "res://tests/test_hydra_app.gd",
 			"res://tests/test_chaos_hydra_art.gd", "res://tests/test_worm_navigation.gd",
-			"res://tests/test_worm_recovery_app.gd"]:
+			"res://tests/test_worm_recovery_app.gd", "res://tests/test_enemy_motion.gd",
+			"res://tests/test_enemy_motion_app.gd"]:
 		var script = load(path)
 		if script == null or not script.can_instantiate():
 			failures.append("Test suite could not be loaded: " + path)
 			continue
 		var suite = script.new()
 		var result: Dictionary
-		if path.ends_with("test_app.gd") or path.ends_with("test_presentation.gd") or path.ends_with("test_environment.gd") or path.ends_with("test_themed_skins.gd") or path.ends_with("test_roguelike_app.gd") or path.ends_with("test_mode_selection.gd") or path.ends_with("test_enemy_app.gd") or path.ends_with("test_advanced_enemy_app.gd") or path.ends_with("test_late_enemy_app.gd") or path.ends_with("test_endgame_enemy_app.gd") or path.ends_with("test_round_tools.gd") or path.ends_with("test_arcade_app.gd") or path.ends_with("test_arcade_ui.gd") or path.ends_with("test_enemy_animation.gd") or path.ends_with("test_boss_app.gd") or path.ends_with("test_machine_worm_art.gd") or path.ends_with("test_hydra_app.gd") or path.ends_with("test_chaos_hydra_art.gd") or path.ends_with("test_worm_recovery_app.gd"):
+		if path.get_file().begins_with("test_enemy_motion") or path.ends_with("test_app.gd") or path.ends_with("test_presentation.gd") or path.ends_with("test_environment.gd") or path.ends_with("test_themed_skins.gd") or path.ends_with("test_roguelike_app.gd") or path.ends_with("test_mode_selection.gd") or path.ends_with("test_enemy_app.gd") or path.ends_with("test_advanced_enemy_app.gd") or path.ends_with("test_late_enemy_app.gd") or path.ends_with("test_endgame_enemy_app.gd") or path.ends_with("test_round_tools.gd") or path.ends_with("test_arcade_app.gd") or path.ends_with("test_arcade_ui.gd") or path.ends_with("test_enemy_animation.gd") or path.ends_with("test_boss_app.gd") or path.ends_with("test_machine_worm_art.gd") or path.ends_with("test_hydra_app.gd") or path.ends_with("test_chaos_hydra_art.gd") or path.ends_with("test_worm_recovery_app.gd"):
 			result = await suite.run(self)
 		else:
 			result = suite.run()

@@ -282,22 +282,29 @@ static func draw_shadow(v, state: Dictionary, a: Dictionary) -> void:
 	var visual: Dictionary = state.get("_visual", {})
 	var seconds: float = float(visual.get("seconds", state.get("time", 0.0)))
 	var feeding: float = float(visual.get("feeding", 0.0))
-	# Draw every connection along the centreline; corners remain inside the
-	# union of the two adjacent occupied cells, including bent snakes.
-	for index in range(segments.size() - 1):
-		var start: Vector2 = Layout.cell_center(segments[index])
-		var end: Vector2 = Layout.cell_center(segments[index + 1])
+	var centers := PackedVector2Array(state.get("_visual_segment_centers", []))
+	if centers.size() != segments.size():
+		centers.clear()
+		for cell in segments: centers.append(Layout.cell_center(cell))
+	var path := PackedVector2Array(state.get("_visual_segment_path", centers))
+	var angles: Array = state.get("_visual_segment_angles", [])
+	# Follow the same actual grid corners as the player snake, including a
+	# corner between moving centres. Geometry and collision cells stay intact.
+	for index in range(path.size() - 1):
+		var start: Vector2 = path[index]
+		var end: Vector2 = path[index + 1]
 		v.draw_line(start, end, INK, 19.5, true)
 		v.draw_line(start, end, RIM, 17.5, true)
 		v.draw_line(start, end, body, 16.0, true)
 	for index in range(segments.size() - 1, -1, -1):
 		var cell: Vector2i = segments[index]
 		var heading: Vector2i = state.get("heading", Vector2i.RIGHT) if index == 0 else segments[index - 1] - cell
-		# A travelling muscle ripple changes the anatomy inside each occupied
-		# cell. Neither segment centres nor the centreline ever leave the model.
+		# The existing muscle ripple follows the sampled segment centre; its
+		# angle changes independently of the authoritative raster direction.
 		var wave: float = sin(seconds * 7.2 - index * 0.85)
 		var body_scale: float = 0.97 + (wave * 0.5 + 0.5) * 0.025
-		v.draw_set_transform(Layout.cell_center(cell), Vector2(heading).angle(), Vector2.ONE * body_scale)
+		var angle: float = float(angles[index]) if index < angles.size() else Vector2(heading).angle()
+		v.draw_set_transform(centers[index], angle, Vector2.ONE * body_scale)
 		if index == segments.size() - 1 and index > 0:
 			_poly(v, [Vector2(11, -7), Vector2(11, 7), Vector2(-10, 0)], body)
 		elif index == 0:
@@ -385,7 +392,7 @@ static func draw_attack(v, rect: Rect2, cell: Vector2i, active: bool, pulse: flo
 
 
 static func draw_effect(v, region: Dictionary, pulse: float, a: Dictionary, seconds: float = 0.0) -> void:
-	var center: Vector2 = region.rect.get_center()
+	var center: Vector2 = (region.get("visual_rect", region.rect) as Rect2).get_center()
 	var kind: String = region.get("effect_kind", region.get("kind", ""))
 	if kind == "projectile":
 		var along := Vector2(region.get("heading", Vector2i.RIGHT)).normalized()
