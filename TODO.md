@@ -19,13 +19,14 @@ Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ur
 
 ### GIT-14 – Geprüfte Power-ups committen, pushen und mergen
 
-- [ ] **Status:** In Bearbeitung
+- [x] **Status:** Abgeschlossen
 - **Beschreibung:** Den geprüften aktuellen Stand mit Schutzschild, Wandportal, Glück, Goldapfel und Apfelmagnet samt Tests/Dokumentation veröffentlichen.
 - **Priorität:** Nicht festgelegt.
 - **Zuständige Person:** Nicht zugeordnet; Gitprüfung und Ausführung durch Codex.
 - **Abschlusskriterien:** Genau geprüften Umfang committen und pushen, PR nach main ohne Forcepush mergen; Inhalt, finalen Gitstatus und Remote-Synchronität prüfen; tatsächliche SHAs/PR dokumentieren.
-- **Tests / Probleme / nächster Schritt:** Vorhandene finale Gesamtsuite 1121/0 in 51 Suiten, Exit 0; native Bilder und Leistungsgrenzen dokumentiert. Aktueller Audit ohne Befund, HEAD und origin/main identisch ce2693e. Keine neuen Codeänderungen oder umfangreichen Testläufe. Bekannter SHOP-06-Warnbefund bleibt. Nutzerfreigabe «commit push and merge» dokumentiert; PU-04/LUCK-04 für allgemeine Abnahme abgeschlossen. Commit/Push/PR/Merge folgen.
+- **Tests / Probleme / nächster Schritt:** 48 geprüfte Dateien in da34ea435d8022537d27e0e2ab13007b9764cfff committet und gepusht; PR #17 nach Head-/Base-/Mergefähigkeitsprüfung normal gemergt, Merge 6f9935bf777d236905ab99b8e6ee108fd7f7ecd6. Lokaler main per Fast-forward synchronisiert; vollständige Inhaltsgleichheit mit Featurecommit und sauberer Arbeitsbaum vor Ergebnisnachtrag bestätigt. GitHub statuses=[]/workflow_runs=[], keine CI-Erfolge behauptet. Allgemeine Nutzerfreigabe dokumentiert; vorhandene 1121/0-Tests und bekannte SHOP-06-Grenzen unverändert. Ergebnisnachtrag nur TODO/JOURNAL zusätzlich committen/pushen; finalen sauberen synchronen Zustand prüfen.
 - **GitHub Issue:** Keiner verknüpft.
+
 
 ## 0. Aktueller Auftrag: Glück, Goldapfel und Apfelmagnet
 
