@@ -39,12 +39,12 @@ Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ur
 
 ### GIT-12 – Pythonbereinigung committen, pushen und mergen
 
-- [ ] **Status:** In Bearbeitung
+- [x] **Status:** Abgeschlossen
 - **Beschreibung:** Geprüfte Bereinigung auf ausdrücklichen Nutzerauftrag «commit push und merge» veröffentlichen.
 - **Priorität:** Nicht festgelegt.
 - **Zuständige Person:** Nicht zugeordnet; Git-Ausführung durch Codex.
 - **Abschlusskriterien:** Ausschliesslich geprüfte Löschungen/Dokumentationsänderungen committen, Featurebranch pushen, PR mit geprüftem Head normal nach main mergen und finalen Gitstatus synchron/sauber bestätigen. Tatsächliche Ergebnisse im Journal festhalten.
-- **Tests / Probleme / nächster Schritt:** Eigener Branch chore/remove-python-prototype, Ausgang2f30f00adae34ff36809e728f038803c3c254e4a=origin/main. Gitauftrag gilt als ausdrückliche Freigabe dieser Bereinigung; keine zusätzliche allgemeine Bestätigung nötig. Laufende technische Abschlussprüfung zuerst auswerten; keine Issueerstellung beauftragt.
+- **Tests / Probleme / nächster Schritt:**29 geprüfte Pfade als5bc45cec746f3ad97d8ba3e7e8499febe74b9b3a committed/gepusht; [PR #15](https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/15) mit erwartetem Head normal gemergt:e40b4a04c5326bc48426a99fc52c629d13c0d623. main per Fast-forward synchronisiert, Inhalt identisch zur getesteten Bereinigung und Arbeitsbaum vor Ergebnisnachtrag sauber.959/0/43Godotsuiten,281geschützte Dateien/113Godot-Skripte und persönliche DB unverändert. GitHub statuses=[]/workflow_runs=[], kein CI-Erfolg behauptet. Ergebnis in TODO/JOURNAL dokumentiert, finale Synchronisierung nach dessen Veröffentlichung prüfen. Keine kritischen Blocker; bekannte alte Diagnosen separat offen.
 - **GitHub Issue:** Keiner verknüpft.
 
 ## Vorheriger Auftrag: Shop und Gegneranpassungen veröffentlichen
