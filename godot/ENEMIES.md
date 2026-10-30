@@ -1,5 +1,7 @@
 # Gegner – aktueller Stand 27.10.2026
 
+**Schild-/Portalintegration (PU-01 bis PU-04,30.10.2026):** Tödliche Körper-/Angriffsflächen bleiben unverändert. Der Controller kann einen Treffer durch den gekauften Schild abfangen; ein Wandportal prüft das Ziel weiterhin auf diese Gefahren. Director und beide Boss-Ticks erhalten nur einen optionalen Schutzkontaktparameter, damit bereits abgefangener Kontakt nicht die restliche Gegner-/Bosszeit vorzeitig abbricht. Ohne Schild bleibt der Standardpfad erhalten; Phasen, Angriffe, Warnzeiten, KI und Balancewerte bleiben gleich. Details und Kollisionspriorität in [SHOP.md](SHOP.md), Nachweise in [TESTING.md](TESTING.md).
+
 **Nutzerfreigabe28.10.2026:** Allgemeine Prüfung/Zufriedenheit mit beiden Bossen einschliesslich Wurmreparatur durch «commit push and merge» gemäss AGENTS bestätigt (BOSS-04/HYDRA-04/WORM-03, Veröffentlichung GIT-09). Keine konkreten Personen/Geräte/Dauer/Einzelmethoden mitgeteilt. Die nachfolgenden damaligen offenen Abnahmestände bleiben als Verlauf erhalten.
 
 **Neues Präsentations-Redesign:** Alle 18 Typen/108 Weltformen besitzen individuelle pausierbare Animationen, endliche Spawn-/Verschwinde- und Kollisionsakzente. Mechaniken, Körperzellen, Warnzeiten und Parameter sind unverändert. Architektur und Animationstabelle: [GRAPHICS.md](GRAPHICS.md). Allgemeine Nutzerfreigabe durch «commit, push and merge» am27.10.2026 (ARC-05/GIT-08); konkrete manuelle Einzelmethoden wurden nicht mitgeteilt. Die nachfolgende historische Freigabe betrifft den vorherigen Stand.

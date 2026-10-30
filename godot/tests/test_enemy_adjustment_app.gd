@@ -4,6 +4,7 @@ extends RefCounted
 
 const Main = preload("res://scenes/main.tscn")
 const Definition = preload("res://scripts/powerups/power_up_definition.gd")
+const PowerUps = preload("res://scripts/powerups/power_up_manager.gd")
 const Schedule = preload("res://scripts/roguelike/round_schedule.gd")
 const Catalog = preload("res://scripts/data/enemy_appearance_catalog.gd")
 
@@ -204,6 +205,9 @@ func test_normal_apple_after_fake_still_grows_and_credits_once() -> void:
 
 
 func _register_shop_fixture(app, price: int) -> void:
+	# This isolated price fixture owns slot zero; production products are tested
+	# separately and must not change the intended wallet-affordability boundary.
+	app.power_up_manager = PowerUps.new(13)
 	var definition = Definition.new()
 	definition.id = &"fake_penalty_shop_fixture"
 	definition.display_name = "Isolierter Wallet-Test"

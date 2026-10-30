@@ -16,6 +16,7 @@ const BossBalance = preload("res://scripts/enemies/boss_balance.gd")
 const HydraBalance = preload("res://scripts/enemies/hydra_balance.gd")
 const ControlEffects = preload("res://scripts/roguelike/control_effects.gd")
 const PowerUpManager = preload("res://scripts/powerups/power_up_manager.gd")
+const AppleFlight = preload("res://scripts/roguelike/apple_flight.gd")
 # ROUND_TEST_TOOLS: temporary helper; remove this preload and the action hook.
 const RoundTestTools = preload("res://scripts/dev/round_test_tools.gd")
 const STEP_SECONDS := {"easy": 0.18, "normal": 0.12, "hard": 0.075}
@@ -40,6 +41,7 @@ var preferences = PreferencesScript.new()
 var round_manager = RoundManagerScript.new()
 var enemy_director = EnemyDirectorScript.new()
 var power_up_manager = PowerUpManager.new()
+var apple_flight = AppleFlight.new()
 var enemy_view
 var _enemy_food_random := RandomNumberGenerator.new()
 var mode: String = "classic"
@@ -87,6 +89,7 @@ var _shop_exit_session: int = -1
 
 func _ready() -> void:
 	_enemy_food_random.randomize()
+	power_up_manager.register_run_power_ups()
 	enemy_view = EnemyViewScript.new()
 	enemy_view.name = "Enemies"
 	board_view.add_child(enemy_view)
@@ -237,6 +240,7 @@ func context() -> Dictionary:
 	data.merge(round_manager.snapshot())
 	if mode == "roguelike":
 		data["shop"] = power_up_manager.shop_snapshot()
+		data["abilities"] = power_up_manager.ability_snapshot()
 	if _is_boss_round():
 		var boss_phase: int = 1 if round_manager.remaining_seconds > 40.0 else (2 if round_manager.remaining_seconds > 20.0 else 3)
 		data.merge({"boss_name": "CHAOS-HYDRA" if _is_hydra_round() else "MASCHINENWURM", "boss_phase": boss_phase,
@@ -272,6 +276,8 @@ func _refresh_ui() -> void:
 	_round_hud_signature = ""
 
 func _open_screen(next: String, preserve_motion: bool = false) -> void:
+	if next not in ["playing", "pause"]:
+		_cancel_apple_flight()
 	screen = next
 	if not preserve_motion:
 		elapsed = 0.0
@@ -297,6 +303,7 @@ func _start_round() -> void:
 	_reset_power_up_run()
 	mode = "classic"
 	round_manager.reset()
+	rules.golden_chance = 0.0
 	rules.start_round()
 	saved = false
 	menus.reset_feedback()
@@ -313,6 +320,8 @@ func _start_roguelike_round() -> void:
 	# The run owns its wallet; the unchanged Snake model owns each fresh board.
 	_clear_enemy_status()
 	_clear_boss_presentation()
+	_cancel_apple_flight()
+	rules.golden_chance = power_up_manager.golden_apple_chance()
 	rules.start_round()
 	enemy_director.player_step_seconds = step_seconds()
 	enemy_director.start_round(round_manager.round_number, rules)
@@ -320,6 +329,7 @@ func _start_roguelike_round() -> void:
 	saved = false
 	menus.reset_feedback()
 	board_view.reset_visuals(rules)
+	_present_power_ups()
 	if _is_boss_round():
 		boss_intro_remaining = _boss_intro_seconds()
 		rules.clear_turns()
@@ -350,6 +360,7 @@ func _begin_boss_fight() -> void:
 	enemy_director.begin_boss_fight(rules)
 	_ensure_enemy_safe_food()
 	board_view.reset_visuals(rules)
+	_present_power_ups()
 	_open_screen("playing")
 
 func _restart_current_mode() -> void:
@@ -370,6 +381,7 @@ func _main_menu() -> void:
 	_open_screen("main")
 
 func _reset_power_up_run() -> void:
+	_cancel_apple_flight()
 	_shop_closing = false
 	_shop_exit_session = -1
 	power_up_manager.reset_run()
@@ -685,6 +697,7 @@ func _advance_roguelike(seconds: float) -> void:
 		return
 	if not is_finite(seconds) or seconds <= 0.0:
 		return
+	rules.golden_chance = power_up_manager.golden_apple_chance()
 	_apply_enemy_status()
 	# The clock consumes full real time. Movement and enemy attacks retain the
 	# one-step hitch cap; web hold/immunity also consume the real-time remainder.
@@ -693,9 +706,9 @@ func _advance_roguelike(seconds: float) -> void:
 	var moved: bool = false
 	var gravity_in_frame: bool = gravity_active
 	if enemy_director.hits_snake(rules.snake.cells):
-		_fail_from_enemy()
-		return
+		if _fail_from_enemy(): return
 	_apply_enemy_pickups()
+	_try_claim_magnet_food()
 	while consumed < simulation:
 		var slice: float = minf(simulation - consumed, round_manager.remaining_seconds)
 		if not moved and not control_effects.movement_stopped():
@@ -706,8 +719,10 @@ func _advance_roguelike(seconds: float) -> void:
 			slice = minf(slice, frost_remaining)
 		if web_remaining > 0.0:
 			slice = minf(slice, web_remaining)
+		slice = minf(slice, power_up_manager.next_effect_boundary())
 		if slice > 0.0:
 			var was_stopped: bool = control_effects.movement_stopped()
+			_advance_power_up_time(slice)
 			round_manager.advance_time(slice)
 			consumed += slice
 			# At exactly 00:00 the completed round owns the boundary.
@@ -718,15 +733,14 @@ func _advance_roguelike(seconds: float) -> void:
 			_advance_enemy_status(slice)
 			enemy_director.player_step_seconds = step_seconds()
 			var previous_food: Vector2i = rules.food
-			var events: Dictionary = enemy_director.advance_time(slice, rules, _round_elapsed_seconds(), was_stopped)
+			var events: Dictionary = enemy_director.advance_time(slice, rules, _round_elapsed_seconds(), was_stopped, power_up_manager.can_absorb("enemy"))
 			if bool(events.get("food_stolen", false)):
 				_present_enemies()
 				enemy_view.play_food_feedback(previous_food)
-				_relocate_enemy_food()
+				_relocate_enemy_food(true)
 			_ensure_enemy_safe_food()
 			if bool(events.get("lethal", false)) or enemy_director.hits_snake(rules.snake.cells):
-				_fail_from_enemy()
-				return
+				if _fail_from_enemy(): return
 			_apply_enemy_pickups()
 			_apply_enemy_status()
 		if not moved and not control_effects.movement_stopped() and elapsed + 0.000000001 >= movement_step_seconds():
@@ -734,11 +748,22 @@ func _advance_roguelike(seconds: float) -> void:
 			moved = true
 			var previous: Array[Vector2i] = rules.snake.cells.duplicate()
 			var old_score: int = rules.score
-			control_effects.step(rules)
+			var step_result: Dictionary = control_effects.step(rules, {
+				"wall_portal": power_up_manager.portal_available(),
+				"self_protection": power_up_manager.can_absorb("self")})
+			if bool(step_result.get("portal_used", false)):
+				power_up_manager.use_portal()
+				board_view.play_portal(step_result["from"], step_result["to"], rules.snake.direction)
+			if bool(step_result.get("self_blocked", false)):
+				var shield_hit: Dictionary = power_up_manager.absorb_collision("self")
+				if bool(shield_hit.get("consumed", false)): board_view.play_shield_effect("hit")
 			_ensure_enemy_safe_food()
-			board_view.advance_step(previous, rules)
+			if bool(step_result.get("self_blocked", false)):
+				board_view.hold_grid_pose(rules)
+			else:
+				board_view.advance_step(previous, rules, int(step_result.get("apple_value", 0)))
 			if rules.score == old_score + 1:
-				round_manager.collect_apple()
+				round_manager.collect_apple(int(step_result.get("apple_value", 1)))
 				menus.pulse_score()
 			if rules.phase == RulesScript.Phase.GAME_OVER:
 				round_manager.fail_run()
@@ -748,8 +773,7 @@ func _advance_roguelike(seconds: float) -> void:
 				board_view.start_death(death_duration)
 				return
 			if enemy_director.hits_snake(rules.snake.cells):
-				_fail_from_enemy()
-				return
+				if _fail_from_enemy(): return
 			_apply_enemy_pickups()
 			_apply_enemy_status()
 		elif slice <= 0.0:
@@ -759,6 +783,7 @@ func _advance_roguelike(seconds: float) -> void:
 			# Entering a faster field after the frame's one allowed Snake step
 			# must not bank multiple future steps during a slow/stalled frame.
 			elapsed = minf(elapsed, movement_step_seconds())
+	_advance_power_up_time(minf(maxf(0.0, seconds - consumed), round_manager.remaining_seconds))
 	round_manager.advance_time(maxf(0.0, seconds - consumed))
 	if _finish_timed_round():
 		return
@@ -766,8 +791,54 @@ func _advance_roguelike(seconds: float) -> void:
 	# still consumes the full active time counted by the round clock.
 	control_effects.advance_web_time(maxf(0.0, seconds - consumed))
 	enemy_director.synchronize_round_time(_round_elapsed_seconds(), rules)
+	_advance_magnet(minf(seconds, 0.10))
 	_update_round_hud()
 	_present_enemies()
+	_present_power_ups()
+
+
+func _advance_power_up_time(seconds: float) -> void:
+	if power_up_manager.advance_gameplay(seconds):
+		board_view.play_shield_effect("recharge")
+
+
+func _present_power_ups() -> void:
+	board_view.set_power_up_state(power_up_manager.ability_snapshot() if mode == "roguelike" else {})
+
+
+func _try_claim_magnet_food() -> void:
+	if apple_flight.active or rules.food_in_flight or rules.food == Vector2i(-1, -1): return
+	var radius: float = power_up_manager.magnet_radius()
+	if radius <= 0.0 or Vector2(rules.food).distance_to(Vector2(rules.snake.head)) > radius: return
+	var claimed: Dictionary = rules.claim_food()
+	if claimed.is_empty(): return
+	var origin: Vector2 = Layout.BOARD_RECT.position + (Vector2(claimed.cell) + Vector2(0.5, 0.5)) * Layout.CELL_SIZE
+	apple_flight.start(origin, bool(claimed.golden))
+	board_view.set_apple_flight(apple_flight.snapshot())
+
+
+func _advance_magnet(seconds: float) -> void:
+	if screen != "playing" or rules.phase != RulesScript.Phase.RUNNING: return
+	board_view.present(rules, elapsed / movement_step_seconds())
+	_try_claim_magnet_food()
+	if not apple_flight.active: return
+	var head: Vector2 = board_view.visual_positions()[0]
+	var golden: bool = apple_flight.golden
+	if apple_flight.advance(seconds, head, Layout.CELL_SIZE, movement_step_seconds()):
+		var value: int = rules.collect_claimed_food()
+		if value > 0:
+			round_manager.collect_apple(value)
+			board_view.play_apple_collection(golden)
+			menus.pulse_score()
+			_ensure_enemy_safe_food()
+	board_view.set_apple_flight(apple_flight.snapshot())
+	board_view.present(rules, elapsed / movement_step_seconds())
+
+
+func _cancel_apple_flight() -> void:
+	apple_flight.reset()
+	rules.cancel_food_flight()
+	if is_instance_valid(board_view): board_view.set_apple_flight({})
 
 func _round_elapsed_seconds() -> float:
 	return round_manager.Schedule.duration_for(round_manager.round_number) - round_manager.remaining_seconds
@@ -800,22 +871,28 @@ func _apply_enemy_pickups() -> void:
 		_update_round_hud()
 
 func _ensure_enemy_safe_food() -> void:
-	if rules.phase == RulesScript.Phase.WON:
+	if rules.phase == RulesScript.Phase.WON or rules.food_in_flight:
 		return
 	if rules.food == Vector2i(-1, -1) or enemy_director.reserved_cells().has(rules.food):
 		_relocate_enemy_food()
 
-func _relocate_enemy_food() -> void:
+func _relocate_enemy_food(new_apple: bool = false) -> void:
+	if rules.food_in_flight: return
 	var occupied: Array[Vector2i] = rules.snake.cells.duplicate()
 	occupied.append_array(enemy_director.reserved_cells())
 	var free: Array[Vector2i] = rules.board.free_cells(occupied)
 	# If an almost full board has no safe food cell, wait for a free cell on
 	# the next active tick. Enemy occupancy never grants a false full-board win.
-	rules.food = free[_enemy_food_random.randi_range(0, free.size() - 1)] if not free.is_empty() else Vector2i(-1, -1)
+	rules.place_food(free, new_apple or rules.food == Vector2i(-1, -1))
 
-func _fail_from_enemy() -> void:
+func _fail_from_enemy() -> bool:
 	if screen != "playing" or mode != "roguelike":
-		return
+		return false
+	var shield_hit: Dictionary = power_up_manager.absorb_collision("enemy")
+	if bool(shield_hit.get("blocked", false)):
+		if bool(shield_hit.get("consumed", false)): board_view.play_shield_effect("hit")
+		_present_power_ups()
+		return false
 	var impacts: Array[Vector2i] = []
 	for segment in rules.snake.cells:
 		var one_cell: Array[Vector2i] = [segment]
@@ -831,6 +908,7 @@ func _fail_from_enemy() -> void:
 	enemy_view.play_collision_feedback(impacts)
 	board_view.present(rules, 1.0)
 	board_view.start_death(death_duration)
+	return true
 
 func _clear_enemies() -> void:
 	_clear_enemy_status()
@@ -901,7 +979,7 @@ func _update_round_hud() -> void:
 	if _is_boss_round():
 		menus.update_round_hud(data)
 		return
-	var signature: String = "%s/%s/%s/%s" % [data["round_number"], data["time_text"], data["round_apples"], data["balance"]]
+	var signature: String = "%s/%s/%s/%s/%s" % [data["round_number"], data["time_text"], data["round_apples"], data["balance"], str(data.get("abilities", {}))]
 	if signature != _round_hud_signature:
 		_round_hud_signature = signature
 		menus.update_round_hud(data)

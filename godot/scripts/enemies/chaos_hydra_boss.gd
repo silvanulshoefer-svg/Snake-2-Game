@@ -146,14 +146,14 @@ func set_round_elapsed_seconds(seconds: float) -> void:
 	_refresh_boundary()
 
 
-func advance_time(delta: float, rules) -> Dictionary:
+func advance_time(delta: float, rules, protected_contact: bool = false) -> Dictionary:
 	var result: Dictionary = {"lethal": false, "food_stolen": false}
 	if not _fight_started or phase == "finished" or not is_finite(delta) or delta <= 0.0:
 		return result
 	# A later expiry must never erase contact already present at this boundary.
 	if hits_snake(rules.snake.cells):
 		result["lethal"] = true
-		return result
+		if not protected_contact: return result
 	_in_operation = true
 	_escape_budget_remaining = Balance.ESCAPE_FRAME_SEARCH_LIMIT
 	time += delta
@@ -175,13 +175,13 @@ func advance_time(delta: float, rules) -> Dictionary:
 	elif phase == "active":
 		# Each call crosses at most one existing boundary for a moving unit.
 		# Fresh warnings/shots retain their entire duration even after a hitch.
-		result["lethal"] = _tick_projectiles(delta, rules)
+		result["lethal"] = _tick_projectiles(delta, rules) or bool(result["lethal"])
 		result["lethal"] = _tick_summons(delta, rules) or bool(result["lethal"])
-		if not bool(result["lethal"]):
+		if not bool(result["lethal"]) or protected_contact:
 			_tick_attacks(delta, rules)
 			_tick_movement(delta, rules)
-			result["lethal"] = hits_snake(rules.snake.cells)
-		if not bool(result["lethal"]):
+			result["lethal"] = hits_snake(rules.snake.cells) or bool(result["lethal"])
+		if not bool(result["lethal"]) or protected_contact:
 			_attack_left = maxf(0.0, _attack_left - delta)
 			if _attack_left <= EPSILON:
 				_coordinate_attack(rules)

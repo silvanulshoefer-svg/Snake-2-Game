@@ -103,6 +103,8 @@ func update_offer(data: Dictionary, index: int) -> void:
 	var empty: bool = str(offer.get("id", "")).is_empty()
 	var style: Dictionary = rarity_style()
 	_slot_label.text = "ANGEBOT %02d" % (slot + 1)
+	if not empty:
+		_slot_label.text += " · STUFE %d → %d" % [int(offer.get("level", 0)), mini(int(offer.get("level", 0)) + 1, int(offer.get("max_level", 1)))]
 	_rarity_label.text = "" if empty else str(style.label)
 	_rarity_label.add_theme_color_override("font_color", style.color)
 	_name_label.text = "Kein Angebot" if empty else str(offer.get("name", ""))

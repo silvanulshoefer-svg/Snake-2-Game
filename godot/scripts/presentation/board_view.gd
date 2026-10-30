@@ -7,6 +7,8 @@ signal death_finished
 const Catalog = preload("res://scripts/data/appearance_catalog.gd")
 const Background = preload("res://scripts/presentation/board_background.gd")
 const Art = preload("res://scripts/presentation/snake_art.gd")
+const AbilityArt = preload("res://scripts/presentation/ability_art.gd")
+const AppleArt = preload("res://scripts/presentation/collectible_apple_art.gd")
 const Layout = preload("res://scripts/presentation/board_layout.gd")
 const BOARD_RECT := Layout.BOARD_RECT
 const CELL_SIZE := Layout.CELL_SIZE
@@ -40,6 +42,9 @@ var _current: Array[Vector2i] = []
 var _cells: Array[Vector2i] = []
 var _direction := Vector2i.RIGHT
 var _food := Vector2i(-1, -1)
+var _food_golden: bool = false
+var _apple_flight: Dictionary = {}
+var _apple_collections: Array[Dictionary] = []
 var _alpha: float = 1.0
 var _heading_from: float = 0.0
 var _heading_to: float = 0.0
@@ -56,6 +61,10 @@ var _ribbon_mesh: ArrayMesh
 var _pattern_batch: MultiMesh
 var _pattern_mesh: ArrayMesh
 var _environment_weights: Dictionary = {}
+var _ability_state: Dictionary = {}
+var _ability_events: Array[Dictionary] = []
+var _ability_seconds: float = 0.0
+var _portal_ribbon_meshes: Array[ArrayMesh] = []
 
 
 func _init() -> void:
@@ -116,6 +125,7 @@ func reset_visuals(rules) -> void:
 	_heading_from = Vector2(_direction).angle()
 	_heading_to = _heading_from
 	_food = rules.food
+	_food_golden = rules.food_golden
 	_alpha = 1.0
 	_eat_pulse = 0.0
 	_skin_phase = 0.0
@@ -128,10 +138,16 @@ func reset_visuals(rules) -> void:
 	food_ghosts.clear()
 	growth_effects.clear()
 	digestion_effects.clear()
+	_ability_state.clear()
+	_ability_events.clear()
+	_portal_ribbon_meshes.clear()
+	_ability_seconds = 0.0
+	_apple_flight.clear()
+	_apple_collections.clear()
 	queue_redraw()
 
 
-func advance_step(previous: Array[Vector2i], rules) -> void:
+func advance_step(previous: Array[Vector2i], rules, apple_value: int = 1) -> void:
 	if _dying:
 		return
 	_previous.assign(previous)
@@ -141,16 +157,23 @@ func advance_step(previous: Array[Vector2i], rules) -> void:
 	_direction = rules.snake.direction
 	_heading_to = Vector2(_direction).angle()
 	_food = rules.food
+	_food_golden = rules.food_golden
 	_alpha = 0.0
+	for index in range(mini(_current.size(), previous.size())):
+		if _wrap_direction(previous[index], _current[index]) != Vector2i.ZERO:
+			play_portal(previous[index], _current[index], _wrap_direction(previous[index], _current[index]))
 	if _current.size() > previous.size():
 		# Logical food vanishes immediately; its non-colliding ghost fades.
 		# The new head is the authoritative eaten cell even when food changed
 		# since the last visual snapshot (for example after loading a fixture).
 		var eaten_cell: Vector2i = _current[0]
-		_emit_sparks(_center(eaten_cell))
-		food_ghosts.append({"center": _center(eaten_cell), "age": 0.0})
-		if food_ghosts.size() > MAX_FOOD_GHOSTS:
-			food_ghosts.pop_front()
+		if apple_value == 5:
+			play_apple_collection(true, _center(eaten_cell))
+		elif apple_value > 0:
+			_emit_sparks(_center(eaten_cell))
+			food_ghosts.append({"center": _center(eaten_cell), "age": 0.0})
+			if food_ghosts.size() > MAX_FOOD_GHOSTS:
+				food_ghosts.pop_front()
 		growth_effects.append({"index": _current.size() - 1, "age": 0.0})
 		if growth_effects.size() > MAX_GROWTH_EFFECTS:
 			growth_effects.pop_front()
@@ -194,7 +217,24 @@ func present(rules, alpha: float) -> void:
 	_cells.assign(rules.snake.cells)
 	_direction = rules.snake.direction
 	_food = rules.food
+	_food_golden = rules.food_golden
 	_alpha = clampf(alpha, 0.0, 1.0)
+	queue_redraw()
+
+
+func set_apple_flight(state: Dictionary) -> void:
+	_apple_flight = state.duplicate()
+	queue_redraw()
+
+
+func play_apple_collection(golden: bool, center: Vector2 = Vector2.INF) -> void:
+	if center == Vector2.INF:
+		var positions: PackedVector2Array = visual_positions()
+		if positions.is_empty(): return
+		center = positions[0]
+	_apple_collections.append({"center": center, "age": 0.0, "golden": golden})
+	if _apple_collections.size() > 4: _apple_collections.pop_front()
+	_pulse_head()
 	queue_redraw()
 
 
@@ -275,6 +315,18 @@ func is_dying() -> bool:
 func _process(delta: float) -> void:
 	if not animate_effects or _animations_paused:
 		return
+	_ability_seconds += delta
+	for index in range(_apple_collections.size() - 1, -1, -1):
+		_apple_collections[index].age += delta
+		if float(_apple_collections[index].age) >= AppleArt.COLLECTION_SECONDS:
+			_apple_collections.remove_at(index)
+	if _food_golden or not _apple_collections.is_empty() or bool(_apple_flight.get("active", false)):
+		queue_redraw()
+	for index in range(_ability_events.size() - 1, -1, -1):
+		_ability_events[index].age += delta
+		if float(_ability_events[index].age) >= float(_ability_events[index].duration):
+			_ability_events.remove_at(index)
+	if not _ability_state.is_empty() or not _ability_events.is_empty(): queue_redraw()
 	if skin_effects_enabled and bool(skin.get("themed", false)) and not _cells.is_empty():
 		_skin_phase = fmod(_skin_phase + delta, TAU * 20.0)
 		queue_redraw()
@@ -305,11 +357,26 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	if _food.x >= 0 and _food.y >= 0:
-		_draw_apple(_center(_food))
+		if _food_golden:
+			AppleArt.gold(self, _center(_food), CELL_SIZE, _ability_seconds)
+		else:
+			_draw_apple(_center(_food))
 	for ghost in food_ghosts:
 		var fraction: float = clampf(float(ghost["age"]) / FOOD_FADE_SECONDS, 0.0, 1.0)
 		_draw_apple(Vector2(ghost["center"]), 1.0 - fraction, 1.0 - fraction)
 	_draw_snake()
+	var head_positions: PackedVector2Array = visual_positions()
+	if not head_positions.is_empty():
+		AbilityArt.draw(self, head_positions[0], _ability_state, _ability_events, _ability_seconds)
+		if bool(_apple_flight.get("active", false)):
+			var apple: Vector2 = _apple_flight.position
+			AppleArt.magnet(self, apple, head_positions[0], CELL_SIZE, _ability_seconds)
+			if bool(_apple_flight.get("golden", false)):
+				AppleArt.gold(self, apple, CELL_SIZE, _ability_seconds)
+			else:
+				_draw_apple(apple)
+	for collection in _apple_collections:
+		AppleArt.collection(self, collection.center, CELL_SIZE, float(collection.age), bool(collection.golden))
 	for particle in particles:
 		var fraction: float = float(particle["life"]) / float(particle["duration"])
 		var color := Color(1.0, 0.47 + 0.31 * fraction, 0.54 + 0.21 * fraction, fraction)
@@ -335,7 +402,14 @@ func visual_positions(alpha: float = -1.0) -> PackedVector2Array:
 		var target: Vector2 = _center(_cells[index])
 		if has_history:
 			var old: Vector2 = _center(_previous[mini(index, _previous.size() - 1)])
-			positions.append(old.lerp(target, amount))
+			var wrap: Vector2i = _wrap_direction(_previous[mini(index, _previous.size() - 1)], _cells[index])
+			if wrap != Vector2i.ZERO:
+				var point: Vector2 = old + Vector2(wrap) * CELL_SIZE * amount
+				point.x = BOARD_RECT.position.x + fposmod(point.x - BOARD_RECT.position.x, BOARD_RECT.size.x)
+				point.y = BOARD_RECT.position.y + fposmod(point.y - BOARD_RECT.position.y, BOARD_RECT.size.y)
+				positions.append(point)
+			else:
+				positions.append(old.lerp(target, amount))
 		else:
 			positions.append(target)
 	return positions
@@ -375,7 +449,9 @@ func _draw_snake() -> void:
 	var positions: PackedVector2Array = visual_positions()
 	if positions.is_empty():
 		return
-	var path: PackedVector2Array = rendered_path()
+	var paths: Array[PackedVector2Array] = []
+	if _has_portal_history(): paths = portal_paths()
+	var path: PackedVector2Array = rendered_path() if paths.size() <= 1 else PackedVector2Array()
 	var death_amount: float = _death_progress if _dying else 0.0
 	var contraction: float = 1.0 - death_amount * death_amount * 0.33
 	var flash: float = maxf(0.0, 1.0 - death_amount / 0.23) if _dying else 0.0
@@ -388,6 +464,12 @@ func _draw_snake() -> void:
 		for part in ["body", "head", "tail"]:
 			drawn_skin[part] = Color(skin[part]).lerp(Color("ffb0b7"), flash)
 	var effects: bool = animate_effects and skin_effects_enabled
+	if paths.size() > 1:
+		_draw_portal_body(paths, contraction, drawn_skin, effects, shake)
+		Art.draw_skin_head(self, positions[0] + shake, head_angle(), drawn_skin,
+			11.0 * contraction, _eat_pulse, effects, _skin_phase)
+		return
+	_portal_ribbon_meshes.clear()
 	_ribbon_mesh = Art.build_skin_ribbon(path, 10.5 * contraction, 68.0,
 		drawn_skin, growth_scale(_cells.size() - 1), digestion_effects, effects, _skin_phase, false)
 	if _ribbon_mesh.get_surface_count() > 0:
@@ -430,3 +512,93 @@ func _emit_sparks(center: Vector2) -> void:
 
 func _center(cell: Vector2i) -> Vector2:
 	return Layout.cell_center(cell)
+
+
+func set_power_up_state(state: Dictionary) -> void:
+	_ability_state = state.duplicate()
+	queue_redraw()
+
+
+func play_shield_effect(kind: String) -> void:
+	_ability_events.append({"kind": kind, "age": 0.0, "duration": 0.45})
+	while _ability_events.size() > 8: _ability_events.pop_front()
+	queue_redraw()
+
+
+func play_portal(from: Vector2i, to: Vector2i, direction: Vector2i) -> void:
+	var entry: Vector2 = _center(from) + Vector2(direction) * CELL_SIZE * 0.5
+	var exit: Vector2 = _center(to) - Vector2(direction) * CELL_SIZE * 0.5
+	for event in _ability_events:
+		if event.kind == "portal" and event.entry == entry and event.exit == exit:
+			event.age = 0.0
+			return
+	_ability_events.append({"kind": "portal", "entry": entry, "exit": exit,
+		"direction": direction, "world": background_id, "age": 0.0, "duration": 0.5})
+	while _ability_events.size() > 8: _ability_events.pop_front()
+	queue_redraw()
+
+
+func _wrap_direction(from: Vector2i, to: Vector2i) -> Vector2i:
+	var difference: Vector2i = to - from
+	if difference.y == 0 and absi(difference.x) == Layout.COLUMNS - 1:
+		return Vector2i(-signi(difference.x), 0)
+	if difference.x == 0 and absi(difference.y) == Layout.ROWS - 1:
+		return Vector2i(0, -signi(difference.y))
+	return Vector2i.ZERO
+
+
+func portal_paths(alpha: float = -1.0) -> Array[PackedVector2Array]:
+	# Separate each screen-edge crossing before rounding or ribbon construction.
+	var raw: PackedVector2Array = visual_path(alpha)
+	var result: Array[PackedVector2Array] = []
+	var current := PackedVector2Array()
+	for point in raw:
+		if not current.is_empty():
+			var previous: Vector2 = current[-1]
+			var gap: Vector2 = point - previous
+			if absf(gap.x) > BOARD_RECT.size.x * 0.5 or absf(gap.y) > BOARD_RECT.size.y * 0.5:
+				var end: Vector2 = previous
+				var start: Vector2 = point
+				if absf(gap.x) > BOARD_RECT.size.x * 0.5:
+					end.x = BOARD_RECT.position.x if gap.x > 0 else BOARD_RECT.end.x
+					start.x = BOARD_RECT.end.x if gap.x > 0 else BOARD_RECT.position.x
+				else:
+					end.y = BOARD_RECT.position.y if gap.y > 0 else BOARD_RECT.end.y
+					start.y = BOARD_RECT.end.y if gap.y > 0 else BOARD_RECT.position.y
+				current.append(end)
+				result.append(Art.skin_path(current, skin, 9.0))
+				current = PackedVector2Array([start])
+		current.append(point)
+	if not current.is_empty(): result.append(Art.skin_path(current, skin, 9.0))
+	return result
+
+
+func _has_portal_history() -> bool:
+	for i in range(_cells.size()):
+		if i + 1 < _cells.size() and _wrap_direction(_cells[i], _cells[i + 1]) != Vector2i.ZERO: return true
+		if i < _previous.size() and _wrap_direction(_previous[i], _cells[i]) != Vector2i.ZERO: return true
+	return false
+
+
+func _draw_portal_body(paths: Array[PackedVector2Array], contraction: float, drawn_skin: Dictionary, effects: bool, shake: Vector2) -> void:
+	_portal_ribbon_meshes.clear()
+	var total: float = 0.0
+	for path in paths:
+		for i in range(1, path.size()): total += path[i - 1].distance_to(path[i])
+	# Reserve once before appending instances; resizing mid-batch loses transforms.
+	var capacity: int = ceili(total / 12.0) + paths.size() * 2
+	if _pattern_batch.instance_count < capacity: _pattern_batch.instance_count = capacity
+	var distance: float = 0.0
+	var first: bool = true
+	for original in paths:
+		var path: PackedVector2Array = original.duplicate()
+		for i in range(path.size()): path[i] += shake
+		var mesh: ArrayMesh = Art.build_skin_ribbon(path, 10.5 * contraction, 68.0, drawn_skin,
+			growth_scale(_cells.size() - 1), digestion_effects, effects, _skin_phase, false, distance, total)
+		_portal_ribbon_meshes.append(mesh)
+		if mesh.get_surface_count() > 0: draw_mesh(mesh, null)
+		Art.update_skin_pattern_batch(_pattern_batch, path, 10.5 * contraction, 68.0, skin,
+			growth_scale(_cells.size() - 1), digestion_effects, distance, total, not first)
+		first = false
+		for i in range(1, path.size()): distance += path[i - 1].distance_to(path[i])
+	if _pattern_batch.visible_instance_count > 0: draw_multimesh(_pattern_batch, null)

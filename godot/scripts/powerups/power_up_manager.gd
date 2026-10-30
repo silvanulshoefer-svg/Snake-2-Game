@@ -1,13 +1,20 @@
 class_name SnakePowerUpManager
 extends RefCounted
 ## Run-local shop/inventory service. No Snake, enemy, rendering or storage access.
-## Production starts with an empty registry; only explicitly registered future
-## Resources become products. A shop session never rerolls or replaces its slots.
+## Main explicitly registers approved Resources. Standalone managers
+## may keep an empty/custom registry. Shop slots never reroll or get replaced.
 
 const Definition = preload("res://scripts/powerups/power_up_definition.gd")
 const Rarities = preload("res://scripts/powerups/power_up_rarities.gd")
 const Wallet = preload("res://scripts/roguelike/apple_wallet.gd")
 const OFFER_COUNT: int = 3
+const SHIELD := "shield"
+const PORTAL := "wall_portal"
+const LUCK := "luck"
+const MAGNET := "apple_magnet"
+const SHIELD_RECHARGE_SECONDS: float = 20.0
+const SHIELD_GRACE_SECONDS: float = 0.85
+const TIME_EPSILON: float = 0.000000001
 
 var _definitions: Dictionary = {}
 var _owned: Dictionary = {}
@@ -22,6 +29,7 @@ var _busy: bool = false
 var _checking_requirement: bool = false
 var _started_round: int = 0
 var _ended_round: int = 0
+var _shield_grace: float = 0.0
 
 
 func _init(seed_value: int = -1) -> void:
@@ -49,6 +57,12 @@ func registered_ids() -> PackedStringArray:
 	return result
 
 
+func register_run_power_ups() -> void:
+	for path in ["res://resources/powerups/shield.tres", "res://resources/powerups/wall_portal.tres",
+		"res://resources/powerups/luck.tres", "res://resources/powerups/apple_magnet.tres"]:
+		register_definition(load(path))
+
+
 func open_shop(completed_round: int, wallet) -> Dictionary:
 	if _busy or _checking_requirement or _active or completed_round < 1 or completed_round > 19:
 		return shop_snapshot()
@@ -65,13 +79,14 @@ func open_shop(completed_round: int, wallet) -> Dictionary:
 	for id in registered_ids():
 		if _eligibility(String(id)).is_empty():
 			candidates.append(String(id))
+	var luck_level: int = int(_owned.get(LUCK, {}).get("level", 0))
 	for slot in range(OFFER_COUNT):
 		var available: Array[String] = []
 		for id in candidates:
 			var rarity: String = _definitions[id].rarity
 			if rarity not in available:
 				available.append(rarity)
-		var rolled: String = Rarities.roll(_random, available)
+		var rolled: String = Rarities.roll(_random, available, luck_level)
 		if rolled.is_empty():
 			_offers.append({"slot": slot})
 			continue
@@ -111,13 +126,15 @@ func purchase(session_id: int, slot: int) -> Dictionary:
 		_busy = false
 		return _purchase_result(false, reason)
 	var definition = _definitions[id]
-	if not _wallet.try_spend(definition.price):
+	var next_level: int = int(_owned.get(id, {}).get("level", 0)) + 1
+	if not _wallet.try_spend(definition.price_for_level(next_level)):
 		_busy = false
 		return _purchase_result(false, "insufficient_balance")
 	var state: Dictionary = _owned.get(id, {"level": 0, "charges": -1, "active": false})
 	state.level = mini(int(state.level) + 1, int(definition.max_level))
-	if definition.charges_per_purchase >= 0:
-		state.charges = maxi(0, int(state.charges)) + int(definition.charges_per_purchase)
+	state.charges = definition.charges_after_purchase(int(state.level), int(state.charges))
+	if id == SHIELD:
+		state.recharge_remaining = 0.0
 	_owned[id] = state
 	_offers[slot].purchased = true
 	_busy = false
@@ -167,6 +184,8 @@ func consume_charge(id: String, amount: int = 1, context: Dictionary = {}) -> bo
 		return false
 	_busy = true
 	state.charges -= amount
+	if id == SHIELD and int(state.level) == 3 and int(state.charges) == 0:
+		state.recharge_remaining = SHIELD_RECHARGE_SECONDS
 	definition.charge_consumed(_hook_context(id, _started_round, context))
 	_busy = false
 	return true
@@ -177,6 +196,7 @@ func on_round_started(round_number: int, context: Dictionary = {}) -> void:
 		return
 	_busy = true
 	_started_round = round_number
+	_shield_grace = 0.0
 	for id in _owned:
 		_owned[id].active = true
 		_definitions[id].round_started(_hook_context(String(id), round_number, context))
@@ -207,6 +227,7 @@ func reset_run() -> void:
 	_completed_round = 0
 	_started_round = 0
 	_ended_round = 0
+	_shield_grace = 0.0
 	# Keep the session sequence monotonic across runs to reject old UI actions.
 
 
@@ -231,8 +252,9 @@ func _eligibility(id: String) -> String:
 func _definition_snapshot(id: String) -> Dictionary:
 	var definition = _definitions[id]
 	var state: Dictionary = _owned.get(id, {})
-	return {"id": id, "name": definition.display_name, "description": definition.description,
-		"icon": definition.icon, "rarity": definition.rarity, "price": definition.price,
+	var next_level: int = mini(int(state.get("level", 0)) + 1, int(definition.max_level))
+	return {"id": id, "name": definition.display_name, "description": definition.description_for_level(next_level),
+		"icon": definition.icon, "rarity": definition.rarity, "price": definition.price_for_level(next_level),
 		"level": int(state.get("level", 0)), "max_level": definition.max_level,
 		"charges": int(state.get("charges", -1)), "permanent": definition.permanent,
 		"consumable": definition.consumable, "active": bool(state.get("active", false))}
@@ -247,3 +269,91 @@ func _hook_context(id: String, round_number: int, context: Dictionary) -> Dictio
 
 func _purchase_result(ok: bool, reason: String) -> Dictionary:
 	return {"ok": ok, "reason": reason, "session": shop_snapshot()}
+
+
+func can_absorb(kind: String) -> bool:
+	var state: Dictionary = _owned.get(SHIELD, {})
+	var level: int = int(state.get("level", 0))
+	if kind not in ["enemy", "self"] or level < (2 if kind == "self" else 1):
+		return false
+	return _shield_grace > TIME_EPSILON or int(state.get("charges", 0)) > 0
+
+
+func absorb_collision(kind: String) -> Dictionary:
+	if _busy or _checking_requirement or not can_absorb(kind):
+		return {"blocked": false, "consumed": false}
+	if _shield_grace > TIME_EPSILON:
+		return {"blocked": true, "consumed": false}
+	if not consume_charge(SHIELD):
+		return {"blocked": false, "consumed": false}
+	_shield_grace = SHIELD_GRACE_SECONDS
+	if int(_owned[SHIELD].level) == 3:
+		_owned[SHIELD].recharge_remaining = SHIELD_RECHARGE_SECONDS
+	return {"blocked": true, "consumed": true}
+
+
+func portal_available() -> bool:
+	var state: Dictionary = _owned.get(PORTAL, {})
+	return int(state.get("level", 0)) >= 3 or int(state.get("charges", 0)) > 0
+
+
+func use_portal() -> bool:
+	if _busy or _checking_requirement or not portal_available(): return false
+	return true if int(_owned[PORTAL].level) == 3 else consume_charge(PORTAL)
+
+
+func advance_gameplay(seconds: float) -> bool:
+	# Controller calls this only for active gameplay, never menus/intros/shops.
+	if _busy or _checking_requirement or not is_finite(seconds) or seconds <= 0.0 or _active: return false
+	_shield_grace = maxf(0.0, _shield_grace - seconds)
+	var state: Dictionary = _owned.get(SHIELD, {})
+	if int(state.get("level", 0)) != 3 or int(state.get("charges", 0)) > 0:
+		return false
+	var left: float = float(state.get("recharge_remaining", 0.0))
+	if left <= 0.0: return false
+	left = maxf(0.0, left - seconds)
+	state.recharge_remaining = left
+	if left <= TIME_EPSILON:
+		state.recharge_remaining = 0.0
+		state.charges = 1
+		return true
+	return false
+
+
+func next_effect_boundary() -> float:
+	var result: float = INF
+	if _shield_grace > TIME_EPSILON: result = _shield_grace
+	var left: float = float(_owned.get(SHIELD, {}).get("recharge_remaining", 0.0))
+	if left > TIME_EPSILON: result = minf(result, left)
+	return result
+
+
+func golden_apple_chance() -> float:
+	var luck_level: int = int(_owned.get(LUCK, {}).get("level", 0))
+	var chance: float = 0.20 if luck_level >= 3 else (0.10 if luck_level >= 1 else 0.0)
+	if int(_owned.get(MAGNET, {}).get("level", 0)) >= 3:
+		chance += 0.02
+	return chance
+
+
+func magnet_radius() -> float:
+	return float(clampi(int(_owned.get(MAGNET, {}).get("level", 0)), 0, 3) * 2)
+
+
+func shop_rarity_configuration() -> Array[Dictionary]:
+	return Rarities.configuration(int(_owned.get(LUCK, {}).get("level", 0)))
+
+
+func ability_snapshot() -> Dictionary:
+	var shield: Dictionary = _owned.get(SHIELD, {})
+	var portal: Dictionary = _owned.get(PORTAL, {})
+	return {"shield_level": int(shield.get("level", 0)),
+		"shield_charges": maxi(0, int(shield.get("charges", 0))),
+		"shield_recharge": float(shield.get("recharge_remaining", 0.0)),
+		"shield_recharge_duration": SHIELD_RECHARGE_SECONDS, "shield_grace": _shield_grace,
+		"portal_level": int(portal.get("level", 0)),
+		"portal_charges": maxi(0, int(portal.get("charges", 0))),
+		"portal_unlimited": int(portal.get("level", 0)) >= 3,
+		"luck_level": int(_owned.get(LUCK, {}).get("level", 0)),
+		"magnet_level": int(_owned.get(MAGNET, {}).get("level", 0)),
+		"magnet_radius": magnet_radius(), "golden_apple_chance": golden_apple_chance()}

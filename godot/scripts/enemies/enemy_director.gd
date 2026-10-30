@@ -121,13 +121,13 @@ func synchronize_round_time(seconds: float, rules) -> void:
 	second.start(rules)
 
 func advance_time(delta: float, rules, round_elapsed_seconds: float = -1.0,
-		snake_stopped: bool = false) -> Dictionary:
+		snake_stopped: bool = false, protected_contact: bool = false) -> Dictionary:
 	var result: Dictionary = {"lethal": false, "food_stolen": false}
 	if enemy == null or not is_finite(delta) or delta <= 0.0:
 		return result
 	if hits_snake(rules.snake.cells):
 		result["lethal"] = true
-		return result
+		if not protected_contact: return result
 	for actor in actors:
 		_set_other_occupancy(actor)
 		_configure_actor(actor)
@@ -136,10 +136,12 @@ func advance_time(delta: float, rules, round_elapsed_seconds: float = -1.0,
 			actor.set_round_elapsed_seconds(maxf(_round_elapsed, slice_start))
 		if actor.has_method("set_snake_stopped"):
 			actor.set_snake_stopped(snake_stopped)
-		var events: Dictionary = actor.advance_time(delta, rules)
+		# Only the two bosses have contact-first aborts inside their tick. Their
+		# optional shield flag preserves clocks/attacks without altering any phase.
+		var events: Dictionary = actor.advance_time(delta, rules, true) if protected_contact and actor.has_method("begin_fight") else actor.advance_time(delta, rules)
 		result["lethal"] = bool(result["lethal"]) or bool(events.get("lethal", false))
 		result["food_stolen"] = bool(result["food_stolen"]) or bool(events.get("food_stolen", false))
-		if bool(result["lethal"]):
+		if bool(result["lethal"]) and not protected_contact:
 			return result
 	# A newly appearing actor receives its complete warning after this slice.
 	synchronize_round_time(round_elapsed_seconds if round_elapsed_seconds >= 0.0 else _round_elapsed + delta, rules)

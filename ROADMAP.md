@@ -158,15 +158,23 @@ Umsetzung und Prüfstand: ENEMY-01 bis ENEMY-04 in TODO.md; Architektur, Paramet
 
 ## 5. Power-ups und Fähigkeiten
 
-### Beschlossene Shopgrundlage – 30.10.2026
+### Erste konkret freigegebene Fähigkeiten – 30.10.2026
+
+Der Nutzer beauftragt ausschliesslich Schutzschild(Selten/Blau,6/8/12Äpfel) und Wandportal(Gewöhnlich/Grau,5/6/11Äpfel), jeweils drei Stufen. Schild: einmal Gegnerschutz, abStufe2Selbstschutz, abStufe3Regeneration nach20aktivenSekunden und kurze kontrollierte Trefferimmunität. Portal:1/2/unbegrenzte Übertritte, rastergenau mit einzeln folgenden Körpersegmenten und unveränderter Zielkollision. Beide nutzen die vorhandenen Definitionen, Stufen/Ladungen, Wallet und Shopauswahl; keine weiteren Fähigkeiten, kein Reroll oder neue Audio-/Speicherarchitektur. Sechs thematische Effekte und HUD-Ladungs-/Regenerationsanzeige gehören zum Auftrag. Konkrete Aufgaben PU-01 bis PU-04, Architektur/Preise in [godot/SHOP.md](godot/SHOP.md), tatsächliche Nachweise/Grenzen in [godot/TESTING.md](godot/TESTING.md). Keine Commit-/Push-/Mergefreigabe für diese neue Aufgabe.
+
+### Beschlossene Glück-/Magnet-Erweiterung – 30.10.2026
+
+Der aktuelle Auftrag ergänzt Glück (Selten,7/9/16Äpfel) und Apfelmagnet (Gewöhnlich,4/6/10Äpfel), jeweils maximal drei Stufen. Glück gibt10/10/20%Goldchance, abStufe2 die vorgeschlagenen höheren Shopchancen und aufStufe3 nochmals einFünftel mehr für höhere Seltenheiten. Magnetradius2/4/6 nach Rastermittelpunktdistanz, Stufe3 zusätzlich2Prozentpunkte Goldchance. Ein echter Goldapfel ersetzt normales Futter, gibt5bestehendeWährungseinheiten, zählt und wächst einmal. Sichtbarer reservierter Flug zum interpolierten Kopf, Belohnung erst bei Ankunft, keine Fake-Anziehung/Doppelentnahme. Schild/Portal und übrige Systeme erhalten. Auslegung/Tabellen in [SHOP](godot/SHOP.md), technische Nachweise/Grenzen in [TESTING](godot/TESTING.md), Aufgaben LUCK-01 bis LUCK-04. Keine weiteren Produkte, keine Gitaktionen beauftragt.
+
+### Historischer Beschluss zur Shopgrundlage – 30.10.2026
 
 Der Nutzer beauftragt ausschliesslich technische Grundlage und vollständige Shopoberfläche zwischen erfolgreich abgeschlossenen Runden1–19, einschliesslich Boss10. Nach20 bleibt der Sieg, Classic ohne Shop. Drei feste einzigartige Angebote ohne Neuwürfeln, vorhandene Apfelwährung, fünf Seltenheiten Gewöhnlich54,95%/Selten30%/Episch12%/Legendär3%/Galaktisch0,05%, Resource-Definitionen und zentrale Kauf-/Besitz-/Lifecycleverwaltung sind festgelegt. Konkrete Power-ups, Wirkungen, Preise, maximale Stufen und weitere Eigenschaften einzelner Typen entwirft der Nutzer später; Produktionspool deshalb leer. Keine tatsächlichen Spieleffekte oder weiteren Gameplayfunktionen freigegeben. Technische Umsetzung SHOP-01 bis SHOP-04, menschliche Beurteilung SHOP-05 separat. Neuer lokaler Branch feature/roguelike-shop-foundation aufc7a08cb8, keine Commit-/Push-/Mergefreigabe für diese neue Arbeit.
 
 - **Bereich:** Künftige Arbeiten an Power-ups und Fähigkeiten.
-- **Aktueller Stand:** Vollständige leere Shopgrundlage implementiert und technisch geprüft; keine konkreten Power-ups oder Fähigkeiten implementiert.
-- **Planungsstatus:** Shopgrundlage festgelegt; einzelne Power-ups/Wirkungen weiterhin offen.
-- **Entwicklungsstatus:** SHOP-01 bis SHOP-04 technisch abgeschlossen:923 automatische Tests,882 native ShopView- und3528 Mainkontrollen erfolgreich. Menschliche Beurteilung SHOP-05 offen; begrenzte Ressourcenwarnung am Ende des aggregierten Testprozesses separat als SHOP-06 dokumentiert. Keine fertige Spielwirkung.
-- **Spätere Beschlüsse:** Konkrete Definitionen/Wirkungen entscheidet der Nutzer später; keine vorausgewählten Beispiele oder Preise.
+- **Aktueller Stand:** Vier ausdrücklich beauftragte Fähigkeiten auf bestehender Shopgrundlage; Schutzschild/Wandportal unter PU-01 bis PU-03, Glück/Gold/Magnet unter LUCK-01 bis LUCK-03. Menschliche Prüfung separat PU-04/LUCK-04.
+- **Planungsstatus:** Schutzschild, Wandportal, Glück und Apfelmagnet konkret festgelegt; weitere Power-ups/Wirkungen offen.
+- **Entwicklungsstatus:** Historische Shopgrundlage SHOP-01 bis SHOP-04 mit923automatischenTests sowie882ShopView-/3528Mainkontrollen abgeschlossen; damaligeGrundlage ohneSpielwirkung. Die vier später freigegebenen Wirkungen sind separat unter PU/LUCK dokumentiert. Menschliche Beurteilung SHOP-05 offen; bekannte Ressourcenwarnung SHOP-06 bleibt separat.
+- **Spätere Beschlüsse:** Weitere Definitionen/Wirkungen über diese vier hinaus entscheidet der Nutzer; keine zusätzlichen Typen oder Preise vorauswählen.
 
 ## 6. Spielmodi
 

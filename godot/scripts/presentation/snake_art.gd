@@ -140,15 +140,15 @@ static func outline_color(color: Color) -> Color:
 
 static func build_ribbon(path: PackedVector2Array, half_width: float,
 		tail_length: float, color: Color, pattern: String = "plain", growth: float = 1.0,
-		bulges: Array = []) -> ArrayMesh:
+		bulges: Array = [], distance_offset: float = 0.0, total_length: float = -1.0) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	var points: PackedVector2Array = _resample(path, tail_length, not bulges.is_empty())
 	if points.size() < 2:
 		return mesh
-	var distances := PackedFloat32Array([0.0])
+	var distances := PackedFloat32Array([distance_offset])
 	for index in range(1, points.size()):
 		distances.append(distances[-1] + points[index - 1].distance_to(points[index]))
-	var total: float = distances[-1]
+	var total: float = total_length if total_length >= 0.0 else distances[-1]
 	var widths := PackedFloat32Array()
 	var data := MeshData.new()
 	var outline: Color = outline_color(color)
@@ -253,24 +253,26 @@ static func make_pattern_mesh(pattern: String, color: Color) -> ArrayMesh:
 
 static func update_pattern_batch(batch: MultiMesh, path: PackedVector2Array,
 		half_width: float, tail_length: float, pattern: String, growth: float = 1.0,
-		bulges: Array = [], motif_spacing: float = 0.0) -> void:
-	batch.visible_instance_count = 0
+		bulges: Array = [], motif_spacing: float = 0.0, distance_offset: float = 0.0,
+		total_length: float = -1.0, append: bool = false) -> void:
+	if not append: batch.visible_instance_count = 0
 	if pattern == "plain" or path.size() < 2:
 		return
-	var distances := PackedFloat32Array([0.0])
+	var distances := PackedFloat32Array([distance_offset])
 	for index in range(1, path.size()):
 		distances.append(distances[-1] + path[index - 1].distance_to(path[index]))
-	var total: float = distances[-1]
+	var total: float = total_length if total_length >= 0.0 else distances[-1]
 	var cursor: int = 0
 	var position: float = 15.0
 	var separation: float = 32.0 if pattern == "botanical" else 24.0
 	if motif_spacing > 0.0:
 		separation = motif_spacing
-	var needed: int = maxi(0, ceili(total / separation))
+	position += maxf(0.0, ceilf((distance_offset - position) / separation)) * separation
+	var count: int = maxi(0, batch.visible_instance_count) if append else 0
+	var needed: int = count + maxi(0, ceili((distances[-1] - distance_offset) / separation))
 	if batch.instance_count < needed:
 		batch.instance_count = needed
-	var count: int = 0
-	while position < total - 8.0:
+	while position < minf(total - 8.0, distances[-1]):
 		while cursor + 1 < distances.size() - 1 and distances[cursor + 1] < position:
 			cursor += 1
 		var amount: float = inverse_lerp(distances[cursor], distances[cursor + 1], position)
@@ -336,18 +338,18 @@ static func skin_path(raw_points: PackedVector2Array, skin: Dictionary,
 static func build_skin_ribbon(path: PackedVector2Array, half_width: float,
 		tail_length: float, skin: Dictionary, growth: float = 1.0,
 		bulges: Array = [], effects: bool = true, phase: float = 0.0,
-		include_pattern: bool = true) -> ArrayMesh:
+		include_pattern: bool = true, distance_offset: float = 0.0, total_length: float = -1.0) -> ArrayMesh:
 	if not bool(skin.get("themed", false)):
 		return build_ribbon(path, half_width, tail_length, Color(skin["body"]),
-			String(skin.get("pattern", "plain")) if include_pattern else "plain", growth, bulges)
+			String(skin.get("pattern", "plain")) if include_pattern else "plain", growth, bulges, distance_offset, total_length)
 	var points: PackedVector2Array = _resample(path, tail_length, not bulges.is_empty())
 	var data := MeshData.new()
 	if points.size() < 2:
 		return ArrayMesh.new()
-	var distances := PackedFloat32Array([0.0])
+	var distances := PackedFloat32Array([distance_offset])
 	for index in range(1, points.size()):
 		distances.append(distances[-1] + points[index - 1].distance_to(points[index]))
-	var total: float = distances[-1]
+	var total: float = total_length if total_length >= 0.0 else distances[-1]
 	var widths := PackedFloat32Array()
 	var retro: bool = String(skin["pattern"]) == "retro"
 	for index in range(points.size()):
@@ -426,9 +428,10 @@ static func make_skin_pattern_mesh(skin: Dictionary, effects: bool = true) -> Ar
 
 static func update_skin_pattern_batch(batch: MultiMesh, path: PackedVector2Array,
 		half_width: float, tail_length: float, skin: Dictionary, growth: float = 1.0,
-		bulges: Array = []) -> void:
+		bulges: Array = [], distance_offset: float = 0.0, total_length: float = -1.0,
+		append: bool = false) -> void:
 	update_pattern_batch(batch, path, half_width, tail_length, String(skin["pattern"]), growth,
-		bulges, float(skin.get("motif_spacing", 0.0)))
+		bulges, float(skin.get("motif_spacing", 0.0)), distance_offset, total_length, append)
 
 
 static func _add_skin_pattern(data: MeshData, points: PackedVector2Array,

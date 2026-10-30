@@ -8,9 +8,9 @@ var total_collected: int = 0
 var balance: int = 0
 
 
-func collect_apple() -> void:
+func collect_apple(value: int = 1) -> void:
 	total_collected += 1
-	balance += 1
+	balance += maxi(0, value)
 
 
 func try_spend(amount: int) -> bool:

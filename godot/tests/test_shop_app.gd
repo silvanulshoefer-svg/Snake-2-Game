@@ -11,6 +11,7 @@ const WormBalance = preload("res://scripts/enemies/boss_balance.gd")
 const HydraBalance = preload("res://scripts/enemies/hydra_balance.gd")
 const DisplayTests = preload("res://tests/test_display.gd")
 const Worlds = preload("res://scripts/data/appearance_catalog.gd")
+const PowerUps = preload("res://scripts/powerups/power_up_manager.gd")
 
 class HookDefinition extends "res://scripts/powerups/power_up_definition.gd":
 	var calls: Array[String] = []
@@ -99,6 +100,9 @@ func _new_app():
 	_tree.root.add_child(app)
 	await _settle()
 	_expect(app.database_error.is_empty(), "Only an isolated temporary SQLite store must open.")
+	# Keep the original empty/custom-registry infrastructure fixtures explicit.
+	# Real production registration and effects have their own integration suite.
+	app.power_up_manager = PowerUps.new()
 	return app
 
 

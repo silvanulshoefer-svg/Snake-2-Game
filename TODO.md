@@ -15,7 +15,105 @@ Checkbox nur bei `Abgeschlossen` setzen. Prioritäten sind nicht überliefert un
 
 Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ursprünglichen Abschlusskriterien. Frühere Status `Erledigt` werden zu `Abgeschlossen`; `Offen` wird nach dem tatsächlichen Teilstand eingeordnet. Historische Basisaufgaben gelten nicht als aktuelle Endabnahme. Unentschiedene Funktionsbereiche am Ende sind ausdrücklich kein aktiver Umsetzungsauftrag.
 
-## 0. Aktueller Auftrag: Bewegungsfehler Runde3 und Performance Runde18
+## Veröffentlichung der vier Power-ups
+
+### GIT-14 – Geprüfte Power-ups committen, pushen und mergen
+
+- [ ] **Status:** In Bearbeitung
+- **Beschreibung:** Den geprüften aktuellen Stand mit Schutzschild, Wandportal, Glück, Goldapfel und Apfelmagnet samt Tests/Dokumentation veröffentlichen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Gitprüfung und Ausführung durch Codex.
+- **Abschlusskriterien:** Genau geprüften Umfang committen und pushen, PR nach main ohne Forcepush mergen; Inhalt, finalen Gitstatus und Remote-Synchronität prüfen; tatsächliche SHAs/PR dokumentieren.
+- **Tests / Probleme / nächster Schritt:** Vorhandene finale Gesamtsuite 1121/0 in 51 Suiten, Exit 0; native Bilder und Leistungsgrenzen dokumentiert. Aktueller Audit ohne Befund, HEAD und origin/main identisch ce2693e. Keine neuen Codeänderungen oder umfangreichen Testläufe. Bekannter SHOP-06-Warnbefund bleibt. Nutzerfreigabe «commit push and merge» dokumentiert; PU-04/LUCK-04 für allgemeine Abnahme abgeschlossen. Commit/Push/PR/Merge folgen.
+- **GitHub Issue:** Keiner verknüpft.
+
+## 0. Aktueller Auftrag: Glück, Goldapfel und Apfelmagnet
+
+### LUCK-01 – Zwei weitere Produkte und Glückprofile
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Glück und Apfelmagnet mit drei Stufen in der vorhandenen Resource-/Shop-/Besitzverwaltung ergänzen; eine kombinierte Goldchance, unveränderte feste Angebote und exakte Glückprofile.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** Preise 7/9/16 und 4/6/10, Raritäten, nächste Beschreibungen, Maxlevel/Reset/Rundenerhalt; alle Chancen und Ticketprofile geprüft; Schild/Portal erhalten.
+- **Tests / Probleme / nächster Schritt:** Neue 18 Domainfälle sowie 24 bestehende Fähigkeits- und 34 Shopfälle bestanden, Exit 0 / stderr leer. Der Nutzer bestätigt für Stufe 3 «nochmal 1/5» als ×1,2 aller höheren Stufen; genaue Tabelle in godot/SHOP.md. Finale Gesamtsuite 1121/0 in 51 Suiten, Exit 0. Keine neue Spielabnahme; LUCK-04 bleibt separat offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### LUCK-02 – Goldapfel und sichtbarer reservierter Magnetflug
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Eigenständiges Goldapfeldesign, genau 5 Walletguthaben / 1 Zähler / 1 Wachstum; Radius 2/4/6, weicher Flug zum bewegten visuellen Kopf, exklusive Reservierung gegen Gegner und doppelte Belohnung.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** Ankunft entscheidet einmalig die Belohnung; freie Rasterbewegung/FIFO/Pause/Rundengrenzen korrekt; Fake/Dieb/Schatten/Classic erhalten; sechs Welten und begrenzte Effekte geprüft.
+- **Tests / Probleme / nächster Schritt:** Final 14 Modell- und 23 echte Mainfälle bestanden, Exit 0 / stderr leer, einschliesslich fast vollem Brett. Wachstum mit dem nächsten gültigen Schritt vermeidet überlappende Körperzellen. Native 2909 Bild-/Mechanik- plus 393 Leistungskontrollen, 48 gesichtete Bilder, beide Exit 0 / stderr leer. Sechs Welten, 33 konstante Nodes und begrenzte Effekte geprüft; finale Gesamtsuite 1121/0. Grenzen in godot/TESTING.md.
+- **GitHub Issue:** Keiner verknüpft.
+
+### LUCK-03 – Regression und nachvollziehbare Dokumentation
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Gesamttests, neue Mechanikfälle und native Sechswelt-/Leistungsproben ausführen; bisherige unveröffentlichte Schild-/Portaländerungen erhalten; TODO/JOURNAL/SHOP/README/ROADMAP/GRAPHICS/TESTING aktualisieren.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** Tatsächliche Befehle/Resultate/Grenzen/Fehlversuche dokumentiert; geschützte Dateien und frühere Journaltexte erhalten; manuelle Abnahme separat; keine Gitaktionen.
+- **Tests / Probleme / nächster Schritt:** Finale Gesamtsuite 1121/0 in 51 Suiten, Exit 0; bekannter SHOP-06-Ressourcenwarnbefund bleibt. Neue 55 Fälle plus gezielte alte Regressionen und 3302 native Kontrollen/48 Bilder bestanden. Abschlussaudit: 291 geschützte Dateien, 189 lokale Links, 125 Script-UIDs und 144 TODO-IDs ohne Befund; Journalhistorie, HEAD und Index erhalten. TESTING 2.md mit unverändertem Ausgangsinhalt auf erwarteten Namen godot/TESTING.md zurückgeführt. Fehlversuche und Leistungs-/Abnahmegrenzen dokumentiert. Keine Gitaktionen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### LUCK-04 – Glück und Magnet menschlich beurteilen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Goldmaterial, sichtbarer Flug bei Tempo/Turns/Portalen, Shoptexte und Spielgefühl in sechs Welten auf dem eigenen Gerät beurteilen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet.
+- **Abschlusskriterien:** Tatsächliche Rückmeldung dokumentiert; keine erfundenen Personen/Geräte/Testmethoden.
+- **Tests / Probleme / nächster Schritt:** Nutzer schreibt am 30.10.2026 «commit push and merge»; gemäss AGENTS allgemeine menschliche Prüfung/Zufriedenheit und ausdrückliche Gitfreigabe für den aktuellen Stand. Keine konkreten Personen, Geräte, Dauer oder Einzelmethoden genannt. Die detaillierte manuelle Checkliste bleibt ohne eigenen Nachweis; Gitabschluss unter GIT-14.
+- **GitHub Issue:** Keiner verknüpft.
+
+
+## Vorheriger Auftrag: Schutzschild und Wandportal
+
+### PU-01 – Zwei Definitionen und aufwertbare Fähigkeiten integrieren
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Ausschliesslich Schutzschild(Selten,6/8/12Äpfel) und Wandportal(Gewöhnlich,5/6/11) mit je drei Stufen in die bestehende Resource-/Shop-/Besitzverwaltung einfügen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** Nächste Preise/Beschreibungen/Stufen korrekt, feste einzigartige Angebote mit unveränderten Seltenheitsgewichten/Fallback. Schild schützt Gegner/Angriffe, abStufe2Selbstkontakt und abStufe3Regeneration20aktiveSekunden; Portal1/2/unbegrenztLadungen. Maximalstufen verschwinden, Wallet/Kaufguards/Lifecycle/Runreset erhalten.
+- **Tests / Probleme / nächster Schritt:** 24/0neueDomainfälle,22/0Appfälle und bestehendeShopregression erfolgreich. EchteResources/Shopaktionen/Preise/Stufen/Maxima/Wallet/Fallback, SchildgegenKörper/Laser/Projektil/Bosse,20sRegeneration/Freeze/Runreset und Portal1/2/unbegrenzt geprüft. Nur zwei Produktionprodukte; Wahrscheinlichkeiten/Wallet erhalten. Kein Audiosystem, deshalb kein neuer Sound-Unterbau. Allgemeine Regression/Shutdownnachweis unter PU-03, menschliche Abnahme PU-04 offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### PU-02 – Kollisionspriorität und geteilte Portaldarstellung prüfen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Wandteleport vor Ziel-Selbst-/Gegnerprüfung, kurze Schildschutzphase und kontrollierten Selbstkontaktabbruch implementieren. Interpolierte Segmente nacheinander an beiden Rändern zeichnen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** Keine Wandrettung durch Schild/keine Gegnerimmunität durch Portal. Kein Doppelverbrauch, kein Körperüberlappen, ungültige Selbstschritte abbrechen und Inputbereinigung. Vier Teleportrichtungen, Segmentfolge/konstante Länge/Richtung, kein quergezogener Ribbon. Effekte/HUD/Pause/Recharge in sechs Welten performant, ohne Eingabesperre oder neue Kollisionsflächen.
+- **Tests / Probleme / nächster Schritt:** Native50229/0Kontrollen/46PNG/88Splitmeshes/Exit0/stderrleer; zusätzlich230/0/4Bossbilder/Exit0. VierRichtungen×sechsWelten,100Segment-Körper,0,75Zwischenpose, echteZielkollision mit/ohneSchild, Selbstkontakt ohneÜberlagerung und Folgeeingabe erfolgreich. Alle50Bilder durchCodex betrachtet, keine offenen Grafikbefunde. KurzenativeProbenØ16,65ms mitEffekten,100Segmente18,13ms/max19,71;35Nodeskonstant,8Ereignissemax. KeinLangzeit-/Hardware-/MonitorFPS-Nachweis. NeueHUD-Barüberdeckung behoben, Pause/Cleanup geprüft; PU-04offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### PU-03 – Regression, Dokumentation und Schutzvergleich abschliessen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Neue Domain-/App-/Grafikfälle sowie verfügbare Gesamtsuite ausführen und tatsächliche Ergebnisse/Grenzen dokumentieren.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; KI-Ausführung durch Codex.
+- **Abschlusskriterien:** Bosse/andere Gegner/Shopwahrscheinlichkeiten/Runden/Classic/Display geschützt. Ein-/Austritt/Zielkollision/Regen/Pause/Shop/Upgrade/Reset geprüft; native Bilder und begrenzte Leistungsprobe. TODO/JOURNAL/ROADMAP/SHOP/TESTING aktuell, keine Gitveröffentlichung.
+- **Tests / Probleme / nächster Schritt:** FinaleGesamtsuite1066/0 in48Suiten/Exit0,1020bestehende+46neueFälle. Ein Zwischenlauf mit nativenShutdownabbruch nach allen bestandenenAssertions dokumentiert; nach expliziter Freigabe der letztenSuitenreferenzen erneuterExit0. BekannterSHOP-06-Befund7ObjectDB/4Resources/PagedAllocator bleibt, keineScript-/Parserfehler. Native50229/0/46PNG plus230/0/4Bossbilder, beideExit0/stderrleer; alle50Bilder betrachtet.275geschützteDateien/184Links/120UIDs/140TODO-IDs, alteJournaltexte/HEAD/Index geprüft. AlteCustom-Shopfixtures explizitisoliert, echteProduktion separatgetestet, keine altenAssertionsentfernt. Anleitung/Entscheidungen/Fehlversuche/Leistungsgrenzen dokumentiert. KeineGitaktionen; PU-04offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### PU-04 – Schild und Portal im echten Spiel beurteilen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Beide Fähigkeiten, Aufwertungen und Effekte auf eigenem Gerät in sechs Welten einschliesslich beider Bossrunden beurteilen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet.
+- **Abschlusskriterien:** Tatsächliche menschliche Rückmeldung dokumentiert; keine nicht genannten Methoden/Geräte/Personen erfinden.
+- **Tests / Probleme / nächster Schritt:** Nutzer schreibt am 30.10.2026 «commit push and merge»; gemäss AGENTS allgemeine menschliche Prüfung/Zufriedenheit und ausdrückliche Gitfreigabe für den aktuellen Stand. Keine konkreten Personen, Geräte, Dauer oder Einzelmethoden genannt. Die detaillierte manuelle Checkliste bleibt ohne eigenen Nachweis; Gitabschluss unter GIT-14.
+- **GitHub Issue:** Keiner verknüpft.
+
+
+## Vorheriger Auftrag: Bewegungsfehler Runde3 und Performance Runde18
 
 ### GIT-13 – Verfolgerkorrekturen und Gravitationsoptimierung veröffentlichen
 

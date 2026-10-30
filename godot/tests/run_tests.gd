@@ -27,14 +27,16 @@ func _run() -> void:
 			"res://tests/test_shop_ui.gd", "res://tests/test_shop_app.gd",
 			"res://tests/test_enemy_adjustment_app.gd", "res://tests/test_enemy_warning_visuals.gd",
 			"res://tests/test_chaser_turn.gd", "res://tests/test_chaser_movement.gd",
-			"res://tests/test_gravity_performance.gd"]:
+			"res://tests/test_gravity_performance.gd", "res://tests/test_power_up_effects.gd",
+			"res://tests/test_power_up_effects_app.gd", "res://tests/test_luck_powerups.gd",
+			"res://tests/test_apple_flight.gd", "res://tests/test_luck_magnet_app.gd"]:
 		var script = load(path)
 		if script == null or not script.can_instantiate():
 			failures.append("Test suite could not be loaded: " + path)
 			continue
 		var suite = script.new()
 		var result: Dictionary
-		if path.get_file() in ["test_shop_ui.gd", "test_shop_app.gd", "test_enemy_adjustment_app.gd", "test_enemy_warning_visuals.gd", "test_chaser_turn.gd"] or path.get_file().begins_with("test_enemy_motion") or path.ends_with("test_app.gd") or path.ends_with("test_presentation.gd") or path.ends_with("test_environment.gd") or path.ends_with("test_themed_skins.gd") or path.ends_with("test_roguelike_app.gd") or path.ends_with("test_mode_selection.gd") or path.ends_with("test_enemy_app.gd") or path.ends_with("test_advanced_enemy_app.gd") or path.ends_with("test_late_enemy_app.gd") or path.ends_with("test_endgame_enemy_app.gd") or path.ends_with("test_round_tools.gd") or path.ends_with("test_arcade_app.gd") or path.ends_with("test_arcade_ui.gd") or path.ends_with("test_enemy_animation.gd") or path.ends_with("test_boss_app.gd") or path.ends_with("test_machine_worm_art.gd") or path.ends_with("test_hydra_app.gd") or path.ends_with("test_chaos_hydra_art.gd") or path.ends_with("test_worm_recovery_app.gd"):
+		if path.get_file() in ["test_luck_magnet_app.gd", "test_power_up_effects_app.gd", "test_shop_ui.gd", "test_shop_app.gd", "test_enemy_adjustment_app.gd", "test_enemy_warning_visuals.gd", "test_chaser_turn.gd"] or path.get_file().begins_with("test_enemy_motion") or path.ends_with("test_app.gd") or path.ends_with("test_presentation.gd") or path.ends_with("test_environment.gd") or path.ends_with("test_themed_skins.gd") or path.ends_with("test_roguelike_app.gd") or path.ends_with("test_mode_selection.gd") or path.ends_with("test_enemy_app.gd") or path.ends_with("test_advanced_enemy_app.gd") or path.ends_with("test_late_enemy_app.gd") or path.ends_with("test_endgame_enemy_app.gd") or path.ends_with("test_round_tools.gd") or path.ends_with("test_arcade_app.gd") or path.ends_with("test_arcade_ui.gd") or path.ends_with("test_enemy_animation.gd") or path.ends_with("test_boss_app.gd") or path.ends_with("test_machine_worm_art.gd") or path.ends_with("test_hydra_app.gd") or path.ends_with("test_chaos_hydra_art.gd") or path.ends_with("test_worm_recovery_app.gd"):
 			result = await suite.run(self)
 		else:
 			result = suite.run()
@@ -42,6 +44,10 @@ func _run() -> void:
 		passed += int(result.get("passed", 0))
 		for failure in result.get("failures", []):
 			failures.append(String(failure))
+		# Do not retain the final async suite (and its Main/preload graph) in
+		# coroutine registers while SceneTree/ResourceLoader are shutting down.
+		suite = null
+		script = null
 	# Release shared test textures before the renderer shuts down. Production keeps
 	# these caches for the game session; queued test nodes also get time to leave.
 	load("res://scripts/presentation/world_environment.gd")._texture_cache.clear()
