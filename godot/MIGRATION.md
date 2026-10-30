@@ -1,6 +1,12 @@
 # Migration: Python/Pygame → Godot 4/GDScript
 
-Stand: **23.10.2026**. Auftrag: vorhandenes Snake 2.0 gleichwertig übertragen, keine zusätzlichen Spielmechaniken entwickeln. Arbeitsbranch: `migration/godot`. Die bisherige Version bleibt vollständig erhalten; Ablösung, Commit, Push und Merge sind nicht freigegeben.
+Stand: **30.10.2026**. Das aktuelle Spiel läuft ausschliesslich mit Godot 4 und GDScript. Der ausdrückliche Nutzerauftrag vom 30.10.2026 gibt die Ablösung und Entfernung des nicht mehr verwendeten Python/Pygame-Prototyps samt ausschliesslich dazugehörigen Tests und Startkonfigurationen frei. Für das Godot-Spiel und seine GDScript-Tests wird kein Python-Spielcode benötigt. Belegte weiterhin benötigte Python-Werkzeuge bleiben erhalten; die Bestandsprüfung und entfernten Dateien sind in [../README.md](../README.md) und [../JOURNAL.md](../JOURNAL.md) dokumentiert.
+
+Die persönliche ursprüngliche Datenbank `data/highscores.sqlite3` bleibt unangetastet. Der schreibgeschützte Legacy-Import und das SQLite-Schema des Godot-Spiels bleiben unverändert. Drittanbieter-Lizenzhinweise und Git-Historie bleiben erhalten. Der aktuelle Auftrag erlaubt ausdrücklich Commit, Push und Merge; die damaligen Beschränkungen unten gelten als historische Angaben.
+
+Aktueller Funktionsumfang: [../README.md](../README.md). Die nachfolgenden Abschnitte dokumentieren ausschliesslich die ursprüngliche Übertragung vom **23.10.2026**, einschliesslich des damaligen Funktions-, Test- und Freigabestands. Sie sind kein aktueller Nachweis für später ergänzte Gegner, Bosse, Shop oder Darstellungssysteme; deren tatsächliche Prüfungen stehen in [TESTING.md](TESTING.md).
+
+**Ursprünglicher Auftrag (23.10.2026):** vorhandenes Snake 2.0 gleichwertig übertragen, keine zusätzlichen Spielmechaniken entwickeln. Arbeitsbranch: `migration/godot`. Damals blieb die bisherige Version vollständig erhalten; Ablösung, Commit, Push und Merge waren durch den Migrationsauftrag nicht freigegeben.
 
 ## Analyse und Vorgehen
 
@@ -67,10 +73,10 @@ SQLite bleibt erhalten; deshalb findet kein zustimmungspflichtiger Wechsel der S
 
 Die alte App vor der Übernahme schliessen. Nur wenn Godots Zieldatei fehlt, wird die vorhandene Quelle schreibgeschützt geprüft und mit der SQLite-Backup-API in eine temporäre Datei kopiert. Nach Quellhashprüfung wird die Kopie als neue Zieldatei bereitgestellt. Eine vorhandene Godot-Datei hat Vorrang; keine Zusammenführung oder laufende Synchronisation. Ohne Quelle startet Godot leer. Beschädigte Dateien bleiben erhalten und erzeugen eine Meldung.
 
-## Offener Umfang
+## Damals offener Umfang (23.10.2026)
 
 - Gemeinsame manuelle Prüfung und ausdrückliche Freigabe durch Robin und Silvan; [TESTING.md](TESTING.md).
 - Godot-Exportpakete, Linux/macOS, weitere Architekturen und Skalierungen wurden nicht getestet. Mitgeliefert sind nur Windows/Linux x64 und macOS-Bibliotheken des Addons.
 - Kein Sound vorhanden; deshalb kein Lautstärkeregler. Schwierigkeitswahl bleibt wie bisher sitzungsbezogen.
 - Projektlizenz für eigenen Code und schulische Vorgaben bleiben offen; Drittanbieterhinweise erhalten.
-- Kein Commit, Push, Merge oder Entfernen der Pygame-Referenz ausgeführt.
+- Am 23.10.2026 waren im Rahmen dieses Migrationsauftrags weder Commit, Push, Merge noch Entfernen der Pygame-Referenz ausgeführt. Die aktuelle Ablösefreigabe steht am Anfang dieses Dokuments.

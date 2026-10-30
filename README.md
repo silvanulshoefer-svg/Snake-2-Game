@@ -142,9 +142,9 @@ Technischer Nachweis des vorangegangenen Skin-Auftrags: **209 Godot-Tests erfolg
 
 ## Godot-Migration – Grundlage vom 23.10.2026
 
-Das vorhandene Snake 2.0 ist jetzt zusätzlich in **Godot 4 mit GDScript** unter `godot/` umgesetzt. Der Branch heisst `migration/godot`. Die Python/Pygame-Version, ihre Tests und ihre Datenbank bleiben vollständig erhalten, bis Robin und Silvan die neue Version gemeinsam geprüft und freigegeben haben. Keine Gegner, Power-ups oder neuen Spielmodi wurden ergänzt. Die ursprüngliche Migration wurde mit Commit `29b4494`, die nachfolgende Grafik-/Animationsversion mit `5a7adcb` auf gesonderten Auftrag gepusht. Der aktuelle Hintergrundauftrag untersagt einen neuen Commit, Push oder Merge.
+Das aktuelle Spiel läuft ausschliesslich mit **Godot 4 und GDScript** unter `godot/`. Die ursprüngliche Migration vom 23.10.2026 entstand auf `migration/godot` und wurde mit Commit `29b4494`, die nachfolgende Grafik-/Animationsversion mit `5a7adcb` auf gesonderten Auftrag gepusht. Der damalige Python/Pygame-Prototyp war während der Migration als Referenz erhalten geblieben. Mit dem ausdrücklichen Bereinigungsauftrag vom 30.10.2026 ist seine Entfernung samt ausschliesslich darauf bezogenen Tests freigegeben. Persönliche Datenbanken und der weiterhin benötigte lesende Legacy-Import bleiben erhalten.
 
-Übertragen sind klassische Regeln und Steuerung, die sechs Ansichten, Pause/Fokusverlust/Neustart, drei Geschwindigkeiten, Neon-Grafik, Interpolation, Partikel sowie echte SQLite-Highscores. **57 Godot-Tests** und ein separater Beenden-Test bestehen; Editorimport und Hauptszenenstart wurden ausgeführt, neun native Bildschirmbilder geprüft. Laut Nutzermitteilungen vom 23.10.2026 hat **Silvan alle Funktionen und Menüs geprüft und keine Fehler festgestellt**. Einzelne Prüfmethoden, Skalierungen und andere Geräte sind nicht gesondert dokumentiert. Die Freigabe zur Ablösung der Pygame-Version bleibt separat offen. Der genaue Funktionsvergleich steht in [godot/MIGRATION.md](godot/MIGRATION.md).
+Übertragen wurden klassische Regeln und Steuerung, die sechs Ansichten, Pause/Fokusverlust/Neustart, drei Geschwindigkeiten, Neon-Grafik, Interpolation, Partikel sowie echte SQLite-Highscores. Damals bestanden **57 Godot-Tests** und ein separater Beenden-Test; Editorimport und Hauptszenenstart wurden ausgeführt, neun native Bildschirmbilder geprüft. Laut Nutzermitteilungen vom 23.10.2026 hat **Silvan alle Funktionen und Menüs geprüft und keine Fehler festgestellt**. Einzelne Prüfmethoden, Skalierungen und andere Geräte sind nicht gesondert dokumentiert. Der historische Funktionsvergleich steht in [godot/MIGRATION.md](godot/MIGRATION.md), der aktuelle Prüfumfang in [godot/TESTING.md](godot/TESTING.md).
 
 ### Godot öffnen und starten
 
@@ -172,7 +172,7 @@ Pfeiltasten/WASD bewegen, ESC/P pausieren, Menüs per Maus oder Tab/↑/↓ und 
 
 Godot verwendet weiterhin **SQLite**, jetzt unabhängig unter `user://highscores.sqlite3`. Auf diesem Windows-Rechner ist das **`%APPDATA%\SnakeSilvanRobinGodot\highscores.sqlite3`**. Im Editor findet ihr den Ordner über **Projekt → Benutzerdatenordner öffnen**. Namen, Punkte, UTC-Zeitstempel, Top 10 und Gleichstandsortierung bleiben erhalten.
 
-Vor dem ersten Godot-Start die Pygame-App schliessen. Ist noch keine Godot-Datenbank vorhanden, wird `data/highscores.sqlite3` aus dem Repository **nur lesend** in die neue Datei übernommen. Die Originaldatei wird nicht verändert oder gelöscht. Eine bereits vorhandene Godot-Datei wird nicht überschrieben. Danach entwickeln sich beide Ranglisten unabhängig; es gibt keine automatische Synchronisation. Fehlt die alte Datei, beginnt Godot mit einer leeren Liste. Fehlerhafte Datenbanken werden nicht zurückgesetzt; Spielen bleibt möglich, Speichern kann nach Behebung erneut versucht werden. Für eine Sicherung beide Spiele schliessen und die jeweils gewünschte Datei kopieren.
+Ist noch keine Godot-Datenbank vorhanden, wird eine gegebenenfalls erhaltene `data/highscores.sqlite3` im Repository-Ordner **nur lesend** in die neue Datei übernommen. Diese persönliche Alt-Datenbank bleibt trotz Entfernung des Pygame-Prototyps erhalten und wird von Git ignoriert. Sie wird nicht verändert oder gelöscht; eine bereits vorhandene Godot-Datei wird nicht überschrieben. Es gibt keine automatische Synchronisation. Fehlt die alte Datei, beginnt Godot mit einer leeren Liste. Fehlerhafte Datenbanken werden nicht zurückgesetzt; Spielen bleibt möglich, Speichern kann nach Behebung erneut versucht werden. Für eine Sicherung Godot und andere zugreifende Programme schliessen und die gewünschte Datei kopieren.
 
 ### Godot-Aufbau und Tests
 
@@ -186,35 +186,28 @@ Vor dem ersten Godot-Start die Pygame-App schliessen. Ist noch keine Godot-Daten
 
 Der Hauptlauf prüft Regeln, SQLite, Design-Speicherung, Integration und Darstellung; bei Erfolg meldet er `GODOT TESTS: … passed, 0 failed`, der separate Prozess `QUIT_PASS`. Die bewusst beschädigten/gesperrten Testdateien erzeugen erwartete SQLite-/ConfigFile-`ERROR`-Ausgaben; massgebend sind Testergebnis, keine unerwarteten Skriptfehler und Exit-Code 0. Die Tests verwenden eigene temporäre Dateien. Aktuelle Zahlen, ausgeführte Prüfungen und manuelle Checkliste: [godot/TESTING.md](godot/TESTING.md).
 
-## Erhaltene Python/Pygame-Referenz
+## Aufbau
 
-Die folgenden Abschnitte beschreiben die bisherige Version. Ihre Installation, Startbefehle, Datenpfade und Nachweise bleiben gültig; sie sind keine Voraussetzung für Godot.
+```text
+godot/
+  project.godot          Aktuelles Godot-4-Projekt
+  scenes/main.tscn       Hauptszene
+  scripts/               Spielregeln, Controller, Eingaben, Gegner und Darstellung
+  scripts/data/          SQLite- und Einstellungsspeicherung
+  scripts/powerups/      Power-up- und Shopgrundlage
+  tests/                 Automatisierte GDScript-Tests
+  assets/                Lokale Grafiken und deren Herkunftshinweise
+  addons/godot-sqlite/    Native SQLite-Erweiterung mit Lizenzhinweisen
+docs/                    Dokumentierte Designübersichten
+```
 
-## Python/Pygame: Entwicklungsstand
+Die Spielregeln verwenden Rasterkoordinaten; die Darstellung interpoliert zwischen den Schritten. Das Spiel und die Tests laufen mit Godot. Details zu Regeln, Datenverwaltung und Oberfläche stehen in [godot/MIGRATION.md](godot/MIGRATION.md), die aktuellen Testbefehle und Nachweise in [godot/TESTING.md](godot/TESTING.md).
 
-Snake 2.0 erweitert das klassische Grundspiel um eine dunkle Arcade-Oberfläche mit Neon-Akzenten, gerundeter Schlange, animierter Darstellung und kleinen Apfelpartikeln. Dazu kommen vollständige Menüs, drei Schwierigkeitsgrade und dauerhaft gespeicherte SQLite-Highscores. Die bisherige Rasterlogik mit Wachstum, Umkehrsperre und Kollisionen bleibt erhalten.
+## Abgelöster Python/Pygame-Prototyp
 
-Stand der Bestandsprüfung: **23.10.2026**. Künftige Entwicklungsbereiche stehen offen in [ROADMAP.md](ROADMAP.md); ihre konkreten Funktionen entscheidet das Team später. Sound ist derzeit nicht vorhanden; deshalb gibt es keinen Lautstärkeregler.
+Die alte Spielimplementierung (`main.py`, `snake_game/`), ihre ausschliesslich darauf bezogenen Python-Tests (`tests/`) und die Pygame-Abhängigkeits-/Startkonfiguration wurden nach Prüfung auf weitere Verwendung auf ausdrücklichen Nutzerauftrag entfernt. Diese Python-Tests waren keine Godot-Tests. Der frühere Quell- und Teststand bleibt in der Git-Historie erhalten, beispielsweise im Commit `2f30f00`; tatsächliche alte Testergebnisse bleiben als historische Nachweise in [TESTING.md](TESTING.md) und [JOURNAL.md](JOURNAL.md).
 
-| Einordnung | Überprüfbarer Stand |
-|---|---|
-| Implementiert und getestet | Klassische Mechanik, sechs Ansichten, Menübedienung mit simulierten Ereignissen, drei Geschwindigkeiten, Darstellung/Effekte und SQLite-System. Am 23.10.2026 erneut 83 automatisierte Tests erfolgreich. Frühere KI-Bildprüfung, unsichtbarer nativer Start und synthetische Performance-Messungen sind für den 22.10. dokumentiert. |
-| Implementiert, aber in dieser Hinsicht nicht getestet | VS-Code-F5-Konfiguration ist vorhanden und JSON geprüft; tatsächlicher F5-Start ist nicht nachgewiesen. Echte menschliche Bedienung und andere Bildschirm-Skalierungen wurden nicht als bestanden dokumentiert. |
-| Teilweise erledigt | Entwicklungsumgebung und Abschlussvorbereitung: lokale Laufzeit, Dokumentation und technische Nachweise vorhanden; Zweitgeräteprüfung, menschliche Abnahme und schulische Abschlussangaben fehlen. |
-| Geplante konkrete Arbeit | Gemeinsame menschliche Abnahme nach TESTING.md und Vervollständigung der bekannten organisatorischen Restaufgaben; siehe TODO.md. |
-| Noch nicht entschieden | Konkrete Gegner, Power-ups/Fähigkeiten, zusätzliche Spielmodi, Maps/Level, Sound/Musik und weitere Erweiterungen. Projektlizenz und weitere Zuständigkeiten/Prioritäten sind ebenfalls offen. |
-
-Im aktuellen Code sind keine teilweise begonnenen Gegner-, Power-up-, Map-, zusätzlichen Modus- oder Soundsysteme enthalten. Fehlende Erweiterungen sind kein Fehler des bestehenden Grundspiels. Die Einstellungen gelten nur für die App-Sitzung; alle Geschwindigkeiten teilen dieselbe Rangliste. Eine menschliche Endabnahme wird aus den automatisierten Tests nicht abgeleitet.
-
-## Technologien
-
-| Technologie | Verwendung / geprüfte Version |
-|---|---|
-| Python | Programmiersprache; lokale Tests mit 3.13.9 (64 Bit). |
-| Pygame | Fenster, Grafik, Eingaben und Zeitsteuerung; einzige pip-Abhängigkeit, Version 2.6.1. |
-| SQLite / sqlite3 | Dauerhafte lokale Highscores über die Python-Standardbibliothek; geprüfte SQLite-Version 3.50.4. |
-| unittest | Automatisierte Tests aus der Python-Standardbibliothek. |
-| VS Code / Git / GitHub | Entwicklungsumgebung, Versionsverwaltung und vorgeschlagener Review-Ablauf. F5 und Team-Workflow sind nicht als menschlich erprobt dokumentiert. |
+Persönliche Daten unter `data/`, der lesende Highscore-Import und die GDScript-Tests unter `godot/tests/` bleiben erhalten. Ignorierte lokale Python-Laufzeiten und QA-Helfer werden nicht pauschal gelöscht; sie sind keine Laufzeitabhängigkeit des Spiels.
 
 ## Organisation
 
@@ -222,115 +215,15 @@ Im aktuellen Code sind keine teilweise begonnenen Gegner-, Power-up-, Map-, zus�
 - [TODO.md](TODO.md): konkrete Aufgaben mit Status, Kriterien, Priorität, Zuständigkeit und Issue-Feld; historische Einträge bleiben erhalten
 - [JOURNAL.md](JOURNAL.md): Arbeitsjournal mit KI-Nachweis
 - [AGENTS.md](AGENTS.md): Regeln für KI-Agenten
-- [TESTING.md](TESTING.md): tatsächlich ausgeführte Prüfungen und offene manuelle Tests
+- [godot/TESTING.md](godot/TESTING.md): aktuelle Godot-Prüfungen und offene manuelle Tests
+- [TESTING.md](TESTING.md): Einstieg in die Testdokumentation und historische Python-Nachweise
 - [THIRD_PARTY.md](THIRD_PARTY.md): externe Abhängigkeiten und Lizenzhinweise
 
 ## Neuentwicklung und Lizenz
 
-Das Grundspiel ist eine Neuentwicklung mit Python und Pygame. Es wird kein Ursprungsprojekt als Spielgrundlage verwendet. Die Grafiken werden mit Zeichenfunktionen erstellt; externe Bilddateien sind nicht nötig. **Offen:** Lizenz für den neu erstellten Projektcode.
+Das Spiel ist eine Neuentwicklung, heute mit Godot 4 und GDScript. Es wird kein Ursprungsprojekt als Spielgrundlage verwendet. Die Herkunft der lokalen Umgebungsgrafiken und Böden ist in ihren Asset-README-Dateien dokumentiert. **Offen:** Lizenz für den neu erstellten Projektcode.
 
-Pygame ist eine externe Bibliothek; siehe [THIRD_PARTY.md](THIRD_PARTY.md). Bei weiteren Bibliotheken oder Assets Herkunft und Lizenz prüfen und erforderliche Hinweise erhalten.
-
-## Installation
-
-Voraussetzungen: **Python 3.13 (64 Bit)** und VS Code mit der Microsoft-Python-Erweiterung. Python gibt es auf [python.org](https://www.python.org/downloads/windows/). Für Pygame 2.6.1 wird hier Python 3.13 verwendet; die dokumentierte Windows-Installation setzt ein passendes Binärpaket voraus. Bei einem bereits installierten Python 3.14 zusätzlich Python 3.13 einrichten.
-
-Im Projektordner das VS-Code-Terminal öffnen und unter Windows/PowerShell ausführen:
-
-```powershell
-py -3.13 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-Falls `py` nicht verfügbar ist, den Pfad zur installierten Python-3.13-`python.exe` anstelle von `py -3.13` verwenden. Wenn `python --version` bereits 3.13 meldet, funktioniert auch `python -m venv .venv`.
-
-Die einzige zusätzliche Python-Abhängigkeit ist `pygame==2.6.1`. SQLite wird über Pythons mitgeliefertes Modul `sqlite3` verwendet und benötigt keinen Datenbankserver. Die virtuelle Umgebung muss nicht aktiviert werden; die Befehle verwenden ihren Interpreter direkt. Die Einrichtung einer virtuellen Umgebung ist in der [Python-Dokumentation](https://docs.python.org/3.13/library/venv.html) beschrieben.
-
-## Startanleitung
-
-Auf dem bereits eingerichteten lokalen Rechner ist auch die portable Testlaufzeit vorhanden:
-
-```powershell
-.\.tools\python\python.exe main.py
-```
-
-Diese Laufzeit ist nicht im Git-Repository enthalten. Auf einem anderen Rechner zuerst die obige Installation durchführen und anschliessend starten:
-
-```powershell
-.\.venv\Scripts\python.exe main.py
-```
-
-In VS Code mit `Strg+Umschalt+P` → `Python: Select Interpreter` den Interpreter `.venv\Scripts\python.exe` auswählen. Danach lässt sich `main.py` über den Python-Startbutton oder mit F5 und der beiliegenden Konfiguration **Snake starten** ausführen. Die Microsoft-Erweiterung Python Debugger wird für F5 benötigt.
-
-Auf macOS/Linux (noch nicht auf diesen Plattformen getestet): `python3.13 -m venv .venv`, danach `.venv/bin/python -m pip install -r requirements.txt` und `.venv/bin/python main.py`.
-
-Bei `No module named pygame` die Abhängigkeiten mit genau dem Interpreter installieren, mit dem das Spiel gestartet wird. Bei `No available video device` in einer lokalen Sitzung mit grafischem Desktop starten.
-
-## Spielregeln
-
-- Im Hauptmenü **Spielen**, **Highscores**, **Einstellungen** oder **Beenden** wählen.
-- Menüs mit der Maus oder **↑/↓, Tab, Umschalt+Tab und Enter/Leertaste** bedienen. **ESC** führt aus Untermenüs zum Hauptmenü zurück; im Pausenmenü setzt ESC die Runde fort.
-- **Pfeiltasten oder WASD:** Richtung ändern. Die Schlange bewegt sich automatisch auf dem 24 × 20 grossen Raster.
-- Direkte Umkehr ist gesperrt. Pro Bewegungsschritt wird höchstens ein gültiger Richtungswechsel angenommen; sehr schnelle weitere Eingaben bis zum nächsten Schritt werden ignoriert.
-- **Roter Apfel:** ein Segment Wachstum und ein Punkt. Der nächste Apfel erscheint ausschliesslich auf einer freien Zelle.
-- Eine Kollision mit Wand oder Körper beendet die Runde. Eine Schwanzzelle darf betreten werden, wenn sie im selben Schritt frei wird.
-- **ESC oder P:** pausieren/fortsetzen. Das Pausenmenü bietet zusätzlich Neustart und Hauptmenü. Bei Fokusverlust pausiert das Spiel automatisch und muss bewusst fortgesetzt werden.
-- Nach Game Over Namen eingeben und mit **Enter** im Namensfeld oder **Punktestand speichern** in die Highscore-Liste eintragen. Danach **Neu starten** oder **Hauptmenü** wählen. Erneutes Speichern derselben Runde ist gesperrt. Ungespeicherte Ergebnisse werden beim Verlassen oder Neustart verworfen.
-- Jede neue Runde beginnt mit drei Segmenten und null Punkten.
-- Ist das gesamte Brett gefüllt, endet die Runde erfolgreich und kann neu gestartet werden.
-- Zum Beenden das Fenster schliessen.
-
-## Einstellungen
-
-| Schwierigkeit | Bewegung pro Rasterzelle |
-|---|---|
-| Einfach | 180 ms |
-| Normal | 120 ms |
-| Schwer | 75 ms |
-
-Auswahl im Einstellungsmenü mit Klick oder Enter bestätigen; die Markierung zeigt die gewählte Schwierigkeit. Sie gilt für die folgenden Runden in derselben App-Sitzung. Beim nächsten App-Start ist wieder Normal gewählt. Die Highscore-Liste gilt gemeinsam für alle drei Schwierigkeitsgrade.
-
-## Highscores und Speicherung
-
-Die echte SQLite-Datei entsteht beim ersten Start unter **`data/highscores.sqlite3` im Projektordner**. Der Pfad hängt vom Standort des Projekts ab, nicht vom aktuellen Terminalverzeichnis. Der Ordner `data/` wird von Git ignoriert; persönliche Spielstände werden nicht mit einem Commit veröffentlicht.
-
-- Gespeichert werden freiwillig eingegebener Spielername, Punkte und ein UTC-Zeitstempel. Keine Anmeldung oder Netzwerkverbindung erforderlich.
-- Namen müssen nach Entfernen äusserer Leerzeichen 1–16 Zeichen enthalten. Erlaubt sind Buchstaben, Zahlen, Leerzeichen, Bindestriche und Unterstriche. Leere Namen, Steuerzeichen und andere Zeichen werden abgewiesen.
-- **Highscores** zeigt die besten zehn Einträge: Punkte absteigend, bei Gleichstand älterer UTC-Zeitstempel zuerst; bei identischen Zeitstempeln entscheidet die Einfügereihenfolge. Die Anzeige nennt das Datum in UTC.
-- Während des Spiels und bei Game Over wird der bisher gespeicherte Rekord angezeigt. Ein neuer Rekord zählt dauerhaft erst nach erfolgreichem Speichern.
-- Bei Datenbankfehlern bleibt das Spiel spielbar und zeigt eine Meldung. Fehlerhafte oder gesperrte Datenbanken werden nicht gelöscht oder durch erfundene Einträge ersetzt. Nach Behebung über Highscores oder Speichern erneut versuchen.
-
-Für eine Sicherung das Spiel schliessen und die Datei kopieren. Auf einem zweiten Gerät für die Übernahme die Datei in dessen `data/`-Ordner legen. Eine leere Installation beginnt mit einer leeren Liste.
-
-## Aufbau
-
-```text
-main.py                 Einstiegspunkt
-snake_game/
-  model.py              Game, Snake, Direction, GameState; Regeln ohne Pygame
-  controls.py           InputHandler; Spiel-, Menü- und Texteingabe
-  menus.py              Screen und UiState; Navigation, Fokus und Namenseingabe
-  scores.py             ScoreStore; echte SQLite-Speicherung und Validierung
-  app.py                SnakeApp; verbindet Regeln, Menüs, Datenbank und Zeit
-  view.py               GameView; Arcade-Oberfläche und Animationen
-  effects.py            Begrenzte Partikeleffekte ohne Einfluss auf Spielregeln
-  settings.py           GameConfig und Difficulty; Layout und Geschwindigkeiten
-tests/
-  test_model.py          Regeltests ohne Grafikabhängigkeit
-  test_app.py            Eingabe- und Integrationstests mit SDL-Dummy-Anzeige
-  test_scores.py         SQLite-Dateitests in temporären Verzeichnissen
-  test_view.py           Rendering-Invarianten, Interpolation und Partikelgrenzen
-```
-
-Die Logik verwendet Rasterkoordinaten; nur die Darstellung rechnet in Pixel um und interpoliert zwischen Schritten. Die Anwendung rendert mit bis zu 60 Bildern pro Sekunde und steuert die Logik mit festen Zeitschritten. SQLite-Abfragen finden bei Menü-/Speicheraktionen statt, nicht pro Bild. Diese Trennung erlaubt spätere Erweiterungen, ohne jetzt zusätzliche Spielsysteme einzubauen.
-
-## Tests
-
-```powershell
-.\.venv\Scripts\python.exe -m unittest discover -v
-```
-
-Ergebnisse, Grenzen und manueller Testplan stehen in [TESTING.md](TESTING.md). Der neue Testlauf vom 23.10.2026 ist zusätzlich in [JOURNAL.md](JOURNAL.md) dokumentiert: 18 Modell-, 40 App-/Eingabe-, 18 SQLite- und 7 Darstellungs-/Effekttests. Die menschliche Abnahme durch Robin und Silvan ist noch offen. F5, ein zweites Gerät und die früheren Bild-/Performance-Prüfungen wurden bei der heutigen Organisationsarbeit nicht erneut praktisch geprüft.
+Godot und godot-sqlite sind externe Komponenten; siehe [THIRD_PARTY.md](THIRD_PARTY.md) und [godot/DEPENDENCIES.md](godot/DEPENDENCIES.md). Bei weiteren Bibliotheken oder Assets Herkunft und Lizenz prüfen und erforderliche Hinweise erhalten.
 
 ## Zusammenarbeit auf GitHub – Vorschlag
 
