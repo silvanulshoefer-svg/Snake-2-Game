@@ -13,6 +13,141 @@ const RIM := Color("f0ece3")
 const WARNING := Color("f8d181")
 const GRAVITY := Color("bca6ff")
 const FIRE := Color("ff9a65")
+## Geometry is owned by the view and released with it. Only nine fixed meshes
+## (three arc widths, three corner frames, diamond, chevrons and spark) are cached.
+## The original curve points, colors and visual clock remain authoritative.
+static func _gravity_arc_mesh(v, width: float) -> ArrayMesh:
+	var key: String = "arc/%s" % width
+	var cache: Dictionary = v.get_meta("_gravity_meshes", {})
+	if cache.has(key): return cache[key]
+	var paths: Array[PackedVector2Array] = []
+	for radius in [4.0, 8.7]:
+		for side in [0.0, PI]:
+			var points := PackedVector2Array()
+			for index in range(14):
+				points.append(Vector2.from_angle(side + 1.8 * float(index) / 13.0) * radius)
+			paths.append(points)
+	return _gravity_stroke_mesh(v, key, paths, width)
+
+
+static func _gravity_stroke_mesh(v, key: String, paths: Array[PackedVector2Array], width: float) -> ArrayMesh:
+	var cache: Dictionary = v.get_meta("_gravity_meshes", {})
+	if cache.has(key): return cache[key]
+	var vertices := PackedVector3Array()
+	var colors := PackedColorArray()
+	var indices := PackedInt32Array()
+	# Match the native line renderer's compensated stroke and alpha feather;
+	# an uncompensated opaque center would make the cached artwork look heavier.
+	var core_width: float = lerpf(width * 0.5, width - 0.625, clampf((width - 2.5) / 2.5, 0.0, 1.0))
+	var feather: float = 1.25 * minf(1.0, core_width)
+	var offsets: Array[float] = [-core_width * 0.5 - feather, -core_width * 0.5, core_width * 0.5, core_width * 0.5 + feather]
+	for points in paths:
+		var start: int = vertices.size()
+		var closed: bool = points[0].is_equal_approx(points[points.size() - 1])
+		var sections: int = points.size() + (0 if closed else 2)
+		for section in range(sections):
+			var index: int = section if closed else clampi(section - 1, 0, points.size() - 1)
+			var previous: int = points.size() - 2 if index == 0 and closed else maxi(0, index - 1)
+			var following: int = 1 if index == points.size() - 1 and closed else mini(points.size() - 1, index + 1)
+			var before: Vector2 = (points[index] - points[previous]).normalized()
+			var after: Vector2 = (points[following] - points[index]).normalized()
+			if index == 0 and not closed: before = after
+			if index == points.size() - 1 and not closed: after = before
+			var normal: Vector2 = Vector2(-(before.y + after.y), before.x + after.x).normalized()
+			var miter: float = 1.0 / maxf(0.5, normal.dot(Vector2(-after.y, after.x)))
+			var cap: bool = not closed and section in [0, sections - 1]
+			var center: Vector2 = points[index] + (after * feather * (-1.0 if section == 0 else 1.0) if cap else Vector2.ZERO)
+			for band in range(4):
+				var at: Vector2 = center + normal * offsets[band] * miter
+				vertices.append(Vector3(at.x, at.y, 0.0))
+				colors.append(Color(1.0, 1.0, 1.0, 0.0 if cap or band in [0, 3] else 1.0))
+		for index in range(sections - 1):
+			for band in range(3):
+				var a: int = start + index * 4 + band
+				indices.append_array(PackedInt32Array([a, a + 1, a + 4, a + 1, a + 5, a + 4]))
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	cache[key] = mesh
+	v.set_meta("_gravity_meshes", cache)
+	return mesh
+
+
+static func _gravity_corner_mesh(v, inset: float, length: float, width: float) -> ArrayMesh:
+	var key: String = "corner/%s/%s/%s" % [inset, length, width]
+	var cache: Dictionary = v.get_meta("_gravity_meshes", {})
+	if cache.has(key): return cache[key]
+	var inner := Rect2(Vector2.ONE * (-Layout.CELL_SIZE * 0.5 + inset), Vector2.ONE * (Layout.CELL_SIZE - inset * 2.0))
+	var paths: Array[PackedVector2Array] = []
+	for corner in [Vector2.ZERO, Vector2(1, 0), Vector2(0, 1), Vector2.ONE]:
+		var at: Vector2 = inner.position + inner.size * corner
+		var inward := Vector2(1.0 if corner.x == 0 else -1.0, 1.0 if corner.y == 0 else -1.0)
+		paths.append(PackedVector2Array([at + Vector2(inward.x * length, 0), at, at + Vector2(0, inward.y * length)]))
+	return _gravity_stroke_mesh(v, key, paths, width)
+
+
+static func _gravity_chevron_mesh(v) -> ArrayMesh:
+	var cache: Dictionary = v.get_meta("_gravity_meshes", {})
+	if cache.has("chevrons"): return cache.chevrons
+	var paths: Array[PackedVector2Array] = []
+	for y in [-3, 3]:
+		paths.append(PackedVector2Array([Vector2(-3, y - 2), Vector2(0, y), Vector2(3, y - 2)]))
+	return _gravity_stroke_mesh(v, "chevrons", paths, 1.2)
+
+
+static func draw_gravity_warning(v, rect: Rect2, pulse: float) -> void:
+	## Only the gravity actor delegates its generic yellow cell marker here.
+	## Attack-mark dispatch still runs afterwards, including relocation rings.
+	v.draw_rect(rect.grow(-2.2), Color(WARNING, 0.09 + pulse * 0.035))
+	var at := Transform2D(0.0, rect.get_center())
+	v.draw_mesh(_gravity_corner_mesh(v, 2.2, 5.0, 3.1), null, at, Color(INK, 0.95))
+	v.draw_mesh(_gravity_corner_mesh(v, 2.2, 5.0, 1.3), null, at, Color(WARNING, 0.72 + pulse * 0.28))
+	var cache: Dictionary = v.get_meta("_gravity_meshes", {})
+	var diamond: ArrayMesh
+	if cache.has("diamond"):
+		diamond = cache.diamond
+	else:
+		var paths: Array[PackedVector2Array] = [PackedVector2Array([Vector2(0, -4), Vector2(4, 0), Vector2(0, 4), Vector2(-4, 0), Vector2(0, -4)])]
+		diamond = _gravity_stroke_mesh(v, "diamond", paths, 1.0)
+	v.draw_mesh(diamond, null, at, Color(WARNING, 0.7))
+
+
+static func draw_gravity_spark(v, region: Dictionary, seconds: float) -> void:
+	if String(region.get("phase", "active")) != "active": return
+	var cache: Dictionary = v.get_meta("_gravity_meshes", {})
+	var mesh: ArrayMesh
+	if cache.has("spark"):
+		mesh = cache.spark
+	else:
+		var vertices := PackedVector3Array([Vector3.ZERO])
+		var colors := PackedColorArray([Color.WHITE])
+		var indices := PackedInt32Array()
+		for radius in [0.8, 1.45]:
+			for index in range(16):
+				var at: Vector2 = Vector2.from_angle(TAU * float(index) / 16.0) * radius
+				vertices.append(Vector3(at.x, at.y, 0.0))
+				colors.append(Color(1.0, 1.0, 1.0, 1.0 if radius == 0.8 else 0.0))
+		for index in range(16):
+			var a: int = 1 + index
+			var b: int = 1 + (index + 1) % 16
+			indices.append_array(PackedInt32Array([0, a, b, a, a + 16, b, a + 16, b + 16, b]))
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+		arrays[Mesh.ARRAY_COLOR] = colors
+		arrays[Mesh.ARRAY_INDEX] = indices
+		mesh = ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		cache["spark"] = mesh
+		v.set_meta("_gravity_meshes", cache)
+	var seed: float = float(region.cell.x * 3 + region.cell.y * 7)
+	var progress: float = fmod(seconds * 0.8 + seed * 0.12, 1.0)
+	var at: Vector2 = region.rect.get_center() + Vector2.from_angle(seed) * (8 - progress * 6)
+	v.draw_mesh(mesh, null, Transform2D(0.0, at), Color("f4f5e9"))
 
 
 static func draw_actor(v, enemy_id: String, a: Dictionary, seconds: float, state: Dictionary) -> void:
@@ -237,16 +372,14 @@ static func draw_effect(v, region: Dictionary, pulse: float, a: Dictionary, seco
 		# never a lethal red frame. Phase is distinct even without animation.
 		var color: Color = GRAVITY.lerp(a.accent, 0.2) if active else WARNING
 		v.draw_rect(rect.grow(-2.3), Color(color, 0.12 if active else 0.04))
-		for radius in [4.0, 8.7]:
-			var turn: float = seconds * 1.4 + float(region.cell.x + region.cell.y) * 0.45
-			for side in [0.0, PI]:
-				v.draw_arc(center, radius, turn + side, turn + side + 1.8, 14, INK, 3.0, true)
-				v.draw_arc(center, radius, turn + side, turn + side + 1.8, 14, color, 1.2 if active else 0.85, true)
+		var turn: float = seconds * 1.4 + float(region.cell.x + region.cell.y) * 0.45
+		var transform := Transform2D(turn, center)
+		v.draw_mesh(_gravity_arc_mesh(v, 3.0), null, transform, INK)
+		v.draw_mesh(_gravity_arc_mesh(v, 1.2 if active else 0.85), null, transform, color)
 		if active:
-			for y in [-3, 3]:
-				v.draw_polyline(PackedVector2Array([center + Vector2(-3, y - 2), center + Vector2(0, y), center + Vector2(3, y - 2)]), RIM, 1.2, true)
+			v.draw_mesh(_gravity_chevron_mesh(v), null, Transform2D(0.0, center), RIM)
 		else:
-			v._draw_corners(rect.grow(-3.5), color, 4.0, 1.1)
+			v.draw_mesh(_gravity_corner_mesh(v, 3.5, 4.0, 1.1), null, Transform2D(0.0, center), color)
 		return
 	if kind != "fire": return
 	var color: Color = FIRE.lerp(a.detail, 0.25)
