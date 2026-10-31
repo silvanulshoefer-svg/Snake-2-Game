@@ -34,7 +34,7 @@ func advance_time(delta: float, rules) -> Dictionary:
 				_hide("waiting", Balance.SPAWN_RETRY_SECONDS)
 	else:
 		_active_tick(delta, rules, result)
-	result["lethal"] = hits_snake(rules.snake.cells)
+	result["lethal"] = hits_snake(rules.enemy_contact_cells())
 	return result
 
 

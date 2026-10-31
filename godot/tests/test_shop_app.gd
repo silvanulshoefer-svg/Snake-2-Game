@@ -414,7 +414,7 @@ func test_purchase_uses_the_real_wallet_and_updates_context_immediately() -> voi
 	var cells: Array = app.rules.snake.cells.duplicate()
 	app.activate(_buy_action(app))
 	var data: Dictionary = app.context()
-	_expect(data.balance == 3 and data.shop.balance == 3 and app.round_manager.wallet.total_collected == 5
+	_expect(data.balance == 2 and data.shop.balance == 2 and app.round_manager.wallet.total_collected == 5
 		and data.shop.offers[0].purchased and data.shop.owned.size() == 1 and data.shop.owned[0].level == 1,
 		"One controller purchase debits the existing wallet once and immediately updates offer, owned level and context.")
 	_expect(app.rules.snake.cells == cells and app.rules.phase == Rules.Phase.PAUSED
@@ -435,11 +435,11 @@ func test_native_purchase_updates_existing_button_without_double_charge() -> voi
 		var button: Button = app.menus.action_buttons[action]
 		var instance: int = button.get_instance_id()
 		await _click(app, action)
-		_expect(app.round_manager.wallet.balance == 3 and button.disabled and button.text.contains("Gekauft"), "A native click immediately marks the existing card bought and disables its button.")
+		_expect(app.round_manager.wallet.balance == 2 and button.disabled and button.text.contains("Gekauft"), "A native click immediately marks the existing card bought and disables its button.")
 		_expect(app.menus.action_buttons[action].get_instance_id() == instance, "Buying updates controls in place instead of replacing focused input targets.")
 		button.pressed.emit()
 		app.activate(action)
-		_expect(app.round_manager.wallet.balance == 3 and app.context().shop.owned[0].level == 1, "Repeated native signals and stale purchase callbacks cannot debit twice.")
+		_expect(app.round_manager.wallet.balance == 2 and app.context().shop.owned[0].level == 1, "Repeated native signals and stale purchase callbacks cannot debit twice.")
 	await _dispose(app)
 
 
@@ -447,14 +447,14 @@ func test_multiple_affordable_offers_can_be_purchased_once_each() -> void:
 	var app = await _new_app()
 	_register(app, 3, 1)
 	_start(app)
-	_credit(app, 3)
+	_credit(app, 6)
 	_finish_to_shop(app)
 	var ids: Array[String] = []
 	for slot in range(3):
 		ids.append(app.context().shop.offers[slot].id)
 		app.activate(_buy_action(app, slot))
 	_expect(ids.size() == 3 and ids[0] != ids[1] and ids[1] != ids[2] and ids[0] != ids[2], "All three fixed slots are distinct eligible definitions.")
-	_expect(app.round_manager.wallet.balance == 0 and app.round_manager.wallet.total_collected == 3
+	_expect(app.round_manager.wallet.balance == 0 and app.round_manager.wallet.total_collected == 6
 		and app.context().shop.owned.size() == 3, "Three different affordable offers may be bought within one visit without losing cumulative collection.")
 	await _next(app)
 	_expect(app.round_manager.wallet.balance == 0 and app.power_up_manager.owned_snapshot().size() == 3, "Inventory and remaining currency survive the actual next-round start.")
@@ -504,7 +504,7 @@ func test_previous_visit_purchase_cannot_buy_from_the_new_visit() -> void:
 	_expect(current_action != old_action and app.round_manager.wallet.balance == 5
 		and app.context().shop.owned.is_empty(), "A callback from the previous visit cannot buy the same slot in a later session.")
 	app.activate(current_action)
-	_expect(app.round_manager.wallet.balance == 3, "The current session remains independently purchasable.")
+	_expect(app.round_manager.wallet.balance == 2, "The current session remains independently purchasable at its round-adjusted price.")
 	await _dispose(app)
 
 

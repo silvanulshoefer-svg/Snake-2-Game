@@ -5,6 +5,7 @@ extends Node
 signal direction_requested(direction: Vector2i)
 signal pause_requested
 signal back_requested
+signal burrow_requested
 
 var playing: bool = false
 var paused: bool = false
@@ -22,6 +23,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	var key: int = event.keycode
 	if playing:
+		if key == KEY_SHIFT or event.physical_keycode == KEY_SHIFT:
+			burrow_requested.emit()
+			get_viewport().set_input_as_handled()
+			return
 		var direction := direction_for_key(key)
 		if direction != Vector2i.ZERO:
 			direction_requested.emit(direction)

@@ -670,7 +670,8 @@ func _layout_ability_hud() -> void:
 	if sidebar:
 		var width: float = minf(224.0, _canvas_rect.end.x - _board_rect.end.x - 48.0)
 		var y: float = _board_rect.position.y + 90.0 + _hud_metrics.size() * 78.0 + (68.0 if _boss_hud_active() else 0.0)
-		_place(ability_hud, Rect2(_board_rect.end.x + 24, y, width, 52))
+		var height: float = 75.0 if int(ability_hud.state.get("burrow_level", 0)) > 0 else 52.0
+		_place(ability_hud, Rect2(_board_rect.end.x + 24, y, width, height))
 	elif is_instance_valid(_footer_label):
 		_place(ability_hud, Rect2(_footer_label.position - Vector2(0, 2), Vector2(_footer_label.size.x, 32)))
 	if is_instance_valid(_footer_label): _footer_label.visible = sidebar or not ability_hud.visible

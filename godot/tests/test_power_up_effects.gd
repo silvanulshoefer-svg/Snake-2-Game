@@ -89,7 +89,7 @@ func test_exact_prices_wallet_and_duplicate_purchase() -> void:
 	var wallet = _wallet()
 	for id in ["shield", "wall_portal"]:
 		for i in range(3): buy(manager, wallet, id)
-	_expect(wallet.balance == 200 - 6 - 8 - 12 - 5 - 6 - 11 and wallet.total_collected == 200, "one existing wallet, exact total debit, collection total intact")
+	_expect(wallet.balance == 200 - 7 - 9 - 14 - 6 - 8 - 14 and wallet.total_collected == 200, "one existing wallet, exact rounded upcoming-round debit, collection total intact")
 	manager = _manager()
 	var shop: Dictionary = manager.open_shop(1, wallet)
 	var slot: int = shop.offers[0].slot

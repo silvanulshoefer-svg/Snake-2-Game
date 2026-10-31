@@ -151,7 +151,7 @@ func advance_time(delta: float, rules, protected_contact: bool = false) -> Dicti
 	if not _fight_started or phase == "finished" or not is_finite(delta) or delta <= 0.0:
 		return result
 	# A later expiry must never erase contact already present at this boundary.
-	if hits_snake(rules.snake.cells):
+	if hits_snake(rules.enemy_contact_cells()):
 		result["lethal"] = true
 		if not protected_contact: return result
 	_in_operation = true
@@ -180,7 +180,7 @@ func advance_time(delta: float, rules, protected_contact: bool = false) -> Dicti
 		if not bool(result["lethal"]) or protected_contact:
 			_tick_attacks(delta, rules)
 			_tick_movement(delta, rules)
-			result["lethal"] = hits_snake(rules.snake.cells) or bool(result["lethal"])
+			result["lethal"] = hits_snake(rules.enemy_contact_cells()) or bool(result["lethal"])
 		if not bool(result["lethal"]) or protected_contact:
 			_attack_left = maxf(0.0, _attack_left - delta)
 			if _attack_left <= EPSILON:
@@ -667,7 +667,7 @@ func _tick_projectiles(delta: float, rules) -> bool:
 		shot["next_cell"] = shot["path"][next_index + 1] if next_index + 1 < shot["path"].size() else NO_CELL
 		shot["remaining"] = float(shot["duration"])
 		shot["move_left"] = shot["remaining"]
-		if rules.snake.cells.has(target):
+		if rules.enemy_contact_cells().has(target):
 			lethal = true
 	return lethal
 
@@ -689,7 +689,7 @@ func _tick_summons(delta: float, rules) -> bool:
 			creature["previous_cell"] = old
 			creature["cell"] = target
 			creature["heading"] = target - old
-			if rules.snake.cells.has(target):
+			if rules.enemy_contact_cells().has(target):
 				lethal = true
 		creature["move_left"] = float(creature["move_seconds"])
 		creature["next_cell"] = _plan_summon_step(creature, rules)

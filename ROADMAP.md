@@ -1,6 +1,6 @@
 # Roadmap – Snake
 
-Stand der Bestandsprüfung: **2026-10-30**. Dies ist die langfristige Bereichsplanung von Robin und Silvan, keine Aufgabenliste zur selbstständigen Abarbeitung durch Codex. Konkrete Aufträge stehen in [TODO.md](TODO.md); der aktuelle Funktionsumfang und die Bedienung in [README.md](README.md). Nachweise: [JOURNAL.md](JOURNAL.md) und [TESTING.md](TESTING.md).
+Stand der Bestandsprüfung: **2026-10-31**. Dies ist die langfristige Bereichsplanung von Robin und Silvan, keine Aufgabenliste zur selbstständigen Abarbeitung durch Codex. Konkrete Aufträge stehen in [TODO.md](TODO.md); der aktuelle Funktionsumfang und die Bedienung in [README.md](README.md). Nachweise: [JOURNAL.md](JOURNAL.md) und [TESTING.md](TESTING.md).
 
 Planung und Entwicklung werden getrennt beurteilt. `Noch nicht besprochen` bedeutet hier: kein konkreter Beschluss in den bekannten Unterlagen dokumentiert; über Gespräche ausserhalb von Codex liegen keine Angaben vor. `Festgelegt` bezieht sich ausschliesslich auf den bereits ausdrücklich beauftragten Umfang. `Abgeschlossen` bewertet nur diesen Umfang und die genannten Prüfungen, nicht alle denkbaren künftigen Arbeiten oder eine unbekannte menschliche Abnahme. Für neue Bereiche wird keine Funktion vorausgewählt.
 
@@ -158,6 +158,14 @@ Umsetzung und Prüfstand: ENEMY-01 bis ENEMY-04 in TODO.md; Architektur, Paramet
 
 ## 5. Power-ups und Fähigkeiten
 
+### Beschlossene Balance von Graben und Apfelmagnet – 31.10.2026
+
+Der anschliessende Nutzerauftrag verstärkt ausschliesslich Graben und reduziert die Magnetreichweite. Graben erhält auf Stufe 1/2/3 jeweils 3/5/8 Felder unter der Oberfläche und auf Stufe 4 weiterhin fünf aktive Sekunden. Die vier Stufen erlauben 2/2/3/3 Verwendungen pro Runde, zu jedem neuen Rundenstart vollständig aufgefüllt und als verbleibende Verwendungen im HUD sichtbar. Shift, Körperanimation und alle bisherigen Kollisionsregeln bleiben erhalten. Der Magnetradius beträgt neu 1/2/3 Rasterfelder als Kreis; sichtbarer Flug zum Kopf und die zwei zusätzlichen Prozentpunkte Goldchance auf Stufe 3 bleiben erhalten. Grundpreise von Graben (10/14/18/24) und Apfelmagnet (4/6/10) sowie die dynamische Preisformel bleiben unverändert. Dieser Beschluss ersetzt nur die entsprechenden früheren Balancewerte in den folgenden historischen Aufträgen. Aktuelle Regeln stehen in [SHOP](godot/SHOP.md), Aufgaben und Nachweise in [TODO](TODO.md) und [TESTING](godot/TESTING.md). Keine weiteren Funktionen oder Gitaktionen beauftragt.
+
+### Beschlossene dynamische Preise und Graben – 31.10.2026
+
+Der Nutzer beauftragt für alle Power-ups `ceil(Grundpreis × (1 + 0.04 × (anstehende Runde - 1)))`, beim Öffnen des Shops eingefroren und zentral konfigurierbar. Bestehende Grundpreise und Seltenheitsgewichte bleiben erhalten. Graben ergänzt als epische fünfte Fähigkeit vier Stufen mit Grundpreisen 10/14/18/24, Aktivierung über linke oder rechte Shift-Taste und einer Nutzung pro Runde: 2/4/6 Rasterfelder, Stufe 4 fünf aktive Sekunden. Der Kopf wechselt zuerst die Ebene, Körperteile folgen ihrem Verlauf; Oberflächengefahren treffen nur oberirdische Segmente. Unterirdische Selbstkollision und gefährliches Auftauchen sind trotz Schild tödlich. Portal und Steuerung bleiben funktionsfähig; unterirdisch kein Apfelsammeln oder Magnetflugfortschritt. Die konkrete Verbindung mit laufendem Magnetflug, Statusfeldern und bestehenden Kollisionsfrühabbrüchen wird gezielt geprüft. Aufgaben PRICE-01/BURROW-01 bis BURROW-04, Architektur in [SHOP](godot/SHOP.md), tatsächliche Ergebnisse/Grenzen in [TESTING](godot/TESTING.md). Keine weiteren Fähigkeiten oder Gitaktionen beauftragt.
+
 ### Erste konkret freigegebene Fähigkeiten – 30.10.2026
 
 Der Nutzer beauftragt ausschliesslich Schutzschild(Selten/Blau,6/8/12Äpfel) und Wandportal(Gewöhnlich/Grau,5/6/11Äpfel), jeweils drei Stufen. Schild: einmal Gegnerschutz, abStufe2Selbstschutz, abStufe3Regeneration nach20aktivenSekunden und kurze kontrollierte Trefferimmunität. Portal:1/2/unbegrenzte Übertritte, rastergenau mit einzeln folgenden Körpersegmenten und unveränderter Zielkollision. Beide nutzen die vorhandenen Definitionen, Stufen/Ladungen, Wallet und Shopauswahl; keine weiteren Fähigkeiten, kein Reroll oder neue Audio-/Speicherarchitektur. Sechs thematische Effekte und HUD-Ladungs-/Regenerationsanzeige gehören zum Auftrag. Konkrete Aufgaben PU-01 bis PU-04, Architektur/Preise in [godot/SHOP.md](godot/SHOP.md), tatsächliche Nachweise/Grenzen in [godot/TESTING.md](godot/TESTING.md). Keine Commit-/Push-/Mergefreigabe für diese neue Aufgabe.
@@ -171,10 +179,10 @@ Der aktuelle Auftrag ergänzt Glück (Selten,7/9/16Äpfel) und Apfelmagnet (Gew�
 Der Nutzer beauftragt ausschliesslich technische Grundlage und vollständige Shopoberfläche zwischen erfolgreich abgeschlossenen Runden1–19, einschliesslich Boss10. Nach20 bleibt der Sieg, Classic ohne Shop. Drei feste einzigartige Angebote ohne Neuwürfeln, vorhandene Apfelwährung, fünf Seltenheiten Gewöhnlich54,95%/Selten30%/Episch12%/Legendär3%/Galaktisch0,05%, Resource-Definitionen und zentrale Kauf-/Besitz-/Lifecycleverwaltung sind festgelegt. Konkrete Power-ups, Wirkungen, Preise, maximale Stufen und weitere Eigenschaften einzelner Typen entwirft der Nutzer später; Produktionspool deshalb leer. Keine tatsächlichen Spieleffekte oder weiteren Gameplayfunktionen freigegeben. Technische Umsetzung SHOP-01 bis SHOP-04, menschliche Beurteilung SHOP-05 separat. Neuer lokaler Branch feature/roguelike-shop-foundation aufc7a08cb8, keine Commit-/Push-/Mergefreigabe für diese neue Arbeit.
 
 - **Bereich:** Künftige Arbeiten an Power-ups und Fähigkeiten.
-- **Aktueller Stand:** Vier ausdrücklich beauftragte Fähigkeiten auf bestehender Shopgrundlage; Schutzschild/Wandportal unter PU-01 bis PU-03, Glück/Gold/Magnet unter LUCK-01 bis LUCK-03. Menschliche Prüfung separat PU-04/LUCK-04.
-- **Planungsstatus:** Schutzschild, Wandportal, Glück und Apfelmagnet konkret festgelegt; weitere Power-ups/Wirkungen offen.
+- **Aktueller Stand:** Fünf freigegebene Fähigkeiten; vier bisherige unter PU/LUCK technisch geprüft und allgemein freigegeben. Dynamische Preise und Graben unter PRICE-01/BURROW-01 bis BURROW-03 technisch abgeschlossen: 1190/0 Gesamttests, 25971/0 native Kontrollen und 41 gesichtete Bilder. Begrenzte Leistungsmessung/Fehlversuche dokumentiert; neue menschliche Prüfung BURROW-04 separat offen.
+- **Planungsstatus:** Schutzschild, Wandportal, Glück, Apfelmagnet, Graben und dynamische Preise konkret festgelegt; weitere Power-ups/Wirkungen offen.
 - **Entwicklungsstatus:** Historische Shopgrundlage SHOP-01 bis SHOP-04 mit923automatischenTests sowie882ShopView-/3528Mainkontrollen abgeschlossen; damaligeGrundlage ohneSpielwirkung. Die vier später freigegebenen Wirkungen sind separat unter PU/LUCK dokumentiert. Menschliche Beurteilung SHOP-05 offen; bekannte Ressourcenwarnung SHOP-06 bleibt separat.
-- **Spätere Beschlüsse:** Weitere Definitionen/Wirkungen über diese vier hinaus entscheidet der Nutzer; keine zusätzlichen Typen oder Preise vorauswählen.
+- **Spätere Beschlüsse:** Weitere Definitionen/Wirkungen über diese fünf hinaus entscheidet der Nutzer; keine zusätzlichen Typen oder Preise vorauswählen.
 
 ## 6. Spielmodi
 

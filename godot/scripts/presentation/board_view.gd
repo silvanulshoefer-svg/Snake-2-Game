@@ -9,6 +9,7 @@ const Background = preload("res://scripts/presentation/board_background.gd")
 const Art = preload("res://scripts/presentation/snake_art.gd")
 const AbilityArt = preload("res://scripts/presentation/ability_art.gd")
 const AppleArt = preload("res://scripts/presentation/collectible_apple_art.gd")
+const BurrowArt = preload("res://scripts/presentation/burrow_art.gd")
 const Layout = preload("res://scripts/presentation/board_layout.gd")
 const BOARD_RECT := Layout.BOARD_RECT
 const CELL_SIZE := Layout.CELL_SIZE
@@ -65,6 +66,10 @@ var _ability_state: Dictionary = {}
 var _ability_events: Array[Dictionary] = []
 var _ability_seconds: float = 0.0
 var _portal_ribbon_meshes: Array[ArrayMesh] = []
+var _burrow_state: Dictionary = {}
+var _burrow_depths := PackedFloat32Array()
+var _burrow_profile := PackedVector2Array()
+var _burrow_pattern_batch: MultiMesh
 
 
 func _init() -> void:
@@ -76,6 +81,11 @@ func _init() -> void:
 	_pattern_batch.transform_format = MultiMesh.TRANSFORM_2D
 	_pattern_batch.instance_count = 600
 	_pattern_batch.visible_instance_count = 0
+	_burrow_pattern_batch = MultiMesh.new()
+	_burrow_pattern_batch.transform_format = MultiMesh.TRANSFORM_2D
+	_burrow_pattern_batch.use_colors = true
+	_burrow_pattern_batch.instance_count = 600
+	_burrow_pattern_batch.visible_instance_count = 0
 	set_appearance("classic", "classic")
 
 
@@ -144,6 +154,10 @@ func reset_visuals(rules) -> void:
 	_ability_seconds = 0.0
 	_apple_flight.clear()
 	_apple_collections.clear()
+	_burrow_state.clear()
+	_burrow_depths.clear()
+	_burrow_profile.clear()
+	_burrow_pattern_batch.visible_instance_count = 0
 	queue_redraw()
 
 
@@ -224,6 +238,11 @@ func present(rules, alpha: float) -> void:
 
 func set_apple_flight(state: Dictionary) -> void:
 	_apple_flight = state.duplicate()
+	queue_redraw()
+
+
+func set_burrow_state(state: Dictionary) -> void:
+	_burrow_state = state.duplicate(true)
 	queue_redraw()
 
 
@@ -356,6 +375,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	BurrowArt.draw_holes(self, _burrow_state, background_id, _ability_seconds)
 	if _food.x >= 0 and _food.y >= 0:
 		if _food_golden:
 			AppleArt.gold(self, _center(_food), CELL_SIZE, _ability_seconds)
@@ -367,7 +387,14 @@ func _draw() -> void:
 	_draw_snake()
 	var head_positions: PackedVector2Array = visual_positions()
 	if not head_positions.is_empty():
-		AbilityArt.draw(self, head_positions[0], _ability_state, _ability_events, _ability_seconds)
+		if not _burrow_depths.is_empty():
+			BurrowArt.draw_trace(self, head_positions, _burrow_depths, head_angle(), _ability_seconds)
+		var shown_abilities: Dictionary = _ability_state
+		if not _burrow_depths.is_empty() and _burrow_depths[0] > 0.5:
+			shown_abilities = _ability_state.duplicate()
+			shown_abilities.shield_charges = 0
+			shown_abilities.shield_grace = 0.0
+		AbilityArt.draw(self, head_positions[0], shown_abilities, _ability_events, _ability_seconds)
 		if bool(_apple_flight.get("active", false)):
 			var apple: Vector2 = _apple_flight.position
 			AppleArt.magnet(self, apple, head_positions[0], CELL_SIZE, _ability_seconds)
@@ -449,9 +476,24 @@ func _draw_snake() -> void:
 	var positions: PackedVector2Array = visual_positions()
 	if positions.is_empty():
 		return
+	_burrow_depths.clear()
+	_burrow_profile.clear()
+	if BurrowArt.has_depth(_burrow_state):
+		_burrow_depths = BurrowArt.segment_depths(_burrow_state, positions.size(), _alpha)
 	var paths: Array[PackedVector2Array] = []
 	if _has_portal_history(): paths = portal_paths()
 	var path: PackedVector2Array = rendered_path() if paths.size() <= 1 else PackedVector2Array()
+	if not _burrow_depths.is_empty():
+		if paths.size() > 1:
+			var sampled: Array[PackedVector2Array] = []
+			for original in paths: sampled.append(BurrowArt.detailed_path(original))
+			_burrow_profile = BurrowArt.depth_profile(sampled, positions, _burrow_depths)
+			paths = BurrowArt.geometry_paths(paths, _burrow_profile)
+		else:
+			var sampled: Array[PackedVector2Array] = [BurrowArt.detailed_path(path)]
+			_burrow_profile = BurrowArt.depth_profile(sampled, positions, _burrow_depths)
+			var original: Array[PackedVector2Array] = [path]
+			path = BurrowArt.geometry_paths(original, _burrow_profile)[0]
 	var death_amount: float = _death_progress if _dying else 0.0
 	var contraction: float = 1.0 - death_amount * death_amount * 0.33
 	var flash: float = maxf(0.0, 1.0 - death_amount / 0.23) if _dying else 0.0
@@ -464,21 +506,22 @@ func _draw_snake() -> void:
 		for part in ["body", "head", "tail"]:
 			drawn_skin[part] = Color(skin[part]).lerp(Color("ffb0b7"), flash)
 	var effects: bool = animate_effects and skin_effects_enabled
+	var head_skin: Dictionary = drawn_skin if _burrow_depths.is_empty() else BurrowArt.head_skin(drawn_skin, _burrow_depths[0])
 	if paths.size() > 1:
 		_draw_portal_body(paths, contraction, drawn_skin, effects, shake)
-		Art.draw_skin_head(self, positions[0] + shake, head_angle(), drawn_skin,
+		Art.draw_skin_head(self, positions[0] + shake, head_angle(), head_skin,
 			11.0 * contraction, _eat_pulse, effects, _skin_phase)
 		return
 	_portal_ribbon_meshes.clear()
 	_ribbon_mesh = Art.build_skin_ribbon(path, 10.5 * contraction, 68.0,
-		drawn_skin, growth_scale(_cells.size() - 1), digestion_effects, effects, _skin_phase, false)
+		drawn_skin, growth_scale(_cells.size() - 1), digestion_effects, effects, _skin_phase, false, 0.0, -1.0, _burrow_profile)
 	if _ribbon_mesh.get_surface_count() > 0:
 		draw_mesh(_ribbon_mesh, null)
-	Art.update_skin_pattern_batch(_pattern_batch, path, 10.5 * contraction, 68.0,
-		skin, growth_scale(_cells.size() - 1), digestion_effects)
-	if _pattern_batch.visible_instance_count > 0:
-		draw_multimesh(_pattern_batch, null)
-	Art.draw_skin_head(self, positions[0] + shake, head_angle(), drawn_skin,
+	var pattern_batch: MultiMesh = _active_pattern_batch()
+	Art.update_skin_pattern_batch(pattern_batch, path, 10.5 * contraction, 68.0,
+		skin, growth_scale(_cells.size() - 1), digestion_effects, 0.0, -1.0, false, _burrow_profile)
+	if pattern_batch.visible_instance_count > 0: draw_multimesh(pattern_batch, null)
+	Art.draw_skin_head(self, positions[0] + shake, head_angle(), head_skin,
 		11.0 * contraction, _eat_pulse, effects, _skin_phase)
 
 
@@ -587,18 +630,25 @@ func _draw_portal_body(paths: Array[PackedVector2Array], contraction: float, dra
 		for i in range(1, path.size()): total += path[i - 1].distance_to(path[i])
 	# Reserve once before appending instances; resizing mid-batch loses transforms.
 	var capacity: int = ceili(total / 12.0) + paths.size() * 2
-	if _pattern_batch.instance_count < capacity: _pattern_batch.instance_count = capacity
+	var pattern_batch: MultiMesh = _active_pattern_batch()
+	if pattern_batch.instance_count < capacity: pattern_batch.instance_count = capacity
 	var distance: float = 0.0
 	var first: bool = true
 	for original in paths:
 		var path: PackedVector2Array = original.duplicate()
 		for i in range(path.size()): path[i] += shake
 		var mesh: ArrayMesh = Art.build_skin_ribbon(path, 10.5 * contraction, 68.0, drawn_skin,
-			growth_scale(_cells.size() - 1), digestion_effects, effects, _skin_phase, false, distance, total)
+			growth_scale(_cells.size() - 1), digestion_effects, effects, _skin_phase, false, distance, total, _burrow_profile)
 		_portal_ribbon_meshes.append(mesh)
 		if mesh.get_surface_count() > 0: draw_mesh(mesh, null)
-		Art.update_skin_pattern_batch(_pattern_batch, path, 10.5 * contraction, 68.0, skin,
-			growth_scale(_cells.size() - 1), digestion_effects, distance, total, not first)
+		Art.update_skin_pattern_batch(pattern_batch, path, 10.5 * contraction, 68.0, skin,
+			growth_scale(_cells.size() - 1), digestion_effects, distance, total, not first, _burrow_profile)
 		first = false
 		for i in range(1, path.size()): distance += path[i - 1].distance_to(path[i])
-	if _pattern_batch.visible_instance_count > 0: draw_multimesh(_pattern_batch, null)
+	if pattern_batch.visible_instance_count > 0: draw_multimesh(pattern_batch, null)
+
+
+func _active_pattern_batch() -> MultiMesh:
+	if _burrow_profile.is_empty(): return _pattern_batch
+	_burrow_pattern_batch.mesh = _pattern_mesh
+	return _burrow_pattern_batch

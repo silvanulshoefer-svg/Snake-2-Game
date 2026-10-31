@@ -17,6 +17,7 @@ var food: Vector2i = Vector2i(-1, -1)
 var food_golden: bool = false
 var food_in_flight: bool = false
 var golden_chance: float = 0.0
+var segment_underground: Array[bool] = []
 var _pending_growth: int = 0
 var _turn_queue: Array[Vector2i] = []
 var _random := RandomNumberGenerator.new()
@@ -35,6 +36,7 @@ func _reset() -> void:
 	snake = BodyScript.new(initial, Vector2i.RIGHT)
 	score = 0
 	food_in_flight = false
+	segment_underground.clear()
 	_pending_growth = 0
 	clear_turns()
 	_spawn_food()
@@ -89,12 +91,13 @@ func step(allow_turn: bool = true, abilities: Dictionary = {}) -> Dictionary:
 	if portal:
 		next = Vector2i(posmod(next.x, board.columns), posmod(next.y, board.rows))
 	result["to"] = next
-	var eating: bool = next == food and not food_in_flight
+	var underground: bool = bool(abilities.get("underground", false))
+	var eating: bool = next == food and not food_in_flight and not underground
 	var growing: bool = eating or _pending_growth > 0
 	var occupied: Array[Vector2i] = snake.cells.duplicate()
 	if not growing:
 		occupied.pop_back()
-	if board.contains(next) and occupied.has(next) and bool(abilities.get("self_protection", false)):
+	if board.contains(next) and occupied.has(next) and bool(abilities.get("self_protection", false)) and not underground:
 		# Reject the invalid step, never overlap body segments or shrink the snake.
 		# Restore a controllable pose and discard the now-invalid queued chain.
 		snake.direction = previous_direction
@@ -161,3 +164,12 @@ func collect_claimed_food() -> int:
 
 func cancel_food_flight() -> void:
 	food_in_flight = false
+
+
+func enemy_contact_cells() -> Array[Vector2i]:
+	if segment_underground.is_empty(): return snake.cells
+	var surface: Array[Vector2i] = []
+	for index in range(snake.cells.size()):
+		if index >= segment_underground.size() or not segment_underground[index]:
+			surface.append(snake.cells[index])
+	return surface

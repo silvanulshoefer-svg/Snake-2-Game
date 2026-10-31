@@ -100,7 +100,7 @@ func _advance_charge(delta: float, rules, result: Dictionary) -> void:
 	cell = target
 	heading = charge_direction
 	charge_steps_left -= 1
-	if hits_snake(rules.snake.cells):
+	if hits_snake(rules.enemy_contact_cells()):
 		# Preserve the hit even when callers inspect an event after a phase change.
 		result["lethal"] = true
 	if charge_steps_left <= 0:

@@ -20,7 +20,7 @@ var _paths: Array[String] = []
 
 func run(tree: SceneTree) -> Dictionary:
 	_tree = tree
-	for method in ["test_production_registers_four_approved_products",
+	for method in ["test_production_registers_five_approved_products",
 		"test_direct_normal_food_keeps_one_credit_and_segment",
 		"test_direct_golden_food_credits_five_but_counts_once",
 		"test_golden_balance_reaches_the_existing_shop",
@@ -112,7 +112,7 @@ func _food(app, spot: Vector2i, golden: bool = false) -> void:
 	app.board_view.present(app.rules, app.elapsed / app.movement_step_seconds())
 
 
-func _start_flight(app, golden: bool = false, offset: Vector2i = Vector2i(0, -2)) -> void:
+func _start_flight(app, golden: bool = false, offset: Vector2i = Vector2i(0, -1)) -> void:
 	_food(app, app.rules.snake.head + offset, golden)
 	app.advance(0.005)
 	_expect(app.apple_flight.active and app.rules.food_in_flight, "the actual controller reserves an apple inside the radius")
@@ -160,9 +160,9 @@ func _shadow(app, food_spot: Vector2i):
 	return actor
 
 
-func test_production_registers_four_approved_products() -> void:
+func test_production_registers_five_approved_products() -> void:
 	var app = await _new_app()
-	_expect(app.power_up_manager.registered_ids() == PackedStringArray(["apple_magnet", "luck", "shield", "wall_portal"]), "only the four approved products enter the production registry")
+	_expect(app.power_up_manager.registered_ids() == PackedStringArray(["apple_magnet", "burrow", "luck", "shield", "wall_portal"]), "only the five approved products enter the production registry")
 	await _dispose(app)
 
 
@@ -230,15 +230,15 @@ func test_golden_flight_credits_five_exactly_once() -> void:
 func test_every_magnet_radius_is_a_grid_center_circle() -> void:
 	var app = await _new_app()
 	var checks: Array[Dictionary] = [
-		{"level": 1, "offset": Vector2i(2, 0), "inside": true},
-		{"level": 1, "offset": Vector2i(1, 1), "inside": true},
-		{"level": 1, "offset": Vector2i(2, 1), "inside": false},
-		{"level": 2, "offset": Vector2i(4, 0), "inside": true},
-		{"level": 2, "offset": Vector2i(2, 3), "inside": true},
-		{"level": 2, "offset": Vector2i(3, 3), "inside": false},
-		{"level": 3, "offset": Vector2i(6, 0), "inside": true},
-		{"level": 3, "offset": Vector2i(4, 4), "inside": true},
-		{"level": 3, "offset": Vector2i(5, 4), "inside": false}]
+		{"level": 1, "offset": Vector2i(1, 0), "inside": true},
+		{"level": 1, "offset": Vector2i(1, 1), "inside": false},
+		{"level": 1, "offset": Vector2i(2, 0), "inside": false},
+		{"level": 2, "offset": Vector2i(2, 0), "inside": true},
+		{"level": 2, "offset": Vector2i(1, 1), "inside": true},
+		{"level": 2, "offset": Vector2i(2, 1), "inside": false},
+		{"level": 3, "offset": Vector2i(3, 0), "inside": true},
+		{"level": 3, "offset": Vector2i(2, 2), "inside": true},
+		{"level": 3, "offset": Vector2i(3, 1), "inside": false}]
 	for check in checks:
 		_pose(app)
 		_level(app, "apple_magnet", int(check.level))
@@ -254,17 +254,20 @@ func test_every_magnet_radius_is_a_grid_center_circle() -> void:
 
 func test_flight_tracks_moving_interpolated_head_and_turn_queue() -> void:
 	var app = await _new_app()
+	app.difficulty = "hard"
+	# The shorter radius reaches the head sooner. Start just before a grid
+	# boundary so two genuine turns still occur during the visible flight.
+	app.elapsed = app.step_seconds() - 0.01
 	_level(app, "apple_magnet", 3)
-	_start_flight(app, false, Vector2i(0, -6))
+	_start_flight(app, false, Vector2i(0, -3))
 	var start: Vector2 = app.apple_flight.position
 	app._on_direction(Vector2i.UP)
 	app._on_direction(Vector2i.LEFT)
-	app.advance(app.step_seconds())
+	app.advance(0.01)
 	_expect(app.rules.snake.direction == Vector2i.UP, "the existing first queued turn still executes")
 	app.advance(app.step_seconds())
 	_expect(app.rules.snake.direction == Vector2i.LEFT, "the second queued turn remains ordered during attraction")
-	if app.apple_flight.active:
-		_expect(app.apple_flight.position != start and app.apple_flight.position.is_finite(), "the apple follows ongoing movement rather than waiting on its original grid cell")
+	_expect(app.apple_flight.active and app.apple_flight.position != start and app.apple_flight.position.is_finite(), "the visible apple follows both turns rather than waiting on its original grid cell")
 	_finish_one_flight(app)
 	_expect(app.round_manager.wallet.balance == 1, "turning flight reaches the current moving head exactly once")
 	await _dispose(app)
@@ -275,7 +278,7 @@ func test_flight_finishes_at_both_original_snake_speeds() -> void:
 		var app = await _new_app()
 		app.difficulty = difficulty
 		_level(app, "apple_magnet", 3)
-		_start_flight(app, false, Vector2i(0, -6))
+		_start_flight(app, false, Vector2i(0, -3))
 		var time_used: float = _finish_one_flight(app)
 		_expect(time_used >= 0.09 and time_used < 1.5 and app.round_manager.wallet.balance == 1, "flight remains visible but promptly catches the head at %s speed" % difficulty)
 		await _dispose(app)
@@ -284,7 +287,7 @@ func test_flight_finishes_at_both_original_snake_speeds() -> void:
 func test_pause_freezes_flight_position_age_and_wallet() -> void:
 	var app = await _new_app()
 	_level(app, "apple_magnet", 3)
-	_start_flight(app, true, Vector2i(0, -6))
+	_start_flight(app, true, Vector2i(0, -3))
 	var position: Vector2 = app.apple_flight.position
 	var age: float = app.apple_flight.age
 	var time_left: float = app.round_manager.remaining_seconds
@@ -301,7 +304,7 @@ func test_pause_freezes_flight_position_age_and_wallet() -> void:
 func test_timed_round_end_cancels_flight_before_shop() -> void:
 	var app = await _new_app()
 	_level(app, "apple_magnet", 3)
-	_start_flight(app, true, Vector2i(0, -6))
+	_start_flight(app, true, Vector2i(0, -3))
 	app.round_manager.advance_time(app.round_manager.remaining_seconds - 0.005)
 	app.advance(0.01)
 	_expect(app.screen == "shop" and not app.apple_flight.active and not app.rules.food_in_flight, "round completion retires the unreached apple before shop")
@@ -313,7 +316,7 @@ func test_timed_round_end_cancels_flight_before_shop() -> void:
 func test_enemy_death_cancels_unrewarded_flight() -> void:
 	var app = await _new_app()
 	_level(app, "apple_magnet", 3)
-	_start_flight(app, true, Vector2i(0, -6))
+	_start_flight(app, true, Vector2i(0, -3))
 	var mine = Mine.new(71)
 	mine.cell = app.rules.snake.head
 	mine.next_cell = mine.cell
@@ -331,7 +334,7 @@ func test_new_round_clears_flight_and_retains_owned_levels() -> void:
 	var app = await _new_app()
 	_level(app, "apple_magnet", 3)
 	_level(app, "luck", 3)
-	_start_flight(app, true, Vector2i(0, -6))
+	_start_flight(app, true, Vector2i(0, -3))
 	app.round_manager._begin_round(2)
 	app._start_roguelike_round()
 	app.enemy_director.clear()
@@ -399,7 +402,7 @@ func test_shadow_can_still_steal_and_grow_from_unclaimed_food() -> void:
 func test_thief_cannot_take_player_reserved_food() -> void:
 	var app = await _new_app()
 	_level(app, "apple_magnet", 1)
-	var food_spot: Vector2i = app.rules.snake.head + Vector2i(0, -2)
+	var food_spot: Vector2i = app.rules.snake.head + Vector2i(0, -1)
 	_food(app, food_spot, true)
 	var thief = _thief(app, food_spot)
 	app.advance(0.005)
@@ -413,7 +416,7 @@ func test_thief_cannot_take_player_reserved_food() -> void:
 func test_shadow_cannot_grow_from_player_reserved_food() -> void:
 	var app = await _new_app()
 	_level(app, "apple_magnet", 1)
-	var food_spot: Vector2i = app.rules.snake.head + Vector2i(0, -2)
+	var food_spot: Vector2i = app.rules.snake.head + Vector2i(0, -1)
 	_food(app, food_spot)
 	var shadow = _shadow(app, food_spot)
 	app.advance(0.005)
@@ -453,7 +456,7 @@ func test_corner_flight_stays_finite_and_inside_the_board() -> void:
 	var app = await _new_app()
 	_pose(app, Vector2i(2, 1))
 	_level(app, "apple_magnet", 2)
-	_food(app, Vector2i.ZERO, true)
+	_food(app, Vector2i(1, 0), true)
 	app.advance(0.005)
 	var time_used: float = 0.0
 	while app.apple_flight.active and time_used < 1.5:
@@ -469,9 +472,10 @@ func test_portal_turn_keeps_flight_continuous_and_rewards_once() -> void:
 	_pose(app, Vector2i(23, 10))
 	_level(app, "apple_magnet", 3)
 	_level(app, "wall_portal", 3)
-	_start_flight(app, true, Vector2i(0, -6))
-	app.advance(app.step_seconds())
-	_expect(app.rules.snake.head.x == 0 and app.screen == "playing", "the original portal still wraps the head while an apple is in flight")
+	app.elapsed = app.step_seconds() - 0.02
+	_start_flight(app, true, Vector2i(0, -3))
+	app.advance(0.02)
+	_expect(app.rules.snake.head.x == 0 and app.screen == "playing" and app.apple_flight.active, "the original portal still wraps the head while an apple is visibly in flight")
 	var previous: Vector2 = app.apple_flight.position
 	for index in range(20):
 		if not app.apple_flight.active: break
