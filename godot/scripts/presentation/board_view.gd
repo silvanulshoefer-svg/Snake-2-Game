@@ -51,6 +51,10 @@ var _alpha: float = 1.0
 var _heading_from: float = 0.0
 var _heading_to: float = 0.0
 var _animations_paused: bool = false
+var animation_speed: float = 1.0:
+	set(value):
+		animation_speed = clampf(value, 0.25, 2.0) if is_finite(value) else 1.0
+		_update_tween_pause()
 var _eat_pulse: float = 0.0
 var _death_progress: float = 0.0
 var _dying: bool = false
@@ -284,6 +288,7 @@ func set_animations_paused(paused: bool) -> void:
 func _update_tween_pause() -> void:
 	for animation in [_eat_tween, _death_tween]:
 		if animation != null and animation.is_valid():
+			animation.set_speed_scale(animation_speed)
 			if _animations_paused or not animate_effects:
 				animation.pause()
 			else:
@@ -353,6 +358,7 @@ func is_dying() -> bool:
 func _process(delta: float) -> void:
 	if not animate_effects or _animations_paused:
 		return
+	delta *= animation_speed
 	_ability_seconds += delta
 	for index in range(_new_ability_events.size() - 1, -1, -1):
 		_new_ability_events[index].age += delta

@@ -100,6 +100,7 @@ const DESIGN_BOUNDS := {
 	"toxic_anemone": Rect2(-15, -15, 30, 30),
 }
 
+var animation_speed: float = 1.0
 var _snapshot: Dictionary = {}
 var _appearance: Dictionary = {}
 var _background_id: String = "classic"
@@ -305,6 +306,7 @@ func _process(delta: float) -> void:
 		return
 	if not is_finite(delta) or delta <= 0.0:
 		return
+	delta *= animation_speed
 	_animations.advance(delta)
 	_motion.advance(delta)
 	for index in range(_thaw_events.size() - 1, -1, -1):

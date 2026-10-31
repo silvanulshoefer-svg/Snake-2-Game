@@ -263,8 +263,8 @@ func test_main_exposes_single_play_and_mode_banner() -> void:
 	var actions: Array = app.menus.action_buttons.keys()
 	# ROUND_TEST_TOOLS: remove with the temporary helper.
 	actions.erase("test_round_picker")
-	_expect(actions == ["play", "scores", "settings", "modes", "quit"],
-		"Main must expose one Play button and preserve existing focus order around its new banner.")
+	_expect(actions == ["play", "scores", "settings", "sandbox:open", "modes", "quit"],
+		"Main keeps one Play button and the existing relative focus order with the added Sandbox entry.")
 	_expect(app.context()["selected_mode"] == "classic" and app.menus.action_buttons["play"].has_focus(),
 		"The initial chosen mode must be classic while Play retains default focus.")
 	var label = app.menus.find_child("SelectedModeLabel", true, false)
@@ -276,8 +276,8 @@ func test_main_exposes_single_play_and_mode_banner() -> void:
 func test_native_banner_opens_mode_selection() -> void:
 	var app = await _new_app()
 	await _click(app, "modes")
-	_expect(app.screen == "modes" and app.menus.action_buttons.keys() == ["mode:classic", "mode:roguelike", "main"],
-		"A native banner click must expose exactly the two existing mode cards and Back.")
+	_expect(app.screen == "modes" and app.menus.action_buttons.keys() == ["mode:classic", "mode:roguelike", "sandbox:open", "main"],
+		"A native banner click exposes the two existing mode cards, Sandbox and Back.")
 	_expect(app.menus.action_buttons["mode:classic"].has_focus(), "The selected card must initially have keyboard focus.")
 	_expect(app.round_manager.state == Manager.State.IDLE and app.rules.phase == Rules.Phase.MENU,
 		"Opening the mode screen must not create a game.")
@@ -313,8 +313,9 @@ func test_native_classic_card_controls_play() -> void:
 
 func test_keyboard_can_select_and_start_roguelike() -> void:
 	var app = await _new_app()
-	for index in range(3):
+	for action in ["scores", "settings", "sandbox:open", "modes"]:
 		await _key(app, KEY_TAB)
+		_expect(app.menus.action_buttons[action].has_focus(), "Main's native Tab order reaches " + action)
 	_expect(app.menus.action_buttons["modes"].has_focus(), "Main's native Tab order must reach its mode banner.")
 	await _key(app, KEY_ENTER)
 	await _key(app, KEY_TAB)

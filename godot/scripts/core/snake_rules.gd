@@ -95,6 +95,19 @@ func step(allow_turn: bool = true, abilities: Dictionary = {}) -> Dictionary:
 	var result: Dictionary = {"portal_used": portal, "from": snake.head}
 	if portal:
 		next = Vector2i(posmod(next.x, board.columns), posmod(next.y, board.rows))
+	if bool(abilities.get("safe_collision_movement", false)):
+		# A test option changes only the response to an otherwise invalid step.
+		# The usual movement, food, growth and collision path below stays shared.
+		var safe: Dictionary = _safe_test_step(next, bool(abilities.get("underground", false)))
+		if bool(safe.get("repositioned", false)):
+			clear_turns()
+			return {"safe_repositioned": true, "portal_used": false}
+		if safe.has("direction"):
+			snake.direction = safe.direction
+			next = snake.head + snake.direction
+			portal = false
+			result["portal_used"] = false
+			clear_turns()
 	result["to"] = next
 	if not board.contains(next) and bool(abilities.get("wall_protection", false)):
 		snake.direction = previous_direction
@@ -132,6 +145,43 @@ func step(allow_turn: bool = true, abilities: Dictionary = {}) -> Dictionary:
 	else:
 		snake.cells.pop_back()
 	return result
+
+
+func _test_step_is_valid(next: Vector2i, underground: bool) -> bool:
+	if not board.contains(next): return false
+	var growing: bool = _pending_growth > 0 or (next == food and not food_in_flight and not underground)
+	var occupied: Array[Vector2i] = snake.cells.duplicate()
+	if not growing: occupied.pop_back()
+	return next not in occupied
+
+
+func _safe_test_step(next: Vector2i, underground: bool) -> Dictionary:
+	if _test_step_is_valid(next, underground): return {}
+	var heading: Vector2i = snake.direction
+	for direction in [Vector2i(-heading.y, heading.x), Vector2i(heading.y, -heading.x), -heading]:
+		if _test_step_is_valid(snake.head + direction, underground):
+			return {"direction": direction}
+	# A body can enclose its own head. Reconstruct one valid contiguous pose
+	# only in that exceptional test case; never overlap cells or truncate length.
+	reconfigure_length(snake.cells.size())
+	return {"repositioned": true}
+
+
+func reconfigure_length(length: int) -> bool:
+	if length < INITIAL_LENGTH or length >= board.columns * board.rows: return false
+	var route: Array[Vector2i] = []
+	for y in range(board.rows):
+		for x in range(board.columns):
+			route.append(Vector2i(x if y % 2 == 0 else board.columns - 1 - x, y))
+	var cells: Array[Vector2i] = []
+	for index in range(length - 1, -1, -1): cells.append(route[index])
+	snake.cells.assign(cells)
+	snake.direction = route[length] - route[length - 1]
+	segment_underground.clear()
+	clear_turns()
+	# Preserve owed growth, points and wallet. Food is relocated by the caller
+	# if the new complete body covers it; no apple collection is synthesized.
+	return true
 
 func _spawn_food() -> void:
 	var free: Array[Vector2i] = board.free_cells(snake.cells)

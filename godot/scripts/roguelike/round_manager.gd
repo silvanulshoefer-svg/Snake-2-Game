@@ -33,6 +33,23 @@ func start_next_round() -> bool:
 	return true
 
 
+func start_test_round(number: int) -> bool:
+	# Explicit controller entry for test sessions; normal progression still uses
+	# start_next_round and keeps its completion gate and twenty-round limit.
+	if number < 1 or number > Schedule.ROUND_COUNT: return false
+	_begin_round(number)
+	return true
+
+
+func reset_round_timer() -> bool:
+	if round_number < 1 or round_number > Schedule.ROUND_COUNT or state not in [State.RUNNING, State.PAUSED]:
+		return false
+	remaining_seconds = Schedule.duration_for(round_number)
+	_elapsed_seconds = 0.0
+	_elapsed_compensation = 0.0
+	return true
+
+
 func advance_time(delta: float) -> bool:
 	if state != State.RUNNING or not is_finite(delta) or delta <= 0.0:
 		return false

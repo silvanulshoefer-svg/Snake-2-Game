@@ -25,6 +25,7 @@ const SnakeArt = preload("res://scripts/presentation/snake_art.gd")
 const AppleIcon = preload("res://scripts/ui/apple_counter_icon.gd")
 const ShopView = preload("res://scripts/ui/power_up_shop_view.gd")
 const AbilityStatus = preload("res://scripts/ui/ability_status_view.gd")
+const SandboxView = preload("res://scripts/ui/sandbox_menu_view.gd")
 # ROUND_TEST_TOOLS: temporary helper; remove this preload and the menu hook.
 const RoundTestTools = preload("res://scripts/dev/round_test_tools.gd")
 
@@ -68,6 +69,7 @@ var _transition_tween: Tween
 var _overlay_nodes: Array[Control] = []
 var shop_view: Control
 var ability_hud: Control
+var sandbox_view: Control
 var score_feedback: float = 0.0:
 	set(value):
 		score_feedback = value
@@ -99,6 +101,11 @@ func show_screen(screen: String, data: Dictionary) -> void:
 	_data = data.duplicate(true)
 	if not is_node_ready():
 		return
+	# Sandbox values change frequently. Preserve native fields, tab, scroll and
+	# focus while updating the detached snapshot instead of rebuilding the panel.
+	if screen == "sandbox_menu" and previous_screen == screen and is_instance_valid(sandbox_view):
+		update_sandbox_context(data)
+		return
 	if _transition_tween != null and _transition_tween.is_valid():
 		_transition_tween.kill()
 	_content.modulate = Color.WHITE
@@ -122,6 +129,7 @@ func show_screen(screen: String, data: Dictionary) -> void:
 	_overlay_nodes.clear()
 	shop_view = null
 	ability_hud = null
+	sandbox_view = null
 	color_picker = null
 	_color_label = null
 	_custom_color_text = null
@@ -176,14 +184,19 @@ func show_screen(screen: String, data: Dictionary) -> void:
 		"modes":
 			_build_brand()
 			_modes_menu()
-	if screen in ["boss_intro", "pause", "game_over", "round_complete", "victory"]:
+		"sandbox_menu":
+			_sandbox_menu()
+		"sandbox_death", "sandbox_complete":
+			_hud()
+			_sandbox_result_menu(screen == "sandbox_complete")
+	if screen in ["boss_intro", "pause", "game_over", "round_complete", "victory", "sandbox_death", "sandbox_complete"]:
 		for child in _content.get_children():
 			if child is Control and child != _hud_root:
 				child.set_meta("menu_base_position", child.position)
 				_overlay_nodes.append(child)
 	_database_warning()
 	_footer()
-	_wire_focus()
+	if screen != "sandbox_menu": _wire_focus()
 	if screen == "skins":
 		_wire_skin_focus()
 	var initial: String = "play"
@@ -210,6 +223,10 @@ func show_screen(screen: String, data: Dictionary) -> void:
 			initial = "skin:" + str(_data.get("skin_id", "classic"))
 		"modes":
 			initial = "mode:" + _selected_mode()
+		"sandbox_menu":
+			initial = "sandbox:resume" if bool(_data.get("sandbox", {}).get("can_resume", false)) else "sandbox:round:1"
+		"sandbox_death", "sandbox_complete":
+			initial = "sandbox:restart"
 	if not previous_focus.is_empty() and action_buttons.has(previous_focus) and not action_buttons[previous_focus].disabled:
 		initial = previous_focus
 	elif previous_focus == "color_picker":
@@ -230,9 +247,9 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if _screen in ["main", "highscores", "settings", "graphics", "skins", "modes"]:
 		_draw_menu_backdrop()
-	elif _screen in ["boss_intro", "pause", "game_over", "round_complete", "victory"]:
+	elif _screen in ["boss_intro", "pause", "game_over", "round_complete", "victory", "sandbox_death", "sandbox_complete"]:
 		draw_rect(_canvas_rect, Color(0.016, 0.025, 0.065, 0.52 if _screen == "boss_intro" else 0.82))
-	if _screen in ["playing", "boss_intro", "boss_finish", "final_boss_finish", "dying", "pause", "game_over", "round_complete", "victory"]:
+	if _screen in ["playing", "boss_intro", "boss_finish", "final_boss_finish", "dying", "pause", "game_over", "round_complete", "victory", "sandbox_death", "sandbox_complete"]:
 		# Detailed environments may extend behind the HUD, but these quiet
 		# backings stay outside the unchanged local gameplay rectangle.
 		var backing: StyleBoxFlat = _style(Color(0.026, 0.045, 0.085, 0.95), 14, BORDER)
@@ -420,6 +437,7 @@ func _main_menu() -> void:
 	actions.add_child(pair)
 	_button(pair, "scores", "Highscores")
 	_button(pair, "settings", "Einstellungen")
+	_button(pair, "sandbox:open", "Sandbox")
 	# The full existing hero remains visible behind an empty native button.
 	# Insert it here so keyboard traversal keeps the familiar menu order.
 	var banner: Button = _button(_content, "modes", "", 244)
@@ -463,7 +481,9 @@ func _modes_menu() -> void:
 			_label(button, "AUSGEWÄHLT", Rect2(478, 19, 170, 28), 11, MINT, true, HORIZONTAL_ALIGNMENT_RIGHT)
 		_label(button, str(entry[2]), Rect2(23, 62, 626, 26), 16, TEXT)
 		_label(button, str(entry[3]), Rect2(23, 96, 626, 24), 13, MUTED)
-	var back: VBoxContainer = _vbox(Rect2(32, 552, 672, 54), 0)
+	var sandbox: Button = _button(_content, "sandbox:open", "Sandbox · Alle Runden, Gegner und Power-ups testen", 54)
+	_place(sandbox, Rect2(32, 548, 672, 54))
+	var back: VBoxContainer = _vbox(Rect2(32, 618, 672, 54), 0)
 	_button(back, "main", "Zurück zum Hauptmenü", 54)
 
 
@@ -478,7 +498,7 @@ func _hud() -> void:
 	var boss: bool = _boss_hud_active()
 	var boss_title: String = str(_data.get("boss_title", "BOSS"))
 	_label(_hud_brand, boss_title if boss else "SNAKE", Rect2(0, 8, 126, 31), 17 if boss_title == "FINAL BOSS" else 23, TEXT, true)
-	var brand_label: Label = _label(_hud_brand, str(_data.get("boss_name", "")) if boss else ("ROGUELIKE" if _is_roguelike() else "KLASSISCH"), Rect2(1, 40, 126, 20), 10, MINT, true)
+	var brand_label: Label = _label(_hud_brand, str(_data.get("boss_name", "")) if boss else ("SANDBOX · F1" if _is_sandbox() else ("ROGUELIKE" if _is_roguelike() else "KLASSISCH")), Rect2(1, 40, 126, 20), 10, MINT, true)
 	if boss:
 		brand_label.name = "BossNameValue"
 	if _is_roguelike():
@@ -574,7 +594,11 @@ func _hud_metric(heading: String, value: String, color: Color, identifier: Strin
 
 
 func _is_roguelike() -> bool:
-	return str(_data.get("mode", "classic")) == "roguelike"
+	return str(_data.get("mode", "classic")) in ["roguelike", "sandbox"]
+
+
+func _is_sandbox() -> bool:
+	return str(_data.get("mode", "classic")) == "sandbox" or bool(_data.get("sandbox", {}).get("active", false))
 
 
 func _round_hud() -> void:
@@ -606,6 +630,9 @@ func set_viewport_layout(canvas_rect: Rect2, board_rect: Rect2) -> void:
 
 
 func _apply_viewport_layout() -> void:
+	if is_instance_valid(sandbox_view):
+		_place(sandbox_view, Rect2(_canvas_rect.position + Vector2(16, 16), _canvas_rect.size - Vector2(32, 32)))
+		return
 	if shop_view != null and is_instance_valid(shop_view):
 		_place(shop_view, _canvas_rect)
 		return
@@ -692,7 +719,7 @@ func update_round_hud(data: Dictionary) -> void:
 		"round": "%d / %d" % [int(_data.get("round_number", 1)), int(_data.get("round_count", 20))],
 		"time": str(_data.get("time_text", "00:00")),
 		"apples": str(int(_data.get("round_apples", 0))),
-		"balance": str(int(_data.get("balance", 0))),
+		"balance": "∞" if _is_sandbox() else str(int(_data.get("balance", 0))),
 	}
 	for identifier in values:
 		var label: Label = _round_hud_labels[identifier]
@@ -802,6 +829,39 @@ func _shop_menu() -> void:
 	shop_view.action_requested.connect(func(action: String) -> void: action_requested.emit(action))
 	update_shop_context(_data)
 	shop_view.play_entry()
+
+
+func _sandbox_menu() -> void:
+	sandbox_view = SandboxView.new()
+	sandbox_view.name = "SandboxMenu"
+	sandbox_view.data = _data.get("sandbox", {}).duplicate(true)
+	_content.add_child(sandbox_view)
+	sandbox_view.action_requested.connect(func(action: String) -> void: action_requested.emit(action))
+	action_buttons = sandbox_view.action_buttons.duplicate()
+	_focus_controls.assign(sandbox_view.focus_controls)
+
+
+func update_sandbox_context(data: Dictionary) -> void:
+	if _screen != "sandbox_menu" or not is_instance_valid(sandbox_view): return
+	_data.merge(data, true)
+	sandbox_view.update_data(_data.get("sandbox", {}))
+	action_buttons = sandbox_view.action_buttons.duplicate()
+	_focus_controls.assign(sandbox_view.focus_controls)
+	_apply_viewport_layout()
+
+
+func _sandbox_result_menu(completed: bool) -> void:
+	_panel(Rect2(88, 132, 560, 482))
+	_label(_content, "SANDBOX · TESTLAUF", Rect2(120, 150, 496, 24), 12, CYAN, true, HORIZONTAL_ALIGNMENT_CENTER)
+	_label(_content, "Runde abgeschlossen" if completed else "Schlange gestorben", Rect2(112, 190, 512, 50), 30, MINT if completed else CORAL, true, HORIZONTAL_ALIGNMENT_CENTER)
+	_label(_content, "Runde %d · Power-ups bleiben erhalten · Keine Highscores" % int(_data.get("round_number", 1)), Rect2(116, 251, 504, 32), 13, MUTED, false, HORIZONTAL_ALIGNMENT_CENTER)
+	var actions: VBoxContainer = _vbox(Rect2(120, 307, 496, 264), 9)
+	if completed:
+		_button(actions, "sandbox:next", "Nächste Runde", 43, true, int(_data.get("round_number", 1)) >= 20)
+	_button(actions, "sandbox:restart", "Runde wiederholen" if completed else "Runde neu starten", 43, not completed)
+	_button(actions, "sandbox:open", "Sandbox-Menü öffnen · F1", 43)
+	_button(actions, "sandbox:select", "Zur Rundenauswahl", 43)
+	_button(actions, "sandbox:exit", "Sandbox verlassen", 43)
 
 
 func update_shop_context(data: Dictionary) -> void:
@@ -1339,7 +1399,7 @@ func _appearance_row(kind: String, identifiers: Array, skin_id: String, backgrou
 
 
 func _database_warning() -> void:
-	if _screen == "shop":
+	if _screen in ["shop", "sandbox_menu", "sandbox_death", "sandbox_complete"]:
 		return
 	if _is_roguelike() and _screen in ["playing", "dying", "pause", "game_over", "round_complete", "victory"]:
 		return
@@ -1356,12 +1416,12 @@ func _database_warning() -> void:
 		# inside the header would cover score cards after a resize.
 		return
 	var rect := Rect2(32, 43, 235, 44) if playing else Rect2(32, 618, 672, 48)
-	if _screen in ["settings", "graphics", "skins"]:
+	if _screen in ["settings", "graphics", "skins", "modes"]:
 		# Keep the toggle accessible; use the introductory line for warnings.
 		rect = Rect2(32, 171, 672, 31)
 	var panel: Panel = _panel(rect, Color("301f2b"))
 	panel.add_theme_stylebox_override("panel", _style(Color("301f2b"), 9, Color("6b424d")))
-	if _screen in ["settings", "graphics", "skins"]:
+	if _screen in ["settings", "graphics", "skins", "modes"]:
 		var warning: Label = _label(_content, message,
 			Rect2(rect.position + Vector2(12, 3), rect.size - Vector2(24, 6)), 11, Color("edb9bb"))
 		warning.clip_text = true
@@ -1374,14 +1434,16 @@ func _database_warning() -> void:
 
 
 func _footer() -> void:
-	if _screen == "shop":
+	if _screen in ["shop", "sandbox_menu"]:
 		return
 	var text: String = "↑ ↓ / Tab  Auswählen     ·     Enter  Bestätigen     ·     ESC  Zurück"
 	match _screen:
 		"main":
 			text = "↑ ↓ / Tab  Auswählen     ·     Enter  Bestätigen"
 		"playing":
-			text = "WASD / Pfeiltasten  Bewegen     ·     ESC / P  Pause"
+			text = "WASD / Pfeiltasten  Bewegen     ·     ESC / P  Pause" + ("     ·     F1  Sandbox" if _is_sandbox() else "")
+		"sandbox_death", "sandbox_complete":
+			text = "F1  Sandbox-Menü     ·     ESC  Zurück zur Sandbox"
 		"boss_finish":
 			text = "MASCHINENWURM BESIEGT  ·  Abschluss läuft  ·  ESC / P  Pause"
 		"final_boss_finish":

@@ -15,7 +15,79 @@ Checkbox nur bei `Abgeschlossen` setzen. Prioritäten sind nicht überliefert un
 
 Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ursprünglichen Abschlusskriterien. Frühere Status `Erledigt` werden zu `Abgeschlossen`; `Offen` wird nach dem tatsächlichen Teilstand eingeordnet. Historische Basisaufgaben gelten nicht als aktuelle Endabnahme. Unentschiedene Funktionsbereiche am Ende sind ausdrücklich kein aktiver Umsetzungsauftrag.
 
-## 0. Aktueller Auftrag: Sieben Fähigkeiten und feste Fähigkeitenleiste
+## 0. Aktueller Auftrag: Sandbox und Testmodus
+
+### SBX-01 – Zentralen Sandboxzustand und direkten Rundenstart integrieren
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Isolierter Modus mit echten 20 Runden, unveränderten Dauern und beiden Bossen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** Bestehende Modelle verwenden; Wiederholung sowie Vor-/Rücksprung erhalten Besitz und füllen Rundennutzungen korrekt auf.
+- **Tests / Probleme / nächster Schritt:** Alle 20 Rundeneinstiege, Dauern und Bossintros/-kämpfe sowie Wiederholung und Vor-/Rücksprünge geprüft. 37 neue Domain- und entsprechende Hauptszenenfälle; finale Gesamtsuite 1429/0 in 65 Suiten, Exit 0. Stufen, reguläre Rundennutzungen und durchlaufweiter Phönixverbrauch korrekt. Vollständige Befehle, Fehlversuche, Grenzen und manuelle Checkliste in godot/TESTING.md; Allgemeine Nutzerfreigabe siehe SBX-07; konkrete nicht belegte manuelle Methoden bleiben offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### SBX-02 – Vollständigen Sandbox-Power-up-Shop anbinden
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Alle registrierten Power-ups nach Seltenheit anzeigen; Stufen, Maximum, Reset, Ladungen, Abklingzeiten und Effekte steuerbar.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** Explizite unbegrenzte Währung ohne grosse Ersatznummer, vorhandene Definitionen und Wirkungen; normaler Shop unverändert.
+- **Tests / Probleme / nächster Schritt:** Alle zwölf registrierten Produkte, fünf Seltenheitsgruppen, unbegrenzter Kauf ohne Abzug, genaue Preise/Stufengrenzen sowie einzelne und globale Testaktionen geprüft. Tatsächliche Grabenladungen 2/2/3/3 aus dem bestehenden Modell mit Domain-/Main-/UI- und nativen Klicktests belegt. Der normale Shop bleibt durch bestehende Regressionen geprüft. Vollständige Befehle, Fehlversuche, Grenzen und manuelle Checkliste in godot/TESTING.md; Allgemeine Nutzerfreigabe siehe SBX-07; konkrete nicht belegte manuelle Methoden bleiben offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### SBX-03 – Unsterblichkeit und gezielte Teststeuerung integrieren
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Alle Todesursachen ohne Schild-/Phönixverbrauch überstehen; gültige Körper, Spieler-/Spieltempo, Länge, Äpfel und Gegnersteuerung.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** Keine ungültigen Zellen oder Überlappungen, keine dauernde Bewegungssperre; reguläre Kollisionen nach Abschalten sofort aktiv.
+- **Tests / Probleme / nächster Schritt:** Acht neue Regel- und entsprechende Hauptszenenfälle: Wand/Selbst/Untergrund, eingeschlossener Kopf, freie Schwanzzelle, gültige Länge, Gegner/Geschosse/Gefahren ohne Schild-/Phönixverbrauch und normale Tödlichkeit nach Abschalten. Spieltempo und getrenntes Spielertempo, gültige normale/goldene Äpfel und Gegnerpause/-erzeugung geprüft. Volles Brett führt auch ohne Countdown zum Sandboxabschluss. Vollständige Befehle, Fehlversuche, Grenzen und manuelle Checkliste in godot/TESTING.md; Allgemeine Nutzerfreigabe siehe SBX-07; konkrete nicht belegte manuelle Methoden bleiben offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### SBX-04 – F1-Oberfläche und Sandboxabschlüsse erstellen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Passende responsive Tabs für Runden, Power-ups, Spieler und Gegner; eigene Todes-/Rundenendebildschirme.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** F1 öffnet/schliesst und pausiert vollständige Simulation samt Animationen; keine abgeschnittenen notwendigen Controls.
+- **Tests / Probleme / nächster Schritt:** 14 neue UI- und entsprechende Hauptszenenfälle erfolgreich, inklusive F1 bei Pause/Intro/Tod/Abschluss und echtem Todes-Tween. Native drei Formate und alle Tabs mit echten Maus-/Scrollaktionen geprüft. Belegte Warnungsüberlappung im Modusfehlerzustand korrigiert; 11 native Zusatzkontrollen erfolgreich. Tab/Fokus/Scrollposition erhalten. Vollständige Befehle, Fehlversuche, Grenzen und manuelle Checkliste in godot/TESTING.md; Allgemeine Nutzerfreigabe siehe SBX-07; konkrete nicht belegte manuelle Methoden bleiben offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### SBX-05 – Isolation und Regression nachweisen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Sandboxzustand beim Verlassen entfernen; keine Highscore-, Präferenz- oder Fortschrittsübernahme.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** Neue Tests und vorhandene passende Regressionen mit tatsächlichen Befehlen/Ergebnissen; Classic und Roguelike erhalten.
+- **Tests / Probleme / nächster Schritt:** 40 neue Hauptszenenfälle und vollständige 1429/0-Regression in 65 Suiten, Exit 0. Isolierte Datenbank-/Präferenzpfade, keine Highscore-/Modus-/Inventarübernahme, Rücksetzen aller Optionen und unveränderte Classic-/Roguelikeabläufe geprüft. 310 eingefrorene Produkt-/Testdateien nach Abschluss unverändert; keine umfangreichen Änderungen nach Testlauf. Vollständige Befehle, Fehlversuche, Grenzen und manuelle Checkliste in godot/TESTING.md; Allgemeine Nutzerfreigabe siehe SBX-07; konkrete nicht belegte manuelle Methoden bleiben offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### SBX-06 – Darstellung, Leistung und Dokumentation abschliessen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Native Prüfung in sechs Welten und mehreren Formaten sowie begrenzte Leistungsprobe; Dokumentation aktualisieren.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** TODO/JOURNAL/README/ROADMAP/TESTING aktuell, alte Journalhistorie erhalten, Grenzen und fehlende manuelle Nachweise ausdrücklich dokumentiert.
+- **Tests / Probleme / nächster Schritt:** 2717 native Kontrollen ohne Fehler, 41 tatsächlich durch Codex betrachtete PNGs; sechs Welten, beide Bosse und drei Formate. Kurze Leistungsmessung mit je 60 Frames/96 Segmenten: Sandbox ohne Effekte 16,67–16,72 ms, mit zwölf Maximalprodukten und fünf aktiven Fähigkeiten 17,42–17,60 ms im Mittel. Zehn Panelzyklen mit konstant 50/528 Nodes; Aufbau rund 309 ms inklusive zweier Renderframes. Keine FPS-/Heap-/Langzeitgarantie; bekannter SHOP-06-Shutdownbefund bleibt. Schutzvergleich und Dokumentationsprüfung ohne Befund, keine Gitveröffentlichung. Vollständige Befehle, Fehlversuche, Grenzen und manuelle Checkliste in godot/TESTING.md; Allgemeine Nutzerfreigabe siehe SBX-07; konkrete nicht belegte manuelle Methoden bleiben offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### SBX-07 – Sandbox menschlich beurteilen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Bedienung, Testkomfort, Spielgefühl und Darstellung auf eigenen Geräten prüfen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet.
+- **Abschlusskriterien:** Tatsächliche Rückmeldung dokumentiert; keine unbekannten Personen, Geräte oder Methoden erfinden.
+- **Tests / Probleme / nächster Schritt:** Nutzerfreigabe vom 31.10.2026 durch «commit push and merge» gemäss AGENTS.md: aktueller Stand geprüft und zufrieden. Keine konkreten Methoden, Prüfdauer, Geräte oder Personen genannt. Die allgemeine Abnahme ist dokumentiert; nicht nachgewiesene Einzelmethoden der [manuellen Checkliste](godot/TESTING.md#offene-menschliche-prüfung--sbx-07-nicht-zugeordnet) bleiben als solche offen. Veröffentlichung unter GIT-17.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: Sieben Fähigkeiten und feste Fähigkeitenleiste
 
 ### ABIL-01 – Daten, Stufen und Shopintegration
 
@@ -88,6 +160,16 @@ Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ur
 - **GitHub Issue:** Keiner verknüpft.
 
 ## Aktuelle Veröffentlichung
+
+### GIT-17 – Sandbox und Testmodus veröffentlichen
+
+- [ ] **Status:** In Bearbeitung
+- **Beschreibung:** Den ausdrücklich freigegebenen Sandboxstand samt Tests und Dokumentation committen, pushen und nach main mergen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Gitprüfung, Ausführung und Dokumentation durch Codex.
+- **Abschlusskriterien:** Freigegebenen Umfang unverändert veröffentlichen; PR-Head und Mergefähigkeit prüfen, normal mergen und lokalen main sowie sauberen Gitstatus und Remote-Synchronität nachweisen.
+- **Tests / Probleme / nächster Schritt:** Vorhandener finaler Gesamtlauf 1429/0 in 65 Suiten, Exit 0; 99 neue Fälle. Erneuter Audit ohne Befund: 310 getestete Produkt-/Testdateien und 344 geschützte Ausgangsdateien unverändert. Fehlerhafte lokale Referenz origin/main mit Zusatz «2» nach Prüfung ihres Commitinhalts auf vorgesehenen Namen zurückgeführt; Fetch danach erfolgreich, origin/main entspricht Ausgang 67f73d9. Allgemeine menschliche Freigabe unter SBX-07. Keine neuen umfangreichen Tests oder Produktänderungen. Commit, Push, PR und Merge folgen jetzt.
+- **GitHub Issue:** Keiner verknüpft.
 
 ### GIT-16 – Sieben Fähigkeiten und feste Leiste veröffentlichen
 

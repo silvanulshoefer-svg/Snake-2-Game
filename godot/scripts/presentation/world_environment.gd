@@ -16,6 +16,7 @@ static var _texture_cache: Dictionary = {}
 var design_id: String = "classic"
 var animations_enabled: bool = true
 var suspended: bool = false
+var animation_speed: float = 1.0
 var canvas_rect := Rect2(0, 0, 960, 864)
 var playfield_rect := Rect2(144, 178, 672, 560)
 var _weights: Dictionary = {"classic": 1.0}
@@ -100,7 +101,7 @@ func _update_processing() -> void:
 
 
 func _process(delta: float) -> void:
-	_elapsed = fmod(_elapsed + maxf(delta, 0.0), 4096.0)
+	_elapsed = fmod(_elapsed + maxf(delta, 0.0) * animation_speed, 4096.0)
 	queue_redraw()
 
 

@@ -2,6 +2,29 @@
 
 Robin und Silvan entwickeln als Zweiergruppe für den Informatikunterricht eine Snake-Adaption. Das Spiel entsteht von Grund auf neu; ein bestehendes Open-Source-Spiel wird nicht übernommen. OpenAI Codex unterstützt als KI-Agent und übernimmt den grössten Teil der Programmierung. Das Team hat wenig Programmiererfahrung; Aufbau und Änderungen sollen deshalb verständlich und nachvollziehbar bleiben. Robin und Silvan prüfen das Grundspiel gemeinsam; weitere Zuständigkeiten sind offen. Tatsächliche menschliche Beiträge und KI-Einsatz werden getrennt dokumentiert.
 
+## Sandbox: Runden und Fähigkeiten direkt testen
+
+Im Hauptmenü **Sandbox** wählen; derselbe Einstieg steht in der Modusauswahl. Unter **Runden** eine der 20 Kacheln anklicken. Namen, Dauern und Gegner stammen aus dem regulären Spiel: Runde 10 startet den Maschinenwurm, Runde 20 die Chaos-Hydra einschliesslich ihrer normalen Intros. Enter/Leertaste überspringt wie bisher das Intro. Die temporäre bisherige Rundenauswahl bleibt zusätzlich erhalten und startet weiterhin einen gewöhnlichen Roguelike-Test.
+
+**F1** öffnet und schliesst während einer Sandbox-Sitzung das Testmenü. Spieler, Gegner, Projektile, Rundenuhr, Fähigkeiten und Spielanimationen pausieren im offenen Menü. Tabs und Scrollposition bleiben bei Käufen erhalten. Die vier Bereiche bieten:
+
+| Bereich | Funktionen |
+| --- | --- |
+| Runden | Alle 20 regulären Runden, Neustart, vorherige/nächste Runde, Countdown anhalten und zurücksetzen. |
+| Power-ups | Alle zwölf registrierten Produkte nach Seltenheit; Stufe wählen, kaufen, maximieren, deaktivieren, Ladungen auffüllen, Abklingzeit löschen und aktive Effekte beenden. Globale Schaltflächen bearbeiten alle Produkte. |
+| Spieler | Unsterblichkeit, gesamtes Spieltempo 0,25×/0,5×/1×/1,5×/2×, separates Schlangentempo, Länge 3–479, normale und goldene Äpfel an gültigen freien Positionen. |
+| Gegner | Bewegung und Angriffe gemeinsam pausieren/fortsetzen, Gegner entfernen oder reguläre Besetzung neu erzeugen; vorhandene normale Typen gezielt hinzufügen, höchstens acht gleichzeitig. Bosse werden über ihre vollständigen Runden getestet. |
+
+Das Guthaben zeigt **∞** über einen ausdrücklichen Sandbox-Schalter. Käufe verwenden dieselben Definitionen und angezeigten regulären Preise, ziehen aber keine Äpfel ab. Im normalen Roguelike bleiben drei zufällige Angebote, Preise und Währung unverändert. Galaktisch besitzt derzeit kein registriertes Produkt; die Gruppe wird als leer angezeigt. Später registrierte Produkte erscheinen automatisch im Sandbox-Katalog.
+
+Unsterblichkeit ist anfangs **eingeschaltet**. Sie verhindert tödliche Gegner-, Geschoss- und Gefahrenkontakte vor dem Verbrauch von Schild oder Phönix. Bei Wand-/Selbstkontakt wählt die bestehende Bewegungsregel eine gültige Ausweichrichtung; ist der Kopf vollständig eingeschlossen, wird ein zusammenhängender Körper gleicher Länge auf dem Brett neu angeordnet. Keine überlappenden oder ausserhalb liegenden Segmente. Nach dem Ausschalten gelten sofort die normalen Regeln. Ein vollständig gefülltes Brett führt zum Sandbox-Abschluss.
+
+Power-up-Stufen bleiben bei Rundenwechseln erhalten. Rundennutzungen werden aufgefüllt; verbrauchte Phönixleben und die normale Zeitlupen-Abklingzeit werden dabei nicht erstattet. Mit **Ladungen auffüllen** beziehungsweise **Abklingzeit löschen** lassen sie sich ausdrücklich zurücksetzen. Graben zeigt seine tatsächlichen Restnutzungen aus dem bestehenden Grabmodell. **Aktivieren** im Panel verwendet denselben Fähigkeitspfad wie Shift oder 1–6; Zeit läuft erst nach dem Schliessen weiter. Rückspulung benötigt weiterhin einen echten ausreichend langen und sicheren Bewegungsverlauf.
+
+Die separate Einstellung **Spielgeschwindigkeit** skaliert die Sandbox gemeinsam. Die Fähigkeit Zeitlupe wirkt zusätzlich nur auf ihre regulären Ziele. Die Countdown-Pause und der Countdown-Reset verändern nur die Rundenuhr; Gegnerangriffe und Bossphasenuhren laufen weiter. Die Bossanzeige zeigt deshalb die tatsächliche Phase. F1 pausiert hingegen alles. Die reguläre Begrenzung von Nachholschritten bei langen Frames bleibt erhalten.
+
+Tod und Rundenende besitzen eigene Sandbox-Bildschirme mit Neustart und Rundenauswahl; kein normaler Shop oder Highscoreeintrag. **Sandbox verlassen** entfernt alle Testoptionen, Stufen und Effekte. Es werden weder Sandbox-Besitz noch Unsterblichkeit oder Tempo in Classic/Roguelike übernommen und keine Sandbox-Auswahl in den normalen Einstellungen gespeichert. Hintergründe und Skins werden wie bisher über die normalen Einstellungen gewählt. Technische Nachweise und offene menschliche Prüfungen: [godot/TESTING.md](godot/TESTING.md).
+
 ## Godot: Warnanzeigen, Elektrozone und Fake-Äpfel
 
 Anpassung vom **30.10.2026**: Gewöhnliche Gegner- und Bossbewegungen zeigen keine Zielraster, roten Körper-Kollisionsrahmen oder Richtungspfeile mehr. Gegner und flüssige Animationen bleiben sichtbar, Kollisionen unverändert. Spezialangriffe werden weiterhin gelb angekündigt, auch Rammbockbahnen, Projektile, Laser und Bossangriffe. Der Elektrokäfer entlädt eine maximal6×6 grosse Zone inklusive seines2×2-Körpers. Fake-Äpfel ziehen einmalig einen Guthabenapfel ab, minimal0, ohne Länge oder Punkte zu verändern. Details: [godot/ENEMIES.md](godot/ENEMIES.md); Prüfungen und Grenzen: [godot/TESTING.md](godot/TESTING.md).

@@ -10,6 +10,16 @@ func clear() -> void:
 	time_slow = false
 	records.clear()
 
+
+func end_kind(kind: String) -> bool:
+	if kind not in ["frost", "stun"]: return false
+	for key in records.keys():
+		var state: Dictionary = records[key]
+		state[kind] = 0.0
+		if float(state.get("frost", 0.0)) <= EPSILON and float(state.get("stun", 0.0)) <= EPSILON:
+			records.erase(key)
+	return true
+
 func key_for(actor, unit_id: int = -1) -> String:
 	return "%d/%d" % [actor.get_instance_id(), unit_id]
 

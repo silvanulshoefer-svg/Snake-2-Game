@@ -1,5 +1,13 @@
 # Roguelike-Shop: zwölf Power-ups und dynamische Preise
 
+## Getrennter Sandbox-Katalog – 31.10.2026
+
+**Hauptmenü → Sandbox → Power-ups** zeigt alle registrierten Produkte gleichzeitig, nach den fünf bestehenden Seltenheiten gruppiert. Stufenwahl, Kauf, Maximum, Deaktivieren, Ladungen, Abklingzeiten und Effektende greifen auf denselben Manager und dieselben Definitionen zu. Der ausdrückliche Sandbox-Schalter erlaubt Käufe ohne Guthabenprüfung oder Abzug; die Anzeige lautet ∞. Reguläre Grund- und Rundenpreise bleiben sichtbar. Der normale Roguelike-Shop mit drei zufälligen festen Angeboten wird dafür nicht verändert.
+
+Das Grabenmodell bleibt alleiniger Besitzer seiner Restnutzungen; der Sandbox-Katalog liest diese für Anzeige und Auffüllen aus. Fähigkeiten werden über denselben Controllerpfad wie Shift und 1–6 aktiviert. Rückspulung benötigt einen echten sicheren Verlauf; Phönix bleibt passiv. Rundennutzungen werden beim Sandbox-Rundensprung aufgefüllt, verbrauchte Phönixleben und Zeitlupen-Abklingzeiten bleiben ohne ausdrückliche Testaktion erhalten. Beim Verlassen wird der ganze Sandboxbesitz zurückgesetzt. Bedienung und weitere Testoptionen: [README](../README.md#sandbox-runden-und-fähigkeiten-direkt-testen); technische Nachweise: [TESTING.md](TESTING.md).
+
+## Regulärer Roguelike-Shop
+
 Stand: **31.10.2026**, auf der bestehenden SHOP-, PU-, LUCK- und Graben-Architektur. Der Produktionspool enthält Schutzschild, Wandportal, Glück, Apfelmagnet, Frostwelle, Zeitlupe, Schockwelle, Rückspulung, Phönix, Raubtier und Doppelgänger mit jeweils drei Stufen sowie das epische Graben mit vier Stufen. Alle Angebote verwenden dieselbe rundenabhängige Preisformel. Die vorhandenen Seltenheiten, Kaufguards, drei festen Plätze und das bestehende Apfelwallet bleiben erhalten. Ohne Glück gelten unverändert die Grundgewichte. Keine Testprodukte im regulären Spiel und keine neue Währung.
 
 ## Ablauf und Bedienung

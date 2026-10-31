@@ -34,6 +34,7 @@ var ability_status = AbilityStatus.new()
 var predator_active: bool = false
 var _projectile_times: Dictionary = {}
 var _advancing: bool = false
+var _sandbox_enabled: bool = false
 
 func _init(random_seed: int = -1) -> void:
 	if random_seed < 0:
@@ -79,6 +80,46 @@ func _configure_actor(actor) -> void:
 	actor.ability_status = ability_status
 	if actor.has_method("set_player_step_seconds"):
 		actor.set_player_step_seconds(player_step_seconds)
+
+
+func set_sandbox_enabled(enabled: bool) -> bool:
+	if _advancing or _sandbox_enabled == enabled: return false
+	_sandbox_enabled = enabled
+	return true
+
+
+func spawn_existing(enemy_id: String, count: int, rules) -> bool:
+	# Optional test spawning uses the exact registered actor classes and their
+	# regular safe placement. Bosses are tested through their complete rounds;
+	# mixing extra bosses would bypass their round-owned phase/intro contract.
+	if not _sandbox_enabled or _advancing or count < 1 or count > 8 or actors.size() + count > 8:
+		return false
+	if enemy_id not in Balance.ROUND_ENEMIES.values() or enemy_id in ["machine_worm", "chaos_hydra"]:
+		return false
+	if rules == null or rules.snake.cells.is_empty(): return false
+	for _index in range(count):
+		var actor = _create_actor(enemy_id)
+		_configure_actor(actor)
+		_set_other_occupancy(actor)
+		actors.append(actor)
+		actor.start(rules)
+		if enemy == null: enemy = actor
+	return true
+
+
+func sandbox_end_effect(id: String = "") -> bool:
+	if not _sandbox_enabled or _advancing: return false
+	match id:
+		"":
+			ability_status.clear()
+			set_predator(false)
+		"frost_wave": ability_status.end_kind("frost")
+		"shock_wave": ability_status.end_kind("stun")
+		"time_slow": set_time_slow(false)
+		"predator": set_predator(false)
+		_: return false
+	return true
+
 
 func clear() -> void:
 	for actor in actors:
