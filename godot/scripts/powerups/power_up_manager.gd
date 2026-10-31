@@ -9,6 +9,7 @@ const Rarities = preload("res://scripts/powerups/power_up_rarities.gd")
 const Prices = preload("res://scripts/powerups/power_up_prices.gd")
 const Wallet = preload("res://scripts/roguelike/apple_wallet.gd")
 const Abilities = preload("res://scripts/powerups/active_ability_catalog.gd")
+const Schedule = preload("res://scripts/roguelike/round_schedule.gd")
 const OFFER_COUNT: int = 3
 const SHIELD := "shield"
 const PORTAL := "wall_portal"
@@ -40,6 +41,7 @@ var _checking_requirement: bool = false
 var _started_round: int = 0
 var _ended_round: int = 0
 var _shield_grace: float = 0.0
+var _sandbox_enabled: bool = false
 
 
 func _init(seed_value: int = -1) -> void:
@@ -78,7 +80,7 @@ func register_run_power_ups() -> void:
 
 
 func open_shop(completed_round: int, wallet) -> Dictionary:
-	if _busy or _checking_requirement or _active or completed_round < 1 or completed_round > 19:
+	if _sandbox_enabled or _busy or _checking_requirement or _active or completed_round < 1 or completed_round > 19:
 		return shop_snapshot()
 	if _visited_rounds.has(completed_round) or not wallet is Wallet:
 		return shop_snapshot()
@@ -134,6 +136,8 @@ func close_shop(session_id: int) -> bool:
 
 
 func purchase(session_id: int, slot: int) -> Dictionary:
+	if _sandbox_enabled:
+		return _purchase_result(false, "sandbox_session")
 	if _busy or _checking_requirement:
 		return _purchase_result(false, "busy")
 	if not _active or session_id != _session_id:
@@ -265,7 +269,123 @@ func reset_run() -> void:
 	_started_round = 0
 	_ended_round = 0
 	_shield_grace = 0.0
+	_sandbox_enabled = false
 	# Keep the session sequence monotonic across runs to reject old UI actions.
+
+
+func set_sandbox_enabled(enabled: bool) -> bool:
+	if _busy or _checking_requirement or _sandbox_enabled == enabled: return false
+	# Changing modes never carries inventory, wallet references or offers across
+	# the boundary. Enabling again is explicit after the controller's run reset.
+	reset_run()
+	_sandbox_enabled = enabled
+	return true
+
+
+func sandbox_catalog(round_number: int) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if not _sandbox_enabled or round_number < 1 or round_number > Schedule.ROUND_COUNT: return result
+	for rarity in Rarities.ORDER:
+		for id in registered_ids():
+			var definition = _definitions[id]
+			if definition.rarity != rarity: continue
+			var data: Dictionary = _definition_snapshot(id)
+			var state: Dictionary = _owned.get(id, {})
+			var current: int = int(data.level)
+			var next: int = mini(current + 1, int(definition.max_level))
+			var base_price: int = definition.price_for_level(next)
+			data.merge({"current_description": definition.description_for_level(current) if current > 0 else "Nicht gekauft.",
+				"next_description": definition.description_for_level(next), "next_level": next,
+				"next_price": Prices.for_round(base_price, round_number), "price": Prices.for_round(base_price, round_number),
+				"base_price": base_price, "icon_glyph": definition.icon_glyph, "key": definition.activation_key,
+				"activation_key": definition.activation_key, "max_charges": _sandbox_max_charges(definition, maxi(1, current)),
+				"active_remaining": float(state.get("effect_remaining", 0.0)),
+				"cooldown_remaining": float(state.get("cooldown_remaining", 0.0)),
+				"recharge_remaining": float(state.get("recharge_remaining", 0.0)),
+				"effect_active": ability_active(id), "can_buy": current < int(definition.max_level),
+				"unlimited_balance": true, "charge_scope": definition.charge_scope}, true)
+			result.append(data)
+	return result
+
+
+func sandbox_set_level(id: String, level: int) -> bool:
+	if not _sandbox_enabled or _busy or _checking_requirement or not _definitions.has(id): return false
+	var definition = _definitions[id]
+	if level < 0 or level > int(definition.max_level) or level == ability_level(id): return false
+	_busy = true
+	_end_ability_effect(id)
+	if level == 0:
+		_owned.erase(id)
+		if id == SHIELD: _shield_grace = 0.0
+	else:
+		var state: Dictionary = _owned.get(id, {"level": 0, "charges": -1, "active": false})
+		state.level = level
+		state.charges = definition.charges_after_purchase(level, int(state.get("charges", -1)))
+		if definition.charge_scope == "run":
+			state.charges = maxi(0, int(state.charges) - int(state.get("spent", 0)))
+		state.active = _started_round > 0 and _started_round != _ended_round
+		state.effect_remaining = 0.0
+		if id == SHIELD:
+			state.recharge_remaining = 0.0
+			_shield_grace = 0.0
+		_owned[id] = state
+	_busy = false
+	return true
+
+
+func sandbox_refill(id: String = "") -> bool:
+	if not _sandbox_enabled or _busy or _checking_requirement or (not id.is_empty() and not _owned.has(id)): return false
+	_busy = true
+	var ids: Array = _owned.keys() if id.is_empty() else [id]
+	for owned_id in ids:
+		var definition = _definitions[owned_id]
+		_owned[owned_id].charges = _sandbox_max_charges(definition, int(_owned[owned_id].level))
+		_owned[owned_id].spent = 0
+		_owned[owned_id].recharge_remaining = 0.0
+	_busy = false
+	return true
+
+
+func sandbox_reset_cooldown(id: String = "") -> bool:
+	if not _sandbox_enabled or _busy or _checking_requirement or (not id.is_empty() and not _owned.has(id)): return false
+	_busy = true
+	var ids: Array = _owned.keys() if id.is_empty() else [id]
+	for owned_id in ids:
+		_owned[owned_id].cooldown_remaining = 0.0
+		_owned[owned_id].recharge_remaining = 0.0
+		# Resetting a shield regeneration clock restores the charge rather than
+		# leaving an empty shield with a timer that can never finish.
+		if owned_id == SHIELD and int(_owned[owned_id].level) == 3:
+			_owned[owned_id].charges = _definitions[owned_id].charges_after_purchase(3, 0)
+	_busy = false
+	return true
+
+
+func sandbox_end_effect(id: String = "") -> bool:
+	if not _sandbox_enabled or _busy or _checking_requirement or (not id.is_empty() and not _owned.has(id)): return false
+	_busy = true
+	var ids: Array = _owned.keys() if id.is_empty() else [id]
+	for owned_id in ids:
+		_end_ability_effect(String(owned_id))
+	if id.is_empty() or id == SHIELD: _shield_grace = 0.0
+	_busy = false
+	return true
+
+
+func sandbox_begin_round(number: int) -> bool:
+	if not _sandbox_enabled or _busy or _checking_requirement or number < 1 or number > Schedule.ROUND_COUNT: return false
+	if _started_round > 0: on_round_ended(_started_round)
+	# Repeat/backward round selection is an explicit test boundary. The regular
+	# lifecycle keeps its monotonic markers and duplicate-call protection.
+	_started_round = 0
+	_ended_round = 0
+	on_round_started(number)
+	return true
+
+
+func _sandbox_max_charges(definition, level: int) -> int:
+	if not definition.level_charges.is_empty(): return definition.charges_after_purchase(level, 0)
+	return int(definition.charges_per_purchase)
 
 
 func _eligibility(id: String) -> String:

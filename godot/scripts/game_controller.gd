@@ -22,6 +22,7 @@ const MovementHistory = preload("res://scripts/roguelike/movement_history.gd")
 const GhostSnake = preload("res://scripts/roguelike/ghost_snake.gd")
 # ROUND_TEST_TOOLS: temporary helper; remove this preload and the action hook.
 const RoundTestTools = preload("res://scripts/dev/round_test_tools.gd")
+const SandboxState = preload("res://scripts/dev/sandbox_state.gd")
 const STEP_SECONDS := {"easy": 0.18, "normal": 0.12, "hard": 0.075}
 
 @export var database_path: String = "user://highscores.sqlite3"
@@ -51,6 +52,9 @@ var ghost_snake = GhostSnake.new()
 var _rewind_trails: Array = []
 var enemy_view
 var _enemy_food_random := RandomNumberGenerator.new()
+var sandbox = SandboxState.new()
+var _sandbox_in_session: bool = false
+var _sandbox_return_screen: String = ""
 var mode: String = "classic"
 var selected_mode: String = "classic"
 var _round_hud_signature: String = ""
@@ -103,6 +107,7 @@ func _ready() -> void:
 	router.direction_requested.connect(_on_direction)
 	router.burrow_requested.connect(_on_burrow)
 	router.ability_requested.connect(_on_ability)
+	router.sandbox_requested.connect(_on_sandbox_toggle)
 	router.pause_requested.connect(_on_pause)
 	router.back_requested.connect(_on_back)
 	menus.action_requested.connect(activate)
@@ -138,9 +143,9 @@ func _ready() -> void:
 
 func _apply_display_layout() -> void:
 	var physical_size := Vector2i(get_viewport().get_visible_rect().size)
-	var gameplay: bool = screen in ["playing", "boss_intro", "boss_finish", "final_boss_finish", "pause", "dying", "game_over", "round_complete", "victory"]
+	var gameplay: bool = screen in ["playing", "boss_intro", "boss_finish", "final_boss_finish", "pause", "dying", "game_over", "round_complete", "victory", "sandbox_menu", "sandbox_death", "sandbox_complete"]
 	display_transform = Layout.fit_transform(physical_size) if gameplay else Layout.menu_transform(physical_size)
-	responsive_geometry = Layout.responsive_geometry(physical_size, _is_boss_round(), mode == "roguelike")
+	responsive_geometry = Layout.responsive_geometry(physical_size, _is_boss_round(), _uses_round_gameplay())
 	world_environment.transform = display_transform
 	board_view.transform = responsive_geometry["board_transform"] if gameplay else display_transform * Transform2D(0.0, Layout.CONTENT_ORIGIN)
 	interface_layer.transform = display_transform
@@ -177,13 +182,20 @@ func _exit_tree() -> void:
 		display_manager.shutdown()
 	store.close()
 
+func _uses_round_gameplay() -> bool:
+	return mode in ["roguelike", "sandbox"]
+
+func _sandbox_immortal() -> bool:
+	return mode == "sandbox" and sandbox.active and sandbox.immortal
+
 func step_seconds() -> float:
 	return float(STEP_SECONDS.get(difficulty, 0.12))
 
 func movement_step_seconds() -> float:
 	# A contact-derived multiplier has one owner and cannot accumulate. The
 	# original difficulty interval remains available to every earlier actor.
-	return step_seconds() / EnemyBalance.GRAVITY_SPEED_FACTOR if mode == "roguelike" and gravity_active else step_seconds()
+	var interval: float = step_seconds() / EnemyBalance.GRAVITY_SPEED_FACTOR if _uses_round_gameplay() and gravity_active else step_seconds()
+	return interval / sandbox.player_speed if sandbox.active else interval
 
 func _set_gravity_active(active: bool) -> void:
 	if gravity_active == active:
@@ -236,7 +248,7 @@ func context() -> Dictionary:
 		"message_error": message_error,
 		"database_error": database_error,
 		"scores": entries,
-		"won": round_manager.state == RoundManagerScript.State.VICTORY if mode == "roguelike" else rules.phase == RulesScript.Phase.WON,
+		"won": round_manager.state == RoundManagerScript.State.VICTORY if _uses_round_gameplay() else rules.phase == RulesScript.Phase.WON,
 		"skin_id": skin_id,
 		"background_id": background_id,
 		"snake_color": snake_color,
@@ -247,11 +259,34 @@ func context() -> Dictionary:
 		"selected_mode": selected_mode,
 	}
 	data.merge(round_manager.snapshot())
-	if mode == "roguelike":
+	if sandbox.active:
+		var options: Dictionary = sandbox.snapshot()
+		options.merge({"round_number": maxi(1, round_manager.round_number), "snake_length": rules.snake.cells.size(),
+			"in_session": _sandbox_in_session, "can_resume": _sandbox_in_session and _sandbox_return_screen in ["playing", "boss_intro", "pause"]}, true)
+		# The full testing catalog is needed only while its paused panel is open.
+		# Running HUD updates must not rebuild 20 enemy previews every frame.
+		if screen == "sandbox_menu":
+			options["rounds"] = sandbox.rounds_snapshot(background_id)
+			options["powerups"] = power_up_manager.sandbox_catalog(maxi(1, round_manager.round_number))
+			for item in options["powerups"]:
+				if String(item.id) == PowerUpManager.BURROW:
+					# Graben's real charges belong to the existing depth-history
+					# model, never to a duplicate inventory counter in the test UI.
+					item["charges"] = burrow.remaining_uses
+					item["max_charges"] = burrow.max_uses
+					item["effect_active"] = burrow.active
+					item["active_remaining"] = burrow.remaining_seconds
+					item["remaining_cells"] = burrow.remaining_cells
+		data["sandbox"] = options
+		data["balance_text"] = "∞"
+		data["unlimited_balance"] = true
+	if _uses_round_gameplay():
 		data["shop"] = power_up_manager.shop_snapshot()
 		data["abilities"] = _ability_snapshot()
 	if _is_boss_round():
 		var boss_phase: int = 1 if round_manager.remaining_seconds > 40.0 else (2 if round_manager.remaining_seconds > 20.0 else 3)
+		if sandbox.active and enemy_director.enemy != null:
+			boss_phase = clampi(int(enemy_director.enemy.boss_phase), 1, 3)
 		data.merge({"boss_name": "CHAOS-HYDRA" if _is_hydra_round() else "MASCHINENWURM", "boss_phase": boss_phase,
 			"boss_title": "FINAL BOSS" if _is_hydra_round() else "BOSS",
 			"boss_phase_labels": ["ERWACHEN", "CHAOS", "TOTALES CHAOS"] if _is_hydra_round() else ["JÄGER", "LASER", "ÜBERLASTUNG"],
@@ -263,10 +298,10 @@ func context() -> Dictionary:
 	return data
 
 func _is_machine_worm_round() -> bool:
-	return mode == "roguelike" and round_manager.round_number == BossBalance.ROUND_NUMBER
+	return _uses_round_gameplay() and round_manager.round_number == BossBalance.ROUND_NUMBER
 
 func _is_hydra_round() -> bool:
-	return mode == "roguelike" and round_manager.round_number == HydraBalance.ROUND_NUMBER
+	return _uses_round_gameplay() and round_manager.round_number == HydraBalance.ROUND_NUMBER
 
 func _is_boss_round() -> bool:
 	return _is_machine_worm_round() or _is_hydra_round()
@@ -285,7 +320,7 @@ func _refresh_ui() -> void:
 	_round_hud_signature = ""
 
 func _open_screen(next: String, preserve_motion: bool = false) -> void:
-	if next not in ["playing", "pause"]:
+	if next not in ["playing", "pause", "sandbox_menu"]:
 		_cancel_apple_flight()
 	screen = next
 	if not preserve_motion:
@@ -295,17 +330,19 @@ func _open_screen(next: String, preserve_motion: bool = false) -> void:
 	message_error = false
 	router.playing = screen == "playing"
 	router.paused = screen == "pause"
-	board_view.visible = screen in ["playing", "boss_intro", "boss_finish", "final_boss_finish", "pause", "dying", "game_over", "round_complete", "victory"]
+	router.sandbox_enabled = sandbox.active
+	board_view.visible = screen in ["playing", "boss_intro", "boss_finish", "final_boss_finish", "pause", "dying", "game_over", "round_complete", "victory", "sandbox_menu", "sandbox_death", "sandbox_complete"]
 	board_view.animate_effects = screen in ["playing", "dying"]
 	board_view.set_animations_paused(screen not in ["playing", "dying"])
-	enemy_view.set_animations_paused(screen not in ["playing", "boss_intro", "boss_finish", "final_boss_finish", "dying"])
-	menus.set_animations_paused(screen == "pause")
-	world_environment.set_suspended(screen in ["pause", "game_over", "round_complete", "boss_finish", "final_boss_finish", "shop", "victory"])
-	if screen not in ["playing", "boss_intro", "boss_finish", "final_boss_finish", "pause"]:
+	enemy_view.set_animations_paused(screen not in ["playing", "boss_intro", "boss_finish", "final_boss_finish", "dying"] or (sandbox.active and sandbox.enemies_paused))
+	menus.set_animations_paused(screen in ["pause", "sandbox_menu"])
+	world_environment.set_suspended(screen in ["pause", "game_over", "round_complete", "boss_finish", "final_boss_finish", "shop", "victory", "sandbox_menu", "sandbox_death", "sandbox_complete"])
+	if screen not in ["playing", "boss_intro", "boss_finish", "final_boss_finish", "pause", "sandbox_menu"]:
 		_clear_enemies()
 	_present_enemies()
 	_refresh_ui()
 	_apply_display_layout()
+	_sync_sandbox_presentation()
 
 func _start_round() -> void:
 	_clear_enemies()
@@ -380,7 +417,9 @@ func _begin_boss_fight() -> void:
 	_open_screen("playing")
 
 func _restart_current_mode() -> void:
-	if mode == "roguelike":
+	if sandbox.active:
+		_start_sandbox_round(maxi(1, round_manager.round_number))
+	elif _uses_round_gameplay():
 		_start_roguelike_run()
 	else:
 		_start_round()
@@ -397,6 +436,11 @@ func _main_menu() -> void:
 	_open_screen("main")
 
 func _reset_power_up_run() -> void:
+	sandbox.reset()
+	_sandbox_in_session = false
+	_sandbox_return_screen = ""
+	enemy_director.set_sandbox_enabled(false)
+	_sync_sandbox_presentation()
 	movement_history.reset()
 	ghost_snake.reset()
 	_rewind_trails.clear()
@@ -450,6 +494,9 @@ func _finish_shop_exit(session_id: int) -> void:
 		_start_roguelike_round()
 
 func activate(action: String) -> void:
+	if action.begins_with("sandbox:"):
+		_handle_sandbox_action(action)
+		return
 	# ROUND_TEST_TOOLS
 	if RoundTestTools.handle_action(self, action):
 		return
@@ -623,14 +670,14 @@ func _save_score() -> void:
 
 func _on_direction(direction: Vector2i) -> void:
 	if screen == "playing" and not movement_history.rewinding:
-		if mode == "roguelike":
+		if _uses_round_gameplay():
 			control_effects.request_turn(rules, direction)
 		else:
 			rules.request_turn(direction)
 
 
 func _on_burrow() -> void:
-	if mode != "roguelike" or screen != "playing" or rules.phase != RulesScript.Phase.RUNNING or round_manager.state != RoundManagerScript.State.RUNNING or movement_history.rewinding:
+	if not _uses_round_gameplay() or screen != "playing" or rules.phase != RulesScript.Phase.RUNNING or round_manager.state != RoundManagerScript.State.RUNNING or movement_history.rewinding:
 		return
 	burrow.configure(power_up_manager.burrow_level(), rules.snake.cells.size())
 	if not burrow.activate(rules.snake.cells): return
@@ -645,7 +692,7 @@ func _on_burrow() -> void:
 
 
 func _on_ability(requested: StringName) -> void:
-	if mode != "roguelike" or screen != "playing" or rules.phase != RulesScript.Phase.RUNNING or round_manager.state != RoundManagerScript.State.RUNNING or movement_history.rewinding:
+	if not _uses_round_gameplay() or screen != "playing" or rules.phase != RulesScript.Phase.RUNNING or round_manager.state != RoundManagerScript.State.RUNNING or movement_history.rewinding:
 		return
 	var id: String = String(requested)
 	if not power_up_manager.can_activate_ability(id): return
@@ -690,6 +737,9 @@ func _on_ability(requested: StringName) -> void:
 	_update_round_hud()
 
 func _on_pause() -> void:
+	if sandbox.active and screen == "sandbox_menu":
+		_resume_sandbox()
+		return
 	if screen in ["boss_finish", "final_boss_finish"]:
 		# The round is already complete; pause only its harmless presentation.
 		_pause_return_screen = screen
@@ -698,18 +748,25 @@ func _on_pause() -> void:
 		_open_screen(_pause_return_screen, true)
 	elif screen in ["playing", "boss_intro"]:
 		_pause_return_screen = screen
-		if mode == "roguelike" and not round_manager.pause():
+		if _uses_round_gameplay() and not round_manager.pause():
 			return
 		rules.toggle_pause()
 		control_effects.clear_pending(rules)
 		_open_screen("pause", true)
 	elif screen == "pause":
-		if mode == "roguelike" and not round_manager.resume():
+		if _uses_round_gameplay() and not round_manager.resume():
 			return
 		rules.toggle_pause()
 		_open_screen(_pause_return_screen, true)
 
 func _on_back() -> void:
+	if sandbox.active and screen == "sandbox_menu":
+		if _sandbox_in_session and not _sandbox_return_screen.is_empty(): _resume_sandbox()
+		else: _main_menu()
+		return
+	if sandbox.active and screen in ["sandbox_death", "sandbox_complete"]:
+		_open_sandbox_panel()
+		return
 	if screen in ["pause", "boss_intro", "boss_finish", "final_boss_finish"]:
 		_on_pause()
 	elif screen in ["skins", "graphics"]:
@@ -736,6 +793,8 @@ func _check_focus_after_display_change() -> void:
 		_on_pause()
 
 func advance(seconds: float) -> void:
+	if sandbox.active:
+		seconds *= sandbox.game_speed
 	if screen == "boss_intro":
 		_advance_boss_intro(seconds)
 		return
@@ -750,7 +809,7 @@ func advance(seconds: float) -> void:
 			else:
 				_present_enemies()
 		return
-	if mode == "roguelike":
+	if _uses_round_gameplay():
 		_advance_roguelike(seconds)
 		return
 	if screen != "playing" or rules.phase != RulesScript.Phase.RUNNING:
@@ -800,7 +859,7 @@ func _advance_roguelike(seconds: float) -> void:
 		var slice: float = minf(simulation - consumed, round_manager.remaining_seconds)
 		if not moved and not control_effects.movement_stopped() and not movement_history.rewinding:
 			slice = minf(slice, maxf(0.0, movement_step_seconds() - elapsed))
-		if enemy_director.enemy != null:
+		if enemy_director.enemy != null and (not sandbox.active or not sandbox.enemies_paused):
 			slice = minf(slice, maxf(0.000000001, float(enemy_director.snapshot()["phase_left"])))
 		if frost_remaining > 0.0:
 			slice = minf(slice, frost_remaining)
@@ -813,7 +872,7 @@ func _advance_roguelike(seconds: float) -> void:
 			var was_stopped: bool = control_effects.movement_stopped()
 			var was_rewinding: bool = movement_history.rewinding
 			var timed_emergence: bool = _advance_power_up_time(slice)
-			round_manager.advance_time(slice)
+			if not sandbox.active or (not sandbox.timer_paused and not sandbox.timer_disabled): round_manager.advance_time(slice)
 			consumed += slice
 			# At exactly 00:00 the completed round owns the boundary.
 			if _finish_timed_round():
@@ -826,8 +885,10 @@ func _advance_roguelike(seconds: float) -> void:
 			enemy_director.player_step_seconds = step_seconds()
 			var previous_food: Vector2i = rules.food
 			enemy_director.set_predator(power_up_manager.ability_active(PowerUpManager.PREDATOR))
-			var protected: bool = power_up_manager.can_absorb("enemy") or movement_history.rewinding or was_rewinding or power_up_manager.phoenix_protected()
-			var events: Dictionary = enemy_director.advance_time(slice, rules, _round_elapsed_seconds(), was_stopped or was_rewinding, protected)
+			var protected: bool = _sandbox_immortal() or power_up_manager.can_absorb("enemy") or movement_history.rewinding or was_rewinding or power_up_manager.phoenix_protected()
+			var events: Dictionary = {}
+			if not sandbox.active or not sandbox.enemies_paused:
+				events = enemy_director.advance_time(slice, rules, _round_elapsed_seconds(), was_stopped or was_rewinding, protected)
 			for defeated in events.get("defeated", []):
 				board_view.play_ability_effect("enemy_destroyed", defeated.get("cell", rules.snake.head))
 			if bool(events.get("food_stolen", false)):
@@ -852,10 +913,17 @@ func _advance_roguelike(seconds: float) -> void:
 				"self_protection": power_up_manager.can_absorb("self"),
 				"revival_protection": power_up_manager.phoenix_protected(),
 				"wall_protection": power_up_manager.phoenix_protected(),
-				"underground": burrow.active})
+				"underground": burrow.active, "safe_collision_movement": _sandbox_immortal()})
 			var emerged: bool = false
 			var blocked_step: bool = bool(step_result.get("self_blocked", false)) or bool(step_result.get("wall_blocked", false))
-			if rules.phase != RulesScript.Phase.GAME_OVER and not blocked_step:
+			if bool(step_result.get("safe_repositioned", false)):
+				var surface_depths: Array[bool] = []
+				surface_depths.resize(rules.snake.cells.size())
+				burrow.restore_depth_pose(surface_depths, rules.snake.cells)
+				_sync_burrow_rules()
+				movement_history.reset(rules, burrow)
+				board_view.hold_grid_pose(rules)
+			if rules.phase != RulesScript.Phase.GAME_OVER and not blocked_step and not bool(step_result.get("safe_repositioned", false)):
 				emerged = burrow.after_move(previous, rules.snake.cells)
 				_sync_burrow_rules()
 				if power_up_manager.ability_level(PowerUpManager.REWIND) > 0 or power_up_manager.ability_level(PowerUpManager.PHOENIX) > 0:
@@ -863,17 +931,23 @@ func _advance_roguelike(seconds: float) -> void:
 			if bool(step_result.get("portal_used", false)):
 				power_up_manager.use_portal()
 				board_view.play_portal(step_result["from"], step_result["to"], rules.snake.direction)
-			if bool(step_result.get("self_blocked", false)) and not power_up_manager.phoenix_protected():
+			if bool(step_result.get("self_blocked", false)) and not _sandbox_immortal() and not power_up_manager.phoenix_protected():
 				var shield_hit: Dictionary = power_up_manager.absorb_collision("self")
 				if bool(shield_hit.get("consumed", false)): board_view.play_shield_effect("hit")
 			_ensure_enemy_safe_food()
-			if blocked_step:
+			if blocked_step or bool(step_result.get("safe_repositioned", false)):
 				board_view.hold_grid_pose(rules)
 			else:
 				board_view.advance_step(previous, rules, int(step_result.get("apple_value", 0)))
 			if rules.score == old_score + 1:
 				round_manager.collect_apple(int(step_result.get("apple_value", 1)))
 				menus.pulse_score()
+			if sandbox.active and rules.phase == RulesScript.Phase.WON:
+				# The shared full-board rule is a successful test outcome even
+				# when the user disabled the timer, never a permanently stuck run.
+				round_manager.state = RoundManagerScript.State.VICTORY if round_manager.round_number == 20 else RoundManagerScript.State.ROUND_COMPLETE
+				_finish_timed_round()
+				return
 			if rules.phase == RulesScript.Phase.GAME_OVER:
 				if not _try_phoenix():
 					round_manager.fail_run()
@@ -897,8 +971,8 @@ func _advance_roguelike(seconds: float) -> void:
 			elapsed = minf(elapsed, movement_step_seconds())
 	var remainder: float = minf(maxf(0.0, seconds - consumed), round_manager.remaining_seconds)
 	var timed_emergence: bool = _advance_power_up_time(remainder)
-	enemy_director.advance_effect_time(remainder)
-	round_manager.advance_time(maxf(0.0, seconds - consumed))
+	if not sandbox.active or not sandbox.enemies_paused: enemy_director.advance_effect_time(remainder)
+	if not sandbox.active or (not sandbox.timer_paused and not sandbox.timer_disabled): round_manager.advance_time(maxf(0.0, seconds - consumed))
 	if _finish_timed_round():
 		return
 	if timed_emergence and _check_burrow_emergence(): return
@@ -908,7 +982,7 @@ func _advance_roguelike(seconds: float) -> void:
 	# No Snake catch-up after a stalled frame, but the promised hold duration
 	# still consumes the full active time counted by the round clock.
 	control_effects.advance_web_time(maxf(0.0, seconds - consumed))
-	enemy_director.synchronize_round_time(_round_elapsed_seconds(), rules)
+	if not sandbox.active or not sandbox.enemies_paused: enemy_director.synchronize_round_time(_round_elapsed_seconds(), rules)
 	_advance_magnet(minf(seconds, 0.10))
 	enemy_director.set_time_slow(power_up_manager.ability_active(PowerUpManager.SLOW))
 	enemy_director.set_predator(power_up_manager.ability_active(PowerUpManager.PREDATOR))
@@ -1083,10 +1157,10 @@ func _try_phoenix() -> bool:
 
 
 func _present_power_ups() -> void:
-	var state: Dictionary = _ability_snapshot() if mode == "roguelike" else {}
-	board_view.set_burrow_state(burrow.snapshot() if mode == "roguelike" else {})
+	var state: Dictionary = _ability_snapshot() if _uses_round_gameplay() else {}
+	board_view.set_burrow_state(burrow.snapshot() if _uses_round_gameplay() else {})
 	board_view.set_power_up_state(state)
-	if mode == "roguelike":
+	if _uses_round_gameplay():
 		state["ghost"] = ghost_snake.snapshot()
 		state["rewind_active"] = movement_history.rewinding
 		state["rewind_trails"] = _rewind_trails.duplicate(true)
@@ -1153,7 +1227,7 @@ func _advance_enemy_status(seconds: float) -> void:
 	control_effects.advance_time(seconds, rules)
 
 func _apply_enemy_status() -> void:
-	if mode == "roguelike" and screen == "playing" and rules.phase == RulesScript.Phase.RUNNING:
+	if _uses_round_gameplay() and screen == "playing" and rules.phase == RulesScript.Phase.RUNNING:
 		if burrow.active or movement_history.rewinding: return
 		var was_stopped: bool = control_effects.movement_stopped()
 		var contacts: Dictionary = enemy_director.status_at(rules.snake.head)
@@ -1167,14 +1241,14 @@ func _clear_enemy_status() -> void:
 	_set_gravity_active(false)
 
 func _apply_enemy_pickups() -> void:
-	if mode != "roguelike" or screen != "playing" or rules.phase != RulesScript.Phase.RUNNING or burrow.active or movement_history.rewinding:
+	if not _uses_round_gameplay() or screen != "playing" or rules.phase != RulesScript.Phase.RUNNING or burrow.active or movement_history.rewinding:
 		return
 	var contact: Dictionary = enemy_director.resolve_head_contact(rules)
 	var penalty: int = int(contact.get("apple_penalty", 0))
 	if penalty > 0:
 		# The actor removes the decoy before reporting it. Repeated checks in the
 		# same frame cannot charge again, and the existing wallet rejects overdrafts.
-		round_manager.wallet.try_spend(penalty)
+		if not sandbox.active: round_manager.wallet.try_spend(penalty)
 		_update_round_hud()
 
 func _ensure_enemy_safe_food() -> void:
@@ -1194,9 +1268,9 @@ func _relocate_enemy_food(new_apple: bool = false) -> void:
 	rules.place_food(free, new_apple or rules.food == Vector2i(-1, -1))
 
 func _fail_from_enemy(ignore_shield: bool = false) -> bool:
-	if screen != "playing" or mode != "roguelike":
+	if screen != "playing" or not _uses_round_gameplay():
 		return false
-	if movement_history.rewinding or power_up_manager.phoenix_protected(): return false
+	if _sandbox_immortal() or movement_history.rewinding or power_up_manager.phoenix_protected(): return false
 	var shield_hit: Dictionary = {"blocked": false} if ignore_shield else power_up_manager.absorb_collision("enemy")
 	if bool(shield_hit.get("blocked", false)):
 		if bool(shield_hit.get("consumed", false)): board_view.play_shield_effect("hit")
@@ -1240,7 +1314,7 @@ func _present_enemies() -> void:
 		for actor in snapshot.get("actors", []):
 			actor["finish_progress"] = snapshot["finish_progress"]
 		enemy_view.present(snapshot, background_id)
-	elif mode == "roguelike" and screen in ["playing", "boss_intro", "pause"]:
+	elif _uses_round_gameplay() and screen in ["playing", "boss_intro", "pause", "sandbox_menu"]:
 		var snapshot: Dictionary = enemy_director.snapshot()
 		# Public phase_left is the earliest attack/field boundary. Presentation
 		# needs the actor's movement clock, without changing that scheduling API.
@@ -1264,6 +1338,9 @@ func _finish_timed_round() -> bool:
 	rules.phase = RulesScript.Phase.PAUSED
 	board_view.present(rules, 1.0)
 	power_up_manager.on_round_ended(round_manager.round_number)
+	if sandbox.active:
+		_open_screen("sandbox_complete")
+		return true
 	var finished_boss: Dictionary = {}
 	if _is_boss_round() and enemy_director.enemy != null:
 		enemy_director.enemy.finish()
@@ -1286,7 +1363,7 @@ func _finish_timed_round() -> bool:
 	return true
 
 func _update_round_hud() -> void:
-	if mode != "roguelike":
+	if not _uses_round_gameplay():
 		return
 	var data: Dictionary = context()
 	if _is_boss_round():
@@ -1302,13 +1379,231 @@ func _on_death_finished() -> void:
 		return
 	if mode == "classic":
 		_refresh_scores()
-	_open_screen("game_over")
+	_open_screen("sandbox_death" if sandbox.active else "game_over")
 
 func _process(delta: float) -> void:
 	if automatic_ticks:
 		advance(0.0 if _ignore_frame_time else delta)
 	_ignore_frame_time = false
-	var alpha: float = elapsed / movement_step_seconds() if screen in ["playing", "pause"] and rules.phase != RulesScript.Phase.WON else 1.0
+	var alpha: float = elapsed / movement_step_seconds() if screen in ["playing", "pause", "sandbox_menu"] and rules.phase != RulesScript.Phase.WON else 1.0
 	if movement_history.rewinding: _present_rewind()
 	else: board_view.present(rules, alpha)
 	_present_enemies()
+
+
+func _start_sandbox() -> void:
+	_clear_enemies()
+	_reset_power_up_run()
+	round_manager.reset()
+	sandbox.start()
+	mode = "sandbox"
+	power_up_manager.set_sandbox_enabled(true)
+	enemy_director.set_sandbox_enabled(true)
+	rules.phase = RulesScript.Phase.MENU
+	rules.clear_turns()
+	_open_screen("sandbox_menu")
+
+
+func _start_sandbox_round(number: int) -> void:
+	if not sandbox.active or not sandbox.set_round_number(number): return
+	if not round_manager.start_test_round(number): return
+	power_up_manager.sandbox_begin_round(number)
+	_sandbox_in_session = true
+	_sandbox_return_screen = "playing"
+	_start_roguelike_round()
+
+
+func _on_sandbox_toggle() -> void:
+	if not sandbox.active: return
+	if screen == "sandbox_menu": _resume_sandbox()
+	elif screen in ["playing", "boss_intro", "pause", "dying", "sandbox_death", "sandbox_complete"]:
+		_open_sandbox_panel()
+
+
+func _open_sandbox_panel() -> void:
+	if not sandbox.active: return
+	if screen != "sandbox_menu":
+		_sandbox_return_screen = screen
+		if screen in ["playing", "boss_intro"]:
+			round_manager.pause()
+			if rules.phase == RulesScript.Phase.RUNNING: rules.toggle_pause()
+		control_effects.clear_pending(rules)
+		_open_screen("sandbox_menu", true)
+	else:
+		menus.update_sandbox_context(context())
+
+
+func _resume_sandbox() -> void:
+	if not sandbox.active or screen != "sandbox_menu" or not _sandbox_in_session: return
+	if _sandbox_return_screen not in ["playing", "boss_intro", "pause", "dying", "sandbox_death", "sandbox_complete"]: return
+	if _sandbox_return_screen in ["playing", "boss_intro"]:
+		round_manager.resume()
+		if rules.phase == RulesScript.Phase.PAUSED: rules.toggle_pause()
+	_open_screen(_sandbox_return_screen, true)
+
+
+func _sync_sandbox_presentation() -> void:
+	var speed: float = sandbox.game_speed if sandbox.active else 1.0
+	if is_instance_valid(board_view): board_view.animation_speed = speed
+	if is_instance_valid(enemy_view):
+		enemy_view.animation_speed = speed
+		enemy_view.set_animations_paused(screen not in ["playing", "boss_intro", "boss_finish", "final_boss_finish", "dying"] or (sandbox.active and sandbox.enemies_paused))
+	if is_instance_valid(world_environment): world_environment.animation_speed = speed
+
+
+func _handle_sandbox_action(action: String) -> void:
+	var parts: PackedStringArray = action.split(":")
+	if parts.size() < 2: return
+	var command: String = parts[1]
+	if command == "open" and screen in ["main", "modes"]:
+		_start_sandbox()
+		return
+	if not sandbox.active or mode != "sandbox": return
+	if command in ["open", "select"]:
+		if screen in ["sandbox_menu", "sandbox_death", "sandbox_complete", "playing", "boss_intro", "pause"]:
+			_open_sandbox_panel()
+			if command == "select" and is_instance_valid(menus.sandbox_view): menus.sandbox_view.tabs.current_tab = 0
+		return
+	if screen not in ["sandbox_menu", "sandbox_death", "sandbox_complete"]: return
+	match command:
+		"exit":
+			_main_menu()
+			return
+		"resume":
+			_resume_sandbox()
+			return
+		"round":
+			if parts.size() == 3 and parts[2].is_valid_int(): _start_sandbox_round(int(parts[2]))
+			return
+		"restart":
+			_start_sandbox_round(maxi(1, round_manager.round_number))
+			return
+		"next":
+			_start_sandbox_round(mini(20, maxi(1, round_manager.round_number + 1)))
+			return
+		"previous":
+			_start_sandbox_round(maxi(1, round_manager.round_number - 1))
+			return
+	if screen != "sandbox_menu": return
+	match command:
+		"immortal": sandbox.set_immortal(not sandbox.immortal)
+		"timer_pause": sandbox.set_timer_paused(not sandbox.timer_paused)
+		"timer_disable": sandbox.set_timer_disabled(not sandbox.timer_disabled)
+		"timer_reset": round_manager.reset_round_timer()
+		"speed":
+			if parts.size() == 3 and parts[2].is_valid_float(): sandbox.set_game_speed(float(parts[2]))
+		"player_speed":
+			if parts.size() == 3 and parts[2].is_valid_float():
+				var previous: float = movement_step_seconds()
+				if sandbox.set_player_speed(float(parts[2])): elapsed *= movement_step_seconds() / previous
+		"length":
+			if parts.size() == 3 and parts[2].is_valid_int(): _sandbox_set_length(int(parts[2]))
+		"apple", "gold_apple": _sandbox_spawn_apple(command == "gold_apple")
+		"enemies_pause": sandbox.set_enemies_paused(not sandbox.enemies_paused)
+		"enemies_clear":
+			enemy_director.clear()
+			enemy_view.clear()
+			_clear_enemy_status()
+		"enemies_respawn":
+			if _sandbox_in_session:
+				enemy_director.start_round(round_manager.round_number, rules)
+				if _is_boss_round() and _sandbox_return_screen != "boss_intro": enemy_director.begin_boss_fight(rules)
+				_ensure_enemy_safe_food()
+		"spawn":
+			if _sandbox_in_session and parts.size() == 4 and parts[3].is_valid_int():
+				enemy_director.spawn_existing(parts[2], int(parts[3]), rules)
+				_ensure_enemy_safe_food()
+		"max_all":
+			for item in power_up_manager.sandbox_catalog(maxi(1, round_manager.round_number)):
+				_sandbox_set_level(String(item.id), int(item.max_level))
+		"reset_all":
+			_sandbox_end_runtime()
+			for id in power_up_manager.registered_ids(): power_up_manager.sandbox_set_level(String(id), 0)
+			burrow.reset(0, rules.snake.cells.size())
+		"refill_all":
+			power_up_manager.sandbox_refill()
+			burrow.reset(power_up_manager.burrow_level(), rules.snake.cells.size())
+		"cooldown_all": power_up_manager.sandbox_reset_cooldown()
+		"end_all": _sandbox_end_runtime()
+		"level", "buy", "max", "reset", "refill", "cooldown", "end", "activate":
+			if parts.size() >= 3:
+				var id: String = parts[2]
+				match command:
+					"level":
+						if parts.size() == 4 and parts[3].is_valid_int(): _sandbox_set_level(id, int(parts[3]))
+					"buy": _sandbox_set_level(id, power_up_manager.ability_level(id) + 1)
+					"max":
+						for item in power_up_manager.sandbox_catalog(maxi(1, round_manager.round_number)):
+							if String(item.id) == id: _sandbox_set_level(id, int(item.max_level))
+					"reset": _sandbox_set_level(id, 0)
+					"refill":
+						power_up_manager.sandbox_refill(id)
+						if id == PowerUpManager.BURROW: burrow.reset(power_up_manager.burrow_level(), rules.snake.cells.size())
+					"cooldown": power_up_manager.sandbox_reset_cooldown(id)
+					"end": _sandbox_end_runtime(id)
+					"activate": _sandbox_activate(id)
+	_sync_burrow_rules()
+	rules.golden_chance = power_up_manager.golden_apple_chance()
+	_sync_sandbox_presentation()
+	_present_power_ups()
+	_present_enemies()
+	menus.update_sandbox_context(context())
+
+
+func _sandbox_set_level(id: String, level: int) -> void:
+	if not power_up_manager.sandbox_set_level(id, level): return
+	_sandbox_end_runtime(id)
+	if id == PowerUpManager.BURROW: burrow.reset(level, rules.snake.cells.size())
+
+
+func _sandbox_end_runtime(id: String = "") -> void:
+	power_up_manager.sandbox_end_effect(id)
+	enemy_director.sandbox_end_effect(id)
+	if id.is_empty() or id == PowerUpManager.BURROW:
+		var surface: Array[bool] = []
+		surface.resize(rules.snake.cells.size())
+		burrow.restore_depth_pose(surface, rules.snake.cells)
+	if id.is_empty() or id == PowerUpManager.REWIND:
+		movement_history.reset(rules, burrow)
+		_rewind_trails.clear()
+		board_view.hold_grid_pose(rules)
+	if id.is_empty() or id == PowerUpManager.DOUBLE: ghost_snake.reset()
+	if id.is_empty() or id == PowerUpManager.MAGNET: _cancel_apple_flight()
+
+
+func _sandbox_activate(id: String) -> void:
+	if not _sandbox_in_session or _sandbox_return_screen not in ["playing", "pause"]: return
+	# Use the real activation path while the panel remains paused. Its effects
+	# become visible immediately and only start consuming time after Resume.
+	var previous_rule_phase: int = rules.phase
+	var previous_round_state = round_manager.state
+	screen = "playing"
+	rules.phase = RulesScript.Phase.RUNNING
+	round_manager.state = RoundManagerScript.State.RUNNING
+	if id == PowerUpManager.BURROW: _on_burrow()
+	else: _on_ability(StringName(id))
+	screen = "sandbox_menu"
+	rules.phase = previous_rule_phase
+	round_manager.state = previous_round_state
+
+
+func _sandbox_set_length(length: int) -> void:
+	if not _sandbox_in_session: return
+	if not rules.reconfigure_length(length): return
+	_sandbox_end_runtime()
+	_sync_burrow_rules()
+	if rules.food in rules.snake.cells: _relocate_enemy_food()
+	board_view.hold_grid_pose(rules)
+
+
+func _sandbox_spawn_apple(golden: bool) -> void:
+	if not _sandbox_in_session: return
+	var occupied: Array[Vector2i] = rules.snake.cells.duplicate()
+	occupied.append_array(enemy_director.reserved_cells())
+	if ghost_snake.active: occupied.append_array(ghost_snake.cells)
+	var free: Array[Vector2i] = rules.board.free_cells(occupied)
+	if free.is_empty(): return
+	_cancel_apple_flight()
+	rules.place_food(free, true)
+	rules.food_golden = golden
+	board_view.present(rules, 1.0)
