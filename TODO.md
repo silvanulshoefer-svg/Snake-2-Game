@@ -163,12 +163,12 @@ Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ur
 
 ### GIT-17 – Sandbox und Testmodus veröffentlichen
 
-- [ ] **Status:** In Bearbeitung
+- [x] **Status:** Abgeschlossen
 - **Beschreibung:** Den ausdrücklich freigegebenen Sandboxstand samt Tests und Dokumentation committen, pushen und nach main mergen.
 - **Priorität:** Nicht festgelegt.
 - **Zuständige Person:** Nicht zugeordnet; Gitprüfung, Ausführung und Dokumentation durch Codex.
 - **Abschlusskriterien:** Freigegebenen Umfang unverändert veröffentlichen; PR-Head und Mergefähigkeit prüfen, normal mergen und lokalen main sowie sauberen Gitstatus und Remote-Synchronität nachweisen.
-- **Tests / Probleme / nächster Schritt:** Vorhandener finaler Gesamtlauf 1429/0 in 65 Suiten, Exit 0; 99 neue Fälle. Erneuter Audit ohne Befund: 310 getestete Produkt-/Testdateien und 344 geschützte Ausgangsdateien unverändert. Fehlerhafte lokale Referenz origin/main mit Zusatz «2» nach Prüfung ihres Commitinhalts auf vorgesehenen Namen zurückgeführt; Fetch danach erfolgreich, origin/main entspricht Ausgang 67f73d9. Allgemeine menschliche Freigabe unter SBX-07. Keine neuen umfangreichen Tests oder Produktänderungen. Commit, Push, PR und Merge folgen jetzt.
+- **Tests / Probleme / nächster Schritt:** 32 freigegebene Dateien als e9e74eddc60209a75eddddd111c897b83e9ca4fb committet und gepusht. [PR #20](https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/20) mit geprüftem Head und Mergefähigkeit normal gemergt: 97d1fa1972ec85b2af24dd850da91e12c8d0547a. Lokaler main per Fast-forward aktualisiert; kompletter Mergeinhalt identisch zum Featurecommit, Arbeitsbaum sauber und HEAD gleich origin/main vor diesem Ergebnisnachtrag. 310 getestete Produkt-/Testdateien weiterhin unverändert unter Berücksichtigung von Git-Zeilenenden. GitHub meldet keine Commitstatuses und keine PR-Workflowläufe; kein CI-Erfolg behauptet. Vorhandener Gesamtlauf 1429/0, keine umfangreichen neuen Tests. Ergebnisnachtrag ausschliesslich TODO/JOURNAL separat committen und pushen, dann finalen Gitstatus und Remote-Synchronität prüfen. Bekannte SHOP-06-, Leistungs- und nicht belegte manuelle Grenzen bleiben dokumentiert.
 - **GitHub Issue:** Keiner verknüpft.
 
 ### GIT-16 – Sieben Fähigkeiten und feste Leiste veröffentlichen
