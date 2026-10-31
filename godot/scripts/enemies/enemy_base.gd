@@ -22,6 +22,11 @@ var time: float = 0.0
 var _random := RandomNumberGenerator.new()
 var _last_spawn: Vector2i = NO_CELL
 var _board_size: Vector2i = Vector2i.ZERO
+var _ability_actor_delta: float = -1.0
+var _ability_independent_delta: float = -1.0
+var ability_status: RefCounted = null
+var ability_defeated: bool = false
+var projectile_time: float = 0.0
 
 
 func _init(random_seed: int = -1) -> void:
@@ -32,6 +37,8 @@ func _init(random_seed: int = -1) -> void:
 
 
 func start(rules) -> void:
+	ability_defeated = false
+	projectile_time = 0.0
 	_board_size = Vector2i(rules.board.columns, rules.board.rows)
 	phase = "waiting"
 	cell = NO_CELL
@@ -47,13 +54,18 @@ func advance_time(delta: float, rules) -> Dictionary:
 	var result: Dictionary = {"lethal": false, "food_stolen": false}
 	if not is_finite(delta) or delta <= 0.0:
 		return result
-	time += delta
+	var actor_delta: float = _actor_delta(delta)
+	time += actor_delta
+	if actor_delta <= 0.0 and phase != "explosion":
+		result["lethal"] = hits_snake(rules.enemy_contact_cells())
+		return result
+	if phase == "explosion": actor_delta = _independent_delta(delta)
 	match phase:
 		"waiting", "cooldown":
-			if _countdown(delta):
+			if _countdown(actor_delta):
 				_try_spawn(rules)
 		"warning":
-			if _countdown(delta):
+			if _countdown(actor_delta):
 				# A snake can enter the telegraph during its warning. Never turn an
 				# occupied or immediately approaching cell into a surprise hazard.
 				if _spawn_is_safe(cell, rules):
@@ -61,8 +73,37 @@ func advance_time(delta: float, rules) -> Dictionary:
 				else:
 					_hide("waiting", Balance.SPAWN_RETRY_SECONDS)
 		"active", "countdown", "explosion":
-			_active_tick(delta, rules, result)
+			_active_tick(actor_delta, rules, result)
 	result["lethal"] = hits_snake(rules.enemy_contact_cells())
+	return result
+
+
+func advance_ability_time(actor_delta: float, independent_delta: float, rules) -> Dictionary:
+	_ability_actor_delta = 0.0 if ability_defeated else actor_delta
+	_ability_independent_delta = independent_delta
+	projectile_time += independent_delta
+	var result: Dictionary = advance_time(maxf(actor_delta, independent_delta), rules)
+	_ability_actor_delta = -1.0
+	_ability_independent_delta = -1.0
+	return result
+
+
+func _actor_delta(delta: float) -> float:
+	return _ability_actor_delta if _ability_actor_delta >= 0.0 else delta
+
+
+func _independent_delta(delta: float) -> float:
+	return _ability_independent_delta if _ability_independent_delta >= 0.0 else delta
+
+
+func _unit_delta(unit: Dictionary, delta: float) -> float:
+	var result: float = delta
+	if ability_status != null:
+		# The independent delta is already scaled by slow motion. Child units
+		# only add their own freeze/stun, never another slow multiplier.
+		var flags: Dictionary = ability_status.flags(self, false, int(unit["id"]))
+		if bool(flags["ability_frozen"]) or bool(flags["ability_stunned"]): result = 0.0
+	unit["time"] = float(unit.get("time", time)) + result
 	return result
 
 

@@ -68,7 +68,7 @@ static func canvas_rect(physical_size: Vector2i, transform: Transform2D) -> Rect
 	return Rect2(inverse * Vector2.ZERO, Vector2(physical_size) / transform.x.x)
 
 
-static func responsive_geometry(physical_size: Vector2i, boss_hud: bool = false) -> Dictionary:
+static func responsive_geometry(physical_size: Vector2i, boss_hud: bool = false, abilities: bool = false) -> Dictionary:
 	# UI keeps its readable design scale. The board independently uses the
 	# largest integer cell size in the space left by the HUD, never stretching.
 	var ui_transform: Transform2D = fit_transform(physical_size)
@@ -79,6 +79,7 @@ static func responsive_geometry(physical_size: Vector2i, boss_hud: bool = false)
 	if boss_hud and not wide:
 		top += 24.0
 	var bottom: float = 52.0 if wide else 60.0
+	if abilities and not wide: bottom = 124.0
 	var sidebar: float = 248.0 if wide else 0.0
 	var available := Rect2(ui_canvas.position + Vector2(24, top),
 		Vector2(maxf(ui_canvas.size.x - 48.0 - sidebar, 24.0), maxf(ui_canvas.size.y - top - bottom, 20.0)))

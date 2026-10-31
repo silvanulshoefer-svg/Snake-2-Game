@@ -6,6 +6,9 @@ signal direction_requested(direction: Vector2i)
 signal pause_requested
 signal back_requested
 signal burrow_requested
+signal ability_requested(id: StringName)
+
+const Abilities = preload("res://scripts/powerups/active_ability_catalog.gd")
 
 var playing: bool = false
 var paused: bool = false
@@ -23,6 +26,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	var key: int = event.keycode
 	if playing:
+		var ability: String = Abilities.for_key(key)
+		if ability.is_empty(): ability = Abilities.for_key(event.physical_keycode)
+		if not ability.is_empty():
+			ability_requested.emit(StringName(ability))
+			get_viewport().set_input_as_handled()
+			return
 		if key == KEY_SHIFT or event.physical_keycode == KEY_SHIFT:
 			burrow_requested.emit()
 			get_viewport().set_input_as_handled()

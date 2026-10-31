@@ -29,6 +29,10 @@ var external_reserved: Array[Vector2i] = []
 var external_danger: Array[Vector2i] = []
 var phase_left: float = 0.0
 var time: float = 0.0
+var ability_status: RefCounted = null
+var projectile_time: float = 0.0
+var _ability_independent_delta: float = -1.0
+var _ability_gameplay_delta: float = -1.0
 var round_elapsed_seconds: float = 0.0
 var _fight_started: bool = false
 var _player_step_seconds: float = 0.12
@@ -146,6 +150,21 @@ func set_round_elapsed_seconds(seconds: float) -> void:
 	_refresh_boundary()
 
 
+func advance_ability_time(actor_delta: float, independent_delta: float, rules,
+        protected_contact: bool = false, gameplay_delta: float = -1.0) -> Dictionary:
+	_ability_independent_delta = independent_delta
+	_ability_gameplay_delta = gameplay_delta
+	projectile_time += independent_delta
+	var result: Dictionary = advance_time(actor_delta, rules, protected_contact)
+	_ability_independent_delta = -1.0
+	_ability_gameplay_delta = -1.0
+	return result
+
+
+func _independent_delta(delta: float) -> float:
+	return _ability_independent_delta if _ability_independent_delta >= 0.0 else delta
+
+
 func advance_time(delta: float, rules, protected_contact: bool = false) -> Dictionary:
 	var result: Dictionary = {"lethal": false, "food_stolen": false}
 	if not _fight_started or phase == "finished" or not is_finite(delta) or delta <= 0.0:
@@ -157,7 +176,7 @@ func advance_time(delta: float, rules, protected_contact: bool = false) -> Dicti
 	_in_operation = true
 	_escape_budget_remaining = Balance.ESCAPE_FRAME_SEARCH_LIMIT
 	time += delta
-	var slice_end: float = round_elapsed_seconds + delta
+	var slice_end: float = round_elapsed_seconds + (_ability_gameplay_delta if _ability_gameplay_delta >= 0.0 else delta)
 	if phase == "waiting":
 		_spawn_left = maxf(0.0, _spawn_left - delta)
 		if _spawn_left <= EPSILON:
@@ -175,8 +194,8 @@ func advance_time(delta: float, rules, protected_contact: bool = false) -> Dicti
 	elif phase == "active":
 		# Each call crosses at most one existing boundary for a moving unit.
 		# Fresh warnings/shots retain their entire duration even after a hitch.
-		result["lethal"] = _tick_projectiles(delta, rules) or bool(result["lethal"])
-		result["lethal"] = _tick_summons(delta, rules) or bool(result["lethal"])
+		result["lethal"] = _tick_projectiles(_independent_delta(delta), rules) or bool(result["lethal"])
+		result["lethal"] = _tick_summons(_independent_delta(delta), rules) or bool(result["lethal"])
 		if not bool(result["lethal"]) or protected_contact:
 			_tick_attacks(delta, rules)
 			_tick_movement(delta, rules)
@@ -579,7 +598,7 @@ func _tick_attacks(delta: float, rules) -> void:
 			if not _activate_attack(attack, rules):
 				attacks.remove_at(index)
 			continue
-		attack["remaining"] = maxf(0.0, float(attack["remaining"]) - delta)
+		attack["remaining"] = maxf(0.0, float(attack["remaining"]) - _independent_delta(delta))
 		match String(attack["kind"]):
 			"hydra_projectile":
 				attack["volley_left"] = maxf(0.0, float(attack.get("volley_left", 0.0)) - delta)
@@ -588,7 +607,7 @@ func _tick_attacks(delta: float, rules) -> void:
 				if int(attack.get("shots_left", 0)) == 0 and not _group_has_projectiles(int(attack["id"])):
 					attacks.remove_at(index)
 			"hydra_summon":
-				attack["block_left"] = maxf(0.0, float(attack.get("block_left", 0.0)) - delta)
+				attack["block_left"] = maxf(0.0, float(attack.get("block_left", 0.0)) - _independent_delta(delta))
 				if float(attack["block_left"]) <= EPSILON:
 					attack["blocks"] = []
 				if not _group_has_summons(int(attack["id"])):
@@ -676,11 +695,17 @@ func _tick_summons(delta: float, rules) -> bool:
 	var lethal: bool = false
 	for index in range(summons.size() - 1, -1, -1):
 		var creature: Dictionary = summons[index]
-		creature["remaining"] = maxf(0.0, float(creature["remaining"]) - delta)
+		var elapsed: float = delta
+		if ability_status != null:
+			var flags: Dictionary = ability_status.flags(self, false, int(creature["id"]))
+			if bool(flags["ability_frozen"]) or bool(flags["ability_stunned"]): elapsed = 0.0
+		creature["time"] = float(creature.get("time", time - delta)) + elapsed
+		if elapsed <= 0.0: continue
+		creature["remaining"] = maxf(0.0, float(creature["remaining"]) - elapsed)
 		if float(creature["remaining"]) <= EPSILON:
 			summons.remove_at(index)
 			continue
-		creature["move_left"] = maxf(0.0, float(creature["move_left"]) - delta)
+		creature["move_left"] = maxf(0.0, float(creature["move_left"]) - elapsed)
 		if float(creature["move_left"]) > EPSILON:
 			continue
 		var target: Vector2i = creature["next_cell"]

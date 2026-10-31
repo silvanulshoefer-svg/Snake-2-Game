@@ -10,6 +10,7 @@ const Art = preload("res://scripts/presentation/snake_art.gd")
 const AbilityArt = preload("res://scripts/presentation/ability_art.gd")
 const AppleArt = preload("res://scripts/presentation/collectible_apple_art.gd")
 const BurrowArt = preload("res://scripts/presentation/burrow_art.gd")
+const ActiveArt = preload("res://scripts/presentation/active_ability_art.gd")
 const Layout = preload("res://scripts/presentation/board_layout.gd")
 const BOARD_RECT := Layout.BOARD_RECT
 const CELL_SIZE := Layout.CELL_SIZE
@@ -70,6 +71,8 @@ var _burrow_state: Dictionary = {}
 var _burrow_depths := PackedFloat32Array()
 var _burrow_profile := PackedVector2Array()
 var _burrow_pattern_batch: MultiMesh
+var _new_ability_state: Dictionary = {}
+var _new_ability_events: Array[Dictionary] = []
 
 
 func _init() -> void:
@@ -150,6 +153,8 @@ func reset_visuals(rules) -> void:
 	digestion_effects.clear()
 	_ability_state.clear()
 	_ability_events.clear()
+	_new_ability_state.clear()
+	_new_ability_events.clear()
 	_portal_ribbon_meshes.clear()
 	_ability_seconds = 0.0
 	_apple_flight.clear()
@@ -230,6 +235,20 @@ func present(rules, alpha: float) -> void:
 		return
 	_cells.assign(rules.snake.cells)
 	_direction = rules.snake.direction
+	_food = rules.food
+	_food_golden = rules.food_golden
+	_alpha = clampf(alpha, 0.0, 1.0)
+	queue_redraw()
+
+
+func present_rewind(rules, target_pose: Dictionary, alpha: float) -> void:
+	if _animations_paused or _dying: return
+	_previous.assign(rules.snake.cells)
+	_current.assign(target_pose.get("cells", rules.snake.cells))
+	_cells.assign(_current)
+	_direction = target_pose.get("direction", rules.snake.direction)
+	_heading_from = Vector2(rules.snake.direction).angle()
+	_heading_to = Vector2(_direction).angle()
 	_food = rules.food
 	_food_golden = rules.food_golden
 	_alpha = clampf(alpha, 0.0, 1.0)
@@ -335,6 +354,10 @@ func _process(delta: float) -> void:
 	if not animate_effects or _animations_paused:
 		return
 	_ability_seconds += delta
+	for index in range(_new_ability_events.size() - 1, -1, -1):
+		_new_ability_events[index].age += delta
+		if float(_new_ability_events[index].age) >= float(_new_ability_events[index].duration): _new_ability_events.remove_at(index)
+	if not _new_ability_state.is_empty() or not _new_ability_events.is_empty(): queue_redraw()
 	for index in range(_apple_collections.size() - 1, -1, -1):
 		_apple_collections[index].age += delta
 		if float(_apple_collections[index].age) >= AppleArt.COLLECTION_SECONDS:
@@ -376,6 +399,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	BurrowArt.draw_holes(self, _burrow_state, background_id, _ability_seconds)
+	ActiveArt.draw_underlay(self, _new_ability_state, _ability_seconds)
 	if _food.x >= 0 and _food.y >= 0:
 		if _food_golden:
 			AppleArt.gold(self, _center(_food), CELL_SIZE, _ability_seconds)
@@ -395,6 +419,7 @@ func _draw() -> void:
 			shown_abilities.shield_charges = 0
 			shown_abilities.shield_grace = 0.0
 		AbilityArt.draw(self, head_positions[0], shown_abilities, _ability_events, _ability_seconds)
+		ActiveArt.draw(self, head_positions[0], head_angle(), _new_ability_state, _new_ability_events, _ability_seconds)
 		if bool(_apple_flight.get("active", false)):
 			var apple: Vector2 = _apple_flight.position
 			AppleArt.magnet(self, apple, head_positions[0], CELL_SIZE, _ability_seconds)
@@ -559,6 +584,20 @@ func _center(cell: Vector2i) -> Vector2:
 
 func set_power_up_state(state: Dictionary) -> void:
 	_ability_state = state.duplicate()
+	queue_redraw()
+
+
+func set_new_ability_state(state: Dictionary) -> void:
+	_new_ability_state = state.duplicate(true)
+	queue_redraw()
+
+
+func play_ability_effect(kind: String, cell: Vector2i, radius_cells: float = 0.0, extra: Dictionary = {}) -> void:
+	var event: Dictionary = extra.duplicate(true)
+	event.merge({"kind": kind, "center": _center(cell), "radius": radius_cells,
+		"age": 0.0, "duration": 0.95 if kind == "phoenix" else 0.60}, true)
+	_new_ability_events.append(event)
+	while _new_ability_events.size() > ActiveArt.MAX_EVENTS: _new_ability_events.pop_front()
 	queue_redraw()
 
 

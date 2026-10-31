@@ -18,6 +18,8 @@ const ControlEffects = preload("res://scripts/roguelike/control_effects.gd")
 const PowerUpManager = preload("res://scripts/powerups/power_up_manager.gd")
 const AppleFlight = preload("res://scripts/roguelike/apple_flight.gd")
 const BurrowState = preload("res://scripts/roguelike/burrow_state.gd")
+const MovementHistory = preload("res://scripts/roguelike/movement_history.gd")
+const GhostSnake = preload("res://scripts/roguelike/ghost_snake.gd")
 # ROUND_TEST_TOOLS: temporary helper; remove this preload and the action hook.
 const RoundTestTools = preload("res://scripts/dev/round_test_tools.gd")
 const STEP_SECONDS := {"easy": 0.18, "normal": 0.12, "hard": 0.075}
@@ -44,6 +46,9 @@ var enemy_director = EnemyDirectorScript.new()
 var power_up_manager = PowerUpManager.new()
 var apple_flight = AppleFlight.new()
 var burrow = BurrowState.new()
+var movement_history = MovementHistory.new()
+var ghost_snake = GhostSnake.new()
+var _rewind_trails: Array = []
 var enemy_view
 var _enemy_food_random := RandomNumberGenerator.new()
 var mode: String = "classic"
@@ -97,6 +102,7 @@ func _ready() -> void:
 	board_view.add_child(enemy_view)
 	router.direction_requested.connect(_on_direction)
 	router.burrow_requested.connect(_on_burrow)
+	router.ability_requested.connect(_on_ability)
 	router.pause_requested.connect(_on_pause)
 	router.back_requested.connect(_on_back)
 	menus.action_requested.connect(activate)
@@ -134,7 +140,7 @@ func _apply_display_layout() -> void:
 	var physical_size := Vector2i(get_viewport().get_visible_rect().size)
 	var gameplay: bool = screen in ["playing", "boss_intro", "boss_finish", "final_boss_finish", "pause", "dying", "game_over", "round_complete", "victory"]
 	display_transform = Layout.fit_transform(physical_size) if gameplay else Layout.menu_transform(physical_size)
-	responsive_geometry = Layout.responsive_geometry(physical_size, _is_boss_round())
+	responsive_geometry = Layout.responsive_geometry(physical_size, _is_boss_round(), mode == "roguelike")
 	world_environment.transform = display_transform
 	board_view.transform = responsive_geometry["board_transform"] if gameplay else display_transform * Transform2D(0.0, Layout.CONTENT_ORIGIN)
 	interface_layer.transform = display_transform
@@ -332,6 +338,9 @@ func _start_roguelike_round() -> void:
 	enemy_director.player_step_seconds = step_seconds()
 	enemy_director.start_round(round_manager.round_number, rules)
 	power_up_manager.on_round_started(round_manager.round_number)
+	movement_history.reset(rules, burrow)
+	ghost_snake.reset()
+	_rewind_trails.clear()
 	saved = false
 	menus.reset_feedback()
 	board_view.reset_visuals(rules)
@@ -364,6 +373,7 @@ func _begin_boss_fight() -> void:
 	boss_intro_remaining = 0.0
 	rules.clear_turns()
 	enemy_director.begin_boss_fight(rules)
+	movement_history.reset(rules, burrow)
 	_ensure_enemy_safe_food()
 	board_view.reset_visuals(rules)
 	_present_power_ups()
@@ -387,6 +397,9 @@ func _main_menu() -> void:
 	_open_screen("main")
 
 func _reset_power_up_run() -> void:
+	movement_history.reset()
+	ghost_snake.reset()
+	_rewind_trails.clear()
 	burrow.reset()
 	rules.segment_underground.clear()
 	_cancel_apple_flight()
@@ -609,7 +622,7 @@ func _save_score() -> void:
 	_refresh_ui()
 
 func _on_direction(direction: Vector2i) -> void:
-	if screen == "playing":
+	if screen == "playing" and not movement_history.rewinding:
 		if mode == "roguelike":
 			control_effects.request_turn(rules, direction)
 		else:
@@ -617,7 +630,7 @@ func _on_direction(direction: Vector2i) -> void:
 
 
 func _on_burrow() -> void:
-	if mode != "roguelike" or screen != "playing" or rules.phase != RulesScript.Phase.RUNNING or round_manager.state != RoundManagerScript.State.RUNNING:
+	if mode != "roguelike" or screen != "playing" or rules.phase != RulesScript.Phase.RUNNING or round_manager.state != RoundManagerScript.State.RUNNING or movement_history.rewinding:
 		return
 	burrow.configure(power_up_manager.burrow_level(), rules.snake.cells.size())
 	if not burrow.activate(rules.snake.cells): return
@@ -626,7 +639,54 @@ func _on_burrow() -> void:
 	control_effects.clear_surface_status()
 	_set_gravity_active(false)
 	_sync_burrow_rules()
+	movement_history.record(rules, burrow)
 	_present_power_ups()
+	_update_round_hud()
+
+
+func _on_ability(requested: StringName) -> void:
+	if mode != "roguelike" or screen != "playing" or rules.phase != RulesScript.Phase.RUNNING or round_manager.state != RoundManagerScript.State.RUNNING or movement_history.rewinding:
+		return
+	var id: String = String(requested)
+	if not power_up_manager.can_activate_ability(id): return
+	var config: Dictionary = power_up_manager.ability_config(id)
+	var path: Array[Dictionary] = []
+	var spawn: Array[Vector2i] = []
+	if id == PowerUpManager.REWIND:
+		movement_history.record(rules, burrow)
+		path = movement_history.plan(int(config.distance), rules.snake.cells.size(), _rewind_pose_is_safe)
+		if path.is_empty(): return
+	elif id == PowerUpManager.DOUBLE:
+		spawn = ghost_snake.find_spawn(rules, enemy_director.danger_cells())
+		if spawn.is_empty(): return
+	if not power_up_manager.activate_ability(id): return
+	match id:
+		PowerUpManager.FROST:
+			enemy_director.apply_frost(rules.snake.head, float(config.radius), float(config.duration))
+			board_view.play_ability_effect(id, rules.snake.head, float(config.radius))
+		PowerUpManager.SLOW:
+			enemy_director.set_time_slow(true)
+			board_view.play_ability_effect(id, rules.snake.head)
+		PowerUpManager.SHOCK:
+			var hits: Dictionary = enemy_director.apply_shockwave(rules.snake.head, float(config.radius), float(config.duration))
+			board_view.play_ability_effect(id, rules.snake.head, float(config.radius))
+			for cell in hits.get("destroyed_cells", []): board_view.play_ability_effect("projectile_destroyed", cell)
+		PowerUpManager.REWIND:
+			movement_history.begin(path)
+			control_effects.clear_pending(rules)
+			_rewind_trails.clear()
+			board_view.play_ability_effect(id, rules.snake.head)
+			_present_rewind()
+		PowerUpManager.PREDATOR:
+			enemy_director.set_predator(true)
+			_resolve_predator_contact()
+			board_view.play_ability_effect(id, rules.snake.head)
+		PowerUpManager.DOUBLE:
+			ghost_snake.start(spawn, float(config.duration), step_seconds(), float(config.speed_multiplier))
+			board_view.play_ability_effect("ghost_summon", spawn[0])
+			_collect_ghost_food(spawn[0], rules.food_generation)
+	_present_power_ups()
+	_present_enemies()
 	_update_round_hud()
 
 func _on_pause() -> void:
@@ -727,13 +787,18 @@ func _advance_roguelike(seconds: float) -> void:
 	var consumed: float = 0.0
 	var moved: bool = false
 	var gravity_in_frame: bool = gravity_active
+	enemy_director.set_time_slow(power_up_manager.ability_active(PowerUpManager.SLOW))
+	enemy_director.set_predator(power_up_manager.ability_active(PowerUpManager.PREDATOR))
+	_resolve_predator_contact()
 	if enemy_director.hits_snake(rules.enemy_contact_cells()):
 		if _fail_from_enemy(): return
 	_apply_enemy_pickups()
 	_try_claim_magnet_food()
 	while consumed < simulation:
+		enemy_director.set_time_slow(power_up_manager.ability_active(PowerUpManager.SLOW))
+		enemy_director.set_predator(power_up_manager.ability_active(PowerUpManager.PREDATOR))
 		var slice: float = minf(simulation - consumed, round_manager.remaining_seconds)
-		if not moved and not control_effects.movement_stopped():
+		if not moved and not control_effects.movement_stopped() and not movement_history.rewinding:
 			slice = minf(slice, maxf(0.0, movement_step_seconds() - elapsed))
 		if enemy_director.enemy != null:
 			slice = minf(slice, maxf(0.000000001, float(enemy_director.snapshot()["phase_left"])))
@@ -743,8 +808,10 @@ func _advance_roguelike(seconds: float) -> void:
 			slice = minf(slice, web_remaining)
 		slice = minf(slice, power_up_manager.next_effect_boundary())
 		slice = minf(slice, burrow.next_boundary())
+		slice = minf(slice, movement_history.next_boundary())
 		if slice > 0.0:
 			var was_stopped: bool = control_effects.movement_stopped()
+			var was_rewinding: bool = movement_history.rewinding
 			var timed_emergence: bool = _advance_power_up_time(slice)
 			round_manager.advance_time(slice)
 			consumed += slice
@@ -752,22 +819,30 @@ func _advance_roguelike(seconds: float) -> void:
 			if _finish_timed_round():
 				return
 			if timed_emergence and _check_burrow_emergence(): return
-			if not was_stopped:
+			if not was_stopped and not was_rewinding:
 				elapsed += slice
+			if was_rewinding: moved = true
 			_advance_enemy_status(slice)
 			enemy_director.player_step_seconds = step_seconds()
 			var previous_food: Vector2i = rules.food
-			var events: Dictionary = enemy_director.advance_time(slice, rules, _round_elapsed_seconds(), was_stopped, power_up_manager.can_absorb("enemy"))
+			enemy_director.set_predator(power_up_manager.ability_active(PowerUpManager.PREDATOR))
+			var protected: bool = power_up_manager.can_absorb("enemy") or movement_history.rewinding or was_rewinding or power_up_manager.phoenix_protected()
+			var events: Dictionary = enemy_director.advance_time(slice, rules, _round_elapsed_seconds(), was_stopped or was_rewinding, protected)
+			for defeated in events.get("defeated", []):
+				board_view.play_ability_effect("enemy_destroyed", defeated.get("cell", rules.snake.head))
 			if bool(events.get("food_stolen", false)):
 				_present_enemies()
 				enemy_view.play_food_feedback(previous_food)
 				_relocate_enemy_food(true)
 			_ensure_enemy_safe_food()
+			_resolve_predator_contact()
+			_check_ghost_contact()
 			if bool(events.get("lethal", false)) or enemy_director.hits_snake(rules.enemy_contact_cells()):
 				if _fail_from_enemy(): return
 			_apply_enemy_pickups()
 			_apply_enemy_status()
-		if not moved and not control_effects.movement_stopped() and elapsed + 0.000000001 >= movement_step_seconds():
+			_advance_ghost(slice)
+		if not moved and not movement_history.rewinding and not control_effects.movement_stopped() and elapsed + 0.000000001 >= movement_step_seconds():
 			elapsed = maxf(0.0, elapsed - movement_step_seconds())
 			moved = true
 			var previous: Array[Vector2i] = rules.snake.cells.duplicate()
@@ -775,19 +850,24 @@ func _advance_roguelike(seconds: float) -> void:
 			var step_result: Dictionary = control_effects.step(rules, {
 				"wall_portal": power_up_manager.portal_available(),
 				"self_protection": power_up_manager.can_absorb("self"),
+				"revival_protection": power_up_manager.phoenix_protected(),
+				"wall_protection": power_up_manager.phoenix_protected(),
 				"underground": burrow.active})
 			var emerged: bool = false
-			if rules.phase != RulesScript.Phase.GAME_OVER and not bool(step_result.get("self_blocked", false)):
+			var blocked_step: bool = bool(step_result.get("self_blocked", false)) or bool(step_result.get("wall_blocked", false))
+			if rules.phase != RulesScript.Phase.GAME_OVER and not blocked_step:
 				emerged = burrow.after_move(previous, rules.snake.cells)
 				_sync_burrow_rules()
+				if power_up_manager.ability_level(PowerUpManager.REWIND) > 0 or power_up_manager.ability_level(PowerUpManager.PHOENIX) > 0:
+					movement_history.record(rules, burrow)
 			if bool(step_result.get("portal_used", false)):
 				power_up_manager.use_portal()
 				board_view.play_portal(step_result["from"], step_result["to"], rules.snake.direction)
-			if bool(step_result.get("self_blocked", false)):
+			if bool(step_result.get("self_blocked", false)) and not power_up_manager.phoenix_protected():
 				var shield_hit: Dictionary = power_up_manager.absorb_collision("self")
 				if bool(shield_hit.get("consumed", false)): board_view.play_shield_effect("hit")
 			_ensure_enemy_safe_food()
-			if bool(step_result.get("self_blocked", false)):
+			if blocked_step:
 				board_view.hold_grid_pose(rules)
 			else:
 				board_view.advance_step(previous, rules, int(step_result.get("apple_value", 0)))
@@ -795,13 +875,15 @@ func _advance_roguelike(seconds: float) -> void:
 				round_manager.collect_apple(int(step_result.get("apple_value", 1)))
 				menus.pulse_score()
 			if rules.phase == RulesScript.Phase.GAME_OVER:
-				round_manager.fail_run()
-				power_up_manager.on_round_ended(round_manager.round_number)
-				_open_screen("dying")
-				board_view.present(rules, 1.0)
-				board_view.start_death(death_duration)
-				return
+				if not _try_phoenix():
+					round_manager.fail_run()
+					power_up_manager.on_round_ended(round_manager.round_number)
+					_open_screen("dying")
+					board_view.present(rules, 1.0)
+					board_view.start_death(death_duration)
+					return
 			if emerged and _check_burrow_emergence(): return
+			_resolve_predator_contact()
 			if enemy_director.hits_snake(rules.enemy_contact_cells()):
 				if _fail_from_enemy(): return
 			_apply_enemy_pickups()
@@ -813,16 +895,23 @@ func _advance_roguelike(seconds: float) -> void:
 			# Entering a faster field after the frame's one allowed Snake step
 			# must not bank multiple future steps during a slow/stalled frame.
 			elapsed = minf(elapsed, movement_step_seconds())
-	var timed_emergence: bool = _advance_power_up_time(minf(maxf(0.0, seconds - consumed), round_manager.remaining_seconds))
+	var remainder: float = minf(maxf(0.0, seconds - consumed), round_manager.remaining_seconds)
+	var timed_emergence: bool = _advance_power_up_time(remainder)
+	enemy_director.advance_effect_time(remainder)
 	round_manager.advance_time(maxf(0.0, seconds - consumed))
 	if _finish_timed_round():
 		return
 	if timed_emergence and _check_burrow_emergence(): return
+	if not movement_history.rewinding and enemy_director.hits_snake(rules.enemy_contact_cells()):
+		if _fail_from_enemy(): return
+	_advance_ghost(remainder)
 	# No Snake catch-up after a stalled frame, but the promised hold duration
 	# still consumes the full active time counted by the round clock.
 	control_effects.advance_web_time(maxf(0.0, seconds - consumed))
 	enemy_director.synchronize_round_time(_round_elapsed_seconds(), rules)
 	_advance_magnet(minf(seconds, 0.10))
+	enemy_director.set_time_slow(power_up_manager.ability_active(PowerUpManager.SLOW))
+	enemy_director.set_predator(power_up_manager.ability_active(PowerUpManager.PREDATOR))
 	_update_round_hud()
 	_present_enemies()
 	_present_power_ups()
@@ -832,13 +921,176 @@ func _advance_power_up_time(seconds: float) -> bool:
 	if power_up_manager.advance_gameplay(seconds):
 		board_view.play_shield_effect("recharge")
 	var emerged: bool = burrow.advance_time(seconds, rules.snake.cells)
-	if emerged: _sync_burrow_rules()
+	if emerged:
+		_sync_burrow_rules()
+		if not movement_history.rewinding: movement_history.record(rules, burrow)
+	_advance_rewind(seconds)
 	return emerged
 
 
+func _rewind_pose_is_safe(pose: Dictionary) -> bool:
+	if not pose.depths.is_empty() and bool(pose.depths[0]) and not burrow.active: return false
+	# A timed dig can end during the replay, and crossing an earlier surface
+	# pose retires the current tunnel. Judge the destination's actual depth.
+	var projected: Dictionary = pose.duplicate(true)
+	var keeps_tunnel: bool = burrow.active and bool(pose.get("continuous_underground", false))
+	if burrow.level == 4 and burrow.remaining_seconds <= float(pose.get("rewind_seconds", 0.0)) + 0.000000001:
+		keeps_tunnel = false
+	if not keeps_tunnel and not projected.depths.is_empty(): projected.depths[0] = false
+	return _pose_is_safe(projected)
+
+
+func _pose_is_safe(pose: Dictionary, force_surface: bool = false, hazards: Dictionary = {}) -> bool:
+	var cells: Array[Vector2i] = pose.cells
+	if cells.size() != rules.snake.cells.size(): return false
+	var seen: Dictionary = {}
+	var surface: Array[Vector2i] = []
+	for index in range(cells.size()):
+		var cell: Vector2i = cells[index]
+		if not rules.board.contains(cell) or seen.has(cell): return false
+		seen[cell] = true
+		if force_surface or index >= pose.get("depths", []).size() or not bool(pose.depths[index]):
+			if hazards.has(cell): return false
+			surface.append(cell)
+	return not enemy_director.hits_snake(surface)
+
+
+func _restore_movement_pose(pose: Dictionary) -> void:
+	rules.snake.cells.assign(pose.cells)
+	rules.snake.direction = pose.direction
+	burrow.restore_depth_pose(pose.depths, rules.snake.cells)
+	_sync_burrow_rules()
+
+
+func _advance_rewind(seconds: float) -> void:
+	if not movement_history.rewinding: return
+	for pose in movement_history.advance(seconds):
+		_rewind_trails.push_front(rules.snake.cells.duplicate())
+		if _rewind_trails.size() > 3: _rewind_trails.pop_back()
+		_restore_movement_pose(pose)
+	if movement_history.rewinding:
+		_present_rewind()
+	else:
+		power_up_manager.end_ability(PowerUpManager.REWIND)
+		control_effects.clear(rules)
+		elapsed = 0.0
+		board_view.hold_grid_pose(rules)
+		movement_history.reset(rules, burrow)
+		_rewind_trails.clear()
+
+
+func _present_rewind() -> void:
+	if movement_history.rewinding:
+		board_view.present_rewind(rules, movement_history.next_pose(), movement_history.progress())
+
+
+func _advance_ghost(seconds: float) -> void:
+	if not ghost_snake.active and ghost_snake.fade <= 0.0: return
+	var was_active: bool = ghost_snake.active
+	var at: Vector2i = ghost_snake.cells[0] if not ghost_snake.cells.is_empty() else rules.snake.head
+	for pickup in ghost_snake.advance(seconds, rules, enemy_director.danger_cells()):
+		_collect_ghost_food(pickup.cell, int(pickup.generation))
+	if was_active and not ghost_snake.active:
+		power_up_manager.end_ability(PowerUpManager.DOUBLE)
+		board_view.play_ability_effect("ghost_dissolve", at)
+
+
+func _check_ghost_contact() -> void:
+	if not ghost_snake.active: return
+	if ghost_snake.check_contact(enemy_director.danger_cells()):
+		power_up_manager.end_ability(PowerUpManager.DOUBLE)
+		board_view.play_ability_effect("ghost_dissolve", ghost_snake.cells[0])
+
+
+func _collect_ghost_food(cell: Vector2i, generation: int) -> void:
+	var golden: bool = rules.food_golden
+	var value: int = rules.collect_ghost_food(cell, generation)
+	if value <= 0: return
+	round_manager.collect_apple(value)
+	board_view.play_apple_collection(golden, Layout.cell_center(cell))
+	menus.pulse_score()
+	_ensure_enemy_safe_food()
+	_update_round_hud()
+
+
+func _resolve_predator_contact() -> void:
+	if not power_up_manager.ability_active(PowerUpManager.PREDATOR): return
+	for defeated in enemy_director.resolve_predator_contact(rules.enemy_contact_cells()):
+		board_view.play_ability_effect("enemy_destroyed", defeated.get("cell", rules.snake.head))
+
+
+func _revival_direction(pose: Dictionary, danger: Dictionary) -> Vector2i:
+	var candidates: Array[Vector2i] = [pose.direction]
+	for heading in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+		if heading not in candidates: candidates.append(heading)
+	for heading in candidates:
+		var next: Vector2i = pose.cells[0] + heading
+		if not rules.board.contains(next) and power_up_manager.portal_available():
+			next = Vector2i(posmod(next.x, rules.board.columns), posmod(next.y, rules.board.rows))
+		var occupied: Array = pose.cells.duplicate()
+		var growing: bool = rules.pending_growth_count() > 0 or (next == rules.food and not rules.food_in_flight)
+		if not growing: occupied.pop_back()
+		if rules.board.contains(next) and next not in occupied and not danger.has(next): return heading
+	return Vector2i.ZERO
+
+
+func _find_revival_pose() -> Dictionary:
+	var danger: Dictionary = {}
+	for cell in enemy_director.danger_cells(): danger[cell] = true
+	for pose in movement_history.recent_poses(rules.snake.cells.size()):
+		if not _pose_is_safe(pose, true, danger): continue
+		var heading: Vector2i = _revival_direction(pose, danger)
+		if heading != Vector2i.ZERO:
+			pose.direction = heading
+			pose.depths.fill(false)
+			return pose
+	# Search valid translations of the complete current body, retaining length
+	# and the existing wrapped edges. This runs only for a genuinely lethal hit.
+	var empty: Array[Vector2i] = []
+	var heads: Array[Vector2i] = rules.board.free_cells(empty)
+	heads.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		return a.distance_squared_to(rules.snake.head) < b.distance_squared_to(rules.snake.head))
+	for head in heads:
+		var cells: Array[Vector2i] = []
+		var depths: Array[bool] = []
+		for cell in rules.snake.cells:
+			var translated: Vector2i = cell + head - rules.snake.head
+			cells.append(Vector2i(posmod(translated.x, rules.board.columns), posmod(translated.y, rules.board.rows)))
+			depths.append(false)
+		var pose: Dictionary = {"cells": cells, "depths": depths, "direction": rules.snake.direction}
+		if not _pose_is_safe(pose, true, danger): continue
+		var heading: Vector2i = _revival_direction(pose, danger)
+		if heading != Vector2i.ZERO:
+			pose.direction = heading
+			return pose
+	return {}
+
+
+func _try_phoenix() -> bool:
+	if not power_up_manager.phoenix_available(): return false
+	var pose: Dictionary = _find_revival_pose()
+	if pose.is_empty() or not power_up_manager.consume_phoenix(): return false
+	rules.phase = RulesScript.Phase.RUNNING
+	control_effects.clear(rules)
+	_restore_movement_pose(pose)
+	elapsed = 0.0
+	board_view.hold_grid_pose(rules)
+	movement_history.reset(rules, burrow)
+	board_view.play_ability_effect("phoenix", rules.snake.head)
+	_present_power_ups()
+	_update_round_hud()
+	return true
+
+
 func _present_power_ups() -> void:
+	var state: Dictionary = _ability_snapshot() if mode == "roguelike" else {}
 	board_view.set_burrow_state(burrow.snapshot() if mode == "roguelike" else {})
-	board_view.set_power_up_state(_ability_snapshot() if mode == "roguelike" else {})
+	board_view.set_power_up_state(state)
+	if mode == "roguelike":
+		state["ghost"] = ghost_snake.snapshot()
+		state["rewind_active"] = movement_history.rewinding
+		state["rewind_trails"] = _rewind_trails.duplicate(true)
+	board_view.set_new_ability_state(state)
 
 
 func _ability_snapshot() -> Dictionary:
@@ -860,7 +1112,7 @@ func _check_burrow_emergence() -> bool:
 
 
 func _try_claim_magnet_food() -> void:
-	if burrow.active: return
+	if burrow.active or movement_history.rewinding: return
 	if apple_flight.active or rules.food_in_flight or rules.food == Vector2i(-1, -1): return
 	var radius: float = power_up_manager.magnet_radius()
 	if radius <= 0.0 or Vector2(rules.food).distance_to(Vector2(rules.snake.head)) > radius: return
@@ -872,7 +1124,7 @@ func _try_claim_magnet_food() -> void:
 
 
 func _advance_magnet(seconds: float) -> void:
-	if screen != "playing" or rules.phase != RulesScript.Phase.RUNNING or burrow.active: return
+	if screen != "playing" or rules.phase != RulesScript.Phase.RUNNING or burrow.active or movement_history.rewinding: return
 	board_view.present(rules, elapsed / movement_step_seconds())
 	_try_claim_magnet_food()
 	if not apple_flight.active: return
@@ -902,7 +1154,7 @@ func _advance_enemy_status(seconds: float) -> void:
 
 func _apply_enemy_status() -> void:
 	if mode == "roguelike" and screen == "playing" and rules.phase == RulesScript.Phase.RUNNING:
-		if burrow.active: return
+		if burrow.active or movement_history.rewinding: return
 		var was_stopped: bool = control_effects.movement_stopped()
 		var contacts: Dictionary = enemy_director.status_at(rules.snake.head)
 		_set_gravity_active(bool(contacts.get("gravity", false)))
@@ -915,7 +1167,7 @@ func _clear_enemy_status() -> void:
 	_set_gravity_active(false)
 
 func _apply_enemy_pickups() -> void:
-	if mode != "roguelike" or screen != "playing" or rules.phase != RulesScript.Phase.RUNNING or burrow.active:
+	if mode != "roguelike" or screen != "playing" or rules.phase != RulesScript.Phase.RUNNING or burrow.active or movement_history.rewinding:
 		return
 	var contact: Dictionary = enemy_director.resolve_head_contact(rules)
 	var penalty: int = int(contact.get("apple_penalty", 0))
@@ -935,6 +1187,7 @@ func _relocate_enemy_food(new_apple: bool = false) -> void:
 	if rules.food_in_flight: return
 	var occupied: Array[Vector2i] = rules.snake.cells.duplicate()
 	occupied.append_array(enemy_director.reserved_cells())
+	if ghost_snake.active: occupied.append_array(ghost_snake.cells)
 	var free: Array[Vector2i] = rules.board.free_cells(occupied)
 	# If an almost full board has no safe food cell, wait for a free cell on
 	# the next active tick. Enemy occupancy never grants a false full-board win.
@@ -943,11 +1196,13 @@ func _relocate_enemy_food(new_apple: bool = false) -> void:
 func _fail_from_enemy(ignore_shield: bool = false) -> bool:
 	if screen != "playing" or mode != "roguelike":
 		return false
+	if movement_history.rewinding or power_up_manager.phoenix_protected(): return false
 	var shield_hit: Dictionary = {"blocked": false} if ignore_shield else power_up_manager.absorb_collision("enemy")
 	if bool(shield_hit.get("blocked", false)):
 		if bool(shield_hit.get("consumed", false)): board_view.play_shield_effect("hit")
 		_present_power_ups()
 		return false
+	if _try_phoenix(): return false
 	var impacts: Array[Vector2i] = []
 	for segment in rules.enemy_contact_cells():
 		var one_cell: Array[Vector2i] = [segment]
@@ -966,6 +1221,9 @@ func _fail_from_enemy(ignore_shield: bool = false) -> bool:
 	return true
 
 func _clear_enemies() -> void:
+	movement_history.reset()
+	ghost_snake.reset()
+	_rewind_trails.clear()
 	_clear_enemy_status()
 	_clear_boss_presentation()
 	enemy_director.clear()
@@ -1051,5 +1309,6 @@ func _process(delta: float) -> void:
 		advance(0.0 if _ignore_frame_time else delta)
 	_ignore_frame_time = false
 	var alpha: float = elapsed / movement_step_seconds() if screen in ["playing", "pause"] and rules.phase != RulesScript.Phase.WON else 1.0
-	board_view.present(rules, alpha)
+	if movement_history.rewinding: _present_rewind()
+	else: board_view.present(rules, alpha)
 	_present_enemies()

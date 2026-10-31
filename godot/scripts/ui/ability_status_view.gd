@@ -1,12 +1,18 @@
 extends Control
 ## Compact non-interactive HUD. Gameplay owns every charge and timer.
 const Design = preload("res://scripts/ui/arcade_theme.gd")
+const Icons = preload("res://scripts/presentation/active_ability_art.gd")
+const Rarities = preload("res://scripts/powerups/power_up_rarities.gd")
 var state: Dictionary = {}
 var compact: bool = false
 var _shield: Label
 var _portal: Label
 var _burrow: Label
 var _progress: ProgressBar
+var _phoenix: Label
+var _slot_names: Array[Label] = []
+var _slot_status: Array[Label] = []
+var _slot_rects: Array[Rect2] = []
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -37,12 +43,32 @@ func _ready() -> void:
 		style.content_margin_bottom = 0
 		_progress.add_theme_stylebox_override(entry[0], style)
 	add_child(_progress)
+	_phoenix = Label.new()
+	_phoenix.name = "PhoenixStatus"
+	_phoenix.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_phoenix.add_theme_font_override("font", Design.font(true))
+	_phoenix.add_theme_font_size_override("font_size", 11)
+	_phoenix.add_theme_color_override("font_color", Color("ffd36a"))
+	add_child(_phoenix)
+	for index in range(7):
+		var title := Label.new()
+		title.name = "Ability%dName" % (index + 1)
+		var status_label := Label.new()
+		status_label.name = "Ability%dStatus" % (index + 1)
+		for label in [title, status_label]:
+			label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			label.add_theme_font_override("font", Design.font(true))
+			label.add_theme_font_size_override("font_size", 10)
+			label.clip_text = true
+			add_child(label)
+		_slot_names.append(title)
+		_slot_status.append(status_label)
 	resized.connect(_layout)
 	present(state)
 
 func present(value: Dictionary) -> void:
 	state = value.duplicate()
-	visible = int(state.get("shield_level", 0)) > 0 or int(state.get("portal_level", 0)) > 0 or int(state.get("burrow_level", 0)) > 0
+	visible = state.has("slots") or int(state.get("shield_level", 0)) > 0 or int(state.get("portal_level", 0)) > 0 or int(state.get("burrow_level", 0)) > 0
 	if not is_node_ready(): return
 	var recharge: float = float(state.get("shield_recharge", 0.0))
 	var status: String = "bereit" if int(state.get("shield_charges", 0)) > 0 else ("%.1f s" % recharge if recharge > 0 else "verbraucht")
@@ -64,11 +90,36 @@ func present(value: Dictionary) -> void:
 	_burrow.tooltip_text = _burrow.text
 	_progress.visible = int(state.get("shield_level", 0)) == 3
 	_progress.value = 1.0 - recharge / maxf(0.001, float(state.get("shield_recharge_duration", 20.0)))
+	var phoenix: Dictionary = state.get("phoenix", {})
+	_phoenix.visible = state.has("slots") and int(phoenix.get("level", 0)) > 0
+	_phoenix.text = "PHÖNIX %d · %d/%d" % [int(phoenix.get("level", 0)), int(phoenix.get("charges", 0)), int(phoenix.get("max_charges", 0))]
+	for index in range(7):
+		_slot_names[index].visible = state.has("slots")
+		_slot_status[index].visible = state.has("slots")
+		if not state.has("slots"): continue
+		var slot: Dictionary = _slot(index)
+		var level: int = int(slot.get("level", 0))
+		var reserved: bool = bool(slot.get("reserved", false)) or index == 6
+		_slot_names[index].text = "%d  %s" % [index + 1, _short_name(String(slot.get("id", "")))]
+		if reserved: _slot_names[index].text = "7  FREI"
+		status = "Gesperrt" if level == 0 else "St.%d · %d/%d" % [level, int(slot.get("charges", 0)), int(slot.get("max_charges", 0))]
+		if reserved: status = "Reserviert"
+		elif bool(slot.get("active", false)): status = "St.%d · %.1f s" % [level, float(slot.get("remaining", 0.0))]
+		elif float(slot.get("cooldown", 0.0)) > 0.0: status = "St.%d · %.1f s" % [level, float(slot.cooldown)]
+		elif String(slot.get("id", "")) == "time_slow" and level > 0: status = "St.%d · Bereit" % level
+		_slot_status[index].text = status
+		var tint: Color = Rarities.COLORS.get(String(slot.get("rarity", "")), Color("788596"))
+		_slot_names[index].add_theme_color_override("font_color", tint if level > 0 else Color("8392a7"))
+		_slot_status[index].add_theme_color_override("font_color", Color("e1edf7") if bool(slot.get("active", false)) else Color("a4b4c9"))
+		_slot_names[index].tooltip_text = "%s · %s" % [String(slot.get("name", "Reserviert")), status]
 	_layout()
 	queue_redraw()
 
 func _layout() -> void:
 	if _shield == null: return
+	if state.has("slots"):
+		_layout_slots()
+		return
 	_shield.position = Vector2(27, 4)
 	var fraction: float = 1.0 / 3.0 if int(state.get("burrow_level", 0)) > 0 else 0.5
 	var width: float = size.x * fraction - 32 if compact else size.x - 34
@@ -83,6 +134,9 @@ func _layout() -> void:
 
 func _draw() -> void:
 	draw_style_box(Design.box(Color("101e31"), 8, Color("345272")), Rect2(Vector2.ZERO, size))
+	if state.has("slots"):
+		_draw_slots()
+		return
 	var at := Vector2(15, 14)
 	draw_colored_polygon(PackedVector2Array([at + Vector2(-5, -5), at + Vector2(5, -5), at + Vector2(4, 2), at + Vector2(0, 6), at + Vector2(-4, 2)]), Color("579eff"))
 	var fraction: float = 1.0 / 3.0 if int(state.get("burrow_level", 0)) > 0 else 0.5
@@ -95,3 +149,67 @@ func _draw() -> void:
 		draw_arc(burrow + Vector2(0, 4), 5.5, 0, PI, 14, Color(tint, 0.65), 1.5, true)
 		draw_line(burrow + Vector2(3, -6), burrow + Vector2(-1, 1), tint, 1.8, true)
 		draw_colored_polygon(PackedVector2Array([burrow + Vector2(-4, -1), burrow + Vector2(2, 2), burrow + Vector2(-3, 6), burrow + Vector2(-6, 3)]), tint)
+
+
+func _slot(index: int) -> Dictionary:
+	var slots: Array = state.get("slots", [])
+	return slots[index] if index < slots.size() and slots[index] is Dictionary else {"reserved": index == 6}
+
+
+func preferred_height() -> float:
+	if state.has("slots"): return 112.0 if compact else 290.0
+	return 75.0 if int(state.get("burrow_level", 0)) > 0 else 52.0
+
+
+func _layout_slots() -> void:
+	_slot_rects.clear()
+	var gap: float = 4.0
+	var columns: int = 7 if compact else 2
+	var width: float = (size.x - 12.0 - gap * (columns - 1)) / columns
+	var row_height: float = 55.0 if compact else 46.0
+	for index in range(7):
+		var at := Vector2(6 + (index % columns) * (width + gap), 5 + (index / columns) * (row_height + gap))
+		var rect := Rect2(at, Vector2(width, row_height))
+		_slot_rects.append(rect)
+		_slot_names[index].position = at + Vector2(5, 2)
+		_slot_names[index].size = Vector2(width - 8, 15)
+		_slot_status[index].position = at + Vector2(5, row_height - 17)
+		_slot_status[index].size = Vector2(width - 8, 15)
+	var top: float = 65.0 if compact else 207.0
+	if compact:
+		_shield.position = Vector2(9, top)
+		_portal.position = Vector2(size.x * 0.5, top)
+		_burrow.position = Vector2(9, top + 22)
+		_phoenix.position = Vector2(size.x * 0.5, top + 22)
+		for label in [_shield, _portal, _burrow, _phoenix]: label.size = Vector2(size.x * 0.5 - 16, 20)
+		_progress.position = Vector2(10, top + 19)
+		_progress.size = Vector2(size.x * 0.5 - 22, 2)
+	else:
+		for index in range(4):
+			var label: Label = [_shield, _portal, _burrow, _phoenix][index]
+			label.position = Vector2(9, top + index * 20)
+			label.size = Vector2(size.x - 18, 20)
+			label.add_theme_font_size_override("font_size", 10 if label == _burrow else 11)
+		_progress.position = Vector2(10, top + 18)
+		_progress.size = Vector2(size.x - 22, 2)
+	_burrow.visible = int(state.get("burrow_level", 0)) > 0
+
+
+func _draw_slots() -> void:
+	for index in range(_slot_rects.size()):
+		var slot: Dictionary = _slot(index)
+		var rect: Rect2 = _slot_rects[index]
+		var owned: bool = int(slot.get("level", 0)) > 0
+		var active: bool = bool(slot.get("active", false))
+		var tint: Color = Rarities.COLORS.get(String(slot.get("rarity", "")), Color("647389"))
+		draw_style_box(Design.box(Color("202846") if active else Color("142337"), 5, tint if owned else Color("364355")), rect)
+		if active: draw_rect(Rect2(rect.position + Vector2(2, 2), Vector2(3, rect.size.y - 4)), Color(tint, 0.8))
+		var center: Vector2 = rect.position + Vector2(rect.size.x - 14, 23 if compact else 21)
+		Icons.draw_icon(self, String(slot.get("id", "")), center, 7.0, tint if owned else Color("58697e"))
+		if not owned and index != 6:
+			draw_arc(center + Vector2(0, -1), 2.6, PI, TAU, 8, Color("b0bbcd"), 1.0, true)
+			draw_rect(Rect2(center + Vector2(-3.5, -1), Vector2(7, 5)), Color("9ca9bd"))
+
+
+func _short_name(id: String) -> String:
+	return {"frost_wave": "FROST", "time_slow": "ZEIT", "shock_wave": "SCHOCK", "rewind": "RÜCKSPUL", "predator": "RAUBTIER", "doppelganger": "GEIST"}.get(id, "FREI")

@@ -23,6 +23,13 @@ const Rarities = preload("res://scripts/powerups/power_up_rarities.gd")
 @export var level_descriptions: PackedStringArray = []
 # Optional exact charge count on each upgrade; -1 denotes unlimited charges.
 @export var level_charges: Array[int] = []
+# Active abilities share this Resource and the manager's existing owned state.
+# Existing passive products leave these optional fields at their defaults.
+@export_range(0, 7, 1) var activation_key: int = 0
+@export var icon_glyph: String = ""
+@export_enum("none", "round", "cooldown", "run") var charge_scope: String = "none"
+@export_range(0.0, 1000000.0) var cooldown_seconds: float = 0.0
+@export var level_effects: Array[Dictionary] = []
 
 
 func validation_error() -> String:
@@ -32,13 +39,21 @@ func validation_error() -> String:
 		return "invalid_rarity"
 	if price < 0 or max_level < 1 or charges_per_purchase < -1:
 		return "invalid_values"
-	for values in [level_prices, level_descriptions, level_charges]:
+	if activation_key < 0 or activation_key > 7 or charge_scope not in ["none", "round", "cooldown", "run"]:
+		return "invalid_ability_configuration"
+	if not is_finite(cooldown_seconds) or cooldown_seconds < 0.0:
+		return "invalid_ability_cooldown"
+	for values in [level_prices, level_descriptions, level_charges, level_effects]:
 		if not values.is_empty() and values.size() != max_level:
 			return "invalid_level_data"
 	for value in level_prices:
 		if value < 0: return "invalid_level_price"
 	for value in level_charges:
 		if value < -1: return "invalid_level_charges"
+	for effect in level_effects:
+		for field in effect:
+			if typeof(effect[field]) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(effect[field])) or float(effect[field]) < 0.0:
+				return "invalid_level_effect"
 	for required_id in prerequisites:
 		var level: Variant = prerequisites[required_id]
 		if String(required_id).strip_edges().is_empty() or typeof(level) != TYPE_INT or int(level) < 1:
@@ -58,6 +73,10 @@ func charges_after_purchase(level: int, previous: int) -> int:
 	if not level_charges.is_empty():
 		return level_charges[clampi(level, 1, max_level) - 1]
 	return maxi(0, previous) + charges_per_purchase if charges_per_purchase >= 0 else previous
+
+
+func effect_for_level(level: int) -> Dictionary:
+	return level_effects[clampi(level, 1, max_level) - 1].duplicate(true) if not level_effects.is_empty() else {}
 
 
 func purchase_requirement(_context: Dictionary) -> bool:

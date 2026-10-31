@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SnakePowerUpDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"doppelganger"
+display_name = "Doppelgänger"
+description = "Beschwört eine Geisterschlange, die echte Äpfel für den Spieler sammelt."
+rarity = "legendary"
+price = 18
+max_level = 3
+permanent = true
+consumable = true
+activation_key = 6
+icon_glyph = "D"
+charge_scope = "round"
+level_prices = Array[int]([18, 25, 35])
+level_charges = Array[int]([1, 1, 1])
+level_descriptions = PackedStringArray("Taste 6: einmal pro Runde eine Geisterschlange für 8 Sekunden. Sammelt echte Äpfel; die Spielerschlange wächst dadurch nicht.", "Taste 6: einmal pro Runde eine Geisterschlange für 12 Sekunden. Normale Äpfel geben 1, goldene weiterhin 5 Guthabenäpfel.", "Taste 6: einmal pro Runde eine Geisterschlange für 18 Sekunden mit 25 % höherem Tempo. Eigene sichere Wegsuche; keine Fake-Äpfel.")
+level_effects = Array[Dictionary]([{"duration": 8.0, "speed_multiplier": 1.0}, {"duration": 12.0, "speed_multiplier": 1.0}, {"duration": 18.0, "speed_multiplier": 1.25}])

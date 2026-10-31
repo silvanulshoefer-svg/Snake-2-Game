@@ -49,7 +49,7 @@ func _activate(rules) -> void:
 func advance_time(delta: float, rules) -> Dictionary:
 	if not is_finite(delta) or delta <= 0.0:
 		return {"lethal": false, "food_stolen": false}
-	_tick_creatures(delta, rules)
+	_tick_creatures(_independent_delta(delta), rules)
 	return super.advance_time(delta, rules)
 
 
@@ -108,7 +108,9 @@ func _creature_spawn_is_safe(spot: Vector2i, rules, own_id: int = -1, check_esca
 func _tick_creatures(delta: float, rules) -> void:
 	for index in range(creatures.size() - 1, -1, -1):
 		var creature: Dictionary = creatures[index]
-		creature["remaining"] = maxf(0.0, float(creature["remaining"]) - delta)
+		var elapsed: float = _actor_delta(delta) if creature["phase"] == "warning" else _unit_delta(creature, delta)
+		if elapsed <= 0.0: continue
+		creature["remaining"] = maxf(0.0, float(creature["remaining"]) - elapsed)
 		if creature["phase"] == "warning":
 			if float(creature["remaining"]) <= TIME_EPSILON_SECONDS:
 				if not _creature_spawn_is_safe(creature["cell"], rules, int(creature["id"])):
@@ -122,7 +124,7 @@ func _tick_creatures(delta: float, rules) -> void:
 		if float(creature["remaining"]) <= TIME_EPSILON_SECONDS:
 			creatures.remove_at(index)
 			continue
-		creature["move_left"] = maxf(0.0, float(creature["move_left"]) - delta)
+		creature["move_left"] = maxf(0.0, float(creature["move_left"]) - elapsed)
 		if float(creature["move_left"]) <= TIME_EPSILON_SECONDS:
 			var target: Vector2i = creature["next_cell"]
 			var current: Vector2i = creature["cell"]
