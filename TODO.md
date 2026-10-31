@@ -19,12 +19,12 @@ Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ur
 
 ### GIT-15 – Dynamische Preise und Graben samt Balancing veröffentlichen
 
-- [ ] **Status:** In Bearbeitung
+- [x] **Status:** Abgeschlossen
 - **Beschreibung:** Geprüfte dynamische Shoppreise, Graben und die anschliessenden Graben-/Magnet-Balancingänderungen samt Tests/Dokumentation committen, pushen und nach main mergen.
 - **Priorität:** Nicht festgelegt.
 - **Zuständige Person:** Nicht zugeordnet; Gitprüfung, Ausführung und Dokumentation durch Codex.
 - **Abschlusskriterien:** Exakt freigegebenen Umfang veröffentlichen; normalen PR-Merge mit erwartetem Head ausführen; Inhalt, finalen Gitstatus und Remote-Synchronität prüfen und tatsächliche SHAs/PR dokumentieren.
-- **Tests / Probleme / nächster Schritt:** Nutzerfreigabe «commit, push and merge» vom31.10.2026 dokumentiert, BURROW-04 allgemein abgenommen. Vorhandene finale Tests1193/0 in55Suiten/Exit0 und native5605/0/56Bilder bestätigt; kein neuer Laufzeittest. Scope47Dateien, Audit335Ausgangsdateien/316geschützt/197Links/132UIDs/152TODO-IDs ohne Befund vor diesem Nachtrag; diff --check sauber. Fehlende .git/config aus geprüften vorhandenen Kopien wiederhergestellt, Originale erhalten, Zielrepository bestätigt und fetch erfolgreich. HEAD/origin/main gleich ddc57f3. Bekannter SHOP-06-Shutdownbefund bleibt dokumentiert. Commit/Push/PR/Merge folgen.
+- **Tests / Probleme / nächster Schritt:** 47 freigegebene Dateien in84e55491acf585c0657c1d7ebc519729480d973c committet/gepusht. [PR#18](https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/18) nach Head-/Base-/Mergefähigkeitsprüfung normal gemergt:4b0314be30ed54f63289b81c1d4c6e5ad7a6392a. Lokaler main per Fast-forward aktualisiert; vollständiger Mergeinhalt exakt gleich Featurecommit, Arbeitsbaum sauber und HEAD=origin/main vor diesem Ergebnisnachtrag. GitHub statuses=[]/workflow_runs=[], keine CI-Erfolge behauptet. Finale Nachtragsprüfung197Links/132UIDs/153TODO-IDs ohne Befund; Produkt-/Testcode unverändert. Fehlende lokale Gitkonfiguration aus geprüften Kopien wiederhergestellt; bekannte SHOP-06-Grenze bleibt dokumentiert. Ergebnisnachtrag ausschliesslich TODO/JOURNAL wird separat committet/gepusht und der abschliessende Gitstatus geprüft.
 - **GitHub Issue:** Keiner verknüpft.
 
 ## 0. Aktueller Auftrag: Graben-Buff und Magnet-Nerf
