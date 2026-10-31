@@ -91,12 +91,12 @@ Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ur
 
 ### GIT-16 – Sieben Fähigkeiten und feste Leiste veröffentlichen
 
-- [ ] **Status:** In Bearbeitung
+- [x] **Status:** Abgeschlossen
 - **Beschreibung:** Den ausdrücklich freigegebenen Stand der sieben Fähigkeiten samt Leiste, Tests und Dokumentation committen, pushen und nach main mergen.
 - **Priorität:** Nicht festgelegt.
 - **Zuständige Person:** Nicht zugeordnet; Gitprüfung, Ausführung und Dokumentation durch Codex.
 - **Abschlusskriterien:** Freigegebenen Umfang unverändert veröffentlichen; erwarteten PR-Head und Mergefähigkeit prüfen, normales Merge ausführen, lokalen main abgleichen und sauberen Gitstatus sowie Remote-Synchronität nachweisen.
-- **Tests / Probleme / nächster Schritt:** Vorhandener finaler Gesamtlauf 1330/0 in 61 Suiten, Exit 0. Erneuter Schutzvergleich: 298 getestete Produkt-/Testdateien unverändert, 303 geschützte Ausgangsdateien unverändert. Neun zwischenzeitlich auf Namen mit Zusatz «2» umbenannte Dateien ohne Inhaltsänderung auf ihre erwarteten Pfade zurückgeführt. Allgemeine menschliche Freigabe unter ABIL-07. Keine neuen umfangreichen Tests oder Produktänderungen; bekannte SHOP-06- und Extremleistungsgrenzen bleiben dokumentiert. Commit, Push, PR und Merge werden jetzt ausgeführt.
+- **Tests / Probleme / nächster Schritt:** 61 freigegebene Dateien als 1ac24783d38ee1ed816f25dc9cc7104567719ff4 committet und gepusht. [PR #19](https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/19) mit geprüftem Head und Mergefähigkeit normal gemergt: 5c4fc2f3aa5eaabf2869d81cfbfc764f0a0051e1. Lokaler main per Fast-forward aktualisiert; vollständiger Mergeinhalt identisch zum Featurecommit, Arbeitsbaum sauber und HEAD gleich origin/main vor diesem Ergebnisnachtrag. 298 getestete Produkt-/Testdateien weiterhin unverändert. GitHub meldet keine Commitstatuses und keine PR-Workflowläufe; kein CI-Erfolg behauptet. Vorhandener Gesamtlauf 1330/0, keine umfangreichen neuen Tests. Die neun extern umbenannten Dateien sind ohne Inhaltsverlust wiederhergestellt. Ergebnisnachtrag ausschliesslich TODO/JOURNAL wird separat committet und gepusht; abschliessender Statusabgleich folgt. Bekannte SHOP-06- und Extremleistungsgrenzen bleiben dokumentiert.
 - **GitHub Issue:** Keiner verknüpft.
 
 ### GIT-15 – Dynamische Preise und Graben samt Balancing veröffentlichen
