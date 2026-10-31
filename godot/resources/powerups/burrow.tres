@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SnakePowerUpDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"burrow"
+display_name = "Graben"
+description = "Mit Shift mehrmals pro Runde unter der Oberfläche bewegen."
+rarity = "epic"
+price = 10
+max_level = 4
+permanent = true
+consumable = false
+level_prices = Array[int]([10, 14, 18, 24])
+level_descriptions = PackedStringArray("Shift: 2 Verwendungen pro Runde mit je 3 Rasterfeldern unterirdischer Bewegung. Selbstkontakt und tödliches Auftauchen bleiben tödlich.", "Shift: 2 Verwendungen pro Runde mit je 5 Rasterfeldern unterirdischer Bewegung. Normales Tempo und freie Richtungswahl bleiben erhalten.", "Shift: 3 Verwendungen pro Runde mit je 8 Rasterfeldern unterirdischer Bewegung. Unterirdisch werden keine Äpfel gesammelt oder angezogen.", "Shift: 3 Verwendungen pro Runde mit je 5 Sekunden unterirdischer Bewegung. Der Countdown pausiert mit dem Spiel; danach automatisch auftauchen.")

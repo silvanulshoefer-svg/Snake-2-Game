@@ -170,7 +170,7 @@ func advance_time(delta: float, rules, protected_contact: bool = false) -> Dicti
 	if not is_finite(delta) or delta <= 0.0 or not _fight_started or phase == "finished":
 		return result
 	# Existing contact wins over a later movement or expiry, including body tips.
-	if hits_snake(rules.snake.cells):
+	if hits_snake(rules.enemy_contact_cells()):
 		result["lethal"] = true
 		if not protected_contact: return result
 	time += delta
@@ -204,7 +204,7 @@ func advance_time(delta: float, rules, protected_contact: bool = false) -> Dicti
 		if _move_left <= EPSILON:
 			if not _commit_step(rules):
 				_failed_steps += 1
-			if hits_snake(rules.snake.cells) and not protected_contact:
+			if hits_snake(rules.enemy_contact_cells()) and not protected_contact:
 				result["lethal"] = true
 				set_round_elapsed_seconds(slice_end)
 				_refresh_boundary()
@@ -220,7 +220,7 @@ func advance_time(delta: float, rules, protected_contact: bool = false) -> Dicti
 	# speed. Only its unspent fraction is rescaled for the phase starting now.
 	set_round_elapsed_seconds(slice_end)
 	_refresh_boundary()
-	result["lethal"] = bool(result["lethal"]) or hits_snake(rules.snake.cells)
+	result["lethal"] = bool(result["lethal"]) or hits_snake(rules.enemy_contact_cells())
 	return result
 
 

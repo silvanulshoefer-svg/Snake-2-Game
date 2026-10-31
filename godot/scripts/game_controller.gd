@@ -17,6 +17,7 @@ const HydraBalance = preload("res://scripts/enemies/hydra_balance.gd")
 const ControlEffects = preload("res://scripts/roguelike/control_effects.gd")
 const PowerUpManager = preload("res://scripts/powerups/power_up_manager.gd")
 const AppleFlight = preload("res://scripts/roguelike/apple_flight.gd")
+const BurrowState = preload("res://scripts/roguelike/burrow_state.gd")
 # ROUND_TEST_TOOLS: temporary helper; remove this preload and the action hook.
 const RoundTestTools = preload("res://scripts/dev/round_test_tools.gd")
 const STEP_SECONDS := {"easy": 0.18, "normal": 0.12, "hard": 0.075}
@@ -42,6 +43,7 @@ var round_manager = RoundManagerScript.new()
 var enemy_director = EnemyDirectorScript.new()
 var power_up_manager = PowerUpManager.new()
 var apple_flight = AppleFlight.new()
+var burrow = BurrowState.new()
 var enemy_view
 var _enemy_food_random := RandomNumberGenerator.new()
 var mode: String = "classic"
@@ -94,6 +96,7 @@ func _ready() -> void:
 	enemy_view.name = "Enemies"
 	board_view.add_child(enemy_view)
 	router.direction_requested.connect(_on_direction)
+	router.burrow_requested.connect(_on_burrow)
 	router.pause_requested.connect(_on_pause)
 	router.back_requested.connect(_on_back)
 	menus.action_requested.connect(activate)
@@ -240,7 +243,7 @@ func context() -> Dictionary:
 	data.merge(round_manager.snapshot())
 	if mode == "roguelike":
 		data["shop"] = power_up_manager.shop_snapshot()
-		data["abilities"] = power_up_manager.ability_snapshot()
+		data["abilities"] = _ability_snapshot()
 	if _is_boss_round():
 		var boss_phase: int = 1 if round_manager.remaining_seconds > 40.0 else (2 if round_manager.remaining_seconds > 20.0 else 3)
 		data.merge({"boss_name": "CHAOS-HYDRA" if _is_hydra_round() else "MASCHINENWURM", "boss_phase": boss_phase,
@@ -305,6 +308,7 @@ func _start_round() -> void:
 	round_manager.reset()
 	rules.golden_chance = 0.0
 	rules.start_round()
+	burrow.reset(0, rules.snake.cells.size())
 	saved = false
 	menus.reset_feedback()
 	board_view.reset_visuals(rules)
@@ -323,6 +327,8 @@ func _start_roguelike_round() -> void:
 	_cancel_apple_flight()
 	rules.golden_chance = power_up_manager.golden_apple_chance()
 	rules.start_round()
+	burrow.reset(power_up_manager.burrow_level(), rules.snake.cells.size())
+	_sync_burrow_rules()
 	enemy_director.player_step_seconds = step_seconds()
 	enemy_director.start_round(round_manager.round_number, rules)
 	power_up_manager.on_round_started(round_manager.round_number)
@@ -381,6 +387,8 @@ func _main_menu() -> void:
 	_open_screen("main")
 
 func _reset_power_up_run() -> void:
+	burrow.reset()
+	rules.segment_underground.clear()
 	_cancel_apple_flight()
 	_shop_closing = false
 	_shop_exit_session = -1
@@ -607,6 +615,20 @@ func _on_direction(direction: Vector2i) -> void:
 		else:
 			rules.request_turn(direction)
 
+
+func _on_burrow() -> void:
+	if mode != "roguelike" or screen != "playing" or rules.phase != RulesScript.Phase.RUNNING or round_manager.state != RoundManagerScript.State.RUNNING:
+		return
+	burrow.configure(power_up_manager.burrow_level(), rules.snake.cells.size())
+	if not burrow.activate(rules.snake.cells): return
+	# Surface statuses cannot slow or bind the underground head. Keep accepted
+	# turns in the one existing queue; only retire their surface delay metadata.
+	control_effects.clear_surface_status()
+	_set_gravity_active(false)
+	_sync_burrow_rules()
+	_present_power_ups()
+	_update_round_hud()
+
 func _on_pause() -> void:
 	if screen in ["boss_finish", "final_boss_finish"]:
 		# The round is already complete; pause only its harmless presentation.
@@ -705,7 +727,7 @@ func _advance_roguelike(seconds: float) -> void:
 	var consumed: float = 0.0
 	var moved: bool = false
 	var gravity_in_frame: bool = gravity_active
-	if enemy_director.hits_snake(rules.snake.cells):
+	if enemy_director.hits_snake(rules.enemy_contact_cells()):
 		if _fail_from_enemy(): return
 	_apply_enemy_pickups()
 	_try_claim_magnet_food()
@@ -720,14 +742,16 @@ func _advance_roguelike(seconds: float) -> void:
 		if web_remaining > 0.0:
 			slice = minf(slice, web_remaining)
 		slice = minf(slice, power_up_manager.next_effect_boundary())
+		slice = minf(slice, burrow.next_boundary())
 		if slice > 0.0:
 			var was_stopped: bool = control_effects.movement_stopped()
-			_advance_power_up_time(slice)
+			var timed_emergence: bool = _advance_power_up_time(slice)
 			round_manager.advance_time(slice)
 			consumed += slice
 			# At exactly 00:00 the completed round owns the boundary.
 			if _finish_timed_round():
 				return
+			if timed_emergence and _check_burrow_emergence(): return
 			if not was_stopped:
 				elapsed += slice
 			_advance_enemy_status(slice)
@@ -739,7 +763,7 @@ func _advance_roguelike(seconds: float) -> void:
 				enemy_view.play_food_feedback(previous_food)
 				_relocate_enemy_food(true)
 			_ensure_enemy_safe_food()
-			if bool(events.get("lethal", false)) or enemy_director.hits_snake(rules.snake.cells):
+			if bool(events.get("lethal", false)) or enemy_director.hits_snake(rules.enemy_contact_cells()):
 				if _fail_from_enemy(): return
 			_apply_enemy_pickups()
 			_apply_enemy_status()
@@ -750,7 +774,12 @@ func _advance_roguelike(seconds: float) -> void:
 			var old_score: int = rules.score
 			var step_result: Dictionary = control_effects.step(rules, {
 				"wall_portal": power_up_manager.portal_available(),
-				"self_protection": power_up_manager.can_absorb("self")})
+				"self_protection": power_up_manager.can_absorb("self"),
+				"underground": burrow.active})
+			var emerged: bool = false
+			if rules.phase != RulesScript.Phase.GAME_OVER and not bool(step_result.get("self_blocked", false)):
+				emerged = burrow.after_move(previous, rules.snake.cells)
+				_sync_burrow_rules()
 			if bool(step_result.get("portal_used", false)):
 				power_up_manager.use_portal()
 				board_view.play_portal(step_result["from"], step_result["to"], rules.snake.direction)
@@ -772,7 +801,8 @@ func _advance_roguelike(seconds: float) -> void:
 				board_view.present(rules, 1.0)
 				board_view.start_death(death_duration)
 				return
-			if enemy_director.hits_snake(rules.snake.cells):
+			if emerged and _check_burrow_emergence(): return
+			if enemy_director.hits_snake(rules.enemy_contact_cells()):
 				if _fail_from_enemy(): return
 			_apply_enemy_pickups()
 			_apply_enemy_status()
@@ -783,10 +813,11 @@ func _advance_roguelike(seconds: float) -> void:
 			# Entering a faster field after the frame's one allowed Snake step
 			# must not bank multiple future steps during a slow/stalled frame.
 			elapsed = minf(elapsed, movement_step_seconds())
-	_advance_power_up_time(minf(maxf(0.0, seconds - consumed), round_manager.remaining_seconds))
+	var timed_emergence: bool = _advance_power_up_time(minf(maxf(0.0, seconds - consumed), round_manager.remaining_seconds))
 	round_manager.advance_time(maxf(0.0, seconds - consumed))
 	if _finish_timed_round():
 		return
+	if timed_emergence and _check_burrow_emergence(): return
 	# No Snake catch-up after a stalled frame, but the promised hold duration
 	# still consumes the full active time counted by the round clock.
 	control_effects.advance_web_time(maxf(0.0, seconds - consumed))
@@ -797,16 +828,39 @@ func _advance_roguelike(seconds: float) -> void:
 	_present_power_ups()
 
 
-func _advance_power_up_time(seconds: float) -> void:
+func _advance_power_up_time(seconds: float) -> bool:
 	if power_up_manager.advance_gameplay(seconds):
 		board_view.play_shield_effect("recharge")
+	var emerged: bool = burrow.advance_time(seconds, rules.snake.cells)
+	if emerged: _sync_burrow_rules()
+	return emerged
 
 
 func _present_power_ups() -> void:
-	board_view.set_power_up_state(power_up_manager.ability_snapshot() if mode == "roguelike" else {})
+	board_view.set_burrow_state(burrow.snapshot() if mode == "roguelike" else {})
+	board_view.set_power_up_state(_ability_snapshot() if mode == "roguelike" else {})
+
+
+func _ability_snapshot() -> Dictionary:
+	var result: Dictionary = power_up_manager.ability_snapshot()
+	result.merge(burrow.hud_snapshot(), true)
+	return result
+
+
+func _sync_burrow_rules() -> void:
+	rules.segment_underground.assign(burrow.depths if burrow.level > 0 else [])
+	if is_instance_valid(board_view): board_view.set_burrow_state(burrow.snapshot())
+
+
+func _check_burrow_emergence() -> bool:
+	var head_only: Array[Vector2i] = [rules.snake.head]
+	if enemy_director.hits_snake(head_only):
+		return _fail_from_enemy(true)
+	return false
 
 
 func _try_claim_magnet_food() -> void:
+	if burrow.active: return
 	if apple_flight.active or rules.food_in_flight or rules.food == Vector2i(-1, -1): return
 	var radius: float = power_up_manager.magnet_radius()
 	if radius <= 0.0 or Vector2(rules.food).distance_to(Vector2(rules.snake.head)) > radius: return
@@ -818,7 +872,7 @@ func _try_claim_magnet_food() -> void:
 
 
 func _advance_magnet(seconds: float) -> void:
-	if screen != "playing" or rules.phase != RulesScript.Phase.RUNNING: return
+	if screen != "playing" or rules.phase != RulesScript.Phase.RUNNING or burrow.active: return
 	board_view.present(rules, elapsed / movement_step_seconds())
 	_try_claim_magnet_food()
 	if not apple_flight.active: return
@@ -848,6 +902,7 @@ func _advance_enemy_status(seconds: float) -> void:
 
 func _apply_enemy_status() -> void:
 	if mode == "roguelike" and screen == "playing" and rules.phase == RulesScript.Phase.RUNNING:
+		if burrow.active: return
 		var was_stopped: bool = control_effects.movement_stopped()
 		var contacts: Dictionary = enemy_director.status_at(rules.snake.head)
 		_set_gravity_active(bool(contacts.get("gravity", false)))
@@ -860,7 +915,7 @@ func _clear_enemy_status() -> void:
 	_set_gravity_active(false)
 
 func _apply_enemy_pickups() -> void:
-	if mode != "roguelike" or screen != "playing" or rules.phase != RulesScript.Phase.RUNNING:
+	if mode != "roguelike" or screen != "playing" or rules.phase != RulesScript.Phase.RUNNING or burrow.active:
 		return
 	var contact: Dictionary = enemy_director.resolve_head_contact(rules)
 	var penalty: int = int(contact.get("apple_penalty", 0))
@@ -885,16 +940,16 @@ func _relocate_enemy_food(new_apple: bool = false) -> void:
 	# the next active tick. Enemy occupancy never grants a false full-board win.
 	rules.place_food(free, new_apple or rules.food == Vector2i(-1, -1))
 
-func _fail_from_enemy() -> bool:
+func _fail_from_enemy(ignore_shield: bool = false) -> bool:
 	if screen != "playing" or mode != "roguelike":
 		return false
-	var shield_hit: Dictionary = power_up_manager.absorb_collision("enemy")
+	var shield_hit: Dictionary = {"blocked": false} if ignore_shield else power_up_manager.absorb_collision("enemy")
 	if bool(shield_hit.get("blocked", false)):
 		if bool(shield_hit.get("consumed", false)): board_view.play_shield_effect("hit")
 		_present_power_ups()
 		return false
 	var impacts: Array[Vector2i] = []
-	for segment in rules.snake.cells:
+	for segment in rules.enemy_contact_cells():
 		var one_cell: Array[Vector2i] = [segment]
 		if enemy_director.hits_snake(one_cell):
 			impacts.append(segment)

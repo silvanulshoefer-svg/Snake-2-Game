@@ -1,6 +1,6 @@
 # Aufgaben und Checklisten – Snake
 
-Stand: **2026-10-30**. Langfristige Bereiche und offene Beschlüsse stehen in [ROADMAP.md](ROADMAP.md); diese Datei verwaltet konkrete Arbeiten und erhält historische Nachweise. Ein TODO-Eintrag ist keine automatische Beauftragung von Codex.
+Stand: **2026-10-31**. Langfristige Bereiche und offene Beschlüsse stehen in [ROADMAP.md](ROADMAP.md); diese Datei verwaltet konkrete Arbeiten und erhält historische Nachweise. Ein TODO-Eintrag ist keine automatische Beauftragung von Codex.
 
 ## Regeln und Status
 
@@ -15,7 +15,93 @@ Checkbox nur bei `Abgeschlossen` setzen. Prioritäten sind nicht überliefert un
 
 Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ursprünglichen Abschlusskriterien. Frühere Status `Erledigt` werden zu `Abgeschlossen`; `Offen` wird nach dem tatsächlichen Teilstand eingeordnet. Historische Basisaufgaben gelten nicht als aktuelle Endabnahme. Unentschiedene Funktionsbereiche am Ende sind ausdrücklich kein aktiver Umsetzungsauftrag.
 
-## Veröffentlichung der vier Power-ups
+## Aktuelle Veröffentlichung
+
+### GIT-15 – Dynamische Preise und Graben samt Balancing veröffentlichen
+
+- [ ] **Status:** In Bearbeitung
+- **Beschreibung:** Geprüfte dynamische Shoppreise, Graben und die anschliessenden Graben-/Magnet-Balancingänderungen samt Tests/Dokumentation committen, pushen und nach main mergen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Gitprüfung, Ausführung und Dokumentation durch Codex.
+- **Abschlusskriterien:** Exakt freigegebenen Umfang veröffentlichen; normalen PR-Merge mit erwartetem Head ausführen; Inhalt, finalen Gitstatus und Remote-Synchronität prüfen und tatsächliche SHAs/PR dokumentieren.
+- **Tests / Probleme / nächster Schritt:** Nutzerfreigabe «commit, push and merge» vom31.10.2026 dokumentiert, BURROW-04 allgemein abgenommen. Vorhandene finale Tests1193/0 in55Suiten/Exit0 und native5605/0/56Bilder bestätigt; kein neuer Laufzeittest. Scope47Dateien, Audit335Ausgangsdateien/316geschützt/197Links/132UIDs/152TODO-IDs ohne Befund vor diesem Nachtrag; diff --check sauber. Fehlende .git/config aus geprüften vorhandenen Kopien wiederhergestellt, Originale erhalten, Zielrepository bestätigt und fetch erfolgreich. HEAD/origin/main gleich ddc57f3. Bekannter SHOP-06-Shutdownbefund bleibt dokumentiert. Commit/Push/PR/Merge folgen.
+- **GitHub Issue:** Keiner verknüpft.
+
+## 0. Aktueller Auftrag: Graben-Buff und Magnet-Nerf
+
+### BALANCE-01 – Reichweiten, Grabladungen und HUD anpassen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Ausschliesslich Graben auf 3/5/8 Felder beziehungsweise 5 Sekunden und 2/2/3/3 Verwendungen je Runde setzen; Magnetradius auf 1/2/3 reduzieren. Das HUD zeigt verbleibende und maximale Verwendungen; jede neue Runde füllt sie vollständig auf.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** Alle Stufen und Ladungen korrekt; keine Entnahme bei abgewiesener Aktivierung, während eines bereits aktiven Grabens oder in Menüs. Erneutes Graben erhält die Segment- und Lochhistorie. Preise 10/14/18/24 und 4/6/10, dynamische Steigerung, Goldbonus und bestehende Kollisions- und Fluganimation unverändert.
+- **Tests / Probleme / nächster Schritt:** Finale Gesamtsuite 1193/0 in 55 Suiten, Exit 0. Graben-Fokus55/0 und Glück/Magnet41/0, beide stderrleer. Native5605/0/56gesichteteBilder in sechs Welten und drei Formaten. Alle Stufen/Ladungen/Rundennachladungen, erhaltene Kollisionen, Fluganimation und Goldbonus geprüft; Preise unverändert. Falsche neue Schwanz-Testerwartung korrigiert und ursprünglichen Fehlversuch erhalten.
+- **GitHub Issue:** Keiner verknüpft.
+
+### BALANCE-02 – Regression und Balancingnachweise abschliessen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Alle neuen Werte und Resetpfade sowie die erhaltenen Animationen prüfen, den aktuellen Stand in Anleitung, Shop, Roadmap und Tests dokumentieren, alte Beiträge und Historie erhalten.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** Tests und Grenzen tatsächlich nachgewiesen; TODO/JOURNAL aktuell, betroffene andere Systeme gegenüber Aufgabenbeginn unverändert; keine eigenständigen Gitaktionen.
+- **Tests / Probleme / nächster Schritt:** Abschlussaudit335Ausgangsdateien/316geschützt/197lokaleLinks/132UIDs/152TODO-IDs ohne Befund. Vorheriger unveröffentlichter Preis-/Grabauftrag und alte Journalbytes erhalten; kein neuer Produktdateipfad, kein Commit/Push/Merge. Controller, Rules, Gegner/Bosse, Preisformel, Skins und vollständige Flug-/Geometrieanimation bytegleich zum Aufgabenbeginn; Art nur begrenzte Lochausgabe4→6. Bekannter SHOP-06-Shutdownbefund separat dokumentiert, keine neuen Scriptfehler. Menschliche Prüfung bleibt BURROW-04.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: Dynamische Preise und Graben
+
+### PRICE-01 – Rundenabhängige Preise zentral berechnen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Alle bestehenden Grundpreise unverändert mit 4 % je Folgerunde verrechnen und aufrunden. Anstehende Runde = abgeschlossene Runde + 1; angezeigte und abgebuchte Preise je Shopbesuch einfrieren.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** Zentrale konfigurierbare Formel, exakte ganze Preise, feste Angebote/Preise, korrekte Walletguards; keine Änderung an Grundpreisen, Seltenheiten oder Währung.
+- **Tests / Probleme / nächster Schritt:** Neue 17 Preisfälle und 76 bestehende Domainfälle bestanden. Frühe/mittlere/späte Runden, 320 Kombinationen aus 16 Grundpreisen und 20 Runden, eingefrorene Käufe und unveränderte Zufallsprofile geprüft. Finale Gesamtsuite 1190/0 in 55 Suiten, Exit 0; Preis-/Shopdokumentation abgeschlossen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### BURROW-01 – Aktivierung und segmentgenaue Untergrundregeln
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Graben episch mit vier Stufen, Preisen 10/14/18/24, Shift und einmaliger Nutzung je Runde implementieren. Strecken 2/4/6, danach 5 aktive Sekunden; Tiefe pro Körpersegment und sichere Trennung der Kollisionsansichten.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** Exakte Distanzen/Zeit/Pause/Reset, oberirdische Restsegmente verwundbar, Untergrund vor Oberflächenangriffen geschützt. Selbstkontakt und gefährliches Auftauchen trotz Schild tödlich; Portal/FIFO/Tempo erhalten; keine Apfelentnahme oder Magnetbelohnung unterirdisch.
+- **Tests / Probleme / nächster Schritt:** 14 neue Zustandsfälle sowie 73 bestehende Regel-/Status-/Rundenfälle und 17 Preisfälle zusammen 104/0. Finale Main-Integration 31 neue +90 bestehende Fälle =121/0, Exit 0 / stderr leer. Die zwei anfänglichen Fixturefehler korrigiert und ursprüngliche Logs erhalten; keine Produktänderung dafür. Sieben Gegnerdateien unterscheiden sich nach Rücknahme des Kontaktfilters exakt nicht vom Ausgangsstand. Finale Gesamtsuite 1190/0, keine Scriptfehler.
+- **GitHub Issue:** Keiner verknüpft.
+
+### BURROW-02 – Segmentdarstellung und Shift-HUD
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Stufenweise Ein-/Austrittslöcher, sichtbare dunkle Silhouette mit violettem Rand, weltabhängige Partikel und Anzeige für Stufe/Shift/Restfelder beziehungsweise Countdown.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** Flüssige per-segmentale Darstellung in sechs Welten, Portalpfade und Skins erhalten, Pause/HUD/kleine und breite Bossansichten korrekt, begrenzte Effekte und angemessene lange Körperleistung.
+- **Tests / Probleme / nächster Schritt:** 7 neue Präsentationsfälle mit zusätzlichen Regressionserwartungen bestanden. Final 24856 native Darstellungs- und1115Main-/Boss-HUDkontrollen,41Bilder gesichtet, beide Exit0/stderrleer. Engpass der ersten 240-Segment-Variante94ms behoben: geordnetes Farbprofil und bestehendes LOD, saubere Kurzprobe16,654ms gegenüber16,651ms Oberfläche. Letzter Bildlauf16,790ms, mögliche Überlagerung mit Mainaufnahmen offengelegt. Alle Leistungsgrenzen und Zwischenversuche in godot/TESTING.md; keine Geräte-/FPS-Garantie.
+- **GitHub Issue:** Keiner verknüpft.
+
+### BURROW-03 – Regression und Dokumentationsabschluss
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Neue Preis-/Grabfälle, bisherige Fähigkeiten und beide Bosse prüfen, native Bilder/Leistungsgrenzen und tatsächliche Beiträge dokumentieren; Schutz anderer Systeme und bestehender Texte nachweisen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** Passende automatisierte/native Ergebnisse, bekannte Warnungen und Fehlversuche nachvollziehbar; TODO/JOURNAL/README/ROADMAP/SHOP/GRAPHICS/TESTING aktuell, menschliche Prüfung separat, keine Gitveröffentlichung.
+- **Tests / Probleme / nächster Schritt:** Final1190/0 in55Suiten/Exit0,69neueFälle. Bekannter SHOP-06-Shutdownbefund7ObjectDB/4Resources/PagedAllocator bleibt,18erwarteteSQL-/Config-Negativdiagnosen, keineScript-/Parserfehler. Native25971/0/41Bilder und vollständige Dokumentation einschliesslich Fehlversuchen/Leistungsgrenzen. Audit320Ausgangsdateien/289geschützt/193Links/132UIDs/150TODO-IDs ohne Befund; alteJournalbytes/HEAD/Index und bestehende Ressourcen/Balance/Raritäten erhalten.14inhaltsgleich umbenannte Dateien nur auf erwartete Namen zurückgeführt. Branchfeature/burrow-dynamic-prices, keine Gitaktionen; BURROW-04 separat offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### BURROW-04 – Graben und neue Preise menschlich beurteilen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Eingaben, Loch-/Segmentübergänge, Gefahr beim Auftauchen, Shoppreise und Spielgefühl in sechs Welten auf eigener Umgebung beurteilen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet.
+- **Abschlusskriterien:** Tatsächliche Rückmeldung dokumentiert; keine unbekannten Personen, Geräte oder Methoden erfinden.
+- **Tests / Probleme / nächster Schritt:** Nutzer schreibt am 31.10.2026 «commit, push and merge»; gemäss AGENTS allgemeine menschliche Prüfung/Zufriedenheit und ausdrückliche Gitfreigabe für dynamische Preise, Graben und das aktuelle Balancing. Konkrete Personen, Geräte, Dauer oder Einzelmethoden wurden nicht genannt. Detailcheckliste ohne eigenen Nachweis; Gitabschluss unter GIT-15.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorherige Veröffentlichung der vier Power-ups
 
 ### GIT-14 – Geprüfte Power-ups committen, pushen und mergen
 

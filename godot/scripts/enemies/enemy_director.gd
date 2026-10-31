@@ -125,7 +125,7 @@ func advance_time(delta: float, rules, round_elapsed_seconds: float = -1.0,
 	var result: Dictionary = {"lethal": false, "food_stolen": false}
 	if enemy == null or not is_finite(delta) or delta <= 0.0:
 		return result
-	if hits_snake(rules.snake.cells):
+	if hits_snake(rules.enemy_contact_cells()):
 		result["lethal"] = true
 		if not protected_contact: return result
 	for actor in actors:

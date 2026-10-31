@@ -140,7 +140,8 @@ static func outline_color(color: Color) -> Color:
 
 static func build_ribbon(path: PackedVector2Array, half_width: float,
 		tail_length: float, color: Color, pattern: String = "plain", growth: float = 1.0,
-		bulges: Array = [], distance_offset: float = 0.0, total_length: float = -1.0) -> ArrayMesh:
+		bulges: Array = [], distance_offset: float = 0.0, total_length: float = -1.0,
+		depth_profile: PackedVector2Array = PackedVector2Array()) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	var points: PackedVector2Array = _resample(path, tail_length, not bulges.is_empty())
 	if points.size() < 2:
@@ -166,10 +167,12 @@ static func build_ribbon(path: PackedVector2Array, half_width: float,
 		# A subpixel matte edge provides contrast, without any outer glow.
 		var outer: float = width + minf(0.55, width * 0.2)
 		var inner: float = maxf(0.0, width - 0.65)
+		var depth: float = _depth_at_distance(depth_profile, distances[index])
 		for offset in [outer, width, inner, -inner, -width, -outer]:
 			var tint: Color = color if absf(offset) <= inner else outline
 			if absf(offset) > width:
 				tint.a = 0.0
+			if depth > 0.0: tint = _depth_tint(tint, depth, absf(offset) > inner)
 			data.vertex(points[index] + side * float(offset), tint)
 		if index > 0:
 			var first: int = (index - 1) * 6
@@ -254,7 +257,8 @@ static func make_pattern_mesh(pattern: String, color: Color) -> ArrayMesh:
 static func update_pattern_batch(batch: MultiMesh, path: PackedVector2Array,
 		half_width: float, tail_length: float, pattern: String, growth: float = 1.0,
 		bulges: Array = [], motif_spacing: float = 0.0, distance_offset: float = 0.0,
-		total_length: float = -1.0, append: bool = false) -> void:
+		total_length: float = -1.0, append: bool = false,
+		depth_profile: PackedVector2Array = PackedVector2Array()) -> void:
 	if not append: batch.visible_instance_count = 0
 	if pattern == "plain" or path.size() < 2:
 		return
@@ -285,6 +289,8 @@ static func update_pattern_batch(batch: MultiMesh, path: PackedVector2Array,
 			var scale: float = clampf(width / 10.5, 0.0, 1.5)
 			batch.set_instance_transform_2d(count, Transform2D(tangent.angle(),
 				Vector2.ONE * scale, 0.0, center))
+			if not depth_profile.is_empty():
+				batch.set_instance_color(count, Color.WHITE.lerp(Color(0.35, 0.23, 0.50, 0.42), _depth_at_distance(depth_profile, position)))
 			count += 1
 		position += separation
 	batch.visible_instance_count = count
@@ -338,10 +344,11 @@ static func skin_path(raw_points: PackedVector2Array, skin: Dictionary,
 static func build_skin_ribbon(path: PackedVector2Array, half_width: float,
 		tail_length: float, skin: Dictionary, growth: float = 1.0,
 		bulges: Array = [], effects: bool = true, phase: float = 0.0,
-		include_pattern: bool = true, distance_offset: float = 0.0, total_length: float = -1.0) -> ArrayMesh:
+		include_pattern: bool = true, distance_offset: float = 0.0, total_length: float = -1.0,
+		depth_profile: PackedVector2Array = PackedVector2Array()) -> ArrayMesh:
 	if not bool(skin.get("themed", false)):
 		return build_ribbon(path, half_width, tail_length, Color(skin["body"]),
-			String(skin.get("pattern", "plain")) if include_pattern else "plain", growth, bulges, distance_offset, total_length)
+			String(skin.get("pattern", "plain")) if include_pattern else "plain", growth, bulges, distance_offset, total_length, depth_profile)
 	var points: PackedVector2Array = _resample(path, tail_length, not bulges.is_empty())
 	var data := MeshData.new()
 	if points.size() < 2:
@@ -373,20 +380,21 @@ static func build_skin_ribbon(path: PackedVector2Array, half_width: float,
 			smoothstep(total * 0.68, maxf(1.0, total), distances[index]))
 		if effects:
 			fill = fill.lerp(Color(skin["accent"]), 0.025 * (1.0 + sin(phase * 1.9)))
+		var depth: float = _depth_at_distance(depth_profile, distances[index])
 		if retro and index > 0 and not is_equal_approx(widths[index - 1], width):
 			# Carry the preceding width to this anchor, then step in at the same
 			# position. The pixel tail has square stairs rather than a smooth wedge.
-			_skin_ribbon_row(data, points[index], side, widths[index - 1], half_width, fill, skin)
-		_skin_ribbon_row(data, points[index], side, width, half_width, fill, skin)
+			_skin_ribbon_row(data, points[index], side, widths[index - 1], half_width, fill, skin, depth)
+		_skin_ribbon_row(data, points[index], side, width, half_width, fill, skin, depth)
 	if include_pattern:
 		_add_skin_pattern(data, points, distances, widths, skin, half_width)
 	if effects:
-		_add_skin_shimmer(data, points, distances, widths, skin, half_width, phase)
+		_add_skin_shimmer(data, points, distances, widths, skin, half_width, phase, depth_profile)
 	return _finish_mesh(data)
 
 
 static func _skin_ribbon_row(data: MeshData, point: Vector2, side: Vector2,
-		width: float, half_width: float, fill: Color, skin: Dictionary) -> void:
+		width: float, half_width: float, fill: Color, skin: Dictionary, depth: float = 0.0) -> void:
 	var edge: float = minf(half_width * 0.07, width * 0.22)
 	var outer: float = width + edge * 1.9
 	var inner: float = maxf(0.0, width - edge * 1.3)
@@ -397,7 +405,9 @@ static func _skin_ribbon_row(data: MeshData, point: Vector2, side: Vector2,
 		fill, fill.lerp(Color(skin["shadow"]), 0.53), edge_color.darkened(0.21), shadow, Color(shadow, 0.0)]
 	var second: int = data.vertices.size()
 	for band in range(offsets.size()):
-		data.vertex(point + side * float(offsets[band]), Color(colors[band]))
+		var color: Color = Color(colors[band])
+		if depth > 0.0: color = _depth_tint(color, depth, band <= 2 or band >= 6)
+		data.vertex(point + side * float(offsets[band]), color)
 	if second > 0:
 		var first: int = second - 9
 		for band in range(8):
@@ -429,9 +439,9 @@ static func make_skin_pattern_mesh(skin: Dictionary, effects: bool = true) -> Ar
 static func update_skin_pattern_batch(batch: MultiMesh, path: PackedVector2Array,
 		half_width: float, tail_length: float, skin: Dictionary, growth: float = 1.0,
 		bulges: Array = [], distance_offset: float = 0.0, total_length: float = -1.0,
-		append: bool = false) -> void:
+		append: bool = false, depth_profile: PackedVector2Array = PackedVector2Array()) -> void:
 	update_pattern_batch(batch, path, half_width, tail_length, String(skin["pattern"]), growth,
-		bulges, float(skin.get("motif_spacing", 0.0)), distance_offset, total_length, append)
+		bulges, float(skin.get("motif_spacing", 0.0)), distance_offset, total_length, append, depth_profile)
 
 
 static func _add_skin_pattern(data: MeshData, points: PackedVector2Array,
@@ -550,7 +560,7 @@ static func _star(data: MeshData, center: Vector2, along: Vector2, side: Vector2
 
 static func _add_skin_shimmer(data: MeshData, points: PackedVector2Array,
 		distances: PackedFloat32Array, widths: PackedFloat32Array, skin: Dictionary,
-		half_width: float, phase: float) -> void:
+		half_width: float, phase: float, depth_profile: PackedVector2Array = PackedVector2Array()) -> void:
 	# At most twelve tiny surface glints in the same mesh: no particles/nodes.
 	var total: float = distances[-1]
 	var count: int = mini(12, maxi(1, int(total / 75.0)))
@@ -568,12 +578,32 @@ static func _add_skin_shimmer(data: MeshData, points: PackedVector2Array,
 		var center: Vector2 = points[cursor].lerp(points[cursor + 1], amount) + side * width * 0.35
 		var pulse: float = pow(maxf(0.0, sin(phase * 2.1 + float(index) * 2.4)), 5.0)
 		var color := Color(Color(skin["highlight"]), pulse * 0.6)
+		if not depth_profile.is_empty(): color.a *= 1.0 - _depth_at_distance(depth_profile, position) * 0.9
 		var radius: float = half_width * 0.16
 		if String(skin["pattern"]) == "retro":
 			_motif_polygon(data, center, along, side, half_width / 10.5,
 				[Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)], color)
 		else:
 			_star(data, center, along, side, radius, color)
+
+
+static func _depth_at_distance(profile: PackedVector2Array, distance: float) -> float:
+	if profile.is_empty(): return 0.0
+	var low: int = 0
+	var high: int = profile.size() - 1
+	while low + 1 < high:
+		var middle: int = (low + high) / 2
+		if profile[middle].x < distance: low = middle
+		else: high = middle
+	if low == high: return profile[low].y
+	return lerpf(profile[low].y, profile[high].y,
+		clampf(inverse_lerp(profile[low].x, profile[high].x, distance), 0.0, 1.0))
+
+
+static func _depth_tint(color: Color, depth: float, outline: bool) -> Color:
+	var underground: Color = Color("bd8aff") if outline else Color("211b36").lerp(color, 0.12)
+	underground.a = color.a * (0.70 if outline else 0.65)
+	return color.lerp(underground, depth)
 
 
 static func draw_skin_head(canvas: CanvasItem, center: Vector2, angle: float,

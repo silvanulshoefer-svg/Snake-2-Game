@@ -6,12 +6,14 @@ extends RefCounted
 
 const Definition = preload("res://scripts/powerups/power_up_definition.gd")
 const Rarities = preload("res://scripts/powerups/power_up_rarities.gd")
+const Prices = preload("res://scripts/powerups/power_up_prices.gd")
 const Wallet = preload("res://scripts/roguelike/apple_wallet.gd")
 const OFFER_COUNT: int = 3
 const SHIELD := "shield"
 const PORTAL := "wall_portal"
 const LUCK := "luck"
 const MAGNET := "apple_magnet"
+const BURROW := "burrow"
 const SHIELD_RECHARGE_SECONDS: float = 20.0
 const SHIELD_GRACE_SECONDS: float = 0.85
 const TIME_EPSILON: float = 0.000000001
@@ -59,7 +61,8 @@ func registered_ids() -> PackedStringArray:
 
 func register_run_power_ups() -> void:
 	for path in ["res://resources/powerups/shield.tres", "res://resources/powerups/wall_portal.tres",
-		"res://resources/powerups/luck.tres", "res://resources/powerups/apple_magnet.tres"]:
+		"res://resources/powerups/luck.tres", "res://resources/powerups/apple_magnet.tres",
+		"res://resources/powerups/burrow.tres"]:
 		register_definition(load(path))
 
 
@@ -95,7 +98,16 @@ func open_shop(completed_round: int, wallet) -> Dictionary:
 			if _definitions[id].rarity == rolled:
 				tier.append(id)
 		var selected: String = tier[_random.randi_range(0, tier.size() - 1)]
-		_offers.append({"slot": slot, "id": selected, "purchased": false})
+		var definition = _definitions[selected]
+		var upgrade_level: int = mini(int(_owned.get(selected, {}).get("level", 0)) + 1, int(definition.max_level))
+		var base_price: int = definition.price_for_level(upgrade_level)
+		var upcoming_round: int = completed_round + 1
+		# Freeze the quoted upgrade and its charge for the complete shop visit,
+		# including the purchased card. Ownership may advance, the quote may not.
+		_offers.append({"slot": slot, "id": selected, "purchased": false,
+			"base_price": base_price, "price": Prices.for_round(base_price, upcoming_round),
+			"upgrade_level": upgrade_level, "upcoming_round": upcoming_round,
+			"description": definition.description_for_level(upgrade_level)})
 		candidates.erase(selected)
 	_busy = false
 	return shop_snapshot()
@@ -126,8 +138,11 @@ func purchase(session_id: int, slot: int) -> Dictionary:
 		_busy = false
 		return _purchase_result(false, reason)
 	var definition = _definitions[id]
-	var next_level: int = int(_owned.get(id, {}).get("level", 0)) + 1
-	if not _wallet.try_spend(definition.price_for_level(next_level)):
+	var next_level: int = mini(int(_owned.get(id, {}).get("level", 0)) + 1, int(definition.max_level))
+	if next_level != int(_offers[slot].upgrade_level):
+		_busy = false
+		return _purchase_result(false, "stale_upgrade")
+	if not _wallet.try_spend(int(_offers[slot].price)):
 		_busy = false
 		return _purchase_result(false, "insufficient_balance")
 	var state: Dictionary = _owned.get(id, {"level": 0, "charges": -1, "active": false})
@@ -151,6 +166,8 @@ func shop_snapshot() -> Dictionary:
 		var offer: Dictionary = _offers[slot]
 		var id: String = offer.id
 		var data: Dictionary = _definition_snapshot(id)
+		for field in ["base_price", "price", "upgrade_level", "upcoming_round", "description"]:
+			data[field] = offer[field]
 		var reason: String = "purchased" if bool(offer.purchased) else _eligibility(id)
 		if reason.is_empty() and (_wallet == null or _wallet.balance < int(data.price)):
 			reason = "insufficient_balance"
@@ -161,6 +178,7 @@ func shop_snapshot() -> Dictionary:
 		offers.append(data)
 		count += 1
 	return {"active": _active, "session_id": _session_id, "completed_round": _completed_round,
+		"upcoming_round": _completed_round + 1,
 		"balance": int(_wallet.balance) if _wallet != null else 0, "offers": offers,
 		"owned": owned_snapshot(), "empty": count == 0,
 		"message": "Noch keine Power-ups verfügbar" if count == 0 else ""}
@@ -337,7 +355,11 @@ func golden_apple_chance() -> float:
 
 
 func magnet_radius() -> float:
-	return float(clampi(int(_owned.get(MAGNET, {}).get("level", 0)), 0, 3) * 2)
+	return float(clampi(int(_owned.get(MAGNET, {}).get("level", 0)), 0, 3))
+
+
+func burrow_level() -> int:
+	return clampi(int(_owned.get(BURROW, {}).get("level", 0)), 0, 4)
 
 
 func shop_rarity_configuration() -> Array[Dictionary]:
@@ -355,5 +377,6 @@ func ability_snapshot() -> Dictionary:
 		"portal_charges": maxi(0, int(portal.get("charges", 0))),
 		"portal_unlimited": int(portal.get("level", 0)) >= 3,
 		"luck_level": int(_owned.get(LUCK, {}).get("level", 0)),
+		"burrow_level": burrow_level(),
 		"magnet_level": int(_owned.get(MAGNET, {}).get("level", 0)),
 		"magnet_radius": magnet_radius(), "golden_apple_chance": golden_apple_chance()}

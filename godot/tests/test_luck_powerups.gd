@@ -11,7 +11,7 @@ var _case: String
 
 
 func run() -> Dictionary:
-	for method in ["test_exact_four_approved_definitions", "test_prices_rarities_and_next_descriptions",
+	for method in ["test_exact_five_approved_definitions", "test_prices_rarities_and_next_descriptions",
 		"test_exact_wallet_costs_and_no_second_purchase", "test_all_gold_chance_combinations",
 		"test_magnet_levels_replace_instead_of_accumulate", "test_exact_full_ticket_profiles",
 		"test_higher_tiers_increase_and_level_three_adds_one_fifth",
@@ -19,7 +19,7 @@ func run() -> Dictionary:
 		"test_base_seeded_roll_is_unchanged", "test_missing_tier_fallback_uses_luck_weights",
 		"test_shop_generation_uses_owned_luck", "test_purchase_does_not_reroll_current_shop",
 		"test_levels_persist_across_rounds", "test_new_run_resets_luck_magnet_and_sessions",
-		"test_max_levels_are_excluded_from_offers", "test_three_unique_slots_from_four_products",
+		"test_max_levels_are_excluded_from_offers", "test_three_unique_slots_from_five_products",
 		"test_invalid_purchase_cannot_change_effects"]:
 		_case = method
 		var before: int = _failures.size()
@@ -56,10 +56,10 @@ func _buy(manager, wallet, id: String) -> Dictionary:
 	return result
 
 
-func test_exact_four_approved_definitions() -> void:
+func test_exact_five_approved_definitions() -> void:
 	var manager = Manager.new(43)
 	manager.register_run_power_ups()
-	_expect(manager.registered_ids() == PackedStringArray(["apple_magnet", "luck", "shield", "wall_portal"]), "four approved products, no additional product")
+	_expect(manager.registered_ids() == PackedStringArray(["apple_magnet", "burrow", "luck", "shield", "wall_portal"]), "five approved products, no additional product")
 	_expect(Manager.new().registered_ids().is_empty(), "generic fixture managers still start empty")
 	for id in manager.registered_ids():
 		_expect(manager._definitions[id].validation_error().is_empty(), "resource is valid")
@@ -86,7 +86,7 @@ func test_exact_wallet_costs_and_no_second_purchase() -> void:
 	var wallet = _wallet()
 	for id in ["luck", "apple_magnet"]:
 		for level in range(3): _buy(manager, wallet, id)
-	_expect(wallet.balance == 500 - 7 - 9 - 16 - 4 - 6 - 10 and wallet.total_collected == 500, "existing wallet debited exactly, collection count retained")
+	_expect(wallet.balance == 500 - 8 - 10 - 18 - 5 - 8 - 13 and wallet.total_collected == 500, "existing wallet debited exact rounded upcoming-round costs, collection count retained")
 	manager = _manager()
 	var shop: Dictionary = manager.open_shop(1, wallet)
 	var slot: int = shop.offers[0].slot
@@ -113,7 +113,7 @@ func test_magnet_levels_replace_instead_of_accumulate() -> void:
 	_expect(manager.magnet_radius() == 0.0, "no ability means no attraction")
 	for level in range(1, 4):
 		_buy(manager, wallet, "apple_magnet")
-		_expect(manager.magnet_radius() == float(level * 2), "radii are exactly 2/4/6, never cumulative")
+		_expect(manager.magnet_radius() == float(level), "radii are exactly 1/2/3, never cumulative")
 		_expect(manager.ability_snapshot().magnet_level == level, "detached snapshot reports level")
 
 
@@ -241,7 +241,7 @@ func test_levels_persist_across_rounds() -> void:
 		for i in range(3): _buy(manager, wallet, id)
 	for round_number in range(1, 5):
 		manager.on_round_started(round_number)
-		_expect(is_equal_approx(manager.golden_apple_chance(), 0.22) and manager.magnet_radius() == 6.0, "effects survive round start")
+		_expect(is_equal_approx(manager.golden_apple_chance(), 0.22) and manager.magnet_radius() == 3.0, "effects survive round start")
 		manager.on_round_ended(round_number)
 		_expect(manager.ability_snapshot().luck_level == 3 and manager.ability_snapshot().magnet_level == 3, "owned levels survive round end")
 
@@ -263,25 +263,26 @@ func test_max_levels_are_excluded_from_offers() -> void:
 	var manager = Manager.new(399)
 	manager.register_run_power_ups()
 	var wallet = _wallet()
-	for round_number in range(1, 7):
+	for round_number in range(1, 10):
 		var shop: Dictionary = manager.open_shop(round_number, wallet)
 		for offer in shop.offers:
 			if offer.has("id"):
 				_expect(manager.purchase(shop.session_id, offer.slot).ok, "every nonmax production offer can be bought")
 		manager.close_shop(shop.session_id)
-	var final_shop: Dictionary = manager.open_shop(7, wallet)
-	_expect(final_shop.empty and final_shop.owned.size() == 4 and final_shop.offers.size() == 3, "all four maximum-level products leave empty slots")
-	for data in final_shop.owned: _expect(data.level == 3, "every product reaches exactly level three")
+	var final_shop: Dictionary = manager.open_shop(10, wallet)
+	_expect(final_shop.empty and final_shop.owned.size() == 5 and final_shop.offers.size() == 3, "all five maximum-level products leave empty slots")
+	for data in final_shop.owned:
+		_expect(data.level == data.max_level and data.level == (4 if data.id == "burrow" else 3), "each product reaches its own maximum level")
 
 
-func test_three_unique_slots_from_four_products() -> void:
+func test_three_unique_slots_from_five_products() -> void:
 	for seed_value in range(80):
 		var manager = Manager.new(seed_value)
 		manager.register_run_power_ups()
 		var shop: Dictionary = manager.open_shop(1, _wallet())
 		var ids: Array[String] = []
 		for offer in shop.offers:
-			_expect(offer.has("id") and offer.id not in ids, "three unique offers from four eligible definitions")
+			_expect(offer.has("id") and offer.id not in ids, "three unique offers from five eligible definitions")
 			ids.append(offer.id)
 		_expect(ids.size() == 3 and manager.open_shop(1, manager._wallet) == shop, "fixed three slots without reroll")
 

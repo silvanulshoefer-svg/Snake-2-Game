@@ -94,9 +94,15 @@ func clear_pending(rules) -> void:
 	_ready_in.clear()
 
 func clear(rules) -> void:
+	clear_surface_status()
+	clear_pending(rules)
+
+
+func clear_surface_status() -> void:
 	frost_remaining = 0.0
 	web_remaining = 0.0
 	web_immunity_remaining = 0.0
 	_frost_cell = NONE
 	_web_cell = NONE
-	clear_pending(rules)
+	for index in range(_ready_in.size()):
+		_ready_in[index] = 0.0
