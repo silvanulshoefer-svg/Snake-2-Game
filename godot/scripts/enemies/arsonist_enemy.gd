@@ -43,7 +43,8 @@ func _tick_fire(delta: float, rules) -> void:
 	var due_groups: Dictionary = {}
 	for index in range(effects.size() - 1, -1, -1):
 		var effect: Dictionary = effects[index]
-		effect["remaining"] = maxf(0.0, float(effect["remaining"]) - delta)
+		var elapsed: float = _actor_delta(delta) if effect["phase"] == "warning" else _independent_delta(delta)
+		effect["remaining"] = maxf(0.0, float(effect["remaining"]) - elapsed)
 		if float(effect["remaining"]) <= TIME_EPSILON_SECONDS:
 			if effect["phase"] == "active":
 				effects.remove_at(index)

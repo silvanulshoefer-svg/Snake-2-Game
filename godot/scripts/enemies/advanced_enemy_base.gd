@@ -21,19 +21,24 @@ func advance_time(delta: float, rules) -> Dictionary:
 	var result: Dictionary = {"lethal": false, "food_stolen": false}
 	if not is_finite(delta) or delta <= 0.0:
 		return result
-	time += delta
+	var actor_delta: float = _actor_delta(delta)
+	time += actor_delta
 	_tick_effects(delta)
+	if actor_delta <= 0.0 and phase != "attack_active":
+		result["lethal"] = hits_snake(rules.enemy_contact_cells())
+		return result
+	if phase == "attack_active": actor_delta = _independent_delta(delta)
 	if phase == "waiting" or (phase == "cooldown" and cell == NO_CELL):
-		if _countdown(delta):
+		if _countdown(actor_delta):
 			_try_spawn(rules)
 	elif phase == "warning":
-		if _countdown(delta):
+		if _countdown(actor_delta):
 			if _spawn_is_safe(cell, rules) and _safe_new_hazard(body_cells_at(cell), rules, false):
 				_activate(rules)
 			else:
 				_hide("waiting", Balance.SPAWN_RETRY_SECONDS)
 	else:
-		_active_tick(delta, rules, result)
+		_active_tick(actor_delta, rules, result)
 	result["lethal"] = hits_snake(rules.enemy_contact_cells())
 	return result
 
@@ -113,7 +118,8 @@ func status_at(head: Vector2i) -> Dictionary:
 func _tick_effects(delta: float) -> void:
 	for index in range(effects.size() - 1, -1, -1):
 		var effect: Dictionary = effects[index]
-		effect["remaining"] = maxf(0.0, float(effect.get("remaining", 0.0)) - delta)
+		var elapsed: float = _actor_delta(delta) if effect.get("phase", "") == "warning" else _independent_delta(delta)
+		effect["remaining"] = maxf(0.0, float(effect.get("remaining", 0.0)) - elapsed)
 		if float(effect["remaining"]) <= TIME_EPSILON_SECONDS:
 			if effect.get("phase", "") == "warning":
 				# Never consume the new active lifetime in the warning's same tick.

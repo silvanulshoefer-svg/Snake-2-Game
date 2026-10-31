@@ -22,6 +22,7 @@ const GravityCore = preload("res://scripts/enemies/gravity_core_enemy.gd")
 const Summoner = preload("res://scripts/enemies/summoner_enemy.gd")
 const MachineWorm = preload("res://scripts/enemies/machine_worm_boss.gd")
 const ChaosHydra = preload("res://scripts/enemies/chaos_hydra_boss.gd")
+const AbilityStatus = preload("res://scripts/enemies/enemy_ability_status.gd")
 var enemy: RefCounted = null
 var actors: Array[RefCounted] = []
 var player_step_seconds: float = 0.12
@@ -29,6 +30,10 @@ var _random := RandomNumberGenerator.new()
 var _round: int = 0
 var _round_elapsed: float = 0.0
 var _reinforced: bool = false
+var ability_status = AbilityStatus.new()
+var predator_active: bool = false
+var _projectile_times: Dictionary = {}
+var _advancing: bool = false
 
 func _init(random_seed: int = -1) -> void:
 	if random_seed < 0:
@@ -71,6 +76,7 @@ func start_round(number: int, rules) -> void:
 		enemy.start(rules)
 
 func _configure_actor(actor) -> void:
+	actor.ability_status = ability_status
 	if actor.has_method("set_player_step_seconds"):
 		actor.set_player_step_seconds(player_step_seconds)
 
@@ -83,6 +89,11 @@ func clear() -> void:
 	_round = 0
 	_round_elapsed = 0.0
 	_reinforced = false
+	ability_status.clear()
+	predator_active = false
+	_projectile_times.clear()
+	_detached_fields.clear()
+	_advancing = false
 
 func begin_boss_fight(rules) -> bool:
 	if _round not in [10, 20] or enemy == null or not enemy.has_method("begin_fight"):
@@ -104,6 +115,9 @@ func _other_cells(actor, danger_only: bool = false) -> Array[Vector2i]:
 func _set_other_occupancy(actor) -> void:
 	actor.external_reserved = _other_cells(actor)
 	actor.external_danger = _other_cells(actor, true)
+	for field: Dictionary in _detached_fields:
+		if not actor.external_reserved.has(field["cell"]): actor.external_reserved.append(field["cell"])
+		if not actor.external_danger.has(field["cell"]): actor.external_danger.append(field["cell"])
 
 func synchronize_round_time(seconds: float, rules) -> void:
 	if not is_finite(seconds) or seconds < 0.0:
@@ -118,16 +132,21 @@ func synchronize_round_time(seconds: float, rules) -> void:
 	var second = _create_actor(Balance.enemy_id_for_round(_round))
 	_set_other_occupancy(second)
 	actors.append(second)
+	_configure_actor(second)
 	second.start(rules)
+	if enemy == null: enemy = second
 
 func advance_time(delta: float, rules, round_elapsed_seconds: float = -1.0,
 		snake_stopped: bool = false, protected_contact: bool = false) -> Dictionary:
 	var result: Dictionary = {"lethal": false, "food_stolen": false}
-	if enemy == null or not is_finite(delta) or delta <= 0.0:
+	if not is_finite(delta) or delta <= 0.0:
 		return result
+	if predator_active:
+		result["defeated"] = resolve_predator_contact(rules.enemy_contact_cells())
 	if hits_snake(rules.enemy_contact_cells()):
 		result["lethal"] = true
 		if not protected_contact: return result
+	_advancing = true
 	for actor in actors:
 		_set_other_occupancy(actor)
 		_configure_actor(actor)
@@ -138,19 +157,208 @@ func advance_time(delta: float, rules, round_elapsed_seconds: float = -1.0,
 			actor.set_snake_stopped(snake_stopped)
 		# Only the two bosses have contact-first aborts inside their tick. Their
 		# optional shield flag preserves clocks/attacks without altering any phase.
-		var events: Dictionary = actor.advance_time(delta, rules, true) if protected_contact and actor.has_method("begin_fight") else actor.advance_time(delta, rules)
+		var is_boss: bool = actor.has_method("begin_fight")
+		var actor_factor: float = ability_status.factor(actor, is_boss)
+		var independent_factor: float = 0.5 if ability_status.time_slow else 1.0
+		var modified: bool = actor_factor != 1.0 or independent_factor != 1.0 or (not is_boss and actor.ability_defeated)
+		# Child statuses can outlive their owner's status and must keep their own
+		# clocks. A live context is also read by the ordinary child tick path.
+		var events: Dictionary
+		if modified:
+			events = actor.advance_ability_time(delta * actor_factor, delta * independent_factor, rules,
+				protected_contact, delta) if is_boss else actor.advance_ability_time(delta * actor_factor, delta * independent_factor, rules)
+		else:
+			events = actor.advance_time(delta, rules, true) if protected_contact and is_boss else actor.advance_time(delta, rules)
+		_projectile_times[actor.get_instance_id()] = float(_projectile_times.get(actor.get_instance_id(), 0.0)) + delta * independent_factor
+		if predator_active:
+			result["defeated"].append_array(resolve_predator_contact(rules.enemy_contact_cells()))
+			# Ordinary body contact has now been consumed by the predator. Active
+			# shots, laser/area hazards and boss bodies still decide lethality.
+			events["lethal"] = hits_snake(rules.enemy_contact_cells())
 		result["lethal"] = bool(result["lethal"]) or bool(events.get("lethal", false))
 		result["food_stolen"] = bool(result["food_stolen"]) or bool(events.get("food_stolen", false))
 		if bool(result["lethal"]) and not protected_contact:
+			_advancing = false
+			_retire_empty_defeated()
 			return result
 	# A newly appearing actor receives its complete warning after this slice.
+	_advancing = false
+	advance_effect_time(delta)
+	_retire_empty_defeated()
 	synchronize_round_time(round_elapsed_seconds if round_elapsed_seconds >= 0.0 else _round_elapsed + delta, rules)
+	return result
+
+
+func set_time_slow(active: bool) -> void:
+	ability_status.time_slow = active
+
+
+func set_predator(active: bool) -> void:
+	predator_active = active
+
+
+func advance_effect_time(seconds: float) -> void:
+	if not is_finite(seconds) or seconds <= 0.0: return
+	ability_status.advance(seconds)
+	var elapsed: float = seconds * (0.5 if ability_status.time_slow else 1.0)
+	for index in range(_detached_fields.size() - 1, -1, -1):
+		_detached_fields[index]["remaining"] = maxf(0.0, float(_detached_fields[index]["remaining"]) - elapsed)
+		if float(_detached_fields[index]["remaining"]) <= AbilityStatus.EPSILON:
+			_detached_fields.remove_at(index)
+	if not _advancing: _retire_empty_defeated()
+
+
+func apply_frost(center: Vector2i, radius: float, duration: float) -> int:
+	if not is_finite(duration) or duration <= 0.0: return 0
+	var affected: int = 0
+	for actor in actors:
+		if AbilityStatus.in_radius(_target_body(actor), center, radius):
+			ability_status.apply(actor, "frost", duration)
+			affected += 1
+		for unit: Dictionary in _children(actor):
+			if unit.get("phase", "") == "active" and AbilityStatus.in_radius([Vector2i(unit["cell"])], center, radius):
+				ability_status.apply(actor, "frost", duration, int(unit["id"]))
+				affected += 1
+	return affected
+
+
+func apply_shockwave(center: Vector2i, radius: float, duration: float) -> Dictionary:
+	var result: Dictionary = {"stunned": 0, "projectiles": 0, "destroyed_cells": []}
+	if not is_finite(duration) or duration <= 0.0: return result
+	for actor in actors:
+		if not actor.has_method("begin_fight") and AbilityStatus.in_radius(_target_body(actor), center, radius):
+			ability_status.apply(actor, "stun", duration)
+			_cancel_pending_attack(actor)
+			result["stunned"] += 1
+		for unit: Dictionary in _children(actor):
+			if unit.get("phase", "") == "active" and AbilityStatus.in_radius([Vector2i(unit["cell"])], center, radius):
+				ability_status.apply(actor, "stun", duration, int(unit["id"]))
+				result["stunned"] += 1
+		if "projectiles" in actor:
+			for index in range(actor.projectiles.size() - 1, -1, -1):
+				if AbilityStatus.in_radius([Vector2i(actor.projectiles[index]["cell"])], center, radius):
+					result["destroyed_cells"].append(actor.projectiles[index]["cell"])
+					actor.projectiles.remove_at(index)
+					result["projectiles"] += 1
+	return result
+
+
+func _children(actor) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if "creatures" in actor: result.assign(actor.creatures)
+	elif "summons" in actor: result.assign(actor.summons)
+	return result
+
+
+func _target_body(actor) -> Array[Vector2i]:
+	# A spawn silhouette is not yet an enemy; every actual body field counts,
+	# including the far end of a 2x4 chaser or any active boss segment.
+	if actor.phase in ["waiting", "warning", "spawn_warning", "finished", "defeated"]: return []
+	return actor.body_cells_at(actor.cell)
+
+
+func _cancel_pending_attack(actor) -> void:
+	if "effects" in actor:
+		for index in range(actor.effects.size() - 1, -1, -1):
+			if actor.effects[index].get("phase", "") == "warning": actor.effects.remove_at(index)
+	if "creatures" in actor:
+		for index in range(actor.creatures.size() - 1, -1, -1):
+			if actor.creatures[index].get("phase", "") == "warning": actor.creatures.remove_at(index)
+	if actor.phase == "attack_warning":
+		actor.attack_cells.clear()
+		if actor.has_method("_finish_attack"): actor._finish_attack()
+		elif actor.has_method("_finish_charge"): actor._finish_charge()
+		else:
+			actor.phase = "active"
+			actor.next_cell = actor.cell
+			if actor.enemy_id == "electric_beetle":
+				actor._attack_left = Balance.ELECTRIC_BEETLE_ATTACK_INTERVAL_SECONDS
+				actor.phase_left = Balance.ELECTRIC_BEETLE_STEP_SECONDS
+			elif actor.enemy_id == "projectile_hunter":
+				actor._attack_left = Balance.PROJECTILE_HUNTER_ATTACK_INTERVAL_SECONDS
+				actor.phase_left = Balance.PROJECTILE_HUNTER_STEP_SECONDS
+			elif actor.enemy_id == "poison": actor._activate(null)
+	elif actor.phase == "countdown":
+		# A bomb's fuse is an attack preparation, not an active explosion.
+		actor.phase_left = Balance.BOMB_COUNTDOWN_SECONDS
+	elif actor.phase == "teleport_warning":
+		actor.teleport_target = actor.NO_CELL
+		actor._activate(null)
+
+
+func resolve_predator_contact(surface_cells: Array[Vector2i]) -> Array[Dictionary]:
+	var defeated: Array[Dictionary] = []
+	if surface_cells.is_empty(): return defeated
+	for actor in actors:
+		for index in range(_children(actor).size() - 1, -1, -1):
+			var units: Array = actor.creatures if "creatures" in actor else actor.summons
+			var unit: Dictionary = units[index]
+			if unit.get("phase", "") == "active" and surface_cells.has(Vector2i(unit["cell"])):
+				defeated.append({"cell": unit["cell"], "enemy_id": "summon"})
+				units.remove_at(index)
+		if actor.has_method("begin_fight") or actor.ability_defeated: continue
+		var body: Array[Vector2i] = _target_body(actor)
+		var touching: bool = false
+		for spot: Vector2i in body:
+			if surface_cells.has(spot): touching = true; break
+		if not touching: continue
+		# Active laser, electrical and explosion areas survive their owner. Their
+		# cells are copied to independent effects before removing the body.
+		if actor.phase == "explosion" or (actor.phase == "attack_active" and actor.enemy_id in ["laser", "electric_beetle"]):
+			_detach_active_area(actor)
+		defeated.append({"cell": actor.cell, "enemy_id": actor.enemy_id})
+		_cancel_pending_attack(actor)
+		actor.ability_defeated = true
+		actor.cell = Vector2i(-1, -1)
+		actor.next_cell = actor.cell
+		actor.phase = "defeated"
+		actor.phase_left = 0.0
+	if not _advancing: _retire_empty_defeated()
+	return defeated
+
+
+func _retire_empty_defeated() -> void:
+	# Independent attacks keep their owner only for their finite remaining life.
+	# No live projectile is discarded and no invisible actor can respawn.
+	if not _detached_fields.is_empty(): return
+	for index in range(actors.size() - 1, -1, -1):
+		var actor = actors[index]
+		if actor.has_method("begin_fight") or not actor.ability_defeated: continue
+		var occupied: bool = false
+		for property in ["effects", "projectiles", "fake_apples", "creatures"]:
+			if property in actor and not actor.get(property).is_empty(): occupied = true; break
+		if occupied: continue
+		ability_status.forget(actor)
+		_projectile_times.erase(actor.get_instance_id())
+		actors.remove_at(index)
+		if enemy == actor: enemy = actors[0] if not actors.is_empty() else null
+
+
+func _detach_active_area(actor) -> void:
+	# Kept by the director because an ordinary bomb does not own effect fields.
+	for spot: Vector2i in actor.danger_cells():
+		_detached_fields.append({"cell": spot, "remaining": actor.phase_left,
+			"duration": actor.phase_left, "kind": "electric" if actor.enemy_id == "electric_beetle" else "laser" if actor.enemy_id == "laser" else "explosion", "phase": "active"})
+
+
+var _detached_fields: Array[Dictionary] = []
+
+
+func danger_cells() -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	for actor in actors:
+		for spot: Vector2i in actor.danger_cells():
+			if not result.has(spot): result.append(spot)
+	for field: Dictionary in _detached_fields:
+		if not result.has(field["cell"]): result.append(field["cell"])
 	return result
 
 func hits_snake(cells: Array[Vector2i]) -> bool:
 	for actor in actors:
 		if actor.hits_snake(cells):
 			return true
+	for field: Dictionary in _detached_fields:
+		if cells.has(Vector2i(field["cell"])): return true
 	return false
 
 func status_at(head: Vector2i) -> Dictionary:
@@ -179,12 +387,26 @@ func reserved_cells() -> Array[Vector2i]:
 		for spot in actor.reserved_cells():
 			if spot not in result:
 				result.append(spot)
+	for field: Dictionary in _detached_fields:
+		if not result.has(field["cell"]): result.append(field["cell"])
 	return result
 
 func snapshot() -> Dictionary:
 	var snapshots: Array[Dictionary] = []
 	for actor in actors:
-		snapshots.append(actor.snapshot())
+		var state: Dictionary = actor.snapshot()
+		state.merge(ability_status.flags(actor, actor.has_method("begin_fight")), true)
+		state["projectile_time"] = float(_projectile_times.get(actor.get_instance_id(), actor.time))
+		state["body_phase_left"] = actor.phase_left
+		for key in ["creatures", "summons"]:
+			for unit: Dictionary in state.get(key, []):
+				unit.merge(ability_status.flags(actor, false, int(unit["id"])), true)
+		if snapshots.is_empty():
+			state["effect_cells"] = state.get("effect_cells", []).duplicate(true)
+			state["effect_cells"].append_array(_detached_fields.duplicate(true))
+			for field: Dictionary in _detached_fields:
+				if not state["danger_cells"].has(field["cell"]): state["danger_cells"].append(field["cell"])
+		snapshots.append(state)
 	var empty_cells: Array[Vector2i] = []
 	var result: Dictionary = {"enemy_id": "", "phase": "waiting", "cell": Vector2i(-1,-1),
 		"next_cell": Vector2i(-1,-1), "heading": Vector2i.ZERO, "phase_left": 0.0,
@@ -196,14 +418,66 @@ func snapshot() -> Dictionary:
 	result["danger_cells"] = empty_cells.duplicate()
 	result["effect_cells"] = []
 	var boundary: float = INF
+	var detached: bool = false
 	for state in snapshots:
-		boundary = minf(boundary, float(state["phase_left"]))
+		if state.get("phase", "") == "defeated": detached = true
+		else: boundary = minf(boundary, float(state["phase_left"]))
 		for key in ["warning_cells", "danger_cells"]:
 			for spot in state.get(key, []):
 				if spot not in result[key]:
 					result[key].append(spot)
 		result["effect_cells"].append_array(state.get("effect_cells", []).duplicate(true))
+	for field: Dictionary in _detached_fields:
+		if not result["danger_cells"].has(field["cell"]): result["danger_cells"].append(field["cell"])
 	if _round in [7, 11] and not _reinforced:
 		boundary = minf(boundary, maxf(0.000000001, Balance.SECOND_ACTOR_AFTER_SECONDS - _round_elapsed))
-	result["phase_left"] = boundary if is_finite(boundary) else 0.0
+	result["phase_left"] = minf(boundary, next_effect_boundary()) if not detached and not ability_status.time_slow and ability_status.records.is_empty() else next_effect_boundary()
+	if not is_finite(float(result["phase_left"])): result["phase_left"] = 0.0
 	return result
+
+
+func _deadline(current: float, seconds: float, factor: float) -> float:
+	return minf(current, maxf(AbilityStatus.EPSILON, seconds) / factor) if seconds > 0.0 and factor > 0.0 else current
+
+
+func next_effect_boundary() -> float:
+	var boundary: float = ability_status.next_boundary()
+	var independent: float = 0.5 if ability_status.time_slow else 1.0
+	for actor in actors:
+		var factor: float = ability_status.factor(actor, actor.has_method("begin_fight"))
+		if not actor.has_method("begin_fight") and actor.ability_defeated: factor = 0.0
+		if actor.has_method("begin_fight"):
+			if actor.phase in ["waiting", "spawn_warning"]:
+				boundary = _deadline(boundary, actor._spawn_left, factor)
+			elif actor.phase == "retreating":
+				boundary = _deadline(boundary, actor._retreat_left, factor)
+			elif actor.phase == "active":
+				if "_head_left" in actor:
+					boundary = _deadline(boundary, actor._core_left, factor)
+					for remaining: float in actor._head_left: boundary = _deadline(boundary, remaining, factor)
+				else: boundary = _deadline(boundary, actor._move_left, factor)
+		else:
+			boundary = _deadline(boundary, actor.phase_left, independent if actor.phase in ["attack_active", "explosion"] else factor)
+		for property in ["_attack_left", "_field_left", "_relocate_left", "_summon_left", "_create_left", "_laser_left", "_block_left"]:
+			if property in actor and actor.phase == "active": boundary = _deadline(boundary, float(actor.get(property)), factor)
+		for effect: Dictionary in actor.get("effects") if "effects" in actor else []:
+			boundary = _deadline(boundary, float(effect.get("remaining", 0.0)), factor if effect.get("phase", "") == "warning" else independent)
+		for shot: Dictionary in actor.get("projectiles") if "projectiles" in actor else []:
+			boundary = _deadline(boundary, float(shot.get("remaining", 0.0)), independent)
+		for unit: Dictionary in _children(actor):
+			var unit_factor: float = ability_status.factor(actor, false, int(unit["id"]))
+			boundary = _deadline(boundary, float(unit.get("remaining", 0.0)), unit_factor)
+			if unit.get("phase", "") == "active": boundary = _deadline(boundary, float(unit.get("move_left", 0.0)), unit_factor)
+		for attack: Dictionary in actor.get("attacks") if "attacks" in actor else []:
+			boundary = _deadline(boundary, float(attack.get("remaining", 0.0)), factor if attack.get("phase", "") == "warning" else independent)
+			if attack.get("phase", "") == "active" and int(attack.get("shots_left", 0)) > 0:
+				boundary = _deadline(boundary, float(attack.get("volley_left", 0.0)), factor)
+			if attack.get("phase", "") == "active" and not attack.get("blocks", []).is_empty():
+				boundary = _deadline(boundary, float(attack.get("block_left", 0.0)), independent)
+		if actor.has_method("begin_fight") and actor.boss_phase < 3:
+			boundary = _deadline(boundary, (20.0 if actor.boss_phase == 1 else 40.0) - actor.round_elapsed_seconds, 1.0)
+	for field: Dictionary in _detached_fields:
+		boundary = _deadline(boundary, float(field["remaining"]), independent)
+	if _round in [7, 11] and not _reinforced:
+		boundary = _deadline(boundary, Balance.SECOND_ACTOR_AFTER_SECONDS - _round_elapsed, 1.0)
+	return boundary

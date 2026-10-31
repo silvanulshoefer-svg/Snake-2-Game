@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SnakePowerUpDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rewind"
+display_name = "Rückspulung"
+description = "Folgt rückwärts dem echten Schlangenweg, ohne Guthaben oder Ladungen zurückzusetzen."
+rarity = "epic"
+price = 12
+max_level = 3
+permanent = true
+consumable = true
+activation_key = 4
+icon_glyph = "R"
+charge_scope = "round"
+level_prices = Array[int]([12, 17, 23])
+level_charges = Array[int]([1, 1, 1])
+level_descriptions = PackedStringArray("Taste 4: einmal pro Runde 3 Rasterfelder entlang des gespeicherten Weges zurückspulen. Nur sichere Ziele verbrauchen eine Ladung.", "Taste 4: einmal pro Runde 5 Rasterfelder entlang des gespeicherten Weges zurückspulen. Äpfel und verbrauchte Ladungen bleiben unverändert.", "Taste 4: einmal pro Runde 8 Rasterfelder entlang des gespeicherten Weges zurückspulen. Wandportale und Grabzustände werden berücksichtigt.")
+level_effects = Array[Dictionary]([{"distance": 3, "duration": 0.21, "step_seconds": 0.07}, {"distance": 5, "duration": 0.35, "step_seconds": 0.07}, {"distance": 8, "duration": 0.56, "step_seconds": 0.07}])

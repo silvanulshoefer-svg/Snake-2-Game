@@ -15,7 +15,89 @@ Checkbox nur bei `Abgeschlossen` setzen. Prioritäten sind nicht überliefert un
 
 Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ursprünglichen Abschlusskriterien. Frühere Status `Erledigt` werden zu `Abgeschlossen`; `Offen` wird nach dem tatsächlichen Teilstand eingeordnet. Historische Basisaufgaben gelten nicht als aktuelle Endabnahme. Unentschiedene Funktionsbereiche am Ende sind ausdrücklich kein aktiver Umsetzungsauftrag.
 
+## 0. Aktueller Auftrag: Sieben Fähigkeiten und feste Fähigkeitenleiste
+
+### ABIL-01 – Daten, Stufen und Shopintegration
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Sieben freigegebene Resources und zentrale Tasten-/Effektdaten in die bestehende Besitz-, Preis- und Shopverwaltung integrieren.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** Preise, Stufen und Seltenheiten stimmen exakt. Angebote sind fest und eindeutig; Ladungen, Abklingzeiten und der Phönixverbrauch bei Upgrades werden korrekt verwaltet. Bestehende Produkte und Glück bleiben erhalten.
+- **Tests / Probleme / nächster Schritt:** 35 neue Inventarfälle erfolgreich. Geprüft wurden die exakte Liste mit zwölf Produkten, alle 21 neuen Grundpreise, Stufen, dynamische Rundenpreise, drei feste und eindeutige Angebote, Maximalstufen, Kaufprüfungen des Guthabens und Glückprofile. Frost und Schockwelle können durch eine bewusste zweite Aktivierung erneut verwendet werden; Zeitlupe ist erst 20 Sekunden nach Effektende wieder verfügbar. Phönix-Upgrades erhalten den Verbrauch bereits genutzter Leben. Finale Gesamtsuite: 1330 erfolgreich, 0 fehlgeschlagen, 61 Suiten, Exit 0.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ABIL-02 – Frost, Zeitlupe, Schockwelle und Raubtier
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Gegnerstatus und selektive Uhren implementieren; Projektile/aktive Felder von Körpern und Angriffsvorbereitungen trennen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** Normale Gegner lassen sich einfrieren und betäuben. Der Bossfaktor 0,75, der Zeitlupenfaktor 0,5 und ihre Kombinationen gelten exakt. Zerstörbare Projektile werden entfernt, aktive Gefahren bleiben bestehen. Raubtier wirkt nur auf normale Gegnerkörper an der Oberfläche.
+- **Tests / Probleme / nächster Schritt:** 25 neue Gegnerfälle erfolgreich; zuvor wurden 218 bestehende Domainfälle für Gegner und Bosse separat erfolgreich geprüft. Der finale Gesamtlauf mit 1330 erfolgreichen und 0 fehlgeschlagenen Fällen enthält auch diese Regressionen. Geprüft wurden Frost, Betäubung, 25 % Bossverlangsamung, 50 % Zeitlupe, Kombinationen, aktive Projektile und Felder, unterbrochene Warnungen, beschworene Gegner sowie das Entfernen normaler Gegnerkörper. Bereits vorhandene zeitlich begrenzte Gefahren bleiben erhalten, ohne ihren Erzeuger erneut erscheinen zu lassen. Leere Verweise auf Erzeuger und Statuszustände werden entfernt.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ABIL-03 – Rückspulung und Phönix
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Begrenzten tatsächlichen Bewegungsverlauf und sichere Wiederherstellung der kompletten Schlange integrieren.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** Rückspulung über 3/5/8 Schritte berücksichtigt Portale, Graben, Wachstum und sichere Ziele. Länge, Guthaben und Ladungen werden nicht zurückgesetzt. Der Schild hat Vorrang vor Phönix. Wiederbelebung erfolgt sicher; der Verbrauch gilt für den gesamten Durchlauf. Die Schutzdauer beträgt je Stufe 0,15/0,15/5 Sekunden.
+- **Tests / Probleme / nächster Schritt:** 14 neue Domainfälle zum Bewegungsverlauf sowie die entsprechenden Prüfungen innerhalb der 36 Main-Fälle erfolgreich. Geprüft wurden exakt 3/5/8 Rückschritte mit 0,07 Sekunden je Schritt, Portale, Wachstum, vollständige Körperlänge, sichere Ersatzziele und abgewiesene Ziele. Unterirdische Zustände erstatten weder Nutzungen noch Zeit; Graben darf während der Rückspulung ablaufen. Phönix rettet nach Wand-, Selbst- und Gegnerkontakt; der Schild wird zuerst verwendet. Schutzzeiten von 0,15/0,15/5 Sekunden, legal frei werdende Schwanzzellen und sichere vollständige Körperzustände wurden geprüft. Danach gelten wieder die normalen tödlichen Kollisionen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ABIL-04 – Doppelgänger und eindeutige Apfelentnahme
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Unabhängige Geisterschlange mit begrenzter rasterbasierter Wegfindung und sichtbarer Bewegung implementieren.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** Die Lebensdauer beträgt 8/12/18 Sekunden; auf Stufe 3 gilt der Geschwindigkeitsfaktor 1,25. Die Geisterschlange meidet Gefahren, Wände und ihren Körper. Echte normale beziehungsweise goldene Äpfel schreiben genau einmal 1 beziehungsweise 5 Guthabenäpfel gut, ohne Wachstum auszulösen. Konflikte mit Magnet und Fake-Äpfeln werden verhindert.
+- **Tests / Probleme / nächster Schritt:** 19 neue Domainfälle zum Doppelgänger sowie entsprechende Main-Fälle erfolgreich. Geprüft wurden Breitensuche, Gefahren, eigener Körper, fehlende Wege, 8/12/18 Sekunden Lebensdauer und 25 % zusätzliches Tempo. Weitere Prüfungen betreffen 1/5 Guthabenäpfel ohne Wachstum, das Token der echten Apfelgeneration, Magnetreservierung, ausgeschlossene Fake-Entnahme sowie Tod und Ende des Helfers ohne Erstattung. Ein neuer Main-Fall sichert den Rundenschluss gegenüber einer gleichzeitigen Apfelaufnahme durch den Doppelgänger ab. Die Wegfindung läuft nur bei begrenzten Rasterschritten; es entstehen keine Nodes pro Effekt.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ABIL-05 – Fähigkeitenleiste, Eingaben und Animationen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Feste Slots 1–7, passiven Phönix und Shift ausschliesslich für Graben integrieren. Begrenzte eigene Effekte und die Geisterdarstellung funktionieren in sechs Welten.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** Gesperrte und aktive Slots, Stufen, Ladungen und Abklingzeiten sind sichtbar; kein Spielfeld wird verdeckt. Kompakte und breite Formate, beide Bosse, Pause und die Eingabesperren in Menüs sind geprüft.
+- **Tests / Probleme / nächster Schritt:** 8 neue Präsentationsfälle und 114 bestehende Darstellungsfälle erfolgreich. Die nativen Prüfungen ergaben 745 erfolgreiche und 0 fehlgeschlagene Kontrollen mit 24 Art-Bildern sowie 5340 erfolgreiche und 0 fehlgeschlagene Kontrollen mit 46 Main-Bildern. Codex hat alle 70 Bilder tatsächlich gesichtet; der Root-Agent zusätzlich zwei Main-Bildatlanten. Geprüft wurden sechs Welten, die Auflösungen 640 × 576, 1280 × 720 und 2560 × 1080, beide Bosse, vier Grabenstufen, Textbreiten und pixelgleiche Pause. Der tatsächliche aktive Doppelgänger bleibt auch mit `fade = 0` sichtbar; sanftes Auflösen und Rückspulung durch Portale sind geprüft. Der Fortschrittsbalken der Seitenleiste wurde um einen Pixel korrigiert; die 22 bestehenden Fälle waren danach erneut erfolgreich.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ABIL-06 – Regression, Performance und Dokumentationsabschluss
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Neue Domain-/Main-/Präsentationsfälle und bestehende Regression ausführen, native Bilder und begrenzte Leistungsproben dokumentieren.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** Tatsächliche Befehle, Ergebnisse, Grenzen und Fehlversuche sind belegt; der Schutzvergleich umfasst 335 Dateien. TODO, JOURNAL, README, ROADMAP, SHOP, GRAPHICS und TESTING sind aktuell. Die neue ActiveArt-Selbsthaltung ist beseitigt; im finalen Gesamtlauf bleiben ausschliesslich die bekannten Shutdownwarnungen bestehen. Keine Gitveröffentlichung.
+- **Tests / Probleme / nächster Schritt:** Gesamtlauf: 1330 erfolgreich, 0 fehlgeschlagen, 61 Suiten, Exit 0; davon 137 neue und 1193 bisherige Fälle. Die 18 erwarteten SQL-/Config-Negativdiagnosen und der bekannte SHOP-06-Shutdownbefund bleiben bestehen; keine Script- oder Parserfehler. Der konstante Einheitskreis beseitigt die zusätzliche ActiveArt-Ressource: final wieder 7 ObjectDB-Instanzen und 4 Resources statt 8/5. Native Prüfungen: 745/0 und 5340/0; die Leistungsprobe unter normalen Bedingungen ergab 576/0. Alle 70 PNG-Bilder wurden gesichtet. Bei 96 Segmenten mit Frost, Zeitlupe, Raubtier und Doppelgänger lag der Mittelwert bei rund 16,66 ms; im Extremfall mit zwölf Effekten und 480 Segmenten bei rund 24,66 ms. Daraus folgt keine FPS- oder Langzeitgarantie. Das Audit umfasst 335 Ausgangsdateien, 303 geschützte Dateien, 29 neue Pfade, 143 UIDs und 160 TODO-IDs. Der bisherige Journalinhalt, 298 eingefrorene Produkt- und Testhashes, HEAD und Index sind erhalten. Vollständige Nachweise, Fehlversuche und die manuelle Checkliste stehen in godot/TESTING.md; ABIL-07 bleibt separat offen. Keine Gitveröffentlichung.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ABIL-07 – Neue Fähigkeiten menschlich beurteilen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Spielgefühl, Tasten/Leiste, Legendär-/Rückspuleffekte und Zusammenspiel auf eigener Umgebung beurteilen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet.
+- **Abschlusskriterien:** Tatsächliche Rückmeldung dokumentiert; keine unbekannten Personen, Geräte oder Methoden erfinden.
+- **Tests / Probleme / nächster Schritt:** Nutzerfreigabe vom 31.10.2026 durch «commit push and merge» gemäss AGENTS.md: aktueller Stand geprüft und zufrieden. Keine konkreten Testmethoden, Geräte, Prüfdauer oder Personen genannt. Die allgemeine Abnahme ist dokumentiert; einzelne nicht nachgewiesene Methoden der [manuellen Checkliste](godot/TESTING.md#offene-menschliche-prüfung--abil-07-nicht-zugeordnet) bleiben als solche offen. Veröffentlichung separat unter GIT-16.
+- **GitHub Issue:** Keiner verknüpft.
+
 ## Aktuelle Veröffentlichung
+
+### GIT-16 – Sieben Fähigkeiten und feste Leiste veröffentlichen
+
+- [ ] **Status:** In Bearbeitung
+- **Beschreibung:** Den ausdrücklich freigegebenen Stand der sieben Fähigkeiten samt Leiste, Tests und Dokumentation committen, pushen und nach main mergen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Gitprüfung, Ausführung und Dokumentation durch Codex.
+- **Abschlusskriterien:** Freigegebenen Umfang unverändert veröffentlichen; erwarteten PR-Head und Mergefähigkeit prüfen, normales Merge ausführen, lokalen main abgleichen und sauberen Gitstatus sowie Remote-Synchronität nachweisen.
+- **Tests / Probleme / nächster Schritt:** Vorhandener finaler Gesamtlauf 1330/0 in 61 Suiten, Exit 0. Erneuter Schutzvergleich: 298 getestete Produkt-/Testdateien unverändert, 303 geschützte Ausgangsdateien unverändert. Neun zwischenzeitlich auf Namen mit Zusatz «2» umbenannte Dateien ohne Inhaltsänderung auf ihre erwarteten Pfade zurückgeführt. Allgemeine menschliche Freigabe unter ABIL-07. Keine neuen umfangreichen Tests oder Produktänderungen; bekannte SHOP-06- und Extremleistungsgrenzen bleiben dokumentiert. Commit, Push, PR und Merge werden jetzt ausgeführt.
+- **GitHub Issue:** Keiner verknüpft.
 
 ### GIT-15 – Dynamische Preise und Graben samt Balancing veröffentlichen
 

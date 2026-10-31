@@ -30,7 +30,7 @@ func _activate(rules) -> void:
 func advance_time(delta: float, rules) -> Dictionary:
 	if not is_finite(delta) or delta <= 0.0:
 		return {"lethal": false, "food_stolen": false}
-	var swept_hit: bool = _tick_projectiles(delta, rules)
+	var swept_hit: bool = _tick_projectiles(_independent_delta(delta), rules)
 	var result: Dictionary = super.advance_time(delta, rules)
 	result["lethal"] = bool(result["lethal"]) or swept_hit
 	return result

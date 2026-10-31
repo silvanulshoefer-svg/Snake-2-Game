@@ -14,6 +14,7 @@ const AnimationArt = preload("res://scripts/presentation/enemy_animation_art.gd"
 const BossArt = preload("res://scripts/presentation/machine_worm_art.gd")
 const WormBalance = preload("res://scripts/enemies/boss_balance.gd")
 const HydraArt = preload("res://scripts/presentation/chaos_hydra_art.gd")
+const AbilityArt = preload("res://scripts/presentation/active_ability_art.gd")
 const WARNING := Color("f8d181")
 const DANGER := Color("ff8c91")
 const FRIENDLY := Color("8de2cd")
@@ -112,6 +113,8 @@ var _boss_finish: Dictionary = {}
 var _hydra_turns: Dictionary = {}
 var _hydra_phase: int = 0
 var _hydra_phase_age: float = 60.0
+var _ability_ice: Dictionary = {}
+var _thaw_events: Array[Dictionary] = []
 const LONG_CHASER_BOUNDS := Rect2(-53.0, -25.0, 106.0, 50.0)
 
 
@@ -123,6 +126,7 @@ func _init() -> void:
 func present(snapshot: Dictionary, background_id: String) -> void:
 	_boss_finish.clear()
 	_snapshot = snapshot.duplicate(true)
+	_synchronize_ability_ice()
 	_background_id = background_id
 	_appearance = Catalog.appearance(String(snapshot.get("enemy_id", "")), background_id)
 	var hydra: Dictionary = _hydra_state()
@@ -158,6 +162,8 @@ func clear() -> void:
 	_hydra_turns.clear()
 	_hydra_phase = 0
 	_hydra_phase_age = 60.0
+	_ability_ice.clear()
+	_thaw_events.clear()
 	queue_redraw()
 
 
@@ -301,13 +307,18 @@ func _process(delta: float) -> void:
 		return
 	_animations.advance(delta)
 	_motion.advance(delta)
+	for index in range(_thaw_events.size() - 1, -1, -1):
+		_thaw_events[index].age += delta
+		if float(_thaw_events[index].age) >= 0.6: _thaw_events.remove_at(index)
 	if not _hydra_state().is_empty():
-		_hydra_phase_age = minf(60.0, _hydra_phase_age + delta)
+		var factor: float = float(_hydra_state().get("ability_speed", 1.0))
+		_hydra_phase_age = minf(60.0, _hydra_phase_age + delta * factor)
 		for turn in _hydra_turns.values():
-			turn.age = minf(HydraArt.TURN_SECONDS, float(turn.age) + delta)
-	_boss_phase_age = minf(60.0, _boss_phase_age + delta)
+			turn.age = minf(HydraArt.TURN_SECONDS, float(turn.age) + delta * factor)
+	var boss_factor: float = float(_boss_state().get("ability_speed", 1.0))
+	_boss_phase_age = minf(60.0, _boss_phase_age + delta * boss_factor)
 	for turn in _boss_turns.values():
-		turn.age = minf(BossArt.TURN_SECONDS, float(turn.age) + delta)
+		turn.age = minf(BossArt.TURN_SECONDS, float(turn.age) + delta * boss_factor)
 	if not _boss_finish.is_empty():
 		_boss_finish.age += delta
 		_snapshot["finish_progress"] = clampf(float(_boss_finish.age) / float(_boss_finish.duration), 0.0, 1.0)
@@ -448,7 +459,7 @@ func _synchronize_motion() -> void:
 		var owner: String = Timeline.actor_key(state, index)
 		var shots: Array = state.get("projectiles", [])
 		var keys: Array[String] = _motion.projectile_keys(owner, shots,
-			float(state.get("time", 0.0)), Balance.PROJECTILE_STEP_SECONDS)
+			float(state.get("projectile_time", state.get("time", 0.0))), Balance.PROJECTILE_STEP_SECONDS)
 		for shot_index in range(shots.size()):
 			var shot: Dictionary = shots[shot_index]
 			var cell: Vector2i = shot.get("cell", Vector2i(-1, -1))
@@ -458,6 +469,7 @@ func _synchronize_motion() -> void:
 				Layout.cell_center(cell), _cell_rect(cell), Vector2(direction).angle(),
 				Balance.PROJECTILE_STEP_SECONDS, state)
 			source["clocked"] = state.has("time") and shot.has("remaining")
+			source["time"] = float(state.get("projectile_time", state.get("time", 0.0)))
 			source["progress"] = clampf(1.0 - float(shot.get("remaining", Balance.PROJECTILE_STEP_SECONDS)) / Balance.PROJECTILE_STEP_SECONDS, 0.0, 1.0)
 			sources.append(source)
 			_projectile_visuals.append({"key": keys[shot_index], "cell": cell, "heading": direction})
@@ -498,6 +510,8 @@ func _synchronize_motion() -> void:
 			var heading: Vector2i = unit.get("heading", Vector2i.RIGHT)
 			var source: Dictionary = _motion_source(String(region.visual_key), String(region.visual_key),
 				region.cell, (region.rect as Rect2).get_center(), region.rect, Vector2(heading).angle(), duration, state)
+			if kind == "projectile": source["time"] = float(state.get("projectile_time", state.get("time", 0.0)))
+			elif unit.has("ability_speed"): source["time"] = float(unit.get("time", state.get("time", 0.0)))
 			var has_clock: bool = unit.has("move_left") or unit.has("move_progress") or (kind == "projectile" and unit.has("remaining"))
 			source["clocked"] = has_clock and state.has("time")
 			var left: float = float(unit.get("move_left", unit.get("remaining", duration))) if kind == "projectile" else float(unit.get("move_left", duration))
@@ -694,12 +708,14 @@ func _draw() -> void:
 	var hydra: Dictionary = _hydra_state()
 	if not hydra.is_empty():
 		var regions: Array[Dictionary] = geometry_snapshot()
-		HydraArt.draw_boss(self, hydra, _appearance, seconds, regions, _hydra_phase_age)
+		HydraArt.draw_boss(self, hydra, _appearance, float(hydra.get("time", seconds)) if hydra.has("ability_speed") else seconds, regions, _hydra_phase_age)
+		_draw_boss_ability_status(regions, hydra)
 		return
 	var boss: Dictionary = _boss_state()
 	if not boss.is_empty():
 		var regions: Array[Dictionary] = geometry_snapshot()
-		BossArt.draw_boss(self, boss, _appearance, seconds, regions, _boss_phase_age)
+		BossArt.draw_boss(self, boss, _appearance, float(boss.get("time", seconds)) if boss.has("ability_speed") else seconds, regions, _boss_phase_age)
+		_draw_boss_ability_status(regions, boss)
 		return
 	var pulse: float = 0.5 + 0.5 * sin(seconds * 7.0)
 	var states: Array[Dictionary] = _actor_snapshots()
@@ -727,13 +743,17 @@ func _draw() -> void:
 			"creature":
 				var creature_region: Dictionary = region.duplicate(true)
 				creature_region["animation"] = _animations.sample(region.state, String(region.visual_key))
-				EndgameArt.draw_creature(self, creature_region, _appearance, seconds)
+				EndgameArt.draw_creature(self, creature_region, _appearance, float(region.state.get("time", seconds)) if region.state.has("ability_speed") else seconds)
+				AbilityArt.draw_enemy_status(self, region.get("visual_rect", rect), region.state, seconds)
 			"actor":
 				var state: Dictionary = region["state"]
 				var phase: String = String(state.get("phase", "waiting"))
 				var enemy_id: String = String(state.get("enemy_id", ""))
 				var urgent: bool = phase == "countdown" and bool(state.get("urgent", false))
 				_draw_animated_actor(region)
+				if enemy_id == "shadow_snake":
+					for cell in state.get("segments", []): AbilityArt.draw_enemy_status(self, _cell_rect(cell), state, seconds)
+				else: AbilityArt.draw_enemy_status(self, region.get("visual_rect", region.body_rect), state, seconds)
 				if enemy_id == "shadow_snake":
 					continue
 				if enemy_id == "thief":
@@ -748,6 +768,7 @@ func _draw() -> void:
 					draw_set_transform(Vector2.ZERO)
 	for event in _animations.events:
 		AnimationArt.draw_event(self, event, _appearance)
+	AbilityArt.draw(self, Layout.BOARD_RECT.get_center(), 0.0, {}, _thaw_events, seconds)
 
 
 func animated_actor_geometry(region: Dictionary) -> Dictionary:
@@ -830,11 +851,34 @@ func _draw_animated_actor(region: Dictionary) -> void:
 		return
 	draw_set_transform(pose.center, float(pose.angle), Vector2.ONE * float(pose.scale))
 	if region.long_chaser:
-		_draw_long_chaser(String(_appearance.design), _animations.seconds * float(pose.motion.speed) / 6.0)
-		AnimationArt.draw_actor(self, enemy_id, _appearance, _animations.seconds, state, pose.motion)
+		_draw_long_chaser(String(_appearance.design), float(pose.motion.seconds) * float(pose.motion.speed) / 6.0)
+		AnimationArt.draw_actor(self, enemy_id, _appearance, float(pose.motion.seconds), state, pose.motion)
 	else:
-		_draw_actor(String(_appearance.design), _animations.seconds, state)
+		_draw_actor(String(_appearance.design), float(pose.motion.seconds), state)
 	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_boss_ability_status(regions: Array[Dictionary], state: Dictionary) -> void:
+	for region in regions:
+		if String(region.get("kind", "")) == "actor": AbilityArt.draw_enemy_status(self, region.get("visual_rect", region.rect), state, _animations.seconds)
+	AbilityArt.draw(self, Layout.BOARD_RECT.get_center(), 0.0, {}, _thaw_events, _animations.seconds)
+
+
+func _synchronize_ability_ice() -> void:
+	var next: Dictionary = {}
+	for index in range(_actor_snapshots().size()):
+		var actor: Dictionary = _actor_snapshots()[index]
+		var key: String = Timeline.actor_key(actor, index)
+		if bool(actor.get("ability_frozen", false)) or bool(actor.get("ability_frosted", false)):
+			next[key] = _body_rect(actor).get_center()
+		for creature in actor.get("creatures", []):
+			if bool(creature.get("ability_frozen", false)):
+				next[Timeline.creature_key(key, creature)] = Layout.cell_center(creature.cell)
+	for key in _ability_ice:
+		if not next.has(key):
+			_thaw_events.append({"kind": "thaw", "center": _ability_ice[key], "age": 0.0, "duration": 0.6})
+			while _thaw_events.size() > AbilityArt.MAX_EVENTS: _thaw_events.pop_front()
+	_ability_ice = next
 
 
 func _apply_shadow_pose(state: Dictionary, key: String) -> void:
@@ -914,6 +958,11 @@ func _draw_effect(region: Dictionary, pulse: float) -> void:
 	var rect: Rect2 = region["rect"]
 	var center: Vector2 = rect.get_center()
 	var kind: String = String(region.get("effect_kind", ""))
+	if kind in ["electric", "laser", "explosion"]:
+		var detached := {"enemy_id": "electric_beetle" if kind == "electric" else "laser" if kind == "laser" else "bomb", "phase": "attack_active" if kind != "explosion" else "explosion", "attack_axis": region.get("axis", Vector2i.RIGHT), "attack_cells": [region.get("cell", Vector2i.ZERO)]}
+		_draw_attack_mark(rect, region.get("cell", Vector2i.ZERO), true, pulse, detached)
+		if kind == "explosion": _draw_danger(rect, true, pulse)
+		return
 	if kind in ["projectile", "fake_apple"]:
 		LateArt.draw_effect(self, region, pulse, _appearance, _animations.seconds)
 		AnimationArt.draw_effect(self, region, _appearance, _animations.seconds)

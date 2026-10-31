@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SnakePowerUpDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"phoenix"
+display_name = "Phönix"
+description = "Belebt nach einem tödlichen Treffer an einem sicheren Ort wieder."
+rarity = "legendary"
+price = 20
+max_level = 3
+permanent = true
+consumable = true
+icon_glyph = "P"
+charge_scope = "run"
+level_prices = Array[int]([20, 28, 38])
+level_charges = Array[int]([1, 2, 2])
+level_descriptions = PackedStringArray("Passiv: eine sichere Wiederbelebung pro Durchlauf. Schutzschild hat Vorrang; eine kurze technische Schutzphase verhindert Doppeltreffer.", "Passiv: maximal zwei sichere Wiederbelebungen pro Durchlauf. Bereits verbrauchte Wiederbelebungen bleiben verbraucht.", "Passiv: maximal zwei Wiederbelebungen pro Durchlauf und jeweils 5 Sekunden Unverwundbarkeit danach. Verbrauchte Ladungen werden nicht erstattet.")
+level_effects = Array[Dictionary]([{"duration": 0.15}, {"duration": 0.15}, {"duration": 5.0}])

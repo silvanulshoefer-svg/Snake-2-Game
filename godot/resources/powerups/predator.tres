@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SnakePowerUpDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"predator"
+display_name = "Raubtier"
+description = "Besiegt bei Berührung normale Gegner. Bosse, Projektile und Gefahren bleiben tödlich."
+rarity = "legendary"
+price = 19
+max_level = 3
+permanent = true
+consumable = true
+activation_key = 5
+icon_glyph = "A"
+charge_scope = "round"
+level_prices = Array[int]([19, 27, 36])
+level_charges = Array[int]([1, 1, 1])
+level_descriptions = PackedStringArray("Taste 5: einmal pro Runde 3 Sekunden Raubtiermodus. Normale Gegner durch Oberflächenkontakt besiegen; Gefahren und Bosse bleiben tödlich.", "Taste 5: einmal pro Runde 5 Sekunden Raubtiermodus. Mehrere normale Gegner möglich; ihre bereits aktiven Projektile bleiben bestehen.", "Taste 5: einmal pro Runde 8 Sekunden Raubtiermodus. Kein Schutz vor Wänden, Selbstkontakt, Projektilen, Gefahren oder Bossen.")
+level_effects = Array[Dictionary]([{"duration": 3.0}, {"duration": 5.0}, {"duration": 8.0}])

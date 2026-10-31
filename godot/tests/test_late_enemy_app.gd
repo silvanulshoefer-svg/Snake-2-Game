@@ -296,6 +296,10 @@ func test_shadow_apple_is_replaced_without_player_credit_or_double_theft() -> vo
 	actor.set_player_step_seconds(app.step_seconds())
 	app.rules.food = Vector2i(7, 4)
 	actor._activate(app.rules)
+	# Replacement food uses the real shared RNG. Seed this theft-only fixture
+	# so the new apple cannot coincidentally appear in the player's same-step
+	# destination and legitimately award a separate normal pickup.
+	app.rules._random.seed = 0
 	app.advance(app.step_seconds())
 	_expect(actor.segments.size() == 6 and actor.segments[0] == Vector2i(7, 4), "The real controller must let the enemy Snake eat and grow one segment.")
 	_expect(app.rules.food != Vector2i(7, 4) and not actor.segments.has(app.rules.food), "The stolen apple is replaced on a free cell outside the enemy's complete body.")

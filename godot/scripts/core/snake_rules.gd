@@ -16,6 +16,7 @@ var phase: int = Phase.MENU
 var food: Vector2i = Vector2i(-1, -1)
 var food_golden: bool = false
 var food_in_flight: bool = false
+var food_generation: int = 0
 var golden_chance: float = 0.0
 var segment_underground: Array[bool] = []
 var _pending_growth: int = 0
@@ -62,6 +63,10 @@ func clear_turns() -> void:
 func queued_turns() -> Array[Vector2i]:
 	return _turn_queue.duplicate()
 
+
+func pending_growth_count() -> int:
+	return _pending_growth
+
 func shrink_tail(amount: int) -> int:
 	# Enemy penalties remove only existing tail segments. Scores and accepted
 	# future turns still describe the same run and must not be rewritten.
@@ -91,13 +96,18 @@ func step(allow_turn: bool = true, abilities: Dictionary = {}) -> Dictionary:
 	if portal:
 		next = Vector2i(posmod(next.x, board.columns), posmod(next.y, board.rows))
 	result["to"] = next
+	if not board.contains(next) and bool(abilities.get("wall_protection", false)):
+		snake.direction = previous_direction
+		clear_turns()
+		return {"wall_blocked": true, "portal_used": false}
 	var underground: bool = bool(abilities.get("underground", false))
 	var eating: bool = next == food and not food_in_flight and not underground
 	var growing: bool = eating or _pending_growth > 0
 	var occupied: Array[Vector2i] = snake.cells.duplicate()
 	if not growing:
 		occupied.pop_back()
-	if board.contains(next) and occupied.has(next) and bool(abilities.get("self_protection", false)) and not underground:
+	var protected_self: bool = (bool(abilities.get("self_protection", false)) and not underground) or bool(abilities.get("revival_protection", false))
+	if board.contains(next) and occupied.has(next) and protected_self:
 		# Reject the invalid step, never overlap body segments or shrink the snake.
 		# Restore a controllable pose and discard the now-invalid queued chain.
 		snake.direction = previous_direction
@@ -139,6 +149,7 @@ func place_food(candidates: Array[Vector2i], new_apple: bool = false) -> void:
 	# Occupancy-only relocation preserves the existing apple's kind. Each actual
 	# spawn makes one independent decision, never one decision per power-up.
 	if new_apple and food != Vector2i(-1, -1):
+		food_generation += 1
 		food_golden = golden_chance > 0.0 and _random.randf() < clampf(golden_chance, 0.0, 1.0)
 
 
@@ -164,6 +175,19 @@ func collect_claimed_food() -> int:
 
 func cancel_food_flight() -> void:
 	food_in_flight = false
+
+
+func collect_ghost_food(cell: Vector2i, generation: int) -> int:
+	# The existing food/reservation is the single owner. The helper grants the
+	# normal currency/count reward, without player or helper growth.
+	if phase != Phase.RUNNING or food_in_flight or food != cell or not board.contains(cell) or generation != food_generation: return 0
+	var value: int = 5 if food_golden else 1
+	score += 1
+	food = Vector2i(-1, -1)
+	var occupied: Array[Vector2i] = snake.cells.duplicate()
+	occupied.append(cell)
+	place_food(board.free_cells(occupied), true)
+	return value
 
 
 func enemy_contact_cells() -> Array[Vector2i]:

@@ -147,6 +147,22 @@ func next_boundary() -> float:
 	return remaining_seconds if active and level == 4 and remaining_seconds > EPSILON else INF
 
 
+func restore_depth_pose(restored: Array[bool], cells: Array[Vector2i]) -> void:
+	# Rewind restores physical depth only, never spent uses or elapsed budgets.
+	# An expired dig cannot be resurrected by restoring an old position.
+	var keep_active: bool = active and not restored.is_empty() and restored[0]
+	if active and not keep_active: _emerge(cells[0])
+	active = keep_active
+	depths.assign(restored)
+	_ensure_length(cells.size())
+	if not depths.is_empty(): depths[0] = keep_active
+	previous_depths.assign(depths)
+	_version += 1
+	_versions.fill(_version)
+	available = remaining_uses > 0 and not active
+	_update_open_holes()
+
+
 func snapshot() -> Dictionary:
 	return {"level": level, "available": available, "active": active,
 		"remaining_cells": remaining_cells, "remaining_seconds": remaining_seconds,

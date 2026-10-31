@@ -8,12 +8,20 @@ const Definition = preload("res://scripts/powerups/power_up_definition.gd")
 const Rarities = preload("res://scripts/powerups/power_up_rarities.gd")
 const Prices = preload("res://scripts/powerups/power_up_prices.gd")
 const Wallet = preload("res://scripts/roguelike/apple_wallet.gd")
+const Abilities = preload("res://scripts/powerups/active_ability_catalog.gd")
 const OFFER_COUNT: int = 3
 const SHIELD := "shield"
 const PORTAL := "wall_portal"
 const LUCK := "luck"
 const MAGNET := "apple_magnet"
 const BURROW := "burrow"
+const FROST := Abilities.FROST
+const SLOW := Abilities.SLOW
+const SHOCK := Abilities.SHOCK
+const REWIND := Abilities.REWIND
+const PHOENIX := Abilities.PHOENIX
+const PREDATOR := Abilities.PREDATOR
+const DOUBLE := Abilities.DOUBLE
 const SHIELD_RECHARGE_SECONDS: float = 20.0
 const SHIELD_GRACE_SECONDS: float = 0.85
 const TIME_EPSILON: float = 0.000000001
@@ -62,7 +70,10 @@ func registered_ids() -> PackedStringArray:
 func register_run_power_ups() -> void:
 	for path in ["res://resources/powerups/shield.tres", "res://resources/powerups/wall_portal.tres",
 		"res://resources/powerups/luck.tres", "res://resources/powerups/apple_magnet.tres",
-		"res://resources/powerups/burrow.tres"]:
+		"res://resources/powerups/burrow.tres", "res://resources/powerups/frost_wave.tres",
+		"res://resources/powerups/time_slow.tres", "res://resources/powerups/shock_wave.tres",
+		"res://resources/powerups/rewind.tres", "res://resources/powerups/phoenix.tres",
+		"res://resources/powerups/predator.tres", "res://resources/powerups/doppelganger.tres"]:
 		register_definition(load(path))
 
 
@@ -148,6 +159,9 @@ func purchase(session_id: int, slot: int) -> Dictionary:
 	var state: Dictionary = _owned.get(id, {"level": 0, "charges": -1, "active": false})
 	state.level = mini(int(state.level) + 1, int(definition.max_level))
 	state.charges = definition.charges_after_purchase(int(state.level), int(state.charges))
+	if definition.charge_scope == "run":
+		# Upgrades increase the lifetime maximum; they never refund spent lives.
+		state.charges = maxi(0, int(state.charges) - int(state.get("spent", 0)))
 	if id == SHIELD:
 		state.recharge_remaining = 0.0
 	_owned[id] = state
@@ -202,6 +216,8 @@ func consume_charge(id: String, amount: int = 1, context: Dictionary = {}) -> bo
 		return false
 	_busy = true
 	state.charges -= amount
+	if definition.charge_scope == "run":
+		state.spent = int(state.get("spent", 0)) + amount
 	if id == SHIELD and int(state.level) == 3 and int(state.charges) == 0:
 		state.recharge_remaining = SHIELD_RECHARGE_SECONDS
 	definition.charge_consumed(_hook_context(id, _started_round, context))
@@ -217,6 +233,8 @@ func on_round_started(round_number: int, context: Dictionary = {}) -> void:
 	_shield_grace = 0.0
 	for id in _owned:
 		_owned[id].active = true
+		if _definitions[id].charge_scope == "round":
+			_owned[id].charges = _definitions[id].charges_after_purchase(int(_owned[id].level), 0)
 		_definitions[id].round_started(_hook_context(String(id), round_number, context))
 	_busy = false
 
@@ -227,6 +245,7 @@ func on_round_ended(round_number: int, context: Dictionary = {}) -> void:
 	_busy = true
 	_ended_round = round_number
 	for id in _owned:
+		_end_ability_effect(String(id))
 		_definitions[id].round_ended(_hook_context(String(id), round_number, context))
 		_owned[id].active = false
 	# Temporary durations and removal are future definition decisions. Merely
@@ -324,6 +343,7 @@ func advance_gameplay(seconds: float) -> bool:
 	# Controller calls this only for active gameplay, never menus/intros/shops.
 	if _busy or _checking_requirement or not is_finite(seconds) or seconds <= 0.0 or _active: return false
 	_shield_grace = maxf(0.0, _shield_grace - seconds)
+	_advance_abilities(seconds)
 	var state: Dictionary = _owned.get(SHIELD, {})
 	if int(state.get("level", 0)) != 3 or int(state.get("charges", 0)) > 0:
 		return false
@@ -343,6 +363,118 @@ func next_effect_boundary() -> float:
 	if _shield_grace > TIME_EPSILON: result = _shield_grace
 	var left: float = float(_owned.get(SHIELD, {}).get("recharge_remaining", 0.0))
 	if left > TIME_EPSILON: result = minf(result, left)
+	for id in Abilities.ALL_IDS:
+		var state: Dictionary = _owned.get(id, {})
+		for field in ["effect_remaining", "cooldown_remaining"]:
+			left = float(state.get(field, 0.0))
+			if left > TIME_EPSILON: result = minf(result, left)
+	return result
+
+
+func ability_level(id: String) -> int:
+	return int(_owned.get(id, {}).get("level", 0))
+
+
+func ability_config(id: String) -> Dictionary:
+	if not _definitions.has(id) or id not in Abilities.ALL_IDS:
+		return {}
+	var definition = _definitions[id]
+	var level: int = ability_level(id)
+	var result: Dictionary = definition.effect_for_level(maxi(1, level))
+	result.merge({"id": id, "name": definition.display_name, "rarity": definition.rarity,
+		"icon": definition.icon, "icon_glyph": definition.icon_glyph,
+		"key": definition.activation_key, "level": level, "max_level": definition.max_level,
+		"max_charges": definition.charges_after_purchase(maxi(1, level), 0),
+		"cooldown_duration": definition.cooldown_seconds, "charge_scope": definition.charge_scope}, true)
+	return result
+
+
+func ability_effect_remaining(id: String) -> float:
+	return float(_owned.get(id, {}).get("effect_remaining", 0.0))
+
+
+func ability_active(id: String) -> bool:
+	return ability_effect_remaining(id) > TIME_EPSILON
+
+
+func can_activate_ability(id: String) -> bool:
+	if _busy or _checking_requirement or _active or id not in Abilities.ACTIVE_BINDINGS.values() or ability_level(id) == 0:
+		return false
+	var state: Dictionary = _owned[id]
+	if (ability_active(id) and id not in [FROST, SHOCK]) or float(state.get("cooldown_remaining", 0.0)) > TIME_EPSILON:
+		return false
+	return _definitions[id].charge_scope == "cooldown" or int(state.get("charges", 0)) > 0
+
+
+func activate_ability(id: String) -> bool:
+	# World-dependent guards (safe rewind destination / ghost spawn) run first
+	# in the controller. This is the single atomic charge/cooldown commit point.
+	if not can_activate_ability(id): return false
+	if _definitions[id].charge_scope != "cooldown" and not consume_charge(id):
+		return false
+	_owned[id].effect_remaining = float(ability_config(id).get("duration", 0.0))
+	return true
+
+
+func end_ability(id: String) -> void:
+	if _busy or _checking_requirement: return
+	_end_ability_effect(id)
+
+
+func _end_ability_effect(id: String) -> void:
+	if not _owned.has(id): return
+	var state: Dictionary = _owned[id]
+	if id == SLOW and float(state.get("effect_remaining", 0.0)) > TIME_EPSILON:
+		state.cooldown_remaining = float(_definitions[id].cooldown_seconds)
+	state.effect_remaining = 0.0
+
+
+func _advance_abilities(seconds: float) -> bool:
+	var changed: bool = false
+	for id in Abilities.ALL_IDS:
+		if not _owned.has(id): continue
+		var state: Dictionary = _owned[id]
+		var remaining: float = float(state.get("effect_remaining", 0.0))
+		var cooldown_delta: float = seconds
+		if remaining > TIME_EPSILON:
+			state.effect_remaining = maxf(0.0, remaining - seconds)
+			cooldown_delta = maxf(0.0, seconds - remaining)
+			if float(state.effect_remaining) <= TIME_EPSILON:
+				_end_ability_effect(String(id))
+				# _end_ability_effect sees the pre-expiry value when ending early;
+				# natural expiry starts the same cooldown explicitly here.
+				if id == SLOW: state.cooldown_remaining = float(_definitions[id].cooldown_seconds)
+				changed = true
+		var cooldown: float = float(state.get("cooldown_remaining", 0.0))
+		if cooldown > TIME_EPSILON and cooldown_delta > 0.0:
+			state.cooldown_remaining = maxf(0.0, cooldown - cooldown_delta)
+			if float(state.cooldown_remaining) <= TIME_EPSILON:
+				state.cooldown_remaining = 0.0
+				changed = true
+	return changed
+
+
+func phoenix_available() -> bool:
+	return not _active and not _busy and not _checking_requirement and ability_level(PHOENIX) > 0 and int(_owned[PHOENIX].get("charges", 0)) > 0 and not phoenix_protected()
+
+
+func consume_phoenix() -> bool:
+	if not phoenix_available() or not consume_charge(PHOENIX): return false
+	_owned[PHOENIX].effect_remaining = float(ability_config(PHOENIX).get("duration", 0.15))
+	return true
+
+
+func phoenix_protected() -> bool:
+	return ability_active(PHOENIX)
+
+
+func _ability_state_snapshot(id: String) -> Dictionary:
+	var result: Dictionary = ability_config(id)
+	var state: Dictionary = _owned.get(id, {})
+	result.merge({"id": id, "level": ability_level(id), "charges": int(state.get("charges", 0)),
+		"remaining": float(state.get("effect_remaining", 0.0)),
+		"cooldown": float(state.get("cooldown_remaining", 0.0)), "active": ability_active(id),
+		"available": can_activate_ability(id)}, true)
 	return result
 
 
@@ -369,7 +501,19 @@ func shop_rarity_configuration() -> Array[Dictionary]:
 func ability_snapshot() -> Dictionary:
 	var shield: Dictionary = _owned.get(SHIELD, {})
 	var portal: Dictionary = _owned.get(PORTAL, {})
-	return {"shield_level": int(shield.get("level", 0)),
+	var abilities: Dictionary = {}
+	for id in Abilities.ALL_IDS: abilities[id] = _ability_state_snapshot(id)
+	var slots: Array[Dictionary] = []
+	for number in range(1, 8):
+		var id: String = String(Abilities.ACTIVE_BINDINGS.get(number, ""))
+		var slot: Dictionary = abilities.get(id, {"id": "", "name": "Reserviert", "level": 0,
+			"charges": 0, "max_charges": 0, "remaining": 0.0, "cooldown": 0.0, "active": false,
+			"available": false, "rarity": "common", "icon_glyph": "", "reserved": true}).duplicate(true)
+		slot.key = number
+		slots.append(slot)
+	return {"slots": slots, "abilities": abilities, "phoenix": abilities[PHOENIX].duplicate(true),
+		"slow_remaining": ability_effect_remaining(SLOW), "predator_remaining": ability_effect_remaining(PREDATOR),
+		"shield_level": int(shield.get("level", 0)),
 		"shield_charges": maxi(0, int(shield.get("charges", 0))),
 		"shield_recharge": float(shield.get("recharge_remaining", 0.0)),
 		"shield_recharge_duration": SHIELD_RECHARGE_SECONDS, "shield_grace": _shield_grace,

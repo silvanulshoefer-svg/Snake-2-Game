@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SnakePowerUpDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"frost_wave"
+display_name = "Frostwelle"
+description = "Friert nahe Gegner ein; Bosse werden nur verlangsamt."
+rarity = "rare"
+price = 7
+max_level = 3
+permanent = true
+consumable = true
+activation_key = 1
+icon_glyph = "F"
+charge_scope = "round"
+level_prices = Array[int]([7, 10, 14])
+level_charges = Array[int]([2, 2, 2])
+level_descriptions = PackedStringArray("Taste 1: 2 Verwendungen pro Runde. Radius 4 Felder, 2 Sekunden Frost; Bosse 25 % langsamer.", "Taste 1: 2 Verwendungen pro Runde. Radius 6 Felder, 3 Sekunden Frost; Bosse 25 % langsamer.", "Taste 1: 2 Verwendungen pro Runde. Radius 8 Felder, 4 Sekunden Frost; Bosse 25 % langsamer.")
+level_effects = Array[Dictionary]([{"radius": 4, "duration": 2.0, "boss_speed_multiplier": 0.75}, {"radius": 6, "duration": 3.0, "boss_speed_multiplier": 0.75}, {"radius": 8, "duration": 4.0, "boss_speed_multiplier": 0.75}])

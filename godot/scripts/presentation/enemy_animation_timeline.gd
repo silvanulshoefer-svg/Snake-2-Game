@@ -25,8 +25,10 @@ func advance(delta: float) -> void:
 		return
 	seconds = fmod(seconds + delta, 4096.0)
 	for record in tracks.values():
+		var state: Dictionary = record.get("state", {})
+		var factor: float = 0.0 if bool(state.get("ability_frozen", false)) or bool(state.get("ability_stunned", false)) else float(state.get("ability_speed", 1.0))
 		for field in ["age", "phase_age", "move_age", "attack_age", "food_age"]:
-			record[field] = minf(60.0, float(record[field]) + delta)
+			record[field] = minf(60.0, float(record[field]) + delta * factor)
 	for index in range(events.size() - 1, -1, -1):
 		events[index].age += delta
 		if float(events[index].age) >= float(events[index].duration):
@@ -155,10 +157,11 @@ func sample(state: Dictionary, key: String) -> Dictionary:
 		"gravity_core": 1.6, "summoner": 4.0}.get(enemy_id, 8.0)
 	if enemy_id == "bomb":
 		speed = lerpf(6.0, 22.0, 1.0 - clampf(float(state.get("phase_left", 3.0)) / 3.0, 0.0, 1.0))
-	return {"seconds": seconds, "gait": sin(seconds * speed), "speed": speed,
+	var body_seconds: float = float(state.get("time", seconds)) if state.has("ability_speed") else seconds
+	return {"seconds": body_seconds, "gait": sin(body_seconds * speed), "speed": speed,
 		"motion": motion * motion, "direction": record.get("motion", Vector2.ZERO),
 		"attack": attack, "feeding": feeding, "preparing": preparing,
-		"charge": 0.55 + 0.45 * sin(seconds * 12.0) if preparing else 0.0,
+		"charge": 0.55 + 0.45 * sin(body_seconds * 12.0) if preparing else 0.0,
 		"age": float(record.get("age", 60.0)), "phase_age": float(record.get("phase_age", 60.0))}
 
 

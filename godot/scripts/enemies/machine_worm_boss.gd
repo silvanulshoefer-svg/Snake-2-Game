@@ -18,6 +18,10 @@ var heading: Vector2i = Vector2i.RIGHT
 var body_size: Vector2i = Vector2i(3, 3)
 var phase_left: float = 0.0
 var time: float = 0.0
+var ability_status: RefCounted = null
+var projectile_time: float = 0.0
+var _ability_independent_delta: float = -1.0
+var _ability_gameplay_delta: float = -1.0
 var round_elapsed_seconds: float = 0.0
 var head_path: Array[Vector2i] = []
 var segments: Array[Dictionary] = []
@@ -165,6 +169,21 @@ func _set_move_duration(duration: float) -> void:
 	_refresh_boundary()
 
 
+func advance_ability_time(actor_delta: float, independent_delta: float, rules,
+        protected_contact: bool = false, gameplay_delta: float = -1.0) -> Dictionary:
+	_ability_independent_delta = independent_delta
+	_ability_gameplay_delta = gameplay_delta
+	projectile_time += independent_delta
+	var result: Dictionary = advance_time(actor_delta, rules, protected_contact)
+	_ability_independent_delta = -1.0
+	_ability_gameplay_delta = -1.0
+	return result
+
+
+func _independent_delta(delta: float) -> float:
+	return _ability_independent_delta if _ability_independent_delta >= 0.0 else delta
+
+
 func advance_time(delta: float, rules, protected_contact: bool = false) -> Dictionary:
 	var result: Dictionary = {"lethal": false, "food_stolen": false}
 	if not is_finite(delta) or delta <= 0.0 or not _fight_started or phase == "finished":
@@ -174,7 +193,7 @@ func advance_time(delta: float, rules, protected_contact: bool = false) -> Dicti
 		result["lethal"] = true
 		if not protected_contact: return result
 	time += delta
-	var slice_end: float = round_elapsed_seconds + delta
+	var slice_end: float = round_elapsed_seconds + (_ability_gameplay_delta if _ability_gameplay_delta >= 0.0 else delta)
 	if phase == "retreating":
 		_retreat_left = maxf(0.0, _retreat_left - delta)
 		if _retreat_left <= EPSILON:
@@ -527,7 +546,8 @@ func _add_attack(kind: String, proposed: Array[Vector2i], origin: Vector2i, axis
 func _tick_attacks(delta: float, rules) -> void:
 	for index in range(attacks.size() - 1, -1, -1):
 		var attack: Dictionary = attacks[index]
-		attack["remaining"] = maxf(0.0, float(attack["remaining"]) - delta)
+		var elapsed: float = delta if attack["phase"] == "warning" else _independent_delta(delta)
+		attack["remaining"] = maxf(0.0, float(attack["remaining"]) - elapsed)
 		if float(attack["remaining"]) > EPSILON:
 			continue
 		if attack["phase"] == "active":

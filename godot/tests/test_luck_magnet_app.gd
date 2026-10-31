@@ -20,7 +20,7 @@ var _paths: Array[String] = []
 
 func run(tree: SceneTree) -> Dictionary:
 	_tree = tree
-	for method in ["test_production_registers_five_approved_products",
+	for method in ["test_production_registers_twelve_approved_products",
 		"test_direct_normal_food_keeps_one_credit_and_segment",
 		"test_direct_golden_food_credits_five_but_counts_once",
 		"test_golden_balance_reaches_the_existing_shop",
@@ -160,9 +160,9 @@ func _shadow(app, food_spot: Vector2i):
 	return actor
 
 
-func test_production_registers_five_approved_products() -> void:
+func test_production_registers_twelve_approved_products() -> void:
 	var app = await _new_app()
-	_expect(app.power_up_manager.registered_ids() == PackedStringArray(["apple_magnet", "burrow", "luck", "shield", "wall_portal"]), "only the five approved products enter the production registry")
+	_expect(app.power_up_manager.registered_ids() == PackedStringArray(["apple_magnet", "burrow", "doppelganger", "frost_wave", "luck", "phoenix", "predator", "rewind", "shield", "shock_wave", "time_slow", "wall_portal"]), "exactly twelve approved products enter the production registry")
 	await _dispose(app)
 
 
