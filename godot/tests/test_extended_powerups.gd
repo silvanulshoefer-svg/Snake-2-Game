@@ -29,7 +29,7 @@ func run() -> Dictionary:
 	return {"passed":passed,"failures":failures}
 func definitions() -> void:
 	var m = manager()
-	expect(m.registered_ids().size()==21,"exact approved expanded pool")
+	expect(m.registered_ids().size()==22,"exact approved expanded pool")
 	var prices := {"sprint":[4,6,9],"static_field":[7,10,14],"apple_breeder":[7,10,15],"fire_tail":[11,15,20],"snake_king":[19,27,36],"time_thief":[20,28,38],"black_hole":[15]}
 	var rarities := ["common","rare","rare","epic","legendary","legendary","galactic"]
 	for index in range(m.MORE_IDS.size()):
@@ -38,7 +38,7 @@ func definitions() -> void:
 		expect(definition.validation_error().is_empty() and definition.icon != null,"valid resource and icon")
 		expect(definition.rarity==rarities[index] and definition.max_level==prices[id].size(),"exact rarity and maximum")
 		for level in range(1,definition.max_level+1): expect(definition.price_for_level(level)==prices[id][level-1],"exact prices")
-	expect(Rarities.WEIGHTS.galactic==5 and Rarities.weights_for_luck(3).galactic==12,"probability contract unchanged")
+	expect(Rarities.WEIGHTS.galactic==5 and Rarities.weights_for_luck(3).galactic==20,"current approved luck profile preserved")
 func shop_upgrades() -> void:
 	for id in Manager.MORE_IDS:
 		var m = Manager.new(889)

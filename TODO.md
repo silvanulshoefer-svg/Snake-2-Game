@@ -1,6 +1,60 @@
 # Aufgaben und Checklisten – Snake
 
+## Git-Veröffentlichung Glück und Schicksalswürfel – 02.11.2026
+
+### GIT-22 – Commit, Push und Merge des freigegebenen Shopstands
+
+- **Beschreibung:** Nutzerauftrag «commit push and merge» für aktuelle Glückprofile und Schicksalswürfel samt Tests/Dokumentation ausführen; allgemeine menschliche Freigabe gemäss AGENTS.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Git-Ausführung durch Codex.
+- **Status:** In Bearbeitung.
+- **Abschlusskriterien:** Aussagekräftiger Commit, erfolgreicher Push, normaler PR-Merge nach main, synchroner sauberer lokaler Stand; keine Datenbanken/Caches/Laufzeiten, kein Force-Push. Tatsächliche Ergebnisse dokumentiert.
+- **Tests / Probleme:** Vorhandener Fokus560/0 und native256/0, Exit0, Logs ohne aktuelle Script-/Runtimefehler geprüft. Keine neuen umfangreichen Tests oder Spielfunktionen. Remote-main gleich Ausgangsbasis54eb702; fehlende lokale Git-Konfiguration aus erhaltenem Kandidaten mit bestätigter Repository-URL und geprüften Konfigurationsschlüsseln wiederhergestellt. Ursache des Fehlens unbekannt.
+- **GitHub Issue:** Keiner verknüpft.
+
+
+## Schicksalswürfel – 02.11.2026
+
+### DICE-01 – Episches Reroll-Power-up und Sandbox-Testshop
+
+- **Beschreibung:** Drei passive Stufen, Grundpreise10/14/19 mit bestehender4-%-Rundenskalierung. Ein Gratis-Reroll je Besuch, danach feste5/3/1 Äpfel; bestehende Ziehung mit aktuellem Glück wiederverwenden. Sichtbarer Kostenbutton, Kartenanimation und getrennter Sandbox-Testshop.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Codex-Umsetzung und Tests.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Kauf/Upgrade sofort wirksam, Gratiszähler durch Upgrade nicht zurückgesetzt, unzureichendes Guthaben/keine Kandidaten ohne Entnahme, drei eindeutige neue Ziehungen mit Maximalausschluss/Fallback, Besitz erhalten, keine Rundenauslösung, Sandbox mit endlichem und unbegrenztem Testguthaben, geeignete automatisierte und native Prüfungen, Dokumentation.
+- **Tests / Probleme:** Neue Domain212/0 und Main38/0; native Wiederholung inklusive sechs Bildnachweisen44/0. Finale Regressionen: 560/0 in15 Suiten, Exit0, keine Script-/Runtimefehler. Dokumentation und Schutzprüfung abgeschlossen; menschliche Beurteilung separat DICE-02. Vorhandene lokale Glückänderungen erhalten. Keine Gitveröffentlichung.
+- **GitHub Issue:** Keiner verknüpft.
+
+### DICE-02 – Menschliche Spielbeurteilung
+
+- **Beschreibung:** Schicksalswürfel und wiederholte Shopbesuche in echten Durchläufen beurteilen, insbesondere Lesbarkeit bei eigener Auflösung und Langzeitbalancing.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet.
+- **Status:** Geplant.
+- **Abschlusskriterien:** Tatsächliche Rückmeldung dokumentiert; keine unbekannten Geräte, Methoden oder Personen ergänzen.
+- **Tests / Probleme:** Allgemeine Nutzerfreigabe durch «commit push and merge» am02.11.2026 gemäss AGENTS. Konkrete Langzeit-/Auflösungsprüfungen nicht genannt; diese bleiben offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+
 Stand: **2026-11-02**. Langfristige Bereiche und offene Beschlüsse stehen in [ROADMAP.md](ROADMAP.md); diese Datei verwaltet konkrete Arbeiten und erhält historische Nachweise. Ein TODO-Eintrag ist keine automatische Beauftragung von Codex.
+
+## Glück auf jeder Stufe verbessern – 02.11.2026
+
+### LUCK-05 – Exakte neue Shopprofile und Beschreibung
+
+- **Beschreibung:** Stufe1 und3 auf die beauftragte Tabelle ändern; Stufe0/2, Preise und Goldchancen erhalten. Beschreibung jeder Stufe erklärt Shopverbesserung. Vorhandene drei Plätze, Ausschlüsse und proportionaler Fallback bleiben erhalten.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Umsetzung und Tests durch Codex.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Vier Profile ergeben je10000 Tickets/100 %, alle Plätze verwenden aktuelle Stufe, Galaktisch auf jeder Stufe möglich, maximierte Produkte ausgeschlossen, aktuelle Karten ohne Reroll, künftige Angebote nach Kauf aktualisiert, Gold/Preise und Sandboxvertrag unverändert; passende Tests und Dokumentation.
+- **Tests / Probleme:** Betroffener Fokus197/0 nach Wiederherstellung nachweislich identischer falscher Dateinamen, des fehlenden Git-Index und Godot-Importcaches. Native Kauf-/Beschreibungsprüfung: 33/0, alle drei Stufen gekauft, Profile sofort aktiv und aktuelle Karten unverändert; Bilder kontrolliert. Menschliche Langzeitbeurteilung separat LUCK-06. Kein Commit/Push/Merge.
+- **GitHub Issue:** Keiner verknüpft.
+
+### LUCK-06 – Menschliche Beurteilung der neuen Glückprofile
+
+- **Beschreibung:** Neue Beschreibung und Angebote in längeren echten Durchläufen beurteilen.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet.
+- **Status:** Geplant.
+- **Abschlusskriterien:** Tatsächliche Rückmeldung dokumentiert; keine Einzelprüfungen oder allgemeinen Freigaben erfinden.
+- **Tests / Probleme:** Allgemeine Nutzerfreigabe durch «commit push and merge» am02.11.2026 gemäss AGENTS. Konkrete Langzeitprüfungen nicht genannt; diese bleiben offen.
+- **GitHub Issue:** Keiner verknüpft.
+
 
 ## Sieben weitere Power-ups – 02.11.2026
 

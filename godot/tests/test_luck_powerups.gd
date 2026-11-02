@@ -11,16 +11,16 @@ var _case: String
 
 
 func run() -> Dictionary:
-	for method in ["test_exact_twenty_one_approved_definitions", "test_prices_rarities_and_next_descriptions",
+	for method in ["test_exact_twenty_two_approved_definitions", "test_prices_rarities_and_next_descriptions",
 		"test_exact_wallet_costs_and_no_second_purchase", "test_all_gold_chance_combinations",
 		"test_magnet_levels_replace_instead_of_accumulate", "test_exact_full_ticket_profiles",
-		"test_higher_tiers_increase_and_level_three_adds_one_fifth",
+		"test_each_luck_level_improves_shop_profile",
 		"test_profile_boundaries_and_invalid_tickets", "test_profile_data_is_detached",
 		"test_base_seeded_roll_is_unchanged", "test_missing_tier_fallback_uses_luck_weights",
 		"test_shop_generation_uses_owned_luck", "test_purchase_does_not_reroll_current_shop",
 		"test_levels_persist_across_rounds", "test_new_run_resets_luck_magnet_and_sessions",
-		"test_max_levels_are_excluded_from_offers", "test_three_unique_slots_from_twenty_one_products",
-		"test_invalid_purchase_cannot_change_effects"]:
+		"test_max_levels_are_excluded_from_offers", "test_three_unique_slots_from_twenty_two_products",
+		"test_invalid_purchase_cannot_change_effects", "test_all_available_tier_subsets", "test_galactic_reachable_in_each_slot", "test_sandbox_profiles_and_descriptions"]:
 		_case = method
 		var before: int = _failures.size()
 		call(method)
@@ -56,10 +56,10 @@ func _buy(manager, wallet, id: String) -> Dictionary:
 	return result
 
 
-func test_exact_twenty_one_approved_definitions() -> void:
+func test_exact_twenty_two_approved_definitions() -> void:
 	var manager = Manager.new(43)
 	manager.register_run_power_ups()
-	_expect(manager.registered_ids() == PackedStringArray(["apple_breeder", "apple_magnet", "black_hole", "burrow", "cosmic_suction", "doppelganger", "fire_tail", "frost_wave", "luck", "phoenix", "predator", "rewind", "shield", "shock_wave", "snake_king", "sprint", "static_field", "time_slow", "time_thief", "unstoppable", "wall_portal"]), "exactly twenty_one explicitly approved products, no additional product")
+	_expect(manager.registered_ids() == PackedStringArray(["apple_breeder", "apple_magnet", "black_hole", "burrow", "cosmic_suction", "doppelganger", "fate_dice", "fire_tail", "frost_wave", "luck", "phoenix", "predator", "rewind", "shield", "shock_wave", "snake_king", "sprint", "static_field", "time_slow", "time_thief", "unstoppable", "wall_portal"]), "exactly twenty_two explicitly approved products, no additional product")
 	_expect(Manager.new().registered_ids().is_empty(), "generic fixture managers still start empty")
 	for id in manager.registered_ids():
 		_expect(manager._definitions[id].validation_error().is_empty(), "resource is valid")
@@ -120,9 +120,9 @@ func test_magnet_levels_replace_instead_of_accumulate() -> void:
 func test_exact_full_ticket_profiles() -> void:
 	var expected: Array[Dictionary] = [
 		{"common": 5495, "rare": 3000, "epic": 1200, "legendary": 300, "galactic": 5},
-		{"common": 5495, "rare": 3000, "epic": 1200, "legendary": 300, "galactic": 5},
+		{"common": 4795, "rare": 3250, "epic": 1500, "legendary": 450, "galactic": 5},
 		{"common": 4090, "rare": 3500, "epic": 1800, "legendary": 600, "galactic": 10},
-		{"common": 2908, "rare": 4200, "epic": 2160, "legendary": 720, "galactic": 12}]
+		{"common": 3080, "rare": 3800, "epic": 2300, "legendary": 800, "galactic": 20}]
 	for level in range(4):
 		var counts: Dictionary = {"common": 0, "rare": 0, "epic": 0, "legendary": 0, "galactic": 0}
 		for ticket in range(10000):
@@ -132,13 +132,14 @@ func test_exact_full_ticket_profiles() -> void:
 		_expect(counts == expected[level], "all 10000 tickets match exact normalized profile at level " + str(level))
 
 
-func test_higher_tiers_increase_and_level_three_adds_one_fifth() -> void:
-	var base: Dictionary = Rarities.weights_for_luck(0)
-	var two: Dictionary = Rarities.weights_for_luck(2)
-	var three: Dictionary = Rarities.weights_for_luck(3)
-	for id in ["rare", "epic", "legendary", "galactic"]:
-		_expect(int(two[id]) > int(base[id]), "every higher rarity improves from base")
-		_expect(int(three[id]) * 5 == int(two[id]) * 6, "level three improves each higher tier by exactly one fifth")
+func test_each_luck_level_improves_shop_profile() -> void:
+	for level in range(1, 4):
+		var previous: Dictionary = Rarities.weights_for_luck(level - 1)
+		var current: Dictionary = Rarities.weights_for_luck(level)
+		_expect(current.common < previous.common, "each level reduces common offers")
+		for id in ["rare", "epic", "legendary"]:
+			_expect(current[id] > previous[id], "each level improves rare/epic/legendary")
+		_expect(current.galactic >= previous.galactic and current.galactic > 0, "galactic remains possible, level one deliberately stays at 0.05 percent")
 	for level in range(4):
 		var total: int = 0
 		for item in Rarities.configuration(level): total += int(item.weight)
@@ -161,11 +162,11 @@ func test_profile_data_is_detached() -> void:
 	weights.rare = 0
 	var configuration: Array[Dictionary] = Rarities.configuration(3)
 	configuration[0].weight = 0
-	_expect(Rarities.weights_for_luck(2).rare == 3500 and Rarities.configuration(3)[0].weight == 2908, "callers cannot mutate constants through snapshots")
+	_expect(Rarities.weights_for_luck(2).rare == 3500 and Rarities.configuration(3)[0].weight == 3080, "callers cannot mutate constants through snapshots")
 
 
 func test_base_seeded_roll_is_unchanged() -> void:
-	for level in [0, 1]:
+	for level in [0]:
 		var actual := RandomNumberGenerator.new()
 		var expected := RandomNumberGenerator.new()
 		actual.seed = 85
@@ -177,7 +178,7 @@ func test_base_seeded_roll_is_unchanged() -> void:
 
 
 func test_missing_tier_fallback_uses_luck_weights() -> void:
-	for level in [0, 2, 3]:
+	for level in range(4):
 		var actual := RandomNumberGenerator.new()
 		var expected := RandomNumberGenerator.new()
 		actual.seed = 832
@@ -194,24 +195,37 @@ func test_missing_tier_fallback_uses_luck_weights() -> void:
 
 
 func test_shop_generation_uses_owned_luck() -> void:
+	var expected_profiles: Array[Array] = [[5495,3000,1200,300,5], [4795,3250,1500,450,5], [4090,3500,1800,600,10], [3080,3800,2300,800,20]]
 	for level in range(4):
 		for seed_value in range(40):
 			var manager = _manager(["luck"])
 			var wallet = _wallet()
 			for i in range(level): _buy(manager, wallet, "luck")
+			var counts: Dictionary = {}
 			for rarity in Rarities.ORDER:
-				var definition = Definition.new()
-				definition.id = StringName(rarity + "_fixture")
-				definition.display_name = rarity
-				definition.rarity = rarity
-				manager.register_definition(definition)
+				counts[rarity] = 3 + (1 if rarity == "rare" and level < 3 else 0)
+				for index in range(3):
+					var definition = Definition.new()
+					definition.id = StringName(rarity + "_fixture_" + str(index))
+					definition.display_name = rarity
+					definition.rarity = rarity
+					manager.register_definition(definition)
 			manager._random.seed = seed_value
 			var reference := RandomNumberGenerator.new()
 			reference.seed = seed_value
-			var expected: String = Rarities.rarity_for_ticket(reference.randi_range(0, 9999), level)
 			var shop: Dictionary = manager.open_shop(level + 1, wallet)
-			_expect(shop.offers[0].rarity == expected, "next real shop first slot uses owned Luck, all tiers available")
-			_expect(manager.shop_rarity_configuration() == Rarities.configuration(level), "manager exposes the same centralized profile")
+			for slot in range(3):
+				var ticket: int = reference.randi_range(0, 9999)
+				var expected: String = ""
+				for index in range(5):
+					ticket -= int(expected_profiles[level][index])
+					if ticket < 0:
+						expected = Rarities.ORDER[index]
+						break
+				_expect(shop.offers[slot].rarity == expected, "every actual slot uses the exact owned profile")
+				reference.randi_range(0, int(counts[expected]) - 1)
+				counts[expected] -= 1
+			_expect(manager.shop_rarity_configuration() == Rarities.configuration(level), "manager exposes centralized profile")
 
 
 func test_purchase_does_not_reroll_current_shop() -> void:
@@ -279,14 +293,14 @@ func test_max_levels_are_excluded_from_offers() -> void:
 		_expect(data.level == data.max_level and data.level == (4 if data.id == "burrow" else 3), "each product reaches its own maximum level")
 
 
-func test_three_unique_slots_from_twenty_one_products() -> void:
+func test_three_unique_slots_from_twenty_two_products() -> void:
 	for seed_value in range(80):
 		var manager = Manager.new(seed_value)
 		manager.register_run_power_ups()
 		var shop: Dictionary = manager.open_shop(1, _wallet())
 		var ids: Array[String] = []
 		for offer in shop.offers:
-			_expect(offer.has("id") and offer.id not in ids, "three unique offers from twenty_one eligible definitions")
+			_expect(offer.has("id") and offer.id not in ids, "three unique offers from twenty_two eligible definitions")
 			ids.append(offer.id)
 		_expect(ids.size() == 3 and manager.open_shop(1, manager._wallet) == shop, "fixed three slots without reroll")
 
@@ -297,3 +311,88 @@ func test_invalid_purchase_cannot_change_effects() -> void:
 	var shop: Dictionary = manager.open_shop(1, wallet)
 	_expect(not manager.purchase(shop.session_id, 0).ok, "no credit means no purchase")
 	_expect(manager.golden_apple_chance() == 0.0 and manager.magnet_radius() == 0.0 and wallet.balance == 0, "failed buy cannot activate passive effects")
+
+
+func test_all_available_tier_subsets() -> void:
+	for level in range(4):
+		var weights: Dictionary = Rarities.weights_for_luck(level)
+		for mask in range(1, 32):
+			var available: Array[String] = []
+			var weight: int = 0
+			for index in range(5):
+				if mask & (1 << index):
+					available.append(Rarities.ORDER[index])
+					weight += int(weights[Rarities.ORDER[index]])
+			var total: float = 0
+			for id in available: total += 100.0 * float(weights[id]) / weight
+			_expect(is_equal_approx(total, 100.0), "each of 31 nonempty availability subsets sums to 100 percent")
+			var actual := RandomNumberGenerator.new()
+			var reference := RandomNumberGenerator.new()
+			actual.seed = 891 + mask
+			reference.seed = actual.seed
+			for sample in range(100):
+				var ticket: int = reference.randi_range(0,9999)
+				var expected: String = ""
+				for id in Rarities.ORDER:
+					ticket -= int(weights[id])
+					if ticket < 0:
+						expected = id
+						break
+				if expected not in available:
+					ticket = reference.randi_range(0,weight-1)
+					for id in available:
+						ticket -= int(weights[id])
+						if ticket < 0:
+							expected = id
+							break
+				_expect(Rarities.roll(actual,available,level)==expected, "unavailable mass redistributed proportionally at every level")
+
+
+func test_galactic_reachable_in_each_slot() -> void:
+	for level in range(4):
+		var found: Array[int] = [-1,-1,-1]
+		var reference := RandomNumberGenerator.new()
+		for seed_value in range(30000):
+			reference.seed = seed_value
+			var counts := {"common":3,"rare":4 if level<3 else 3,"epic":3,"legendary":3,"galactic":3}
+			for slot in range(3):
+				var rarity: String = Rarities.rarity_for_ticket(reference.randi_range(0,9999),level)
+				if rarity=="galactic" and found[slot]<0: found[slot]=seed_value
+				reference.randi_range(0,int(counts[rarity])-1)
+				counts[rarity]-=1
+			if -1 not in found: break
+		_expect(-1 not in found, "deterministic galactic seeds found for all three slots and every level")
+		for slot in range(3):
+			if found[slot]<0: continue
+			var manager = _manager(["luck"])
+			manager._owned[Manager.LUCK] = {"level":level}
+			for rarity in Rarities.ORDER:
+				for index in range(3):
+					var definition = Definition.new()
+					definition.id = StringName(rarity+"_reach_"+str(index))
+					definition.display_name = rarity
+					definition.rarity = rarity
+					manager.register_definition(definition)
+			manager._random.seed = found[slot]
+			var wallet = _wallet()
+			var shop: Dictionary = manager.open_shop(1,wallet)
+			_expect(shop.offers.size()==3 and shop.offers[slot].rarity=="galactic", "no hidden slot or level cap on galactic offers")
+			var id: String = shop.offers[slot].id
+			_expect(manager.purchase(shop.session_id,slot).ok, "real galactic purchase succeeds")
+			manager.close_shop(shop.session_id)
+			for offer in manager.open_shop(2,wallet).offers:
+				_expect(offer.get("id","")!=id,"maxed galactic definition excluded in subsequent shops")
+
+
+func test_sandbox_profiles_and_descriptions() -> void:
+	var manager = _manager(["luck"])
+	manager.set_sandbox_enabled(true)
+	for level in range(4):
+		manager.sandbox_set_level("luck",level)
+		_expect(manager.ability_level("luck")==level,"sandbox selects each actual Luck level including already-empty zero")
+		_expect(manager.shop_rarity_configuration()==Rarities.configuration(level),"sandbox ownership uses same central profile")
+		_expect(is_equal_approx(manager.golden_apple_chance(),[0.0,0.1,0.1,0.2][level]),"gold chance unchanged")
+		if level>0:
+			var rows: Array[Dictionary] = manager.sandbox_catalog(1)
+			_expect(rows[0].current_description.contains("Jede Stufe"),"every level explains shop improvement")
+	_expect(not manager.open_shop(1,_wallet()).active,"existing direct Sandbox catalog does not invent a random shop")

@@ -1,5 +1,36 @@
 # Godot: Prüfungen und gemeinsame Abnahme
 
+## Schicksalswürfel – 02.11.2026 / DICE-01 und DICE-02
+
+Implementierung/Bedienung: [SHOP](SHOP.md#schicksalswürfel--02112026). Vorhandene uncommittete Glückänderungen wurden erhalten. Neues eigenes SVG, keine fremden Assets. Beide neuen Suiten sind in `tests/run_tests.gd` registriert.
+
+### Tatsächlich ausgeführte finale Prüfungen
+
+- `powershell -NoProfile -ExecutionPolicy Bypass -File .artifacts/seven_run.ps1 -Script res://../.artifacts/dice_focus.gd -Label dice_verified`: **560/0, Exit0**,15 Suiten. Neue Domain212 Einzelprüfungen, tatsächliche Main-/Shopinitialisierung38 Einzelprüfungen; bestehende Sandbox-UI14, Sandbox-App40, erweiterte Power-ups22 und deren App15, Effekte-App22, Glück21, galaktische Domain19, Shopdomain34, Preise17, Sandboxdomain37, Glück/Magnet-App23, Shop-App30 und Shop-UI16.
+- `... -Script res://../.artifacts/dice_new.gd -Label dice_new3`: **250/0, Exit0**, dieselbe neue Domain212 und Main38 separat.
+- `... -Script res://../.artifacts/dice_new.gd -Label dice_native1 -Native`: **256/0, Exit0**, Domain212 und Main44 inklusive sechs erfolgreicher Bildspeicherungen (Sandbox-Menü dreimal). Vier unterschiedliche Bildansichten kontrolliert: Würfelangebot, neues Dreierangebot nach Reveal, Sandbox-Testshop und Sandbox-Menü. Native tatsächliche Mausklicks prüfen Käufe, Upgrades, freien/bezahlten Reroll, drei Sandboxstufen und Rückkehr ohne Rundewechsel. Beide finalen Engine-Logs ohne SCRIPT ERROR/ERROR-Zeilen.
+- Editorimport mit `Godot_v4.7.2-stable_win64_console.exe --headless --editor --path .\godot --import --quit`: eigenes SVG importiert, Skriptmetadaten erzeugt. Neue Ressourcenpfade und Gitdiff abschliessend geprüft.
+
+Domain deckt einmalige Gratisauslösung/Reset je Besuch, sofortige Kostenänderung und keinen Gratisrefund beim Upgrade, feste5/3/1 über wiederholte Rerolls, atomare Ablehnung ohne Geld/Zufallsverbrauch, alte Sitzungsaktionen, ausgeschöpften Pool, Maximalstufen und Besitzschutz ab. Deterministische Referenz reproduziert aktuelle Glückprofile mit80 Rerolls und allen240 Plätzen über dieselbe bestehende Ziehung. Native/Mainprüfung testet die tatsächlichen Signale, Buttonkosten, Karten-Reveals und bestehende nächste Runde. Sandbox besitzt isolierte30-Testäpfel oder unbegrenzte Testkäufe und verändert die Runwallet nicht. Alle Appprüfungen verwenden eigene Datenbanken/Einstellungen ohne persönlichen Scoreimport.
+
+### Zwischenprobleme und Grenzen
+
+Erster bestehender Fokus `dice_existing_focus`:194/3; drei Katalogerwartungen waren nach zusätzlicher Registrierung veraltet, entsprechend erweitert. `dice_focus1` wurde nach Skriptfehlern abgebrochen: neue Glückfixture besass Luck ohne zugehörige Definition, anschliessend lief UI-Test in Nil-Zugriff; nur eigene Tests korrigiert, ausschliesslich den eigenen eindeutig identifizierten Testprozess beendet. `dice_focus2`:532/12; elf Folgefehler nach nicht getroffener erster Mausklickposition und vorzeitigem Sandboxabbruch, einer durch eine alte12-statt20-Glück3-Galaktischerwartung aus der vorangegangenen Erweiterung. Testkoordinaten auf Canvastransform und Warten auf bestehende Animationen umgestellt; Referenzerwartung auf bereits beauftragtes Profil20 korrigiert. Kein Produktcode wurde zur Umgehung dieser Fixturefehler verändert. Eine Prozessinventur war ohne erweiterte Rechte nicht möglich; anschliessend ausschliesslich eigenen Scriptprozess gefiltert beendet.
+
+Keine vollständige neue Gesamtsuite, keine zusätzliche lange Performance-/Boss-Spielprobe und keine menschliche Abnahme. Betroffene bestehende Appprüfungen schliessen beide Bosse und sechs Welten in ihrem bisherigen Umfang ein, ersetzen keine native Langzeitbeurteilung auf eigenen Geräten. Neue Darstellung nativ bei1280×720 geprüft; weitere menschliche Auflösungs-/Balancingbeurteilung in DICE-02 offen. Keine Commits/Pushes/Merges für diesen Auftrag.
+
+
+## Glückprofile – 02.11.2026 / LUCK-05 und LUCK-06
+
+Exakte vier Profile siehe [SHOP](SHOP.md#shopchancen-mit-glück). Automatisierter Fokus: `powershell -NoProfile -ExecutionPolicy Bypass -File .artifacts/seven_run.ps1 -Script res://../.artifacts/luck_focus.gd -Label luck_profiles_verified`: **197 Prüfungen, 0 Fehler, Exit 0**. Acht Suiten: Glück21, galaktische Domain19, Shop34, dynamische Preise17, Sandbox37, Glück/Magnet-Main23, Shop-Main30 und Shop-UI16. Enthalten sind alle40000 Profiltickets, alle31 nichtleeren Seltenheitskombinationen pro Stufe, alle drei Angebote und gezielt galaktische Angebote in jedem Platz auf jeder Stufe, Ausschluss maximierter Fähigkeiten, Goldchancen und Preise.
+
+Native Initialisierung und echte Mausklicks: gleicher Wrapper mit `-Script res://../.artifacts/luck_native.gd -Label luck_native_final -Native`: **33 Prüfungen, 0 Fehler, Exit 0**. Drei Glückkäufe, sofort geänderte zentrale Profile, unveränderte Goldchancen, kein zusätzlicher RNG-Verbrauch/Reroll aktueller Karten und Wechsel in nächste Runde geprüft. Fixture beschränkt den Katalog auf Glück, um Kaufkarten sicher anzubieten; keine Änderung der Produktionsziehung. Shopbilder aller drei Stufen kontrolliert, zuletzt Stufe2 nach Textkürzung nochmals geprüft. Isolierte Datenbanken/Einstellungen; kein persönlicher Scoreimport. Finale Logs ohne SCRIPT ERROR oder ERROR-Zeilen.
+
+Zwischenprobleme: erster Fokus `luck_profiles_focus` **191/6**, fünf Fehler durch fehlende Importressourcen/Registry, einer durch falsche Testerwartung für idempotentes Setzen von Sandboxstufe0. Nur Fixture korrigiert. Während der Arbeit waren acht Originalnamen durch identische Namen mit Zusatz ` 2` ersetzt und der Gitindex verschwunden; Ursache unbekannt. Kandidaten vor Rückbenennung normalisiert gegen HEAD geprüft, fehlende Ziele und Workspacegrenzen geprüft. Vorhandener Indexkandidat hatte exakt dieselben428 Mode/Hash-Einträge wie HEAD und wurde nur bei fehlendem Ziel wiederhergestellt. Keine fremden Inhalte überschrieben. Godot-Importcache mittels `Godot_v4.7.2-stable_win64_console.exe --headless --editor --path .\godot --import --quit` erneuert, danach Fokus erfolgreich. Importmetadaten nur bei nachgewiesener HEAD-Gleichheit der normalisierten Bytes auf ursprüngliche Zeilenenden zurückgeführt.
+
+Grenzen: keine neue vollständige Gesamtsuite, keine längeren Spiel-/Performance- oder visuellen Gegnertests; Gegner, Bewegung, Preise, Goldberechnung und Shopmanager nicht geändert. Sandbox besitzt weiterhin den direkten Katalog und keine Zufalls-Shopziehung. Menschliche Langzeitbeurteilung offen in LUCK-06. Keine Gitveröffentlichung für diesen Auftrag.
+
+
 
 
 ## Sieben weitere Power-ups – 02.11.2026 / NEW7-01 bis NEW7-09

@@ -39,7 +39,7 @@ func active(number: int, model, difficulty: String = "normal"):
 
 func test_definitions() -> void:
 	var value = manager()
-	expect(value.registered_ids().size() == 21, "two additional definitions registered")
+	expect(value.registered_ids().size() == 22, "two additional definitions registered")
 	for id in Manager.GALACTIC_IDS:
 		var definition = value._definitions[id]
 		expect(definition.rarity == "galactic" and definition.price == 25 and definition.max_level == 1, "exact rarity, chosen final base price and one level")
@@ -63,7 +63,7 @@ func test_both_purchase_and_exclusion() -> void:
 
 func test_rarity_and_luck() -> void:
 	expect(Rarities.WEIGHTS.galactic == 5 and Rarities.TOTAL_WEIGHT == 10000, "existing galactic tier remains exactly 0.05 percent")
-	expect(Rarities.weights_for_luck(2).galactic == 10 and Rarities.weights_for_luck(3).galactic == 12, "existing luck profiles apply without new probability system")
+	expect(Rarities.weights_for_luck(2).galactic == 10 and Rarities.weights_for_luck(3).galactic == 20, "existing luck profiles apply without new probability system")
 
 func test_passives_never_expire() -> void:
 	var value = manager()

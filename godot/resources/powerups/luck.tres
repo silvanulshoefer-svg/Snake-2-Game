@@ -6,11 +6,11 @@
 script = ExtResource("1")
 id = &"luck"
 display_name = "Glück"
-description = "Mehr goldene Äpfel und höhere Shop-Seltenheiten."
+description = "Jede Stufe erhöht die Chance auf seltenere Shopangebote. Zusätzlich mehr goldene Äpfel."
 rarity = "rare"
 price = 7
 max_level = 3
 permanent = true
 consumable = false
 level_prices = Array[int]([7, 9, 16])
-level_descriptions = PackedStringArray("10 % Chance, dass ein neuer echter Apfel golden ist. Goldene Äpfel geben 5 Guthabenäpfel.", "Weiterhin 10 % Goldchance. Nächster Shop: Selten 35 %, Episch 18 %, Legendär 6 %, Galaktisch 0,1 %.", "20 % Goldchance. Nächster Shop: Selten 42 %, Episch 21,6 %, Legendär 7,2 %, Galaktisch 0,12 %; höhere Stufen nochmals um ein Fünftel verbessert.")
+level_descriptions = PackedStringArray("Jede Stufe erhöht die Chance auf seltenere Shopangebote. 10 % Goldchance. Shop: Selten 32,5 %, Episch 15 %, Legendär 4,5 %, Galaktisch 0,05 %.", "Jede Stufe erhöht die Chance auf seltenere Shopangebote. 10 % Goldchance. Shop: Selten 35 %, Episch 18 %, Legendär 6 %, Galaktisch 0,1 %.", "Jede Stufe erhöht die Chance auf seltenere Shopangebote. 20 % Goldchance. Shop: Selten 38 %, Episch 23 %, Legendär 8 %, Galaktisch 0,2 %.")
