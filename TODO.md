@@ -1,6 +1,6 @@
 # Aufgaben und Checklisten – Snake
 
-Stand: **2026-10-31**. Langfristige Bereiche und offene Beschlüsse stehen in [ROADMAP.md](ROADMAP.md); diese Datei verwaltet konkrete Arbeiten und erhält historische Nachweise. Ein TODO-Eintrag ist keine automatische Beauftragung von Codex.
+Stand: **2026-11-02**. Langfristige Bereiche und offene Beschlüsse stehen in [ROADMAP.md](ROADMAP.md); diese Datei verwaltet konkrete Arbeiten und erhält historische Nachweise. Ein TODO-Eintrag ist keine automatische Beauftragung von Codex.
 
 ## Regeln und Status
 
@@ -15,7 +15,19 @@ Checkbox nur bei `Abgeschlossen` setzen. Prioritäten sind nicht überliefert un
 
 Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ursprünglichen Abschlusskriterien. Frühere Status `Erledigt` werden zu `Abgeschlossen`; `Offen` wird nach dem tatsächlichen Teilstand eingeordnet. Historische Basisaufgaben gelten nicht als aktuelle Endabnahme. Unentschiedene Funktionsbereiche am Ende sind ausdrücklich kein aktiver Umsetzungsauftrag.
 
-## 0. Aktueller Auftrag: Sandbox und Testmodus
+## 0. Aktueller Auftrag: Kritischen Startfehler reparieren
+
+### START-01 – Menüskript und vollständige Spielinitialisierung wiederherstellen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Fehlenden Sandbox-Preload und daraus folgenden Menü-/Signalfehler beheben; Classic, Roguelike, Sandbox, Eingaben und tatsächliche Initialisierung prüfen.
+- **Priorität:** Kritisch, gemäss Nutzerauftrag.
+- **Zuständige Person:** Nicht zugeordnet; Untersuchung, Wiederherstellung, Tests und Dokumentation durch Codex.
+- **Abschlusskriterien:** Sandboxoberfläche unter richtigem Pfad vorhanden, Menüsignal korrekt verbunden; keine Parser-/Laufzeitfehler beim Start. Hauptmenü, beide normalen Modi, Sandbox mit Rundenauswahl und zwölf Power-ups, WASD/Pfeile, Äpfel/Gegner, HUD/Timer, F1 und Pause nachgewiesen. Bestehende Inhalte und lokale Änderungen schützen.
+- **Tests / Probleme / nächster Schritt:** Fünf Dateien mit Zusatz «2» nach Vergleich mit Gitindex und veröffentlichtem Stand inhaltsgleich auf Originalnamen zurückgeführt; keine Gameplay- oder Signaländerung nötig. Echter Projektstart vor Reparatur reproduziert beide Nutzerfehler trotz Exit 0; danach keine Scriptfehler. 152 bestehende Funktionstests erfolgreich, Exit 0; native gerenderte Maininitialisierung mit 104 Kontrollen ohne Fehler und elf durch Codex gesichteten Bildern. Automatische Bewegung über echten Controllerprozess sowie reale Viewport-Maus-/Tastaturereignisse geprüft. 441 Preloads, 623 zitierte Ressourcenreferenzen und 149 Script-UIDs geprüft. Nur bekannter Windows-Zertifikatsspeicherhinweis beim direkten/nativen Start; erwartete SQL-/Config-Negativdiagnosen in den Testfällen. Verursacher der Umbenennungen nicht nachweisbar. Bestehendes Git-Staging und sonstige Dateien erhalten; Allgemeine Nutzerfreigabe durch «commit push and merge» am 02.11.2026; Veröffentlichung unter GIT-18. Konkrete menschliche Einzelmethoden wurden nicht genannt. Befehle und Grenzen in [godot/TESTING.md](godot/TESTING.md#kritischen-startfehler-reparieren--02112026--start-01). Menschliche Langzeit-/Geräte-/Exportprüfung nicht durchgeführt.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: Sandbox und Testmodus
 
 ### SBX-01 – Zentralen Sandboxzustand und direkten Rundenstart integrieren
 
@@ -160,6 +172,16 @@ Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ur
 - **GitHub Issue:** Keiner verknüpft.
 
 ## Aktuelle Veröffentlichung
+
+### GIT-18 – Startreparatur dokumentieren und veröffentlichen
+
+- [ ] **Status:** In Bearbeitung
+- **Beschreibung:** Nutzerfreigabe und verifizierte Wiederherstellung der Startdateien dokumentieren, committen, pushen und nach main mergen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Gitprüfung, Ausführung und Dokumentation durch Codex.
+- **Abschlusskriterien:** Ausschliesslich den aktuellen geprüften Unterschied veröffentlichen; keine bestehenden Inhalte verlieren. PR-Head und Mergefähigkeit prüfen, normal mergen, lokalen main und Remote-Synchronität sowie sauberen Arbeitsbaum nachweisen.
+- **Tests / Probleme / nächster Schritt:** Vorhandene Reparaturbelege: 152 Funktionstests und 104 native Kontrollen erfolgreich, elf gerenderte Bilder. Keine neuen umfangreichen Tests oder Codeänderungen. Der vorgefundene Index entspricht exakt dem veröffentlichten 9895e88; die falsche lokale Referenz main 2 wurde nach Prüfung auf main zurückbenannt. Damit verschwinden die scheinbaren 99 neuen Änderungen ohne Reset oder Datenverlust. Die fünf wiederhergestellten Dateien waren bereits korrekt versioniert; neuer Unterschied nur TODO.md, JOURNAL.md und godot/TESTING.md. Branch fix/startup-file-restoration, Commit/Push/PR/Merge folgen jetzt.
+- **GitHub Issue:** Keiner verknüpft.
 
 ### GIT-17 – Sandbox und Testmodus veröffentlichen
 
