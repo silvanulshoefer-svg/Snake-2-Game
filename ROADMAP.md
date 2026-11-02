@@ -1,5 +1,10 @@
 # Roadmap – Snake
 
+## Beschlossen: vollständige Originalvertonung – 02.11.2026
+
+Ausdrücklicher Nutzerauftrag: Originalmusik für sechs Welten, Maschinenwurm, Chaos-Hydra, Hauptmenü und Shop; abwechslungsreiche Schleifen von ungefähr mindestens60 Sekunden und passende Ereignis-/Power-up-SFX. Dateien vorab erzeugen und mitliefern, keine Runtime-Synthese/Downloads. Zentrale Musiküberblendung und begrenzter SFX-Pool, Master/Music/SFX und dauerhafte sofortige Lautstärke-/Stummeinstellungen auch aus Pause. Bestehende Grafik, Spieltempo, KI und Speichersysteme erhalten. AUDIO-01 bis AUDIO-04 technisch abgeschlossen:45 Originaldateien, Gesamtsuite2104/0 in80 Suiten, native Wiedergabe/Loops17/0 und tatsächliche Main-Bedienung14/0; konstante Audio-Player/Cache bei Last. AUDIO-05 menschliche Klangbeurteilung bleibt offen. Genaue Grenzen in godot/TESTING.md. Allgemeine Nutzerfreigabe und Git-Veröffentlichungsauftrag am02.11.2026 unter GIT-25.
+
+
 ## Kosmischer Sog: begrenztes Wachstum – 02.11.2026
 
 Ausdrücklicher Folgeauftrag: Nur Wachstum durch automatisch eingesaugte Äpfel endet bei 20 Segmenten inklusive Kopf. Permanente unbegrenzte Anziehung und volle 1/5-Gutschrift bleiben erhalten. Bereits längere Körper, Extrem-Startlänge und andere Wachstumsmechaniken werden nicht gekürzt. COSMIC-01 dokumentiert Umsetzung und Prüfungen; allgemeine Nutzerfreigabe und Git-Veröffentlichungsauftrag am02.11.2026 unter GIT-24.

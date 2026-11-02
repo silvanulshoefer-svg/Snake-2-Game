@@ -3,6 +3,7 @@ extends Control
 ## Native Godot menus and skin gallery. Emits intentions, never game rules.
 
 signal action_requested(action: String)
+signal ui_sound_requested(sound_id: String)
 signal name_changed(value: String)
 signal snake_color_changed(color: Color)
 signal snake_color_committed
@@ -26,6 +27,7 @@ const AppleIcon = preload("res://scripts/ui/apple_counter_icon.gd")
 const ShopView = preload("res://scripts/ui/power_up_shop_view.gd")
 const AbilityStatus = preload("res://scripts/ui/ability_status_view.gd")
 const SandboxView = preload("res://scripts/ui/sandbox_menu_view.gd")
+const AudioSettingsView = preload("res://scripts/ui/audio_settings_view.gd")
 # ROUND_TEST_TOOLS: temporary helper; remove this preload and the menu hook.
 const RoundTestTools = preload("res://scripts/dev/round_test_tools.gd")
 
@@ -71,6 +73,7 @@ var _overlay_nodes: Array[Control] = []
 var shop_view: Control
 var ability_hud: Control
 var sandbox_view: Control
+var audio_view: Control
 var score_feedback: float = 0.0:
 	set(value):
 		score_feedback = value
@@ -107,6 +110,9 @@ func show_screen(screen: String, data: Dictionary) -> void:
 	if screen == "sandbox_menu" and previous_screen == screen and is_instance_valid(sandbox_view):
 		update_sandbox_context(data)
 		return
+	if screen == "audio" and previous_screen == screen and is_instance_valid(audio_view):
+		update_audio_context(data)
+		return
 	if _transition_tween != null and _transition_tween.is_valid():
 		_transition_tween.kill()
 	_content.modulate = Color.WHITE
@@ -131,6 +137,7 @@ func show_screen(screen: String, data: Dictionary) -> void:
 	shop_view = null
 	ability_hud = null
 	sandbox_view = null
+	audio_view = null
 	color_picker = null
 	_color_label = null
 	_custom_color_text = null
@@ -179,6 +186,9 @@ func show_screen(screen: String, data: Dictionary) -> void:
 		"graphics":
 			_build_brand()
 			_graphics_menu()
+		"audio":
+			_build_brand()
+			_audio_menu()
 		"skins":
 			_build_brand()
 			_skins_menu()
@@ -220,6 +230,8 @@ func show_screen(screen: String, data: Dictionary) -> void:
 			initial = str(_data.get("difficulty", "normal"))
 		"graphics":
 			initial = "display_mode:" + str(_data.get("display_mode", "windowed"))
+		"audio":
+			initial = "audio_master"
 		"skins":
 			initial = "skin:" + str(_data.get("skin_id", "classic"))
 		"modes":
@@ -249,7 +261,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if _screen in ["main", "highscores", "settings", "graphics", "skins", "modes"]:
+	if _screen in ["main", "highscores", "settings", "graphics", "audio", "skins", "modes"]:
 		_draw_menu_backdrop()
 	elif _screen in ["boss_intro", "pause", "game_over", "round_complete", "victory", "sandbox_death", "sandbox_complete"]:
 		draw_rect(_canvas_rect, Color(0.016, 0.025, 0.065, 0.52 if _screen == "boss_intro" else 0.82))
@@ -395,6 +407,8 @@ func _button(parent: Node, identifier: String, text: String, height: float = 52,
 	parent.add_child(button)
 	action_buttons[identifier] = button
 	button.pressed.connect(func() -> void: action_requested.emit(identifier))
+	button.focus_entered.connect(func() -> void: ui_sound_requested.emit("ui_select"))
+	button.mouse_entered.connect(func() -> void: ui_sound_requested.emit("ui_select"))
 	if not disabled:
 		_focus_controls.append(button)
 	return button
@@ -407,7 +421,7 @@ func _build_brand() -> void:
 
 
 func _draw_brand_icon() -> void:
-	if _screen not in ["main", "settings", "graphics", "skins", "highscores", "modes"]:
+	if _screen not in ["main", "settings", "graphics", "audio", "skins", "highscores", "modes"]:
 		return
 	draw_style_box(_style(Color("183a37"), 10, Color("183a37"), 0), Rect2(32, 27, 34, 34))
 	var points := PackedVector2Array([Vector2(41, 38), Vector2(55, 38), Vector2(55, 50), Vector2(43, 50)])
@@ -804,7 +818,7 @@ func _apply_score_feedback() -> void:
 
 
 func _pause_menu() -> void:
-	_panel(Rect2(104, 154, 528, 394))
+	_panel(Rect2(104, 154, 528, 436))
 	_label(_content, "SPIELPAUSE", Rect2(140, 178, 456, 20), 11, CYAN, true, HORIZONTAL_ALIGNMENT_CENTER)
 	_label(_content, "Kurz durchatmen.", Rect2(120, 209, 496, 50), 36, TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
 	var summary: String = "Runde %d / %d   ·   Zeit %s" % [int(_data.get("round_number", 1)),
@@ -812,11 +826,12 @@ func _pause_menu() -> void:
 		"Punkte: %s   ·   Rekord %s" % [int(_data.get("score", 0)), _record_text()]
 	_label(_content, summary,
 		Rect2(140, 266, 456, 32), 16, MUTED, false, HORIZONTAL_ALIGNMENT_CENTER)
-	var actions: VBoxContainer = _vbox(Rect2(144, 320, 448, 180))
+	var actions: VBoxContainer = _vbox(Rect2(144, 308, 448, 222), 10)
 	_button(actions, "resume", "Fortsetzen", 56, true)
+	_button(actions, "audio", "Audio-Einstellungen", 46)
 	_button(actions, "restart", "Neuer Durchlauf" if _is_roguelike() else "Neu starten", 50)
 	_button(actions, "main", "Hauptmenü", 50)
-	_label(_content, "Deine Runde bleibt genau hier stehen.", Rect2(144, 513, 448, 24),
+	_label(_content, "Deine Runde bleibt genau hier stehen.", Rect2(144, 551, 448, 24),
 		13, MUTED, false, HORIZONTAL_ALIGNMENT_CENTER)
 
 
@@ -1187,7 +1202,30 @@ func _settings_menu() -> void:
 	_content.add_child(back)
 	_place(back, Rect2(32, 630, 672, 42))
 	_button(back, "graphics", "Grafik & Anzeige  →", 42)
+	_button(back, "audio", "Audio  →", 42)
 	_button(back, "main", "Hauptmenü", 42)
+
+
+func _audio_menu() -> void:
+	_section_title("AUDIO", "Dein Sound. Dein Spiel.",
+		"Musik und Effekte lassen sich unabhängig anpassen.")
+	audio_view = AudioSettingsView.new()
+	audio_view.name = "AudioSettings"
+	_content.add_child(audio_view)
+	_place(audio_view, Rect2(32, 217, 672, 392))
+	audio_view.action_requested.connect(func(action: String) -> void: action_requested.emit(action))
+	for control in audio_view.focus_controls:
+		_focus_controls.append(control)
+		control.focus_entered.connect(func() -> void: ui_sound_requested.emit("ui_select"))
+		control.mouse_entered.connect(func() -> void: ui_sound_requested.emit("ui_select"))
+	audio_view.update_settings(_data.get("audio", {}))
+	var back: VBoxContainer = _vbox(Rect2(32, 630, 672, 42))
+	_button(back, "audio_back", "Zurück", 42)
+
+
+func update_audio_context(data: Dictionary) -> void:
+	_data = data.duplicate(true)
+	if is_instance_valid(audio_view): audio_view.update_settings(data.get("audio", {}))
 
 
 func _graphics_menu() -> void:
@@ -1424,7 +1462,7 @@ func _database_warning() -> void:
 	if _is_roguelike() and _screen in ["playing", "dying", "pause", "game_over", "round_complete", "victory"]:
 		return
 	var message: String = str(_data.get("database_error", ""))
-	if _screen in ["main", "modes", "settings", "graphics", "skins"]:
+	if _screen in ["main", "modes", "settings", "graphics", "audio", "skins"]:
 		var preferences_error: String = str(_data.get("preferences_error", ""))
 		if not preferences_error.is_empty():
 			message = preferences_error if message.is_empty() else preferences_error + " " + message
@@ -1436,12 +1474,12 @@ func _database_warning() -> void:
 		# inside the header would cover score cards after a resize.
 		return
 	var rect := Rect2(32, 43, 235, 44) if playing else Rect2(32, 618, 672, 48)
-	if _screen in ["settings", "graphics", "skins", "modes"]:
+	if _screen in ["settings", "graphics", "audio", "skins", "modes"]:
 		# Keep the toggle accessible; use the introductory line for warnings.
 		rect = Rect2(32, 171, 672, 31)
 	var panel: Panel = _panel(rect, Color("301f2b"))
 	panel.add_theme_stylebox_override("panel", _style(Color("301f2b"), 9, Color("6b424d")))
-	if _screen in ["settings", "graphics", "skins", "modes"]:
+	if _screen in ["settings", "graphics", "audio", "skins", "modes"]:
 		var warning: Label = _label(_content, message,
 			Rect2(rect.position + Vector2(12, 3), rect.size - Vector2(24, 6)), 11, Color("edb9bb"))
 		warning.clip_text = true
@@ -1560,6 +1598,8 @@ func _focus_default(identifier: String, for_screen: String) -> void:
 		target = name_input
 	elif identifier == "color_picker":
 		target = color_picker
+	elif identifier == "audio_master" and is_instance_valid(audio_view):
+		target = audio_view.sliders.get("master")
 	else:
 		target = action_buttons.get(identifier)
 	# A fast Next action can start the shop's close transition before this

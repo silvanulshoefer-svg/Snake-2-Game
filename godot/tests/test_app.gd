@@ -208,7 +208,7 @@ func _check_buttons(app, expected: Array) -> void:
 
 
 func _settings_actions() -> Array:
-	var actions: Array = ["easy", "normal", "hard", "extreme", "main", "background_animations", "skin_effects", "skins", "graphics"]
+	var actions: Array = ["easy", "normal", "hard", "extreme", "main", "background_animations", "skin_effects", "skins", "graphics", "audio"]
 	for identifier in Catalog.BACKGROUND_IDS:
 		actions.append("background:" + identifier)
 	for identifier in Catalog.COLOR_PRESET_IDS:
@@ -285,7 +285,7 @@ func test_all_screens_have_visible_in_bounds_buttons() -> void:
 	_expect(app.board_view.visible, "The playing screen must show the board.")
 	app._on_pause()
 	await _settle()
-	_check_buttons(app, ["resume", "restart", "main"])
+	_check_buttons(app, ["resume", "audio", "restart", "main"])
 	app.activate("resume")
 	await _finish_round(app)
 	_check_buttons(app, ["save", "restart", "main"])
