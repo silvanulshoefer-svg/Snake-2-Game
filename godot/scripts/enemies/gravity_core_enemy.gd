@@ -16,8 +16,8 @@ func _activate(_rules) -> void:
 	phase = "active"
 	next_cell = cell
 	teleport_target = NO_CELL
-	_field_left = Balance.GRAVITY_FIELD_INTERVAL_SECONDS
-	_relocate_left = Balance.GRAVITY_RELOCATE_SECONDS
+	_field_left = attack_seconds(Balance.GRAVITY_FIELD_INTERVAL_SECONDS)
+	_relocate_left = movement_seconds(Balance.GRAVITY_RELOCATE_SECONDS)
 	phase_left = minf(_field_left, _relocate_left)
 
 
@@ -33,8 +33,8 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 		teleport_target = NO_CELL
 		next_cell = cell
 		phase = "active"
-		_field_left = Balance.GRAVITY_FIELD_INTERVAL_SECONDS
-		_relocate_left = Balance.GRAVITY_RELOCATE_SECONDS
+		_field_left = attack_seconds(Balance.GRAVITY_FIELD_INTERVAL_SECONDS)
+		_relocate_left = movement_seconds(Balance.GRAVITY_RELOCATE_SECONDS)
 		phase_left = minf(_field_left, _relocate_left)
 		return
 	_field_left = maxf(0.0, _field_left - delta)
@@ -49,7 +49,7 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 		_relocate_left = Balance.ADVANCED_ATTACK_RETRY_SECONDS
 	if _field_left <= TIME_EPSILON_SECONDS:
 		_warn_field(rules)
-		_field_left = Balance.GRAVITY_FIELD_INTERVAL_SECONDS
+		_field_left = attack_seconds(Balance.GRAVITY_FIELD_INTERVAL_SECONDS)
 	phase_left = minf(_field_left, _relocate_left)
 
 

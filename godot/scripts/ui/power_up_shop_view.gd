@@ -90,6 +90,8 @@ func _ready() -> void:
 			action_requested.emit("next_round"))
 	add_child(next_button)
 	_retained_hint = _label("Dein Guthaben bleibt erhalten.", 13, Design.MUTED)
+	_retained_hint.name = "ShopSavedApplesPreview"
+	_retained_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_footer = _label("Tab / Pfeiltasten  Auswählen   ·   Enter  Bestätigen   ·   ESC  Hauptmenü", 11, Design.MUTED)
 	_footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	resized.connect(_layout)
@@ -122,6 +124,14 @@ func update_shop(context: Dictionary) -> void:
 	_round_label.text = "RUNDE %02d ABGESCHLOSSEN" % int(snapshot.get("completed_round", data.get("round_number", 1)))
 	_wallet_value.text = str(int(snapshot.get("balance", data.get("balance", 0))))
 	_wallet_value.tooltip_text = _wallet_value.text + " Äpfel"
+	_retained_hint.text = "Dein Guthaben bleibt erhalten."
+	if str(data.get("difficulty", "normal")) == "extreme":
+		var saved_apples: int = int(data.get("extreme_saved_apples", data.get("balance", 0)))
+		var extra: int = int(data.get("extreme_extra_segments", saved_apples))
+		_retained_hint.text = "Gesparte Äpfel: %d → +%d Körpersegmente" % [saved_apples, extra]
+		if extra < saved_apples: _retained_hint.text += " (Spielfeldlimit)"
+	_retained_hint.tooltip_text = _retained_hint.text
+	_retained_hint.add_theme_font_size_override("font_size", 12 if str(data.get("difficulty", "normal")) == "extreme" else 13)
 	var empty: bool = bool(snapshot.get("empty", true))
 	_offers_caption.text = "Noch keine Power-ups verfügbar" if empty else "DEINE ANGEBOTE"
 	_offers_hint.text = "" if empty else "FÜR DIESEN SHOPBESUCH FESTGELEGT"

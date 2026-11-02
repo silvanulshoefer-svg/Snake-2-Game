@@ -22,8 +22,8 @@ func start(rules) -> void:
 func _activate(rules) -> void:
 	phase = "active"
 	_steps = 0
-	_attack_left = Balance.PROJECTILE_HUNTER_ATTACK_INTERVAL_SECONDS
-	phase_left = Balance.PROJECTILE_HUNTER_STEP_SECONDS
+	_attack_left = attack_seconds(Balance.PROJECTILE_HUNTER_ATTACK_INTERVAL_SECONDS)
+	phase_left = movement_seconds(Balance.PROJECTILE_HUNTER_STEP_SECONDS)
 	next_cell = _plan_mobile(rules, true)
 
 
@@ -50,15 +50,15 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 			if _move_mobile(rules):
 				_steps += 1
 			next_cell = _plan_mobile(rules, _steps % Balance.PROJECTILE_HUNTER_TURN_STEPS == 0)
-			phase_left = Balance.PROJECTILE_HUNTER_STEP_SECONDS
+			phase_left = movement_seconds(Balance.PROJECTILE_HUNTER_STEP_SECONDS)
 	elif phase == "attack_warning":
 		attack_axis = _shot_direction(rules.snake.head)
 		if _countdown(delta):
 			_fire_projectile(rules)
 			attack_cells.clear()
 			phase = "active"
-			_attack_left = Balance.PROJECTILE_HUNTER_ATTACK_INTERVAL_SECONDS
-			phase_left = Balance.PROJECTILE_HUNTER_STEP_SECONDS
+			_attack_left = attack_seconds(Balance.PROJECTILE_HUNTER_ATTACK_INTERVAL_SECONDS)
+			phase_left = movement_seconds(Balance.PROJECTILE_HUNTER_STEP_SECONDS)
 			next_cell = _plan_mobile(rules, true)
 
 
@@ -70,12 +70,13 @@ func _shot_direction(target: Vector2i) -> Vector2i:
 
 
 func _muzzle(direction: Vector2i) -> Vector2i:
+	var size: Vector2i = footprint_size_for_heading()
 	if direction == Vector2i.RIGHT:
-		return cell + Vector2i(2, 0)
+		return cell + Vector2i(size.x, 0)
 	if direction == Vector2i.LEFT:
-		return cell + Vector2i(-1, 1)
+		return cell + Vector2i(-1, size.y - 1)
 	if direction == Vector2i.DOWN:
-		return cell + Vector2i(1, 2)
+		return cell + Vector2i(size.x - 1, size.y)
 	return cell + Vector2i(0, -1)
 
 
@@ -96,7 +97,7 @@ func _fire_projectile(rules) -> void:
 	var origin: Vector2i = _muzzle(direction)
 	if rules.board.contains(origin):
 		projectiles.append({"cell": origin, "direction": direction,
-			"remaining": Balance.PROJECTILE_STEP_SECONDS})
+			"remaining": projectile_seconds(Balance.PROJECTILE_STEP_SECONDS)})
 
 
 func _tick_projectiles(delta: float, rules) -> bool:
@@ -115,7 +116,7 @@ func _tick_projectiles(delta: float, rules) -> bool:
 			projectiles.remove_at(index)
 			continue
 		projectile["cell"] = target
-		projectile["remaining"] = Balance.PROJECTILE_STEP_SECONDS
+		projectile["remaining"] = projectile_seconds(Balance.PROJECTILE_STEP_SECONDS)
 		if rules.enemy_contact_cells().has(target):
 			lethal = true
 	return lethal
@@ -130,6 +131,7 @@ func danger_cells() -> Array[Vector2i]:
 
 func snapshot() -> Dictionary:
 	var result: Dictionary = super.snapshot()
+	result["projectile_step_seconds"] = projectile_seconds(Balance.PROJECTILE_STEP_SECONDS)
 	result["attack_cells"] = attack_cells.duplicate()
 	result["projectiles"] = projectiles.duplicate(true)
 	var boundary: float = float(result["phase_left"])
@@ -140,6 +142,6 @@ func snapshot() -> Dictionary:
 		boundary = remaining if boundary <= 0.0 else minf(boundary, remaining)
 		result["effect_cells"].append({"cell": projectile["cell"], "kind": "projectile",
 			"phase": "active", "heading": projectile["direction"],
-			"remaining": remaining, "duration": Balance.PROJECTILE_STEP_SECONDS})
+			"remaining": remaining, "duration": projectile_seconds(Balance.PROJECTILE_STEP_SECONDS)})
 	result["phase_left"] = boundary
 	return result

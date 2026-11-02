@@ -209,13 +209,15 @@ static func _spark(v, at: Vector2, world: String, color: Color, seconds: float, 
 			v.draw_line(at + Vector2(0, -radius), at + Vector2(0, radius), color, 0.8, true)
 		"garden":
 			var sway: float = sin(seconds * 2.0) * radius * 0.3
-			v.draw_colored_polygon(PackedVector2Array([at + Vector2(-radius, radius * 0.3), at + Vector2(sway, -radius), at + Vector2(radius, -radius * 0.3), at + Vector2(-sway, radius)]), color)
+			# This convex four-point primitive needs no world-coordinate polygon
+			# triangulation, whose area sum loses tiny fading sparks to Float32.
+			v.draw_primitive(PackedVector2Array([at + Vector2(-radius, radius * 0.3), at + Vector2(sway, -radius), at + Vector2(radius, -radius * 0.3), at + Vector2(-sway, radius)]), PackedColorArray([color]), PackedVector2Array())
 		"starlight":
 			v.draw_circle(at, radius * 0.55, color, true, -1, true)
 			v.draw_arc(at, radius + 0.4, seconds, seconds + 2.5, 8, color, 0.7, true)
 		"paper":
 			v.draw_rect(Rect2(at.round() - Vector2.ONE * maxf(0.6, radius * 0.5), Vector2.ONE * maxf(1.0, radius)), color)
 		"dusk":
-			v.draw_colored_polygon(PackedVector2Array([at + Vector2(-radius, radius), at + Vector2(radius * 0.15, -radius * 1.3), at + Vector2(radius, radius)]), color)
+			v.draw_primitive(PackedVector2Array([at + Vector2(-radius, radius), at + Vector2(radius * 0.15, -radius * 1.3), at + Vector2(radius, radius)]), PackedColorArray([color]), PackedVector2Array())
 		"lagoon":
 			v.draw_arc(at, radius + 0.3, 0, TAU, 10, color, 0.8, true)

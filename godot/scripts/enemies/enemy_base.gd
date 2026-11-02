@@ -4,6 +4,7 @@ extends RefCounted
 ## Each tick crosses at most one phase/movement boundary so warnings remain visible.
 
 const Balance = preload("res://scripts/enemies/enemy_balance.gd")
+const Difficulty = preload("res://scripts/enemies/enemy_difficulty.gd")
 const NO_CELL: Vector2i = Vector2i(-1, -1)
 const CARDINALS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
 const TIME_EPSILON_SECONDS: float = 0.000000001
@@ -27,6 +28,32 @@ var _ability_independent_delta: float = -1.0
 var ability_status: RefCounted = null
 var ability_defeated: bool = false
 var projectile_time: float = 0.0
+var extreme: bool = false
+var _normal_body_size: Vector2i = Vector2i.ZERO
+
+
+func configure_difficulty(id: String) -> void:
+	if _normal_body_size == Vector2i.ZERO: _normal_body_size = body_size
+	extreme = id == "extreme"
+	body_size = Difficulty.normal_size(_normal_body_size) if extreme else _normal_body_size
+
+
+func movement_seconds(seconds: float) -> float:
+	return Difficulty.movement(seconds, extreme)
+
+
+func attack_seconds(seconds: float) -> float:
+	return Difficulty.attack(seconds, extreme)
+
+
+func projectile_seconds(seconds: float) -> float:
+	return Difficulty.projectile(seconds, extreme)
+
+func unit_size() -> Vector2i:
+	return Vector2i(2, 1) if extreme else Vector2i.ONE
+
+func unit_cells(unit: Dictionary, next: bool = false) -> Array[Vector2i]:
+	return Difficulty.cells(unit.get("next_cell" if next else "cell", NO_CELL), unit_size())
 
 
 func _init(random_seed: int = -1) -> void:
@@ -109,6 +136,7 @@ func _unit_delta(unit: Dictionary, delta: float) -> float:
 
 func snapshot() -> Dictionary:
 	return {"enemy_id": enemy_id, "phase": phase, "cell": cell, "next_cell": next_cell,
+		"extreme": extreme, "body_size": footprint_size_for_heading(),
 		"heading": heading, "next_heading": _heading_for_target(next_cell),
 		"body_cells": body_cells_at(cell),
 		"next_body_cells": body_cells_at(next_cell, _heading_for_target(next_cell)),

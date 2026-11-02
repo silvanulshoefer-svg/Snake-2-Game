@@ -43,15 +43,16 @@ static func geometry(state: Dictionary) -> Array[Dictionary]:
 		for key in ["projectiles", "summons"]:
 			for unit in state.get(key, []):
 				if not unit is Dictionary or not unit.get("cell") is Vector2i or not _valid(unit.cell): continue
+				var size: Vector2i = unit.get("size", Vector2i.ONE) if key == "summons" else Vector2i.ONE
 				regions.append({"kind": "projectile" if key == "projectiles" else "creature",
-					"cell": unit.cell, "rect": part_rect(unit, Vector2i.ONE), "state": unit,
+					"cell": unit.cell, "rect": part_rect(unit, size), "state": unit,
 					"visual_key": "chaos_hydra/%s/%s" % [key, unit.get("id", 0)]})
 	var parts: Array[Dictionary] = []
 	if state.get("core") is Dictionary and not state.core.is_empty():
-		parts.append({"part": state.core, "size": Vector2i(4, 4), "role": "core", "id": 0})
+		parts.append({"part": state.core, "size": state.core.get("size", state.get("core_size", Vector2i(4, 4))), "role": "core", "id": 0})
 	for head in state.get("heads", []):
 		if head is Dictionary:
-			parts.append({"part": head, "size": Vector2i(2, 2), "role": String(head.get("role", "destruction")), "id": int(head.get("id", parts.size()))})
+			parts.append({"part": head, "size": head.get("size", state.get("head_size", Vector2i(2, 2))), "role": String(head.get("role", "destruction")), "id": int(head.get("id", parts.size()))})
 	for entry in parts:
 		var cells: Array[Vector2i] = part_cells(entry.part, entry.size)
 		if cells.size() != entry.size.x * entry.size.y: continue
@@ -74,9 +75,9 @@ static func _summon_body_or_movement_effect(effect: Dictionary, state: Dictionar
 	for creature in state.get("summons", []):
 		if not creature is Dictionary: continue
 		var phase: String = String(effect.get("phase", "warning"))
-		if phase == "active" and effect.cell == creature.get("cell"):
+		if phase == "active" and effect.cell in creature.get("body_cells", [creature.get("cell")]):
 			return true
-		if phase == "warning" and effect.cell == creature.get("next_cell") and effect.cell != creature.get("cell"):
+		if phase == "warning" and effect.cell in creature.get("next_body_cells", [creature.get("next_cell")]) and effect.cell not in creature.get("body_cells", [creature.get("cell")]):
 			for attack in state.get("attacks", []):
 				if attack is Dictionary and String(attack.get("phase", "")) == "warning" and String(attack.get("kind", "")) == "hydra_summon" and effect.cell in attack.get("future_cells", []):
 					return false
@@ -113,7 +114,7 @@ static func draw_boss(v, state: Dictionary, a: Dictionary, seconds: float,
 		if alpha > 0.001: _neck(v, core_center, head.get("visual_center", head.actor_center), id, a, energy, seconds, stage, alpha)
 	if core_alpha > 0.001:
 		v.draw_set_transform(core_center)
-		_core(v, a, energy, seconds, stage, core_alpha, bool(state.get("body_lethal", false)))
+		_core(v, a, energy, seconds, stage, core_alpha, bool(state.get("body_lethal", false)), (core.body_rect as Rect2).size * 0.5)
 		v.draw_set_transform(Vector2.ZERO)
 	for head in heads:
 		var id: int = int(head.part_id)
@@ -189,8 +190,18 @@ static func _neck(v, from: Vector2, to: Vector2, id: int, a: Dictionary, energy:
 		v.draw_polyline(points, Color(a.detail, alpha * 0.32), 2.0, true)
 
 
-static func _core(v, a: Dictionary, energy: Color, time: float, stage: int, alpha: float, lethal: bool) -> void:
-	_footprint(v, Vector2.ONE * 56.0, energy, alpha, lethal)
+static func _core(v, a: Dictionary, energy: Color, time: float, stage: int, alpha: float, lethal: bool,
+		half: Vector2 = Vector2(56, 56)) -> void:
+	_footprint(v, half, energy, alpha, lethal)
+	if half.x > 56.0:
+		# Real additional core plates, not a stretched version of its motifs.
+		for side in [-1.0, 1.0]:
+			var outer: float = half.x - 2.0
+			var points := PackedVector2Array([Vector2(side * 50.0, -44), Vector2(side * outer, -35), Vector2(side * outer, 35), Vector2(side * 50.0, 44)])
+			v.draw_colored_polygon(points, Color(a.shade, alpha))
+			v.draw_polyline(PackedVector2Array([points[0], points[1], points[2], points[3]]), Color(energy, alpha), 1.4, String(a.background_id) != "paper")
+			for y in [-27.0, 0.0, 27.0]:
+				v.draw_circle(Vector2(side * (half.x - 7), y), 2.4, Color(a.detail, alpha), true, -1, true)
 	var p: Dictionary = _faded(a, alpha)
 	var e: Color = Color(energy, alpha)
 	match String(a.background_id):
@@ -416,6 +427,8 @@ static func _draw_hazard(v, region: Dictionary, a: Dictionary, time: float) -> v
 static func _draw_unit(v, region: Dictionary, a: Dictionary, time: float) -> void:
 	var center: Vector2 = (region.get("visual_rect", region.rect) as Rect2).get_center()
 	var state: Dictionary = region.state
+	if String(region.kind) == "creature" and Vector2i(state.get("size", Vector2i.ONE)) != Vector2i.ONE:
+		v._draw_extreme_hull_world(region.get("visual_rect", region.rect))
 	var heading: Vector2 = Vector2(state.get("heading", Vector2i.RIGHT))
 	var angle: float = float(region.get("visual_angle", heading.angle() if heading != Vector2.ZERO else 0.0))
 	# The 0.84 inner fit includes sharp polygon joins at diagonal headings;

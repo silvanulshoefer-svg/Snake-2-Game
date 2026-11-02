@@ -12,7 +12,7 @@ func _init(random_seed: int = -1) -> void:
 
 func _activate(_rules) -> void:
 	phase = "active"
-	phase_left = Balance.LASER_COOLDOWN_SECONDS
+	phase_left = attack_seconds(Balance.LASER_COOLDOWN_SECONDS)
 	attack_axis = Vector2i.RIGHT
 	next_cell = cell
 
@@ -54,4 +54,4 @@ func _finish_attack() -> void:
 	attack_cells.clear()
 	attack_axis = Vector2i.DOWN if attack_axis == Vector2i.RIGHT else Vector2i.RIGHT
 	phase = "cooldown"
-	phase_left = Balance.LASER_COOLDOWN_SECONDS
+	phase_left = attack_seconds(Balance.LASER_COOLDOWN_SECONDS)

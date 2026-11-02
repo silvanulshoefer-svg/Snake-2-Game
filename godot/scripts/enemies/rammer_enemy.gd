@@ -14,7 +14,7 @@ func _init(random_seed: int = -1) -> void:
 
 func _activate(_rules) -> void:
 	phase = "active"
-	phase_left = Balance.RAMMER_IDLE_SECONDS
+	phase_left = attack_seconds(Balance.RAMMER_IDLE_SECONDS)
 	next_cell = cell
 	charge_steps_left = 0
 
@@ -32,11 +32,11 @@ func _active_tick(delta: float, rules, result: Dictionary) -> void:
 			# Rotation is part of the same announced footprint as the sweep.
 			heading = charge_direction
 			phase = "charging"
-			phase_left = Balance.RAMMER_CHARGE_STEP_SECONDS
+			phase_left = movement_seconds(Balance.RAMMER_CHARGE_STEP_SECONDS)
 			next_cell = cell + charge_direction
 		"cooldown":
 			phase = "active"
-			phase_left = Balance.RAMMER_IDLE_SECONDS
+			phase_left = attack_seconds(Balance.RAMMER_IDLE_SECONDS)
 
 
 func _prepare_charge(rules) -> void:
@@ -79,7 +79,7 @@ func _prepare_charge(rules) -> void:
 		return
 	# A board without a fair corridor is retried, never used to force a hop.
 	phase = "active"
-	phase_left = Balance.RAMMER_IDLE_SECONDS
+	phase_left = attack_seconds(Balance.RAMMER_IDLE_SECONDS)
 	next_cell = cell
 
 
@@ -106,13 +106,13 @@ func _advance_charge(delta: float, rules, result: Dictionary) -> void:
 	if charge_steps_left <= 0:
 		_finish_charge()
 	else:
-		phase_left = Balance.RAMMER_CHARGE_STEP_SECONDS
+		phase_left = movement_seconds(Balance.RAMMER_CHARGE_STEP_SECONDS)
 		next_cell = cell + charge_direction
 
 
 func _finish_charge() -> void:
 	phase = "cooldown"
-	phase_left = Balance.RAMMER_RECOVERY_SECONDS
+	phase_left = attack_seconds(Balance.RAMMER_RECOVERY_SECONDS)
 	charge_steps_left = 0
 	attack_cells.clear()
 	next_cell = cell

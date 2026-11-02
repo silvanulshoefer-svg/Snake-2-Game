@@ -6,6 +6,16 @@ var segments: Array[Vector2i] = []
 var next_segments: Array[Vector2i] = []
 var _step_seconds: float = Balance.SHADOW_DEFAULT_STEP_SECONDS * Balance.SHADOW_STEP_FACTOR
 var _claimed_food: Vector2i = NO_CELL
+var _player_step_seconds: float = Balance.SHADOW_DEFAULT_STEP_SECONDS
+
+
+func configure_difficulty(id: String) -> void:
+	var was_extreme: bool = extreme
+	super.configure_difficulty(id)
+	# This creature is already an articulated one-cell Snake. Extra initial
+	# segments enlarge its real body without overlapping thickened turns.
+	body_size = Vector2i.ONE
+	if was_extreme != extreme: set_player_step_seconds(_player_step_seconds)
 
 
 func _init(random_seed: int = -1) -> void:
@@ -23,7 +33,8 @@ func start(rules) -> void:
 func set_player_step_seconds(value: float) -> void:
 	if not is_finite(value) or value <= 0.0:
 		return
-	var duration: float = maxf(0.02, value * Balance.SHADOW_STEP_FACTOR)
+	_player_step_seconds = value
+	var duration: float = movement_seconds(maxf(0.02, value * Balance.SHADOW_STEP_FACTOR))
 	if phase == "active" and _step_seconds > 0.0:
 		phase_left *= duration / _step_seconds
 	_step_seconds = duration
@@ -31,7 +42,8 @@ func set_player_step_seconds(value: float) -> void:
 
 func _initial_segments(anchor: Vector2i) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
-	for index in range(Balance.SHADOW_START_LENGTH):
+	var length: int = roundi(Balance.SHADOW_START_LENGTH * 1.25) if extreme else Balance.SHADOW_START_LENGTH
+	for index in range(length):
 		result.append(anchor - heading * index)
 	return result
 

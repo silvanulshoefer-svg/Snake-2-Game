@@ -15,6 +15,7 @@ var timer_disabled: bool = false
 var enemies_paused: bool = false
 var game_speed: float = 1.0
 var player_speed: float = 1.0
+var saved_apple_test_balance: int = -1
 
 
 func start(number: int = 1) -> bool:
@@ -34,6 +35,13 @@ func reset() -> void:
 	enemies_paused = false
 	game_speed = 1.0
 	player_speed = 1.0
+	saved_apple_test_balance = -1
+
+
+func set_saved_apple_test_balance(value: int) -> bool:
+	if not active or value < -1 or value > 1000000: return false
+	saved_apple_test_balance = value
+	return true
 
 
 func set_round_number(number: int) -> bool:
@@ -83,7 +91,7 @@ func snapshot() -> Dictionary:
 		"timer_paused": active and timer_paused, "timer_disabled": active and timer_disabled,
 		"enemies_paused": active and enemies_paused, "game_speed": game_speed if active else 1.0,
 		"player_speed": player_speed if active else 1.0, "unlimited_balance": active,
-		"balance_text": "∞" if active else "0"}
+		"balance_text": "∞" if active else "0", "saved_apple_test_balance": saved_apple_test_balance}
 
 
 func rounds_snapshot(background_id: String = "classic") -> Array[Dictionary]:

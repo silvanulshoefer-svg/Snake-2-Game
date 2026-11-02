@@ -35,6 +35,13 @@ var predator_active: bool = false
 var _projectile_times: Dictionary = {}
 var _advancing: bool = false
 var _sandbox_enabled: bool = false
+var difficulty: String = "normal"
+
+
+func set_difficulty(id: String) -> bool:
+	if id not in ["easy", "normal", "hard", "extreme"] or _advancing: return false
+	difficulty = id
+	return true
 
 func _init(random_seed: int = -1) -> void:
 	if random_seed < 0:
@@ -78,6 +85,7 @@ func start_round(number: int, rules) -> void:
 
 func _configure_actor(actor) -> void:
 	actor.ability_status = ability_status
+	actor.configure_difficulty(difficulty)
 	if actor.has_method("set_player_step_seconds"):
 		actor.set_player_step_seconds(player_step_seconds)
 
@@ -257,7 +265,7 @@ func apply_frost(center: Vector2i, radius: float, duration: float) -> int:
 			ability_status.apply(actor, "frost", duration)
 			affected += 1
 		for unit: Dictionary in _children(actor):
-			if unit.get("phase", "") == "active" and AbilityStatus.in_radius([Vector2i(unit["cell"])], center, radius):
+			if unit.get("phase", "") == "active" and AbilityStatus.in_radius(actor.unit_cells(unit), center, radius):
 				ability_status.apply(actor, "frost", duration, int(unit["id"]))
 				affected += 1
 	return affected
@@ -272,7 +280,7 @@ func apply_shockwave(center: Vector2i, radius: float, duration: float) -> Dictio
 			_cancel_pending_attack(actor)
 			result["stunned"] += 1
 		for unit: Dictionary in _children(actor):
-			if unit.get("phase", "") == "active" and AbilityStatus.in_radius([Vector2i(unit["cell"])], center, radius):
+			if unit.get("phase", "") == "active" and AbilityStatus.in_radius(actor.unit_cells(unit), center, radius):
 				ability_status.apply(actor, "stun", duration, int(unit["id"]))
 				result["stunned"] += 1
 		if "projectiles" in actor:
@@ -313,11 +321,11 @@ func _cancel_pending_attack(actor) -> void:
 			actor.phase = "active"
 			actor.next_cell = actor.cell
 			if actor.enemy_id == "electric_beetle":
-				actor._attack_left = Balance.ELECTRIC_BEETLE_ATTACK_INTERVAL_SECONDS
-				actor.phase_left = Balance.ELECTRIC_BEETLE_STEP_SECONDS
+				actor._attack_left = actor.attack_seconds(Balance.ELECTRIC_BEETLE_ATTACK_INTERVAL_SECONDS)
+				actor.phase_left = actor.movement_seconds(Balance.ELECTRIC_BEETLE_STEP_SECONDS)
 			elif actor.enemy_id == "projectile_hunter":
-				actor._attack_left = Balance.PROJECTILE_HUNTER_ATTACK_INTERVAL_SECONDS
-				actor.phase_left = Balance.PROJECTILE_HUNTER_STEP_SECONDS
+				actor._attack_left = actor.attack_seconds(Balance.PROJECTILE_HUNTER_ATTACK_INTERVAL_SECONDS)
+				actor.phase_left = actor.movement_seconds(Balance.PROJECTILE_HUNTER_STEP_SECONDS)
 			elif actor.enemy_id == "poison": actor._activate(null)
 	elif actor.phase == "countdown":
 		# A bomb's fuse is an attack preparation, not an active explosion.
@@ -334,7 +342,10 @@ func resolve_predator_contact(surface_cells: Array[Vector2i]) -> Array[Dictionar
 		for index in range(_children(actor).size() - 1, -1, -1):
 			var units: Array = actor.creatures if "creatures" in actor else actor.summons
 			var unit: Dictionary = units[index]
-			if unit.get("phase", "") == "active" and surface_cells.has(Vector2i(unit["cell"])):
+			var touching_unit: bool = false
+			for at in actor.unit_cells(unit):
+				if surface_cells.has(at): touching_unit = true
+			if unit.get("phase", "") == "active" and touching_unit:
 				defeated.append({"cell": unit["cell"], "enemy_id": "summon"})
 				units.remove_at(index)
 		if actor.has_method("begin_fight") or actor.ability_defeated: continue

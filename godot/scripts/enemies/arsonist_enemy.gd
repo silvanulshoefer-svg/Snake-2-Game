@@ -21,8 +21,8 @@ func start(rules) -> void:
 func _activate(rules) -> void:
 	phase = "active"
 	_steps = 0
-	_attack_left = Balance.ARSONIST_ATTACK_INTERVAL_SECONDS
-	phase_left = Balance.ARSONIST_STEP_SECONDS
+	_attack_left = attack_seconds(Balance.ARSONIST_ATTACK_INTERVAL_SECONDS)
+	phase_left = movement_seconds(Balance.ARSONIST_STEP_SECONDS)
 	next_cell = _plan_mobile(rules, true)
 
 
@@ -73,12 +73,12 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 	if _attack_left <= TIME_EPSILON_SECONDS:
 		for index in range(Balance.ARSONIST_PATCHES_PER_ATTACK):
 			_warn_fire_patch(rules)
-		_attack_left = Balance.ARSONIST_ATTACK_INTERVAL_SECONDS
+		_attack_left = attack_seconds(Balance.ARSONIST_ATTACK_INTERVAL_SECONDS)
 	if _countdown(delta):
 		if _move_mobile(rules):
 			_steps += 1
 		next_cell = _plan_mobile(rules, _steps % Balance.ARSONIST_TURN_STEPS == 0)
-		phase_left = Balance.ARSONIST_STEP_SECONDS
+		phase_left = movement_seconds(Balance.ARSONIST_STEP_SECONDS)
 
 
 func _warn_fire_patch(rules) -> void:

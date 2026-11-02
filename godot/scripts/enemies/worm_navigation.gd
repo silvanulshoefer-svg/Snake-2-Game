@@ -6,22 +6,22 @@ const CARDINALS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT
 
 
 static func candidate_path(path: Array[Vector2i], direction: Vector2i,
-		columns: int, rows: int, blocked: Dictionary, parent_validated: bool = false) -> Array[Vector2i]:
+		columns: int, rows: int, blocked: Dictionary, parent_validated: bool = false, segment_count: int = Balance.SEGMENT_COUNT) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	if path.size() < 2 or not CARDINALS.has(direction) or direction == path[1] - path[0]:
 		return result
 	result = path.duplicate()
 	result.push_front(path[0] + direction)
 	result.pop_back()
-	if not parent_validated and not geometry_is_valid(result, columns, rows):
+	if not parent_validated and not geometry_is_valid(result, columns, rows, segment_count):
 		return []
 	if parent_validated:
 		var head: Vector2i = result[0]
 		if head.x < 0 or head.y < 0 or head.x + Balance.SEGMENT_SIZE > columns or head.y + Balance.SEGMENT_SIZE > rows:
 			return []
-		if not _parts_do_not_overlap(result):
+		if not _parts_do_not_overlap(result, segment_count):
 			return []
-	for index in range(Balance.SEGMENT_COUNT):
+	for index in range(segment_count):
 		var anchor: Vector2i = result[index * Balance.SEGMENT_PATH_SPACING]
 		if blocked.size() <= 9:
 			for obstacle: Vector2i in blocked:
@@ -35,8 +35,8 @@ static func candidate_path(path: Array[Vector2i], direction: Vector2i,
 	return result
 
 
-static func geometry_is_valid(path: Array[Vector2i], columns: int, rows: int) -> bool:
-	var length: int = (Balance.SEGMENT_COUNT - 1) * Balance.SEGMENT_PATH_SPACING + 1
+static func geometry_is_valid(path: Array[Vector2i], columns: int, rows: int, segment_count: int = Balance.SEGMENT_COUNT) -> bool:
+	var length: int = (segment_count - 1) * Balance.SEGMENT_PATH_SPACING + 1
 	if path.size() != length:
 		return false
 	for index in range(path.size()):
@@ -45,13 +45,13 @@ static func geometry_is_valid(path: Array[Vector2i], columns: int, rows: int) ->
 			return false
 		if index > 0 and _distance(at, path[index - 1]) != 1:
 			return false
-	return _parts_do_not_overlap(path)
+	return _parts_do_not_overlap(path, segment_count)
 
 
-static func _parts_do_not_overlap(path: Array[Vector2i]) -> bool:
-	for first in range(Balance.SEGMENT_COUNT):
+static func _parts_do_not_overlap(path: Array[Vector2i], segment_count: int = Balance.SEGMENT_COUNT) -> bool:
+	for first in range(segment_count):
 		var a: Vector2i = path[first * Balance.SEGMENT_PATH_SPACING]
-		for second in range(first + 2, Balance.SEGMENT_COUNT):
+		for second in range(first + 2, segment_count):
 			var b: Vector2i = path[second * Balance.SEGMENT_PATH_SPACING]
 			if absi(a.x - b.x) < Balance.SEGMENT_SIZE and absi(a.y - b.y) < Balance.SEGMENT_SIZE:
 				return false
@@ -60,9 +60,9 @@ static func _parts_do_not_overlap(path: Array[Vector2i]) -> bool:
 
 static func find_route(path: Array[Vector2i], heading: Vector2i, target: Vector2i,
 		columns: int, rows: int, blocked: Dictionary, first_directions: Array[Vector2i],
-		recent: Array[Vector2i]) -> Dictionary:
+		recent: Array[Vector2i], segment_count: int = Balance.SEGMENT_COUNT) -> Dictionary:
 	var visits: Dictionary = {}
-	if not geometry_is_valid(path, columns, rows):
+	if not geometry_is_valid(path, columns, rows, segment_count):
 		return {"route": [], "expanded": 0, "depth": 0}
 	for at: Vector2i in recent:
 		visits[at] = int(visits.get(at, 0)) + 1
@@ -83,7 +83,7 @@ static func find_route(path: Array[Vector2i], heading: Vector2i, target: Vector2
 				if expanded >= Balance.NAVIGATION_NODE_LIMIT:
 					break
 				expanded += 1
-				var next: Array[Vector2i] = candidate_path(node["path"], direction, columns, rows, blocked, true)
+				var next: Array[Vector2i] = candidate_path(node["path"], direction, columns, rows, blocked, true, segment_count)
 				if next.is_empty():
 					continue
 				var key: int = hash(next)

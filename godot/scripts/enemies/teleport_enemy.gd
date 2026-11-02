@@ -11,7 +11,7 @@ func _init(random_seed: int = -1) -> void:
 
 func _activate(_rules) -> void:
 	phase = "active"
-	phase_left = Balance.TELEPORT_IDLE_SECONDS
+	phase_left = movement_seconds(Balance.TELEPORT_IDLE_SECONDS)
 	next_cell = cell
 	teleport_target = NO_CELL
 
@@ -26,7 +26,7 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 		teleport_target = NO_CELL
 		next_cell = cell
 		phase = "active"
-		phase_left = Balance.TELEPORT_IDLE_SECONDS
+		phase_left = movement_seconds(Balance.TELEPORT_IDLE_SECONDS)
 		return
 	teleport_target = _choose_destination(rules)
 	if teleport_target == NO_CELL:

@@ -8,6 +8,7 @@ const Rarities = preload("res://scripts/powerups/power_up_rarities.gd")
 const AnimatedButton = preload("res://scripts/ui/arcade_button.gd")
 const SPEEDS: Array[float] = [0.25, 0.5, 1.0, 1.5, 2.0]
 const PLAYER_SPEEDS: Array[float] = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0]
+const DIFFICULTIES := [["easy", "Einfach"], ["normal", "Normal"], ["hard", "Schwer"], ["extreme", "Extrem"]]
 
 var data: Dictionary = {}
 var action_buttons: Dictionary = {}
@@ -32,6 +33,9 @@ var _power_items: VBoxContainer
 var _round_signature: Array = []
 var _product_signature: Array[String] = []
 var _updating: bool = false
+var _difficulty: OptionButton
+var _saved_balance: SpinBox
+var _length_preview: Label
 
 
 func _ready() -> void:
@@ -135,6 +139,31 @@ func _heading(parent: Node, title: String, description: String = "") -> void:
 
 
 func _build_rounds(parent: VBoxContainer) -> void:
+	_heading(parent, "Schwierigkeit", "Eine Änderung startet die aktuelle Runde neu. Extrem bewegt die Schlange wie Schwer und macht Gegner schneller und grösser.")
+	_difficulty = OptionButton.new()
+	_difficulty.name = "SandboxDifficulty"
+	_difficulty.custom_minimum_size = Vector2(180, 42)
+	for entry in DIFFICULTIES: _difficulty.add_item(String(entry[1]))
+	parent.add_child(_difficulty)
+	focus_controls.append(_difficulty)
+	_difficulty.item_selected.connect(func(index: int) -> void:
+		if not _updating: action_requested.emit("sandbox:difficulty:" + String(DIFFICULTIES[index][0])))
+	_heading(parent, "Extrem-Startlänge testen", "Gesparte Äpfel bestimmen nur die zusätzliche Startlänge der nächsten Testrunde. Käufe bleiben unbegrenzt; ohne Testwert keine Zusatzsegmente.")
+	var length_controls := _flow(parent)
+	_saved_balance = SpinBox.new()
+	_saved_balance.name = "SandboxSavedApples"
+	_saved_balance.min_value = 0
+	_saved_balance.max_value = 1000000
+	_saved_balance.step = 1
+	_saved_balance.custom_minimum_size = Vector2(180, 40)
+	length_controls.add_child(_saved_balance)
+	focus_controls.append(_saved_balance.get_line_edit())
+	var set_balance := _button(length_controls, "sandbox:saved_apples_apply", "Testguthaben übernehmen")
+	for connection in set_balance.pressed.get_connections(): set_balance.pressed.disconnect(connection.callable)
+	set_balance.pressed.connect(func() -> void: action_requested.emit("sandbox:saved_apples:%d" % int(_saved_balance.value)))
+	_button(length_controls, "sandbox:saved_apples_clear", "Testwert deaktivieren")
+	_length_preview = _label(parent, "", 13, Design.MINT, true)
+	_length_preview.name = "SandboxStartLengthPreview"
 	_heading(parent, "Direkt in eine Runde", "Reguläre Gegner und Rundendauern. Deine Sandbox-Power-ups bleiben beim Wechsel erhalten.")
 	var flow := _flow(parent)
 	_button(flow, "sandbox:previous", "← Vorherige Runde")
@@ -242,6 +271,17 @@ func update_data(snapshot: Dictionary) -> void:
 	_timer_toggle.text = "Timer fortsetzen" if bool(data.get("timer_paused", false)) else "Timer pausieren"
 	_immortal_toggle.text = "Unsterblichkeit: " + ("Ein" if bool(data.get("immortal", false)) else "Aus")
 	_enemy_toggle.text = "Gegner fortsetzen" if bool(data.get("enemies_paused", false)) else "Gegner pausieren"
+	var difficulty: String = String(data.get("difficulty", "normal"))
+	for index in range(DIFFICULTIES.size()):
+		if String(DIFFICULTIES[index][0]) == difficulty: _difficulty.select(index)
+	var test_balance: int = int(data.get("saved_apple_test_balance", -1))
+	if not _saved_balance.get_line_edit().has_focus(): _saved_balance.value = maxi(0, test_balance)
+	if difficulty != "extreme":
+		_length_preview.text = "Zusätzliche Startsegmente gelten nur auf Extrem."
+	elif test_balance < 0:
+		_length_preview.text = "Kein Testwert festgelegt · 0 zusätzliche Startsegmente."
+	else:
+		_length_preview.text = "Gesparte Äpfel: %d → +%d Körpersegmente ab dem nächsten Rundenstart" % [test_balance, int(data.get("extra_start_segments", mini(test_balance, 477)))]
 	_select_speed(_speed, SPEEDS, float(data.get("game_speed", 1.0)))
 	_select_speed(_player_speed, PLAYER_SPEEDS, float(data.get("player_speed", 1.0)))
 	if not _length.get_line_edit().has_focus(): _length.value = int(data.get("snake_length", 3))

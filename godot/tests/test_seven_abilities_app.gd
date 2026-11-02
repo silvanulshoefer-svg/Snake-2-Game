@@ -559,7 +559,10 @@ func test_double_magnet_reservation_prevents_duplicate() -> void:
 	app._on_ability(Manager.DOUBLE)
 	app._collect_ghost_food(spot, serial)
 	_expect(app.rules.food_in_flight and app.round_manager.wallet.balance == 0, "reserved magnet food unavailable to helper")
-	for index in range(30): app._advance_magnet(0.05)
+	for index in range(30):
+		app._advance_magnet(0.05)
+		# This fixture tests one claimed apple, not randomly spawned successors.
+		if not app.rules.food_in_flight: break
 	_expect(app.round_manager.wallet.balance == 1 and app.rules.score == 1, "one arrival one reward")
 	await _dispose(app)
 

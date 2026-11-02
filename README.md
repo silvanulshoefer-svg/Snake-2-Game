@@ -2,6 +2,20 @@
 
 Robin und Silvan entwickeln als Zweiergruppe für den Informatikunterricht eine Snake-Adaption. Das Spiel entsteht von Grund auf neu; ein bestehendes Open-Source-Spiel wird nicht übernommen. OpenAI Codex unterstützt als KI-Agent und übernimmt den grössten Teil der Programmierung. Das Team hat wenig Programmiererfahrung; Aufbau und Änderungen sollen deshalb verständlich und nachvollziehbar bleiben. Robin und Silvan prüfen das Grundspiel gemeinsam; weitere Zuständigkeiten sind offen. Tatsächliche menschliche Beiträge und KI-Einsatz werden getrennt dokumentiert.
 
+## Neue Schwierigkeit Extrem
+
+Unter **Einstellungen → Schwierigkeit → Extrem** wählen. Die bisherigen Stufen Einfach, Normal und Schwer behalten ihre Werte; Extrem verwendet direkt das Schlangentempo von Schwer: **75 ms pro Feld**. In Classic gilt nur dieses Tempo. Im Roguelike sind Gegner schneller und ihre tatsächlichen Rasterkörper grösser. Normale Bewegung läuft mit Faktor 1,30, Projektile und Bossbewegung mit 1,20; Angriffspausen werden durch 1,15 geteilt. Warn- und aktive Gefahrenzeiten bleiben erhalten.
+
+Zu Beginn jeder Roguelike-Runde erhält die Schlange **ein zusätzliches Körpersegment je gespartem Apfel**. Massgeblich ist das verbleibende Guthaben nach den Shopkäufen. Das Guthaben wird nicht verbraucht. Jede Runde startet erneut von der bisherigen Basislänge drei plus aktuellem Guthaben; Zusatzlängen werden nicht über Runden aufsummiert. Normale und goldene Äpfel wachsen während der Runde wie bisher.
+
+Beispiele: 0/10/25/50 gesparte Äpfel ergeben 3/13/28/53 Startsegmente. Nur die tatsächliche Brettkapazität begrenzt die Länge: Auf 24×20 Feldern passen maximal 480 Segmente, also 477 zusätzliche. Eine zusammenhängende Startformation bleibt vollständig im Brett und besitzt einen gültigen nächsten Schritt, auch bei voller Belegung mit Freigabe des Schwanzfelds. Bei null Zusatzsegmenten bleibt die bisherige mittige Startpose erhalten.
+
+Die **Rundendauer ist auf Extrem wieder identisch mit den übrigen Stufen**, auch bei beiden Bossen. Die frühere guthabenabhängige Bonuszeit und deren HUD sind entfernt. Der Shop zeigt **«Gesparte Äpfel: 15 → +15 Körpersegmente»** und aktualisiert die Vorschau nach jedem Kauf. Bei ausgeschöpfter Brettkapazität zeigt er die tatsächliche begrenzte Zusatzlänge.
+
+In **Sandbox → Runden → Extrem-Startlänge testen** einen endlichen Testwert eingeben und **Testguthaben übernehmen** wählen. Er gilt ab dem nächsten Rundenstart beziehungsweise Neustart, verändert die laufende Schlange nicht nachträglich und ist von unbegrenzten Käufen getrennt. **Testwert deaktivieren** entfernt ihn; ohne Testwert gibt es dort keine Zusatzsegmente. Ein reiner Timerreset verändert die Körperlänge nicht. Beim Verlassen der Sandbox werden Testwert und Optionen entfernt.
+
+Gegnerwerte und Schwierigkeitsauswahl bleiben erhalten: [ENEMIES.md](godot/ENEMIES.md#extrem--02112026). Aktuelle Tests und offene menschliche Prüfung: [TESTING.md](godot/TESTING.md#extrem-startlänge-statt-bonuszeit--02112026--xlg-01-bis-xlg-03).
+
 ## Sandbox: Runden und Fähigkeiten direkt testen
 
 Im Hauptmenü **Sandbox** wählen; derselbe Einstieg steht in der Modusauswahl. Unter **Runden** eine der 20 Kacheln anklicken. Namen, Dauern und Gegner stammen aus dem regulären Spiel: Runde 10 startet den Maschinenwurm, Runde 20 die Chaos-Hydra einschliesslich ihrer normalen Intros. Enter/Leertaste überspringt wie bisher das Intro. Die temporäre bisherige Rundenauswahl bleibt zusätzlich erhalten und startet weiterhin einen gewöhnlichen Roguelike-Test.
@@ -211,7 +225,7 @@ Zum Öffnen im Editor:
 
 Bei einer anderswo installierten Godot-Version den Pfad zur EXE ersetzen. Für Godot braucht ihr **weder Python noch Pygame oder pip**. Die native SQLite-Erweiterung ist unter `godot/addons/godot-sqlite/` mitgeliefert; diesen Ordner mitkopieren. Nur Windows x64 wurde praktisch geprüft; Desktop-Bibliotheken für Linux x64 und macOS sind ebenfalls enthalten, andere Plattformen nicht. Versionen/Lizenzen: [godot/DEPENDENCIES.md](godot/DEPENDENCIES.md).
 
-Pfeiltasten/WASD bewegen, ESC/P pausieren, Menüs per Maus oder Tab/↑/↓ und Enter bedienen. Im Roguelike aktivieren **1–6** die sechs festen aktiven Fähigkeiten, **Shift** aktiviert gekauftes Graben; **7** ist reserviert, Phönix passiv. Neu werden bis zu drei gültige Richtungswechsel nacheinander vorgemerkt, jeweils einer pro Raster-Schritt; eine volle Queue ignoriert weitere Eingaben. Direkte Umkehr und gleiche Folgerichtungen bleiben gesperrt. Pause leert den Puffer; pausierte Richtungstasten werden ignoriert. Schwierigkeiten: Einfach 180 ms, Normal 120 ms, Schwer 75 ms pro Zelle; sie gelten nur während derselben App-Sitzung. Nach Game Over freiwillig einen gültigen Namen mit 1–16 Zeichen eingeben und speichern; Neustart/Hauptmenü ohne Speichern verwirft das Ergebnis. Es gibt weiterhin keinen Sound.
+Pfeiltasten/WASD bewegen, ESC/P pausieren, Menüs per Maus oder Tab/↑/↓ und Enter bedienen. Im Roguelike aktivieren **1–6** die sechs festen aktiven Fähigkeiten, **Shift** aktiviert gekauftes Graben; **7** ist reserviert, Phönix passiv. Neu werden bis zu drei gültige Richtungswechsel nacheinander vorgemerkt, jeweils einer pro Raster-Schritt; eine volle Queue ignoriert weitere Eingaben. Direkte Umkehr und gleiche Folgerichtungen bleiben gesperrt. Pause leert den Puffer; pausierte Richtungstasten werden ignoriert. Schwierigkeiten: Einfach 180 ms, Normal 120 ms, Schwer und Extrem 75 ms pro Zelle; sie gelten nur während derselben App-Sitzung. Nach Game Over freiwillig einen gültigen Namen mit 1–16 Zeichen eingeben und speichern; Neustart/Hauptmenü ohne Speichern verwirft das Ergebnis. Es gibt weiterhin keinen Sound.
 
 ### Godot-Highscores
 

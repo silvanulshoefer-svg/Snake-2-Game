@@ -15,8 +15,8 @@ func _init(random_seed: int = -1) -> void:
 func _activate(rules) -> void:
 	phase = "active"
 	_steps = 0
-	_attack_left = Balance.ELECTRIC_BEETLE_ATTACK_INTERVAL_SECONDS
-	phase_left = Balance.ELECTRIC_BEETLE_STEP_SECONDS
+	_attack_left = attack_seconds(Balance.ELECTRIC_BEETLE_ATTACK_INTERVAL_SECONDS)
+	phase_left = movement_seconds(Balance.ELECTRIC_BEETLE_STEP_SECONDS)
 	next_cell = _plan_mobile(rules, true)
 
 
@@ -33,7 +33,7 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 			if _move_mobile(rules):
 				_steps += 1
 			next_cell = _plan_mobile(rules, _steps % Balance.ELECTRIC_BEETLE_TURN_STEPS == 0)
-			phase_left = Balance.ELECTRIC_BEETLE_STEP_SECONDS
+			phase_left = movement_seconds(Balance.ELECTRIC_BEETLE_STEP_SECONDS)
 	elif _countdown(delta):
 		if phase == "attack_warning":
 			# Every affected cell has been visible for the complete warning.
@@ -42,8 +42,8 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 		else:
 			attack_cells.clear()
 			phase = "active"
-			_attack_left = Balance.ELECTRIC_BEETLE_ATTACK_INTERVAL_SECONDS
-			phase_left = Balance.ELECTRIC_BEETLE_STEP_SECONDS
+			_attack_left = attack_seconds(Balance.ELECTRIC_BEETLE_ATTACK_INTERVAL_SECONDS)
+			phase_left = movement_seconds(Balance.ELECTRIC_BEETLE_STEP_SECONDS)
 			next_cell = _plan_mobile(rules, true)
 
 

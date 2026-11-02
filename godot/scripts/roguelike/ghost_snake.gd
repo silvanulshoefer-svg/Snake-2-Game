@@ -68,7 +68,7 @@ func check_contact(danger: Array[Vector2i]) -> bool:
 	return false
 
 
-func advance(seconds: float, rules, danger: Array[Vector2i]) -> Array[Dictionary]:
+func advance(seconds: float, rules, danger: Array[Vector2i], max_steps: int = 2) -> Array[Dictionary]:
 	var reached: Array[Dictionary] = []
 	if not is_finite(seconds) or seconds <= 0.0: return reached
 	if not active:
@@ -77,9 +77,10 @@ func advance(seconds: float, rules, danger: Array[Vector2i]) -> Array[Dictionary
 	if check_contact(danger): return reached
 	var live: float = minf(seconds, remaining)
 	remaining = maxf(0.0, remaining - seconds)
-	elapsed += minf(live, step_seconds * 2.0)
+	var budget: int = clampi(max_steps, 0, 2)
+	elapsed += minf(live, step_seconds * float(budget))
 	var iterations: int = 0
-	while elapsed + 0.000000001 >= step_seconds and iterations < 2 and active:
+	while elapsed + 0.000000001 >= step_seconds and iterations < budget and active:
 		elapsed = maxf(0.0, elapsed - step_seconds)
 		iterations += 1
 		var next: Vector2i = _next_cell(rules, danger)
