@@ -1328,7 +1328,7 @@ func _advance_magnet(seconds: float) -> void:
 	var head: Vector2 = board_view.visual_positions()[0]
 	var golden: bool = apple_flight.golden
 	if apple_flight.advance(seconds, head, Layout.CELL_SIZE, movement_step_seconds()):
-		var value: int = rules.collect_claimed_food()
+		var value: int = rules.collect_claimed_food(power_up_manager.COSMIC_MAX_LENGTH if _cosmic() else 0)
 		if value > 0:
 			_credit_real_apple(value)
 			if screen != "playing": return

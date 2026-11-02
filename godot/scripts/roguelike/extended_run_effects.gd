@@ -161,7 +161,7 @@ func advance_extra_apples(seconds: float, manager, rules, head: Vector2, disable
 		if disabled and not cosmic: continue
 		flight.cosmic = cosmic
 		if flight.advance(seconds, head, Layout.CELL_SIZE, 0.12):
-			var value: int = rules.collect_extra(int(id))
+			var value: int = rules.collect_extra(int(id), true, manager.COSMIC_MAX_LENGTH if cosmic else 0)
 			if value > 0: collected_apples.append({"value": value, "golden": flight.golden})
 			flights.erase(id)
 	return collected_apples

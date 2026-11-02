@@ -1,5 +1,29 @@
 # Aufgaben und Checklisten – Snake
 
+## Git-Veröffentlichung Kosmischer Sog – 02.11.2026
+
+### GIT-24 – Freigegebene Sogbegrenzung veröffentlichen
+
+- **Beschreibung:** Nutzerauftrag «commit push and merge» für COSMIC-01 ausführen; allgemeine menschliche Freigabe gemäss AGENTS.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Git-Ausführung durch Codex.
+- **Status:** In Bearbeitung.
+- **Abschlusskriterien:** Commit, Push, normaler PR-Merge nach main und sauberer synchroner Git-Stand; keine Testartefakte veröffentlichen.
+- **Tests / Probleme:** Vorhandener Fokus187/0 in7 Suiten, Exit0; git diff --check erfolgreich. Remote-main entspricht Basisbe20677. Keine neuen umfangreichen Tests; keine konkreten menschlichen Testmethoden genannt.
+- **GitHub Issue:** Keiner verknüpft.
+
+
+## Kosmischen Sog begrenzen – 02.11.2026
+
+### COSMIC-01 – Nur Sogwachstum auf 20 Segmente begrenzen
+
+- **Beschreibung:** Permanente globale Anziehung und volle 1/5-Gutschrift erhalten; Sogwachstum anhand Körper plus vorgemerktes Wachstum auf 20 inklusive Kopf begrenzen. Keine Kürzung bestehender Länge oder fremder Wachstumsansprüche.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Codex-Umsetzung und Tests.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Haupt-/Zusatzäpfel und parallele Aufnahmen korrekt; 19→20 und weitere Guthaben, lange Extrem-Schlange unverändert, normales Wachstum ohne Sog unverändert; Selbstkollision/Bewegungsinterpolation erhalten.
+- **Tests / Probleme:** Gezielte Headless-Regression187/0 in7 Suiten, Exit0, keine SCRIPT ERROR/ERROR/FAILED-Meldungen im finalen Log. Darin20 galaktische Main-Fälle inklusive drei neuer Integrationsfälle (19→20, parallele echte Äpfel, lange Extrem-Schlange), bestehende Selbstkollision, Bossaufnahme, Magnet und Checkpoints. Erster Lauf durch untypisiertes leeres Array im neuen Test unterbrochen; eigenen Testprozess beendet und Fixture korrigiert. Keine menschliche Spielprüfung, vollständige Gesamtsuite oder neue Performanceprobe. Details godot/TESTING.md.
+- **GitHub Issue:** Keiner verknüpft.
+
+
 ## Git-Veröffentlichung Run-Checkpoints und Shop-Erneuerung – 02.11.2026
 
 ### GIT-23 – Freigegebenen Performance-/Checkpointstand veröffentlichen

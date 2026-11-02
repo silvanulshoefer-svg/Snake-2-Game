@@ -1392,3 +1392,33 @@ Einträge werden chronologisch vom ältesten zum neuesten Datum geführt. Die bi
 11. **Dateien / GitHub:** Aktuelle RUN-01 bis RUN-03 Implementierung/Tests/Dokumentation; TODO/JOURNAL/ROADMAP um Freigabe ergänzt. Ergebnis folgt nach tatsächlichem Merge.
 
 **Tats?chlicher Ergebnisnachtrag GIT-23:** Commit6309014f6aa40c7d06a2e59d7e24f9db62e101f9 mit41 Dateien gepusht. PR #26 (https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/26) bei best?tigter Mergef?higkeit und erwartetem Head normal gemergt: f1269b96dfda0a8db6ea9992d9a310309dde18e3. Keine Commitstatus-Eintr?ge; kein CI-Erfolg behauptet. Erster Abruf nach Merge erneut durch wieder aufgetauchte ung?ltige Referenzkopie gescheitert; diese nochmals reversibel gesichert. Nach erfolgreichem fetch lokaler main per Fast-forward synchronisiert; git diff 6309014 HEAD --quiet erfolgreich und git status --short leer. RUN-04 bleibt offen. Reiner Ergebnisnachtrag ohne Code?nderungen wird separat committed/gepusht.
+
+
+## Kosmischen Sog auf 20 Wachstumssegmente begrenzen – 02.11.2026
+
+1. **Datum:** 02.11.2026, Europe/Zurich.
+2. **Verantwortliche Person:** Nicht zugeordnet; Codex-Umsetzung und Tests.
+3. **Ziel / TODO:** COSMIC-01, ausschliesslich Wachstum eingesaugter Äpfel bis maximal20 Segmente inklusive Kopf.
+4. **Arbeiten / Beiträge:** AGENTS/ROADMAP/TODO, beide Apfelaufnahmewege, Wachstumsreservierung und vorhandene Tests untersucht. Zentrale Konstante COSMIC_MAX_LENGTH eingeführt. Haupt-/Zusatzflug übergeben die Grenze nur bei aktivem Sog; Rules prüfen aktuelle Länge plus vorgemerktes Wachstum vor neuer Reservierung. Beschreibung und Dokumentation angepasst; drei Main-Integrationsfälle ergänzt.
+5. **KI / menschliche Prüfung:** Code, Tests und Dokumentation durch Codex. Keine menschliche Spielprüfung oder neue Fremdquellen/Assets behauptet.
+6. **Entscheidungen / Grundlage:** Expliziter Nutzerauftrag; kein globales Kürzen/Clamping. Bereits vorhandene Länge und geschuldetes Wachstum bleiben erhalten. Wallet1/5, automatische unbegrenzte Anziehung und Animationen unverändert; andere Aufnahmewege standardmässig ohne Grenze.
+7. **Probleme:** Erster Testlauf durch untypisiertes leeres Array im neuen spawn_extra-Test unterbrochen. Prozessinventar ohne erhöhte Berechtigung verweigert; keine Quelle als fehlerhaft bestätigt.
+8. **Lösungen / Versuche:** Testarray explizit Array[Vector2i] typisiert, ausschliesslich eigenen passenden Godot-Testprozess beendet; korrigierter kompletter Fokus erfolgreich wiederholt.
+9. **Tests / Grenzen:** powershell -NoProfile -ExecutionPolicy Bypass -File .artifacts/seven_run.ps1 -Script res://../.artifacts/cosmic_limit_focus.gd -Label cosmic_limit_focus2:187/0 in7 Suiten, Exit0; finale Logs ohne SCRIPT ERROR/ERROR/FAILED. Galaktisch19+20, Extrem16, Power-up-Effekte24+22, weitere Power-ups22, Checkpoints64. Prüft19→20, gleichzeitige Haupt-/Zusatzaufnahmen, Goldwert5, weitere Guthaben, Doppelaufnahmeabwehr, tatsächliche lange Extrem-Startformation, normalen Magnet-/Zusatzwachstumspfad ohne Sog sowie bestehende Selbstkollision/Bossaufnahme. git diff --check erfolgreich. Keine neue Gesamtsuite, native visuelle Prüfung, menschliche Abnahme oder Performanceprobe; Darstellung/Interpolation nicht verändert.
+10. **Offen / nächster Schritt:** Menschliche Spielbeurteilung auf Wunsch; keine bekannten funktionalen Fehler im gezielten Fokus. Keine Commits, Pushes oder Merges beauftragt oder durchgeführt.
+11. **Dateien / GitHub:** PowerUpManager, SnakeRules, GameController, ExtendedRunEffects, cosmic_suction.tres, test_galactic_app.gd, README/ROADMAP/TODO/JOURNAL/godot/SHOP/godot/TESTING. Keine neuen Issues oder Commits.
+
+
+## Git-Freigabe Kosmischer Sog – 02.11.2026
+
+1. **Datum:** 02.11.2026, Europe/Zurich.
+2. **Verantwortliche Person:** Nicht zugeordnet; Git-Ausführung durch Codex.
+3. **Ziel / TODO:** GIT-24, COSMIC-01 committen, pushen und mergen.
+4. **Arbeiten / Beiträge:** Projektregeln, Git-Status, Diff und vorhandene Testlogs geprüft; Veröffentlichung vorbereitet, keine neuen Spielfunktionen.
+5. **KI / menschliche Prüfung:** Nutzer bestätigt mit «commit push and merge» gemäss AGENTS seine allgemeine Prüfung/Zufriedenheit. Methoden, Geräte und konkrete prüfende Personen nicht genannt. Git/Dokumentation durch Codex.
+6. **Entscheidungen / Grundlage:** Expliziter Nutzerauftrag; normaler PR-Merge ohne Force-Push.
+7. **Probleme:** Keine neuen kritischen Hindernisse bei Vorbereitung festgestellt.
+8. **Lösungen / Versuche:** Remote-main per fetch geprüft, gleich Basisbe20677; keine Reparatur erforderlich.
+9. **Tests / Grenzen:** Vorhandener Headless-Fokus187/0 in7 Suiten, Exit0, finale Logs ohne aktuelle Fehler; git diff --check erfolgreich. Keine neuen umfangreichen Tests, Gesamtsuite oder native Spielprüfung durchgeführt.
+10. **Offen / nächster Schritt:** Commit, Push, PR-Merge und Endstand prüfen; Ergebnis nach tatsächlicher Ausführung dokumentieren.
+11. **Dateien / GitHub:** Zwölf COSMIC-01 Implementierungs-/Test-/Dokumentationsdateien, einschliesslich TODO/JOURNAL/ROADMAP-Freigaben; keine neuen Issues.

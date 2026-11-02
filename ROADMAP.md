@@ -1,5 +1,10 @@
 # Roadmap – Snake
 
+## Kosmischer Sog: begrenztes Wachstum – 02.11.2026
+
+Ausdrücklicher Folgeauftrag: Nur Wachstum durch automatisch eingesaugte Äpfel endet bei 20 Segmenten inklusive Kopf. Permanente unbegrenzte Anziehung und volle 1/5-Gutschrift bleiben erhalten. Bereits längere Körper, Extrem-Startlänge und andere Wachstumsmechaniken werden nicht gekürzt. COSMIC-01 dokumentiert Umsetzung und Prüfungen; allgemeine Nutzerfreigabe und Git-Veröffentlichungsauftrag am02.11.2026 unter GIT-24.
+
+
 ## Beschlossen: Performance, automatische Angebotssets und Shop-Checkpoints – 02.11.2026
 
 Ausdrücklicher Nutzerauftrag: gemessene Engpässe ohne Tempo-/Mechanik-/Effektabbau optimieren; nach Kauf aller tatsächlich vorhandenen Shopkarten kostenlos und ohne Würfelverbrauch ein neues Set ziehen; ausgeschöpften Katalog beenden. Normale Roguelike-Runs speichern ausschliesslich den letzten gültigen Shop und dessen Änderungen dauerhaft in versioniertem JSON unter user://, einschliesslich Besitz/Ladungen, Wallet, Wachstum, Angeboten, Glück-/Würfelzustand und nötigen RNG-Zuständen. Fortsetzen öffnet diesen Shop, nie eine übersprungene laufende Runde. Neuer Run verlangt bei vorhandenem Checkpoint Bestätigung; endgültiger Tod/Sieg beendet den Checkpoint, Hauptmenü/Sandbox/Classic nicht. Vorhandene SQLite-Highscores und Einstellungen bleiben unangetastet. RUN-01 bis RUN-03 erfassen Umsetzung/Prüfungen, RUN-04 menschliche Langzeitbeurteilung. RUN-01 bis RUN-03 technisch abgeschlossen: finaler Fokus248/0, native Menüs23/0, aktive schwere Szenarien18/0, Prozesswechsel5/0 und reproduzierbare Benchmarks. Gesamtlauf1893/2 mit anschliessend korrigierten/nachgeprüften alten Shop-Erwartungen; Messgrenzen und verbliebene Renderlast in TESTING. RUN-04 bleibt offen. Allgemeine Nutzerfreigabe und Git-Veröffentlichungsauftrag am02.11.2026; Nachweis GIT-23.

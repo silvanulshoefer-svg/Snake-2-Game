@@ -11,6 +11,11 @@ var _case: String = ""
 func run(tree: SceneTree) -> Dictionary:
 	_tree = tree
 	var passed: int = 0
+	for method in ["test_suction_growth_limit", "test_simultaneous_suction_growth", "test_long_extreme_and_other_growth"]:
+		_case = method
+		var before: int = failures.size()
+		await call(method)
+		if before == failures.size(): passed += 1
 	for method in ["test_catalog_and_independent_switches", "test_global_normal_and_gold", "test_successors_are_bounded_and_automatic", "test_magnet_and_ghost_cannot_double_collect", "test_fake_apples_unchanged", "test_suction_works_underground", "test_normal_enemy_body_contact", "test_hazards_do_not_consume_defences", "test_unlimited_walls_and_preserved_portal_charges", "test_self_beats_all_defences_and_sandbox", "test_released_tail_is_legal", "test_boss_destroy_respawn_and_pause", "test_boss_destruction_does_not_end_round", "test_disable_restores_normal_collision", "test_death_and_new_run_reset_passives", "test_both_together_and_unchanged_difficulties", "test_suction_during_both_bosses"]:
 		_case = method
 		var before: int = failures.size()
@@ -93,6 +98,65 @@ func test_catalog_and_independent_switches() -> void:
 		expect(value.power_up_manager.passive_owned(id), "each passive independently enabled without activation key")
 		value.activate("sandbox:level:" + id + ":0")
 		expect(not value.power_up_manager.passive_owned(id), "each passive independently disabled")
+	await dispose(value)
+
+func test_suction_growth_limit() -> void:
+	var value = await app()
+	grant(value, Manager.COSMIC)
+	clear_enemies(value)
+	var cells: Array[Vector2i] = []
+	for x in range(20, 1, -1): cells.append(Vector2i(x, 10))
+	pose(value, cells, Vector2i.RIGHT)
+	for index in range(4): collect_one(value, index == 3)
+	expect(value.rules.snake.cells.size() == 19 and value.rules.pending_growth_count() == 1, "only one of four arrivals reserves growth from length nineteen")
+	expect(value.round_manager.wallet.balance == 8 and value.rules.score == 4, "all normal and golden rewards are credited at the cap")
+	value.rules.step()
+	expect(value.rules.snake.cells.size() == Manager.COSMIC_MAX_LENGTH and value.rules.pending_growth_count() == 0, "normal grid movement applies the final segment exactly once")
+	collect_one(value, true)
+	expect(value.rules.pending_growth_count() == 0 and value.round_manager.wallet.balance == 13, "gold still gives five at twenty without growth")
+	expect(value.rules.collect_claimed_food(Manager.COSMIC_MAX_LENGTH) == 1, "successor reservation remains a separate real apple")
+	expect(value.rules.collect_claimed_food(Manager.COSMIC_MAX_LENGTH) == 0, "a claimed apple cannot be collected twice")
+	await dispose(value)
+
+func test_simultaneous_suction_growth() -> void:
+	var value = await app()
+	grant(value, Manager.COSMIC)
+	clear_enemies(value)
+	var cells: Array[Vector2i] = []
+	for x in range(20, 2, -1): cells.append(Vector2i(x, 10))
+	pose(value, cells, Vector2i.RIGHT)
+	for id in range(1, 5):
+		value.rules.extra_food.append({"id": id, "cell": Vector2i(id, 0), "golden": id == 4, "claimed": false})
+	for frame in range(100):
+		value._advance_magnet(0.01)
+		if value.rules.extra_food.is_empty(): break
+	expect(value.rules.extra_food.is_empty() and value.extended.flights.is_empty(), "all distant extra apples arrive through actual suction flights")
+	expect(value.rules.pending_growth_count() == 2 and value.rules.snake.cells.size() == 18, "parallel main/extra arrivals reserve at most the two available segments")
+	expect(value.round_manager.wallet.balance == value.rules.score + 4 and value.rules.score >= 4, "gold premium and every simultaneous apple credited once")
+	var score: int = value.rules.score
+	for id in range(1, 5): expect(value.rules.collect_extra(id) == 0, "removed extra apple IDs cannot credit twice")
+	expect(value.rules.score == score, "duplicate callbacks do not change collection count")
+	await dispose(value)
+
+func test_long_extreme_and_other_growth() -> void:
+	var value = await app()
+	value.activate("sandbox:open")
+	value.activate("sandbox:difficulty:extreme")
+	value.activate("sandbox:open")
+	value.activate("sandbox:saved_apples:25")
+	value.activate("sandbox:round:2")
+	grant(value, Manager.COSMIC)
+	clear_enemies(value)
+	var length: int = value.rules.snake.cells.size()
+	expect(value.difficulty == "extreme" and length > 20, "actual Extreme restart supplies a long initial snake")
+	collect_one(value, true)
+	expect(value.rules.snake.cells.size() == length and value.rules.pending_growth_count() == 0 and value.round_manager.wallet.balance == 5, "Extreme body preserved while suction rewards continue without growth")
+	grant(value, Manager.COSMIC, 0)
+	value.rules.claim_food()
+	expect(value.rules.collect_claimed_food() > 0 and value.rules.pending_growth_count() == 1, "ordinary magnet collection above twenty remains uncapped without cosmic")
+	var occupied: Array[Vector2i] = []
+	var extra: Dictionary = value.rules.spawn_extra(occupied)
+	expect(value.rules.collect_extra(int(extra.id)) > 0 and value.rules.pending_growth_count() == 2, "other real-apple collection paths retain their own normal growth")
 	await dispose(value)
 
 func test_global_normal_and_gold() -> void:
