@@ -1345,3 +1345,18 @@ Einträge werden chronologisch vom ältesten zum neuesten Datum geführt. Die bi
 9. **Tests / Grenzen:** Vorhandene Exit0-Logs Fokus560/0 und native256/0 ohne aktuelle Script-/Runtimefehler geprüft. Gitdiff auf Whitespace geprüft. Keine erneute umfangreiche Suite bei unverändertem Produktcode; bekannte manuelle Langzeit-/Gerätegrenzen bleiben dokumentiert.
 10. **Offen / nächster Schritt:** Commit/Push/PR-Merge und Synchronisierung ausführen; konkrete Ergebnisse nach Abschluss ergänzen. Keine zusätzliche Entwicklung beauftragt.
 11. **Dateien / GitHub:** Freigegebene Glück-/Schicksalswürfelquellen, Ressourcen, Tests und sechs Projektdokumentationen. Branch fix/luck-shop-profiles; neue Commit-/PR-IDs stehen erst nach Ausführung fest.
+
+
+## 02.11.2026 – Ergebnis der Veröffentlichung Glück/Schicksalswürfel (GIT-22)
+
+1. **Datum:** 02.11.2026, Europe/Zurich.
+2. **Verantwortliche Person:** Nicht zugeordnet; Git-Ausführung durch Codex.
+3. **Ziel / TODO:** GIT-22 abschliessen und tatsächliches Veröffentlichungsergebnis dokumentieren.
+4. **Arbeiten / Beiträge:** Freigegebene28 Dateien als48a74dc5f994e825f30318df6f84e35aae588251 committed, fix/luck-shop-profiles gepusht, PR25 erstellt und nach bestätigter Mergefähigkeit mit geprüftem Head normal gemergt. Lokalen main per Fast-forward übernommen, Mergebaum gegen Featurecommit identisch und Arbeitsbaum sauber geprüft.
+5. **KI / menschliche Prüfung:** Gitaktionen/Dokumentation durch Codex; allgemeine menschliche Freigabe durch ausdrückliche Nutzerkurzform gemäss AGENTS. Keine unbekannten Einzelprüfungen ergänzt.
+6. **Entscheidungen / Grundlage:** Historie erhalten, kein Force-Push; GitHub-Connector für PR/Merge, lokale Gitwerkzeuge für Commit/Push/Synchronisierung. Abschlussnachtrag nur TODO/JOURNAL, keine Spieländerung.
+7. **Probleme:** Keine Mergekonflikte oder aktuellen kritischen Testfehler. Initiale PR-Antwort war noch nicht mergefähig, spätere Metadaten bestätigten mergeable=true. Keine CI-Commitstatus-Einträge vorhanden; nicht als bestandene CI gewertet.
+8. **Lösungen / Versuche:** Vor Merge aktuellen PR-Head48a74dc geprüft, Merge mit expected_head_sha abgesichert. Wiederhergestellte Konfiguration und Remote funktionieren. Dateibaum und vorhandene Quellhashes nach Synchronisierung geprüft, Git-Zeilenendennormalisierung berücksichtigt.
+9. **Tests / Grenzen:** Gitdiff/Status/Remote und unveränderte Quell-/Test-/Assetinhalte geprüft. Vorhandene560/0 und native256/0 gelten für unveränderten Stand; keine neue umfangreiche Laufzeitsuite. Konkrete menschliche Langzeit-/Gerätetests bleiben ohne Nachweis.
+10. **Offen / nächster Schritt:** Reinen Ergebnisnachtrag committen/pushen, abschliessend sauberen synchronen main prüfen. Keine weitere Entwicklung beauftragt.
+11. **Dateien / GitHub:** Dieser Nachtrag nur TODO.md/JOURNAL.md. Featurecommit48a74dc5f994e825f30318df6f84e35aae588251, [PR #25](https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/25), Merge ad85b4f1692ad8dd45b1c4e343c1efe63ea0f125. Eigene Nachtragscommit-ID steht erst nach Commit fest.
