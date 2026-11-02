@@ -368,6 +368,7 @@ func _update_products(products: Array) -> void:
 		if float(product.get("cooldown_remaining", 0.0)) > 0.0: state += " · Abklingzeit %.1f s" % float(product.cooldown_remaining)
 		if int(product.get("remaining_cells", 0)) > 0: state += " · Aktiv %d Felder" % int(product.remaining_cells)
 		elif float(product.get("active_remaining", 0.0)) > 0.0: state += " · Aktiv %.1f s" % float(product.active_remaining)
+		if id in ["cosmic_suction", "unstoppable"] and level > 0: state += " · Permanent passiv"
 		controls.status.text = state
 		var current: String = str(product.get("current_description", "")) if level > 0 else "Nicht ausgerüstet."
 		var next: String = str(product.get("next_description", product.get("description", "")))
@@ -376,7 +377,9 @@ func _update_products(products: Array) -> void:
 		controls.buy.disabled = level >= maximum or not bool(product.get("can_buy", true))
 		controls.activate.disabled = level == 0 or (int(product.get("activation_key", product.get("key", 0))) == 0 and id != "burrow")
 		controls.refill.disabled = level == 0 or charges < 0
-		controls.end.disabled = level == 0
+		controls.end.disabled = level == 0 or id in ["cosmic_suction", "unstoppable"]
+		for control in [controls.activate, controls.refill, controls.end, controls.cooldown]:
+			control.visible = id not in ["cosmic_suction", "unstoppable"]
 		controls.cooldown.disabled = level == 0
 		controls.reset.disabled = level == 0
 		controls.max.disabled = level >= maximum

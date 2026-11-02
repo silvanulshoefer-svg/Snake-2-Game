@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SnakePowerUpDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/powerups/cosmic_suction.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"cosmic_suction"
+display_name = "Kosmischer Sog"
+description = "Zieht permanent sämtliche echten Äpfel auf dem Spielfeld blitzschnell zu dir."
+icon = ExtResource("2")
+rarity = "galactic"
+price = 25
+max_level = 1
+permanent = true
+consumable = false
+icon_glyph = "S"

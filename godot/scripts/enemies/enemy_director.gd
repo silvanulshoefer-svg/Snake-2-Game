@@ -32,6 +32,9 @@ var _round_elapsed: float = 0.0
 var _reinforced: bool = false
 var ability_status = AbilityStatus.new()
 var predator_active: bool = false
+var unstoppable_active: bool = false
+var _galactic_respawns: Dictionary = {}
+var _galactic_rules: RefCounted = null
 var _projectile_times: Dictionary = {}
 var _advancing: bool = false
 var _sandbox_enabled: bool = false
@@ -76,6 +79,7 @@ func _create_actor(id: String):
 
 func start_round(number: int, rules) -> void:
 	clear()
+	_galactic_rules = rules
 	_round = number
 	enemy = _create_actor(Balance.enemy_id_for_round(number))
 	if enemy != null:
@@ -140,6 +144,9 @@ func clear() -> void:
 	_reinforced = false
 	ability_status.clear()
 	predator_active = false
+	unstoppable_active = false
+	_galactic_respawns.clear()
+	_galactic_rules = null
 	_projectile_times.clear()
 	_detached_fields.clear()
 	_advancing = false
@@ -190,6 +197,7 @@ func advance_time(delta: float, rules, round_elapsed_seconds: float = -1.0,
 	var result: Dictionary = {"lethal": false, "food_stolen": false}
 	if not is_finite(delta) or delta <= 0.0:
 		return result
+	if unstoppable_active: result["galactic_destroyed"] = resolve_unstoppable_contact(rules.snake.cells)
 	if predator_active:
 		result["defeated"] = resolve_predator_contact(rules.enemy_contact_cells())
 	if hits_snake(rules.enemy_contact_cells()):
@@ -197,6 +205,8 @@ func advance_time(delta: float, rules, round_elapsed_seconds: float = -1.0,
 		if not protected_contact: return result
 	_advancing = true
 	for actor in actors:
+		if _galactic_respawns.has(actor.get_instance_id()):
+			continue
 		_set_other_occupancy(actor)
 		_configure_actor(actor)
 		if actor.has_method("set_round_elapsed_seconds"):
@@ -224,6 +234,11 @@ func advance_time(delta: float, rules, round_elapsed_seconds: float = -1.0,
 			# Ordinary body contact has now been consumed by the predator. Active
 			# shots, laser/area hazards and boss bodies still decide lethality.
 			events["lethal"] = hits_snake(rules.enemy_contact_cells())
+		if unstoppable_active:
+			var destroyed: Array = result.get("galactic_destroyed", [])
+			destroyed.append_array(resolve_unstoppable_contact(rules.snake.cells))
+			result["galactic_destroyed"] = destroyed
+			events["lethal"] = false
 		result["lethal"] = bool(result["lethal"]) or bool(events.get("lethal", false))
 		result["food_stolen"] = bool(result["food_stolen"]) or bool(events.get("food_stolen", false))
 		if bool(result["lethal"]) and not protected_contact:
@@ -243,11 +258,15 @@ func set_time_slow(active: bool) -> void:
 
 
 func set_predator(active: bool) -> void:
-	predator_active = active
+	predator_active = active and not unstoppable_active
 
 
 func advance_effect_time(seconds: float) -> void:
 	if not is_finite(seconds) or seconds <= 0.0: return
+	if _galactic_rules != null:
+		for actor in actors:
+			if _galactic_respawns.has(actor.get_instance_id()):
+				_advance_galactic_respawn(actor, seconds, _galactic_rules)
 	ability_status.advance(seconds)
 	var elapsed: float = seconds * (0.5 if ability_status.time_slow else 1.0)
 	for index in range(_detached_fields.size() - 1, -1, -1):
@@ -406,6 +425,7 @@ func danger_cells() -> Array[Vector2i]:
 	return result
 
 func hits_snake(cells: Array[Vector2i]) -> bool:
+	if unstoppable_active: return false
 	for actor in actors:
 		if actor.hits_snake(cells):
 			return true
@@ -414,6 +434,7 @@ func hits_snake(cells: Array[Vector2i]) -> bool:
 	return false
 
 func status_at(head: Vector2i) -> Dictionary:
+	if unstoppable_active: return {"frost": false, "web": false, "gravity": false}
 	var result: Dictionary = {"frost": false, "web": false}
 	for actor in actors:
 		if actor.has_method("status_at"):
@@ -496,6 +517,9 @@ func next_effect_boundary() -> float:
 	var boundary: float = ability_status.next_boundary()
 	var independent: float = 0.5 if ability_status.time_slow else 1.0
 	for actor in actors:
+		if _galactic_respawns.has(actor.get_instance_id()):
+			boundary = minf(boundary, maxf(AbilityStatus.EPSILON, float(_galactic_respawns[actor.get_instance_id()])))
+			continue
 		var factor: float = ability_status.factor(actor, actor.has_method("begin_fight"))
 		if not actor.has_method("begin_fight") and actor.ability_defeated: factor = 0.0
 		if actor.has_method("begin_fight"):
@@ -533,3 +557,77 @@ func next_effect_boundary() -> float:
 	if _round in [7, 11] and not _reinforced:
 		boundary = _deadline(boundary, Balance.SECOND_ACTOR_AFTER_SECONDS - _round_elapsed, 1.0)
 	return boundary
+
+
+func set_unstoppable(active: bool) -> void:
+	unstoppable_active = active
+	if active: predator_active = false
+
+
+func resolve_unstoppable_contact(cells: Array[Vector2i]) -> Array[Dictionary]:
+	var destroyed: Array[Dictionary] = []
+	if not unstoppable_active or cells.is_empty(): return destroyed
+	var occupied: Dictionary = {}
+	for at in cells: occupied[at] = true
+	for actor in actors:
+		if _galactic_respawns.has(actor.get_instance_id()): continue
+		var children: Array[Dictionary] = _children(actor)
+		for index in range(children.size() - 1, -1, -1):
+			var unit: Dictionary = children[index]
+			if unit.get("phase", "") != "active": continue
+			var hit: bool = false
+			for at in actor.unit_cells(unit):
+				if occupied.has(at): hit = true
+			if hit:
+				var units: Array = actor.creatures if "creatures" in actor else actor.summons
+				units.remove_at(index)
+				destroyed.append({"cell": unit.cell, "boss": false})
+		if "projectiles" in actor:
+			for index in range(actor.projectiles.size() - 1, -1, -1):
+				if occupied.has(Vector2i(actor.projectiles[index].cell)):
+					destroyed.append({"cell": actor.projectiles[index].cell, "projectile": true})
+					actor.projectiles.remove_at(index)
+		var hit: bool = false
+		for at in _target_body(actor):
+			if occupied.has(at): hit = true; break
+		if not hit: continue
+		var at: Vector2i = actor.cell
+		var boss: bool = actor.has_method("begin_fight")
+		ability_status.forget(actor)
+		if boss:
+			var round_seconds: float = actor.round_elapsed_seconds
+			var phase_number: int = actor.boss_phase
+			actor.clear()
+			actor.phase = "galactic_respawn"
+			actor.round_elapsed_seconds = round_seconds
+			actor.boss_phase = phase_number
+			actor.phase_left = 2.0
+			_galactic_respawns[actor.get_instance_id()] = 2.0
+		else:
+			for property in ["effects", "projectiles", "fake_apples", "creatures", "summons", "attacks", "segments", "next_segments"]:
+				if property in actor: actor.get(property).clear()
+			actor.ability_defeated = true
+			actor.cell = Vector2i(-1, -1)
+			actor.next_cell = actor.cell
+			actor.phase = "defeated"
+			actor.phase_left = 0.0
+			if _round in [7, 11]: _reinforced = true
+		destroyed.append({"cell": at, "boss": boss})
+	if not _advancing: _retire_empty_defeated()
+	return destroyed
+
+
+func _advance_galactic_respawn(actor, seconds: float, rules) -> void:
+	var id: int = actor.get_instance_id()
+	var left: float = maxf(0.0, float(_galactic_respawns[id]) - seconds)
+	actor.round_elapsed_seconds += seconds
+	actor.phase_left = left
+	_galactic_respawns[id] = left
+	if left > AbilityStatus.EPSILON: return
+	var elapsed: float = maxf(_round_elapsed, actor.round_elapsed_seconds)
+	_galactic_respawns.erase(id)
+	actor.start(rules)
+	_set_other_occupancy(actor)
+	actor.begin_fight(rules)
+	actor.set_round_elapsed_seconds(elapsed)
+	_projectile_times[id] = 0.0

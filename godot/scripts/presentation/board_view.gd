@@ -11,6 +11,7 @@ const AbilityArt = preload("res://scripts/presentation/ability_art.gd")
 const AppleArt = preload("res://scripts/presentation/collectible_apple_art.gd")
 const BurrowArt = preload("res://scripts/presentation/burrow_art.gd")
 const ActiveArt = preload("res://scripts/presentation/active_ability_art.gd")
+const GalacticArt = preload("res://scripts/presentation/galactic_art.gd")
 const Layout = preload("res://scripts/presentation/board_layout.gd")
 const BOARD_RECT := Layout.BOARD_RECT
 const CELL_SIZE := Layout.CELL_SIZE
@@ -310,6 +311,7 @@ func _pulse_head() -> void:
 		_eat_tween.kill()
 	# Replace the current pulse instead of stacking an unbounded tween per apple.
 	_eat_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_BOUND)
+	_eat_tween.finished.connect(func(): _eat_tween = null)
 	_eat_tween.tween_property(self, "_eat_pulse", 1.0, 0.055).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	_eat_tween.tween_property(self, "_eat_pulse", 0.0, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_update_tween_pause()
@@ -348,6 +350,7 @@ func _finish_death() -> void:
 	if not _dying or _death_emitted:
 		return
 	_death_emitted = true
+	_death_tween = null
 	death_finished.emit()
 
 
@@ -414,6 +417,11 @@ func _draw() -> void:
 	for ghost in food_ghosts:
 		var fraction: float = clampf(float(ghost["age"]) / FOOD_FADE_SECONDS, 0.0, 1.0)
 		_draw_apple(Vector2(ghost["center"]), 1.0 - fraction, 1.0 - fraction)
+	if bool(_ability_state.get("unstoppable", false)):
+		var glow_paths: Array[PackedVector2Array] = []
+		if _has_portal_history(): glow_paths.assign(portal_paths())
+		else: glow_paths.append(visual_path())
+		GalacticArt.body(self, glow_paths, true, _ability_seconds)
 	_draw_snake()
 	var head_positions: PackedVector2Array = visual_positions()
 	if not head_positions.is_empty():
@@ -426,6 +434,7 @@ func _draw() -> void:
 			shown_abilities.shield_grace = 0.0
 		AbilityArt.draw(self, head_positions[0], shown_abilities, _ability_events, _ability_seconds)
 		ActiveArt.draw(self, head_positions[0], head_angle(), _new_ability_state, _new_ability_events, _ability_seconds)
+		GalacticArt.head(self, head_positions[0], bool(_ability_state.get("cosmic_suction", false)), _apple_flight, _new_ability_events, _ability_seconds)
 		if bool(_apple_flight.get("active", false)):
 			var apple: Vector2 = _apple_flight.position
 			AppleArt.magnet(self, apple, head_positions[0], CELL_SIZE, _ability_seconds)

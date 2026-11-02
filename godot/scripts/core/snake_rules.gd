@@ -119,6 +119,17 @@ func step(allow_turn: bool = true, abilities: Dictionary = {}) -> Dictionary:
 	var result: Dictionary = {"portal_used": portal, "from": snake.head}
 	if portal:
 		next = Vector2i(posmod(next.x, board.columns), posmod(next.y, board.rows))
+	# Galactic self-contact wins before debug immortality, shield or revival.
+	if bool(abilities.get("lethal_self", false)):
+		var self_occupied: Array[Vector2i] = snake.cells.duplicate()
+		var would_grow: bool = _pending_growth > 0 or (next == food and not food_in_flight and not bool(abilities.get("underground", false)))
+		if not would_grow: self_occupied.pop_back()
+		if next in self_occupied:
+			phase = Phase.GAME_OVER
+			clear_turns()
+			result["self_collision"] = true
+			result["to"] = next
+			return result
 	if bool(abilities.get("safe_collision_movement", false)):
 		# A test option changes only the response to an otherwise invalid step.
 		# The usual movement, food, growth and collision path below stays shared.

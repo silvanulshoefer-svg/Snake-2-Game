@@ -16,6 +16,9 @@ const PORTAL := "wall_portal"
 const LUCK := "luck"
 const MAGNET := "apple_magnet"
 const BURROW := "burrow"
+const COSMIC := "cosmic_suction"
+const UNSTOPPABLE := "unstoppable"
+const GALACTIC_IDS: Array[String] = [COSMIC, UNSTOPPABLE]
 const FROST := Abilities.FROST
 const SLOW := Abilities.SLOW
 const SHOCK := Abilities.SHOCK
@@ -75,7 +78,8 @@ func register_run_power_ups() -> void:
 		"res://resources/powerups/burrow.tres", "res://resources/powerups/frost_wave.tres",
 		"res://resources/powerups/time_slow.tres", "res://resources/powerups/shock_wave.tres",
 		"res://resources/powerups/rewind.tres", "res://resources/powerups/phoenix.tres",
-		"res://resources/powerups/predator.tres", "res://resources/powerups/doppelganger.tres"]:
+		"res://resources/powerups/predator.tres", "res://resources/powerups/doppelganger.tres",
+		"res://resources/powerups/cosmic_suction.tres", "res://resources/powerups/unstoppable.tres"]:
 		register_definition(load(path))
 
 
@@ -414,7 +418,7 @@ func _definition_snapshot(id: String) -> Dictionary:
 		"icon": definition.icon, "rarity": definition.rarity, "price": definition.price_for_level(next_level),
 		"level": int(state.get("level", 0)), "max_level": definition.max_level,
 		"charges": int(state.get("charges", -1)), "permanent": definition.permanent,
-		"consumable": definition.consumable, "active": bool(state.get("active", false))}
+		"consumable": definition.consumable, "active": passive_owned(id) if id in GALACTIC_IDS else bool(state.get("active", false))}
 
 
 func _hook_context(id: String, round_number: int, context: Dictionary) -> Dictionary:
@@ -514,7 +518,7 @@ func ability_effect_remaining(id: String) -> float:
 
 
 func ability_active(id: String) -> bool:
-	return ability_effect_remaining(id) > TIME_EPSILON
+	return passive_owned(id) if id in GALACTIC_IDS else ability_effect_remaining(id) > TIME_EPSILON
 
 
 func can_activate_ability(id: String) -> bool:
@@ -643,4 +647,13 @@ func ability_snapshot() -> Dictionary:
 		"luck_level": int(_owned.get(LUCK, {}).get("level", 0)),
 		"burrow_level": burrow_level(),
 		"magnet_level": int(_owned.get(MAGNET, {}).get("level", 0)),
-		"magnet_radius": magnet_radius(), "golden_apple_chance": golden_apple_chance()}
+		"magnet_radius": magnet_radius(), "golden_apple_chance": golden_apple_chance(),
+		"cosmic_suction": passive_owned(COSMIC), "unstoppable": passive_owned(UNSTOPPABLE)}
+
+
+func passive_owned(id: String) -> bool:
+	return id in GALACTIC_IDS and ability_level(id) > 0
+
+
+func clear_galactic_on_death() -> void:
+	for id in GALACTIC_IDS: _owned.erase(id)

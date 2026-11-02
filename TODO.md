@@ -2,6 +2,34 @@
 
 Stand: **2026-11-02**. Langfristige Bereiche und offene Beschlüsse stehen in [ROADMAP.md](ROADMAP.md); diese Datei verwaltet konkrete Arbeiten und erhält historische Nachweise. Ein TODO-Eintrag ist keine automatische Beauftragung von Codex.
 
+## Zwei galaktische Dauerfähigkeiten – 02.11.2026
+
+- **ID / Titel:** GAL-01 – Kosmischer Sog und Unaufhaltsam integrieren.
+- **Beschreibung:** Zwei permanente galaktische Ein-Stufen-Passive im bestehenden Shop/Sandbox; globale echte Apfelflüge und Unzerstörbarkeit ausser Selbstkontakt, inklusive Gegnerzerstörung, unbegrenztem Wandübergang und sicherem Bosswiedererscheinen.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Umsetzung und Prüfungen durch Codex.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Grundpreis je 25, vorhandene Seltenheit/Glück/Preissteigerung, unabhängiger Besitz/Reset; eindeutige Apfelbelohnung, sichere Bossrückkehr nach ungefähr zwei Sekunden ohne Phasen-/Rundenreset, Selbstkontakt vor allen Schutzmechaniken; passende Darstellung in allen Welten, Regression und tatsächliche Initialisierung geprüft. Methoden und Grenzen in godot/TESTING.md.
+- **Tests / Probleme:** Vollständiger finaler Lauf **1544/0 in 71 Suiten, Exit 0**; neue36/0, betroffener Präsentations-/Fähigkeitenfokus130/0, native Spielprüfung41/0, Sandbox5/0, Rendering25/0 und Acht-Gegner-Logikprobe4/0. Eigene aktuelle Prozesse ohne Parser-/Scriptfehler. Bekannte absichtliche SQLite/Config-Negativdiagnosen und historische SHOP-06-Shutdownmeldungen der Gesamtsuite bleiben dokumentiert. Vorläufe und Fixturekorrekturen in godot/TESTING.md. Schutz-/Pfad-/UID-/Quellhashprüfung erfolgreich. Allgemeine Nutzerfreigabe separat unter GAL-02; Veröffentlichung ausdrücklich unter GIT-20 beauftragt. Nicht genannte menschliche Einzelmethoden bleiben ohne Nachweis.
+- **GitHub Issue:** Keiner verknüpft.
+
+- **ID / Titel:** GAL-02 – Allgemeine menschliche Freigabe der galaktischen Fähigkeiten.
+- **Beschreibung:** Nutzerfreigabe des aktuellen Stands gemäss AGENTS dokumentieren; nicht genannte Einzelprüfungen bleiben ohne Nachweis.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Dokumentation durch Codex.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Ausdrückliche Rückmeldung zum geprüften Stand vorhanden.
+- **Tests / Probleme:** «commit push and merge» am 02.11.2026 bestätigt gemäss AGENTS Prüfung/Zufriedenheit und beauftragt Veröffentlichung. Keine konkreten menschlichen Methoden, Geräte, Dauer oder Teammitglieder genannt; solche Einzelprüfungen bleiben ohne Nachweis. Technische Ergebnisse unter GAL-01 unverändert.
+- **GitHub Issue:** Keiner verknüpft.
+
+## GIT-20 – Galaktische Dauerfähigkeiten veröffentlichen
+
+- **Beschreibung:** Freigegebenen Stand mit Kosmischer Sog und Unaufhaltsam committen, pushen und per normalem Pull-Request-Merge in main übernehmen.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Gitaktionen und Dokumentation durch Codex.
+- **Status:** In Bearbeitung.
+- **Abschlusskriterien:** Featurecommit veröffentlicht, exakter PR-Head und Basis geprüft, Merge erfolgreich, lokaler main synchronisiert, Arbeitsbaum sauber und finale Quellhashes unverändert.
+- **Tests / Probleme:** Vorhandene1544/0 und native Prüfungen bestätigt; keine neuen umfangreichen Tests. Lokale falsch benannte Remote-Referenz `main 2` nach Inhaltsvergleich mit GitHub gesichert und zurückbenannt; Spielquellen unverändert. Ergebnisnachtrag folgt nach Merge.
+- **GitHub Issue:** Keiner verknüpft.
+
+
 ## Regeln und Status
 
 - `Geplant`: konkreter organisatorischer/technischer Auftrag erfasst, noch nicht zur Durchführung vorbereitet oder bestätigt.
