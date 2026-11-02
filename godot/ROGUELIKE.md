@@ -94,7 +94,7 @@ Falsche Illusionistenäpfel erscheinen getrennt auf freien Feldern mit Abstand z
 
 Neue echte Nahrung wird im Roguelike bei Bedarf von Gegner-/Warnfeldern, Projektilen und Fakes ferngehalten. Falls auf einem nahezu vollen Brett kein sicherer Platz frei ist, wird die Nahrung vorübergehend ausgesetzt und beim nächsten aktiven Tick erneut platziert; dies erzeugt keinen falschen Vollbrett-Sieg.
 
-Ein komplett neuer Run, Hauptmenü oder App-Ende verwirft das Guthaben. Es liegt **nur im Arbeitsspeicher des aktuellen Durchlaufs**, ohne neue Save-Datei und ohne Fortsetzung über App-Neustart. Vorhandene SQLite-Spielstände und kosmetische ConfigFiles werden nicht umgestellt. Roguelike-Game-Over/Sieg hat keine Namenseingabe oder Speichern-Aktion für die klassische Rangliste; auch ein veralteter Save-Aufruf wird abgewiesen.
+Seit dem Folgeauftrag vom02.11.2026 wird der letzte normale Shop inklusive Guthaben dauerhaft als Checkpoint gespeichert. Hauptmenü oder App-Ende erhalten ihn; Fortsetzen öffnet denselben Shop und wiederholt eine unterbrochene nächste Runde. Ein bestätigter neuer Run sowie endgültiger Tod/Sieg entfernen ihn. Sandbox und Classic schreiben diesen normalen Checkpoint nicht. Die bestehenden SQLite-Highscores und kosmetischen ConfigFiles werden nicht umgestellt. Format, Grenzen und Bedienung: [RUN_CHECKPOINTS.md](RUN_CHECKPOINTS.md). Roguelike-Game-Over/Sieg hat keine Namenseingabe oder Speichern-Aktion für die klassische Rangliste; auch ein veralteter Save-Aufruf wird abgewiesen.
 
 ## Oberfläche und spätere Erweiterung
 

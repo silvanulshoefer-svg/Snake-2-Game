@@ -59,7 +59,7 @@ func _buy(manager, wallet, id: String) -> Dictionary:
 	for offer in shop.offers:
 		if offer.get("id", "") == id:
 			result = manager.purchase(shop.session_id, offer.slot)
-	manager.close_shop(shop.session_id)
+	manager.close_shop(manager.shop_snapshot().session_id)
 	return result
 
 
@@ -74,7 +74,7 @@ func _level(id: String, level: int = 1):
 func test_seven_valid_resources_and_existing_five() -> void:
 	var manager = Manager.new()
 	manager.register_run_power_ups()
-	_expect(manager.registered_ids().size() == 21, "exactly twenty_one approved products")
+	_expect(manager.registered_ids().size() == 22, "exactly twenty_two approved products")
 	for id in Catalog.ALL_IDS:
 		var definition = load("res://resources/powerups/%s.tres" % id)
 		_expect(definition.validation_error().is_empty() and definition.max_level == 3, "valid three-level Resource")
@@ -248,7 +248,7 @@ func test_shop_freezes_every_timer() -> void:
 		var before: Dictionary = manager.ability_snapshot()
 		manager.advance_gameplay(100.0)
 		_expect(manager.ability_snapshot() == before and not manager.activate_ability(id), "shop freezes active and cooldown clocks and activation")
-		manager.close_shop(shop.session_id)
+		manager.close_shop(manager.shop_snapshot().session_id)
 		manager.advance_gameplay(0.1)
 		_expect(manager.ability_snapshot() != before, "active gameplay resumes own timer")
 
@@ -359,7 +359,7 @@ func test_new_resource_next_level_quotes_and_maximum() -> void:
 			var offer: Dictionary = shop.offers[0]
 			_expect(offer.upgrade_level == level and offer.price == Prices.for_round(offer.base_price, level + 1), "shop shows and charges next upgrade for upcoming round")
 			_expect(manager.purchase(shop.session_id, 0).ok, "actual upgrade purchase")
-			manager.close_shop(shop.session_id)
+			manager.close_shop(manager.shop_snapshot().session_id)
 		var maximum_shop: Dictionary = manager.open_shop(4, wallet)
 		_expect(maximum_shop.empty, "maximum-level product no longer offered")
 

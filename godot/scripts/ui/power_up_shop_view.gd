@@ -141,9 +141,13 @@ func update_shop(context: Dictionary) -> void:
 		_retained_hint.text = "Gesparte Äpfel: %d → +%d Körpersegmente" % [saved_apples, extra]
 		if extra < saved_apples: _retained_hint.text += " (Spielfeldlimit)"
 	_retained_hint.tooltip_text = _retained_hint.text
+	if not str(data.get("checkpoint_error", "")).is_empty():
+		_retained_hint.text = str(data.checkpoint_error)
+		_retained_hint.tooltip_text = _retained_hint.text
+	_retained_hint.add_theme_color_override("font_color", Color("ff9b8d") if not str(data.get("checkpoint_error", "")).is_empty() else Design.MUTED)
 	_retained_hint.add_theme_font_size_override("font_size", 12 if str(data.get("difficulty", "normal")) == "extreme" else 13)
 	var empty: bool = bool(snapshot.get("empty", true))
-	_offers_caption.text = "Noch keine Power-ups verfügbar" if empty else "DEINE ANGEBOTE"
+	_offers_caption.text = (str(snapshot.get("message", "")) if not str(snapshot.get("message", "")).is_empty() else "Noch keine Power-ups verfügbar") if empty else "DEINE ANGEBOTE"
 	_offers_hint.text = "" if empty else "FÜR DIESEN SHOPBESUCH FESTGELEGT"
 	var message: String = str(snapshot.get("message", ""))
 	if not message.is_empty() and not empty:
@@ -155,7 +159,7 @@ func update_shop(context: Dictionary) -> void:
 	for index in range(3):
 		var offer: Dictionary = offers[index] if index < offers.size() and offers[index] is Dictionary else {}
 		cards[index].update_offer(offer, index)
-		cards[index].visible = offer.has("id") or not bool(snapshot.get("reroll", {}).get("visible", false))
+		cards[index].visible = offer.has("id")
 		var identifier: String = "shop_buy:%d:%d" % [int(snapshot.get("session_id", 0)), index]
 		cards[index].buy_button.name = "ShopBuy%d" % index
 		action_buttons[identifier] = cards[index].buy_button

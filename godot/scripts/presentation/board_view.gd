@@ -43,6 +43,10 @@ var snake_color := Color("47ca91")
 var _previous: Array[Vector2i] = []
 var _current: Array[Vector2i] = []
 var _cells: Array[Vector2i] = []
+var _drawing_geometry: bool = false
+var _draw_positions_cache := PackedVector2Array()
+var _draw_path_cache := PackedVector2Array()
+var _draw_path_valid: bool = false
 var _direction := Vector2i.RIGHT
 var _food := Vector2i(-1, -1)
 var _food_golden: bool = false
@@ -408,6 +412,11 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	# All layers in one draw use the same pose. Never cache across frames or
+	# explicit-alpha queries, so interpolation and external geometry stay live.
+	_draw_positions_cache = visual_positions()
+	_draw_path_valid = false
+	_drawing_geometry = true
 	BurrowArt.draw_holes(self, _burrow_state, background_id, _ability_seconds)
 	ActiveArt.draw_underlay(self, _new_ability_state, _ability_seconds)
 	if _food.x >= 0 and _food.y >= 0:
@@ -463,10 +472,12 @@ func _draw() -> void:
 			draw_circle(Vector2(particle["position"]), radius, color, true, -1.0, true)
 	if _dying and _death_progress < 0.3:
 		draw_rect(BOARD_RECT, Color(1.0, 0.35, 0.42, 0.11 * (1.0 - _death_progress / 0.3)))
+	_drawing_geometry = false
 
 
 func visual_positions(alpha: float = -1.0) -> PackedVector2Array:
 	## Every segment follows a grid edge. New tails begin at the previous tail.
+	if _drawing_geometry and alpha < 0.0: return _draw_positions_cache
 	var amount: float = _alpha if alpha < 0.0 else clampf(alpha, 0.0, 1.0)
 	var positions := PackedVector2Array()
 	var has_history: bool = _current == _cells and not _previous.is_empty()
@@ -489,14 +500,19 @@ func visual_positions(alpha: float = -1.0) -> PackedVector2Array:
 
 func visual_path(alpha: float = -1.0) -> PackedVector2Array:
 	## Actual grid corners prevent diagonal shortcuts between moving segments.
+	if _drawing_geometry and alpha < 0.0 and _draw_path_valid: return _draw_path_cache
 	var positions: PackedVector2Array = visual_positions(alpha)
+	var has_history: bool = _current == _cells and not _previous.is_empty()
 	var path := PackedVector2Array()
 	for index in range(positions.size()):
 		path.append(positions[index])
-		if index + 1 < positions.size() and _current == _cells and not _previous.is_empty():
+		if index + 1 < positions.size() and has_history:
 			var corner: Vector2 = _center(_cells[index + 1])
 			if not corner.is_equal_approx(positions[index]) and not corner.is_equal_approx(positions[index + 1]):
 				path.append(corner)
+	if _drawing_geometry and alpha < 0.0:
+		_draw_path_cache = path
+		_draw_path_valid = true
 	return path
 
 

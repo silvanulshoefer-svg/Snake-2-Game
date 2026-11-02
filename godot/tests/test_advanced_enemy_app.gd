@@ -414,6 +414,7 @@ func test_restart_and_main_clear_old_fields_status_and_wallet() -> void:
 	app.frost_remaining = 0.7
 	app._on_pause()
 	app.activate("restart")
+	if app._new_run_confirmation_pending: app.activate("confirm_new_run")
 	_expect(app.round_manager.round_number == 1 and app.round_manager.wallet.balance == 0, "Restart must begin round one with a fresh run wallet.")
 	_expect_status_clear(app, "Restart must clear both previous status timers.")
 	_expect(app.enemy_director.snapshot().enemy_id == "mine" and app.enemy_director.snapshot().get("effect_cells", []).is_empty(), "Restart cannot carry the spider's fields into the original mine round.")

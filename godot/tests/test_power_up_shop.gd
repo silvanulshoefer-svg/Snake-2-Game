@@ -246,7 +246,7 @@ func test_existing_session_cannot_be_rerolled_or_replaced() -> void:
 func test_closed_round_cannot_be_reopened() -> void:
 	var manager = _manager()
 	var snapshot: Dictionary = manager.open_shop(1, _wallet())
-	manager.close_shop(snapshot.session_id)
+	manager.close_shop(manager.shop_snapshot().session_id)
 	_expect(not manager.open_shop(1, _wallet()).active, "Closing must not permit a new roll of the same round.")
 	_expect(manager.open_shop(2, _wallet()).active, "A later completed round can open a new shop.")
 
@@ -255,7 +255,7 @@ func test_visits_preserve_unspent_real_wallet() -> void:
 	var manager = _manager()
 	var wallet = _wallet(8)
 	var first: Dictionary = manager.open_shop(1, wallet)
-	manager.close_shop(first.session_id)
+	manager.close_shop(manager.shop_snapshot().session_id)
 	var second: Dictionary = manager.open_shop(2, wallet)
 	_expect(second.balance == 8 and wallet.total_collected == 8, "Leaving without buying preserves the single run wallet.")
 	manager.purchase(second.session_id, 0)
@@ -310,7 +310,7 @@ func test_stale_session_cannot_spend_from_later_shop() -> void:
 	var wallet = _wallet()
 	var first: Dictionary = manager.open_shop(1, wallet)
 	_expect(not manager.close_shop(first.session_id + 1), "An incorrect close ID must leave the current shop open.")
-	manager.close_shop(first.session_id)
+	manager.close_shop(manager.shop_snapshot().session_id)
 	var second: Dictionary = manager.open_shop(2, wallet)
 	_expect(first.session_id != second.session_id and not manager.purchase(first.session_id, 0).ok, "Old button actions cannot buy from a new shop.")
 	_expect(wallet.balance == 20 and manager.shop_snapshot().active, "A stale action cannot debit or close the new shop.")
@@ -351,7 +351,7 @@ func test_maximum_level_excludes_future_offers() -> void:
 	var wallet = _wallet()
 	var first: Dictionary = manager.open_shop(1, wallet)
 	manager.purchase(first.session_id, 0)
-	manager.close_shop(first.session_id)
+	manager.close_shop(manager.shop_snapshot().session_id)
 	_expect(manager.open_shop(2, wallet).empty, "A definition at maximum level must no longer be offered by default.")
 
 
@@ -366,7 +366,7 @@ func test_explicit_at_max_override_replenishes_charges_without_level_overflow() 
 	for number in [1, 2]:
 		var snapshot: Dictionary = manager.open_shop(number, wallet)
 		_expect(manager.purchase(snapshot.session_id, 0).ok, "An explicit maximum-level override permits later purchases.")
-		manager.close_shop(snapshot.session_id)
+		manager.close_shop(manager.shop_snapshot().session_id)
 	_expect(manager.owned_snapshot()[0].level == 1 and manager.owned_snapshot()[0].charges == 4, "Override replenishes charges while clamping the configured maximum level.")
 
 
@@ -383,7 +383,7 @@ func test_prerequisite_levels_are_checked_before_selection() -> void:
 		var snapshot: Dictionary = manager.open_shop(number, wallet)
 		_expect(_ids(snapshot) == ["base"], "A prerequisite must require the exact configured owned level.")
 		manager.purchase(snapshot.session_id, 0)
-		manager.close_shop(snapshot.session_id)
+		manager.close_shop(manager.shop_snapshot().session_id)
 	_expect(_ids(manager.open_shop(3, wallet)) == ["gated"], "The newly eligible product becomes available only in the next fixed visit.")
 
 
@@ -449,7 +449,7 @@ func test_round_hooks_are_once_and_preserve_temporary_ownership() -> void:
 	manager.purchase(snapshot.session_id, 0)
 	manager.on_round_started(2)
 	_expect(HookDefinition.events.is_empty(), "An open shop cannot activate a round.")
-	manager.close_shop(snapshot.session_id)
+	manager.close_shop(manager.shop_snapshot().session_id)
 	manager.on_round_started(2, {"test_context": 42})
 	manager.on_round_started(2)
 	_expect(manager.owned_snapshot()[0].active and HookDefinition.events == ["start:2"], "Each round start must activate and dispatch once.")
@@ -475,7 +475,7 @@ func test_closed_shop_keeps_live_wallet_for_round_and_charge_hooks() -> void:
 	var wallet = _wallet(9)
 	var snapshot: Dictionary = manager.open_shop(1, wallet)
 	manager.purchase(snapshot.session_id, 0)
-	manager.close_shop(snapshot.session_id)
+	manager.close_shop(manager.shop_snapshot().session_id)
 	_expect(manager.shop_snapshot().balance == 6, "A closed shop must retain the actual unspent run balance.")
 	manager.on_round_started(2)
 	_expect(HookDefinition.last_context.balance == 6, "Round-start hooks must see the existing wallet after leaving the shop.")

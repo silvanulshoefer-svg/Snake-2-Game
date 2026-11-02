@@ -435,7 +435,16 @@ func _main_menu() -> void:
 	_label(_content, _difficulty_label(), Rect2(90, 370, 120, 24), 13, MINT)
 	_label(_content, "DEIN REKORD  " + _record_text(), Rect2(470, 370, 232, 24), 13, CYAN, false, HORIZONTAL_ALIGNMENT_RIGHT)
 	var actions: VBoxContainer = _vbox(Rect2(32, 406, 672, 184))
-	_button(actions, "play", "Spielen", 56, true)
+	var checkpoint_round: int = int(_data.get("checkpoint_round",0))
+	if selected == "roguelike" and checkpoint_round > 0:
+		_button(_content, "continue_run", "Run fortsetzen – Runde %d" % checkpoint_round, 42, true)
+		_place(action_buttons["continue_run"], Rect2(32,354,672,42))
+		# Leave the existing tempo/record labels readable above the actions.
+		for child in _content.get_children():
+			if child is Label and child.position.y == 370: child.visible = false
+	_button(actions, "play", "Neuer Run" if selected == "roguelike" and checkpoint_round > 0 else "Spielen", 56, true)
+	var checkpoint_error: String = str(_data.get("checkpoint_error",""))
+	if not checkpoint_error.is_empty(): _wrapped(checkpoint_error, Rect2(32,650,672,25), Color("ff9b8d"),11)
 	var pair := HBoxContainer.new()
 	pair.add_theme_constant_override("separation", 16)
 	actions.add_child(pair)
@@ -761,6 +770,7 @@ func pulse_score() -> void:
 	_score_tween = create_tween()
 	_score_tween.tween_property(self, "score_feedback", 1.0, 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_score_tween.tween_property(self, "score_feedback", 0.0, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_score_tween.tween_callback(func(): _score_tween = null)
 	if _animations_paused:
 		_score_tween.pause()
 
@@ -1612,3 +1622,23 @@ func _draw_hero_snake() -> void:
 
 func pulse_round_time() -> void:
 	_time_thief_pulse = 0.45
+
+
+func confirm_new_run() -> void:
+	if has_node("ConfirmNewRun"): return
+	var dialog := ConfirmationDialog.new()
+	dialog.name = "ConfirmNewRun"
+	dialog.title = "Neuen Run starten?"
+	dialog.dialog_text = "Ein gespeicherter Run existiert bereits. Möchtest du wirklich einen neuen Run starten? Der bisherige Fortschritt geht verloren."
+	dialog.get_label().autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dialog.get_label().custom_minimum_size = Vector2(420,90)
+	dialog.ok_button_text = "Neuen Run starten"
+	dialog.cancel_button_text = "Abbrechen"
+	add_child(dialog)
+	dialog.confirmed.connect(func() -> void:
+		action_requested.emit.call_deferred("confirm_new_run")
+		dialog.queue_free())
+	dialog.canceled.connect(func() -> void:
+		action_requested.emit.call_deferred("cancel_new_run")
+		dialog.queue_free())
+	dialog.popup_centered(Vector2i(620,180))

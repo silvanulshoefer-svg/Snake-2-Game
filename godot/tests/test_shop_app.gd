@@ -415,7 +415,7 @@ func test_purchase_uses_the_real_wallet_and_updates_context_immediately() -> voi
 	app.activate(_buy_action(app))
 	var data: Dictionary = app.context()
 	_expect(data.balance == 2 and data.shop.balance == 2 and app.round_manager.wallet.total_collected == 5
-		and data.shop.offers[0].purchased and data.shop.owned.size() == 1 and data.shop.owned[0].level == 1,
+		and data.shop.offers[0].upgrade_level == 2 and not data.shop.offers[0].purchased and data.shop.owned.size() == 1 and data.shop.owned[0].level == 1,
 		"One controller purchase debits the existing wallet once and immediately updates offer, owned level and context.")
 	_expect(app.rules.snake.cells == cells and app.rules.phase == Rules.Phase.PAUSED
 		and app.round_manager.remaining_seconds == 0.0, "The data-only purchase has no Snake or clock effect.")
@@ -435,8 +435,8 @@ func test_native_purchase_updates_existing_button_without_double_charge() -> voi
 		var button: Button = app.menus.action_buttons[action]
 		var instance: int = button.get_instance_id()
 		await _click(app, action)
-		_expect(app.round_manager.wallet.balance == 2 and button.disabled and button.text.contains("Gekauft"), "A native click immediately marks the existing card bought and disables its button.")
-		_expect(app.menus.action_buttons[action].get_instance_id() == instance, "Buying updates controls in place instead of replacing focused input targets.")
+		_expect(app.round_manager.wallet.balance == 2 and button.disabled and app.context().shop.offers[0].upgrade_level == 2, "A native click replaces the last card with the unaffordable next upgrade.")
+		_expect(app.menus.shop_view.cards[0].buy_button.get_instance_id() == instance and not app.menus.action_buttons.has(action), "Buying updates controls in place instead of replacing focused input targets.")
 		button.pressed.emit()
 		app.activate(action)
 		_expect(app.round_manager.wallet.balance == 2 and app.context().shop.owned[0].level == 1, "Repeated native signals and stale purchase callbacks cannot debit twice.")

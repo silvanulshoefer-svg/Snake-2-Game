@@ -514,16 +514,20 @@ func snapshot() -> Dictionary:
 	result["effect_cells"] = []
 	var boundary: float = INF
 	var detached: bool = false
+	var seen_cells: Dictionary = {"warning_cells": {}, "danger_cells": {}}
 	for state in snapshots:
 		if state.get("phase", "") == "defeated": detached = true
 		else: boundary = minf(boundary, float(state["phase_left"]))
 		for key in ["warning_cells", "danger_cells"]:
 			for spot in state.get(key, []):
-				if spot not in result[key]:
+				if not seen_cells[key].has(spot):
+					seen_cells[key][spot] = true
 					result[key].append(spot)
 		result["effect_cells"].append_array(state.get("effect_cells", []).duplicate(true))
 	for field: Dictionary in _detached_fields:
-		if not result["danger_cells"].has(field["cell"]): result["danger_cells"].append(field["cell"])
+		if not seen_cells.danger_cells.has(field["cell"]):
+			seen_cells.danger_cells[field["cell"]] = true
+			result["danger_cells"].append(field["cell"])
 	if _round in [7, 11] and not _reinforced:
 		boundary = minf(boundary, maxf(0.000000001, Balance.SECOND_ACTOR_AFTER_SECONDS - _round_elapsed))
 	result["phase_left"] = minf(boundary, next_effect_boundary()) if not detached and not ability_status.time_slow and ability_status.records.is_empty() else next_effect_boundary()

@@ -120,6 +120,12 @@ static func radius_at(distance: float, total: float, half_width: float,
 	if from_tail < 28.0:
 		width *= lerpf(clampf(growth, 0.12, 1.0), 1.0, smoothstep(0.0, 28.0, from_tail))
 	var resting_width: float = width
+	# Every digestion centre lies within the first min(total,180) pixels.
+	# Beyond another128 pixels exp(-(128/14)^2)*0.16 rounds away in 1+x,
+	# so every original multiplier is exactly1 in double precision. Preserve
+	# the same width/clamp without scanning effects along the distant body.
+	if not bulges.is_empty() and distance > minf(total,180.0) + 128.0:
+		return minf(width, resting_width * 1.20)
 	for bulge in bulges:
 		var progress: float = clampf(float(bulge.get("age", 0.0)) / 0.55, 0.0, 1.0)
 		var center: float = progress * minf(total, 180.0)

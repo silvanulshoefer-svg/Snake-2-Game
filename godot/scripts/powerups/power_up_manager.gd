@@ -4,6 +4,7 @@ extends RefCounted
 ## Main explicitly registers approved Resources. Standalone managers
 ## may keep an empty/custom registry. Only owned Fate Dice permits rerolling.
 
+const Checkpoint = preload("res://scripts/data/run_checkpoint_store.gd")
 const Definition = preload("res://scripts/powerups/power_up_definition.gd")
 const Rarities = preload("res://scripts/powerups/power_up_rarities.gd")
 const Prices = preload("res://scripts/powerups/power_up_prices.gd")
@@ -243,6 +244,13 @@ func purchase(session_id: int, slot: int) -> Dictionary:
 		state.recharge_remaining = 0.0
 	_owned[id] = state
 	_offers[slot].purchased = true
+	var all_bought: bool = true
+	for offer in _offers:
+		if offer.has("id") and not bool(offer.get("purchased", false)): all_bought = false
+	if all_bought:
+		# One generation only: an exhausted pool yields empty slots, not a loop.
+		_session_id += 1
+		_generate_offers()
 	_busy = false
 	return _purchase_result(true, "purchased")
 
@@ -273,7 +281,77 @@ func shop_snapshot() -> Dictionary:
 		"balance": _shop_balance(), "offers": offers,
 		"unlimited_balance": _sandbox_unlimited, "sandbox_shop": _sandbox_shop, "reroll": reroll_state(),
 		"owned": owned_snapshot(), "empty": count == 0,
-		"message": "Noch keine Power-ups verfügbar" if count == 0 else ""}
+		"message": _empty_shop_message() if count == 0 else ""}
+
+
+func _empty_shop_message() -> String:
+	if _definitions.is_empty(): return "Noch keine Power-ups verfügbar"
+	for id in _definitions:
+		if ability_level(id) < int(_definitions[id].max_level): return "Keine kaufbaren Power-ups verfügbar"
+	return "Alle Power-ups vollständig aufgewertet!"
+
+
+func checkpoint_state() -> Dictionary:
+	if not _active or _sandbox_enabled or _busy or _checking_requirement: return {}
+	return {"owned": _owned.duplicate(true), "offers": _offers.duplicate(true),
+		"completed_round": _completed_round, "rerolls_used": _rerolls_used,
+		"random_state": str(_random.state)}
+
+
+func restore_checkpoint(data: Dictionary, wallet) -> bool:
+	if _busy or _checking_requirement or _sandbox_enabled or not wallet is Wallet: return false
+	if not Checkpoint.integer(data.get("completed_round"),1,19) or not Checkpoint.integer(data.get("rerolls_used"),0,1000000000) or not Checkpoint.rng_text(data.get("random_state")): return false
+	if not data.get("owned") is Dictionary or not data.get("offers") is Array or data.offers.size() != OFFER_COUNT: return false
+	var owned: Dictionary = {}
+	for id in data.owned:
+		if not _definitions.has(id) or not data.owned[id] is Dictionary: return false
+		var source: Dictionary = data.owned[id]
+		var definition = _definitions[id]
+		if not Checkpoint.integer(source.get("level"),1,int(definition.max_level)) or not Checkpoint.integer(source.get("charges"),-1,1000000): return false
+		var state: Dictionary = {"level": int(source.level), "charges": int(source.charges), "active": false}
+		for key in ["spent", "effect_remaining", "cooldown_remaining", "recharge_remaining"]:
+			var value: Variant = source.get(key,0)
+			if not (value is int or value is float) or not is_finite(float(value)) or float(value) < 0 or float(value) > 1000000: return false
+			state[key] = int(value) if key == "spent" else float(value)
+		if int(source.get("spent",0)) != float(source.get("spent",0)): return false
+		var maximum: int = _sandbox_max_charges(definition,int(state.level))
+		if state.charges > maximum or state.charges < (-1 if maximum == -1 else 0): return false
+		if definition.charge_scope == "run" and (state.spent > maximum or state.charges != maximum-state.spent): return false
+		# A shop is a round boundary: active effects cannot be resumed mid-cast.
+		if state.effect_remaining != 0: return false
+		owned[id] = state
+	var offers: Array[Dictionary] = []
+	var ids: Dictionary = {}
+	for slot in range(OFFER_COUNT):
+		var offer: Variant = data.offers[slot]
+		if not offer is Dictionary or not Checkpoint.integer(offer.get("slot"),slot,slot): return false
+		if not offer.has("id"):
+			offers.append({"slot": slot}); continue
+		var id: Variant = offer.id
+		if not id is String or not _definitions.has(id) or ids.has(id) or not offer.get("purchased") is bool: return false
+		ids[id] = true
+		var definition = _definitions[id]
+		if not Checkpoint.integer(offer.get("upgrade_level"),1,int(definition.max_level)): return false
+		var target: int = int(offer.upgrade_level)
+		var expected_level: int = int(owned.get(id,{}).get("level",0)) + (0 if offer.purchased else 1)
+		if target != expected_level: return false
+		var base: int = definition.price_for_level(target)
+		if not Checkpoint.integer(offer.get("base_price"),base,base) or not Checkpoint.integer(offer.get("price"),Prices.for_round(base,int(data.completed_round)+1),Prices.for_round(base,int(data.completed_round)+1)): return false
+		if not Checkpoint.integer(offer.get("upcoming_round"),int(data.completed_round)+1,int(data.completed_round)+1): return false
+		var restored: Dictionary = offer.duplicate(true)
+		restored.description = definition.description_for_level(target)
+		for key in ["slot","base_price","price","upgrade_level","upcoming_round"]: restored[key] = int(restored[key])
+		offers.append(restored)
+	# Commit only after the entire candidate has validated.
+	reset_run()
+	_owned = owned; _offers = offers; _wallet = wallet
+	_completed_round = int(data.completed_round)
+	_started_round = _completed_round; _ended_round = _completed_round
+	for number in range(1,_completed_round+1): _visited_rounds[number] = true
+	_rerolls_used = int(data.rerolls_used)
+	_random.state = data.random_state.to_int()
+	_session_id += 1; _active = true
+	return true
 
 
 func owned_snapshot() -> Array[Dictionary]:
