@@ -1,4 +1,15 @@
-# Roguelike-Shop: zwölf Power-ups und dynamische Preise
+# Roguelike-Shop: vierzehn Power-ups und dynamische Preise
+
+## Galaktische permanente Passive – 02.11.2026
+
+`cosmic_suction` (Kosmischer Sog) und `unstoppable` (Unaufhaltsam) sind normale registrierte Definitionen mit eigenen SVG-Symbolen, je einer Stufe und Grundpreis 25. Die spätere mehrfach konkrete Preisvorgabe des Auftrags hat Vorrang vor der abweichenden Tabelle mit 15. Vorhandene `PowerUpRarities` und `DynamicPrices` bleiben unverändert: 5/10000 Grundgewicht für die Seltenheitsstufe insgesamt, Glück Stufe 2/3 weiterhin 10/12; vorhandene Gewichtung und Fallbacks bei ausgeschöpften Seltenheiten gelten. Nach Besitz nicht mehr angeboten. Keine Aktivierung, Ladungen, Laufzeit oder Abklingzeit; alter Sieben-Plätze-Hotkeyvertrag bleibt bestehen.
+
+Sog verwendet den vorhandenen einzigen echten Apfelzustand und dessen Flugreservierung, keine zweite Apfel-/Währungsverwaltung. Sofortige Reservierung über das ganze Brett, sichtbare schnelle Verfolgung des bewegten Kopfes, bei Ankunft bestehende normale/goldene Belohnung 1/5 und Wachstum. Danach wird der nächste echte Apfel reserviert, ohne rekursives Einsammeln im selben Aufruf. Fake-Äpfel unberührt; Magnet und Geist können keinen bereits reservierten Apfel nochmals belohnen. Sog funktioniert auch unterirdisch und bei Bossen.
+
+Unaufhaltsam hat Vorrang vor Raubtier, Schild, Phönix und Sandbox-Unsterblichkeit: echte Selbstkollision beendet den Durchlauf ohne Schutzverbrauch oder Wiederbelebung, mit unveränderter Schwanz-Ausnahme. Alle tatsächlichen Gegnerkörperfelder und Spielerkörpersegmente zählen, einschliesslich unterirdischer Segmente. Normale Gegner werden vollständig entfernt und für die Runde nicht erneut erzeugt. Berührte Projektile verschwinden; andere gefährliche Flächen und feindliche Verlangsamung/Netze/Gravitation schaden nicht. Eine verbliebene Illusionsfalle zieht mit Unaufhaltsam kein Guthaben ab. Bosskontakt löscht den ganzen Boss samt eigenen Angriffen und setzt eine ungefähr zweisekündige, pausierbare Wiederkehr an. Bestehende sichere Platzierung, aktuelle Phase und Rundenfortschritt bleiben erhalten; ohne Platz wartet der Boss. Unbegrenzte Wiederholung ohne zusätzliche Fähigkeitengrenze. Unbegrenztes Wand-Wrapping nutzt vorhandene Körperinterpolation und verbraucht keine Portalverwendung.
+
+Beide werden im bestehenden Sandbox-Katalog automatisch unter Galaktisch gelistet, einzeln mit Stufe 0/1 und Reset schaltbar, auch gleichzeitig. Irrelevante Aktivierungs-/Ladungs-/Cooldown-Buttons sind für diese beiden ausgeblendet. Tod/neuer Run entfernt beide. Eigene prozedurale cyan/violette Effekte mit höchstens 16 verteilten Dauerschimmerpunkten und bestehender begrenzter Effektliste; diese Grafikbudgets begrenzen keine Spielwirkung. Herkunft der Symbole: [assets/powerups/README.md](assets/powerups/README.md). Nachweise und Grenzen: [TESTING.md](TESTING.md).
+
 
 ## Getrennter Sandbox-Katalog – 31.10.2026
 
@@ -14,7 +25,7 @@ Stand: **31.10.2026**, auf der bestehenden SHOP-, PU-, LUCK- und Graben-Architek
 
 Nach jeder überlebten Runde 1–19 öffnet der **POWER-UP-SHOP**. Nach Bossrunde 10 läuft zuerst dessen bisherige harmlose Abschlussanimation, einschliesslich Pause mit ESC/P; danach verschwindet auch die letzte Bossgrafik. Nach Runde 20 bleiben Hydra-Abschluss und Sieg erhalten. Klassisches Snake verwendet keinen Shop.
 
-Der Shop zeigt abgeschlossene Runde, Apfelguthaben, drei Angebotsplätze und gekaufte Power-ups mit Stufen/Ladungen. Aus dem Pool von zwölf Definitionen erscheinen höchstens drei unterschiedliche geeignete Angebote. Bei weniger als drei geeigneten Definitionen bleiben die übrigen Plätze leer. Erreichte Maximalstufen werden nicht mehr angeboten; jede Definition verwendet ihre eigene maximale Stufenzahl. Sind alle maximal, lautet der reguläre Leerzustand **Noch keine Power-ups verfügbar**. **Nächste Runde** funktioniert ohne Kauf. ESC führt ins Hauptmenü und beendet den Run. Tab/Enter und Maus bedienen die nativen Buttons; F11 bleibt verfügbar.
+Der Shop zeigt abgeschlossene Runde, Apfelguthaben, drei Angebotsplätze und gekaufte Power-ups mit Stufen/Ladungen. Aus dem Pool von vierzehn Definitionen erscheinen höchstens drei unterschiedliche geeignete Angebote. Bei weniger als drei geeigneten Definitionen bleiben die übrigen Plätze leer. Erreichte Maximalstufen werden nicht mehr angeboten; jede Definition verwendet ihre eigene maximale Stufenzahl. Sind alle maximal, lautet der reguläre Leerzustand **Noch keine Power-ups verfügbar**. **Nächste Runde** funktioniert ohne Kauf. ESC führt ins Hauptmenü und beendet den Run. Tab/Enter und Maus bedienen die nativen Buttons; F11 bleibt verfügbar.
 
 ## Fähigkeiten und Preise
 
@@ -173,7 +184,7 @@ Fehlt eine geeignete Definition der gewürfelten Seltenheit, erfolgt ein zweiter
 | Legendär | 3% | 6% | 7,2% |
 | Galaktisch | 0,05% | 0,1% | 0,12% |
 
-Jede Spalte umfasst genau 10000 Tickets beziehungsweise 100 %. Stufe 3 multipliziert alle vier höheren Stufe-2-Gewichte mit 1,2; Gewöhnlich erhält den Rest. Der Nutzer hat diese Auslegung des Zusatzes «nochmal um 1/5» ausdrücklich bestätigt: «Ja, zusätzliche 20 % verwenden». Die Gewichte sind zentral konfiguriert und durch die neuen Preise unverändert. Nur neu generierte Besuche verwenden den dann aktuellen Besitz; ein Kauf würfelt bestehende Angebote nicht neu. Der aktuelle Pool hat gewöhnliche, seltene, epische und legendäre Produkte, weiterhin kein galaktisches Produkt. Der bestehende relative Fallback berücksichtigt verfügbare Seltenheiten; die sichtbaren Kartenanteile sind deshalb nicht identisch mit einer Tabelle, für die alle fünf Seltenheiten verfügbar wären.
+Jede Spalte umfasst genau 10000 Tickets beziehungsweise 100 %. Stufe 3 multipliziert alle vier höheren Stufe-2-Gewichte mit 1,2; Gewöhnlich erhält den Rest. Der Nutzer hat diese Auslegung des Zusatzes «nochmal um 1/5» ausdrücklich bestätigt: «Ja, zusätzliche 20 % verwenden». Die Gewichte sind zentral konfiguriert und durch die neuen Preise unverändert. Nur neu generierte Besuche verwenden den dann aktuellen Besitz; ein Kauf würfelt bestehende Angebote nicht neu. Der aktuelle Pool hat Produkte aller fünf Seltenheiten, einschliesslich der beiden galaktischen Dauerfähigkeiten. Der bestehende relative Fallback berücksichtigt verfügbare Seltenheiten; die sichtbaren Kartenanteile sind deshalb nicht identisch mit einer Tabelle, für die alle fünf Seltenheiten verfügbar wären.
 
 ## Definitionen und Erweiterung
 

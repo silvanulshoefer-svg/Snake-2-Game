@@ -853,6 +853,7 @@ func _advance_roguelike(seconds: float) -> void:
 	_ghost_steps_in_frame = 2
 	_magnet_seconds_in_frame = minf(seconds, 0.10)
 	rules.golden_chance = power_up_manager.golden_apple_chance()
+	enemy_director.set_unstoppable(_unstoppable())
 	_apply_enemy_status()
 	# The clock consumes full real time. Movement and enemy attacks retain the
 	# one-step hitch cap; web hold/immunity also consume the real-time remainder.
@@ -899,10 +900,11 @@ func _advance_roguelike(seconds: float) -> void:
 			enemy_director.player_step_seconds = step_seconds()
 			var previous_food: Vector2i = rules.food
 			enemy_director.set_predator(power_up_manager.ability_active(PowerUpManager.PREDATOR))
-			var protected: bool = _sandbox_immortal() or power_up_manager.can_absorb("enemy") or movement_history.rewinding or was_rewinding or power_up_manager.phoenix_protected()
+			var protected: bool = _unstoppable() or _sandbox_immortal() or power_up_manager.can_absorb("enemy") or movement_history.rewinding or was_rewinding or power_up_manager.phoenix_protected()
 			var events: Dictionary = {}
 			if not sandbox.active or not sandbox.enemies_paused:
 				events = enemy_director.advance_time(slice, rules, _round_elapsed_seconds(), was_stopped or was_rewinding, protected)
+			_play_galactic_destruction(events.get("galactic_destroyed", []))
 			for defeated in events.get("defeated", []):
 				board_view.play_ability_effect("enemy_destroyed", defeated.get("cell", rules.snake.head))
 			if bool(events.get("food_stolen", false)):
@@ -924,7 +926,8 @@ func _advance_roguelike(seconds: float) -> void:
 			var previous: Array[Vector2i] = rules.snake.cells.duplicate()
 			var old_score: int = rules.score
 			var step_result: Dictionary = control_effects.step(rules, {
-				"wall_portal": power_up_manager.portal_available(),
+				"wall_portal": _unstoppable() or power_up_manager.portal_available(),
+				"lethal_self": _unstoppable(),
 				"self_protection": power_up_manager.can_absorb("self"),
 				"revival_protection": power_up_manager.phoenix_protected(),
 				"wall_protection": power_up_manager.phoenix_protected(),
@@ -944,7 +947,8 @@ func _advance_roguelike(seconds: float) -> void:
 				if power_up_manager.ability_level(PowerUpManager.REWIND) > 0 or power_up_manager.ability_level(PowerUpManager.PHOENIX) > 0:
 					movement_history.record(rules, burrow)
 			if bool(step_result.get("portal_used", false)):
-				power_up_manager.use_portal()
+				if not _unstoppable(): power_up_manager.use_portal()
+				else: board_view.play_ability_effect("galactic_wall", step_result["from"])
 				board_view.play_portal(step_result["from"], step_result["to"], rules.snake.direction)
 			if bool(step_result.get("self_blocked", false)) and not _sandbox_immortal() and not power_up_manager.phoenix_protected():
 				var shield_hit: Dictionary = power_up_manager.absorb_collision("self")
@@ -964,7 +968,9 @@ func _advance_roguelike(seconds: float) -> void:
 				_finish_timed_round()
 				return
 			if rules.phase == RulesScript.Phase.GAME_OVER:
-				if not _try_phoenix():
+				if (_unstoppable() and bool(step_result.get("self_collision", false))) or not _try_phoenix():
+					power_up_manager.clear_galactic_on_death()
+					_present_power_ups()
 					round_manager.fail_run()
 					power_up_manager.on_round_ended(round_manager.round_number)
 					_open_screen("dying")
@@ -998,7 +1004,7 @@ func _advance_roguelike(seconds: float) -> void:
 	# still consumes the full active time counted by the round clock.
 	control_effects.advance_web_time(maxf(0.0, seconds - consumed))
 	if not sandbox.active or not sandbox.enemies_paused: enemy_director.synchronize_round_time(_round_elapsed_seconds(), rules)
-	if difficulty != "extreme": _advance_magnet(minf(seconds, 0.10))
+	if difficulty != "extreme": _advance_magnet(seconds if _cosmic() else minf(seconds, 0.10))
 	enemy_director.set_time_slow(power_up_manager.ability_active(PowerUpManager.SLOW))
 	enemy_director.set_predator(power_up_manager.ability_active(PowerUpManager.PREDATOR))
 	_update_round_hud()
@@ -1088,7 +1094,7 @@ func _advance_ghost(seconds: float) -> void:
 
 func _advance_frame_magnet(seconds: float) -> void:
 	# Preserve Extrem's existing flight budget independently of the retired clock bonus.
-	var portion: float = minf(seconds, _magnet_seconds_in_frame)
+	var portion: float = seconds if _cosmic() else minf(seconds, _magnet_seconds_in_frame)
 	_magnet_seconds_in_frame = maxf(0.0, _magnet_seconds_in_frame - portion)
 	_advance_magnet(portion)
 
@@ -1112,6 +1118,10 @@ func _collect_ghost_food(cell: Vector2i, generation: int) -> void:
 
 
 func _resolve_predator_contact() -> void:
+	if _unstoppable():
+		enemy_director.set_unstoppable(true)
+		_play_galactic_destruction(enemy_director.resolve_unstoppable_contact(rules.snake.cells))
+		return
 	if not power_up_manager.ability_active(PowerUpManager.PREDATOR): return
 	for defeated in enemy_director.resolve_predator_contact(rules.enemy_contact_cells()):
 		board_view.play_ability_effect("enemy_destroyed", defeated.get("cell", rules.snake.head))
@@ -1210,22 +1220,23 @@ func _check_burrow_emergence() -> bool:
 
 
 func _try_claim_magnet_food() -> void:
-	if burrow.active or movement_history.rewinding: return
+	if (burrow.active or movement_history.rewinding) and not _cosmic(): return
 	if apple_flight.active or rules.food_in_flight or rules.food == Vector2i(-1, -1): return
 	var radius: float = power_up_manager.magnet_radius()
-	if radius <= 0.0 or Vector2(rules.food).distance_to(Vector2(rules.snake.head)) > radius: return
+	if not _cosmic() and (radius <= 0.0 or Vector2(rules.food).distance_to(Vector2(rules.snake.head)) > radius): return
 	var claimed: Dictionary = rules.claim_food()
 	if claimed.is_empty(): return
 	var origin: Vector2 = Layout.BOARD_RECT.position + (Vector2(claimed.cell) + Vector2(0.5, 0.5)) * Layout.CELL_SIZE
-	apple_flight.start(origin, bool(claimed.golden))
+	apple_flight.start(origin, bool(claimed.golden), _cosmic())
 	board_view.set_apple_flight(apple_flight.snapshot())
 
 
 func _advance_magnet(seconds: float) -> void:
-	if screen != "playing" or rules.phase != RulesScript.Phase.RUNNING or burrow.active or movement_history.rewinding: return
+	if screen != "playing" or rules.phase != RulesScript.Phase.RUNNING or ((burrow.active or movement_history.rewinding) and not _cosmic()): return
 	board_view.present(rules, elapsed / movement_step_seconds())
 	_try_claim_magnet_food()
 	if not apple_flight.active: return
+	apple_flight.cosmic = _cosmic()
 	var head: Vector2 = board_view.visual_positions()[0]
 	var golden: bool = apple_flight.golden
 	if apple_flight.advance(seconds, head, Layout.CELL_SIZE, movement_step_seconds()):
@@ -1233,8 +1244,11 @@ func _advance_magnet(seconds: float) -> void:
 		if value > 0:
 			round_manager.collect_apple(value)
 			board_view.play_apple_collection(golden)
+			if _cosmic(): board_view.play_ability_effect("cosmic_collect", rules.snake.head)
 			menus.pulse_score()
 			_ensure_enemy_safe_food()
+	# Claim the successor immediately, but never recursively advance/collect it.
+	if _cosmic() and not apple_flight.active: _try_claim_magnet_food()
 	board_view.set_apple_flight(apple_flight.snapshot())
 	board_view.present(rules, elapsed / movement_step_seconds())
 
@@ -1252,6 +1266,10 @@ func _advance_enemy_status(seconds: float) -> void:
 	control_effects.advance_time(seconds, rules)
 
 func _apply_enemy_status() -> void:
+	if _unstoppable():
+		if frost_remaining > 0.0 or control_effects.movement_stopped(): control_effects.clear(rules)
+		_set_gravity_active(false)
+		return
 	if _uses_round_gameplay() and screen == "playing" and rules.phase == RulesScript.Phase.RUNNING:
 		if burrow.active or movement_history.rewinding: return
 		var was_stopped: bool = control_effects.movement_stopped()
@@ -1273,7 +1291,7 @@ func _apply_enemy_pickups() -> void:
 	if penalty > 0:
 		# The actor removes the decoy before reporting it. Repeated checks in the
 		# same frame cannot charge again, and the existing wallet rejects overdrafts.
-		if not sandbox.active: round_manager.wallet.try_spend(penalty)
+		if not sandbox.active and not _unstoppable(): round_manager.wallet.try_spend(penalty)
 		_update_round_hud()
 
 func _ensure_enemy_safe_food() -> void:
@@ -1293,6 +1311,9 @@ func _relocate_enemy_food(new_apple: bool = false) -> void:
 	rules.place_food(free, new_apple or rules.food == Vector2i(-1, -1))
 
 func _fail_from_enemy(ignore_shield: bool = false) -> bool:
+	if _unstoppable():
+		_resolve_predator_contact()
+		return false
 	if screen != "playing" or not _uses_round_gameplay():
 		return false
 	if _sandbox_immortal() or movement_history.rewinding or power_up_manager.phoenix_protected(): return false
@@ -1311,6 +1332,8 @@ func _fail_from_enemy(ignore_shield: bool = false) -> bool:
 		impacts.append(rules.snake.head)
 	rules.phase = RulesScript.Phase.GAME_OVER
 	rules.clear_turns()
+	power_up_manager.clear_galactic_on_death()
+	_present_power_ups()
 	round_manager.fail_run()
 	power_up_manager.on_round_ended(round_manager.round_number)
 	_open_screen("dying")
@@ -1655,3 +1678,16 @@ func _extreme_saved_apples() -> int:
 
 func _extreme_extra_segments() -> int:
 	return mini(_extreme_saved_apples(), maxi(0, rules.board.columns * rules.board.rows - RulesScript.INITIAL_LENGTH))
+
+
+func _cosmic() -> bool:
+	return _uses_round_gameplay() and power_up_manager.passive_owned(PowerUpManager.COSMIC)
+
+
+func _unstoppable() -> bool:
+	return _uses_round_gameplay() and power_up_manager.passive_owned(PowerUpManager.UNSTOPPABLE)
+
+
+func _play_galactic_destruction(events: Array) -> void:
+	for event in events:
+		board_view.play_ability_effect("galactic_boss" if bool(event.get("boss", false)) else "galactic_enemy", event.cell)
