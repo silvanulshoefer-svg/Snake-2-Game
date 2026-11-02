@@ -82,9 +82,9 @@ Stand: **2026-11-02**. Langfristige Bereiche und offene Beschlüsse stehen in [R
 
 - **Beschreibung:** Freigegebenen Stand committen, pushen und per normalem Pull-Request-Merge in main übernehmen.
 - **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Gitaktionen und Dokumentation durch Codex.
-- **Status:** In Bearbeitung.
+- **Status:** Abgeschlossen.
 - **Abschlusskriterien:** Featurecommit veröffentlicht, PR-Basis und exakter Head geprüft, Merge erfolgreich, lokaler main synchronisiert und Arbeitsbaum sauber;406 finale Quellhashes erhalten.
-- **Tests / Probleme:** Vorhandene1581/0 in73 Suiten und native37/0 sowie Shop29/0 bestätigt; keine neuen umfangreichen Tests. Quell-/UID-/Ladepfad-/Datenschutzprüfung erfolgreich. Leistungs- und Shutdowngrenzen bleiben dokumentiert. Mergeergebnis folgt.
+- **Tests / Probleme:** Vorhandene1581/0 in73 Suiten und native37/0 sowie Shop29/0 bestätigt; keine neuen umfangreichen Tests. Quell-/UID-/Ladepfad-/Datenschutzprüfung erfolgreich. Leistungs- und Shutdowngrenzen bleiben dokumentiert. Featurecommit4d8afc89726b5846c9433d3ffe06bc1dafa463c0 gepusht; [PR #24](https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/24) mit erwartetem Head normal gemergt. Merge da990a34e3615afc9a275cdc7a69587e2c3f5801, lokaler main per Fast-forward synchronisiert.406 finale Quellhashes nach Merge erhalten; Arbeitsbaum vor diesem reinen Ergebnisnachtrag sauber. Keine CI-Status-/Workfloweinträge vorhanden, daher kein CI-Erfolg behauptet. Nachtrag nur TODO/JOURNAL, anschliessend committen/pushen und finalen Status bestätigen.
 - **GitHub Issue:** Keiner verknüpft.
 
 
