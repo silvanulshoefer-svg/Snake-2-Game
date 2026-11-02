@@ -42,6 +42,7 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 
 
 func _target_for(rules) -> Vector2i:
+	if rules.enemy_lure != Vector2i(-1, -1): return rules.enemy_lure
 	# Prediction changes the next plan, never the already announced move. A
 	# bounded look-ahead keeps interception simple, cardinal and avoidable.
 	var target: Vector2i = rules.snake.head

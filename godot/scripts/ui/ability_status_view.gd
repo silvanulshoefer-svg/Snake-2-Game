@@ -9,6 +9,7 @@ var _shield: Label
 var _portal: Label
 var _burrow: Label
 var _progress: ProgressBar
+var _sprint: Label
 var _phoenix: Label
 var _slot_names: Array[Label] = []
 var _slot_status: Array[Label] = []
@@ -43,6 +44,13 @@ func _ready() -> void:
 		style.content_margin_bottom = 0
 		_progress.add_theme_stylebox_override(entry[0], style)
 	add_child(_progress)
+	_sprint = Label.new()
+	_sprint.name = "SprintStamina"
+	_sprint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sprint.add_theme_font_override("font", Design.font(true))
+	_sprint.add_theme_font_size_override("font_size", 10)
+	_sprint.add_theme_color_override("font_color", Color("65fff4"))
+	add_child(_sprint)
 	_phoenix = Label.new()
 	_phoenix.name = "PhoenixStatus"
 	_phoenix.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -70,6 +78,10 @@ func present(value: Dictionary) -> void:
 	state = value.duplicate()
 	visible = state.has("slots") or int(state.get("shield_level", 0)) > 0 or int(state.get("portal_level", 0)) > 0 or int(state.get("burrow_level", 0)) > 0
 	if not is_node_ready(): return
+	var extra: Dictionary = state.get("extended", {})
+	_sprint.visible = float(extra.get("sprint_capacity",0)) > 0
+	_sprint.text = "SPACE · %.1f/%.0f s" % [float(extra.get("stamina",0)),float(extra.get("sprint_capacity",0))]
+	_sprint.tooltip_text = "Sprint: Leertaste halten · 1,5× Tempo · volle Regeneration in 8 s"
 	var recharge: float = float(state.get("shield_recharge", 0.0))
 	var status: String = "bereit" if int(state.get("shield_charges", 0)) > 0 else ("%.1f s" % recharge if recharge > 0 else "verbraucht")
 	_shield.text = "SCHILD %d · %s" % [int(state.get("shield_level", 0)), status] if int(state.get("shield_level", 0)) > 0 else "SCHILD · –"
@@ -157,11 +169,15 @@ func _slot(index: int) -> Dictionary:
 
 
 func preferred_height() -> float:
-	if state.has("slots"): return 112.0 if compact else 290.0
+	if state.has("slots"):
+		var extra: bool = not state.get("extended", {}).get("products", []).is_empty()
+		return (148.0 if compact else 326.0) if extra else (112.0 if compact else 290.0)
 	return 75.0 if int(state.get("burrow_level", 0)) > 0 else 52.0
 
 
 func _layout_slots() -> void:
+	_sprint.position = Vector2(7, 128 if compact else 306)
+	_sprint.size = Vector2(size.x-60,20)
 	_slot_rects.clear()
 	var gap: float = 4.0
 	var columns: int = 7 if compact else 2
@@ -196,6 +212,19 @@ func _layout_slots() -> void:
 
 
 func _draw_slots() -> void:
+	var extra: Dictionary = state.get("extended", {})
+	var products: Array = extra.get("products", [])
+	if not products.is_empty():
+		var top: float = 112.0 if compact else 290.0
+		for index in range(products.size()):
+			var product: Dictionary = products[index]
+			var at := Vector2(7 + index * 23, top)
+			if product.icon != null: draw_texture_rect(product.icon, Rect2(at, Vector2(18,18)), false)
+		if float(extra.get("sprint_capacity", 0)) > 0:
+			# Native Label owns the persistent font and accessible stamina text.
+			var fraction: float = clampf(float(extra.stamina)/float(extra.sprint_capacity),0,1)
+			draw_rect(Rect2(Vector2(size.x-49,top+24),Vector2(40,4)),Color("21334b"))
+			draw_rect(Rect2(Vector2(size.x-49,top+24),Vector2(40*fraction,4)),Color("65fff4"))
 	for index in range(_slot_rects.size()):
 		var slot: Dictionary = _slot(index)
 		var rect: Rect2 = _slot_rects[index]

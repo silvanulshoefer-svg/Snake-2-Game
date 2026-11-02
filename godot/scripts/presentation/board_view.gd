@@ -69,6 +69,7 @@ var _pattern_batch: MultiMesh
 var _pattern_mesh: ArrayMesh
 var _environment_weights: Dictionary = {}
 var _ability_state: Dictionary = {}
+var _extended_flame_mesh: ArrayMesh
 var _ability_events: Array[Dictionary] = []
 var _ability_seconds: float = 0.0
 var _portal_ribbon_meshes: Array[ArrayMesh] = []
@@ -423,6 +424,10 @@ func _draw() -> void:
 		else: glow_paths.append(visual_path())
 		GalacticArt.body(self, glow_paths, true, _ability_seconds)
 	_draw_snake()
+	var extended_state: Dictionary = _ability_state.get("extended", {})
+	var points: PackedVector2Array = visual_positions()
+	if not points.is_empty():
+		preload("res://scripts/presentation/extended_ability_art.gd").draw(self, extended_state, points[0], visual_path(), _ability_seconds, _new_ability_events)
 	var head_positions: PackedVector2Array = visual_positions()
 	if not head_positions.is_empty():
 		if not _burrow_depths.is_empty():

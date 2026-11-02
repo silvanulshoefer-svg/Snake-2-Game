@@ -2,6 +2,92 @@
 
 Stand: **2026-11-02**. Langfristige Bereiche und offene Beschlüsse stehen in [ROADMAP.md](ROADMAP.md); diese Datei verwaltet konkrete Arbeiten und erhält historische Nachweise. Ein TODO-Eintrag ist keine automatische Beauftragung von Codex.
 
+## Sieben weitere Power-ups – 02.11.2026
+
+### NEW7-01 – Sprint
+
+- **Beschreibung / Abschlusskriterien:** Leertaste halten: 1,5× relativ zum aktuellen Tempo; Ausdauer 2/4/6 s, vollständige Regeneration 8 aktive Sekunden. Fortschritt und Richtungsqueue erhalten. Bestehende Fähigkeiten ohne Besitz unverändert, alle Stufen/Sandbox und passende Darstellung geprüft.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Umsetzung, eigene Grafik und Tests durch Codex.
+- **Status:** Abgeschlossen.
+- **Tests / Probleme:** Finale Domain22/0 und Main15/0, betroffener Fokus122/0, vollständige Regression1581/0 in73 Suiten, Exit0. Native Eingabe-/Welt-/HUD-/Bossprüfung37/0, sieben echte Shopkarten/Käufe29/0; begrenzte Leistungsprobe5/0. Keine aktuellen Parser-/Scriptfehler; Zwischenläufe, bekannte Shutdownwarnungen und Leistungs-/Abnahmegrenzen in godot/TESTING.md. Allgemeine Nutzerfreigabe unter NEW7-09; konkrete nicht genannte Langzeit-/Einzelprüfungen bleiben ohne Nachweis.
+- **GitHub Issue:** Keiner verknüpft.
+
+### NEW7-02 – Statisches Feld
+
+- **Beschreibung / Abschlusskriterien:** Permanenter Radius2/3/4, Bewegung20/30/40 % langsamer, Bosse halbe Wirkung; Projektile und stationäre Angriffstimer unverändert. Bestehende Fähigkeiten ohne Besitz unverändert, alle Stufen/Sandbox und passende Darstellung geprüft.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Umsetzung, eigene Grafik und Tests durch Codex.
+- **Status:** Abgeschlossen.
+- **Tests / Probleme:** Finale Domain22/0 und Main15/0, betroffener Fokus122/0, vollständige Regression1581/0 in73 Suiten, Exit0. Native Eingabe-/Welt-/HUD-/Bossprüfung37/0, sieben echte Shopkarten/Käufe29/0; begrenzte Leistungsprobe5/0. Keine aktuellen Parser-/Scriptfehler; Zwischenläufe, bekannte Shutdownwarnungen und Leistungs-/Abnahmegrenzen in godot/TESTING.md. Allgemeine Nutzerfreigabe unter NEW7-09; konkrete nicht genannte Langzeit-/Einzelprüfungen bleiben ohne Nachweis.
+- **GitHub Issue:** Keiner verknüpft.
+
+### NEW7-03 – Apfelzüchter
+
+- **Beschreibung / Abschlusskriterien:** Alle15/12/9 aktiven Sekunden zusätzliche echte normale/goldene Äpfel auf freien Feldern; eindeutige IDs und Reservierungen, parallele Sog-/Magnetflüge. Bestehende Fähigkeiten ohne Besitz unverändert, alle Stufen/Sandbox und passende Darstellung geprüft.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Umsetzung, eigene Grafik und Tests durch Codex.
+- **Status:** Abgeschlossen.
+- **Tests / Probleme:** Finale Domain22/0 und Main15/0, betroffener Fokus122/0, vollständige Regression1581/0 in73 Suiten, Exit0. Native Eingabe-/Welt-/HUD-/Bossprüfung37/0, sieben echte Shopkarten/Käufe29/0; begrenzte Leistungsprobe5/0. Keine aktuellen Parser-/Scriptfehler; Zwischenläufe, bekannte Shutdownwarnungen und Leistungs-/Abnahmegrenzen in godot/TESTING.md. Allgemeine Nutzerfreigabe unter NEW7-09; konkrete nicht genannte Langzeit-/Einzelprüfungen bleiben ohne Nachweis.
+- **GitHub Issue:** Keiner verknüpft.
+
+### NEW7-04 – Feuerschweif
+
+- **Beschreibung / Abschlusskriterien:** Verlassene Kopffelder brennen2 s; normale Körper1/2/3 s betäubt, Bosse30 % langsamer; aktive Projektile bleiben bestehen, Feuer tötet nicht. Bestehende Fähigkeiten ohne Besitz unverändert, alle Stufen/Sandbox und passende Darstellung geprüft.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Umsetzung, eigene Grafik und Tests durch Codex.
+- **Status:** Abgeschlossen.
+- **Tests / Probleme:** Finale Domain22/0 und Main15/0, betroffener Fokus122/0, vollständige Regression1581/0 in73 Suiten, Exit0. Native Eingabe-/Welt-/HUD-/Bossprüfung37/0, sieben echte Shopkarten/Käufe29/0; begrenzte Leistungsprobe5/0. Keine aktuellen Parser-/Scriptfehler; Zwischenläufe, bekannte Shutdownwarnungen und Leistungs-/Abnahmegrenzen in godot/TESTING.md. Allgemeine Nutzerfreigabe unter NEW7-09; konkrete nicht genannte Langzeit-/Einzelprüfungen bleiben ohne Nachweis.
+- **GitHub Issue:** Keiner verknüpft.
+
+### NEW7-05 – Schlangenkönig
+
+- **Beschreibung / Abschlusskriterien:** Jeder5./4./3. tatsächlich gesammelte Apfel beschwört einen sicheren goldenen Helfer für5 s, Gegner mit Zielverfolgung priorisieren ihn; keine Apfelaufnahme oder eigenen Fähigkeiten. Bestehende Fähigkeiten ohne Besitz unverändert, alle Stufen/Sandbox und passende Darstellung geprüft.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Umsetzung, eigene Grafik und Tests durch Codex.
+- **Status:** Abgeschlossen.
+- **Tests / Probleme:** Finale Domain22/0 und Main15/0, betroffener Fokus122/0, vollständige Regression1581/0 in73 Suiten, Exit0. Native Eingabe-/Welt-/HUD-/Bossprüfung37/0, sieben echte Shopkarten/Käufe29/0; begrenzte Leistungsprobe5/0. Keine aktuellen Parser-/Scriptfehler; Zwischenläufe, bekannte Shutdownwarnungen und Leistungs-/Abnahmegrenzen in godot/TESTING.md. Allgemeine Nutzerfreigabe unter NEW7-09; konkrete nicht genannte Langzeit-/Einzelprüfungen bleiben ohne Nachweis.
+- **GitHub Issue:** Keiner verknüpft.
+
+### NEW7-06 – Zeitdieb
+
+- **Beschreibung / Abschlusskriterien:** Normale Runden pro echtem Apfel um0,5/1/1,5 s verkürzen, Gold zählt einmal, keine Bosswirkung oder Änderung anderer Fähigkeitenuhren; regulärer Abschluss bei0. Bestehende Fähigkeiten ohne Besitz unverändert, alle Stufen/Sandbox und passende Darstellung geprüft.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Umsetzung, eigene Grafik und Tests durch Codex.
+- **Status:** Abgeschlossen.
+- **Tests / Probleme:** Finale Domain22/0 und Main15/0, betroffener Fokus122/0, vollständige Regression1581/0 in73 Suiten, Exit0. Native Eingabe-/Welt-/HUD-/Bossprüfung37/0, sieben echte Shopkarten/Käufe29/0; begrenzte Leistungsprobe5/0. Keine aktuellen Parser-/Scriptfehler; Zwischenläufe, bekannte Shutdownwarnungen und Leistungs-/Abnahmegrenzen in godot/TESTING.md. Allgemeine Nutzerfreigabe unter NEW7-09; konkrete nicht genannte Langzeit-/Einzelprüfungen bleiben ohne Nachweis.
+- **GitHub Issue:** Keiner verknüpft.
+
+### NEW7-07 – Schwarzes Loch
+
+- **Beschreibung / Abschlusskriterien:** Galaktisches dauerhaftes globales Anziehen normaler Gegner mit ungefährlichem Körperkontakt; unabhängige Gefahren bleiben. Schwache Bossanziehung über sichere bestehende Verfolgung, nur Unaufhaltsam zerstört Bosse. Bestehende Fähigkeiten ohne Besitz unverändert, alle Stufen/Sandbox und passende Darstellung geprüft.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Umsetzung, eigene Grafik und Tests durch Codex.
+- **Status:** Abgeschlossen.
+- **Tests / Probleme:** Finale Domain22/0 und Main15/0, betroffener Fokus122/0, vollständige Regression1581/0 in73 Suiten, Exit0. Native Eingabe-/Welt-/HUD-/Bossprüfung37/0, sieben echte Shopkarten/Käufe29/0; begrenzte Leistungsprobe5/0. Keine aktuellen Parser-/Scriptfehler; Zwischenläufe, bekannte Shutdownwarnungen und Leistungs-/Abnahmegrenzen in godot/TESTING.md. Allgemeine Nutzerfreigabe unter NEW7-09; konkrete nicht genannte Langzeit-/Einzelprüfungen bleiben ohne Nachweis.
+- **GitHub Issue:** Keiner verknüpft.
+
+### NEW7-08 – Integration und technische Abnahme
+
+- **Beschreibung:** 21 registrierte Produkte mit unveränderten Raritätsgewichten/Glück/dynamischen Preisen, neue eigene Symbole und HUD ohne Überdeckung, tatsächliche Initialisierung/Eingaben/Animationen, alte Spiel-/Boss-/Speicherfunktionen schützen.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Ausführung durch Codex.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Neue Funktionen passend automatisiert und nativ geprüft, Regression und begrenzte Leistungsprobe dokumentiert, Quellen-/Daten-/Ressourcenschutz bestätigt, TODO/JOURNAL/Benutzerdokumentation konsistent.
+- **Tests / Probleme:** Abschluss1581/0 in73 Suiten, Exit0; finaler betroffener Fokus122/0; native37/0 plus Shop29/0, Performance5/0.19 finale PNGs/14 gesichtete Ansichten.406 finale Quell-/Test-/Assethashes,399 Ausgangspfade,162 UIDs/543 Ladepfade und persönliche Daten unverändert geprüft; Dokumentationslinks/Whitespace sauber. Vorläufe und Bosskorrektur dokumentiert. Bei400 Segmenten im Belastungsversuch Median47,260 ms pro Frame, daher keine pauschale60-FPS- oder Langzeitgarantie; Allgemeine Nutzerfreigabe unter NEW7-09, Veröffentlichung ausdrücklich unter GIT-21 beauftragt. Keine konkreten nicht genannten Einzelprüfungen ergänzt.
+- **GitHub Issue:** Keiner verknüpft.
+
+### NEW7-09 – Allgemeine menschliche Freigabe
+
+- **Beschreibung:** Allgemeine Freigabe des aktuellen Stands gemäss AGENTS festhalten; nicht genannte Einzelprüfungen bleiben ohne Nachweis.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Dokumentation durch Codex.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Ausdrückliche Nutzerfreigabe vorhanden.
+- **Tests / Probleme:** «commit push and merge» am02.11.2026 bestätigt gemäss AGENTS Prüfung/Zufriedenheit und beauftragt Veröffentlichung. Keine konkreten menschlichen Methoden, Geräte, Dauer oder Personen genannt. Dokumentierte Leistungsgrenzen und nicht belegte Einzelprüfungen bleiben erhalten.
+- **GitHub Issue:** Keiner verknüpft.
+
+## GIT-21 – Sieben weitere Power-ups veröffentlichen
+
+- **Beschreibung:** Freigegebenen Stand committen, pushen und per normalem Pull-Request-Merge in main übernehmen.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Gitaktionen und Dokumentation durch Codex.
+- **Status:** In Bearbeitung.
+- **Abschlusskriterien:** Featurecommit veröffentlicht, PR-Basis und exakter Head geprüft, Merge erfolgreich, lokaler main synchronisiert und Arbeitsbaum sauber;406 finale Quellhashes erhalten.
+- **Tests / Probleme:** Vorhandene1581/0 in73 Suiten und native37/0 sowie Shop29/0 bestätigt; keine neuen umfangreichen Tests. Quell-/UID-/Ladepfad-/Datenschutzprüfung erfolgreich. Leistungs- und Shutdowngrenzen bleiben dokumentiert. Mergeergebnis folgt.
+- **GitHub Issue:** Keiner verknüpft.
+
+
 ## Zwei galaktische Dauerfähigkeiten – 02.11.2026
 
 - **ID / Titel:** GAL-01 – Kosmischer Sog und Unaufhaltsam integrieren.

@@ -130,6 +130,7 @@ func _unit_delta(unit: Dictionary, delta: float) -> float:
 		# only add their own freeze/stun, never another slow multiplier.
 		var flags: Dictionary = ability_status.flags(self, false, int(unit["id"]))
 		if bool(flags["ability_frozen"]) or bool(flags["ability_stunned"]): result = 0.0
+	result *= float(ability_status.movement.get(ability_status.key_for(self, int(unit["id"])), 1.0)) if ability_status != null else 1.0
 	unit["time"] = float(unit.get("time", time)) + result
 	return result
 
@@ -260,6 +261,7 @@ func _hide(next_phase: String, delay: float) -> void:
 
 
 func _countdown(delta: float) -> bool:
+	if ability_status != null and ((phase == "active" and enemy_id != "rammer") or phase == "charging"): delta *= float(ability_status.movement.get(ability_status.key_for(self), 1.0))
 	phase_left = maxf(0.0, phase_left - delta)
 	# Fractional frame partitions must not add a complete frame for arithmetic
 	# dust at an exact phase boundary. Real positive durations remain intact.

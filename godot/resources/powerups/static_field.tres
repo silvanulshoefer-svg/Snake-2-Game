@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SnakePowerUpDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/powerups/static_field.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"static_field"
+display_name = "Statisches Feld"
+description = "Permanentes elektrisches Feld: Radius 2, Gegnerbewegung −20 %; Bosse halbe Wirkung."
+icon = ExtResource("2")
+rarity = "rare"
+price = 7
+max_level = 3
+permanent = true
+consumable = false
+icon_glyph = "E"
+level_prices = Array[int]([7, 10, 14])
+level_descriptions = PackedStringArray("Permanentes elektrisches Feld: Radius 2, Gegnerbewegung −20 %; Bosse halbe Wirkung.", "Permanentes elektrisches Feld: Radius 3, Gegnerbewegung −30 %; Bosse halbe Wirkung.", "Permanentes elektrisches Feld: Radius 4, Gegnerbewegung −40 %; Bosse halbe Wirkung.")
+level_effects = Array[Dictionary]([{"radius": 2, "slow": 0.2}, {"radius": 3, "slow": 0.3}, {"radius": 4, "slow": 0.4}])

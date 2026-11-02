@@ -25,11 +25,11 @@ Im Hauptmenü **Sandbox** wählen; derselbe Einstieg steht in der Modusauswahl. 
 | Bereich | Funktionen |
 | --- | --- |
 | Runden | Alle 20 regulären Runden, Neustart, vorherige/nächste Runde, Countdown anhalten und zurücksetzen. |
-| Power-ups | Alle vierzehn registrierten Produkte nach Seltenheit; Stufe wählen, kaufen, maximieren, deaktivieren, Ladungen auffüllen, Abklingzeit löschen und aktive Effekte beenden. Globale Schaltflächen bearbeiten alle Produkte. |
+| Power-ups | Alle 21 registrierten Produkte nach Seltenheit; Stufe wählen, kaufen, maximieren, deaktivieren, Ladungen auffüllen, Abklingzeit löschen und aktive Effekte beenden. Globale Schaltflächen bearbeiten alle Produkte. |
 | Spieler | Unsterblichkeit, gesamtes Spieltempo 0,25×/0,5×/1×/1,5×/2×, separates Schlangentempo, Länge 3–479, normale und goldene Äpfel an gültigen freien Positionen. |
 | Gegner | Bewegung und Angriffe gemeinsam pausieren/fortsetzen, Gegner entfernen oder reguläre Besetzung neu erzeugen; vorhandene normale Typen gezielt hinzufügen, höchstens acht gleichzeitig. Bosse werden über ihre vollständigen Runden getestet. |
 
-Das Guthaben zeigt **∞** über einen ausdrücklichen Sandbox-Schalter. Käufe verwenden dieselben Definitionen und angezeigten regulären Preise, ziehen aber keine Äpfel ab. Im normalen Roguelike bleiben drei zufällige Angebote, Preise und Währung unverändert. Galaktisch enthält Kosmischer Sog und Unaufhaltsam, unabhängig über Stufe 0/1 oder Reset schaltbar. Später registrierte Produkte erscheinen automatisch im Sandbox-Katalog.
+Das Guthaben zeigt **∞** über einen ausdrücklichen Sandbox-Schalter. Käufe verwenden dieselben Definitionen und angezeigten regulären Preise, ziehen aber keine Äpfel ab. Im normalen Roguelike bleiben drei zufällige Angebote, Preise und Währung unverändert. Galaktisch enthält Kosmischer Sog, Unaufhaltsam und Schwarzes Loch, unabhängig über Stufe 0/1 oder Reset schaltbar. Später registrierte Produkte erscheinen automatisch im Sandbox-Katalog.
 
 Unsterblichkeit ist anfangs **eingeschaltet**. Sie verhindert tödliche Gegner-, Geschoss- und Gefahrenkontakte vor dem Verbrauch von Schild oder Phönix. Bei Wand-/Selbstkontakt wählt die bestehende Bewegungsregel eine gültige Ausweichrichtung; ist der Kopf vollständig eingeschlossen, wird ein zusammenhängender Körper gleicher Länge auf dem Brett neu angeordnet. Keine überlappenden oder ausserhalb liegenden Segmente. Nach dem Ausschalten gelten sofort die normalen Regeln. Ein vollständig gefülltes Brett führt zum Sandbox-Abschluss.
 
@@ -43,7 +43,7 @@ Tod und Rundenende besitzen eigene Sandbox-Bildschirme mit Neustart und Rundenau
 
 Anpassung vom **30.10.2026**: Gewöhnliche Gegner- und Bossbewegungen zeigen keine Zielraster, roten Körper-Kollisionsrahmen oder Richtungspfeile mehr. Gegner und flüssige Animationen bleiben sichtbar, Kollisionen unverändert. Spezialangriffe werden weiterhin gelb angekündigt, auch Rammbockbahnen, Projektile, Laser und Bossangriffe. Der Elektrokäfer entlädt eine maximal6×6 grosse Zone inklusive seines2×2-Körpers. Fake-Äpfel ziehen einmalig einen Guthabenapfel ab, minimal0, ohne Länge oder Punkte zu verändern. Details: [godot/ENEMIES.md](godot/ENEMIES.md); Prüfungen und Grenzen: [godot/TESTING.md](godot/TESTING.md).
 
-## Godot: Power-up-Shop und vierzehn Fähigkeiten
+## Godot: Power-up-Shop und 21 Fähigkeiten
 
 Neu vom **31.10.2026**: Alle folgenden Preise sind Grundpreise. Im Shop wird für die anstehende Runde einmalig `ceil(Grundpreis × (1 + 0.04 × (Runde - 1)))` berechnet und angezeigt. Ein Shop nach Runde 4 verkauft also für Runde 5; ein Grundpreis von 10 kostet dort 12 Äpfel. Preis und Angebot bleiben bis zum Verlassen fest. Glück verändert weiterhin nur Chancen.
 
@@ -75,6 +75,22 @@ Frost und Betäubung lassen Gegnerkörper weiterhin tödlich; aktive Projektile 
 
 Kosmischer Sog zieht jeden echten normalen/goldenen Apfel unabhängig von Entfernung schnell und sichtbar zum bewegten Kopf, auch während Graben und Bosskämpfen. Erst bei Ankunft gibt es unverändert 1/5 Guthaben und normales Wachstum; die gemeinsame Reservierung verhindert doppelte Fänge durch Magnet oder Geist. Der Nachfolgeapfel wird sofort angezogen. Fake-Äpfel bleiben unbeeinflusst. Unaufhaltsam zerstört normale Gegner bei tatsächlicher Berührung irgendeines Körpersegments für den Rest der Runde, entfernt berührte Projektile und ignoriert feindliche Flächen/Steuerungseffekte. Jeder echte Bosskörperkontakt zerstört den ganzen Boss; nach ungefähr zwei aktiven Sekunden erscheint er sicher wieder, bei Platzmangel wartet er. Phase und Rundentimer laufen weiter, kein vorzeitiger Sieg. Wände werden unbegrenzt mit dem bestehenden Körperübergang durchquert, ohne Portalladungen zu verbrauchen. **Selbstkollision bleibt immer tödlich, auch mit Schild, Phönix, Graben oder Sandbox-Unsterblichkeit.** Ein im selben Schritt frei werdendes Schwanzfeld bleibt legal. Tod/neuer Durchlauf setzt beide Passive zurück; Sandbox erlaubt unabhängiges Ein-/Ausschalten über Stufe 0/1 und Zurücksetzen. Cyan/violette Sogspuren, Körperschimmer und Kontaktimpulse ergänzen alle sechs Welten. Details: [SHOP](godot/SHOP.md), [Prüfungen](godot/TESTING.md).
 
+**Sieben weitere Fähigkeiten, 02.11.2026:** Preise sind Grundpreise, die vorhandene Rundenteuerung gilt unverändert.
+
+| Fähigkeit | Seltenheit | Grundpreise | Wirkung je Stufe |
+| --- | --- | --- | --- |
+| Sprint | Gewöhnlich | 4/6/9 | **Leertaste halten**: 1,5× aktuelles Tempo, 2/4/6 s Ausdauer; voll regeneriert nach8 aktiven Sekunden ohne Sprint. |
+| Statisches Feld | Selten | 7/10/14 | Dauerhafter Kreis Radius2/3/4; normale Bewegung20/30/40 % langsamer, Bosse halb so stark. Projektile unverändert. |
+| Apfelzüchter | Selten | 7/10/15 | Alle15/12/9 aktiven Sekunden ein zusätzlicher echter Apfel. Mehrere echte Äpfel und parallele Sog-/Magnetflüge möglich. |
+| Feuerschweif | Episch | 11/15/20 | Verlassene Kopffelder brennen2 s; Gegner1/2/3 s betäubt, Bosse30 % langsamer. Körper und bestehende Angriffe bleiben gefährlich. |
+| Schlangenkönig | Legendär | 19/27/36 | Jeder5./4./3. echte Apfel beschwört einen ungefährlichen goldenen Ablenkhelfer für5 s. Gold zählt als ein Apfel. |
+| Zeitdieb | Legendär | 20/28/38 | Pro echter Einsammlung0,5/1/1,5 s weniger Restzeit; bei0 regulärer Shop. Keine Wirkung in Bossrunden10/20. |
+| Schwarzes Loch | Galaktisch | 15 | Eine permanente Stufe: globale schnelle Anziehung normaler Gegner und ungefährliche Körperzerstörung; schwächere Bossanziehung. |
+
+Alle sechs neuen Passiven benötigen keine Taste. Ihre Symbole und Sprintausdauer erscheinen im HUD ausserhalb des Bretts, auch kompakt. Leertaste behält im Bossintro ihre Überspringen-Funktion und wird in Menüs nicht als Sprint ausgewertet. Loslassen, Pause und Fokuswechsel beenden das Halten; verbleibende Ausdauer bleibt erhalten, auch über den Shop. Nach vollständiger Erschöpfung wird weiter regeneriert; zum erneuten Sprinten Leertaste loslassen und erneut drücken. Jede Fähigkeit kann im Sandbox-Katalog unabhängig gekauft, aufgewertet, maximiert oder zurückgesetzt werden.
+
+Zusätzliche Äpfel verwenden dieselbe Währung und normale/goldene Belohnungen1/5. Kosmischer Sog zieht sie gleichzeitig zum bewegten Kopf; eindeutige Reservierungen verhindern Doppelbelohnungen mit Magnet und Doppelgänger. Fake-Äpfel lösen weder Schlangenkönig noch Zeitdieb aus. Feuer betäubt, tötet aber nicht. Das Schwarze Loch entfernt normale Körper; bestehende Projektile/Flächen bleiben gefährlich. Beide Bosse behalten zusammenhängende Körper, Phasen und Angriffe. Mit Unaufhaltsam greift weiterhin dessen Bosszerstörung und sichere Wiederkehr; Selbstkontakt bleibt tödlich. Details/Prüfgrenzen: [SHOP](godot/SHOP.md), [TESTING](godot/TESTING.md).
+
 ## Godot: Chaos-Hydra – Finale in Runde 20
 
 **Freigabe vom28.10.2026:** «commit push and merge» bestätigt gemäss AGENTS die allgemeine menschliche Prüfung/Zufriedenheit mit beiden Bosskämpfen und der Wurmreparatur und beauftragt deren Veröffentlichung (GIT-09). BOSS-04/HYDRA-04/WORM-03 sind für diese allgemeine Abnahme abgeschlossen; konkrete Prüfpersonen, Geräte, Dauer oder einzelne Methoden wurden nicht mitgeteilt.
@@ -103,7 +119,7 @@ Unter **Einstellungen → Grafik & Anzeige** stehen Fenster, randloses und unter
 
 Klickt im Hauptmenü auf das gesamte **SNAKE-Banner** mit der Schlange, um **Klassisch** oder **Roguelike (20 Runden)** auszuwählen. Die Auswahl ist markiert und führt zurück ins Hauptmenü. Dort zeigt das Banner den gewählten Modus; **Spielen** startet ihn. Das Banner ist auch per Tastatur erreichbar. Die Auswahl bleibt in der vorhandenen `user://appearance.cfg` unter `[game] mode` gespeichert; ältere Dateien starten weiterhin klassisch. Bei einem Speicherfehler gilt die Auswahl für die Sitzung und eine Meldung informiert darüber.
 
-Der klassische Modus und seine SQLite-Highscores bleiben erhalten. Im Roguelike überlebt ihr genau20 zeitgesteuerte Runden. Alle normalen Runden1–9 und11–19 enthalten jeweils einen eigenen Gegnertyp; Runde10 enthält den Maschinenwurm und Runde20 die Chaos-Hydra. Der Shop enthält die vierzehn oben beschriebenen Power-ups. Ein **roter Apfel** kennzeichnet die Rundenäpfel, eine **goldene Apfelmünze** das Guthaben, sowohl im HUD als auch auf dem Rundenabschluss.
+Der klassische Modus und seine SQLite-Highscores bleiben erhalten. Im Roguelike überlebt ihr genau20 zeitgesteuerte Runden. Alle normalen Runden1–9 und11–19 enthalten jeweils einen eigenen Gegnertyp; Runde10 enthält den Maschinenwurm und Runde20 die Chaos-Hydra. Der Shop enthält die 21 oben beschriebenen Power-ups. Ein **roter Apfel** kennzeichnet die Rundenäpfel, eine **goldene Apfelmünze** das Guthaben, sowohl im HUD als auch auf dem Rundenabschluss.
 
 | Runden | Dauer pro Runde |
 |---|---|

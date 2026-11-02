@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SnakePowerUpDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/powerups/sprint.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"sprint"
+display_name = "Sprint"
+description = "Halte Leertaste: 1,5× Tempo, 2 Sekunden Ausdauer; volle Regeneration in 8 Sekunden."
+icon = ExtResource("2")
+rarity = "common"
+price = 4
+max_level = 3
+permanent = true
+consumable = false
+icon_glyph = "S"
+level_prices = Array[int]([4, 6, 9])
+level_descriptions = PackedStringArray("Halte Leertaste: 1,5× Tempo, 2 Sekunden Ausdauer; volle Regeneration in 8 Sekunden.", "Halte Leertaste: 1,5× Tempo, 4 Sekunden Ausdauer; volle Regeneration in 8 Sekunden.", "Halte Leertaste: 1,5× Tempo, 6 Sekunden Ausdauer; volle Regeneration in 8 Sekunden.")
+level_effects = Array[Dictionary]([{"duration": 2.0, "multiplier": 1.5}, {"duration": 4.0, "multiplier": 1.5}, {"duration": 6.0, "multiplier": 1.5}])

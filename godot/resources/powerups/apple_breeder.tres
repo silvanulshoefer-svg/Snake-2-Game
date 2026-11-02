@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SnakePowerUpDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/powerups/apple_breeder.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"apple_breeder"
+display_name = "Apfelzüchter"
+description = "Alle 15 aktiven Sekunden ein zusätzlicher echter Apfel auf einem freien Feld."
+icon = ExtResource("2")
+rarity = "rare"
+price = 7
+max_level = 3
+permanent = true
+consumable = false
+icon_glyph = "A"
+level_prices = Array[int]([7, 10, 15])
+level_descriptions = PackedStringArray("Alle 15 aktiven Sekunden ein zusätzlicher echter Apfel auf einem freien Feld.", "Alle 12 aktiven Sekunden ein zusätzlicher echter Apfel auf einem freien Feld.", "Alle 9 aktiven Sekunden ein zusätzlicher echter Apfel auf einem freien Feld.")
+level_effects = Array[Dictionary]([{"interval": 15.0}, {"interval": 12.0}, {"interval": 9.0}])

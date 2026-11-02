@@ -233,7 +233,7 @@ func advance_time(delta: float, rules, protected_contact: bool = false) -> Dicti
 				_spawn_left = Balance.SPAWN_RETRY_SECONDS
 	elif phase == "active":
 		_tick_attacks(delta, rules)
-		_move_left = maxf(0.0, _move_left - delta)
+		_move_left = maxf(0.0, _move_left - delta * (float(ability_status.movement.get(ability_status.key_for(self), 1.0)) if ability_status != null else 1.0))
 		if _move_left <= EPSILON:
 			if not _commit_step(rules):
 				_failed_steps += 1
@@ -791,3 +791,11 @@ func _append_cells(target: Array[Vector2i], source: Array) -> void:
 
 func _manhattan(first: Vector2i, second: Vector2i) -> int:
 	return absi(first.x - second.x) + absi(first.y - second.y)
+
+
+func black_hole_pull(rules) -> void:
+	if phase != "active" or head_path.is_empty(): return
+	# Weak attraction advances the already validated pursuit edge. Never perform
+	# a second navigation search or commit outside the boss's normal clock.
+	_move_left = maxf(EPSILON, _move_left - 0.075)
+	_refresh_boundary()

@@ -3,20 +3,22 @@ extends RefCounted
 ## body, so slow motion never compounds itself or scales player/ability clocks.
 
 const EPSILON: float = 0.000000001
+var movement: Dictionary = {}
 var time_slow: bool = false
 var records: Dictionary = {}
 
 func clear() -> void:
 	time_slow = false
 	records.clear()
+	movement.clear()
 
 
 func end_kind(kind: String) -> bool:
-	if kind not in ["frost", "stun"]: return false
+	if kind not in ["frost", "stun", "heat"]: return false
 	for key in records.keys():
 		var state: Dictionary = records[key]
 		state[kind] = 0.0
-		if float(state.get("frost", 0.0)) <= EPSILON and float(state.get("stun", 0.0)) <= EPSILON:
+		if float(state.get("frost", 0.0)) <= EPSILON and float(state.get("stun", 0.0)) <= EPSILON and float(state.get("heat", 0.0)) <= EPSILON:
 			records.erase(key)
 	return true
 
@@ -37,25 +39,26 @@ func flags(actor, boss: bool = false, unit_id: int = -1) -> Dictionary:
 	var speed: float = 0.5 if time_slow else 1.0
 	if not boss and (frost or stun): speed = 0.0
 	elif frost: speed *= 0.75
+	if boss and float(state.get("heat", 0.0)) > EPSILON: speed *= 0.7
 	return {"ability_frozen": frost and not boss, "ability_frosted": frost,
-		"ability_stunned": stun, "ability_speed": speed}
+		"ability_stunned": stun, "ability_speed": speed * float(movement.get(key_for(actor, unit_id), 1.0)), "clock_speed": speed, "static_slow": float(movement.get(key_for(actor, unit_id), 1.0)) < 1.0}
 
 func factor(actor, boss: bool = false, unit_id: int = -1) -> float:
-	return float(flags(actor, boss, unit_id)["ability_speed"])
+	return float(flags(actor, boss, unit_id)["clock_speed"])
 
 func advance(seconds: float) -> void:
 	if not is_finite(seconds) or seconds <= 0.0: return
 	for key in records.keys():
 		var state: Dictionary = records[key]
-		for kind in ["frost", "stun"]:
+		for kind in ["frost", "stun", "heat"]:
 			state[kind] = maxf(0.0, float(state.get(kind, 0.0)) - seconds)
-		if float(state["frost"]) <= EPSILON and float(state["stun"]) <= EPSILON:
+		if float(state["frost"]) <= EPSILON and float(state["stun"]) <= EPSILON and float(state.get("heat", 0.0)) <= EPSILON:
 			records.erase(key)
 
 func next_boundary() -> float:
 	var result: float = INF
 	for state: Dictionary in records.values():
-		for kind in ["frost", "stun"]:
+		for kind in ["frost", "stun", "heat"]:
 			var remaining: float = float(state.get(kind, 0.0))
 			if remaining > EPSILON: result = minf(result, remaining)
 	return result

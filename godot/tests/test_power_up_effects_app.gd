@@ -16,7 +16,7 @@ var _paths: Array[String] = []
 
 func run(tree: SceneTree) -> Dictionary:
 	_tree = tree
-	for method in ["test_real_main_registers_fourteen_approved_products", "test_actual_shop_purchase_upgrade_and_hud",
+	for method in ["test_real_main_registers_twenty_one_approved_products", "test_actual_shop_purchase_upgrade_and_hud",
 		"test_enemy_body_hit_uses_one_charge_without_freezing_clock", "test_same_contact_survives_next_frame",
 		"test_enemy_hit_after_grace_uses_normal_death", "test_laser_contact_is_absorbed",
 		"test_shield_one_cannot_save_self_or_wall", "test_shield_two_cancels_self_step_and_input_recovers",
@@ -107,9 +107,9 @@ func _self_pose(app) -> void:
 	app.board_view.reset_visuals(app.rules)
 	app._on_direction(Vector2i.RIGHT)
 
-func test_real_main_registers_fourteen_approved_products() -> void:
+func test_real_main_registers_twenty_one_approved_products() -> void:
 	var app = await _new_app(1, true)
-	_expect(app.power_up_manager.registered_ids() == PackedStringArray(["apple_magnet", "burrow", "cosmic_suction", "doppelganger", "frost_wave", "luck", "phoenix", "predator", "rewind", "shield", "shock_wave", "time_slow", "unstoppable", "wall_portal"]), "production registry contains exactly the fourteen approved items")
+	_expect(app.power_up_manager.registered_ids() == PackedStringArray(["apple_breeder", "apple_magnet", "black_hole", "burrow", "cosmic_suction", "doppelganger", "fire_tail", "frost_wave", "luck", "phoenix", "predator", "rewind", "shield", "shock_wave", "snake_king", "sprint", "static_field", "time_slow", "time_thief", "unstoppable", "wall_portal"]), "production registry contains exactly the twenty_one approved items")
 	await _dispose(app)
 
 func test_actual_shop_purchase_upgrade_and_hud() -> void:

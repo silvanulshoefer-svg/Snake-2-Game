@@ -101,6 +101,8 @@ var _boss_finish_snapshot: Dictionary = {}
 var _shop_closing: bool = false
 var _shop_exit_session: int = -1
 
+var extended = preload("res://scripts/roguelike/extended_run_effects.gd").new()
+
 func _ready() -> void:
 	_enemy_food_random.randomize()
 	power_up_manager.register_run_power_ups()
@@ -148,7 +150,7 @@ func _apply_display_layout() -> void:
 	var physical_size := Vector2i(get_viewport().get_visible_rect().size)
 	var gameplay: bool = screen in ["playing", "boss_intro", "boss_finish", "final_boss_finish", "pause", "dying", "game_over", "round_complete", "victory", "sandbox_menu", "sandbox_death", "sandbox_complete"]
 	display_transform = Layout.fit_transform(physical_size) if gameplay else Layout.menu_transform(physical_size)
-	responsive_geometry = Layout.responsive_geometry(physical_size, _is_boss_round(), _uses_round_gameplay())
+	responsive_geometry = Layout.responsive_geometry(physical_size, _is_boss_round(), _uses_round_gameplay(), _has_extended_hud())
 	world_environment.transform = display_transform
 	board_view.transform = responsive_geometry["board_transform"] if gameplay else display_transform * Transform2D(0.0, Layout.CONTENT_ORIGIN)
 	interface_layer.transform = display_transform
@@ -166,6 +168,13 @@ func _on_display_changed() -> void:
 		_refresh_ui()
 
 func _input(event: InputEvent) -> void:
+	# Space remains intro-skip/menu confirmation outside active round gameplay.
+	if event is InputEventKey and (event.keycode == KEY_SPACE or event.physical_keycode == KEY_SPACE) and screen == "playing" and _uses_round_gameplay():
+		if not event.echo:
+			extended.configure(power_up_manager)
+			_hold_sprint(event.pressed)
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F11:
 		if is_instance_valid(display_manager):
 			_display_focus_guard_until = Time.get_ticks_msec() + 300
@@ -200,6 +209,8 @@ func movement_step_seconds() -> float:
 	# A contact-derived multiplier has one owner and cannot accumulate. The
 	# original difficulty interval remains available to every earlier actor.
 	var interval: float = step_seconds() / EnemyBalance.GRAVITY_SPEED_FACTOR if _uses_round_gameplay() and gravity_active else step_seconds()
+	extended.configure(power_up_manager)
+	if _uses_round_gameplay() and extended.sprinting(): interval /= 1.5
 	return interval / sandbox.player_speed if sandbox.active else interval
 
 func _set_gravity_active(active: bool) -> void:
@@ -328,6 +339,7 @@ func _refresh_ui() -> void:
 	_round_hud_signature = ""
 
 func _open_screen(next: String, preserve_motion: bool = false) -> void:
+	if next != "playing": _hold_sprint(false)
 	if next not in ["playing", "pause", "sandbox_menu"]:
 		_cancel_apple_flight()
 	screen = next
@@ -378,6 +390,8 @@ func _start_roguelike_round() -> void:
 	_cancel_apple_flight()
 	rules.golden_chance = power_up_manager.golden_apple_chance()
 	rules.start_round(_extreme_extra_segments())
+	extended.begin_round()
+	extended.configure(power_up_manager)
 	burrow.reset(power_up_manager.burrow_level(), rules.snake.cells.size())
 	_sync_burrow_rules()
 	enemy_director.player_step_seconds = step_seconds()
@@ -445,6 +459,7 @@ func _main_menu() -> void:
 	_open_screen("main")
 
 func _reset_power_up_run() -> void:
+	extended.reset()
 	if sandbox.active and not _sandbox_previous_difficulty.is_empty():
 		difficulty = _sandbox_previous_difficulty
 	_sandbox_previous_difficulty = ""
@@ -854,6 +869,7 @@ func _advance_roguelike(seconds: float) -> void:
 	_magnet_seconds_in_frame = minf(seconds, 0.10)
 	rules.golden_chance = power_up_manager.golden_apple_chance()
 	enemy_director.set_unstoppable(_unstoppable())
+	_configure_extended_enemies()
 	_apply_enemy_status()
 	# The clock consumes full real time. Movement and enemy attacks retain the
 	# one-step hitch cap; web hold/immunity also consume the real-time remainder.
@@ -881,9 +897,11 @@ func _advance_roguelike(seconds: float) -> void:
 		if web_remaining > 0.0:
 			slice = minf(slice, web_remaining)
 		slice = minf(slice, power_up_manager.next_effect_boundary())
+		slice = minf(slice, extended.boundary(power_up_manager))
 		slice = minf(slice, burrow.next_boundary())
 		slice = minf(slice, movement_history.next_boundary())
 		if slice > 0.0:
+			var movement_interval_before: float = movement_step_seconds()
 			var was_stopped: bool = control_effects.movement_stopped()
 			var was_rewinding: bool = movement_history.rewinding
 			var timed_emergence: bool = _advance_power_up_time(slice)
@@ -894,7 +912,7 @@ func _advance_roguelike(seconds: float) -> void:
 				return
 			if timed_emergence and _check_burrow_emergence(): return
 			if not was_stopped and not was_rewinding:
-				elapsed += slice
+				elapsed += slice * movement_step_seconds() / movement_interval_before
 			if was_rewinding: moved = true
 			_advance_enemy_status(slice)
 			enemy_director.player_step_seconds = step_seconds()
@@ -905,6 +923,7 @@ func _advance_roguelike(seconds: float) -> void:
 			if not sandbox.active or not sandbox.enemies_paused:
 				events = enemy_director.advance_time(slice, rules, _round_elapsed_seconds(), was_stopped or was_rewinding, protected)
 			_play_galactic_destruction(events.get("galactic_destroyed", []))
+			for event in events.get("black_destroyed", []): board_view.play_ability_effect("black_implode", event.cell)
 			for defeated in events.get("defeated", []):
 				board_view.play_ability_effect("enemy_destroyed", defeated.get("cell", rules.snake.head))
 			if bool(events.get("food_stolen", false)):
@@ -958,8 +977,10 @@ func _advance_roguelike(seconds: float) -> void:
 				board_view.hold_grid_pose(rules)
 			else:
 				board_view.advance_step(previous, rules, int(step_result.get("apple_value", 0)))
+				if rules.snake.head != previous[0]: extended.leave_cell(previous[0], power_up_manager)
 			if rules.score == old_score + 1:
-				round_manager.collect_apple(int(step_result.get("apple_value", 1)))
+				_credit_real_apple(int(step_result.get("apple_value", 1)))
+				if screen != "playing": return
 				menus.pulse_score()
 			if sandbox.active and rules.phase == RulesScript.Phase.WON:
 				# The shared full-board rule is a successful test outcome even
@@ -969,6 +990,7 @@ func _advance_roguelike(seconds: float) -> void:
 				return
 			if rules.phase == RulesScript.Phase.GAME_OVER:
 				if (_unstoppable() and bool(step_result.get("self_collision", false))) or not _try_phoenix():
+					extended.reset()
 					power_up_manager.clear_galactic_on_death()
 					_present_power_ups()
 					round_manager.fail_run()
@@ -1013,6 +1035,11 @@ func _advance_roguelike(seconds: float) -> void:
 
 
 func _advance_power_up_time(seconds: float) -> bool:
+	var interval_before: float = movement_step_seconds()
+	for event in extended.advance(seconds, power_up_manager, rules, enemy_director):
+		board_view.play_ability_effect(event.kind, event.cell)
+	if interval_before > 0: elapsed *= movement_step_seconds() / interval_before
+	_configure_extended_enemies()
 	if power_up_manager.advance_gameplay(seconds):
 		board_view.play_shield_effect("recharge")
 	var emerged: bool = burrow.advance_time(seconds, rules.snake.cells)
@@ -1085,7 +1112,11 @@ func _advance_ghost(seconds: float) -> void:
 	var at: Vector2i = ghost_snake.cells[0] if not ghost_snake.cells.is_empty() else rules.snake.head
 	var searches_before: int = ghost_snake.searches
 	for pickup in ghost_snake.advance(seconds, rules, enemy_director.danger_cells(), _ghost_steps_in_frame if difficulty == "extreme" else 2):
-		_collect_ghost_food(pickup.cell, int(pickup.generation))
+		if pickup.has("extra_id"):
+			var value: int = rules.collect_extra(int(pickup.extra_id), false)
+			if value > 0: _credit_real_apple(value)
+		else: _collect_ghost_food(pickup.cell, int(pickup.generation))
+		if screen != "playing": return
 	if difficulty == "extreme": _ghost_steps_in_frame = maxi(0, _ghost_steps_in_frame - (ghost_snake.searches - searches_before))
 	if was_active and not ghost_snake.active:
 		power_up_manager.end_ability(PowerUpManager.DOUBLE)
@@ -1110,7 +1141,8 @@ func _collect_ghost_food(cell: Vector2i, generation: int) -> void:
 	var golden: bool = rules.food_golden
 	var value: int = rules.collect_ghost_food(cell, generation)
 	if value <= 0: return
-	round_manager.collect_apple(value)
+	_credit_real_apple(value)
+	if screen != "playing": return
 	board_view.play_apple_collection(golden, Layout.cell_center(cell))
 	menus.pulse_score()
 	_ensure_enemy_safe_food()
@@ -1118,6 +1150,8 @@ func _collect_ghost_food(cell: Vector2i, generation: int) -> void:
 
 
 func _resolve_predator_contact() -> void:
+	if power_up_manager.passive_owned("black_hole") and not _unstoppable():
+		for event in enemy_director.resolve_black_hole_contact(rules.snake.cells): board_view.play_ability_effect("black_implode", event.cell)
 	if _unstoppable():
 		enemy_director.set_unstoppable(true)
 		_play_galactic_destruction(enemy_director.resolve_unstoppable_contact(rules.snake.cells))
@@ -1203,6 +1237,7 @@ func _present_power_ups() -> void:
 
 func _ability_snapshot() -> Dictionary:
 	var result: Dictionary = power_up_manager.ability_snapshot()
+	result["extended"] = extended.snapshot(power_up_manager, rules)
 	result.merge(burrow.hud_snapshot(), true)
 	return result
 
@@ -1232,6 +1267,12 @@ func _try_claim_magnet_food() -> void:
 
 
 func _advance_magnet(seconds: float) -> void:
+	if screen == "playing" and rules.phase == RulesScript.Phase.RUNNING:
+		for apple in extended.advance_extra_apples(seconds, power_up_manager, rules, board_view.visual_positions()[0], burrow.active or movement_history.rewinding):
+			_credit_real_apple(int(apple.value))
+			if screen != "playing": return
+			board_view.play_apple_collection(bool(apple.golden))
+			if _cosmic(): board_view.play_ability_effect("cosmic_collect", rules.snake.head)
 	if screen != "playing" or rules.phase != RulesScript.Phase.RUNNING or ((burrow.active or movement_history.rewinding) and not _cosmic()): return
 	board_view.present(rules, elapsed / movement_step_seconds())
 	_try_claim_magnet_food()
@@ -1242,7 +1283,8 @@ func _advance_magnet(seconds: float) -> void:
 	if apple_flight.advance(seconds, head, Layout.CELL_SIZE, movement_step_seconds()):
 		var value: int = rules.collect_claimed_food()
 		if value > 0:
-			round_manager.collect_apple(value)
+			_credit_real_apple(value)
+			if screen != "playing": return
 			board_view.play_apple_collection(golden)
 			if _cosmic(): board_view.play_ability_effect("cosmic_collect", rules.snake.head)
 			menus.pulse_score()
@@ -1332,6 +1374,7 @@ func _fail_from_enemy(ignore_shield: bool = false) -> bool:
 		impacts.append(rules.snake.head)
 	rules.phase = RulesScript.Phase.GAME_OVER
 	rules.clear_turns()
+	extended.reset()
 	power_up_manager.clear_galactic_on_death()
 	_present_power_ups()
 	round_manager.fail_run()
@@ -1691,3 +1734,31 @@ func _unstoppable() -> bool:
 func _play_galactic_destruction(events: Array) -> void:
 	for event in events:
 		board_view.play_ability_effect("galactic_boss" if bool(event.get("boss", false)) else "galactic_enemy", event.cell)
+
+
+func _credit_real_apple(value: int) -> void:
+	if not round_manager.collect_apple(value): return
+	var event: Dictionary = extended.collected(power_up_manager, rules, enemy_director)
+	if not _is_boss_round() and float(event.time_cut) > 0:
+		round_manager.reduce_time(float(event.time_cut))
+		board_view.play_ability_effect("time_cut", rules.snake.head, 0, {"seconds": event.time_cut})
+		menus.pulse_round_time()
+		menus.pulse_score()
+		_update_round_hud()
+		_finish_timed_round()
+
+func _configure_extended_enemies() -> void:
+	var field: Dictionary = power_up_manager.more_config("static_field")
+	enemy_director.configure_extended(rules, float(field.get("radius", 0)), float(field.get("slow", 0)), extended.flames, float(power_up_manager.more_config("fire_tail").get("stun", 0)), extended.decoys, power_up_manager.passive_owned("black_hole"))
+
+
+func _has_extended_hud() -> bool:
+	if not _uses_round_gameplay(): return false
+	for id in PowerUpManager.MORE_IDS:
+		if power_up_manager.ability_level(id) > 0: return true
+	return false
+
+func _hold_sprint(pressed: bool) -> void:
+	var old_interval: float = movement_step_seconds()
+	extended.hold(pressed)
+	if old_interval > 0: elapsed *= movement_step_seconds() / old_interval

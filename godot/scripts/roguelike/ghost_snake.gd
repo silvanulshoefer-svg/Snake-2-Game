@@ -94,6 +94,8 @@ func advance(seconds: float, rules, danger: Array[Vector2i], max_steps: int = 2)
 		cells.push_front(next)
 		cells.pop_back()
 		if not rules.food_in_flight and next == rules.food: reached.append({"cell": next, "generation": rules.food_generation})
+		var extra: int = rules.extra_at(next)
+		if extra >= 0: reached.append({"cell": next, "extra_id": rules.extra_food[extra].id})
 	if remaining <= 0.000000001: end()
 	return reached
 
@@ -108,6 +110,8 @@ func _next_cell(rules, danger: Array[Vector2i]) -> Vector2i:
 	var blocked: Dictionary = _cell_set(danger)
 	for index in range(cells.size() - 1): blocked[cells[index]] = true
 	var target: Vector2i = Vector2i(-1, -1) if rules.food_in_flight else rules.food
+	for apple in rules.extra_food:
+		if not apple.claimed and (target == Vector2i(-1,-1) or Vector2(apple.cell-cells[0]).length_squared() < Vector2(target-cells[0]).length_squared()): target = apple.cell
 	# BFS is bounded by the existing 480-cell board, never a render-frame task.
 	searches += 1
 	var frontier: Array[Vector2i] = [cells[0]]
