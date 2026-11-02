@@ -22,6 +22,7 @@ const BURROW := "burrow"
 const MORE_IDS := ["sprint", "static_field", "apple_breeder", "fire_tail", "snake_king", "time_thief", "black_hole"]
 const PASSIVE_MORE := ["static_field", "apple_breeder", "fire_tail", "snake_king", "time_thief", "black_hole"]
 const COSMIC := "cosmic_suction"
+const COSMIC_MAX_LENGTH: int = 20 # Includes the head; only suction growth is capped.
 const UNSTOPPABLE := "unstoppable"
 const GALACTIC_IDS: Array[String] = [COSMIC, UNSTOPPABLE]
 const FROST := Abilities.FROST

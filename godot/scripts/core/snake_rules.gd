@@ -262,14 +262,14 @@ func claim_food() -> Dictionary:
 	return claimed
 
 
-func collect_claimed_food() -> int:
+func collect_claimed_food(maximum_length: int = 0) -> int:
 	if phase != Phase.RUNNING or not food_in_flight: return 0
 	var value: int = 5 if food_golden else 1
 	food_in_flight = false
 	score += 1
 	# Growth retains the tail on the next legal grid step. Appending a duplicate
 	# tail at a sub-cell arrival would create an invalid collision footprint.
-	_pending_growth += 1
+	_queue_apple_growth(maximum_length)
 	_spawn_food()
 	return value
 
@@ -317,16 +317,22 @@ func spawn_extra(occupied: Array[Vector2i]) -> Dictionary:
 	extra_food.append(apple)
 	return apple.duplicate()
 
-func collect_extra(id: int, growth: bool = true) -> int:
+func collect_extra(id: int, growth: bool = true, maximum_length: int = 0) -> int:
 	if phase != Phase.RUNNING: return 0
 	for index in range(extra_food.size()):
 		if int(extra_food[index].id) != id: continue
 		var value: int = 5 if extra_food[index].golden else 1
 		extra_food.remove_at(index)
 		score += 1
-		if growth: _pending_growth += 1
+		if growth: _queue_apple_growth(maximum_length)
 		return value
 	return 0
+
+func _queue_apple_growth(maximum_length: int) -> void:
+	# Include already reserved growth so simultaneous arrivals cannot overshoot.
+	# Never remove body cells or growth owed by another mechanic.
+	if maximum_length <= 0 or snake.cells.size() + _pending_growth < maximum_length:
+		_pending_growth += 1
 
 func enemy_target() -> Vector2i:
 	return snake.head if enemy_lure == Vector2i(-1, -1) else enemy_lure

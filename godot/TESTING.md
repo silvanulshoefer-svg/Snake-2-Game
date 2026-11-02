@@ -1529,3 +1529,12 @@ Für jeden Punkt erst nach eigener Durchführung abhaken und Datum, Gerät, ausf
 - [ ] Testergebnisse und Freigabe oder konkrete Restfehler dokumentieren. Pygame-Version bis zur ausdrücklichen Freigabe behalten.
 
 Der Benutzerordner lässt sich über Godot **Projekt → Benutzerdatenordner öffnen** erreichen. Standard hier: `%APPDATA%\SnakeSilvanRobinGodot\highscores.sqlite3`; dies ist eine andere Datei als `data/highscores.sqlite3` der Referenz. Startanleitung: [../README.md](../README.md). Architektur: [MIGRATION.md](MIGRATION.md).
+
+
+## Kosmischer Sog: Wachstum bis 20 – 02.11.2026
+
+Gezielter Headless-Befehl (lokaler, nicht veröffentlichter Runner):
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .artifacts/seven_run.ps1 -Script res://../.artifacts/cosmic_limit_focus.gd -Label cosmic_limit_focus2
+```
+**187 erfolgreich, 0 fehlgeschlagen, Exit0**: galaktische Domain19, galaktische Main20, Extrem16, Power-up-Effekte24, deren Main22, weitere Power-ups22, Checkpoints64. Finale Engine-/stderr-Logs ohne SCRIPT ERROR/ERROR/FAILED. Drei neue Integrationsfälle in `tests/test_galactic_app.gd` sind auch im bestehenden Gesamtrunner registriert:19→20 einschliesslich vorgemerktem Wachstum, gleichzeitige Haupt-/Zusatzflüge mit voller1/5-Gutschrift und Doppelaufnahmeabwehr, tatsächlich längere Extrem-Startformation ohne Kürzung sowie normales Wachstum ohne Sog. Bestehende Prüfungen decken Selbstkollision, freigegebenen Schwanz, Untergrund und beide Bosskämpfe/Apfelaufnahme mit ab. Erster Lauf hing wegen untypisiertem Testarray; Fixture korrigiert und ausschliesslich eigener Testprozess beendet. Kein neuer vollständiger Gesamtlauf, native Bildprüfung, menschlicher Spieltest oder Performancebenchmark. Bewegung/Rendering nicht verändert. Lokale Nachweise `.artifacts/cosmic_limit_focus2_*`; keine Veröffentlichung der Testartefakte.
