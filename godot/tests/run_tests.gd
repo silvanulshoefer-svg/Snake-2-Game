@@ -8,7 +8,7 @@ func _run() -> void:
 	var passed: int = 0
 	var failures: Array[String] = []
 	for path in ["res://tests/test_rules.gd", "res://tests/test_scores.gd", "res://tests/test_preferences.gd",
-			"res://tests/test_audio_manager.gd", "res://tests/test_audio_ui.gd", "res://tests/test_audio_app.gd",
+			"res://tests/test_audio_manager.gd", "res://tests/test_audio_ui.gd", "res://tests/test_audio_app.gd", "res://tests/test_audio_crunch_death.gd", "res://tests/test_audio_recorded_foley.gd",
 			"res://tests/test_backgrounds.gd", "res://tests/test_app.gd", "res://tests/test_presentation.gd",
 			"res://tests/test_environment.gd", "res://tests/test_grid_layout.gd", "res://tests/test_themed_skins.gd",
 			"res://tests/test_round_manager.gd", "res://tests/test_roguelike_app.gd", "res://tests/test_mode_selection.gd",

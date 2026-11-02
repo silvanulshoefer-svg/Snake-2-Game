@@ -1579,3 +1579,40 @@ Je60 tatsächlich gerenderte Frames pro Länge, feste Seeds, acht Gegner, mehrer
 Einzelne Framezeiten schwanken mit Rechnerlast/Rendering. Keine statistische Langzeitmessung, keine allgemeine FPS-Zusage und keine Garantie für alle Zielgeräte; schwere Szenen bleiben teuer. Die Grenzen/Cachezählung und kleine gemessene Audio-Steuerarbeit zeigen keinen wachsenden Audioaufwand. Menschliche Klang-/Gerätebeurteilung AUDIO-05 bleibt offen.
 
 Fehlversuche: ursprünglicher libsndfile-Vorbis-Ganzbuffer-Schreibversuch lief in nativen Stacküberlauf; Generator schreibt nun4096-Frameblöcke. Fünf fehlende Originaldateinamen mit identischen „2“-Kandidaten vor Entwicklung anhand HEAD/normalisierten Bytes geprüft und wiederhergestellt, Ursache unbekannt. Erster Syntaxprobe erschien eine Umgebungsfehlermeldung zum Zertifikatsspeicher; Skriptprüfung selbst erfolgreich, erhöhte/native Endprüfungen sauber. Erster kombinierter Mainfokus102/1: Hydra-Fixture prüfte unmittelbar nach legitimer Sieg→Menü-Neuüberblendung auf nur eine Stimme; korrektes Fortschreiten dieses Übergangs ergänzt, Main60/0 und final103/0 erfolgreich. Keine Spielmechanik zur Erfüllung eines Tests abgeschwächt. Keine akustische Aufnahme/Abhörung oder menschliche Freigabe behauptet. Lokale Runner/Logs/Bilder sind Prüfartefakte und werden nicht mitgeliefert.
+
+
+## Apfel-Crunch und Todessound – 02.11.2026
+
+```powershell
+& .\.tools\python\python.exe tools/generate_audio.py --sfx-only apple apple_gold death
+& .\.tools\python\python.exe tools/generate_audio.py --verify
+& .\.tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --editor --path .\godot --import --quit --log-file .artifacts/crunch_import.log
+powershell -NoProfile -ExecutionPolicy Bypass -File .artifacts/seven_run.ps1 -Script res://../.artifacts/crunch_focus.gd -Label crunch_focus2
+powershell -NoProfile -ExecutionPolicy Bypass -File .artifacts/seven_run.ps1 -Script res://../.artifacts/crunch_native.gd -Label crunch_native -Native
+```
+
+- Fertige Dateien: Crunch0,34s, Goldcrunch0,42s, Tod1,62s. Alle45 Assets dekodierbar/nichtstill/ohne Clipping; Manifest aktualisiert. Nur drei WAV-Dateien verändert; übrige Musik/SFX unverändert. Godot-Import Exit0 ohne Parser-/Importfehler.
+- **Headless260/0, Exit0**, finale Logs sauber: neue `test_audio_crunch_death.gd`57, bestehender AudioManager85, Audio-Main60, Schild/Portal-Main22 und sieben aktive Fähigkeiten36. Neue Suite im Gesamtrunner registriert. Tatsächliche Classic-/Roguelike-/Sandbox-Kopfaufnahme, Goldwert5, Sog-Ankunft, Wandtod, erneuter Tod nach Neustart, doppelte Todesanzeige, Schildkontakt/Phönix-Wandrettung, Fade-/Rückkehrverlauf, unveränderte Einstellungen, fester Pool und45 Cacheloads geprüft. Maximal zwei Crunches bei Bursts.
+- **Native WASAPI10/0, Exit0**, saubere Logs: neue Effekte liefern am SFX-Bus RMS0,057801/0,084547/0,263095. Musik-RMS fällt von0,068921 auf0,001098 und kehrt nach dem Duck zurück; tatsächlicher Mixer, keine reine Zustandsbehauptung. Keine akustische/menschliche Hörprüfung; Natürlichkeit und Mischung auf echten Geräten bleiben offen. Kein neuer umfassender Renderbenchmark; feste Player-/Cachezahl und bestehende Audio-CPU-Prüfung erfolgreich.
+- Erster Fokus255/5: neue Schutzfixture benutzte im Roguelike die absichtlich gesperrte Sandbox-Vergabe, älterer Main-Test öffnete lediglich `dying` ohne tatsächliches GAME_OVER. Testvergabe entsprechend bestehenden Main-Fähigkeitsfixtures korrigiert und tatsächlichen Todeszustand gesetzt; kompletter Fokus danach260/0. Keine Schutzmechanik geändert. Kein neuer vollständiger Gesamtlauf behauptet; vorheriger Audio-Gesamtlauf2104/0 bleibt historisch.
+- Lokale Runner/Logs `.artifacts/crunch_*` sind ignorierte Prüfartefakte. Reproduzierbare Funktionstests liegen im Repository. Menschliche Klangbeurteilung weiterhin AUDIO-05.
+
+
+## Aufgenommener Apfelbiss und Registrierkasse – 02.11.2026
+
+Quellen/Lizenz vor Verwendung auf Originalseiten geprüft: Anthousai/Freesound398756 und Tompalompa/Freesound475915, jeweilsCC0-1.0. Kleine öffentliche HQ-MP3-Vorschauen als Entwicklungsquellen gebündelt; Schnitt/Filter/Pegel/Fades/Resampling reproduzierbar im Generator. Vier fertige WAVs0,24/0,27/0,68/0,68s. Apfel ohne neu erzeugte Rauschlage; Gold nur mit leisem zusätzlichem Originalschimmer. Kasse mit echtem Glockenanteil und anschliessendem Mechanikimpuls. Seine genaue Identität als Schubladenschliessen ist mangels Hörbeurteilung nicht bestätigt, daher keine solche Tatsachenbehauptung. Google-Dateien wurden nicht verwendet.
+
+```powershell
+& .\.tools\python\python.exe tools/generate_audio.py --sfx-only apple apple_gold purchase upgrade
+& .\.tools\python\python.exe tools/generate_audio.py --verify
+& .\.tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --editor --path .\godot --import --quit --log-file .artifacts/foley_import.log
+powershell -NoProfile -ExecutionPolicy Bypass -File .artifacts/seven_run.ps1 -Script res://../.artifacts/foley_focus.gd -Label foley_focus
+powershell -NoProfile -ExecutionPolicy Bypass -File .artifacts/seven_run.ps1 -Script res://../.artifacts/foley_native.gd -Label foley_native -Native
+```
+
+- Generator --verify45/45, Import Exit0 ohne Parser-/Importfehler. **Headless212/0, Exit0**, saubere Logs: neue Main-Foley10, aktuelle Crunch-/Todesintegration57, AudioManager85 und Audio-Main60. Unbezahlbare Angebote und alte Callbacktokens ohne Erfolgston; tatsächlicher Kauf und Upgrade spielen jeweils die Kasse. Regler/Cache/Pool unverändert; Classic/Roguelike/Sandbox, Goldwert5 und Kosmischer Sog geprüft. Biss-Dauererwartungen auf tatsächliche0,24/0,27s mit Sampleratentoleranz angepasst.
+- **Native WASAPI12/0, Exit0**, saubere Logs: alle vier neuen Klänge am echten SFX-Mixer nichtstill, Kassen-RMS0,071037/0,071055. Bestehende Musikabsenkung/-rückkehr weiterhin erfolgreich. Digitale Wiedergabe ersetzt keinen eigenen akustischen Hörtest; ein solcher war nicht möglich und wurde nicht behauptet. Kein tatsächlicher Hörvergleich mit Google Snake. Native Hilfsdatei `.artifacts/foley_native.gd`, Protokolle `.artifacts/foley_native_*`.
+- Alle anderen41 fertigen Audio-Dateien (zehn Musikstücke,31 weitere SFX einschliesslich Tod) und AudioManager/Controller bleiben byteidentisch zum vorherigen Auftragsstand. Höchstens zwei Crunch-Stimmen/220ms-Gruppe, bestehende Lautstärken und acht feste SFX-Player bleiben erhalten; keine zusätzlichen Dateiladevorgänge, Player oder Synthese im Spiel. Reine CPU-Probe des Managers0,472µs stationär/42,931µs bei Wechselanforderungen, keine allgemeine FPS-Zusage. Keine neue vollständige Gesamtsuite oder breite Renderlastmessung.
+- Verwaltungsproblem vor Entwicklung: `.git/index` fehlte; erhaltene `index 7` enthielt exakt denselben Indexbaum wie HEADd4f3b20 mit549 Pfaden und ohne Staging-Diff. Nur fehlendes Ziel daraus wiederhergestellt. Fehlende README anhand vollständigem erwarteten vorherigen Auftragsinhalt aus README2 zurückbenannt; keine Fremdänderung ersetzt. Ursache unbekannt. Ein WAV-Mirror lieferteHTTP403; stattdessen öffentliche HQ-Vorschau direkt von Freesound verwendet, keine Anmeldung/Schranke umgangen. Editor-Zeilenenden an55 Importdateien nur nach Baseline-Hashbeweis zurückgesetzt.
+
+Quellen, Urheber, CC0, Downloadhashes und Bearbeitung: [tools/audio_sources/README.md](../tools/audio_sources/README.md), [THIRD_PARTY.md](../THIRD_PARTY.md), Audio-Manifest. Neue `tests/test_audio_recorded_foley.gd` ist im Gesamtrunner registriert. AUDIO-05 menschliche Natürlichkeits-/Mischungsbeurteilung bleibt offen. Keine neuen Commits/Pushes/Merges.

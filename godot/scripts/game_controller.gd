@@ -112,6 +112,7 @@ var _shop_closing: bool = false
 var _shop_exit_session: int = -1
 var audio_manager
 var _audio_return_screen: String = "settings"
+var _death_audio_played: bool = false
 const AUDIO_WORLDS := {"classic": "cyber", "garden": "jungle", "starlight": "space", "paper": "retro", "dusk": "volcano", "lagoon": "underwater"}
 const AUDIO_EFFECTS := {"frost_wave": "frost", "time_slow": "slow", "shock_wave": "shock", "rewind": "rewind", "predator": "predator", "ghost_summon": "double", "phoenix": "phoenix", "shield": "shield", "portal": "portal", "apple_grow": "apple_breeder", "black_implode": "black_hole", "enemy_destroyed": "enemy_destroyed", "galactic_enemy": "enemy_destroyed", "galactic_boss": "boss_destroyed", "cosmic_collect": "cosmic"}
 
@@ -396,6 +397,7 @@ func _open_screen(next: String, preserve_motion: bool = false) -> void:
 	_sync_sandbox_presentation()
 
 func _start_round() -> void:
+	_reset_death_audio()
 	_clear_enemies()
 	_reset_power_up_run()
 	mode = "classic"
@@ -422,6 +424,7 @@ func _start_roguelike_run() -> void:
 	_start_roguelike_round()
 
 func _start_roguelike_round() -> void:
+	_reset_death_audio()
 	# Each fresh board starts from the existing base length, never last round's body.
 	_clear_enemy_status()
 	_clear_boss_presentation()
@@ -1897,7 +1900,14 @@ func _sync_audio_screen(previous: String) -> void:
 	audio_manager.set_music(music)
 	if screen == "shop" and previous != "shop": _sfx("shop_open")
 	elif screen == "boss_intro" and previous != "pause": _sfx("boss_spawn")
-	elif screen == "dying" and previous != "dying": _sfx("death")
+	elif screen == "dying" and rules.phase == RulesScript.Phase.GAME_OVER and not _death_audio_played:
+		_death_audio_played = true
+		audio_manager.duck_music_for_death()
+		_sfx("death")
+
+func _reset_death_audio() -> void:
+	_death_audio_played = false
+	if is_instance_valid(audio_manager): audio_manager.reset_music_duck()
 
 func _set_audio_option(action: String) -> void:
 	var parts: PackedStringArray = action.split(":")

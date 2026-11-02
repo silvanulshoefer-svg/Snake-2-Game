@@ -1,9 +1,10 @@
-"""Deterministic ORIGINAL Snake soundtrack and effects, generated OFFLINE.
+"""Offline Snake soundtrack synthesis and licensed field-recording edits.
 
 Development only: Python 3.13, NumPy, SoundFile/libsndfile (Vorbis encoder).
 Run from repository: .tools/python/python.exe tools/generate_audio.py
 The game uses the checked-in OGG/WAV files and never imports Python.
-No samples, MIDI files, existing melodies, datasets, or downloaded audio.
+Music/most SFX are original synthesis. Apple/register edits use bundled CC0
+recordings; see tools/audio_sources/README.md. Never downloads at game runtime.
 """
 from __future__ import annotations
 
@@ -18,6 +19,8 @@ import soundfile as sf
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "godot/assets/audio"
+SOURCES = ROOT / "tools/audio_sources"
+PROVENANCE = "Music and most SFX: original Codex synthesis. Apple/Gold and Purchase/Upgrade: edited CC0 recordings by Anthousai and Tompalompa; see tools/audio_sources/README.md."
 RATE = 22050
 TAU = 2 * np.pi
 
@@ -216,20 +219,110 @@ def sweep(start,end,seconds,kind="sine",seed=1):
     return (x*env(n,.003,min(.2,seconds*.4),.15,.5)).astype(np.float32)
 
 
+def recorded_slice(filename, start, seconds, low_cut=120):
+    """Crop actual recorded material, remove rumble and resample offline."""
+    data, sr = sf.read(SOURCES/filename, dtype="float32", always_2d=True)
+    clip = data[round(start*sr):round((start+seconds)*sr)]
+    assert len(clip) == round(seconds*sr)
+    clip -= clip.mean(axis=0)
+    # Smooth frequency-domain high-pass; no generated noise is mixed in.
+    size = 1 << (len(clip)*2-1).bit_length()
+    frequencies = np.fft.rfftfreq(size,1/sr)
+    curve = 1/np.sqrt(1+(low_cut/np.maximum(frequencies,1))**4)
+    curve[0] = 0
+    clip = np.fft.irfft(np.fft.rfft(clip,n=size,axis=0)*curve[:,None],n=size,axis=0)[:len(clip)]
+    # Windowed-sinc antialias filtering before reducing to the game's rate.
+    indices = np.arange(129)-64
+    cutoff = min(RATE*.42,sr*.42)/sr
+    kernel = 2*cutoff*np.sinc(2*cutoff*indices)*np.blackman(129)
+    kernel /= kernel.sum()
+    clip = np.column_stack([np.convolve(clip[:,c],kernel,mode="same") for c in range(2)])
+    positions = np.arange(round(seconds*RATE))*sr/RATE
+    clip = np.column_stack([np.interp(positions,np.arange(len(clip)),clip[:,c]) for c in range(2)])
+    attack = round(.001*RATE); release = round(.012*RATE)
+    clip[:attack] *= np.linspace(0,1,attack)[:,None]
+    clip[-release:] *= np.linspace(1,0,release)[:,None]
+    return clip.astype(np.float32)
+
+
+def apple_crunch(golden=False):
+    # Actual bite, including the initial dry fracture and short juicy tail.
+    bite = recorded_slice("anthousai_398756_apple_bite.mp3",1.215,.24,150)
+    bite *= .62/max(float(np.max(np.abs(bite))),1e-6)
+    if not golden: return bite
+    buf = np.zeros((round(.27*RATE),2),np.float32)
+    buf[:len(bite)] = bite
+    shimmer = tone(88,.14,"soft_bell")
+    at=round(.09*RATE); count=min(len(shimmer),len(buf)-at)
+    buf[at:at+count] += shimmer[:count,None]*.022
+    return buf
+
+
+def cash_register():
+    # Actual vintage bell/crank followed by a separately cropped mechanism hit.
+    bell = recorded_slice("tompalompa_475915_vintage_register.mp3",3.94,.46,100)
+    clack = recorded_slice("tompalompa_475915_vintage_register.mp3",2.51,.20,100)
+    bell *= .62/max(float(np.max(np.abs(bell))),1e-6)
+    clack *= .57/max(float(np.max(np.abs(clack))),1e-6)
+    buf = np.zeros((round(.68*RATE),2),np.float32)
+    buf[:len(bell)] += bell
+    at=round(.46*RATE); buf[at:at+len(clack)] += clack
+    return buf
+
+
+def recorded_metadata(name):
+    if name in ("apple","apple_gold"):
+        return {"source_author":"Anthousai","source_url":"https://freesound.org/people/Anthousai/sounds/398756/","license":"CC0-1.0","source_file":"tools/audio_sources/anthousai_398756_apple_bite.mp3","edit":"1.215s crop; 0.24s bite; 150Hz highpass; resample; gain/fades; gold adds quiet original shimmer"}
+    if name in ("purchase","upgrade"):
+        return {"source_author":"Tompalompa","source_url":"https://freesound.org/people/Tompalompa/sounds/475915/","license":"CC0-1.0","source_file":"tools/audio_sources/tompalompa_475915_vintage_register.mp3","edit":"3.94s bell 0.46s; 2.51s mechanism 0.20s placed at0.46s; highpass/resample/gain/fades"}
+    return {}
+
+
+def game_over_sound():
+    duration=1.62; n=round(duration*RATE); t=np.arange(n)/RATE
+    rng=np.random.default_rng(77131)
+    freq=640*np.exp(-t*3.9)+36
+    phase=TAU*np.cumsum(freq)/RATE
+    falling=(np.sin(phase)+.32*np.sin(2*phase)+.13*np.sin(3*phase))
+    falling+=.30*np.sin(phase*.840896)  # Dark arcade interval, descending too.
+    falling *= (1-np.exp(-t/.008))*np.exp(-t*2.7)
+    hit_time=np.maximum(0,t-.78)
+    impact_phase=TAU*(36*hit_time+38*.075*(1-np.exp(-hit_time/.075)))
+    impact=np.sin(impact_phase)*np.exp(-hit_time*4.5)*(t>=.78)
+    impact *= np.minimum(hit_time/.005,1)
+    grit=np.convolve(rng.normal(0,1,n),np.ones(8)/8,mode="same")
+    grit*=np.exp(-t*30)*.12
+    mono=np.tanh(falling*.65+impact*1.15+grit)
+    return finish_effect(np.column_stack([mono,mono]).astype(np.float32))
+
+
+def finish_effect(buf):
+    buf*=.72/max(float(np.max(np.abs(buf))),1e-6)
+    fade=min(220,len(buf)//4)
+    # Very short front ramp preserves a bite's sharp attack without a click.
+    attack=min(round(.001*RATE),fade)
+    buf[:attack]*=np.linspace(0,1,attack)[:,None]
+    buf[-fade:]*=np.linspace(1,0,fade)[:,None]
+    return buf
+
+
 def effect(name,index):
+    if name in ("apple","apple_gold"): return apple_crunch(name=="apple_gold")
+    if name in ("purchase","upgrade"): return cash_register()
+    if name=="death": return game_over_sound()
     rng=np.random.default_rng(9000+index)
     duration=.65
     parts=[]
-    if name in ("apple","ui_select"):
-        duration=.13 if name=="apple" else .06
-        parts=[(0,sweep(680 if name=="apple" else 1050,310,duration),.6,0)]
-    elif name in ("apple_gold","purchase","upgrade","round_complete","ui_confirm","luck","apple_breeder","snake_king","phoenix"):
-        notes={"apple_gold":[76,83,88],"purchase":[60,64,67],"upgrade":[60,64,67,72],"round_complete":[67,72,76,79],"ui_confirm":[72,79],"luck":[74,78,81,86],"apple_breeder":[64,69,73],"snake_king":[55,62,67,74],"phoenix":[48,55,60,67,72,79]}[name]
+    if name=="ui_select":
+        duration=.06
+        parts=[(0,sweep(1050,310,duration),.6,0)]
+    elif name in ("round_complete","ui_confirm","luck","apple_breeder","snake_king","phoenix"):
+        notes={"round_complete":[67,72,76,79],"ui_confirm":[72,79],"luck":[74,78,81,86],"apple_breeder":[64,69,73],"snake_king":[55,62,67,74],"phoenix":[48,55,60,67,72,79]}[name]
         spacing=.045 if name!="phoenix" else .085
         duration=.35+spacing*len(notes)
         for i,n in enumerate(notes):parts.append((i*spacing,tone(n,.34,"soft_bell" if name!="upgrade" else "synth"),.4,(i/max(1,len(notes)-1)-.5)*.6))
-    elif name in ("death","enemy_destroyed","boss_destroyed","burrow","fire_tail","predator"):
-        duration={"death":.8,"enemy_destroyed":.28,"boss_destroyed":1.3,"burrow":.28,"fire_tail":.22,"predator":.55}[name]
+    elif name in ("enemy_destroyed","boss_destroyed","burrow","fire_tail","predator"):
+        duration={"enemy_destroyed":.28,"boss_destroyed":1.3,"burrow":.28,"fire_tail":.22,"predator":.55}[name]
         parts=[(0,sweep(220,22,duration,"noise",index),.75,0)]
         if name=="boss_destroyed":
             for at in [.08,.24,.47]:parts.append((at,drum("metal",rng),.3,at-.3))
@@ -276,6 +369,7 @@ def describe(path,data,extra):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify",action="store_true",help="Verify existing assets without rewriting them")
+    parser.add_argument("--sfx-only",nargs="+",choices=SFX,help="Replace selected effects and their manifest entries only")
     args=parser.parse_args()
     if args.verify:
         manifest=json.loads((OUT/"manifest.json").read_text(encoding="utf8"))
@@ -286,6 +380,18 @@ def main():
             assert float(np.max(np.abs(data)))<.95 and float(np.sqrt(np.mean(data**2)))>.005,path
             if item["type"]=="music":assert len(data)/sr>=60 and item["loop"],path
         print(f"AUDIO VERIFY PASS: {len(manifest['assets'])} real stereo assets; 10 tracks >=60s; finite non-silent samples and headroom.")
+        return
+    if args.sfx_only:
+        manifest=json.loads((OUT/"manifest.json").read_text(encoding="utf8"))
+        for name in args.sfx_only:
+            data=effect(name,SFX.index(name));path=OUT/"sfx"/(name+".wav")
+            sf.write(path,data,RATE,subtype="PCM_16")
+            item=describe(path,data,dict(id=name,type="sfx",loop=False,**recorded_metadata(name)))
+            index=next(i for i,a in enumerate(manifest["assets"]) if a["file"]==item["file"])
+            manifest["assets"][index]=item
+            print(name,item["seconds"],flush=True)
+        manifest["provenance"]=PROVENANCE
+        (OUT/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
         return
     (OUT/"music").mkdir(parents=True,exist_ok=True);(OUT/"sfx").mkdir(exist_ok=True)
     assets=[]
@@ -300,9 +406,9 @@ def main():
     for index,name in enumerate(SFX):
         data=effect(name,index);path=OUT/"sfx"/(name+".wav")
         sf.write(path,data,RATE,subtype="PCM_16")
-        assets.append(describe(path,data,dict(id=name,type="sfx",loop=False)))
+        assets.append(describe(path,data,dict(id=name,type="sfx",loop=False,**recorded_metadata(name))))
     manifest=dict(version=1,generator="tools/generate_audio.py",sample_rate=RATE,
-                  provenance="Original procedural compositions and sound design by Codex for this project; no sampled/external audio.",
+                  provenance=PROVENANCE,
                   assets=assets)
     (OUT/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
     print(f"Generated {len(assets)} assets, {sum(a['bytes'] for a in assets)/1024/1024:.2f} MiB.")

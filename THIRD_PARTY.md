@@ -29,3 +29,10 @@ Die folgenden Hinweise dokumentieren die Herkunft der früheren Version und blei
 Pygame wurde damals unverändert über `requirements.txt` installiert; seine Dateien und mitgelieferten Hinweise liegen im installierten Paket. Das Repository enthält keine Pygame-Binärdateien. Mitgelieferte Komponenten besitzen zusätzliche Hinweise im Pygame-Paket. Bei einer Weitergabe des historischen Prototyps dessen Lizenz- und Herkunftshinweise berücksichtigen.
 
 Der Prototyp zeichnete Schlange, Raster, Buttons und Apfel selbst und verwendete eine Systemschrift oder Pygames Ersatzschrift. Für diese damalige Version wurden keine externen Bild-, Musik- oder Schriftdateien ins Repository aufgenommen.
+
+
+## CC0-Audioaufnahmen für Apfel und Shop – 02.11.2026
+
+- `apple.wav`/`apple_gold.wav`: bearbeitete Aufnahme „apple - bite 01.wav“, **Anthousai**, https://freesound.org/people/Anthousai/sounds/398756/ – **CC0 1.0**.
+- `purchase.wav`/`upgrade.wav`: bearbeitete Aufnahme „Vintage cash register.m4a“, **Tompalompa**, https://freesound.org/people/Tompalompa/sounds/475915/ – **CC0 1.0**.
+- Freigabe auf beiden Originalseiten am02.11.2026 geprüft. Lizenz: https://creativecommons.org/publicdomain/zero/1.0/ . Codex hat Ausschnitte/Filter/Pegel/Fades/Resampling bearbeitet, nicht die Aufnahmen erstellt. Verwendet werden öffentliche HQ-MP3-Vorschauen; Entwicklerquellen und Hash-/Bearbeitungsnachweise: [tools/audio_sources/README.md](tools/audio_sources/README.md). Google-Snake-Dateien wurden nicht übernommen. Alle übrigen Audiobestandteile behalten ihre bestehenden Herkunftsangaben.
