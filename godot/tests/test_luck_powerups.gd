@@ -51,7 +51,7 @@ func _buy(manager, wallet, id: String) -> Dictionary:
 	for offer in shop.offers:
 		if offer.get("id", "") == id:
 			result = manager.purchase(shop.session_id, offer.slot)
-	manager.close_shop(shop.session_id)
+	manager.close_shop(manager.shop_snapshot().session_id)
 	_expect(bool(result.ok), "real shop purchase succeeds for " + id)
 	return result
 
@@ -245,7 +245,7 @@ func test_purchase_does_not_reroll_current_shop() -> void:
 		_expect(repeated.session_id == shop.session_id and manager._random.state == random_state, "same session, no new random draws on purchase/open")
 		for slot in range(3):
 			_expect(String(repeated.offers[slot].get("id", "")) == original_ids[slot], "every current slot keeps its identity")
-		manager.close_shop(shop.session_id)
+		manager.close_shop(manager.shop_snapshot().session_id)
 
 
 func test_levels_persist_across_rounds() -> void:
@@ -286,7 +286,7 @@ func test_max_levels_are_excluded_from_offers() -> void:
 		for offer in shop.offers:
 			if offer.has("id"):
 				_expect(manager.purchase(shop.session_id, offer.slot).ok, "every nonmax production offer can be bought")
-		manager.close_shop(shop.session_id)
+		manager.close_shop(manager.shop_snapshot().session_id)
 	var final_shop: Dictionary = manager.open_shop(10, wallet)
 	_expect(final_shop.empty and final_shop.owned.size() == 5 and final_shop.offers.size() == 3, "all five maximum-level products leave empty slots")
 	for data in final_shop.owned:
@@ -379,7 +379,7 @@ func test_galactic_reachable_in_each_slot() -> void:
 			_expect(shop.offers.size()==3 and shop.offers[slot].rarity=="galactic", "no hidden slot or level cap on galactic offers")
 			var id: String = shop.offers[slot].id
 			_expect(manager.purchase(shop.session_id,slot).ok, "real galactic purchase succeeds")
-			manager.close_shop(shop.session_id)
+			manager.close_shop(manager.shop_snapshot().session_id)
 			for offer in manager.open_shop(2,wallet).offers:
 				_expect(offer.get("id","")!=id,"maxed galactic definition excluded in subsequent shops")
 

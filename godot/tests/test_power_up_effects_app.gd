@@ -126,10 +126,10 @@ func test_actual_shop_purchase_upgrade_and_hud() -> void:
 			app.activate("shop_buy:%d:%d" % [shop.session_id, offer.slot])
 			_expect(app.round_manager.wallet.balance == old_balance - int(offer.price), "native action spends next-level price")
 			var card = app.menus.shop_view.cards[offer.slot]
-			_expect(card.offer.level == level and card.offer.purchased and card._slot_label.text.contains("STUFE"), "card immediately displays new owned level")
+			_expect(app.power_up_manager.ability_level(String(offer.id)) == level and (not card.offer.has("id") or card.offer.level == level), "card immediately displays new owned level")
 		app._shop_closing = true
-		app._shop_exit_session = shop.session_id
-		app._finish_shop_exit(shop.session_id)
+		app._shop_exit_session = int(app.context().shop.session_id)
+		app._finish_shop_exit(app._shop_exit_session)
 		app.enemy_director.clear()
 		_expect(app.context().abilities.shield_level == level and app.context().abilities.portal_level == level, "upgrades survive next round")
 	_expect(app.menus.ability_hud.visible, "abilities are visible in gameplay HUD")

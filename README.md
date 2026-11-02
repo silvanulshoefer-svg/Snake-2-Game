@@ -43,11 +43,17 @@ Tod und Rundenende besitzen eigene Sandbox-Bildschirme mit Neustart und Rundenau
 
 Anpassung vom **30.10.2026**: Gewöhnliche Gegner- und Bossbewegungen zeigen keine Zielraster, roten Körper-Kollisionsrahmen oder Richtungspfeile mehr. Gegner und flüssige Animationen bleiben sichtbar, Kollisionen unverändert. Spezialangriffe werden weiterhin gelb angekündigt, auch Rammbockbahnen, Projektile, Laser und Bossangriffe. Der Elektrokäfer entlädt eine maximal6×6 grosse Zone inklusive seines2×2-Körpers. Fake-Äpfel ziehen einmalig einen Guthabenapfel ab, minimal0, ohne Länge oder Punkte zu verändern. Details: [godot/ENEMIES.md](godot/ENEMIES.md); Prüfungen und Grenzen: [godot/TESTING.md](godot/TESTING.md).
 
+## Roguelike später fortsetzen und weiter einkaufen
+
+Normale Roguelike-Runs speichern den zuletzt erreichten Shop automatisch in `user://roguelike_run.json`. Im Roguelike-Hauptmenü öffnet **Run fortsetzen – Runde N** genau diesen Shop mit Guthaben, Besitz und Angeboten. Unterbrochene laufende Runde erneut spielen; **Neuer Run** fragt vor dem Ersetzen nach. Endgültiger Tod/Sieg beendet den Speicherstand, freiwilliges Hauptmenü/Schliessen nicht. Sandbox/Classic, Highscores und Einstellungen bleiben getrennt. Details: [Run-Checkpoints](godot/RUN_CHECKPOINTS.md).
+
+Sind alle aktuell vorhandenen Karten gekauft, erscheint kostenlos ein neues Angebotsset. Das benötigt keinen Schicksalswürfel und verbraucht keinen Gratis-Reroll. Maximierte Produkte bleiben ausgeschlossen; ist alles ausgebaut, erscheint **Alle Power-ups vollständig aufgewertet!**. Teilweise gekaufte Sets bleiben bis zum Abschluss beziehungsweise manuellen Reroll erhalten.
+
 <a id="godot-power-up-shop-und-21-fähigkeiten"></a>
 
 ## Godot: Power-up-Shop und 22 Fähigkeiten
 
-Neu vom **31.10.2026**: Alle folgenden Preise sind Grundpreise. Im Shop wird für die anstehende Runde einmalig `ceil(Grundpreis × (1 + 0.04 × (Runde - 1)))` berechnet und angezeigt. Ein Shop nach Runde 4 verkauft also für Runde 5; ein Grundpreis von 10 kostet dort 12 Äpfel. Preis und Angebot bleiben bis zum Verlassen oder einem beauftragten Schicksalswürfel-Reroll fest. Glück verändert weiterhin nur Chancen.
+Neu vom **31.10.2026**: Alle folgenden Preise sind Grundpreise. Im Shop wird für die anstehende Runde einmalig `ceil(Grundpreis × (1 + 0.04 × (Runde - 1)))` berechnet und angezeigt. Ein Shop nach Runde 4 verkauft also für Runde 5; ein Grundpreis von 10 kostet dort 12 Äpfel. Preis und Angebot bleiben bis zum Verlassen, einem Schicksalswürfel-Reroll oder dem vollständigen Kauf des Sets fest. Glück verändert weiterhin nur Chancen.
 
 Nach überlebten Runden1–19 öffnet der **POWER-UP-SHOP**, nach Boss10 erst nach dessen bestehender Abschlussanimation. Der Shop hält das Spiel an, zeigt das vorhandene Apfelguthaben und besitzt drei feste Angebotsplätze sowie eine Besitzübersicht. **Nächste Runde** funktioniert ohne Kauf; Neuwürfeln erfordert Schicksalswürfel. Nach20 bleibt der finale Sieg, Classic ohne Shop.
 

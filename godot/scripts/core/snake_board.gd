@@ -15,9 +15,11 @@ func contains(cell: Vector2i) -> bool:
 
 func free_cells(occupied: Array[Vector2i]) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
+	var blocked: Dictionary = {}
+	for cell in occupied: blocked[cell] = true
 	for y in range(rows):
 		for x in range(columns):
 			var cell := Vector2i(x, y)
-			if not occupied.has(cell):
+			if not blocked.has(cell):
 				result.append(cell)
 	return result

@@ -117,7 +117,11 @@ func advance(seconds: float, manager, rules, director) -> Array[Dictionary]:
 		if flames[index].remaining <= 0.000000001:
 			events.append({"kind": "fire_smoke", "cell": flames[index].cell})
 			flames.remove_at(index)
-	var danger: Array[Vector2i] = director.danger_cells()
+	var danger: Dictionary = {}
+	var player_cells: Dictionary = {}
+	if not decoys.is_empty():
+		for at in director.danger_cells(): danger[at] = true
+		for at in rules.snake.cells: player_cells[at] = true
 	for index in range(decoys.size()-1, -1, -1):
 		var decoy: Dictionary = decoys[index]
 		decoy.remaining -= seconds
@@ -135,7 +139,7 @@ func advance(seconds: float, manager, rules, director) -> Array[Dictionary]:
 			choices.sort_custom(func(a, b): return Vector2(decoy.cells[0]+a-rules.snake.head).length_squared() > Vector2(decoy.cells[0]+b-rules.snake.head).length_squared())
 			for direction in choices:
 				var next: Vector2i = decoy.cells[0] + direction
-				if not rules.board.contains(next) or next in rules.snake.cells or next in decoy.cells: continue
+				if not rules.board.contains(next) or player_cells.has(next) or next in decoy.cells: continue
 				decoy.cells.push_front(next)
 				decoy.cells.pop_back()
 				break
@@ -162,12 +166,21 @@ func advance_extra_apples(seconds: float, manager, rules, head: Vector2, disable
 			flights.erase(id)
 	return collected_apples
 
+func hud_snapshot(manager) -> Dictionary:
+	configure(manager)
+	return {"stamina": stamina, "sprint_capacity": sprint_capacity, "sprinting": sprinting(), "products": _products(manager)}
+
+func _products(manager) -> Array:
+	var products: Array = []
+	for id in manager.MORE_IDS:
+		if manager.ability_level(id) > 0:
+			var definition = manager._definitions[id]
+			products.append({"id": id, "icon": definition.icon, "name": definition.display_name, "level": manager.ability_level(id), "rarity": definition.rarity})
+	return products
+
 func snapshot(manager, rules) -> Dictionary:
 	configure(manager)
 	var result := {"stamina": stamina, "sprint_capacity": sprint_capacity, "sprinting": sprinting(), "extra_food": rules.extra_food.duplicate(true), "flames": flames.duplicate(true), "decoys": decoys.duplicate(true), "static_radius": float(manager.more_config("static_field").get("radius", 0)), "black_hole": manager.passive_owned("black_hole"), "extra_flights": [], "products": []}
 	for flight in flights.values(): result.extra_flights.append(flight.snapshot())
-	for id in manager.MORE_IDS:
-		if manager.ability_level(id) > 0:
-			var definition = manager._definitions[id]
-			result.products.append({"id": id, "icon": definition.icon, "name": definition.display_name, "level": manager.ability_level(id), "rarity": definition.rarity})
+	result.products = _products(manager)
 	return result

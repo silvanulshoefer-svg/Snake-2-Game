@@ -3,6 +3,7 @@ extends Node
 ## Orchestration only: scenes, state transitions, fixed grid steps and storage.
 
 const RulesScript = preload("res://scripts/core/snake_rules.gd")
+const RunCheckpoint = preload("res://scripts/data/run_checkpoint_store.gd")
 const StoreScript = preload("res://scripts/data/score_store.gd")
 const PreferencesScript = preload("res://scripts/data/preferences_store.gd")
 const AppearanceCatalog = preload("res://scripts/data/appearance_catalog.gd")
@@ -25,6 +26,7 @@ const RoundTestTools = preload("res://scripts/dev/round_test_tools.gd")
 const SandboxState = preload("res://scripts/dev/sandbox_state.gd")
 const STEP_SECONDS := {"easy": 0.18, "normal": 0.12, "hard": 0.075}
 
+@export var run_checkpoint_path: String = ""
 @export var database_path: String = "user://highscores.sqlite3"
 @export var import_legacy_scores: bool = true
 @export var legacy_path_override: String = ""
@@ -98,6 +100,12 @@ var boss_intro_remaining: float = 0.0
 var _pause_return_screen: String = "playing"
 var _boss_finish_remaining: float = 0.0
 var _boss_finish_snapshot: Dictionary = {}
+var run_checkpoint
+var _checkpoint_preview: Dictionary = {}
+var _checkpoint_error: String = ""
+var _checkpoint_enabled_run: bool = false
+var _new_run_confirmation_pending: bool = false
+var _round_initial_extra: int = 0
 var _shop_closing: bool = false
 var _shop_exit_session: int = -1
 
@@ -144,6 +152,9 @@ func _ready() -> void:
 	board_view.skin_effects_enabled = skin_effects
 	board_view.reset_visuals(rules)
 	_refresh_scores()
+	var checkpoint_file: String = run_checkpoint_path if not run_checkpoint_path.is_empty() else ("user://roguelike_run.json" if automatic_ticks else database_path + ".run.json")
+	run_checkpoint = RunCheckpoint.new(checkpoint_file)
+	_refresh_checkpoint()
 	_open_screen("main")
 
 func _apply_display_layout() -> void:
@@ -253,7 +264,7 @@ func _database_failed() -> void:
 	entries = []
 	database_error = "Highscores nicht verfügbar. Spielen bleibt möglich; später erneut versuchen."
 
-func context() -> Dictionary:
+func context(include_details: bool = true) -> Dictionary:
 	var data: Dictionary = {
 		"score": rules.score,
 		"record": record if database_error.is_empty() else -1,
@@ -273,6 +284,8 @@ func context() -> Dictionary:
 		"preferences_error": preferences_error,
 		"mode": mode,
 		"selected_mode": selected_mode,
+		"checkpoint_round": int(_checkpoint_preview.get("next_round",0)),
+		"checkpoint_error": _checkpoint_error,
 	}
 	data.merge(round_manager.snapshot())
 	data.merge({"extreme_saved_apples": _extreme_saved_apples(), "extreme_extra_segments": _extreme_extra_segments()})
@@ -300,8 +313,8 @@ func context() -> Dictionary:
 		data["balance_text"] = "∞"
 		data["unlimited_balance"] = true
 	if _uses_round_gameplay():
-		data["shop"] = power_up_manager.shop_snapshot()
-		data["abilities"] = _ability_snapshot()
+		if include_details: data["shop"] = power_up_manager.shop_snapshot()
+		data["abilities"] = _ability_snapshot(not include_details)
 	if _is_boss_round():
 		var boss_phase: int = 1 if round_manager.remaining_seconds > 40.0 else (2 if round_manager.remaining_seconds > 20.0 else 3)
 		if (sandbox.active or difficulty == "extreme") and enemy_director.enemy != null:
@@ -378,8 +391,14 @@ func _start_round() -> void:
 	_open_screen("playing")
 
 func _start_roguelike_run() -> void:
+	if run_checkpoint != null and not run_checkpoint.clear():
+		_checkpoint_error = run_checkpoint.error_message
+		_refresh_ui()
+		return
+	_checkpoint_preview.clear()
 	mode = "roguelike"
 	_reset_power_up_run()
+	_checkpoint_enabled_run = true
 	round_manager.start_run()
 	_start_roguelike_round()
 
@@ -389,7 +408,8 @@ func _start_roguelike_round() -> void:
 	_clear_boss_presentation()
 	_cancel_apple_flight()
 	rules.golden_chance = power_up_manager.golden_apple_chance()
-	rules.start_round(_extreme_extra_segments())
+	_round_initial_extra = _extreme_extra_segments()
+	rules.start_round(_round_initial_extra)
 	extended.begin_round()
 	extended.configure(power_up_manager)
 	burrow.reset(power_up_manager.burrow_level(), rules.snake.cells.size())
@@ -443,11 +463,13 @@ func _restart_current_mode() -> void:
 	if sandbox.active:
 		_start_sandbox_round(maxi(1, round_manager.round_number))
 	elif _uses_round_gameplay():
-		_start_roguelike_run()
+		_request_new_run()
 	else:
 		_start_round()
 
 func _main_menu() -> void:
+	_save_shop_checkpoint()
+	_refresh_checkpoint()
 	_commit_color(false)
 	_reset_power_up_run()
 	round_manager.reset()
@@ -459,6 +481,7 @@ func _main_menu() -> void:
 	_open_screen("main")
 
 func _reset_power_up_run() -> void:
+	_checkpoint_enabled_run = false
 	extended.reset()
 	if sandbox.active and not _sandbox_previous_difficulty.is_empty():
 		difficulty = _sandbox_previous_difficulty
@@ -489,16 +512,19 @@ func _open_shop() -> void:
 	_shop_closing = false
 	_shop_exit_session = -1
 	_open_screen("shop")
+	_save_shop_checkpoint()
 
 func _buy_shop_offer(session_id: int, slot: int) -> void:
 	if screen != "shop" or mode not in ["roguelike", "sandbox"] or _shop_closing:
 		return
-	power_up_manager.purchase(session_id, slot)
+	var result: Dictionary = power_up_manager.purchase(session_id, slot)
+	if result.ok: _save_shop_checkpoint()
 	menus.update_shop_context(context())
 
 func _reroll_shop(session_id: int) -> void:
 	if screen != "shop" or mode not in ["roguelike", "sandbox"] or _shop_closing: return
-	power_up_manager.reroll(session_id)
+	var result: Dictionary = power_up_manager.reroll(session_id)
+	if result.success: _save_shop_checkpoint()
 	menus.update_shop_context(context())
 
 
@@ -512,6 +538,7 @@ func _leave_shop() -> void:
 	var session: Dictionary = power_up_manager.shop_snapshot()
 	if not bool(session.get("active", false)):
 		return
+	_save_shop_checkpoint()
 	_shop_closing = true
 	_shop_exit_session = int(session["session_id"])
 	var finished: Callable = _finish_shop_exit.bind(_shop_exit_session)
@@ -531,6 +558,11 @@ func _finish_shop_exit(session_id: int) -> void:
 		_start_roguelike_round()
 
 func activate(action: String) -> void:
+	if action in ["confirm_new_run", "cancel_new_run"]:
+		if not _new_run_confirmation_pending: return
+		_new_run_confirmation_pending = false
+		if action == "confirm_new_run": _start_roguelike_run()
+		return
 	if action.begins_with("sandbox:"):
 		_handle_sandbox_action(action)
 		return
@@ -551,9 +583,10 @@ func activate(action: String) -> void:
 			match action:
 				"play":
 					if selected_mode == "roguelike":
-						_start_roguelike_run()
+						_request_new_run()
 					else:
 						_start_round()
+				"continue_run": _continue_saved_run()
 				"modes": _open_screen("modes")
 				"scores":
 					_refresh_scores()
@@ -1007,6 +1040,7 @@ func _advance_roguelike(seconds: float) -> void:
 					power_up_manager.clear_galactic_on_death()
 					_present_power_ups()
 					round_manager.fail_run()
+					_end_checkpoint()
 					power_up_manager.on_round_ended(round_manager.round_number)
 					_open_screen("dying")
 					board_view.present(rules, 1.0)
@@ -1248,9 +1282,9 @@ func _present_power_ups() -> void:
 	board_view.set_new_ability_state(state)
 
 
-func _ability_snapshot() -> Dictionary:
+func _ability_snapshot(hud_only: bool = false) -> Dictionary:
 	var result: Dictionary = power_up_manager.ability_snapshot()
-	result["extended"] = extended.snapshot(power_up_manager, rules)
+	result["extended"] = extended.hud_snapshot(power_up_manager) if hud_only else extended.snapshot(power_up_manager, rules)
 	result.merge(burrow.hud_snapshot(), true)
 	return result
 
@@ -1391,6 +1425,7 @@ func _fail_from_enemy(ignore_shield: bool = false) -> bool:
 	power_up_manager.clear_galactic_on_death()
 	_present_power_ups()
 	round_manager.fail_run()
+	_end_checkpoint()
 	power_up_manager.on_round_ended(round_manager.round_number)
 	_open_screen("dying")
 	enemy_view.play_collision_feedback(impacts)
@@ -1442,6 +1477,7 @@ func _finish_timed_round() -> bool:
 	rules.phase = RulesScript.Phase.PAUSED
 	board_view.present(rules, 1.0)
 	power_up_manager.on_round_ended(round_manager.round_number)
+	if round_manager.state == RoundManagerScript.State.VICTORY: _end_checkpoint()
 	if sandbox.active:
 		_open_screen("sandbox_complete")
 		return true
@@ -1469,7 +1505,7 @@ func _finish_timed_round() -> bool:
 func _update_round_hud() -> void:
 	if not _uses_round_gameplay():
 		return
-	var data: Dictionary = context()
+	var data: Dictionary = context(false)
 	if _is_boss_round():
 		menus.update_round_hud(data)
 		return
@@ -1780,3 +1816,96 @@ func _hold_sprint(pressed: bool) -> void:
 	var old_interval: float = movement_step_seconds()
 	extended.hold(pressed)
 	if old_interval > 0: elapsed *= movement_step_seconds() / old_interval
+
+
+func _request_new_run() -> void:
+	_refresh_checkpoint()
+	var unreadable_file: bool = not _checkpoint_error.is_empty() and run_checkpoint != null and (FileAccess.file_exists(run_checkpoint.path) or FileAccess.file_exists(run_checkpoint.path + ".bak"))
+	if not _checkpoint_preview.is_empty() or unreadable_file:
+		_new_run_confirmation_pending = true
+		menus.confirm_new_run()
+	else: _start_roguelike_run()
+
+
+func _valid_checkpoint(data: Dictionary) -> bool:
+	if not data.get("difficulty") in ["easy", "normal", "hard", "extreme"]: return false
+	for key in ["balance", "total_apples", "round_apples", "score", "king_apples"]:
+		if not RunCheckpoint.integer(data.get(key),0,1000000000): return false
+	if not RunCheckpoint.integer(data.get("next_round"),2,20) or not RunCheckpoint.integer(data.get("snake_length"),rules.INITIAL_LENGTH,rules.board.columns*rules.board.rows): return false
+	if not RunCheckpoint.integer(data.get("initial_extra"),0,rules.board.columns*rules.board.rows-rules.INITIAL_LENGTH): return false
+	if not RunCheckpoint.integer(data.get("pending_growth"),0,rules.board.columns*rules.board.rows): return false
+	if not RunCheckpoint.rng_text(data.get("rules_random")) or not RunCheckpoint.rng_text(data.get("extended_random")): return false
+	if not data.get("shop") is Dictionary or data.shop.get("completed_round") != data.next_round-1: return false
+	var candidate = PowerUpManager.new(0)
+	candidate._definitions = power_up_manager._definitions
+	if not candidate.restore_checkpoint(data.shop,RoundManagerScript.Wallet.new()): return false
+	var capacity: float = float(candidate.more_config("sprint").get("duration",0))
+	if not (data.get("stamina") is int or data.get("stamina") is float) or not is_finite(float(data.stamina)) or data.stamina < 0 or data.stamina > capacity: return false
+	return true
+
+
+func _refresh_checkpoint() -> void:
+	if run_checkpoint == null: return
+	var data: Dictionary = run_checkpoint.load_checkpoint()
+	_checkpoint_preview = data if _valid_checkpoint(data) else {}
+	_checkpoint_error = run_checkpoint.error_message
+	if not data.is_empty() and not data.get("ended",false) and _checkpoint_preview.is_empty():
+		_checkpoint_error = "Gespeicherter Run ist ungültig oder nicht kompatibel."
+
+
+func _save_shop_checkpoint() -> void:
+	if run_checkpoint == null or not _checkpoint_enabled_run or mode != "roguelike" or sandbox.active or screen != "shop" or round_manager.state != RoundManagerScript.State.ROUND_COMPLETE: return
+	extended.configure(power_up_manager)
+	var shop: Dictionary = power_up_manager.checkpoint_state()
+	if shop.is_empty(): return
+	var data: Dictionary = {"difficulty": difficulty, "next_round": round_manager.round_number+1,
+		"balance": round_manager.wallet.balance, "total_apples": round_manager.wallet.total_collected,
+		"round_apples": round_manager.round_apples, "score": rules.score,
+		"snake_length": rules.snake.cells.size(), "initial_extra": _round_initial_extra,
+		"pending_growth": rules.pending_growth_count(), "king_apples": extended.apple_count,
+		"stamina": extended.stamina, "shop": shop,
+		"rules_random": str(rules._random.state), "extended_random": str(extended._random.state)}
+	if not _valid_checkpoint(data):
+		_checkpoint_error = "Runzustand konnte nicht sicher gespeichert werden."
+		return
+	if run_checkpoint.save(data):
+		_checkpoint_preview = data.duplicate(true)
+		_checkpoint_error = ""
+	else: _checkpoint_error = run_checkpoint.error_message
+
+
+func _continue_saved_run() -> void:
+	if screen != "main": return
+	_refresh_checkpoint()
+	if _checkpoint_preview.is_empty():
+		_refresh_ui()
+		return
+	var data: Dictionary = _checkpoint_preview.duplicate(true)
+	_reset_power_up_run()
+	mode = "roguelike"; difficulty = data.difficulty
+	round_manager.reset()
+	round_manager.round_number = int(data.next_round)-1
+	round_manager.completed_rounds = round_manager.round_number
+	round_manager.state = RoundManagerScript.State.ROUND_COMPLETE
+	round_manager.wallet.balance = int(data.balance)
+	round_manager.wallet.total_collected = int(data.total_apples)
+	round_manager.round_apples = int(data.round_apples)
+	if not power_up_manager.restore_checkpoint(data.shop,round_manager.wallet): return
+	rules.start_round(int(data.snake_length)-rules.INITIAL_LENGTH)
+	rules._pending_growth = int(data.pending_growth)
+	rules.score = int(data.score); rules.phase = RulesScript.Phase.PAUSED
+	rules._random.state = data.rules_random.to_int()
+	_round_initial_extra = int(data.initial_extra)
+	extended.configure(power_up_manager)
+	extended.stamina = float(data.stamina); extended.apple_count = int(data.king_apples)
+	extended._random.state = data.extended_random.to_int()
+	_checkpoint_enabled_run = true
+	board_view.reset_visuals(rules)
+	_open_screen("shop")
+
+
+func _end_checkpoint() -> void:
+	if not _checkpoint_enabled_run or mode != "roguelike" or sandbox.active or run_checkpoint == null: return
+	_checkpoint_enabled_run = false
+	if not run_checkpoint.clear(): _checkpoint_error = run_checkpoint.error_message
+	_checkpoint_preview.clear()

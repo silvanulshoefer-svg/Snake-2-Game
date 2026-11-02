@@ -572,6 +572,7 @@ func test_paused_restart_resets_entire_run() -> void:
 	app._on_pause()
 	await _settle()
 	await _click(app, "restart")
+	if app._new_run_confirmation_pending: app.activate("confirm_new_run")
 	_expect_new_run(app)
 	await _dispose(app)
 
@@ -612,6 +613,7 @@ func test_game_over_restart_resets_entire_run() -> void:
 	_expect(app.menus.name_input == null and not app.menus.action_buttons.has("save"),
 		"Run apples must not offer the classic highscore name/save controls.")
 	await _click(app, "restart")
+	if app._new_run_confirmation_pending: app.activate("confirm_new_run")
 	_expect_new_run(app)
 	await _tree.create_timer(0.08).timeout
 	_expect(app.screen == "playing", "No old death callback may terminate the fresh run.")
@@ -643,6 +645,7 @@ func test_victory_restart_resets_entire_run() -> void:
 			await _next_round(app)
 	await _settle()
 	await _click(app, "restart")
+	if app._new_run_confirmation_pending: app.activate("confirm_new_run")
 	_expect_new_run(app)
 	await _dispose(app)
 

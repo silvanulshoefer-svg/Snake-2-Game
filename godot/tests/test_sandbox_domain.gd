@@ -390,7 +390,7 @@ func test_normal_shop_and_lifecycle_are_unchanged() -> void:
 			occupied += 1
 			_expect(not manager.purchase(shop.session_id, row.slot).ok, "regular zero wallet still cannot buy")
 	_expect(occupied == 3 and wallet.balance == 0, "no prices or affordability rules changed")
-	manager.close_shop(shop.session_id)
+	manager.close_shop(manager.shop_snapshot().session_id)
 	manager.on_round_started(5)
 	manager.on_round_started(2)
 	_expect(manager._started_round == 5, "regular lifecycle remains monotonic")

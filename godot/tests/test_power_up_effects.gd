@@ -47,7 +47,7 @@ func buy(manager, wallet, id: String) -> Dictionary:
 	for offer in shop.offers:
 		if offer.get("id", "") == id:
 			result = manager.purchase(shop.session_id, offer.slot)
-	manager.close_shop(shop.session_id)
+	manager.close_shop(manager.shop_snapshot().session_id)
 	return result
 
 func _level(id: String, level: int):
@@ -162,7 +162,7 @@ func test_shop_freezes_cooldown() -> void:
 	var shop: Dictionary = manager.open_shop(4, _wallet())
 	manager.advance_gameplay(100.0)
 	_expect(manager.ability_snapshot().shield_recharge == 16.0, "shop does not advance cooldown")
-	manager.close_shop(shop.session_id)
+	manager.close_shop(manager.shop_snapshot().session_id)
 	manager.advance_gameplay(16.0)
 	_expect(manager.ability_snapshot().shield_charges == 1, "resumes afterwards")
 

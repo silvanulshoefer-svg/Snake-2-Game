@@ -649,7 +649,7 @@ func test_actual_shop_freezes_dynamic_price_and_debits_it_once() -> void:
 	app.activate("shop_buy:%d:0" % shop.session_id)
 	app.activate("shop_buy:%d:0" % shop.session_id)
 	_expect(app.round_manager.wallet.balance == 0 and app.round_manager.wallet.total_collected == 16, "displayed sixteen is debited once through the existing wallet")
-	_expect(app.power_up_manager.owned_snapshot()[0].level == 1 and app.context().shop.offers[0].purchased, "the four-level epic resource uses the existing successful-purchase path")
+	_expect(app.power_up_manager.owned_snapshot()[0].level == 1 and app.context().shop.offers[0].upgrade_level == 2 and not app.context().shop.offers[0].purchased, "the four-level epic resource uses the existing successful-purchase path")
 	await _dispose(app)
 
 

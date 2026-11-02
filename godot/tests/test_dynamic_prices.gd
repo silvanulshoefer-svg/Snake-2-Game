@@ -127,12 +127,12 @@ func test_purchased_card_keeps_original_quote() -> void:
 	var manager = Manager.new(59)
 	manager.register_definition(load("res://resources/powerups/burrow.tres"))
 	var shop: Dictionary = manager.open_shop(1, _wallet())
-	var before: Dictionary = shop.offers[0]
+	var before: Dictionary = shop.offers[0].duplicate(true)
 	manager.purchase(shop.session_id, 0)
 	var after: Dictionary = manager.shop_snapshot().offers[0]
-	_expect(after.level == 1 and after.purchased, "ownership updates immediately")
-	for field in ["base_price", "price", "upgrade_level", "upcoming_round", "description"]:
-		_expect(after[field] == before[field], "purchased quote retains its original " + field)
+	_expect(after.level == 1 and not after.purchased and after.upgrade_level == 2, "last card triggers a new upgrade offer")
+	_expect(after.base_price == 14 and after.price == Prices.for_round(14,2) and after.upcoming_round == 2, "automatic replacement keeps the same shop round and scales the new level's base price")
+	_expect(before.base_price == 10 and before.price == 11 and before.upgrade_level == 1, "detached original purchase quote is preserved")
 
 
 func test_snapshot_changes_cannot_edit_the_quote() -> void:
@@ -152,7 +152,7 @@ func test_later_visit_recalculates_new_upgrade() -> void:
 	var wallet = _wallet()
 	var early: Dictionary = manager.open_shop(1, wallet)
 	manager.purchase(early.session_id, 0)
-	manager.close_shop(early.session_id)
+	manager.close_shop(manager.shop_snapshot().session_id)
 	var later: Dictionary = manager.open_shop(14, wallet)
 	_expect(later.offers[0].upgrade_level == 2 and later.offers[0].base_price == 14 and later.offers[0].price == 22 and later.offers[0].upcoming_round == 15, "next visit computes its own upcoming-round quote for the next level")
 	_expect(not manager.purchase(early.session_id, 0).ok, "old quote cannot buy in the new visit")
@@ -163,7 +163,7 @@ func test_prices_never_change_previous_wallet_transactions() -> void:
 	var wallet = _wallet()
 	var first: Dictionary = manager.open_shop(1, wallet)
 	manager.purchase(first.session_id, 0)
-	manager.close_shop(first.session_id)
+	manager.close_shop(manager.shop_snapshot().session_id)
 	var balance: int = wallet.balance
 	manager.open_shop(19, wallet)
 	_expect(wallet.balance == balance and manager.owned_snapshot()[0].level == 1, "opening a more expensive shop does not reprice previous purchases")
@@ -176,7 +176,7 @@ func test_luck_does_not_discount_prices() -> void:
 	for completed_round in range(1, 4):
 		var shop: Dictionary = luck_manager.open_shop(completed_round, wallet)
 		_expect(luck_manager.purchase(shop.session_id, 0).ok, "real Luck upgrade succeeds")
-		luck_manager.close_shop(shop.session_id)
+		luck_manager.close_shop(luck_manager.shop_snapshot().session_id)
 	luck_manager.register_definition(_fixture())
 	var lucky_shop: Dictionary = luck_manager.open_shop(4, wallet)
 	var plain_shop: Dictionary = _manager().open_shop(4, _wallet())
@@ -220,7 +220,7 @@ func test_burrow_epic_resource_and_four_upgrade_quotes() -> void:
 		_expect(offer.description.contains("Shift") and offer.description.contains(effect), "next-level description states activation and exact distance or duration")
 		_expect(offer.description.contains("2 Verwendungen" if level < 3 else "3 Verwendungen"), "next-level description states the round's full use budget")
 		_expect(manager.purchase(shop.session_id, 0).ok and manager.burrow_level() == level and manager.ability_snapshot().burrow_level == level, "one purchase advances exactly one level")
-		manager.close_shop(shop.session_id)
+		manager.close_shop(manager.shop_snapshot().session_id)
 	_expect(wallet.balance == 500 - 11 - 16 - 21 - 28, "all four exact final costs use the same existing wallet")
 
 
@@ -231,7 +231,7 @@ func test_burrow_max_level_is_excluded() -> void:
 	for round_number in range(1, 5):
 		var shop: Dictionary = manager.open_shop(round_number, wallet)
 		manager.purchase(shop.session_id, 0)
-		manager.close_shop(shop.session_id)
+		manager.close_shop(manager.shop_snapshot().session_id)
 	var final_shop: Dictionary = manager.open_shop(5, wallet)
 	_expect(final_shop.empty and final_shop.offers.size() == 3 and final_shop.owned[0].level == 4, "maximal Graben disappears without duplicate or replacement offers")
 
@@ -242,7 +242,7 @@ func test_burrow_level_survives_rounds_and_resets_with_run() -> void:
 	_expect(manager.burrow_level() == 0, "not owned before purchase")
 	var shop: Dictionary = manager.open_shop(1, _wallet())
 	manager.purchase(shop.session_id, 0)
-	manager.close_shop(shop.session_id)
+	manager.close_shop(manager.shop_snapshot().session_id)
 	manager.on_round_started(2)
 	manager.on_round_ended(2)
 	manager.on_round_started(3)

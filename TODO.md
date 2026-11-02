@@ -1,5 +1,56 @@
 # Aufgaben und Checklisten – Snake
 
+## Git-Veröffentlichung Run-Checkpoints und Shop-Erneuerung – 02.11.2026
+
+### GIT-23 – Freigegebenen Performance-/Checkpointstand veröffentlichen
+
+- **Beschreibung:** Nutzerauftrag «commit push and merge» ausführen; allgemeine menschliche Freigabe gemäss AGENTS, keine konkreten menschlichen Testmethoden genannt.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Git-Ausführung durch Codex.
+- **Status:** In Bearbeitung.
+- **Abschlusskriterien:** Commit, Push, normaler Merge nach main, synchroner sauberer Git-Stand; keine Geheimnisse, Laufzeiten oder Testartefakte veröffentlichen.
+- **Tests / Probleme:** Vorhandene finale Prüfungen248/0, native23/0, Last18/0 und Prozesswechsel5/0; Gesamtlauf1893/2 mit anschliessend korrigierten und gezielt nachgeprüften Shop-Erwartungen. Keine neuen umfangreichen Tests. Fehlende Git-Konfiguration aus geprüfter erhaltener Kopie wiederhergestellt; drei ungültige Referenzkopien reversibel in .artifacts gesichert. Ursache unbekannt. Remote-main entspricht Basis10352ef.
+- **GitHub Issue:** Keiner verknüpft.
+
+
+## Performance, automatische Shop-Erneuerung und Run-Checkpoints – 02.11.2026
+
+### RUN-01 – Gemessene Performanceengpässe gezielt optimieren
+
+- **Beschreibung:** CPU-/Frametimes mit langen Schlangen und mehreren Effekten vergleichen; unnötige Arrayvergleiche, vollständige HUD-Snapshots und lineare Belegungssuchen reduzieren. Keine Tempo-/KI-/Effektreduktion.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Codex-Analyse und Umsetzung.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Reproduzierbare Messung vorher/nachher mit Grenzen; bestehende Bewegungs-, Kollisions-, Welt-, Boss- und Power-up-Tests erhalten; keine pauschale FPS-Zusage.
+- **Tests / Probleme:** Basismessung120/400 Segmente durchgeführt; Arrayvergleich innerhalb Segmentschleife als quadratischer Pfad erkannt. Finaler Fokus248/0, native Last18/0 und gepaarte Benchmarks je7/0; letzte Probe rund24/45 % kürzere Framezeiten, starke Messschwankung und verbleibende Spitzen offen ausgewiesen. Geometrie/Breiten exakt mit Originalformeln verglichen; keine allgemeine FPS-Zusage. Details in godot/TESTING.md; Zielgeräte-/Langzeitbeurteilung RUN-04 offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### RUN-02 – Kostenloses automatisches Erneuern leergekaufter Angebotssets
+
+- **Beschreibung:** Nach Kauf aller tatsächlich vorhandenen Karten genau ein neues Set mit aktuellem Glück, Preisen und Maximalstufenausschluss ziehen. Gratisstatus/Zähler des Schicksalswürfels unverändert; bei vollständigem Ausbau verständliche Abschlussanzeige.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Codex-Umsetzung und Tests.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Kein Zusatzabzug, keine Rundenauslösung, keine Duplikate/Endlosschleife; ein/zwei/drei Kandidaten und ausgeschöpfter Pool; neue Setgeneration lehnt alte Kaufaktionen ab; native Kaufprüfung.
+- **Tests / Probleme:** Gezielter gemeinsamer Fokus324/0 und native23/0; finale betroffene Regression248/0, Exit0. Gesamtlauf1893/2, beide veralteten Shopassertions korrigiert und gesamte Shop-App30/0 nachgeprüft. Keine aktuell offenen funktionalen Fehler. Alte Tests mit festem Angebotsset beziehungsweise alten Sitzungstokens wurden für ausdrücklich geänderte Mechanik angepasst.
+- **GitHub Issue:** Keiner verknüpft.
+
+### RUN-03 – Dauerhafte Shop-Checkpoints und Fortsetzen
+
+- **Beschreibung:** Versioniertes, validiertes JSON in user:// mit temporärer Datei, Sicherung und Prüfsumme; nur normale Roguelike-Shops speichern, Menüfortsetzung und Bestätigung vor neuem Run; Tod/Sieg löschen inklusive Sicherungen. SQLite-Highscores/Einstellungen unverändert.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Codex-Umsetzung und Tests.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Schwierigkeit, nächste Runde, Wallet/Statistik, vorhandene Besitz-/Ladungs-/Upgradezustände einschliesslich Phönix, Schlangen-/Wachstumsdaten, Kingzähler/Ausdauer, Angebote und RNG sowie Rerollzähler exakt wiederherstellen. Laufende Runde/Sandbox/Classic überschreiben nicht; Korruption/Versionen sauber behandeln; echte Menü-/Ladeprüfung.
+- **Tests / Probleme:** Neue Checkpoint-/Automatikprüfungen61/0, gemeinsamer Domänenfokus324/0; native23/0 mit Neuinitialisierung und fünf Bildern. Final64 Checkpoint-/Automatikprüfungen plus übriger Fokus248/0, native23/0, echter Prozesswechsel2/0+3/0, Exit0. Gesamtlauf und nachgeprüfte alte Erwartungen in godot/TESTING.md; kein einzelner komplett grüner Gesamtlauf nach allen Optimierungen behauptet. Menschliche Langzeit-/Hardkill-/Geräteprüfungen RUN-04 offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### RUN-04 – Menschliche Langzeitbeurteilung
+
+- **Beschreibung:** Flüssigkeit auf eigenen Geräten/Auflösungen, längere echte Runs und Fortsetzen nach unerwartetem Prozessende beurteilen.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet.
+- **Status:** Geplant.
+- **Abschlusskriterien:** Tatsächliche Rückmeldung dokumentieren; keine unbekannten Geräte/Personen oder Hardwaregarantien behaupten.
+- **Tests / Probleme:** Allgemeine Nutzerfreigabe durch «commit push and merge» am02.11.2026. Konkrete Geräte-/Langzeit-/Hardkill-Prüfungen nicht genannt; diese bleiben offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+
 ## Git-Veröffentlichung Glück und Schicksalswürfel – 02.11.2026
 
 ### GIT-22 – Commit, Push und Merge des freigegebenen Shopstands

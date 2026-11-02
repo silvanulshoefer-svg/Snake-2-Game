@@ -51,7 +51,7 @@ func shop_upgrades() -> void:
 			var offer: Dictionary = shop.offers[0]
 			expect(offer.price==ceili(offer.base_price*(1+0.04*level)),"upcoming round quote")
 			expect(m.purchase(shop.session_id,0).ok and m.ability_level(id)==level,"actual upgrade")
-			m.close_shop(shop.session_id)
+			m.close_shop(m.shop_snapshot().session_id)
 		var next: Dictionary = m.open_shop(maximum+1,wallet)
 		for offer in next.offers: expect(not offer.has("id"),"maxed excluded")
 func sprint_levels() -> void:

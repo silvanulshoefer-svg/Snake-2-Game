@@ -375,6 +375,7 @@ func test_restart_clears_prior_attack_and_run_currency() -> void:
 	_actor_fixture(app, "explosion", Vector2i(2, 2))
 	app._on_pause()
 	app.activate("restart")
+	if app._new_run_confirmation_pending: app.activate("confirm_new_run")
 	_expect(app.round_manager.round_number == 1 and app.round_manager.wallet.balance == 0, "Restart must create a new run rather than retain old currency.")
 	_expect(app.enemy_director.snapshot().enemy_id == "mine" and app.enemy_director.snapshot().danger_cells.is_empty(), "Restart must remove an old explosion and announce the round-one actor.")
 	await _dispose(app)
