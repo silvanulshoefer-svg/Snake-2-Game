@@ -175,12 +175,12 @@ Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ur
 
 ### GIT-18 – Startreparatur dokumentieren und veröffentlichen
 
-- [ ] **Status:** In Bearbeitung
+- [x] **Status:** Abgeschlossen
 - **Beschreibung:** Nutzerfreigabe und verifizierte Wiederherstellung der Startdateien dokumentieren, committen, pushen und nach main mergen.
 - **Priorität:** Nicht festgelegt.
 - **Zuständige Person:** Nicht zugeordnet; Gitprüfung, Ausführung und Dokumentation durch Codex.
 - **Abschlusskriterien:** Ausschliesslich den aktuellen geprüften Unterschied veröffentlichen; keine bestehenden Inhalte verlieren. PR-Head und Mergefähigkeit prüfen, normal mergen, lokalen main und Remote-Synchronität sowie sauberen Arbeitsbaum nachweisen.
-- **Tests / Probleme / nächster Schritt:** Vorhandene Reparaturbelege: 152 Funktionstests und 104 native Kontrollen erfolgreich, elf gerenderte Bilder. Keine neuen umfangreichen Tests oder Codeänderungen. Der vorgefundene Index entspricht exakt dem veröffentlichten 9895e88; die falsche lokale Referenz main 2 wurde nach Prüfung auf main zurückbenannt. Damit verschwinden die scheinbaren 99 neuen Änderungen ohne Reset oder Datenverlust. Die fünf wiederhergestellten Dateien waren bereits korrekt versioniert; neuer Unterschied nur TODO.md, JOURNAL.md und godot/TESTING.md. Branch fix/startup-file-restoration, Commit/Push/PR/Merge folgen jetzt.
+- **Tests / Probleme / nächster Schritt:** Drei Reparatur-/Freigabedokumentationen als ffac69494e413c44d0d5d936b8c0a809640c8fa3 committet und gepusht. [PR #21](https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/21) nach Head-/Basis-/Mergefähigkeitsprüfung normal gemergt: a8cb86484e3fccfee01b5210246d6b929b0ba2b8. Lokaler main per Fast-forward aktualisiert; kompletter Mergeinhalt identisch zum Featurecommit, Arbeitsbaum sauber und HEAD gleich origin/main vor diesem Ergebnisnachtrag. Alle 373 übrigen Dateien nach Git-Zeilenendenvergleich unverändert, kein neuer Produkt-/Testcode. Vorhandene 152 Funktionstests und 104 native Kontrollen erfolgreich; keine umfangreichen neuen Tests. GitHub meldet leere Status-/PR-Workflowlisten, kein CI-Erfolg behauptet. Reiner Ergebnisnachtrag in TODO/JOURNAL separat committen und pushen; danach finalen Gitstatus und Remote-Synchronität prüfen.
 - **GitHub Issue:** Keiner verknüpft.
 
 ### GIT-17 – Sandbox und Testmodus veröffentlichen
