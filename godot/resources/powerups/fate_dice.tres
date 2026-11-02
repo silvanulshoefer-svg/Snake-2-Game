@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SnakePowerUpDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_definition.gd" id="1"]
+
+[ext_resource type="Texture2D" path="res://assets/powerups/fate_dice.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"fate_dice"
+display_name = "Schicksalswürfel"
+description = "Pro Shopbesuch einmal gratis Angebote neu laden. Weitere Rerolls kosten je nach Stufe 5, 3 oder 1 Apfel."
+icon = ExtResource("2")
+rarity = "epic"
+price = 10
+max_level = 3
+permanent = true
+consumable = false
+icon_glyph = "⚄"
+level_prices = Array[int]([10, 14, 19])
+level_descriptions = PackedStringArray("Einmal pro Shop gratis neu laden. Jeder weitere Reroll: 5 Äpfel.", "Einmal pro Shop gratis neu laden. Jeder weitere Reroll: 3 Äpfel.", "Einmal pro Shop gratis neu laden. Jeder weitere Reroll: 1 Apfel.")

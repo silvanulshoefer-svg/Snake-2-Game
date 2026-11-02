@@ -12,6 +12,8 @@ const AppleIcon = preload("res://scripts/ui/apple_counter_icon.gd")
 
 var cards: Array[Control] = []
 var next_button: Button
+var reroll_button: Button
+var _offer_generation: int = -1
 var action_buttons: Dictionary = {}
 var focus_controls: Array[Control] = []
 var data: Dictionary = {}
@@ -89,6 +91,14 @@ func _ready() -> void:
 		if not closing:
 			action_requested.emit("next_round"))
 	add_child(next_button)
+	reroll_button = AnimatedButton.new()
+	reroll_button.name = "ShopReroll"
+	reroll_button.add_theme_font_size_override("font_size", 13)
+	reroll_button.tooltip_text = "Angebote neu laden – Schicksalswürfel"
+	reroll_button.pressed.connect(func() -> void:
+		if not closing and not reroll_button.disabled:
+			action_requested.emit("shop_reroll:%d" % int(data.get("shop", {}).get("session_id", 0))))
+	add_child(reroll_button)
 	_retained_hint = _label("Dein Guthaben bleibt erhalten.", 13, Design.MUTED)
 	_retained_hint.name = "ShopSavedApplesPreview"
 	_retained_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -122,7 +132,7 @@ func update_shop(context: Dictionary) -> void:
 	var world: Dictionary = Catalog.background(str(data.get("background_id", "classic")))
 	_accent = world.get("accent", Design.CYAN)
 	_round_label.text = "RUNDE %02d ABGESCHLOSSEN" % int(snapshot.get("completed_round", data.get("round_number", 1)))
-	_wallet_value.text = str(int(snapshot.get("balance", data.get("balance", 0))))
+	_wallet_value.text = "∞" if bool(snapshot.get("unlimited_balance", false)) else str(int(snapshot.get("balance", data.get("balance", 0))))
 	_wallet_value.tooltip_text = _wallet_value.text + " Äpfel"
 	_retained_hint.text = "Dein Guthaben bleibt erhalten."
 	if str(data.get("difficulty", "normal")) == "extreme":
@@ -145,6 +155,7 @@ func update_shop(context: Dictionary) -> void:
 	for index in range(3):
 		var offer: Dictionary = offers[index] if index < offers.size() and offers[index] is Dictionary else {}
 		cards[index].update_offer(offer, index)
+		cards[index].visible = offer.has("id") or not bool(snapshot.get("reroll", {}).get("visible", false))
 		var identifier: String = "shop_buy:%d:%d" % [int(snapshot.get("session_id", 0)), index]
 		cards[index].buy_button.name = "ShopBuy%d" % index
 		action_buttons[identifier] = cards[index].buy_button
@@ -155,6 +166,19 @@ func update_shop(context: Dictionary) -> void:
 	_owned_caption.text = "DEINE POWER-UPS  ·  %d" % owned.size()
 	_owned_empty.visible = owned.is_empty()
 	_owned_scroll.visible = not owned.is_empty()
+	var reroll: Dictionary = snapshot.get("reroll", {})
+	reroll_button.visible = bool(reroll.get("visible", false))
+	reroll_button.disabled = closing or not bool(reroll.get("can_reroll", false))
+	var cost: int = int(reroll.get("cost", 0))
+	reroll_button.text = "Gratis neu laden" if cost == 0 else "Neu laden – %d %s" % [cost, "Apfel" if cost == 1 else "Äpfel"]
+	if reroll_button.visible:
+		action_buttons["shop_reroll:%d" % int(snapshot.get("session_id", 0))] = reroll_button
+		if not reroll_button.disabled: focus_controls.append(reroll_button)
+		_offers_hint.text = "SCHICKSALSWÜRFEL · ANGEBOTE NEU LADEN"
+	next_button.text = "Zurück zur Sandbox" if bool(snapshot.get("sandbox_shop", false)) else "Nächste Runde  →"
+	var generation: int = int(snapshot.get("session_id", 0))
+	if _offer_generation >= 0 and generation != _offer_generation: play_entry()
+	_offer_generation = generation
 	action_buttons["next_round"] = next_button
 	next_button.disabled = closing
 	if not closing:
@@ -212,6 +236,7 @@ func play_close(callback: Callable) -> bool:
 	for card in cards:
 		card.set_closing(true)
 	next_button.disabled = true
+	reroll_button.disabled = true
 	next_button.focus_mode = Control.FOCUS_NONE
 	focus_controls.clear()
 	_close_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
@@ -251,7 +276,11 @@ func _layout() -> void:
 	_place(_owned_scroll, Rect2(x + 14, owned_y + 31, width - 28, 46))
 	var actions_y: float = size.y - 80.0
 	_place(next_button, Rect2(x + width - 246, actions_y, 246, 47))
-	_place(_retained_hint, Rect2(x, actions_y, width - 270, 47))
+	_place(reroll_button, Rect2(x, actions_y, minf(230, width - 260), 47))
+	if reroll_button.visible:
+		_place(_retained_hint, Rect2(x + 242, actions_y, maxf(0, width - 510), 47))
+	else:
+		_place(_retained_hint, Rect2(x, actions_y, width - 270, 47))
 	_place(_footer, Rect2(x, size.y - 28, width, 22))
 	queue_redraw()
 

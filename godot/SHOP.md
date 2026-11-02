@@ -1,4 +1,23 @@
-# Roguelike-Shop: 21 Power-ups und dynamische Preise
+# Roguelike-Shop: 22 Power-ups und dynamische Preise
+
+## Schicksalswürfel – 02.11.2026
+
+`fate_dice` ergänzt den Katalog auf22: episch, permanent passiv, drei Stufen, Grundpreise10/14/19 Äpfel. Kauf und Upgrade nutzen unverändert die4-%-Preisformel der kommenden Runde. Neues eigenes SVG aus Pfaden/Kreisen, durch Codex erstellt; keine fremde Vorlage/Assets oder neue Abhängigkeiten.
+
+| Besitzstufe | Erster Reroll je Besuch | Jeder weitere Reroll |
+| --- | ---: | ---: |
+| 1 | Gratis | 5 Äpfel |
+| 2 | Gratis | 3 Äpfel |
+| 3 | Gratis | 1 Apfel |
+
+Die Reroll-Kosten bleiben konstant und unterliegen keiner Rundenskalierung. `PowerUpManager.reroll(session_id)` prüft Besitz, aktive Sitzung, kaufbare Kandidaten und Guthaben vor Abbuchung/Zufallsverbrauch. `open_shop()` und Reroll verwenden dieselbe `_generate_offers()`-Ziehung: aktuelle Glückverteilung pro Platz, proportionaler Fallback, maximale Stufen ausgeschlossen, keine doppelten IDs im Set. Derselbe Gegenstand darf in einem folgenden Set erneut erscheinen; Besitz und Upgrades bleiben erhalten. Weniger als drei Kandidaten: nur vorhandene Karten sichtbar, leere Slots bleiben im sicheren Snapshot. Keine Kandidaten: Reroll deaktiviert und kein Geldabzug.
+
+Ein eigener besuchslokaler Zähler wird nur beim Öffnen zurückgesetzt. Kauf schaltet den Button sofort frei, Upgrade ändert sofort die Folgekosten, ohne verbrauchten Gratis-Reroll zu erneuern. Ein erfolgreicher Reroll ersetzt alle Karten und erhöht die monotone Angebots-Sitzungsnummer: verzögerte Kauf-/Rerollaktionen des alten Sets werden abgelehnt. Ohne Reroll bleiben Karten/Preiszitate erhalten. Button zeigt vorab Gratis beziehungsweise5/3/1 Äpfel, ist bei Geldmangel deaktiviert und nutzt die bestehende Tastaturfokusschleife. Die vorhandene abbrechbare Karten-Revealanimation läuft erneut; kein eigener überlagernder Tweenstapel.
+
+Sandbox: im Tab **Power-ups** Schicksalswürfel aufStufe1–3 setzen. **Testshop · 30 Äpfel** testet echte Abbuchungen/Geldmangel; **Testshop · ∞ Äpfel** testet unbegrenzte Wiederholungen. Beide verwenden denselben Shop/Manager und denselben Gratiszähler, aber eine getrennte Testwallet. Unbegrenzte Käufe verändern weder Runwährung noch den Gratiszähler. Rückkehr über **Zurück zur Sandbox**, ohne neue Runde; erneutes Öffnen ist ein neuer Besuch. Katalog bleibt unbegrenzt und direkt bedienbar. Die Preisreferenz entspricht der nächsten Runde; Sandbox20 verwendet dafür die letzte Shopreferenz nachRunde19.
+
+Prüfungen und Grenzen: [TESTING](TESTING.md), DICE-01/02 in [TODO](../TODO.md). Frühere Abschnitte ohne Reroll sind durch diesen ausdrücklichen Folgeauftrag erweitert.
+
 
 ## Sieben weitere Fähigkeiten – 02.11.2026
 
@@ -21,7 +40,7 @@ Eigene SVG-Geometrie und prozedurale Effekte, keine fremden Assets. Neue Flammen
 
 ## Galaktische permanente Passive – 02.11.2026
 
-`cosmic_suction` (Kosmischer Sog) und `unstoppable` (Unaufhaltsam) sind normale registrierte Definitionen mit eigenen SVG-Symbolen, je einer Stufe und Grundpreis 25. Die spätere mehrfach konkrete Preisvorgabe des Auftrags hat Vorrang vor der abweichenden Tabelle mit 15. Vorhandene `PowerUpRarities` und `DynamicPrices` bleiben unverändert: 5/10000 Grundgewicht für die Seltenheitsstufe insgesamt, Glück Stufe 2/3 weiterhin 10/12; vorhandene Gewichtung und Fallbacks bei ausgeschöpften Seltenheiten gelten. Nach Besitz nicht mehr angeboten. Keine Aktivierung, Ladungen, Laufzeit oder Abklingzeit; alter Sieben-Plätze-Hotkeyvertrag bleibt bestehen.
+`cosmic_suction` (Kosmischer Sog) und `unstoppable` (Unaufhaltsam) sind normale registrierte Definitionen mit eigenen SVG-Symbolen, je einer Stufe und Grundpreis 25. Die spätere mehrfach konkrete Preisvorgabe des Auftrags hat Vorrang vor der abweichenden Tabelle mit 15. Vorhandene `PowerUpRarities` und `DynamicPrices` bleiben unverändert: 5/10000 Grundgewicht für die Seltenheitsstufe insgesamt, Glück Stufe1/2/3 seit02.11.2026 mit5/10/20 Galaktisch-Tickets; vorhandene Gewichtung und Fallbacks bei ausgeschöpften Seltenheiten gelten. Nach Besitz nicht mehr angeboten. Keine Aktivierung, Ladungen, Laufzeit oder Abklingzeit; alter Sieben-Plätze-Hotkeyvertrag bleibt bestehen.
 
 Sog verwendet die bestehende reguläre Apfelreservierung sowie die im Rules-Modell integrierten zusätzlichen echten Äpfel mit eindeutigen IDs und separaten Flugreservierungen; keine zweite Währung. Sofortige Reservierung über das ganze Brett, sichtbare schnelle Verfolgung des bewegten Kopfes, bei Ankunft bestehende normale/goldene Belohnung 1/5 und Wachstum. Danach wird der nächste echte Apfel reserviert, ohne rekursives Einsammeln im selben Aufruf. Fake-Äpfel unberührt; Magnet und Geist können keinen bereits reservierten Apfel nochmals belohnen. Sog funktioniert auch unterirdisch und bei Bossen.
 
@@ -54,7 +73,7 @@ Die Tabelle nennt **Grundpreise**. Die Karten zeigen den für die anstehende Run
 | --- | --- | --- | --- | --- | --- |
 | Schutzschild | Selten/Blau | 6Äpfel: ein Gegnertreffer | 8Äpfel: zusätzlich Selbstkontakt | 12Äpfel: zusätzlich Regeneration20s | — |
 | Wandportal | Gewöhnlich/Grau | 5Äpfel: eine Ladung | 6Äpfel: setzt Restladungen auf zwei | 11Äpfel: unbegrenzt | — |
-| Glück | Selten/Blau | 7Äpfel: 10%Goldchance | 9Äpfel: weiterhin10%, besserer nächster Shop | 16Äpfel: 20%, höhere Shopstufen nochmals+20% | — |
+| Glück | Selten/Blau | 7Äpfel: 10%Goldchance, besserer Shop | 9Äpfel: weiterhin10%, noch bessere Shopchancen | 16Äpfel: 20%, stärkste Shopverteilung | — |
 | Apfelmagnet | Gewöhnlich/Grau | 4 Äpfel: Radius 1 | 6 Äpfel: Radius 2 | 10 Äpfel: Radius 3 und +2 Prozentpunkte Goldchance | — |
 | Graben | Episch/Violett | 10 Äpfel: 3 Rasterfelder, 2 Verwendungen | 14 Äpfel: 5 Rasterfelder, 2 Verwendungen | 18 Äpfel: 8 Rasterfelder, 3 Verwendungen | 24 Äpfel: 5 Sekunden, 3 Verwendungen |
 | Frostwelle | Selten/Blau | 7 Äpfel: Radius 4, Frost 2 s | 10 Äpfel: Radius 6, Frost 3 s | 14 Äpfel: Radius 8, Frost 4 s | — |
@@ -193,17 +212,22 @@ Die zentralen Konstanten ergeben 10000 Tickets und exakt 100 %. Ein gleichvertei
 
 Fehlt eine geeignete Definition der gewürfelten Seltenheit, erfolgt ein zweiter gewichteter Wurf ausschliesslich über verfügbare Seltenheiten mit den relativen Gewichten des beim Generieren gültigen Glückprofils. Das verändert die gespeicherten Grundgewichte nicht. Bei lückenhaftem Pool sind die tatsächlich sichtbaren Anteile deshalb bedingt auf verfügbare Definitionen. Nach Auswahl wird die ID für diesen Besuch entfernt; drei Plätze können keine Duplikate enthalten. Bei weniger als drei geeigneten Definitionen bleiben restliche Plätze leer. Ein vollständig leerer Pool ist ein regulärer Zustand.
 
-### Shopchancen mit Glück
+### Shopchancen mit Glück – Anpassung02.11.2026
 
-| Seltenheit | Glück0/1 | Glück2 | Glück3 |
-| --- | ---: | ---: | ---: |
-| Gewöhnlich | 54,95% | 40,9% | 29,08% |
-| Selten | 30% | 35% | 42% |
-| Episch | 12% | 18% | 21,6% |
-| Legendär | 3% | 6% | 7,2% |
-| Galaktisch | 0,05% | 0,1% | 0,12% |
+| Seltenheit | Ohne Glück | Stufe1 | Stufe2 | Stufe3 |
+| --- | ---: | ---: | ---: | ---: |
+| Gewöhnlich | 54,95 % | 47,95 % | 40,90 % | 30,80 % |
+| Selten | 30 % | 32,50 % | 35 % | 38 % |
+| Episch | 12 % | 15 % | 18 % | 23 % |
+| Legendär | 3 % | 4,50 % | 6 % | 8 % |
+| Galaktisch | 0,05 % | 0,05 % | 0,10 % | 0,20 % |
+| Total | 100 % | 100 % | 100 % | 100 % |
 
-Jede Spalte umfasst genau 10000 Tickets beziehungsweise 100 %. Stufe 3 multipliziert alle vier höheren Stufe-2-Gewichte mit 1,2; Gewöhnlich erhält den Rest. Der Nutzer hat diese Auslegung des Zusatzes «nochmal um 1/5» ausdrücklich bestätigt: «Ja, zusätzliche 20 % verwenden». Die Gewichte sind zentral konfiguriert und durch die neuen Preise unverändert. Nur neu generierte Besuche verwenden den dann aktuellen Besitz; ein Kauf würfelt bestehende Angebote nicht neu. Der aktuelle Pool hat Produkte aller fünf Seltenheiten, einschliesslich der drei galaktischen Dauerfähigkeiten. Der bestehende relative Fallback berücksichtigt verfügbare Seltenheiten; die sichtbaren Kartenanteile sind deshalb nicht identisch mit einer Tabelle, für die alle fünf Seltenheiten verfügbar wären.
+Jede Stufe verbessert seltenere Angebote. Stufe1 lässt den galaktischen Anteil ausdrücklich bei0,05 %, erhöht aber Selten/Episch/Legendär; kein künstlicher Galaktisch-Ausschluss. Alle Profile umfassen exakt10000 Integer-Tickets. Die frühere bestätigte Stufe3-Interpretation mit zusätzlichen20 % auf höhere Stufe2-Gewichte ist durch diesen ausdrücklichen Folgeauftrag ersetzt; historische Aussagen bleiben im Journal erhalten. Goldchancen10/10/20 % und Grundpreise7/9/16 bleiben unverändert, ebenso der zusätzliche Magnetbonus.
+
+Die aktuelle Besitzstufe wird beim Erzeugen eines Besuchs gelesen; jeder der drei Plätze würfelt individuell mit diesem Profil. Beim Kauf/Upgrade ändert sich die zentrale Konfiguration sofort, bereits erzeugte Karten und Preise werden jedoch nicht neu gewürfelt. Alle danach erzeugten Angebote verwenden den neuen Besitz. Maximierte Produkte und bereits ausgewählte IDs bleiben ausgeschlossen. Fehlt eine kaufbare Seltenheit, gilt ihr bedingtes relatives Gewicht unter den noch verfügbaren Seltenheiten: `Gewicht / Summe verfügbarer Gewichte`; zusammen immer100 %. Die bestehende zweistufige Zufallsauswahl realisiert diese Verteilung unverändert. Bei weniger als drei Produkten bleiben Plätze leer, ohne verfügbares Produkt keine Ziehung. Rerolls nur mit Schicksalswürfel wie oben beschrieben; keine Seltenheitsbegrenzungen oder geänderten Kaufpreisregeln.
+
+Der Produktionspool enthält Produkte aller fünf Seltenheiten. Sind alle verfügbar, gelten die Tabellenwerte pro Platz. Die Sandbox verwendet weiterhin den direkten vollständigen Katalog und erzeugt keine Zufallsangebote; gesetzter Glückbesitz liefert dasselbe zentrale Profil ohne Sonderverteilung.
 
 ## Definitionen und Erweiterung
 

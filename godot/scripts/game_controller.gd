@@ -491,12 +491,22 @@ func _open_shop() -> void:
 	_open_screen("shop")
 
 func _buy_shop_offer(session_id: int, slot: int) -> void:
-	if screen != "shop" or mode != "roguelike" or _shop_closing:
+	if screen != "shop" or mode not in ["roguelike", "sandbox"] or _shop_closing:
 		return
 	power_up_manager.purchase(session_id, slot)
 	menus.update_shop_context(context())
 
+func _reroll_shop(session_id: int) -> void:
+	if screen != "shop" or mode not in ["roguelike", "sandbox"] or _shop_closing: return
+	power_up_manager.reroll(session_id)
+	menus.update_shop_context(context())
+
+
 func _leave_shop() -> void:
+	if screen == "shop" and sandbox.active and not _shop_closing:
+		power_up_manager.close_shop(int(power_up_manager.shop_snapshot().session_id))
+		_open_screen("sandbox_menu", true)
+		return
 	if screen != "shop" or mode != "roguelike" or _shop_closing or round_manager.state != RoundManagerScript.State.ROUND_COMPLETE:
 		return
 	var session: Dictionary = power_up_manager.shop_snapshot()
@@ -573,6 +583,9 @@ func activate(action: String) -> void:
 		"shop":
 			if action == "next_round":
 				_leave_shop()
+			elif action.begins_with("shop_reroll:"):
+				var parts: PackedStringArray = action.split(":")
+				if parts.size() == 2 and parts[1].is_valid_int(): _reroll_shop(int(parts[1]))
 			elif action.begins_with("shop_buy:"):
 				var parts: PackedStringArray = action.split(":")
 				if parts.size() == 3 and parts[1].is_valid_int() and parts[2].is_valid_int():
@@ -1578,6 +1591,11 @@ func _handle_sandbox_action(action: String) -> void:
 			_start_sandbox_round(maxi(1, round_manager.round_number - 1))
 			return
 	if screen != "sandbox_menu": return
+	if command in ["shop_test", "shop_unlimited"]:
+		power_up_manager.open_sandbox_shop(clampi(round_manager.round_number, 1, 19), 30 if command == "shop_test" else -1)
+		_shop_closing = false
+		_open_screen("shop", true)
+		return
 	match command:
 		"immortal": sandbox.set_immortal(not sandbox.immortal)
 		"difficulty":

@@ -5,10 +5,10 @@ extends RefCounted
 
 const ORDER: Array[String] = ["common", "rare", "epic", "legendary", "galactic"]
 const WEIGHTS := {"common": 5495, "rare": 3000, "epic": 1200, "legendary": 300, "galactic": 5}
+const LUCK_ONE_WEIGHTS := {"common": 4795, "rare": 3250, "epic": 1500, "legendary": 450, "galactic": 5}
 const LUCK_TWO_WEIGHTS := {"common": 4090, "rare": 3500, "epic": 1800, "legendary": 600, "galactic": 10}
-# Level three raises each improved higher tier by one fifth; common is the
-# remainder. Integer tickets keep all profiles at exactly 100 percent.
-const LUCK_THREE_WEIGHTS := {"common": 2908, "rare": 4200, "epic": 2160, "legendary": 720, "galactic": 12}
+# Each owned level improves shop rarity. Integer tickets preserve exact totals.
+const LUCK_THREE_WEIGHTS := {"common": 3080, "rare": 3800, "epic": 2300, "legendary": 800, "galactic": 20}
 const LABELS := {"common": "Gewöhnlich", "rare": "Selten", "epic": "Episch", "legendary": "Legendär", "galactic": "Galaktisch"}
 const COLORS := {"common": Color("aeb8c7"), "rare": Color("579eff"),
 	"epic": Color("bd80ff"), "legendary": Color("ffd36a"), "galactic": Color("57f5ed")}
@@ -22,7 +22,8 @@ static func is_valid(id: String) -> bool:
 static func weights_for_luck(luck_level: int = 0) -> Dictionary:
 	if luck_level >= 3:
 		return LUCK_THREE_WEIGHTS.duplicate()
-	return (LUCK_TWO_WEIGHTS if luck_level == 2 else WEIGHTS).duplicate()
+	if luck_level == 2: return LUCK_TWO_WEIGHTS.duplicate()
+	return (LUCK_ONE_WEIGHTS if luck_level == 1 else WEIGHTS).duplicate()
 
 
 static func configuration(luck_level: int = 0) -> Array[Dictionary]:

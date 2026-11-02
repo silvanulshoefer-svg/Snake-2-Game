@@ -1,8 +1,18 @@
 # Roadmap – Snake
 
+## Schicksalswürfel: ausdrücklich beschlossener Reroll – 02.11.2026
+
+Der neue Nutzerauftrag erweitert den bisher festen Shop um einen besitzabhängigen Reroll. Schicksalswürfel ist episch, passiv, maximalStufe3, Grundpreise10/14/19 mit vorhandener4-%-Steigerung. Erster Reroll je Besuch gratis, weitere konstant5/3/1 Äpfel, weder Rundenskalierung noch Preiszunahme für Rerolls. Aktueller Besitz/Glück und bestehende Ausschlüsse gelten bei jeder neuen Ziehung; Upgrades erstatten den Gratis-Reroll nicht. Sandbox behält den direkten Katalog und erhält einen ausdrücklich beauftragten Testshop mit getrennten30 beziehungsweise unbegrenzten Testäpfeln. DICE-01 erfasst Umsetzung/Prüfungen, DICE-02 offene menschliche Beurteilung. Frühere Aussagen ohne Reroll beschreiben den damaligen Umfang; kein weiterer Ausbau beauftragt. Allgemeine Nutzerfreigabe und Git-Veröffentlichungsauftrag vom02.11.2026 unter GIT-22.
+
+
 Stand der Bestandsprüfung: **2026-11-02**. Dies ist die langfristige Bereichsplanung von Robin und Silvan, keine Aufgabenliste zur selbstständigen Abarbeitung durch Codex. Konkrete Aufträge stehen in [TODO.md](TODO.md); der aktuelle Funktionsumfang und die Bedienung in [README.md](README.md). Nachweise: [JOURNAL.md](JOURNAL.md) und [TESTING.md](TESTING.md).
 
 Planung und Entwicklung werden getrennt beurteilt. `Noch nicht besprochen` bedeutet hier: kein konkreter Beschluss in den bekannten Unterlagen dokumentiert; über Gespräche ausserhalb von Codex liegen keine Angaben vor. `Festgelegt` bezieht sich ausschliesslich auf den bereits ausdrücklich beauftragten Umfang. `Abgeschlossen` bewertet nur diesen Umfang und die genannten Prüfungen, nicht alle denkbaren künftigen Arbeiten oder eine unbekannte menschliche Abnahme. Für neue Bereiche wird keine Funktion vorausgewählt.
+
+## Glück: Shopverbesserung auf jeder Stufe – 02.11.2026
+
+Ausdrücklicher Folgeauftrag ersetzt die bisherige Gleichstellung von Stufe0/1 und die bisherige Stufe3-Shopverteilung. Neue Profile je Angebot: Gewöhnlich54,95/47,95/40,90/30,80 %, Selten30/32,5/35/38 %, Episch12/15/18/23 %, Legendär3/4,5/6/8 %, Galaktisch0,05/0,05/0,1/0,2 % für Besitz0/1/2/3. Je100 %, drei feste Plätze, proportionaler Fallback bei ausgeschöpften Seltenheiten und bestehende Ausschlüsse ohne neue Begrenzungen. Preise7/9/16 und Goldchancen10/10/20 % unverändert; aktuelle Karten werden nicht nachträglich neu gewürfelt, folgende Generierungen verwenden sofort den neuen Besitz. LUCK-05 erfasst Umsetzung/Prüfung, LUCK-06 die konkrete Langzeitbeurteilung. Allgemeine Nutzerfreigabe und Git-Veröffentlichungsauftrag vom02.11.2026 unter GIT-22.
+
 
 ## Sieben weitere beschlossene Power-ups – 02.11.2026
 

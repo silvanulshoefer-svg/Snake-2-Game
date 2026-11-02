@@ -90,7 +90,7 @@ func test_all_regular_rounds_names_and_durations() -> void:
 func test_all_registered_products_grouped_with_maximums() -> void:
 	var menus = await _menus()
 	var view = menus.sandbox_view
-	_expect(view.product_controls.size() == 21 and view.rarity_groups.size() == 5, "Registry catalog includes twenty_one products and five rarity groups")
+	_expect(view.product_controls.size() == 22 and view.rarity_groups.size() == 5, "Registry catalog includes twenty_two products and five rarity groups")
 	for product in view.data.powerups:
 		var controls: Dictionary = view.product_controls[product.id]
 		_expect(controls.level.item_count == int(product.max_level) + 1, "Every real level plus disabled is selectable")

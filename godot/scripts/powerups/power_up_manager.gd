@@ -2,7 +2,7 @@ class_name SnakePowerUpManager
 extends RefCounted
 ## Run-local shop/inventory service. No Snake, enemy, rendering or storage access.
 ## Main explicitly registers approved Resources. Standalone managers
-## may keep an empty/custom registry. Shop slots never reroll or get replaced.
+## may keep an empty/custom registry. Only owned Fate Dice permits rerolling.
 
 const Definition = preload("res://scripts/powerups/power_up_definition.gd")
 const Rarities = preload("res://scripts/powerups/power_up_rarities.gd")
@@ -14,6 +14,8 @@ const OFFER_COUNT: int = 3
 const SHIELD := "shield"
 const PORTAL := "wall_portal"
 const LUCK := "luck"
+const FATE_DICE := "fate_dice"
+const REROLL_COSTS := [5, 3, 1]
 const MAGNET := "apple_magnet"
 const BURROW := "burrow"
 const MORE_IDS := ["sprint", "static_field", "apple_breeder", "fire_tail", "snake_king", "time_thief", "black_hole"]
@@ -47,6 +49,9 @@ var _started_round: int = 0
 var _ended_round: int = 0
 var _shield_grace: float = 0.0
 var _sandbox_enabled: bool = false
+var _sandbox_shop: bool = false
+var _sandbox_unlimited: bool = false
+var _rerolls_used: int = 0
 
 
 func _init(seed_value: int = -1) -> void:
@@ -81,7 +86,7 @@ func register_run_power_ups() -> void:
 		"res://resources/powerups/time_slow.tres", "res://resources/powerups/shock_wave.tres",
 		"res://resources/powerups/rewind.tres", "res://resources/powerups/phoenix.tres",
 		"res://resources/powerups/predator.tres", "res://resources/powerups/doppelganger.tres",
-		"res://resources/powerups/cosmic_suction.tres", "res://resources/powerups/unstoppable.tres", "res://resources/powerups/sprint.tres", "res://resources/powerups/static_field.tres", "res://resources/powerups/apple_breeder.tres", "res://resources/powerups/fire_tail.tres", "res://resources/powerups/snake_king.tres", "res://resources/powerups/time_thief.tres", "res://resources/powerups/black_hole.tres"]:
+		"res://resources/powerups/cosmic_suction.tres", "res://resources/powerups/unstoppable.tres", "res://resources/powerups/sprint.tres", "res://resources/powerups/static_field.tres", "res://resources/powerups/apple_breeder.tres", "res://resources/powerups/fire_tail.tres", "res://resources/powerups/snake_king.tres", "res://resources/powerups/time_thief.tres", "res://resources/powerups/black_hole.tres", "res://resources/powerups/fate_dice.tres"]:
 		register_definition(load(path))
 
 
@@ -96,6 +101,13 @@ func open_shop(completed_round: int, wallet) -> Dictionary:
 	_session_id += 1
 	_active = true
 	_visited_rounds[completed_round] = true
+	_rerolls_used = 0
+	_generate_offers()
+	_busy = false
+	return shop_snapshot()
+
+
+func _generate_offers() -> void:
 	_offers.clear()
 	var candidates: Array[String] = []
 	for id in registered_ids():
@@ -120,16 +132,71 @@ func open_shop(completed_round: int, wallet) -> Dictionary:
 		var definition = _definitions[selected]
 		var upgrade_level: int = mini(int(_owned.get(selected, {}).get("level", 0)) + 1, int(definition.max_level))
 		var base_price: int = definition.price_for_level(upgrade_level)
-		var upcoming_round: int = completed_round + 1
-		# Freeze the quoted upgrade and its charge for the complete shop visit,
+		var upcoming_round: int = _completed_round + 1
+		# Freeze the quoted upgrade and its charge for this offer set,
 		# including the purchased card. Ownership may advance, the quote may not.
 		_offers.append({"slot": slot, "id": selected, "purchased": false,
 			"base_price": base_price, "price": Prices.for_round(base_price, upcoming_round),
 			"upgrade_level": upgrade_level, "upcoming_round": upcoming_round,
 			"description": definition.description_for_level(upgrade_level)})
 		candidates.erase(selected)
+
+
+func open_sandbox_shop(completed_round: int, balance: int = -1) -> Dictionary:
+	if not _sandbox_enabled or _busy or _checking_requirement or _active or completed_round < 1 or completed_round > 19:
+		return shop_snapshot()
+	_busy = true
+	_wallet = Wallet.new()
+	_wallet.balance = maxi(0, balance)
+	_sandbox_shop = true
+	_sandbox_unlimited = balance < 0
+	_completed_round = completed_round
+	_session_id += 1
+	_active = true
+	_rerolls_used = 0
+	_generate_offers()
 	_busy = false
 	return shop_snapshot()
+
+
+func _shop_balance() -> int:
+	return 1000000000 if _sandbox_unlimited else (int(_wallet.balance) if _wallet != null else 0)
+
+
+func _spend_shop(amount: int) -> bool:
+	return _sandbox_unlimited or (_wallet != null and _wallet.try_spend(amount))
+
+
+func reroll_state() -> Dictionary:
+	var level: int = ability_level(FATE_DICE)
+	var cost: int = 0 if _rerolls_used == 0 else REROLL_COSTS[clampi(level, 1, 3) - 1]
+	var available: bool = false
+	if _active and level > 0 and not _busy and not _checking_requirement:
+		for id in registered_ids():
+			if _eligibility(String(id)).is_empty():
+				available = true
+				break
+	return {"visible": level > 0, "cost": cost, "used": _rerolls_used,
+		"can_reroll": _active and level > 0 and available and _shop_balance() >= cost and not _busy and not _checking_requirement}
+
+
+func reroll(session_id: int) -> Dictionary:
+	if _busy or _checking_requirement or not _active or session_id != _session_id:
+		return {"success": false, "reason": "stale_session"}
+	var state: Dictionary = reroll_state()
+	if not state.can_reroll:
+		return {"success": false, "reason": "reroll_unavailable"}
+	_busy = true
+	if not _spend_shop(int(state.cost)):
+		_busy = false
+		return {"success": false, "reason": "insufficient_balance"}
+	_rerolls_used += 1
+	# Invalidate delayed purchase/double-click actions for the previous set.
+	_session_id += 1
+	_generate_offers()
+	_busy = false
+	return {"success": true, "cost": state.cost}
+
 
 
 func close_shop(session_id: int) -> bool:
@@ -142,7 +209,7 @@ func close_shop(session_id: int) -> bool:
 
 
 func purchase(session_id: int, slot: int) -> Dictionary:
-	if _sandbox_enabled:
+	if _sandbox_enabled and not _sandbox_shop:
 		return _purchase_result(false, "sandbox_session")
 	if _busy or _checking_requirement:
 		return _purchase_result(false, "busy")
@@ -163,7 +230,7 @@ func purchase(session_id: int, slot: int) -> Dictionary:
 	if next_level != int(_offers[slot].upgrade_level):
 		_busy = false
 		return _purchase_result(false, "stale_upgrade")
-	if not _wallet.try_spend(int(_offers[slot].price)):
+	if not _spend_shop(int(_offers[slot].price)):
 		_busy = false
 		return _purchase_result(false, "insufficient_balance")
 	var state: Dictionary = _owned.get(id, {"level": 0, "charges": -1, "active": false})
@@ -193,7 +260,7 @@ func shop_snapshot() -> Dictionary:
 		for field in ["base_price", "price", "upgrade_level", "upcoming_round", "description"]:
 			data[field] = offer[field]
 		var reason: String = "purchased" if bool(offer.purchased) else _eligibility(id)
-		if reason.is_empty() and (_wallet == null or _wallet.balance < int(data.price)):
+		if reason.is_empty() and (_wallet == null or _shop_balance() < int(data.price)):
 			reason = "insufficient_balance"
 		if not _active:
 			reason = "closed"
@@ -203,7 +270,8 @@ func shop_snapshot() -> Dictionary:
 		count += 1
 	return {"active": _active, "session_id": _session_id, "completed_round": _completed_round,
 		"upcoming_round": _completed_round + 1,
-		"balance": int(_wallet.balance) if _wallet != null else 0, "offers": offers,
+		"balance": _shop_balance(), "offers": offers,
+		"unlimited_balance": _sandbox_unlimited, "sandbox_shop": _sandbox_shop, "reroll": reroll_state(),
 		"owned": owned_snapshot(), "empty": count == 0,
 		"message": "Noch keine Power-ups verfügbar" if count == 0 else ""}
 
@@ -276,6 +344,9 @@ func reset_run() -> void:
 	_ended_round = 0
 	_shield_grace = 0.0
 	_sandbox_enabled = false
+	_sandbox_shop = false
+	_sandbox_unlimited = false
+	_rerolls_used = 0
 	# Keep the session sequence monotonic across runs to reject old UI actions.
 
 

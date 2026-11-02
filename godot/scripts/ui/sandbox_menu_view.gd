@@ -182,6 +182,10 @@ func _build_rounds(parent: VBoxContainer) -> void:
 
 
 func _build_powerups(parent: VBoxContainer) -> void:
+	_heading(parent, "Zufalls-Shop testen", "Schicksalswürfel im Katalog auf Stufe 1–3 setzen. Jeder Testshop hat einen neuen Gratis-Reroll; Käufe bleiben erhalten. Testguthaben ist vom Run getrennt.")
+	var shops := _flow(parent)
+	_button(shops, "sandbox:shop_test", "Testshop · 30 Äpfel")
+	_button(shops, "sandbox:shop_unlimited", "Testshop · ∞ Äpfel")
 	_heading(parent, "Alle Power-ups", "Apfelguthaben ∞ · Preise nur zur Orientierung · Stufe 0 deaktiviert ein Power-up.")
 	var flow := _flow(parent)
 	for item in [["max_all", "Alle maximieren"], ["reset_all", "Alle zurücksetzen"], ["refill_all", "Alle Ladungen auffüllen"], ["cooldown_all", "Alle Abklingzeiten löschen"], ["end_all", "Alle Effekte beenden"]]:
