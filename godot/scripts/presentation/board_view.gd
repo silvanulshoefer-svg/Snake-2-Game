@@ -3,6 +3,7 @@ extends Node2D
 ## Presentation snapshots only. Neither animation nor appearance changes rules.
 
 signal death_finished
+signal audio_effect_requested(kind: String)
 
 const Catalog = preload("res://scripts/data/appearance_catalog.gd")
 const Background = preload("res://scripts/presentation/board_background.gd")
@@ -629,6 +630,7 @@ func set_new_ability_state(state: Dictionary) -> void:
 
 
 func play_ability_effect(kind: String, cell: Vector2i, radius_cells: float = 0.0, extra: Dictionary = {}) -> void:
+	audio_effect_requested.emit(kind)
 	var event: Dictionary = extra.duplicate(true)
 	event.merge({"kind": kind, "center": _center(cell), "radius": radius_cells,
 		"age": 0.0, "duration": 0.95 if kind == "phoenix" else 0.60}, true)
@@ -638,12 +640,14 @@ func play_ability_effect(kind: String, cell: Vector2i, radius_cells: float = 0.0
 
 
 func play_shield_effect(kind: String) -> void:
+	if kind == "hit": audio_effect_requested.emit("shield")
 	_ability_events.append({"kind": kind, "age": 0.0, "duration": 0.45})
 	while _ability_events.size() > 8: _ability_events.pop_front()
 	queue_redraw()
 
 
 func play_portal(from: Vector2i, to: Vector2i, direction: Vector2i) -> void:
+	audio_effect_requested.emit("portal")
 	var entry: Vector2 = _center(from) + Vector2(direction) * CELL_SIZE * 0.5
 	var exit: Vector2 = _center(to) - Vector2(direction) * CELL_SIZE * 0.5
 	for event in _ability_events:

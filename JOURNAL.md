@@ -1424,3 +1424,33 @@ Einträge werden chronologisch vom ältesten zum neuesten Datum geführt. Die bi
 11. **Dateien / GitHub:** Zwölf COSMIC-01 Implementierungs-/Test-/Dokumentationsdateien, einschliesslich TODO/JOURNAL/ROADMAP-Freigaben; keine neuen Issues.
 
 **Tatsächlicher Ergebnisnachtrag GIT-24:** Commit797d06141036ec1a06aa32c99920c50f3bf4e7b1 mit12 freigegebenen Dateien gepusht; PR #27 (https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/27) bei bestätigter Mergefähigkeit und erwartetem Head normal gemergt:52788d3591184eb5edc1198914b670d3fab0de59. Keine Commitstatus-Einträge gemeldet; kein CI-Erfolg behauptet. Lokaler main erfolgreich per Fast-forward synchronisiert; git diff 797d061 HEAD --quiet erfolgreich und git status --short leer. Keine neuen Testläufe oder Codeänderungen. Dieser reine Ergebnisnachtrag in TODO/JOURNAL wird separat committed/gepusht.
+
+
+## Vollständige Originalvertonung – 02.11.2026
+
+1. **Datum:** 02.11.2026, Europe/Zurich.
+2. **Verantwortliche Person:** Nicht zugeordnet; Codex-Komposition, Implementierung, Integration und Prüfungen, teilweise parallel ausgeführt.
+3. **Ziel / TODO:** AUDIO-01 bis AUDIO-04, zehn Originalmusiken/35 SFX, effizientes zentrales Audio, gespeicherte Regler und vollständige Spielanbindung; AUDIO-05 menschliche Klangbeurteilung offen. Auftrag/AGENTS/ROADMAP/TODO gelesen.
+4. **Arbeiten / Beiträge:** Originale Offline-Synthese mit festen Seeds, musikalischen Abschnitten, Melodie/Harmonie/Bass/Percussion/Stereo/Delay; zehn Vorbisdateien61,54–80Sekunden und35 kurze WAVs samt Manifest/Erzeuger/Herkunft. AudioManager mit45 gecachten Streams, zwei Musik- und acht SFX-Spielern,0,85s-Überblendung, Cooldowns/Prioritäten, drei Bussen und Master-Limiter. Separate persistente Audio-Config, native Audioseite in Einstellungen/Pause, Spiel-/Effektereignisse und Welt-/Bossmusik angebunden. Eigene Tests, vorhandene Menümengen-Erwartungen angepasst, Dokumentation ergänzt.
+5. **KI / menschliche Prüfung:** Tatsächliche Erstellung/Tests durch Codex; keine menschliche Komposition oder Hörprüfung behauptet. Keine heruntergeladenen Audiosamples/Melodien oder fremden Assets verwendet. NumPy/SoundFile/libsndfile nur lokale ignorierte Entwicklungswerkzeuge; Herkunft/Lizenzangaben dokumentiert, Bibliotheken nicht als Spielabhängigkeit ausgeliefert.
+6. **Entscheidungen / Grundlage:** Ausdrücklicher Nutzerauftrag. Vorbereitete Dateien statt Runtime-Synthese/Downloads; Originalklänge, komprimierte Musik,22,05kHz-Stereo für kleinen Arcade-Umfang5,79MiB. Eigenständige Audio-Config statt Änderungen an SQLite/Run-/Grafikspeicherung. Keine Änderung von Tempo/KI/Kollision/Power-up-Werten; Audio nur Beobachter vorhandener Ereignisse.
+7. **Probleme:** Fünf fehlende Originalnamen mit identischen „2“-Kandidaten vorgefunden, Ursache unbekannt. Native Vorbis-Ganzbuffer-Ausgabe überlief Stack. Erste Main-Fixture prüfte einen legitimen zusätzlichen Hydra-Sieg-Crossfade zu früh. Sandbox-Zertifikatsspeicherdiagnose in früher Syntaxprobe. Vorhandene Negativtestdiagnosen/Shutdownhinweise und schwankende Frametimes.
+8. **Lösungen / Versuche:** Originalnamen nur nach HEAD-/Bytebeweis zurückbenannt; historische Inhalte erhalten. Encoder auf4096-Frameblöcke umgestellt, alle Dateien neu erstellt/dekodiert/verifiziert. Hydra-Testzeit passend zum tatsächlichen Übergang fortgeschritten, keine Mechanik geändert; gezielt erfolgreich wiederholt. Endprüfungen erhöht/nativ ausgeführt. Schutz der Originaldateien/Mechanik und leeres Staging geprüft.
+9. **Tatsächliche Tests / Ergebnis / Grenzen:** Generator --verify45/45, Godot-Import Exit0, Gesamtsuite2104/0 in80 Suiten, finaler Mainfokus103/0. AudioManager85/0, UI22/0, Main60/0; native echte Main-Bedienung14/0, native Mixer/zehn tatsächliche Loopüberläufe17/0 und isolierte native UI4/0, Exit0. Native PNGs betrachtet; digitale Musik/SFX-PCM nichtstill und Mutesstill. Lastvergleich Stille/Wiedergabe120/400 Segmente je9/0, identische Modelle, konstante Nodes/45 Cacheloads; Frametimes in TESTING. Managersteuerung0,516/46,111µs je Probeaufruf. Keine menschliche Hörprüfung/Abnahme, akustische Gerätemessung oder universelle FPS-Garantie; vorhandene absichtliche Negativdiagnosen/Shutdownhinweise nicht als behoben ausgeben. Befehle/Fehlversuche/Grenzen in godot/TESTING.md.
+10. **Offen / nächster Schritt:** AUDIO-05 Klang/Mischung auf echten Lautsprechern/Kopfhörern und Zielhardware menschlich beurteilen. Technisch keine bekannten funktionalen Fehler im geprüften Umfang. Keine Commits, Pushes oder Merges beauftragt oder durchgeführt.
+11. **Dateien / GitHub:** Neue Audioassets/Manifest/Herkunft, tools/generate_audio.py, AudioManager/Buslayout/AudioSettingsView und drei Audiosuiten; Controller, BoardView-Signale, SnakeMenus, Gesamtrunner, bestehende test_app-Menüerwartungen sowie README/ROADMAP/TODO/JOURNAL/godot/AUDIO/godot/TESTING. Branch feature/original-audio-system, Basis7e9aa4a; keine neuen Issues oder Commits.
+
+
+## Git-Freigabe Originalaudiosystem – 02.11.2026
+
+1. **Datum:** 02.11.2026, Europe/Zurich.
+2. **Verantwortliche Person:** Nicht zugeordnet; Git-Ausführung durch Codex.
+3. **Ziel / TODO:** GIT-25, Audiosystem committen, pushen und mergen.
+4. **Arbeiten / Beiträge:** Projektregeln, Git-Status/Diff und vorhandene Prüfungen kontrolliert; 505 Quell-/Test-/Assethashes zum geprüften Abschlussstand identisch. Keine neuen Spielfunktionen.
+5. **KI / menschliche Prüfung:** Nutzer bestätigt mit «commit push and merge» gemäss AGENTS seine allgemeine Prüfung/Zufriedenheit. Konkrete Hörmethoden, Geräte und prüfende Personen nicht genannt; AUDIO-05 bleibt separat offen. Git/Dokumentation durch Codex.
+6. **Entscheidungen / Grundlage:** Expliziter aktueller Nutzerauftrag; normaler PR-Merge ohne Force-Push.
+7. **Probleme:** Keine neuen kritischen Veröffentlichungshindernisse festgestellt; bekannte Gesamtsuite-Shutdownhinweise bleiben dokumentiert.
+8. **Lösungen / Versuche:** Remote per fetch geprüft; main entspricht Basis7e9aa4a. Nur freigegebene Quellen/Assets/Dokumentation zum Commit auswählen; lokale Entwicklungsbibliotheken/Testartefakte bleiben ausgeschlossen.
+9. **Tests / Grenzen:** Vorhandene Gesamtsuite2104/0 in80 Suiten, finaler Mainfokus103/0, native Mixer/Loops17/0 und Mainbedienung14/0 sowie Last je9/0, Exit0; git diff --check erfolgreich. Keine neuen umfangreichen Testläufe, keine konkreten menschlichen Hörtests behauptet.
+10. **Offen / nächster Schritt:** Commit/Push/PR-Merge und Endstand prüfen; tatsächliches Ergebnis anschliessend dokumentieren.
+11. **Dateien / GitHub:** AUDIO-01 bis AUDIO-04 mit Originaldateien, Erzeuger, Manager, Buslayout, Menü-/Spielintegration, Tests und Dokumentation; TODO/JOURNAL/ROADMAP um Freigabe ergänzt. Keine neuen Issues.

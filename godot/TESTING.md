@@ -1538,3 +1538,44 @@ Gezielter Headless-Befehl (lokaler, nicht veröffentlichter Runner):
 powershell -NoProfile -ExecutionPolicy Bypass -File .artifacts/seven_run.ps1 -Script res://../.artifacts/cosmic_limit_focus.gd -Label cosmic_limit_focus2
 ```
 **187 erfolgreich, 0 fehlgeschlagen, Exit0**: galaktische Domain19, galaktische Main20, Extrem16, Power-up-Effekte24, deren Main22, weitere Power-ups22, Checkpoints64. Finale Engine-/stderr-Logs ohne SCRIPT ERROR/ERROR/FAILED. Drei neue Integrationsfälle in `tests/test_galactic_app.gd` sind auch im bestehenden Gesamtrunner registriert:19→20 einschliesslich vorgemerktem Wachstum, gleichzeitige Haupt-/Zusatzflüge mit voller1/5-Gutschrift und Doppelaufnahmeabwehr, tatsächlich längere Extrem-Startformation ohne Kürzung sowie normales Wachstum ohne Sog. Bestehende Prüfungen decken Selbstkollision, freigegebenen Schwanz, Untergrund und beide Bosskämpfe/Apfelaufnahme mit ab. Erster Lauf hing wegen untypisiertem Testarray; Fixture korrigiert und ausschliesslich eigener Testprozess beendet. Kein neuer vollständiger Gesamtlauf, native Bildprüfung, menschlicher Spieltest oder Performancebenchmark. Bewegung/Rendering nicht verändert. Lokale Nachweise `.artifacts/cosmic_limit_focus2_*`; keine Veröffentlichung der Testartefakte.
+
+
+## Originalmusik und vollständiges Audiosystem – 02.11.2026
+
+Prüfungen durch Codex, keine menschliche Hörabnahme:
+
+```powershell
+& .\.tools\python\python.exe tools/generate_audio.py --verify
+& .\.tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --editor --path .\godot --import --quit --log-file .artifacts/audio_import.log
+powershell -NoProfile -ExecutionPolicy Bypass -File .artifacts/seven_run.ps1 -Script res://tests/run_tests.gd -Label audio_full
+```
+
+- Offline-Dateiprüfung:45 eindeutige echte Stereoassets,10 Musikstücke61,538–80 Sekunden;6.066.050Bytes/5,79MiB. Alle dekodierbar, Hashes/Format/Headroom/nichtstille Samples geprüft. Höchster Assetpeak0,720001; Musik-RMS0,08487–0,13757. Decodierter Loop-Endpunktschritt0,00121–0,02378; kein subjektiver Nahtlosigkeitsnachweis.
+- Godot-Import: Exit0, alle45 Audioressourcen und neue GDScript-Klassen importiert; keine Parser-/Importfehler.
+- Vollständige Suite: **2104 erfolgreich,0 fehlgeschlagen in80 Suiten, Exit0**. Neue Manager85/0, UI22/0 und Main60/0 darin enthalten. Bestehende exact-Menütests nur um die ausdrücklich neuen Audio-Schaltflächen ergänzt. Die absichtlich beschädigten SQLite-/Config-Negativtests melden erwartete ERROR-Diagnosen; die bekannten Ressourcen-/ObjectDB-Shutdownhinweise sind nicht als behoben ausgegeben. Kein neuer funktionaler Scriptfehler oder fehlgeschlagener Test.
+- Nach letztem Classic-Sieg-Audiohook: `.artifacts/audio_controller_final.gd` über denselben Wrapper, Label `audio_controller_final`: **103/0, Exit0** (Main-Audio60, bestehendes Main43), einschliesslich vorhandener erwarteter Negativdiagnosen.
+- Native WASAPI-Mixer-/Loopprobe: `.artifacts/audio_native_capture.gd`, Wrapper mit `-Native -Label audio_native_capture_loops`: **17/0, Exit0**, saubere Logs. Gemessener Musikpeak0,275164, SFX0,418282; nach Musik-/SFX-Mute nachgelagerte PCM-Ausgabe0. Alle zehn tatsächlichen Vorbis-Decoder kurz vor Dateiende positioniert und über das Ende abgespielt: weiterhin aktiv, gewrapte Positionen0,274–0,297Sekunden. Master0 schaltet den Ausgang stumm. Das ist digitale Mixerprüfung, kein Hören auf Lautsprechern/Kopfhörern.
+- Native tatsächliche Main-Initialisierung/Bedienung: `.artifacts/audio_native_main.gd`, Wrapper `-Native -Label audio_native_main`: **14/0, Exit0**, saubere Logs. Maus öffnet Einstellungen/Audio, setzt40% Musik und Mute; echte Bus-/Dateiwirkung. Classic per Menü, W-Rasterschritt, Escape-Pause→Audio→Pause→Fortsetzen; Roguelike per Moduswahl, Sandbox per Menü und Rundenstart. Native PNG unter `.artifacts/audio_native_main_25132/actual_main_audio.png` betrachtet:1280×720 korrekt. Isolierte Audio-UI zusätzlich22/0 und native4/0 mit drei geprüften Bildern.
+- Player-/Cachegrenzen: zwei Musikstimmen, acht SFX-Stimmen und45 beim Einrichten geladene Streams;15 parallele normale Sammelereignisse ergeben höchstens einen normalen Sammelklang, Gold kann separat ertönen. Guthaben bleibt vollständig. Regler, Mutes, persistente neue Instanz, schnelle unterbrochene Übergänge und pausierte Main-Zustände geprüft.
+- Reine Manager-CPU-Probe über jeweils10000 Aufrufe: durchschnittlich0,516µs im stationären Zustand beziehungsweise46,111µs bei häufig angeforderten Wechseln. Keine FPS-Aussage daraus ableiten.
+
+Native begrenzte Vollschleifenprobe, abgeleitet vom vorhandenen `tests/benchmark_runtime.gd` in `.artifacts/audio_benchmark.gd`:
+
+```powershell
+$env:SNAKE_AUDIO_BENCH = 'silent'
+powershell -NoProfile -ExecutionPolicy Bypass -File .artifacts/seven_run.ps1 -Script res://../.artifacts/audio_benchmark.gd -Label audio_bench_silent -Native
+$env:SNAKE_AUDIO_BENCH = 'on'
+powershell -NoProfile -ExecutionPolicy Bypass -File .artifacts/seven_run.ps1 -Script res://../.artifacts/audio_benchmark.gd -Label audio_bench_on -Native
+Remove-Item Env:SNAKE_AUDIO_BENCH
+```
+
+Je60 tatsächlich gerenderte Frames pro Länge, feste Seeds, acht Gegner, mehrere Power-ups/Äpfel/Flammen/Helfer. Beide Läufe **9/0, Exit0**, Endmodelle/Kopf/Guthaben/RNG exakt gleich, Nodezahl konstant und keine zusätzlichen Streamloads. Im stillen Lauf Musik gestoppt/SFX stumm; im zweiten normale Wiedergabe, sonst identischer neuer Controller. Der feste Audio-Dienst existiert in beiden Läufen. Das vergleicht Wiedergabe gegen Stille innerhalb der neuen Version, keinen vollständigen alten/neuen Build.
+
+| Startsegmente | Stille: Median / p95 | Audio: Median / p95 |
+|---|---:|---:|
+| 120 | 42.261 / 62.325 ms | 41.395 / 55.577 ms |
+| 400 | 47.548 / 64.822 ms | 43.637 / 71.656 ms |
+
+Einzelne Framezeiten schwanken mit Rechnerlast/Rendering. Keine statistische Langzeitmessung, keine allgemeine FPS-Zusage und keine Garantie für alle Zielgeräte; schwere Szenen bleiben teuer. Die Grenzen/Cachezählung und kleine gemessene Audio-Steuerarbeit zeigen keinen wachsenden Audioaufwand. Menschliche Klang-/Gerätebeurteilung AUDIO-05 bleibt offen.
+
+Fehlversuche: ursprünglicher libsndfile-Vorbis-Ganzbuffer-Schreibversuch lief in nativen Stacküberlauf; Generator schreibt nun4096-Frameblöcke. Fünf fehlende Originaldateinamen mit identischen „2“-Kandidaten vor Entwicklung anhand HEAD/normalisierten Bytes geprüft und wiederhergestellt, Ursache unbekannt. Erster Syntaxprobe erschien eine Umgebungsfehlermeldung zum Zertifikatsspeicher; Skriptprüfung selbst erfolgreich, erhöhte/native Endprüfungen sauber. Erster kombinierter Mainfokus102/1: Hydra-Fixture prüfte unmittelbar nach legitimer Sieg→Menü-Neuüberblendung auf nur eine Stimme; korrektes Fortschreiten dieses Übergangs ergänzt, Main60/0 und final103/0 erfolgreich. Keine Spielmechanik zur Erfüllung eines Tests abgeschwächt. Keine akustische Aufnahme/Abhörung oder menschliche Freigabe behauptet. Lokale Runner/Logs/Bilder sind Prüfartefakte und werden nicht mitgeliefert.

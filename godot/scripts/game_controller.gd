@@ -3,6 +3,7 @@ extends Node
 ## Orchestration only: scenes, state transitions, fixed grid steps and storage.
 
 const RulesScript = preload("res://scripts/core/snake_rules.gd")
+const AudioManagerScript = preload("res://scripts/audio/audio_manager.gd")
 const RunCheckpoint = preload("res://scripts/data/run_checkpoint_store.gd")
 const StoreScript = preload("res://scripts/data/score_store.gd")
 const PreferencesScript = preload("res://scripts/data/preferences_store.gd")
@@ -27,6 +28,7 @@ const SandboxState = preload("res://scripts/dev/sandbox_state.gd")
 const STEP_SECONDS := {"easy": 0.18, "normal": 0.12, "hard": 0.075}
 
 @export var run_checkpoint_path: String = ""
+@export var audio_preferences_path: String = ""
 @export var database_path: String = "user://highscores.sqlite3"
 @export var import_legacy_scores: bool = true
 @export var legacy_path_override: String = ""
@@ -108,10 +110,21 @@ var _new_run_confirmation_pending: bool = false
 var _round_initial_extra: int = 0
 var _shop_closing: bool = false
 var _shop_exit_session: int = -1
+var audio_manager
+var _audio_return_screen: String = "settings"
+const AUDIO_WORLDS := {"classic": "cyber", "garden": "jungle", "starlight": "space", "paper": "retro", "dusk": "volcano", "lagoon": "underwater"}
+const AUDIO_EFFECTS := {"frost_wave": "frost", "time_slow": "slow", "shock_wave": "shock", "rewind": "rewind", "predator": "predator", "ghost_summon": "double", "phoenix": "phoenix", "shield": "shield", "portal": "portal", "apple_grow": "apple_breeder", "black_implode": "black_hole", "enemy_destroyed": "enemy_destroyed", "galactic_enemy": "enemy_destroyed", "galactic_boss": "boss_destroyed", "cosmic_collect": "cosmic"}
 
 var extended = preload("res://scripts/roguelike/extended_run_effects.gd").new()
 
 func _ready() -> void:
+	audio_manager = AudioManagerScript.new()
+	audio_manager.name = "AudioManager"
+	audio_manager.automatic_processing = automatic_ticks
+	add_child(audio_manager)
+	audio_manager.configure(audio_preferences_path if not audio_preferences_path.is_empty() else ("user://audio.cfg" if automatic_ticks else database_path + ".audio.cfg"))
+	board_view.audio_effect_requested.connect(_on_audio_effect)
+	menus.ui_sound_requested.connect(_sfx)
 	_enemy_food_random.randomize()
 	power_up_manager.register_run_power_ups()
 	enemy_view = EnemyViewScript.new()
@@ -287,6 +300,9 @@ func context(include_details: bool = true) -> Dictionary:
 		"checkpoint_round": int(_checkpoint_preview.get("next_round",0)),
 		"checkpoint_error": _checkpoint_error,
 	}
+	if include_details and is_instance_valid(audio_manager):
+		data["audio"] = audio_manager.settings_snapshot()
+		data["audio"]["error"] = audio_manager.last_error
 	data.merge(round_manager.snapshot())
 	data.merge({"extreme_saved_apples": _extreme_saved_apples(), "extreme_extra_segments": _extreme_extra_segments()})
 	if sandbox.active:
@@ -352,8 +368,9 @@ func _refresh_ui() -> void:
 	_round_hud_signature = ""
 
 func _open_screen(next: String, preserve_motion: bool = false) -> void:
+	var previous_screen: String = screen
 	if next != "playing": _hold_sprint(false)
-	if next not in ["playing", "pause", "sandbox_menu"]:
+	if next not in ["playing", "pause", "sandbox_menu", "audio"]:
 		_cancel_apple_flight()
 	screen = next
 	if not preserve_motion:
@@ -370,8 +387,9 @@ func _open_screen(next: String, preserve_motion: bool = false) -> void:
 	enemy_view.set_animations_paused(screen not in ["playing", "boss_intro", "boss_finish", "final_boss_finish", "dying"] or (sandbox.active and sandbox.enemies_paused))
 	menus.set_animations_paused(screen in ["pause", "sandbox_menu"])
 	world_environment.set_suspended(screen in ["pause", "game_over", "round_complete", "boss_finish", "final_boss_finish", "shop", "victory", "sandbox_menu", "sandbox_death", "sandbox_complete"])
-	if screen not in ["playing", "boss_intro", "boss_finish", "final_boss_finish", "pause", "sandbox_menu"]:
+	if screen not in ["playing", "boss_intro", "boss_finish", "final_boss_finish", "pause", "sandbox_menu", "audio"]:
 		_clear_enemies()
+	_sync_audio_screen(previous_screen)
 	_present_enemies()
 	_refresh_ui()
 	_apply_display_layout()
@@ -389,6 +407,7 @@ func _start_round() -> void:
 	menus.reset_feedback()
 	board_view.reset_visuals(rules)
 	_open_screen("playing")
+	_sfx("round_start")
 
 func _start_roguelike_run() -> void:
 	if run_checkpoint != null and not run_checkpoint.clear():
@@ -431,6 +450,7 @@ func _start_roguelike_round() -> void:
 		_open_screen("boss_intro")
 	else:
 		_open_screen("playing")
+	_sfx("round_start")
 
 func _clear_boss_presentation() -> void:
 	boss_intro_remaining = 0.0
@@ -517,14 +537,21 @@ func _open_shop() -> void:
 func _buy_shop_offer(session_id: int, slot: int) -> void:
 	if screen != "shop" or mode not in ["roguelike", "sandbox"] or _shop_closing:
 		return
+	var offers: Array = power_up_manager.shop_snapshot().get("offers", [])
+	var offer: Dictionary = offers[slot] if slot >= 0 and slot < offers.size() else {}
 	var result: Dictionary = power_up_manager.purchase(session_id, slot)
-	if result.ok: _save_shop_checkpoint()
+	if result.ok:
+		_sfx("upgrade" if int(offer.get("upgrade_level", 1)) > 1 else "purchase")
+		_sfx(_audio_power_up(String(offer.get("id", ""))))
+		_save_shop_checkpoint()
 	menus.update_shop_context(context())
 
 func _reroll_shop(session_id: int) -> void:
 	if screen != "shop" or mode not in ["roguelike", "sandbox"] or _shop_closing: return
 	var result: Dictionary = power_up_manager.reroll(session_id)
-	if result.success: _save_shop_checkpoint()
+	if result.success:
+		_sfx("reroll")
+		_save_shop_checkpoint()
 	menus.update_shop_context(context())
 
 
@@ -558,6 +585,20 @@ func _finish_shop_exit(session_id: int) -> void:
 		_start_roguelike_round()
 
 func activate(action: String) -> void:
+	if action.begins_with("audio:"):
+		if screen == "audio": _set_audio_option(action)
+		return
+	if screen == "audio" and action == "audio_back":
+		_sfx("ui_confirm")
+		_open_screen(_audio_return_screen, true)
+		return
+	if action == "audio" and screen in ["settings", "pause"]:
+		_audio_return_screen = screen
+		_sfx("ui_confirm")
+		_open_screen("audio", true)
+		return
+	if not action.begins_with("sandbox:") and not action.begins_with("shop_buy:") and not action.begins_with("shop_reroll:"):
+		_sfx("ui_confirm")
 	if action in ["confirm_new_run", "cancel_new_run"]:
 		if not _new_run_confirmation_pending: return
 		_new_run_confirmation_pending = false
@@ -754,6 +795,7 @@ func _on_burrow() -> void:
 		return
 	burrow.configure(power_up_manager.burrow_level(), rules.snake.cells.size())
 	if not burrow.activate(rules.snake.cells): return
+	_sfx("burrow")
 	# Surface statuses cannot slow or bind the underground head. Keep accepted
 	# turns in the one existing queue; only retire their surface delay metadata.
 	control_effects.clear_surface_status()
@@ -833,6 +875,9 @@ func _on_pause() -> void:
 		_open_screen(_pause_return_screen, true)
 
 func _on_back() -> void:
+	if screen == "audio":
+		_open_screen(_audio_return_screen, true)
+		return
 	if sandbox.active and screen == "sandbox_menu":
 		if _sandbox_in_session and not _sandbox_return_screen.is_empty(): _resume_sandbox()
 		else: _main_menu()
@@ -866,6 +911,7 @@ func _check_focus_after_display_change() -> void:
 		_on_pause()
 
 func advance(seconds: float) -> void:
+	if is_instance_valid(audio_manager) and not automatic_ticks: audio_manager.advance(seconds)
 	if sandbox.active:
 		seconds *= sandbox.game_speed
 	if screen == "boss_intro":
@@ -899,10 +945,12 @@ func advance(seconds: float) -> void:
 			board_view.present(rules, 1.0)
 			board_view.start_death(death_duration)
 		elif rules.phase == RulesScript.Phase.WON:
+			_sfx("round_complete")
 			_refresh_scores()
 			_open_screen("game_over")
 			menus.pulse_score()
 		elif rules.score != old_score:
+			_sfx("apple")
 			_refresh_ui()
 			menus.pulse_score()
 
@@ -1023,7 +1071,9 @@ func _advance_roguelike(seconds: float) -> void:
 				board_view.hold_grid_pose(rules)
 			else:
 				board_view.advance_step(previous, rules, int(step_result.get("apple_value", 0)))
-				if rules.snake.head != previous[0]: extended.leave_cell(previous[0], power_up_manager)
+				if rules.snake.head != previous[0]:
+					extended.leave_cell(previous[0], power_up_manager)
+					if power_up_manager.ability_level("fire_tail") > 0: _sfx("fire_tail")
 			if rules.score == old_score + 1:
 				_credit_real_apple(int(step_result.get("apple_value", 1)))
 				if screen != "playing": return
@@ -1473,6 +1523,8 @@ func _finish_timed_round() -> bool:
 		return false
 	if screen != "playing":
 		return false
+	_sfx("round_complete")
+	if _is_boss_round(): _sfx("boss_destroyed")
 	rules.clear_turns()
 	rules.phase = RulesScript.Phase.PAUSED
 	board_view.present(rules, 1.0)
@@ -1709,6 +1761,7 @@ func _handle_sandbox_action(action: String) -> void:
 
 func _sandbox_set_level(id: String, level: int) -> void:
 	if not power_up_manager.sandbox_set_level(id, level): return
+	if level > 0: _sfx(_audio_power_up(id))
 	_sandbox_end_runtime(id)
 	if id == PowerUpManager.BURROW: burrow.reset(level, rules.snake.cells.size())
 
@@ -1792,8 +1845,12 @@ func _play_galactic_destruction(events: Array) -> void:
 
 func _credit_real_apple(value: int) -> void:
 	if not round_manager.collect_apple(value): return
+	_sfx("apple_gold" if value == 5 else "apple")
+	var helper_count: int = extended.decoys.size()
 	var event: Dictionary = extended.collected(power_up_manager, rules, enemy_director)
+	if extended.decoys.size() > helper_count: _sfx("snake_king")
 	if not _is_boss_round() and float(event.time_cut) > 0:
+		_sfx("time_thief")
 		round_manager.reduce_time(float(event.time_cut))
 		board_view.play_ability_effect("time_cut", rules.snake.head, 0, {"seconds": event.time_cut})
 		menus.pulse_round_time()
@@ -1814,8 +1871,44 @@ func _has_extended_hud() -> bool:
 
 func _hold_sprint(pressed: bool) -> void:
 	var old_interval: float = movement_step_seconds()
+	var was_sprinting: bool = extended.sprinting()
 	extended.hold(pressed)
+	if not was_sprinting and extended.sprinting(): _sfx("sprint")
 	if old_interval > 0: elapsed *= movement_step_seconds() / old_interval
+
+
+func _sfx(id: String) -> void:
+	if not id.is_empty() and is_instance_valid(audio_manager): audio_manager.play_sfx(id)
+
+func _on_audio_effect(kind: String) -> void:
+	_sfx(String(AUDIO_EFFECTS.get(kind, "")))
+
+func _audio_power_up(id: String) -> String:
+	return String({"cosmic_suction": "cosmic", "apple_magnet": "magnet", "doppelganger": "double", "frost_wave": "frost", "time_slow": "slow", "shock_wave": "shock", "wall_portal": "portal", "fate_dice": "reroll"}.get(id, id))
+
+func _sync_audio_screen(previous: String) -> void:
+	if not is_instance_valid(audio_manager): return
+	if screen in ["pause", "audio"]: return
+	if screen == "sandbox_menu" and _sandbox_in_session: return
+	var music: String = "menu"
+	if screen == "shop" or screen in ["boss_finish", "final_boss_finish"]: music = "shop"
+	elif screen in ["playing", "boss_intro"]:
+		music = "boss20" if _is_hydra_round() else ("boss10" if _is_machine_worm_round() else String(AUDIO_WORLDS.get(background_id, "cyber")))
+	audio_manager.set_music(music)
+	if screen == "shop" and previous != "shop": _sfx("shop_open")
+	elif screen == "boss_intro" and previous != "pause": _sfx("boss_spawn")
+	elif screen == "dying" and previous != "dying": _sfx("death")
+
+func _set_audio_option(action: String) -> void:
+	var parts: PackedStringArray = action.split(":")
+	if parts.size() != 3 or not is_instance_valid(audio_manager): return
+	var key: String = parts[1]
+	if key in ["master", "music", "sfx"] and parts[2].is_valid_float():
+		audio_manager.set_setting(key, float(parts[2]))
+	elif key in ["music_muted", "sfx_muted"] and parts[2] in ["true", "false"]:
+		audio_manager.set_setting(key, parts[2] == "true")
+	else: return
+	menus.update_audio_context(context())
 
 
 func _request_new_run() -> void:

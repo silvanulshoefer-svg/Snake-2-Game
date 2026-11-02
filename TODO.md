@@ -1,5 +1,65 @@
 # Aufgaben und Checklisten – Snake
 
+## Git-Veröffentlichung Audiosystem – 02.11.2026
+
+### GIT-25 – Freigegebenes Originalaudiosystem veröffentlichen
+
+- **Beschreibung:** Nutzerauftrag «commit push and merge» für AUDIO-01 bis AUDIO-04 ausführen; allgemeine menschliche Freigabe gemäss AGENTS.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Git-Ausführung durch Codex.
+- **Status:** In Bearbeitung.
+- **Abschlusskriterien:** Aussagekräftiger Commit, Push, normaler PR-Merge nach main und sauberer synchroner Git-Stand; keine lokalen Bibliotheken, Caches, Datenbanken oder Testartefakte veröffentlichen.
+- **Tests / Probleme:** Vorhandene Gesamtsuite2104/0 in80 Suiten, finaler Mainfokus103/0, native Mixer/Loops17/0 und Mainbedienung14/0, Lastproben je9/0, Exit0. 505 Quell-/Test-/Assethashes unverändert zum geprüften Stand, git diff --check erfolgreich. Keine neuen umfangreichen Tests; bekannte Shutdownhinweise erhalten. Remote-main gleich Basis7e9aa4a.
+- **GitHub Issue:** Keiner verknüpft.
+
+
+## Vollständiges Audiosystem – 02.11.2026
+
+### AUDIO-01 – Originalmusik und Soundeffekte offline erzeugen
+
+- **Beschreibung:** Zehn eigenständige Musikstücke (sechs Welten, zwei Bosse, Menü, Shop) mit mindestens ungefähr60 Sekunden musikalischer Struktur und nahtloser Schleife; mindestens31 passende Soundeffekte. Originale Synthese, reproduzierbares Werkzeug und Herkunft dokumentieren; keine Runtime-Erzeugung.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Codex-Erstellung.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Fertige Godot-kompatible komprimierte Musik und kurze SFX vorhanden; Dauer, Pegel, Import und Quellen überprüft; keine manuelle Assetbeschaffung nötig.
+- **Tests / Probleme:** 45 fertige unterschiedliche Dateien,10 Stücke61,54–80 Sekunden, zusammen5,79MiB; tools/generate_audio.py --verify erfolgreich. Alle importiert, alle zehn tatsächlichen Loops über ihr Dateiende nativ geprüft. Keine subjektive Hörabnahme behauptet.
+- **GitHub Issue:** Keiner verknüpft.
+
+### AUDIO-02 – Zentraler Manager, Busse und Audioeinstellungen
+
+- **Beschreibung:** Master/Music/SFX, zwei überblendende Musikspieler, begrenzter wiederverwendbarer SFX-Pool, Cooldowns und Prioritäten. Einstellungen separat unter user:// speichern; Regler0–100 und getrennte Musik-/SFX-Stummschalter sofort wirksam.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Codex-Umsetzung.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Übergänge0,5–1,5 Sekunden ohne dauerhafte Mehrfachmusik; globaler Burstschutz, echte abgespielte Streams, stabile Playerzahl; Einstellungen nach Neustart erhalten und in Menü/Pause erreichbar.
+- **Tests / Probleme:** AudioManager85/0, Audio-UI22/0; tatsächliche native Wiedergabe/Loop-/Muteprobe17/0, Exit0. Musik/SFX nichtstille PCM-Ausgabe gemessen, stumm jeweils0; neue Instanz übernimmt gespeicherte Werte. Details godot/TESTING.md.
+- **GitHub Issue:** Keiner verknüpft.
+
+### AUDIO-03 – Spielereignisse und bestehende Modi anbinden
+
+- **Beschreibung:** Musik nach Welt/Boss/Shop/Menü wählen; Sammlung, Käufe/Upgrades, Reroll, Runden, Tod, Gegner und Fähigkeiten passend vertonen, ohne Spielmechaniken/Animationen zu ändern.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Codex-Integration.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Hauptmenü, Classic, Roguelike und Sandbox bleiben spielbar; Audioeinstellungen aus Pause verändern weder Gegner/Timer noch Apfelreservierungen; dauerhaft aktive Fähigkeiten ohne Dauerspam.
+- **Tests / Probleme:** Main-Audiointegration60/0, finaler Controller-/Menüfokus103/0, echte native Main-Bedienung14/0 und isolierte native UI4/0, Exit0. Regler, Classic-WASD, Roguelike, Sandbox und Erhalt pausierter Gegner/Flüge/Uhren geprüft. Erste Hydra-Fixture prüfte einen legitimen zweiten Crossfade zu früh; korrigiert/nachgeprüft.
+- **GitHub Issue:** Keiner verknüpft.
+
+### AUDIO-04 – Import, Regression und Messgrenzen dokumentieren
+
+- **Beschreibung:** Ressourcen, Parser/Start, tatsächliche Main-Ereignisse, Mixerausgabe/Regler, Speicherpersistenz, Loop-/Crossfadezustand und begrenzte Last prüfen.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Codex-Prüfungen.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Tatsächliche Befehle/Ergebnisse/Fehlversuche und verbleibende Grenzen dokumentiert; keine erfolgreichen Hörtests erfinden.
+- **Tests / Probleme:** Gesamtsuite2104/0 in80 Suiten, Exit0; nach letztem Classic-Sieg-Soundhook finaler Mainfokus103/0. Import Exit0, Schutz-/Hashprüfungen erfolgreich. Native Lastprobe mit120/400 Segmenten bei Stille und Wiedergabe je9/0, identische Endmodelle, konstante Nodes/45 Cacheloads. Einzelproben schwanken und ersetzen keine Zielhardwaremessung. Erwartete SQL-/Configdiagnosen aus Negativtests sowie bestehende Shutdownhinweise sind dokumentiert; keine menschliche Hörabnahme. Details godot/TESTING.md.
+- **GitHub Issue:** Keiner verknüpft.
+
+### AUDIO-05 – Menschliche Klangbeurteilung auf Zielgeräten
+
+- **Beschreibung:** Musikalische Wirkung, Lautstärkemischung und Klang auf Lautsprechern/Kopfhörern im echten Durchlauf beurteilen.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet.
+- **Status:** Geplant.
+- **Abschlusskriterien:** Tatsächliche Rückmeldung und Geräte nur soweit genannt dokumentieren.
+- **Tests / Probleme:** Allgemeine Nutzerfreigabe durch «commit push and merge» am02.11.2026 gemäss AGENTS. Konkrete Hörmethoden, Geräte oder prüfende Personen nicht genannt; diese konkrete Klangbeurteilung bleibt offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+
 ## Git-Veröffentlichung Kosmischer Sog – 02.11.2026
 
 ### GIT-24 – Freigegebene Sogbegrenzung veröffentlichen

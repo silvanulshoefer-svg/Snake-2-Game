@@ -1,5 +1,14 @@
 # Snake 2.0 – Informatik-Schulprojekt
 
+## Musik und Soundeffekte
+
+Das Spiel enthält zehn eigens erzeugte Musikstücke für die sechs Welten, beide Bosse, Hauptmenü und Shop sowie35 Soundeffekte für Sammeln, Käufe, Gegner und Fähigkeiten. Die Stücke sind ungefähr62–80 Sekunden lang und wiederholbar; Musikwechsel blenden über0,85 Sekunden über. Alles ist bereits im Projekt enthalten, ohne Audio-Downloads oder Python zur Spielzeit.
+
+Unter **Einstellungen → Audio** oder **Pause → Audio-Einstellungen** lassen sich Gesamt-, Musik- und Effektlautstärke von0–100 % einstellen. Musik und Effekte können einzeln stummgeschaltet werden. Änderungen wirken sofort und bleiben gespeichert; Zurück aus dem Spiel führt zur weiterhin pausierten Partie. Ein begrenzter Playerpool und Sammel-Cooldowns verhindern laute Effektstapel bei Kosmischem Sog.
+
+Die Dateien wurden durch Codex original komponiert/synthetisiert. Native Mixer-/Loopprüfungen belegen funktionierende digitale Wiedergabe; eine menschliche Hörabnahme auf Lautsprechern/Kopfhörern ist noch offen. [Audiosystem](godot/AUDIO.md), [Stücke und Herkunft](godot/assets/audio/README.md), [tatsächliche Prüfungen](godot/TESTING.md).
+
+
 Robin und Silvan entwickeln als Zweiergruppe für den Informatikunterricht eine Snake-Adaption. Das Spiel entsteht von Grund auf neu; ein bestehendes Open-Source-Spiel wird nicht übernommen. OpenAI Codex unterstützt als KI-Agent und übernimmt den grössten Teil der Programmierung. Das Team hat wenig Programmiererfahrung; Aufbau und Änderungen sollen deshalb verständlich und nachvollziehbar bleiben. Robin und Silvan prüfen das Grundspiel gemeinsam; weitere Zuständigkeiten sind offen. Tatsächliche menschliche Beiträge und KI-Einsatz werden getrennt dokumentiert.
 
 ## Neue Schwierigkeit Extrem
