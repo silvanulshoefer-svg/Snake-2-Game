@@ -279,12 +279,12 @@ Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ur
 
 ### GIT-19 – Extrem mit guthabenabhängiger Startlänge veröffentlichen
 
-- [ ] **Status:** In Bearbeitung
+- [x] **Status:** Abgeschlossen
 - **Beschreibung:** Geprüften aktuellen Extremstand samt schnellerer/grösserer Gegner, zusätzlicher Startlänge, Shop-/Sandboxanbindung, Tests und Dokumentation committen, pushen und per Pull Request nach main mergen.
 - **Priorität:** Nicht festgelegt.
 - **Zuständige Person:** Nicht zugeordnet; Gitaktionen und Dokumentation durch Codex.
 - **Abschlusskriterien:** Nutzerfreigabe dokumentiert, geprüfte Dateien ohne lokale Artefakte veröffentlicht, exakter PR-Head normal gemergt, lokaler und entfernter main synchron und Arbeitsbaum sauber.
-- **Tests / Probleme / nächster Schritt:** Nutzerauftrag «commit push and merge» bestätigt den aktuellen Stand gemäss AGENTS. Vorhandene Belege: Gesamtlauf 1507/0 in 69 Suiten, danach 157/0 betroffene Fälle nach letzter Budgetabsicherung, native 61/0. Keine neuen umfangreichen Tests. Quell-/Resourcehashes und Gitstatus geprüft, Fetch erfolgreich, HEAD/origin/main d242b605491e42edbb6a6a415a2a4cc7fb7b193e. Commit, Push und geprüfter PR-Merge folgen; bekannte Shutdownwarnungen und nicht belegte menschliche Einzelmethoden bleiben dokumentiert.
+- **Tests / Probleme / nächster Schritt:** 55 geprüfte Dateien als 70e148dbb4b6d8c66c1bdf68faa841d8c08cf806 committet/gepusht. [PR #22](https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/22) nach geprüftem Head/Basis/Mergefähigkeit normal gemergt: 786737c89092221f50d6b84a7f8e3128a27234b7. Lokaler main per Fast-forward identisch zu origin/main, Mergeinhalt identisch zum Featurecommit; Arbeitsbaum sauber vor diesem Ergebnisnachtrag. 357 finale Produkt-/Test-/Resourcehashes auch nach Git-Zeilenendennormalisierung bestätigt. Vorhandene 1507/0 und anschliessend 157/0 sowie native 61/0 unverändert; keine neuen umfangreichen Tests. GitHub statuses=[]/workflow_runs=[], kein CI-Erfolg behauptet. Ergebnisnachtrag ausschliesslich TODO/JOURNAL wird ebenfalls committet/gepusht; anschliessend finaler Statusabgleich. Bekannte Testgrenzen bleiben dokumentiert.
 - **GitHub Issue:** Keiner verknüpft.
 
 ### GIT-18 – Startreparatur dokumentieren und veröffentlichen
