@@ -42,7 +42,7 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 		if _attack_left <= TIME_EPSILON_SECONDS:
 			next_cell = cell
 			attack_cells = _all_firing_lanes(rules)
-			attack_axis = _shot_direction(rules.snake.head)
+			attack_axis = _shot_direction(rules.enemy_target())
 			phase = "attack_warning"
 			phase_left = Balance.PROJECTILE_HUNTER_WARNING_SECONDS
 			return
@@ -52,7 +52,7 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 			next_cell = _plan_mobile(rules, _steps % Balance.PROJECTILE_HUNTER_TURN_STEPS == 0)
 			phase_left = movement_seconds(Balance.PROJECTILE_HUNTER_STEP_SECONDS)
 	elif phase == "attack_warning":
-		attack_axis = _shot_direction(rules.snake.head)
+		attack_axis = _shot_direction(rules.enemy_target())
 		if _countdown(delta):
 			_fire_projectile(rules)
 			attack_cells.clear()
@@ -93,7 +93,7 @@ func _all_firing_lanes(rules) -> Array[Vector2i]:
 func _fire_projectile(rules) -> void:
 	if projectiles.size() >= Balance.PROJECTILE_MAX_COUNT:
 		return
-	var direction: Vector2i = _shot_direction(rules.snake.head)
+	var direction: Vector2i = _shot_direction(rules.enemy_target())
 	var origin: Vector2i = _muzzle(direction)
 	if rules.board.contains(origin):
 		projectiles.append({"cell": origin, "direction": direction,

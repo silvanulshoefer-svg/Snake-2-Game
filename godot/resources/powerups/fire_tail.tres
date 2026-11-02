@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SnakePowerUpDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/powerups/fire_tail.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"fire_tail"
+display_name = "Feuerschweif"
+description = "Hinterlässt 2 Sekunden Feuer: Gegner 1 Sekunden betäubt, Bosse 30 % langsamer."
+icon = ExtResource("2")
+rarity = "epic"
+price = 11
+max_level = 3
+permanent = true
+consumable = false
+icon_glyph = "F"
+level_prices = Array[int]([11, 15, 20])
+level_descriptions = PackedStringArray("Hinterlässt 2 Sekunden Feuer: Gegner 1 Sekunden betäubt, Bosse 30 % langsamer.", "Hinterlässt 2 Sekunden Feuer: Gegner 2 Sekunden betäubt, Bosse 30 % langsamer.", "Hinterlässt 2 Sekunden Feuer: Gegner 3 Sekunden betäubt, Bosse 30 % langsamer.")
+level_effects = Array[Dictionary]([{"stun": 1.0}, {"stun": 2.0}, {"stun": 3.0}])

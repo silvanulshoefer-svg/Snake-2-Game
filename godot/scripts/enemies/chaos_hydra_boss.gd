@@ -352,6 +352,7 @@ func _plan_all_movement(rules) -> void:
 
 
 func _tick_movement(delta: float, rules) -> void:
+	if ability_status != null: delta *= float(ability_status.movement.get(ability_status.key_for(self), 1.0))
 	_core_left = maxf(0.0, _core_left - delta)
 	for index in range(_head_left.size()):
 		_head_left[index] = maxf(0.0, _head_left[index] - delta)
@@ -1111,3 +1112,10 @@ func _append_cells(target: Array[Vector2i], source: Array) -> void:
 
 func _manhattan(first: Vector2i, second: Vector2i) -> int:
 	return absi(first.x - second.x) + absi(first.y - second.y)
+
+
+func black_hole_pull(rules) -> void:
+	if phase != "active" or core.is_empty(): return
+	# The normal core planner pursues the head and validates connected parts.
+	_core_left = maxf(EPSILON, _core_left - 0.075)
+	_refresh_boundary()

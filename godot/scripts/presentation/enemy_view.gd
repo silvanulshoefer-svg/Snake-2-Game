@@ -711,6 +711,7 @@ func _cell_rect(cell: Vector2i) -> Rect2:
 
 
 func _draw() -> void:
+	_draw_extended_status()
 	var seconds: float = _animations.seconds
 	var hydra: Dictionary = _hydra_state()
 	if not hydra.is_empty():
@@ -1851,3 +1852,18 @@ func _draw_countdown(seconds: float, _urgent: bool) -> void:
 	for key in segments:
 		var line: Array = endpoints[key]
 		draw_line(line[0], line[1], WARNING, 1.25, true)
+
+
+func _draw_extended_status() -> void:
+	for actor in _actor_snapshots():
+		if actor.phase in ["waiting", "warning", "spawn_warning", "defeated", "galactic_respawn"]: continue
+		var center: Vector2 = _body_rect(actor).get_center()
+		if bool(actor.get("static_slow", false)):
+			for index in range(3):
+				var at: Vector2 = center + Vector2.from_angle(_animations.seconds * 2 + index*TAU/3) * 19
+				draw_polyline(PackedVector2Array([at+Vector2(-3,-4),at+Vector2(2,0),at+Vector2(-1,1),at+Vector2(3,5)]),Color("72b8ff"),1.3,true)
+		if bool(actor.get("black_pulled", false)):
+			var away: Vector2 = (center-Layout.cell_center(actor.pull_target)).normalized()
+			for index in range(3):
+				var side := Vector2(-away.y,away.x) * (index-1) * 7
+				draw_line(center+side+away*12,center+side+away*38,Color("ac85ff",0.35),2,true)

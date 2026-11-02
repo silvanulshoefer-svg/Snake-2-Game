@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SnakePowerUpDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/powerups/black_hole.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"black_hole"
+display_name = "Schwarzes Loch"
+description = "Zieht Gegner global zum Kopf und vernichtet normale Körper gefahrlos. Bossanziehung schwächer; Angriffe bleiben gefährlich."
+icon = ExtResource("2")
+rarity = "galactic"
+price = 15
+max_level = 1
+permanent = true
+consumable = false
+icon_glyph = "B"
+level_prices = Array[int]([15])
+level_descriptions = PackedStringArray("Zieht Gegner global zum Kopf und vernichtet normale Körper gefahrlos. Bossanziehung schwächer; Angriffe bleiben gefährlich.")
+level_effects = Array[Dictionary]([{"normal_interval": 0.055, "boss_interval": 0.65}])

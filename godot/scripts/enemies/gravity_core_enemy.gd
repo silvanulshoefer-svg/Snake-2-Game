@@ -38,7 +38,8 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 		phase_left = minf(_field_left, _relocate_left)
 		return
 	_field_left = maxf(0.0, _field_left - delta)
-	_relocate_left = maxf(0.0, _relocate_left - delta)
+	var movement_factor: float = float(ability_status.movement.get(ability_status.key_for(self), 1.0)) if ability_status != null else 1.0
+	_relocate_left = maxf(0.0, _relocate_left - delta * movement_factor)
 	if _relocate_left <= TIME_EPSILON_SECONDS:
 		teleport_target = _choose_destination(rules)
 		if teleport_target != NO_CELL:

@@ -39,6 +39,7 @@ var _font: SystemFont
 var _bold_font: SystemFont
 var _hero_style: StyleBoxFlat
 var _time: float = 0.0
+var _time_thief_pulse: float = 0.0
 var _updating_name: bool = false
 var _score_label: Label
 var _score_tween: Tween
@@ -241,6 +242,9 @@ func show_screen(screen: String, data: Dictionary) -> void:
 func _process(delta: float) -> void:
 	if _screen in ["main", "victory"] and not _animations_paused:
 		_time += minf(delta, 0.1)
+		if _time_thief_pulse > 0:
+			_time_thief_pulse = maxf(0, _time_thief_pulse-delta)
+			if _round_hud_labels.has("time"): _round_hud_labels.time.modulate = Color("ffd36b") if _time_thief_pulse > 0 else Color.WHITE
 		queue_redraw()
 
 
@@ -1604,3 +1608,7 @@ func _draw_hero_snake() -> void:
 		apple + Vector2(2, -14), apple + Vector2(7, -16),
 		apple + Vector2(12, -13), apple + Vector2(7, -10),
 	]), MINT)
+
+
+func pulse_round_time() -> void:
+	_time_thief_pulse = 0.45

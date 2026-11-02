@@ -16,6 +16,7 @@ var remaining_seconds: float = 0.0
 var round_apples: int = 0
 var completed_rounds: int = 0
 var wallet = Wallet.new()
+var _time_reduction: float = 0.0
 var _elapsed_seconds: float = 0.0
 var _elapsed_compensation: float = 0.0
 
@@ -45,6 +46,7 @@ func reset_round_timer() -> bool:
 		return false
 	remaining_seconds = Schedule.duration_for(round_number)
 	_elapsed_seconds = 0.0
+	_time_reduction = 0.0
 	_elapsed_compensation = 0.0
 	return true
 
@@ -67,7 +69,7 @@ func advance_time(delta: float) -> bool:
 	_elapsed_compensation = (elapsed - _elapsed_seconds) - adjusted
 	_elapsed_seconds = elapsed
 	var regular_duration: float = Schedule.duration_for(round_number)
-	remaining_seconds = maxf(0.0, regular_duration - _elapsed_seconds)
+	remaining_seconds = maxf(0.0, regular_duration - _elapsed_seconds - _time_reduction)
 	# A caller can partition a previously rounded remaining time at a movement
 	# boundary. Treat sub-nanosecond arithmetic residue as the exact deadline.
 	if remaining_seconds <= TIME_EPSILON_SECONDS:
@@ -115,6 +117,7 @@ func reset() -> void:
 	round_apples = 0
 	completed_rounds = 0
 	_elapsed_seconds = 0.0
+	_time_reduction = 0.0
 	_elapsed_compensation = 0.0
 	wallet.reset()
 
@@ -135,5 +138,17 @@ func _begin_round(number: int) -> void:
 	remaining_seconds = Schedule.duration_for(number)
 	round_apples = 0
 	_elapsed_seconds = 0.0
+	_time_reduction = 0.0
 	_elapsed_compensation = 0.0
 	state = State.RUNNING
+
+
+func reduce_time(seconds: float) -> bool:
+	if state != State.RUNNING or Schedule.is_boss_round(round_number) or not is_finite(seconds) or seconds <= 0: return false
+	_time_reduction += seconds
+	remaining_seconds = maxf(0, Schedule.duration_for(round_number) - _elapsed_seconds - _time_reduction)
+	if remaining_seconds <= TIME_EPSILON_SECONDS:
+		remaining_seconds = 0
+		completed_rounds = round_number
+		state = State.ROUND_COMPLETE
+	return true

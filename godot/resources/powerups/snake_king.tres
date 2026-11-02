@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SnakePowerUpDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/powerups/snake_king.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"snake_king"
+display_name = "Schlangenkönig"
+description = "Jeder 5. echte Apfel beschwört eine goldene Ablenkschlange für 5 Sekunden."
+icon = ExtResource("2")
+rarity = "legendary"
+price = 19
+max_level = 3
+permanent = true
+consumable = false
+icon_glyph = "K"
+level_prices = Array[int]([19, 27, 36])
+level_descriptions = PackedStringArray("Jeder 5. echte Apfel beschwört eine goldene Ablenkschlange für 5 Sekunden.", "Jeder 4. echte Apfel beschwört eine goldene Ablenkschlange für 5 Sekunden.", "Jeder 3. echte Apfel beschwört eine goldene Ablenkschlange für 5 Sekunden.")
+level_effects = Array[Dictionary]([{"every": 5}, {"every": 4}, {"every": 3}])

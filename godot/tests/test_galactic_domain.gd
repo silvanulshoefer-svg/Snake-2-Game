@@ -39,7 +39,7 @@ func active(number: int, model, difficulty: String = "normal"):
 
 func test_definitions() -> void:
 	var value = manager()
-	expect(value.registered_ids().size() == 14, "two additional definitions registered")
+	expect(value.registered_ids().size() == 21, "two additional definitions registered")
 	for id in Manager.GALACTIC_IDS:
 		var definition = value._definitions[id]
 		expect(definition.rarity == "galactic" and definition.price == 25 and definition.max_level == 1, "exact rarity, chosen final base price and one level")

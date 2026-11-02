@@ -32,6 +32,11 @@ var _round_elapsed: float = 0.0
 var _reinforced: bool = false
 var ability_status = AbilityStatus.new()
 var predator_active: bool = false
+var pull_target: Vector2i = Vector2i.ZERO
+var black_hole: bool = false
+var _pull_left: float = 0.0
+var _boss_pull_left: float = 0.0
+var lure_cells: Array[Vector2i] = []
 var unstoppable_active: bool = false
 var _galactic_respawns: Dictionary = {}
 var _galactic_rules: RefCounted = null
@@ -145,6 +150,10 @@ func clear() -> void:
 	ability_status.clear()
 	predator_active = false
 	unstoppable_active = false
+	black_hole = false
+	_pull_left = 0
+	_boss_pull_left = 0
+	lure_cells.clear()
 	_galactic_respawns.clear()
 	_galactic_rules = null
 	_projectile_times.clear()
@@ -197,6 +206,9 @@ func advance_time(delta: float, rules, round_elapsed_seconds: float = -1.0,
 	var result: Dictionary = {"lethal": false, "food_stolen": false}
 	if not is_finite(delta) or delta <= 0.0:
 		return result
+	if black_hole:
+		_pull_enemies(delta, rules)
+		result["black_destroyed"] = resolve_black_hole_contact(rules.snake.cells)
 	if unstoppable_active: result["galactic_destroyed"] = resolve_unstoppable_contact(rules.snake.cells)
 	if predator_active:
 		result["defeated"] = resolve_predator_contact(rules.enemy_contact_cells())
@@ -207,6 +219,7 @@ func advance_time(delta: float, rules, round_elapsed_seconds: float = -1.0,
 	for actor in actors:
 		if _galactic_respawns.has(actor.get_instance_id()):
 			continue
+		rules.enemy_lure = _lure_for(actor.cell)
 		_set_other_occupancy(actor)
 		_configure_actor(actor)
 		if actor.has_method("set_round_elapsed_seconds"):
@@ -234,6 +247,11 @@ func advance_time(delta: float, rules, round_elapsed_seconds: float = -1.0,
 			# Ordinary body contact has now been consumed by the predator. Active
 			# shots, laser/area hazards and boss bodies still decide lethality.
 			events["lethal"] = hits_snake(rules.enemy_contact_cells())
+		if black_hole:
+			var black_events: Array = result.get("black_destroyed", [])
+			black_events.append_array(resolve_black_hole_contact(rules.snake.cells))
+			result["black_destroyed"] = black_events
+			events["lethal"] = hits_snake(rules.enemy_contact_cells())
 		if unstoppable_active:
 			var destroyed: Array = result.get("galactic_destroyed", [])
 			destroyed.append_array(resolve_unstoppable_contact(rules.snake.cells))
@@ -242,9 +260,11 @@ func advance_time(delta: float, rules, round_elapsed_seconds: float = -1.0,
 		result["lethal"] = bool(result["lethal"]) or bool(events.get("lethal", false))
 		result["food_stolen"] = bool(result["food_stolen"]) or bool(events.get("food_stolen", false))
 		if bool(result["lethal"]) and not protected_contact:
+			rules.enemy_lure = Vector2i(-1, -1)
 			_advancing = false
 			_retire_empty_defeated()
 			return result
+	rules.enemy_lure = Vector2i(-1, -1)
 	# A newly appearing actor receives its complete warning after this slice.
 	_advancing = false
 	advance_effect_time(delta)
@@ -469,6 +489,8 @@ func snapshot() -> Dictionary:
 	for actor in actors:
 		var state: Dictionary = actor.snapshot()
 		state.merge(ability_status.flags(actor, actor.has_method("begin_fight")), true)
+		state["black_pulled"] = black_hole and actor.phase not in ["waiting", "warning", "spawn_warning", "defeated", "galactic_respawn"]
+		state["pull_target"] = pull_target
 		state["projectile_time"] = float(_projectile_times.get(actor.get_instance_id(), actor.time))
 		state["body_phase_left"] = actor.phase_left
 		for key in ["creatures", "summons"]:
@@ -631,3 +653,93 @@ func _advance_galactic_respawn(actor, seconds: float, rules) -> void:
 	actor.begin_fight(rules)
 	actor.set_round_elapsed_seconds(elapsed)
 	_projectile_times[id] = 0.0
+
+
+func configure_extended(rules, radius: float, slow: float, flames: Array[Dictionary], stun: float, decoys: Array[Dictionary], pull: bool) -> void:
+	black_hole = pull
+	pull_target = rules.snake.head
+	lure_cells.clear()
+	for decoy in decoys: lure_cells.append(decoy.cells[0])
+	ability_status.movement.clear()
+	for actor in actors:
+		var boss: bool = actor.has_method("begin_fight")
+		var body: Array[Vector2i] = _target_body(actor)
+		var multiplier: float = 1.0 - slow * (0.5 if boss else 1.0) if radius > 0 and AbilityStatus.in_radius(body, rules.snake.head, radius) else 1.0
+		if not boss and actor.enemy_id in ["mine", "bomb", "laser", "poison"]: multiplier = 1.0
+		ability_status.movement[ability_status.key_for(actor)] = multiplier
+		for flame in flames:
+			if stun > 0 and flame.cell in body:
+				ability_status.apply(actor, "heat" if boss else "stun", stun)
+				if not boss: _cancel_pending_attack(actor)
+		for unit in _children(actor):
+			var cells: Array[Vector2i] = actor.unit_cells(unit)
+			ability_status.movement[ability_status.key_for(actor, int(unit.id))] = 1.0 - slow if radius > 0 and AbilityStatus.in_radius(cells, rules.snake.head, radius) else 1.0
+			for flame in flames:
+				if stun > 0 and flame.cell in cells: ability_status.apply(actor, "stun", stun, int(unit.id))
+
+func _lure_for(at: Vector2i) -> Vector2i:
+	var result := Vector2i(-1, -1)
+	var distance: float = INF
+	for lure in lure_cells:
+		var candidate: float = Vector2(lure-at).length_squared()
+		if candidate < distance:
+			distance = candidate
+			result = lure
+	return result
+
+func resolve_black_hole_contact(cells: Array[Vector2i]) -> Array[Dictionary]:
+	if not black_hole: return []
+	var defeated: Array[Dictionary] = resolve_predator_contact(cells)
+	if not defeated.is_empty() and _round in [7, 11]: _reinforced = true
+	return defeated
+
+func _pull_enemies(seconds: float, rules) -> void:
+	_pull_left -= seconds
+	_boss_pull_left -= seconds
+	var ordinary: bool = _pull_left <= 0
+	var bosses: bool = _boss_pull_left <= 0
+	if ordinary: _pull_left = 0.055
+	if bosses: _boss_pull_left = 0.65
+	for actor in actors:
+		if (not actor.has_method("begin_fight") and actor.ability_defeated) or actor.phase in ["waiting", "warning", "spawn_warning", "galactic_respawn", "finished", "retreating"]: continue
+		if ordinary:
+			for unit in _children(actor):
+				if unit.get("phase", "") != "active": continue
+				var directions: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+				directions.sort_custom(func(a, b): return Vector2(unit.cell+a-rules.snake.head).length_squared() < Vector2(unit.cell+b-rules.snake.head).length_squared())
+				for direction in directions:
+					if Vector2(unit.cell+direction-rules.snake.head).length_squared() >= Vector2(unit.cell-rules.snake.head).length_squared(): continue
+					var valid: bool = true
+					var proposed_unit: Dictionary = unit.duplicate()
+					proposed_unit.cell = unit.cell + direction
+					for at in actor.unit_cells(proposed_unit):
+						if not rules.board.contains(at): valid = false
+					if valid:
+						unit.cell += direction
+						unit.next_cell = unit.cell
+						break
+		var boss: bool = actor.has_method("begin_fight")
+		if boss:
+			if bosses: actor.black_hole_pull(rules)
+			continue
+		if not ordinary: continue
+		var choices: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+		choices.sort_custom(func(a, b): return Vector2(actor.cell+a-rules.snake.head).length_squared() < Vector2(actor.cell+b-rules.snake.head).length_squared())
+		_set_other_occupancy(actor)
+		for direction in choices:
+			if Vector2(actor.cell+direction-rules.snake.head).length_squared() >= Vector2(actor.cell-rules.snake.head).length_squared(): continue
+			var proposed: Array[Vector2i] = actor.body_cells_at(actor.cell + direction, actor.heading)
+			var valid: bool = true
+			for at in proposed:
+				if not rules.board.contains(at) or at in actor.external_reserved: valid = false
+			if not valid: continue
+			actor.cell += direction
+			actor.next_cell = actor.cell
+			for property in ["segments", "next_segments"]:
+				if property in actor:
+					for segment in actor.get(property):
+						if segment is Dictionary: segment.cell += direction
+						# Shadow snakes store grid vectors instead of part dictionaries.
+					for index in range(actor.get(property).size()):
+						if actor.get(property)[index] is Vector2i: actor.get(property)[index] += direction
+			break

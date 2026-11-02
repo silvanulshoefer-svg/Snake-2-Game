@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SnakePowerUpDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/powerups/time_thief.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"time_thief"
+display_name = "Zeitdieb"
+description = "Jeder echte Apfel verkürzt normale Runden um 0.5 Sekunden; keine Wirkung auf Bosse."
+icon = ExtResource("2")
+rarity = "legendary"
+price = 20
+max_level = 3
+permanent = true
+consumable = false
+icon_glyph = "T"
+level_prices = Array[int]([20, 28, 38])
+level_descriptions = PackedStringArray("Jeder echte Apfel verkürzt normale Runden um 0.5 Sekunden; keine Wirkung auf Bosse.", "Jeder echte Apfel verkürzt normale Runden um 1.0 Sekunden; keine Wirkung auf Bosse.", "Jeder echte Apfel verkürzt normale Runden um 1.5 Sekunden; keine Wirkung auf Bosse.")
+level_effects = Array[Dictionary]([{"seconds": 0.5}, {"seconds": 1.0}, {"seconds": 1.5}])

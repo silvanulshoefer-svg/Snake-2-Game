@@ -17,6 +17,9 @@ var food: Vector2i = Vector2i(-1, -1)
 var food_golden: bool = false
 var food_in_flight: bool = false
 var food_generation: int = 0
+var extra_food: Array[Dictionary] = []
+var _extra_generation: int = 0
+var enemy_lure: Vector2i = Vector2i(-1, -1)
 var golden_chance: float = 0.0
 var segment_underground: Array[bool] = []
 var _pending_growth: int = 0
@@ -36,6 +39,8 @@ func _reset(extra_segments: int = 0) -> void:
 	var initial: Array[Vector2i] = [center, center + Vector2i.LEFT, center + Vector2i.LEFT * 2]
 	snake = BodyScript.new(initial, Vector2i.RIGHT)
 	score = 0
+	extra_food.clear()
+	enemy_lure = Vector2i(-1, -1)
 	food_in_flight = false
 	segment_underground.clear()
 	_pending_growth = 0
@@ -122,7 +127,7 @@ func step(allow_turn: bool = true, abilities: Dictionary = {}) -> Dictionary:
 	# Galactic self-contact wins before debug immortality, shield or revival.
 	if bool(abilities.get("lethal_self", false)):
 		var self_occupied: Array[Vector2i] = snake.cells.duplicate()
-		var would_grow: bool = _pending_growth > 0 or (next == food and not food_in_flight and not bool(abilities.get("underground", false)))
+		var would_grow: bool = _pending_growth > 0 or ((next == food and not food_in_flight or extra_at(next) >= 0) and not bool(abilities.get("underground", false)))
 		if not would_grow: self_occupied.pop_back()
 		if next in self_occupied:
 			phase = Phase.GAME_OVER
@@ -149,7 +154,8 @@ func step(allow_turn: bool = true, abilities: Dictionary = {}) -> Dictionary:
 		clear_turns()
 		return {"wall_blocked": true, "portal_used": false}
 	var underground: bool = bool(abilities.get("underground", false))
-	var eating: bool = next == food and not food_in_flight and not underground
+	var extra_index: int = extra_at(next) if not underground else -1
+	var eating: bool = (next == food and not food_in_flight or extra_index >= 0) and not underground
 	var growing: bool = eating or _pending_growth > 0
 	var occupied: Array[Vector2i] = snake.cells.duplicate()
 	if not growing:
@@ -168,9 +174,10 @@ func step(allow_turn: bool = true, abilities: Dictionary = {}) -> Dictionary:
 	snake.cells.push_front(next)
 	if growing:
 		if eating:
-			result["apple_value"] = 5 if food_golden else 1
+			result["apple_value"] = (5 if extra_food[extra_index].golden else 1) if extra_index >= 0 else (5 if food_golden else 1)
 			score += 1
-			_spawn_food()
+			if extra_index >= 0: extra_food.remove_at(extra_index)
+			else: _spawn_food()
 		else:
 			_pending_growth -= 1
 			result["deferred_growth"] = true
@@ -219,12 +226,21 @@ func reconfigure_length(length: int) -> bool:
 	return true
 
 func _spawn_food() -> void:
-	var free: Array[Vector2i] = board.free_cells(snake.cells)
+	var occupied: Array[Vector2i] = snake.cells.duplicate()
+	for apple in extra_food: occupied.append(apple.cell)
+	var free: Array[Vector2i] = board.free_cells(occupied)
 	place_food(free, true)
 
 
 func place_food(candidates: Array[Vector2i], new_apple: bool = false) -> void:
 	if food_in_flight: return
+	if not extra_food.is_empty():
+		var unique: Array[Vector2i] = []
+		var occupied: Dictionary = {}
+		for apple in extra_food: occupied[apple.cell] = true
+		for at in candidates:
+			if not occupied.has(at): unique.append(at)
+		candidates = unique
 	# A claimed apple's growth already owns the last free cell. Do not spawn
 	# another apple there before the owed tail segment materializes.
 	if new_apple and candidates.size() <= _pending_growth:
@@ -282,3 +298,35 @@ func enemy_contact_cells() -> Array[Vector2i]:
 		if index >= segment_underground.size() or not segment_underground[index]:
 			surface.append(snake.cells[index])
 	return surface
+
+
+func extra_at(at: Vector2i) -> int:
+	for index in range(extra_food.size()):
+		if extra_food[index].cell == at and not extra_food[index].claimed: return index
+	return -1
+
+func spawn_extra(occupied: Array[Vector2i]) -> Dictionary:
+	var blocked: Array[Vector2i] = occupied.duplicate()
+	blocked.append_array(snake.cells)
+	blocked.append(food)
+	for apple in extra_food: blocked.append(apple.cell)
+	var free: Array[Vector2i] = board.free_cells(blocked)
+	if free.is_empty(): return {}
+	_extra_generation += 1
+	var apple := {"id": _extra_generation, "cell": free[_random.randi_range(0, free.size()-1)], "golden": _random.randf() < golden_chance, "claimed": false}
+	extra_food.append(apple)
+	return apple.duplicate()
+
+func collect_extra(id: int, growth: bool = true) -> int:
+	if phase != Phase.RUNNING: return 0
+	for index in range(extra_food.size()):
+		if int(extra_food[index].id) != id: continue
+		var value: int = 5 if extra_food[index].golden else 1
+		extra_food.remove_at(index)
+		score += 1
+		if growth: _pending_growth += 1
+		return value
+	return 0
+
+func enemy_target() -> Vector2i:
+	return snake.head if enemy_lure == Vector2i(-1, -1) else enemy_lure
