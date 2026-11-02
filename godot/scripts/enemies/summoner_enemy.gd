@@ -28,7 +28,7 @@ func set_round_elapsed_seconds(seconds: float) -> void:
 
 
 func summon_interval_seconds() -> float:
-	return lerpf(Balance.SUMMONER_INITIAL_INTERVAL_SECONDS, Balance.SUMMONER_FINAL_INTERVAL_SECONDS,
+	return lerpf(attack_seconds(Balance.SUMMONER_INITIAL_INTERVAL_SECONDS), attack_seconds(Balance.SUMMONER_FINAL_INTERVAL_SECONDS),
 		clampf(_round_elapsed_seconds / Balance.SUMMONER_RAMP_SECONDS, 0.0, 1.0))
 
 
@@ -42,7 +42,7 @@ func _activate(rules) -> void:
 	phase = "active"
 	_steps = 0
 	_summon_left = summon_interval_seconds()
-	phase_left = Balance.SUMMONER_STEP_SECONDS
+	phase_left = movement_seconds(Balance.SUMMONER_STEP_SECONDS)
 	next_cell = _plan_mobile(rules, true)
 
 
@@ -62,7 +62,7 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 		if _move_mobile(rules):
 			_steps += 1
 		next_cell = _plan_mobile(rules, _steps % Balance.SUMMONER_TURN_STEPS == 0)
-		phase_left = Balance.SUMMONER_STEP_SECONDS
+		phase_left = movement_seconds(Balance.SUMMONER_STEP_SECONDS)
 
 
 func _warn_creature(rules) -> void:
@@ -83,26 +83,22 @@ func _warn_creature(rules) -> void:
 		if not _creature_spawn_is_safe(selected, rules):
 			continue
 		creatures.append({"id": _next_creature_id, "cell": selected, "next_cell": selected,
-			"heading": Vector2i.RIGHT, "phase": "warning", "remaining": Balance.SUMMONER_WARNING_SECONDS,
-			"duration": Balance.SUMMONER_CREATURE_LIFETIME_SECONDS, "move_left": Balance.SUMMONER_CREATURE_STEP_SECONDS})
+			"heading": Vector2i.RIGHT, "phase": "warning", "size": unit_size(),
+			"move_seconds": movement_seconds(Balance.SUMMONER_CREATURE_STEP_SECONDS), "remaining": Balance.SUMMONER_WARNING_SECONDS,
+			"duration": Balance.SUMMONER_CREATURE_LIFETIME_SECONDS, "move_left": movement_seconds(Balance.SUMMONER_CREATURE_STEP_SECONDS)})
 		_next_creature_id += 1
 		return
 
 
 func _creature_spawn_is_safe(spot: Vector2i, rules, own_id: int = -1, check_escape: bool = true) -> bool:
-	if not rules.board.contains(spot) or rules.snake.cells.has(spot) or spot == rules.food or external_reserved.has(spot):
-		return false
-	if _manhattan(spot, rules.snake.head) < Balance.SAFE_HEAD_DISTANCE:
-		return false
-	for distance in range(1, Balance.SAFE_FORWARD_CELLS + 1):
-		if spot == rules.snake.head + rules.snake.direction * distance:
-			return false
-	if _creature_occupied(spot, own_id):
-		return false
-	if not check_escape:
-		return true
-	var proposed: Array[Vector2i] = [spot]
-	return _safe_new_hazard(proposed, rules)
+	var proposed: Array[Vector2i] = Difficulty.cells(spot, unit_size())
+	for at: Vector2i in proposed:
+		if not rules.board.contains(at) or rules.snake.cells.has(at) or at == rules.food or external_reserved.has(at): return false
+		if _manhattan(at, rules.snake.head) < Balance.SAFE_HEAD_DISTANCE: return false
+		for distance in range(1, Balance.SAFE_FORWARD_CELLS + 1):
+			if at == rules.snake.head + rules.snake.direction * distance: return false
+		if _creature_occupied(at, own_id): return false
+	return not check_escape or _safe_new_hazard(proposed, rules)
 
 
 func _tick_creatures(delta: float, rules) -> void:
@@ -118,7 +114,7 @@ func _tick_creatures(delta: float, rules) -> void:
 					continue
 				creature["phase"] = "active"
 				creature["remaining"] = Balance.SUMMONER_CREATURE_LIFETIME_SECONDS
-				creature["move_left"] = Balance.SUMMONER_CREATURE_STEP_SECONDS
+				creature["move_left"] = movement_seconds(Balance.SUMMONER_CREATURE_STEP_SECONDS)
 				creature["next_cell"] = _plan_creature(creature, rules)
 			continue
 		if float(creature["remaining"]) <= TIME_EPSILON_SECONDS:
@@ -132,7 +128,7 @@ func _tick_creatures(delta: float, rules) -> void:
 				creature["heading"] = target - current
 				creature["cell"] = target
 			creature["next_cell"] = _plan_creature(creature, rules)
-			creature["move_left"] = Balance.SUMMONER_CREATURE_STEP_SECONDS
+			creature["move_left"] = movement_seconds(Balance.SUMMONER_CREATURE_STEP_SECONDS)
 
 
 func _plan_creature(creature: Dictionary, rules) -> Vector2i:
@@ -156,40 +152,33 @@ func _plan_creature(creature: Dictionary, rules) -> Vector2i:
 
 
 func _creature_move_is_safe(target: Vector2i, own_id: int, rules) -> bool:
-	if not rules.board.contains(target) or external_reserved.has(target) or _creature_occupied(target, own_id):
-		return false
-	# A fully announced pursuit step may contact the head. Newly occupied tail
-	# segments cancel the move, preserving the player's chance to evade it.
-	for index in range(1, rules.snake.cells.size()):
-		if rules.snake.cells[index] == target:
-			return false
+	for at: Vector2i in Difficulty.cells(target, unit_size()):
+		if not rules.board.contains(at) or external_reserved.has(at) or _creature_occupied(at, own_id): return false
+		for index in range(1, rules.snake.cells.size()):
+			if rules.snake.cells[index] == at: return false
 	return true
 
 
 func _creature_occupied(spot: Vector2i, own_id: int) -> bool:
-	if body_cells_at(cell).has(spot) or body_cells_at(next_cell).has(spot):
-		return true
+	if body_cells_at(cell).has(spot) or body_cells_at(next_cell).has(spot): return true
 	for other: Dictionary in creatures:
-		if int(other["id"]) != own_id and (other["cell"] == spot or other["next_cell"] == spot):
-			return true
+		if int(other["id"]) != own_id and (spot in unit_cells(other) or spot in unit_cells(other, true)): return true
 	return false
 
 
 func _extra_safety_hazards() -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	for creature: Dictionary in creatures:
-		_append_unique(result, creature["cell"])
+		for at in unit_cells(creature): _append_unique(result, at)
 		if creature["phase"] == "active":
-			_append_unique(result, creature["next_cell"])
+			for at in unit_cells(creature, true): _append_unique(result, at)
 	return result
 
 
 func _mobile_target_is_safe(target: Vector2i, rules) -> bool:
-	var proposed: Array[Vector2i] = body_cells_at(target, _heading_for_target(target))
-	for spot: Vector2i in proposed:
+	for spot: Vector2i in body_cells_at(target, _heading_for_target(target)):
 		for creature: Dictionary in creatures:
-			if creature["cell"] == spot or creature["next_cell"] == spot:
-				return false
+			if spot in unit_cells(creature) or spot in unit_cells(creature, true): return false
 	return super._mobile_target_is_safe(target, rules)
 
 
@@ -197,28 +186,32 @@ func danger_cells() -> Array[Vector2i]:
 	var result: Array[Vector2i] = super.danger_cells()
 	for creature: Dictionary in creatures:
 		if creature["phase"] == "active":
-			_append_unique(result, creature["cell"])
+			for at in unit_cells(creature): _append_unique(result, at)
 	return result
 
 
 func warning_cells() -> Array[Vector2i]:
 	var result: Array[Vector2i] = super.warning_cells()
 	for creature: Dictionary in creatures:
-		_append_unique(result, creature["cell"] if creature["phase"] == "warning" else creature["next_cell"])
+		for at in unit_cells(creature, creature["phase"] != "warning"): _append_unique(result, at)
 	return result
 
 
 func reserved_cells() -> Array[Vector2i]:
 	var result: Array[Vector2i] = super.reserved_cells()
 	for creature: Dictionary in creatures:
-		_append_unique(result, creature["cell"])
-		_append_unique(result, creature["next_cell"])
+		for at in unit_cells(creature) + unit_cells(creature, true): _append_unique(result, at)
 	return result
 
 
 func snapshot() -> Dictionary:
 	var result: Dictionary = super.snapshot()
 	result["creatures"] = creatures.duplicate(true)
+	for creature: Dictionary in result["creatures"]:
+		creature["size"] = unit_size()
+		creature["move_seconds"] = movement_seconds(Balance.SUMMONER_CREATURE_STEP_SECONDS)
+		creature["body_cells"] = unit_cells(creature)
+		creature["next_body_cells"] = unit_cells(creature, true)
 	result["round_elapsed_seconds"] = _round_elapsed_seconds
 	result["summon_interval_seconds"] = summon_interval_seconds()
 	result["creature_limit"] = creature_limit()

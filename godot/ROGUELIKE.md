@@ -12,6 +12,14 @@ Der Modus ergänzt das klassische Snake um **20 aufeinanderfolgende Überlebensr
 
 Zur Moduswahl das grosse SNAKE-Banner im Hauptmenü anklicken oder per Tastatur aktivieren. Die markierte Auswahl führt zurück ins Hauptmenü; **Spielen** verwendet den dort sichtbaren Modus. `selected_mode` ist von `mode` des laufenden Spiels getrennt und wird in der bestehenden `appearance.cfg` als `[game] mode` gespeichert. Diese Auswahl speichert keinen laufenden Durchlauf und kein Guthaben. Alte Dateien ohne den Schlüssel bleiben beim Laden unverändert und verwenden Klassisch.
 
+## Extrem: gesparte Äpfel als zusätzliche Startsegmente
+
+Extrem übernimmt weiterhin Schwer für die Spielerschlange und verwendet dieselben schnelleren/grösseren Gegnerprofile; [Details](ENEMIES.md#extrem--02112026). Der Folgeauftrag vom 02.11.2026 entfernt die bisherige guthabenabhängige Bonuszeit vollständig. Die unten stehenden regulären Rundenzeiten gelten auf allen Schwierigkeiten, auch bei den Bossen.
+
+Beim Rundenstart wird die bisherige frische Basislänge drei um das dann verbleibende Apfelguthaben verlängert. Shopkäufe verringern die Vorschau und damit die nächste Startlänge; die Berechnung selbst verbraucht kein Guthaben. Keine Aufsummierung alter Zusatzsegmente. Normales Wachstum innerhalb einer Runde bleibt erhalten, der bisherige Körperreset zwischen Runden bleibt Grundlage. Nur die tatsächliche Brettkapazität begrenzt die Startlänge (24×20 = 480, maximal 477 zusätzliche). Eine zusammenhängende Rasterformation stellt eindeutige gültige Zellen und einen legalen ersten Schritt sicher, bei voller Belegung durch Freigabe der Schwanzzelle.
+
+Sandbox: separater endlicher Testwert, ohne gesetzten Wert keine Zusatzsegmente trotz unbegrenzter Käufe. Wertänderung wirkt erst beim nächsten Runden-/Neustart; Timerreset allein verlängert die Schlange nicht. Bedienung: [README](../README.md#neue-schwierigkeit-extrem). Nachweise und Grenzen: [TESTING.md](TESTING.md#extrem-startlänge-statt-bonuszeit--02112026--xlg-01-bis-xlg-03).
+
 ## Temporäre Startrundenauswahl
 
 Zum Testen gibt es im Hauptmenü **Teststart: Runde wählen**. Der Dialog bietet alle 20 Runden mit der jeweiligen Dauer und startet unabhängig vom normalen ausgewählten Modus einen frischen Roguelike-Test. Schlange, Queue, Gegner, Statuswerte und Guthaben werden zurückgesetzt; übersprungene Runden bringen keine Äpfel oder Belohnungen. Abbrechen startet nichts. Die Auswahl gilt nur für diesen Start, schreibt keine Einstellungsdatei und keine klassischen Highscores. Danach gelten normale Übergänge und Sieg nach 20; Neustart beginnt regulär wieder bei 1.

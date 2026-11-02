@@ -11,14 +11,20 @@ func _init(random_seed: int = -1) -> void:
 	body_size = Vector2i(2, 2)
 
 
-func _after_spawn(_rules) -> void:
+func _after_spawn(rules) -> void:
 	heading = CARDINALS[_random.randi_range(0, CARDINALS.size() - 1)]
+	if extreme and not _spawn_is_safe(cell, rules):
+		# A former square now rotates as 3x2/2x3. Its random facing must fit
+		# the same complete footprint that was validated during placement.
+		for direction: Vector2i in CARDINALS:
+			heading = direction
+			if _spawn_is_safe(cell, rules): break
 	_steps_since_turn = 0
 
 
 func _activate(rules) -> void:
 	phase = "active"
-	phase_left = Balance.BEETLE_STEP_SECONDS
+	phase_left = movement_seconds(Balance.BEETLE_STEP_SECONDS)
 	_plan(rules)
 
 
@@ -30,7 +36,7 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 	if cell != previous:
 		_steps_since_turn += 1
 	_plan(rules)
-	phase_left = Balance.BEETLE_STEP_SECONDS
+	phase_left = movement_seconds(Balance.BEETLE_STEP_SECONDS)
 
 
 func _plan(rules) -> void:

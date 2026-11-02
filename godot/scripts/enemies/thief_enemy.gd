@@ -19,7 +19,7 @@ func start(rules) -> void:
 
 func _activate(rules) -> void:
 	phase = "active"
-	phase_left = Balance.THIEF_STEP_SECONDS
+	phase_left = movement_seconds(Balance.THIEF_STEP_SECONDS)
 	next_cell = _plan_towards(rules.food, rules, false) if rules.food != NO_CELL else cell
 
 
@@ -30,7 +30,7 @@ func _active_tick(delta: float, rules, result: Dictionary) -> void:
 	if _countdown(delta):
 		_move_planned(rules, false)
 		next_cell = _plan_towards(rules.food, rules, false) if rules.food != NO_CELL else cell
-		phase_left = Balance.THIEF_STEP_SECONDS
+		phase_left = movement_seconds(Balance.THIEF_STEP_SECONDS)
 	if cell == rules.food and cell != NO_CELL and _claimed_food != rules.food:
 		_claimed_food = rules.food
 		result["food_stolen"] = true
@@ -45,5 +45,5 @@ func reserved_cells() -> Array[Vector2i]:
 	# thief could reach it. Only its current/announced body occupies a cell.
 	var result: Array[Vector2i] = []
 	if cell != NO_CELL:
-		result.append(cell)
+		result.assign(body_cells_at(cell))
 	return result

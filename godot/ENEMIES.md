@@ -39,6 +39,27 @@ Allgemeine Nutzerfreigabe des aktuellen Stands einschliesslich Runden 17–19 am
 
 Alle Körper ausser Apfeldieb und Bombe sind nach der Spawnwarnung tödlich. Die Bombe verletzt ausschliesslich während ihrer Explosion. Bossintros, Rückzugs- und Abschlussdarstellungen sind ungefährlich; Hydra-Hälse rein dekorativ. Gelbe Rastermarkierungen warnen vor Spezialangriffen oder sicherem Erscheinen; rot gerahmte aktive Angriffsflächen sind tödlich. Normale Gegner-/Bosskörper, ihre nächsten Kollisionszellen und Bewegungsrichtungen bekommen keine Rasteroverlays mehr. Frost und Netze selbst verursachen keinen direkten Tod. Dekorative Details begründen keine zusätzlichen Trefferzellen.
 
+## Extrem – 02.11.2026
+
+Die obige Tabelle beschreibt die unveränderten bisherigen Schwierigkeiten. Nur bei `extreme` konfiguriert der Director vor dem Spawn ein instanzeigenes Profil aus `scripts/enemies/enemy_difficulty.gd`. Normale Bewegung hat Faktor 1,30, Projektile und Bossbewegung 1,20. Angriffscooldowns werden durch 1,15 geteilt; Warnphasen und aktive Gefahrenzeiten bleiben vollständig erhalten. Dadurch ist nicht der gesamte Angriffszustandszyklus exakt 15 % kürzer. Zeitlupe wird danach einmal auf die vorgesehenen Ziele angewandt, ohne die Rundenuhr zu verlangsamen. Stationäre Gegner erhalten keine künstliche Bewegung.
+
+Die Grösse bleibt ganzzahlig und wird für Spawn, Reservierung, Bewegungsplanung, Fähigkeiten und Kollision aus demselben Modell gelesen:
+
+| Bisheriger Körper | Extrem | Umsetzung |
+|---|---|---|
+| 1×1 | 2×1 | Ein zusätzliches Feld; gilt auch für beschworene Kreaturen |
+| 2×2 | 3×2 | Ein zusätzliches Feld auf der Längsachse |
+| 3×2 | 4×2 | Ausrichtung folgt dem vorhandenen Richtungsmodell |
+| Verfolger 4×2 / 2×4 | 5×2 / 2×5 | Zehn Felder, starre Darstellung ohne Grösseninterpolation |
+| 3×3 | 4×3 | Vollständige grössere Fläche, keine Teilfelder |
+| Schatten-Schlange: fünf 1×1-Segmente | sechs 1×1-Segmente | Ein zusätzliches verbundenes Segment statt dickerer Einzelteile |
+| Maschinenwurm: sieben 3×3-Teile | acht 3×3-Teile | 63→72 Felder, rund 14,3 % mehr; Navigation berücksichtigt alle acht |
+| Hydra: 4×4-Kern und drei 2×2-Köpfe | 5×4-Kern, Köpfe unverändert | 28→32 Körperfelder, rund 14,3 % mehr |
+
+Bei kleinen Körpern ist ein zusätzliches ganzes Feld deutlich mehr als 25 %; das ist die im Auftrag erlaubte Rasteralternative. Warnung und Gefahr lesen jeweils die tatsächliche Fläche. Die weltabhängige gefüllte Körperkontur deckt die vergrösserte Fläche ab, vorhandene innere Motive bleiben proportional. Wurm/Schatten nutzen echte zusätzliche Segmente; die Hydra erhält zusätzliche Kernplatten. Keine neue Warnung für gewöhnliche Bewegung. Ein nicht vollständig passender Körper wartet auf einen sicheren Spawn; insbesondere wird der achtteilige Wurm nicht durch eine dichte Schlange hindurch erzwungen.
+
+Der Folgeauftrag vom 02.11.2026 ersetzt die frühere Bonuszeit durch eine guthabenabhängige Startlänge der Spielerschlange. Rundendauern, Bossphasen und sämtliche hier beschriebenen Gegnerwerte bleiben erhalten. Steuerung/Bestand der übrigen Schwierigkeiten und ursprüngliche Balancekonstanten bleiben erhalten. Nachweise und Grenzen: [TESTING.md](TESTING.md#schwierigkeit-extrem--02112026--ext-01-bis-ext-07).
+
 ## Ganze Körper, Bewegung und Rand
 
 `cell` ist die obere linke Rasterzelle. `body_cells_at(anchor, heading)` liefert die tatsächlichen belegten Felder; `body_cells`, `next_body_cells`, `heading`, `next_heading` und `footprint_size` bleiben im Snapshot. Spawn, Reservierungen, Kollision und interne Bewegungsplanung lesen weiterhin dieselben Körperflächen. Nur die Präsentation unterdrückt nächste Positionen, normale Körperrahmen und Richtungsindikatoren; das beeinflusst keine KI- oder Kollisionsentscheidung. Der Verfolger dreht erst beim tatsächlichen Schritt; bei blockierter oder nicht vollständig passender neuer Fläche wartet er. Kein Körper darf teilweise ausserhalb des Bretts stehen. Die vorhandene flüssige Interpolation bleibt erhalten. Spezialangriffsbahnen wie der Rammbocksturm werden weiterhin vollständig gelb vorgewarnt.

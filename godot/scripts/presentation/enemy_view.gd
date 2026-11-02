@@ -117,6 +117,7 @@ var _hydra_phase_age: float = 60.0
 var _ability_ice: Dictionary = {}
 var _thaw_events: Array[Dictionary] = []
 const LONG_CHASER_BOUNDS := Rect2(-53.0, -25.0, 106.0, 50.0)
+const EXTREME_CHASER_BOUNDS := Rect2(-67.5, -25.5, 135.0, 51.0)
 
 
 func _init() -> void:
@@ -396,8 +397,9 @@ func _grid_geometry_snapshot() -> Array[Dictionary]:
 					continue
 				var creature_cell: Vector2i = creature["cell"]
 				if _valid_cell(creature_cell):
+					var size: Vector2i = creature.get("size", Vector2i.ONE)
 					regions.append({"kind": "creature", "cell": creature_cell,
-						"rect": _cell_rect(creature_cell), "state": creature,
+						"rect": Rect2(_cell_rect(creature_cell).position, Vector2(size) * Layout.CELL_SIZE), "state": creature,
 						"visual_key": Timeline.creature_key(visual_key, creature)})
 	return regions
 
@@ -425,8 +427,8 @@ func _presentation_hazard_cells() -> Dictionary:
 		for creature in state.get("creatures", []):
 			if not creature is Dictionary: continue
 			if String(creature.get("phase", "warning")) == "active":
-				danger.erase(creature.get("cell", Vector2i(-1, -1)))
-				warnings.erase(creature.get("next_cell", Vector2i(-1, -1)))
+				for cell in creature.get("body_cells", [creature.get("cell", Vector2i(-1, -1))]): danger.erase(cell)
+				for cell in creature.get("next_body_cells", [creature.get("next_cell", Vector2i(-1, -1))]): warnings.erase(cell)
 		for creature in state.get("creatures", []):
 			if not creature is Dictionary: continue
 			if String(creature.get("phase", "warning")) != "active" and creature.get("cell") in original_warnings and not warnings.has(creature.cell):
@@ -458,10 +460,11 @@ func _synchronize_motion() -> void:
 		var state: Dictionary = actors[index]
 		if String(state.get("enemy_id", "")) != "projectile_hunter":
 			continue
+		var shot_seconds: float = maxf(0.000000001, float(state.get("projectile_step_seconds", Balance.PROJECTILE_STEP_SECONDS)))
 		var owner: String = Timeline.actor_key(state, index)
 		var shots: Array = state.get("projectiles", [])
 		var keys: Array[String] = _motion.projectile_keys(owner, shots,
-			float(state.get("projectile_time", state.get("time", 0.0))), Balance.PROJECTILE_STEP_SECONDS)
+			float(state.get("projectile_time", state.get("time", 0.0))), shot_seconds)
 		for shot_index in range(shots.size()):
 			var shot: Dictionary = shots[shot_index]
 			var cell: Vector2i = shot.get("cell", Vector2i(-1, -1))
@@ -469,10 +472,10 @@ func _synchronize_motion() -> void:
 			var direction: Vector2i = shot.get("direction", Vector2i.RIGHT)
 			var source: Dictionary = _motion_source(keys[shot_index], owner, cell,
 				Layout.cell_center(cell), _cell_rect(cell), Vector2(direction).angle(),
-				Balance.PROJECTILE_STEP_SECONDS, state)
+				shot_seconds, state)
 			source["clocked"] = state.has("time") and shot.has("remaining")
 			source["time"] = float(state.get("projectile_time", state.get("time", 0.0)))
-			source["progress"] = clampf(1.0 - float(shot.get("remaining", Balance.PROJECTILE_STEP_SECONDS)) / Balance.PROJECTILE_STEP_SECONDS, 0.0, 1.0)
+			source["progress"] = clampf(1.0 - float(shot.get("remaining", shot_seconds)) / shot_seconds, 0.0, 1.0)
 			sources.append(source)
 			_projectile_visuals.append({"key": keys[shot_index], "cell": cell, "heading": direction})
 	for region in _grid_geometry_snapshot():
@@ -662,7 +665,7 @@ func _actor_geometry(cell: Vector2i, state: Dictionary = {}) -> Dictionary:
 	var enlarged: bool = _body_cells(state).size() > 1
 	var long_chaser: bool = enemy_id == "chaser" and enlarged
 	if long_chaser:
-		local_bounds = LONG_CHASER_BOUNDS
+		local_bounds = EXTREME_CHASER_BOUNDS if bool(state.get("extreme", false)) else LONG_CHASER_BOUNDS
 	elif enemy_id in LateArt.IDS:
 		local_bounds = LateArt.RAMMER_BOUNDS if enemy_id == "rammer" else LateArt.BODY_BOUNDS
 	elif enemy_id in EndgameArt.IDS:
@@ -682,10 +685,12 @@ func _actor_geometry(cell: Vector2i, state: Dictionary = {}) -> Dictionary:
 		Layout.BOARD_RECT.end.x - relative_bounds.end.x)
 	center.y = clampf(center.y, Layout.BOARD_RECT.position.y - relative_bounds.position.y,
 		Layout.BOARD_RECT.end.y - relative_bounds.end.y)
+	var actor_rect := Rect2(relative_bounds.position + center, relative_bounds.size)
+	if bool(state.get("extreme", false)) and not long_chaser: actor_rect = actor_rect.merge(body_rect.grow(-1.5))
 	return {"actor_scale": scale_factor, "actor_angle": angle, "actor_center": center,
 		"local_body_bounds": local_bounds,
 		"body_rect": body_rect, "body_cells": _body_cells(state), "long_chaser": long_chaser,
-		"actor_rect": Rect2(relative_bounds.position + center, relative_bounds.size)}
+		"actor_rect": actor_rect}
 
 
 func _valid_cells(source: Array) -> Array[Vector2i]:
@@ -743,6 +748,8 @@ func _draw() -> void:
 			"effect":
 				_draw_effect(region, pulse)
 			"creature":
+				if Vector2i(region.state.get("size", Vector2i.ONE)) != Vector2i.ONE:
+					_draw_extreme_hull_world(region.get("visual_rect", rect))
 				var creature_region: Dictionary = region.duplicate(true)
 				creature_region["animation"] = _animations.sample(region.state, String(region.visual_key))
 				EndgameArt.draw_creature(self, creature_region, _appearance, float(region.state.get("time", seconds)) if region.state.has("ability_speed") else seconds)
@@ -818,8 +825,10 @@ func animated_actor_geometry(region: Dictionary) -> Dictionary:
 	var center: Vector2 = base_center + shift
 	center.x = clampf(center.x, allowed.position.x - relative_bounds.position.x, allowed.end.x - relative_bounds.end.x)
 	center.y = clampf(center.y, allowed.position.y - relative_bounds.position.y, allowed.end.y - relative_bounds.end.y)
+	var painted_rect := Rect2(center + relative_bounds.position, relative_bounds.size)
+	if bool(state.get("extreme", false)): painted_rect = painted_rect.merge(footprint.grow(-1.5))
 	return {"center": center, "angle": angle, "scale": scale_factor * factor,
-		"rect": Rect2(center + relative_bounds.position, relative_bounds.size), "motion": motion}
+		"rect": painted_rect, "motion": motion}
 
 
 func _animated_chaser_geometry(region: Dictionary, motion: Dictionary) -> Dictionary:
@@ -830,7 +839,7 @@ func _animated_chaser_geometry(region: Dictionary, motion: Dictionary) -> Dictio
 	var angle: float = float(region.get("visual_angle", region.actor_angle))
 	var scale_factor: float = float(region.actor_scale)
 	var orientation := Transform2D(angle, Vector2.ZERO).scaled(Vector2.ONE * scale_factor)
-	var relative_bounds: Rect2 = orientation * LONG_CHASER_BOUNDS
+	var relative_bounds: Rect2 = orientation * (region.local_body_bounds as Rect2)
 	var center: Vector2 = region.get("visual_center", region.actor_center)
 	# Near a wall, shift only as far inward as necessary. No scaling or tween
 	# is introduced; this continuous projection vanishes again at the endpoint.
@@ -851,13 +860,41 @@ func _draw_animated_actor(region: Dictionary) -> void:
 		_apply_shadow_pose(state, String(region.visual_key))
 		LateArt.draw_shadow(self, state, _appearance)
 		return
+	if bool(state.get("extreme", false)) and not region.long_chaser:
+		_draw_extreme_hull_world(region.get("visual_rect", region.body_rect))
 	draw_set_transform(pose.center, float(pose.angle), Vector2.ONE * float(pose.scale))
 	if region.long_chaser:
+		if bool(state.get("extreme", false)): _draw_extreme_hull_local(EXTREME_CHASER_BOUNDS)
 		_draw_long_chaser(String(_appearance.design), float(pose.motion.seconds) * float(pose.motion.speed) / 6.0)
 		AnimationArt.draw_actor(self, enemy_id, _appearance, float(pose.motion.seconds), state, pose.motion)
 	else:
 		_draw_actor(String(_appearance.design), float(pose.motion.seconds), state)
 	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_extreme_hull_world(rect: Rect2) -> void:
+	draw_set_transform(rect.get_center())
+	_draw_extreme_hull_local(Rect2(-rect.size * 0.5 + Vector2.ONE * 1.5, rect.size - Vector2.ONE * 3.0))
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_extreme_hull_local(rect: Rect2) -> void:
+	# Extra authored carapace plates occupy the additional real grid cells.
+	# The existing world-specific face, legs and markings keep their aspect.
+	var cut: float = minf(rect.size.x, rect.size.y) * (0.0 if _background_id == "paper" else 0.18)
+	var left: float = rect.position.x
+	var top: float = rect.position.y
+	var right: float = rect.end.x
+	var bottom: float = rect.end.y
+	var points := PackedVector2Array([Vector2(left + cut, top), Vector2(right - cut, top), Vector2(right, top + cut), Vector2(right, bottom - cut), Vector2(right - cut, bottom), Vector2(left + cut, bottom), Vector2(left, bottom - cut), Vector2(left, top + cut)])
+	draw_colored_polygon(points, (_appearance.shade as Color).lerp(_appearance.body, 0.28))
+	var outline: PackedVector2Array = points.duplicate()
+	outline.append(points[0])
+	draw_polyline(outline, (_appearance.body as Color).lightened(0.25), 1.7, _background_id != "paper")
+	var plates: int = clampi(floori(rect.size.x / Layout.CELL_SIZE), 1, 5)
+	for index in range(1, plates):
+		var x: float = lerpf(left, right, float(index) / plates)
+		draw_line(Vector2(x, top + 4), Vector2(x, bottom - 4), Color(_appearance.accent, 0.45), 1.2, _background_id != "paper")
 
 
 func _draw_boss_ability_status(regions: Array[Dictionary], state: Dictionary) -> void:

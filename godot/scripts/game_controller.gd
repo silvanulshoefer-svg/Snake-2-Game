@@ -68,6 +68,9 @@ var _color_refresh_queued: bool = false
 var preferences_error: String = ""
 var screen: String = "main"
 var difficulty: String = "normal"
+var _ghost_steps_in_frame: int = 2
+var _magnet_seconds_in_frame: float = 0.10
+var _sandbox_previous_difficulty: String = ""
 var player_name: String = ""
 var saved: bool = false
 var record: int = 0
@@ -189,7 +192,9 @@ func _sandbox_immortal() -> bool:
 	return mode == "sandbox" and sandbox.active and sandbox.immortal
 
 func step_seconds() -> float:
-	return float(STEP_SECONDS.get(difficulty, 0.12))
+	# Extrem deliberately aliases the existing hard interval instead of defining
+	# a second value that could accidentally drift from the requested speed.
+	return float(STEP_SECONDS.get("hard" if difficulty == "extreme" else difficulty, 0.12))
 
 func movement_step_seconds() -> float:
 	# A contact-derived multiplier has one owner and cannot accumulate. The
@@ -259,10 +264,13 @@ func context() -> Dictionary:
 		"selected_mode": selected_mode,
 	}
 	data.merge(round_manager.snapshot())
+	data.merge({"extreme_saved_apples": _extreme_saved_apples(), "extreme_extra_segments": _extreme_extra_segments()})
 	if sandbox.active:
 		var options: Dictionary = sandbox.snapshot()
 		options.merge({"round_number": maxi(1, round_manager.round_number), "snake_length": rules.snake.cells.size(),
 			"in_session": _sandbox_in_session, "can_resume": _sandbox_in_session and _sandbox_return_screen in ["playing", "boss_intro", "pause"]}, true)
+		options.merge({"difficulty": difficulty, "saved_apple_test_balance": sandbox.saved_apple_test_balance,
+			"extra_start_segments": _extreme_extra_segments()}, true)
 		# The full testing catalog is needed only while its paused panel is open.
 		# Running HUD updates must not rebuild 20 enemy previews every frame.
 		if screen == "sandbox_menu":
@@ -285,7 +293,7 @@ func context() -> Dictionary:
 		data["abilities"] = _ability_snapshot()
 	if _is_boss_round():
 		var boss_phase: int = 1 if round_manager.remaining_seconds > 40.0 else (2 if round_manager.remaining_seconds > 20.0 else 3)
-		if sandbox.active and enemy_director.enemy != null:
+		if (sandbox.active or difficulty == "extreme") and enemy_director.enemy != null:
 			boss_phase = clampi(int(enemy_director.enemy.boss_phase), 1, 3)
 		data.merge({"boss_name": "CHAOS-HYDRA" if _is_hydra_round() else "MASCHINENWURM", "boss_phase": boss_phase,
 			"boss_title": "FINAL BOSS" if _is_hydra_round() else "BOSS",
@@ -364,15 +372,16 @@ func _start_roguelike_run() -> void:
 	_start_roguelike_round()
 
 func _start_roguelike_round() -> void:
-	# The run owns its wallet; the unchanged Snake model owns each fresh board.
+	# Each fresh board starts from the existing base length, never last round's body.
 	_clear_enemy_status()
 	_clear_boss_presentation()
 	_cancel_apple_flight()
 	rules.golden_chance = power_up_manager.golden_apple_chance()
-	rules.start_round()
+	rules.start_round(_extreme_extra_segments())
 	burrow.reset(power_up_manager.burrow_level(), rules.snake.cells.size())
 	_sync_burrow_rules()
 	enemy_director.player_step_seconds = step_seconds()
+	enemy_director.set_difficulty(difficulty)
 	enemy_director.start_round(round_manager.round_number, rules)
 	power_up_manager.on_round_started(round_manager.round_number)
 	movement_history.reset(rules, burrow)
@@ -436,6 +445,9 @@ func _main_menu() -> void:
 	_open_screen("main")
 
 func _reset_power_up_run() -> void:
+	if sandbox.active and not _sandbox_previous_difficulty.is_empty():
+		difficulty = _sandbox_previous_difficulty
+	_sandbox_previous_difficulty = ""
 	sandbox.reset()
 	_sandbox_in_session = false
 	_sandbox_return_screen = ""
@@ -576,7 +588,7 @@ func activate(action: String) -> void:
 			elif action in ["vsync:on", "vsync:off"]:
 				display_manager.set_vsync(action == "vsync:on")
 		"settings":
-			if action in ["easy", "normal", "hard"]:
+			if action in ["easy", "normal", "hard", "extreme"]:
 				difficulty = action
 				_refresh_ui()
 			elif action.begins_with("skin:"):
@@ -838,6 +850,8 @@ func _advance_roguelike(seconds: float) -> void:
 		return
 	if not is_finite(seconds) or seconds <= 0.0:
 		return
+	_ghost_steps_in_frame = 2
+	_magnet_seconds_in_frame = minf(seconds, 0.10)
 	rules.golden_chance = power_up_manager.golden_apple_chance()
 	_apply_enemy_status()
 	# The clock consumes full real time. Movement and enemy attacks retain the
@@ -903,6 +917,7 @@ func _advance_roguelike(seconds: float) -> void:
 			_apply_enemy_pickups()
 			_apply_enemy_status()
 			_advance_ghost(slice)
+			if difficulty == "extreme": _advance_frame_magnet(slice)
 		if not moved and not movement_history.rewinding and not control_effects.movement_stopped() and elapsed + 0.000000001 >= movement_step_seconds():
 			elapsed = maxf(0.0, elapsed - movement_step_seconds())
 			moved = true
@@ -969,21 +984,21 @@ func _advance_roguelike(seconds: float) -> void:
 			# Entering a faster field after the frame's one allowed Snake step
 			# must not bank multiple future steps during a slow/stalled frame.
 			elapsed = minf(elapsed, movement_step_seconds())
-	var remainder: float = minf(maxf(0.0, seconds - consumed), round_manager.remaining_seconds)
+	var remainder: float = round_manager.active_time_budget(maxf(0.0, seconds - consumed))
 	var timed_emergence: bool = _advance_power_up_time(remainder)
 	if not sandbox.active or not sandbox.enemies_paused: enemy_director.advance_effect_time(remainder)
 	if not sandbox.active or (not sandbox.timer_paused and not sandbox.timer_disabled): round_manager.advance_time(maxf(0.0, seconds - consumed))
-	if _finish_timed_round():
-		return
+	if _finish_timed_round(): return
 	if timed_emergence and _check_burrow_emergence(): return
 	if not movement_history.rewinding and enemy_director.hits_snake(rules.enemy_contact_cells()):
 		if _fail_from_enemy(): return
 	_advance_ghost(remainder)
+	if difficulty == "extreme": _advance_frame_magnet(remainder)
 	# No Snake catch-up after a stalled frame, but the promised hold duration
 	# still consumes the full active time counted by the round clock.
 	control_effects.advance_web_time(maxf(0.0, seconds - consumed))
 	if not sandbox.active or not sandbox.enemies_paused: enemy_director.synchronize_round_time(_round_elapsed_seconds(), rules)
-	_advance_magnet(minf(seconds, 0.10))
+	if difficulty != "extreme": _advance_magnet(minf(seconds, 0.10))
 	enemy_director.set_time_slow(power_up_manager.ability_active(PowerUpManager.SLOW))
 	enemy_director.set_predator(power_up_manager.ability_active(PowerUpManager.PREDATOR))
 	_update_round_hud()
@@ -1062,11 +1077,20 @@ func _advance_ghost(seconds: float) -> void:
 	if not ghost_snake.active and ghost_snake.fade <= 0.0: return
 	var was_active: bool = ghost_snake.active
 	var at: Vector2i = ghost_snake.cells[0] if not ghost_snake.cells.is_empty() else rules.snake.head
-	for pickup in ghost_snake.advance(seconds, rules, enemy_director.danger_cells()):
+	var searches_before: int = ghost_snake.searches
+	for pickup in ghost_snake.advance(seconds, rules, enemy_director.danger_cells(), _ghost_steps_in_frame if difficulty == "extreme" else 2):
 		_collect_ghost_food(pickup.cell, int(pickup.generation))
+	if difficulty == "extreme": _ghost_steps_in_frame = maxi(0, _ghost_steps_in_frame - (ghost_snake.searches - searches_before))
 	if was_active and not ghost_snake.active:
 		power_up_manager.end_ability(PowerUpManager.DOUBLE)
 		board_view.play_ability_effect("ghost_dissolve", at)
+
+
+func _advance_frame_magnet(seconds: float) -> void:
+	# Preserve Extrem's existing flight budget independently of the retired clock bonus.
+	var portion: float = minf(seconds, _magnet_seconds_in_frame)
+	_magnet_seconds_in_frame = maxf(0.0, _magnet_seconds_in_frame - portion)
+	_advance_magnet(portion)
 
 
 func _check_ghost_contact() -> void:
@@ -1221,6 +1245,7 @@ func _cancel_apple_flight() -> void:
 	if is_instance_valid(board_view): board_view.set_apple_flight({})
 
 func _round_elapsed_seconds() -> float:
+	if difficulty == "extreme": return round_manager.elapsed_round_seconds()
 	return round_manager.Schedule.duration_for(round_manager.round_number) - round_manager.remaining_seconds
 
 func _advance_enemy_status(seconds: float) -> void:
@@ -1392,10 +1417,12 @@ func _process(delta: float) -> void:
 
 
 func _start_sandbox() -> void:
+	var previous_difficulty: String = difficulty
 	_clear_enemies()
 	_reset_power_up_run()
 	round_manager.reset()
 	sandbox.start()
+	_sandbox_previous_difficulty = previous_difficulty
 	mode = "sandbox"
 	power_up_manager.set_sandbox_enabled(true)
 	enemy_director.set_sandbox_enabled(true)
@@ -1487,6 +1514,16 @@ func _handle_sandbox_action(action: String) -> void:
 	if screen != "sandbox_menu": return
 	match command:
 		"immortal": sandbox.set_immortal(not sandbox.immortal)
+		"difficulty":
+			if parts.size() == 3 and parts[2] in ["easy", "normal", "hard", "extreme"]:
+				difficulty = parts[2]
+				if _sandbox_in_session:
+					_start_sandbox_round(maxi(1, round_manager.round_number))
+					return
+		"saved_apples":
+			if parts.size() == 3 and parts[2].is_valid_int(): sandbox.set_saved_apple_test_balance(int(parts[2]))
+		"saved_apples_clear":
+			sandbox.set_saved_apple_test_balance(-1)
 		"timer_pause": sandbox.set_timer_paused(not sandbox.timer_paused)
 		"timer_disable": sandbox.set_timer_disabled(not sandbox.timer_disabled)
 		"timer_reset": round_manager.reset_round_timer()
@@ -1607,3 +1644,14 @@ func _sandbox_spawn_apple(golden: bool) -> void:
 	rules.place_food(free, true)
 	rules.food_golden = golden
 	board_view.present(rules, 1.0)
+
+
+
+
+func _extreme_saved_apples() -> int:
+	if difficulty != "extreme" or not _uses_round_gameplay(): return 0
+	return maxi(0, sandbox.saved_apple_test_balance if sandbox.active else round_manager.wallet.balance)
+
+
+func _extreme_extra_segments() -> int:
+	return mini(_extreme_saved_apples(), maxi(0, rules.board.columns * rules.board.rows - RulesScript.INITIAL_LENGTH))

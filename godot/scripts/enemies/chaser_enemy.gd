@@ -29,7 +29,7 @@ func _spawn_is_safe(candidate: Vector2i, rules) -> bool:
 
 func _activate(rules) -> void:
 	phase = "active"
-	phase_left = Balance.CHASER_STEP_SECONDS
+	phase_left = movement_seconds(Balance.CHASER_STEP_SECONDS)
 	next_cell = _plan_towards(_target_for(rules), rules)
 
 
@@ -38,7 +38,7 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 		return
 	_move_planned(rules)
 	next_cell = _plan_towards(_target_for(rules), rules)
-	phase_left = Balance.CHASER_STEP_SECONDS
+	phase_left = movement_seconds(Balance.CHASER_STEP_SECONDS)
 
 
 func _target_for(rules) -> Vector2i:

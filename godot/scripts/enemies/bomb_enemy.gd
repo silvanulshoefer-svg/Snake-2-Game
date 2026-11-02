@@ -35,7 +35,7 @@ func _active_tick(delta: float, _rules, _result: Dictionary) -> void:
 		phase = "explosion"
 		phase_left = Balance.BOMB_EXPLOSION_SECONDS
 	elif phase == "explosion":
-		_hide("cooldown", Balance.BOMB_COOLDOWN_SECONDS)
+		_hide("cooldown", attack_seconds(Balance.BOMB_COOLDOWN_SECONDS))
 
 
 func snapshot() -> Dictionary:

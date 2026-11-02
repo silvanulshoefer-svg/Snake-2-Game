@@ -15,7 +15,111 @@ Checkbox nur bei `Abgeschlossen` setzen. Prioritäten sind nicht überliefert un
 
 Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ursprünglichen Abschlusskriterien. Frühere Status `Erledigt` werden zu `Abgeschlossen`; `Offen` wird nach dem tatsächlichen Teilstand eingeordnet. Historische Basisaufgaben gelten nicht als aktuelle Endabnahme. Unentschiedene Funktionsbereiche am Ende sind ausdrücklich kein aktiver Umsetzungsauftrag.
 
-## 0. Aktueller Auftrag: Kritischen Startfehler reparieren
+## 0. Aktueller Auftrag: Extrem-Startlänge statt Bonuszeit
+
+### XLG-01 – Bonuszeit durch zusätzliche Startsegmente ersetzen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Zeitverlängerung samt Spezial-HUD vollständig entfernen; pro frischer Runde Basislänge plus verbleibendes Guthaben ohne Verbrauch oder Aufsummierung.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** Reguläre Dauer aller Runden/Bosse; Beispiele 0/10/25/50 korrekt; alle Längen bis tatsächlicher Kapazität verbunden, überlappungsfrei und erster Schritt gültig; normales Wachstum erhalten.
+- **Tests / Probleme / nächster Schritt:** Abgeschlossen: Domain 12/0 prüft alle 478 möglichen Startlängen (3–480), gültige Erstschritte, Beispiele, Kapazität, Wachstum und reguläre Dauer aller 20 Runden/Bosse; Main 16/0 belegt tatsächliche Starts und keine Addition. Vollsuite 1507/0 in 69 Suiten, Exit 0.
+- **GitHub Issue:** Keiner verknüpft.
+
+### XLG-02 – Shopvorschau und endlichen Sandboxwert umstellen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Verbleibende Äpfel und tatsächliche Zusatzlänge nach Käufen anzeigen; bisherigen Sandbox-Zeitwert durch Startlängentestwert ersetzen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** Vorschau aktualisiert sofort; unbegrenztes Kaufen erzeugt keine unbegrenzte Länge; Änderungen gelten erst bei neuem Rundenstart, beim Verlassen keine Übernahme.
+- **Tests / Probleme / nächster Schritt:** Abgeschlossen: Main 16/0 und Präsentation 11/0 prüfen tatsächliche Käufe, sofortige Vorschau, doppelte Next-Aktionen, finite Sandboxwerte, Neustart-/Timerresetgrenze und Isolation. Native 61/0 mit echtem Mauskauf und Next-Button; normale Kaufwirtschaft unverändert.
+- **GitHub Issue:** Keiner verknüpft.
+
+### XLG-03 – Regression und Dokumentation der Mechanikänderung
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Geeignete Domain-/Main-/UI- und native Prüfungen durchführen und tatsächliche Ergebnisse mit Grenzen dokumentieren.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** Bestehende Gegnerprofile/Preise/Power-ups geschützt; Tests, Ressourcen und Links geprüft; TODO/JOURNAL und aktuelle Bedienhinweise aktualisiert, historische Nachweise erhalten.
+- **Tests / Probleme / nächster Schritt:** Abgeschlossen: Fokus 98/0, vollständige 1507/0 in 69 Suiten, native 61/0 und 17 Bilder (sieben gesichtet). Schutz-/Hash-/Ressourcen-/Linkaudit sauber: 386 Ausgangspfade, 366 unverändert, 20 gezielte Änderungen, 154 UIDs, 466 Preloads. Kein neuer Benchmark oder menschlicher Durchlauf. Bekannte SQL-/Config-Negativdiagnosen und SHOP-06-Shutdownwarnungen dokumentiert; Details in godot/TESTING.md. Nach Erhalt der bisherigen Fähigkeiten-Framebudgets abschliessend 157 betroffene Fälle/0, Exit 0; keine erneute komplette 1508er-Suite nach dieser letzten Absicherung.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: Erstimplementierung Extrem (Bonuszeit später ersetzt)
+
+### EXT-01 – Extrem auswählen und Schlangentempo beibehalten
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Extrem zu vorhandenen Stufen ergänzen; Schlangentempo direkt von Schwer übernehmen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** Alte Auswahlwerte/Mechaniken erhalten, Extrem über denselben Menüpfad wählbar und Classic ohne Gegner-/Bonussonderregel.
+- **Tests / Probleme / nächster Schritt:** Echte Einstellungen/Sandbox und 75-ms-Alias geprüft; neue Main 32/0 und Präsentation 11/0 sowie bestehende Modus-/Classicregression erfolgreich. Alte Werte und Labels erhalten.
+- **GitHub Issue:** Keiner verknüpft.
+
+### EXT-02 – Gegner- und Projektiltempo getrennt skalieren
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Normale Bewegung 30 %, Projektile/Bossbewegung 20 % schneller; Angriffscooldowns durch 1,15 teilen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** Keine doppelte Zeitlupenskalierung; Muster, Warn-/Aktivzeiten, Rasterkollision und Bounds erhalten.
+- **Tests / Probleme / nächster Schritt:** Neue Gegner 40/0 und vorhandene Gegner-/Boss-/Fähigkeitsregression belegen tatsächliche Intervalle, Projektile, Warn-/Aktivzeiten, Zeitlupe und Bounds. Angriffscooldowns /1,15, vollständiger Zyklus wegen erhaltener Warn-/Aktivzeiten nicht exakt +15 %.
+- **GitHub Issue:** Keiner verknüpft.
+
+### EXT-03 – Grössere Rasterkörper und passende Darstellung integrieren
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Sinnvolle ganzzahlige Rastergrössen für alle normalen Gegner und beide Bosse.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** Kollisionsflächen/Visuals übereinstimmend, zusammenhängende Körper/Segmente und sichere Spawns/Routen auch an Rändern; sechs Welten.
+- **Tests / Probleme / nächster Schritt:** Neue Gegner 40/0, Präsentation 11/0 und 66 native Ansichten in sechs Welten. Ganze Körper/zusätzliche Segmente samt Rändern, Fähigkeiten und Verbindungen geprüft. Ganzzahlige Kleingegner sind stärker als 25 % vergrössert. Sicherer Spawn darf bei dichter Schlange warten; Spielgefühl unter EXT-07 offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+### EXT-04 – Einmalige guthabenabhängige Bonusphase implementieren
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Am regulären Ablauf min(aktuellem Guthaben,30) Sekunden ohne Verbrauch hinzufügen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** Nur Extrem, genau einmal pro Runde, kein erneutes Verlängern durch spätere Äpfel; beide Bosse, Pause, Shop erst nach Gesamtdauer und klarer HUD-Nachweis.
+- **Tests / Probleme / nächster Schritt:** Neue RoundManager 22/0 und Main 32/0: einmalige Werte 0/5/15/30/>30, kein Verbrauch/erneute Verlängerung, beide Bosse, Pause, Shop/Sieg und Pickup-Stichtag. Echte Ghost-/Magnet-Grenzfehler korrigiert; Einzel-/Teilframe-Repros gleich und neue drei Regressionen grün.
+- **GitHub Issue:** Keiner verknüpft.
+
+### EXT-05 – Sandbox-Auswahl und getrennten Bonus-Testwert anbinden
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Extrem für beliebige Sandboxrunde auswählbar; separater endlicher Guthabentestwert mit Vorschau.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** Unbegrenzte Kaufwährung unverändert, Bonus standardmässig deaktiviert, Override setzt/entfernt Quelle, Moduswechsel ohne Zustandsübernahme.
+- **Tests / Probleme / nächster Schritt:** Sandboxwahl, beliebige Runden, Testwert -1/0/5/30/>30, eingefrorene Dauer, Reset/F1/Tempo und Rückkehrisolation in Main 32/0 und Präsentation 11/0 belegt. Unbegrenzte Kaufwährung bleibt getrennt.
+- **GitHub Issue:** Keiner verknüpft.
+
+### EXT-06 – Regression, Darstellung und Dokumentation abschliessen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Neue passende Tests, vorhandene Regression und native Bild-/begrenzte Leistungsprobe durchführen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Ausführung durch Codex.
+- **Abschlusskriterien:** Tatsächliche Ergebnisse und Grenzen belegt, bestehende Ressourcen/Journalhistorie geschützt und TODO/JOURNAL/README/ROADMAP/TESTING aktuell.
+- **Tests / Probleme / nächster Schritt:** Gesamtlauf 1533/1 in 69 Suiten: einziger Fehler veralteter Zeichen-Spy. Nur Spy ergänzt, betroffene 38 alte + 11 neue Fälle 49/0, Exit 0; dadurch alle 1534 Fälle abgedeckt, kein einzelner grüner Gesamtlauf behauptet. Native 336/0 plus sechs Schatten-Spawns, 66 Ansichten; begrenzter aktiver Wurmvergleich ohne FPS-Zusage. Ressourcen/Hash-/Linkaudit sauber; bekannte Zertifikat-/SHOP-06-Diagnosen und menschliche Grenzen dokumentiert. Siehe godot/TESTING.md.
+- **GitHub Issue:** Keiner verknüpft.
+
+### EXT-07 – Extrem menschlich beurteilen
+
+- [x] **Status:** Abgeschlossen
+- **Beschreibung:** Spielgefühl, Fairness, vergrösserte Körper und die neue guthabenabhängige Startlänge auf eigenen Geräten prüfen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet.
+- **Abschlusskriterien:** Tatsächliche Rückmeldung dokumentiert; keine unbekannten Prüfmethoden, Geräte oder Zuständigkeiten erfinden.
+- **Tests / Probleme / nächster Schritt:** Allgemeine menschliche Freigabe des aktuellen Extremstands durch «commit push and merge» am 02.11.2026 gemäss AGENTS. Keine konkreten menschlichen Einzelmethoden, Geräte, Dauer oder prüfenden Personen genannt; diese Details bleiben ohne Nachweis. Veröffentlichung unter GIT-19.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Vorheriger Auftrag: Startreparatur
 
 ### START-01 – Menüskript und vollständige Spielinitialisierung wiederherstellen
 
@@ -172,6 +276,16 @@ Die Migration erhält alle bisherigen IDs, Titel, Leistungen, Zuordnungen und ur
 - **GitHub Issue:** Keiner verknüpft.
 
 ## Aktuelle Veröffentlichung
+
+### GIT-19 – Extrem mit guthabenabhängiger Startlänge veröffentlichen
+
+- [ ] **Status:** In Bearbeitung
+- **Beschreibung:** Geprüften aktuellen Extremstand samt schnellerer/grösserer Gegner, zusätzlicher Startlänge, Shop-/Sandboxanbindung, Tests und Dokumentation committen, pushen und per Pull Request nach main mergen.
+- **Priorität:** Nicht festgelegt.
+- **Zuständige Person:** Nicht zugeordnet; Gitaktionen und Dokumentation durch Codex.
+- **Abschlusskriterien:** Nutzerfreigabe dokumentiert, geprüfte Dateien ohne lokale Artefakte veröffentlicht, exakter PR-Head normal gemergt, lokaler und entfernter main synchron und Arbeitsbaum sauber.
+- **Tests / Probleme / nächster Schritt:** Nutzerauftrag «commit push and merge» bestätigt den aktuellen Stand gemäss AGENTS. Vorhandene Belege: Gesamtlauf 1507/0 in 69 Suiten, danach 157/0 betroffene Fälle nach letzter Budgetabsicherung, native 61/0. Keine neuen umfangreichen Tests. Quell-/Resourcehashes und Gitstatus geprüft, Fetch erfolgreich, HEAD/origin/main d242b605491e42edbb6a6a415a2a4cc7fb7b193e. Commit, Push und geprüfter PR-Merge folgen; bekannte Shutdownwarnungen und nicht belegte menschliche Einzelmethoden bleiben dokumentiert.
+- **GitHub Issue:** Keiner verknüpft.
 
 ### GIT-18 – Startreparatur dokumentieren und veröffentlichen
 

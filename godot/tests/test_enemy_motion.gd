@@ -22,6 +22,8 @@ class PolygonSpy:
 	var polygons: int = 0
 	func draw_colored_polygon(_points: PackedVector2Array, _color: Color) -> void:
 		polygons += 1
+	func draw_primitive(_points: PackedVector2Array, _colors: PackedColorArray, _uvs: PackedVector2Array) -> void:
+		polygons += 1
 
 var _passed: int = 0
 var _failures: Array[String] = []

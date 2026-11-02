@@ -13,7 +13,7 @@ func _init(random_seed: int = -1) -> void:
 
 func _activate(_rules) -> void:
 	phase = "active"
-	phase_left = Balance.POISON_COOLDOWN_SECONDS
+	phase_left = attack_seconds(Balance.POISON_COOLDOWN_SECONDS)
 	_ring_index = 1
 	next_cell = cell
 
@@ -41,7 +41,7 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 		"attack_active":
 			if effects.is_empty():
 				phase = "cooldown"
-				phase_left = Balance.POISON_COOLDOWN_SECONDS
+				phase_left = attack_seconds(Balance.POISON_COOLDOWN_SECONDS)
 			else:
 				phase_left = Balance.ADVANCED_ATTACK_RETRY_SECONDS
 
@@ -73,7 +73,7 @@ func _finish_ring() -> void:
 	_ring_index += 1
 	if _ring_index <= Balance.POISON_RADIUS:
 		phase = "spreading"
-		phase_left = Balance.POISON_RING_GAP_SECONDS
+		phase_left = attack_seconds(Balance.POISON_RING_GAP_SECONDS)
 	else:
 		phase = "attack_active"
 		phase_left = Balance.ADVANCED_ATTACK_RETRY_SECONDS

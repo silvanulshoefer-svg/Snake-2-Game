@@ -208,7 +208,7 @@ func _check_buttons(app, expected: Array) -> void:
 
 
 func _settings_actions() -> Array:
-	var actions: Array = ["easy", "normal", "hard", "main", "background_animations", "skin_effects", "skins", "graphics"]
+	var actions: Array = ["easy", "normal", "hard", "extreme", "main", "background_animations", "skin_effects", "skins", "graphics"]
 	for identifier in Catalog.BACKGROUND_IDS:
 		actions.append("background:" + identifier)
 	for identifier in Catalog.COLOR_PRESET_IDS:

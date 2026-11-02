@@ -21,8 +21,8 @@ func start(rules) -> void:
 func _activate(rules) -> void:
 	phase = "active"
 	_steps = 0
-	_create_left = Balance.ILLUSIONIST_CREATE_INTERVAL_SECONDS
-	phase_left = Balance.ILLUSIONIST_STEP_SECONDS
+	_create_left = attack_seconds(Balance.ILLUSIONIST_CREATE_INTERVAL_SECONDS)
+	phase_left = movement_seconds(Balance.ILLUSIONIST_STEP_SECONDS)
 	next_cell = _plan_mobile(rules, true)
 
 
@@ -40,12 +40,12 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 	_create_left = maxf(0.0, _create_left - delta)
 	if _create_left <= TIME_EPSILON_SECONDS:
 		_create_fake_apples(rules)
-		_create_left = Balance.ILLUSIONIST_CREATE_INTERVAL_SECONDS
+		_create_left = attack_seconds(Balance.ILLUSIONIST_CREATE_INTERVAL_SECONDS)
 	if _countdown(delta):
 		if _move_mobile(rules):
 			_steps += 1
 		next_cell = _plan_mobile(rules, _steps % Balance.ILLUSIONIST_TURN_STEPS == 0)
-		phase_left = Balance.ILLUSIONIST_STEP_SECONDS
+		phase_left = movement_seconds(Balance.ILLUSIONIST_STEP_SECONDS)
 
 
 func _create_fake_apples(rules) -> void:

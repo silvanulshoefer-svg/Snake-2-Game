@@ -26,7 +26,7 @@ func set_snake_stopped(value: bool) -> void:
 func _activate(rules) -> void:
 	phase = "active"
 	_steps = 0
-	phase_left = Balance.SPIDER_STEP_SECONDS
+	phase_left = movement_seconds(Balance.SPIDER_STEP_SECONDS)
 	next_cell = _plan_mobile(rules, true)
 
 
@@ -39,7 +39,7 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 		if _steps % Balance.WEB_DROP_STEPS == 0:
 			_drop_web_patch(previous, rules)
 	next_cell = _plan_mobile(rules, _steps % Balance.SPIDER_TURN_STEPS == 0)
-	phase_left = Balance.SPIDER_STEP_SECONDS
+	phase_left = movement_seconds(Balance.SPIDER_STEP_SECONDS)
 
 
 func _mobile_target_is_safe(target: Vector2i, rules) -> bool:

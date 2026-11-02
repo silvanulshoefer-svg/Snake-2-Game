@@ -4,10 +4,24 @@ extends RefCounted
 ## Pure grid logic: the controller owns intro, pause, round clock and death UI.
 
 const Balance = preload("res://scripts/enemies/boss_balance.gd")
+const Difficulty = preload("res://scripts/enemies/enemy_difficulty.gd")
 const Navigation = preload("res://scripts/enemies/worm_navigation.gd")
 const NO_CELL: Vector2i = Vector2i(-1, -1)
 const CARDINALS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
 const EPSILON: float = Balance.TIME_EPSILON_SECONDS
+
+var extreme: bool = false
+var segment_count: int = Balance.SEGMENT_COUNT
+
+func configure_difficulty(id: String) -> void:
+	extreme = id == "extreme"
+	segment_count = Balance.SEGMENT_COUNT + (1 if extreme else 0)
+
+func movement_seconds(seconds: float) -> float:
+	return Difficulty.movement(seconds, extreme, true)
+
+func attack_seconds(seconds: float) -> float:
+	return Difficulty.attack(seconds, extreme)
 
 var enemy_id: String = "machine_worm"
 var phase: String = "waiting"
@@ -36,8 +50,8 @@ var _player_step_seconds: float = 0.12
 var _move_seconds: float = Balance.PHASE_ONE_STEP_SECONDS
 var _move_left: float = 0.0
 var _spawn_left: float = 0.0
-var _laser_left: float = Balance.LASER_PHASE_TWO_INTERVAL_SECONDS
-var _block_left: float = Balance.BLOCK_INTERVAL_SECONDS
+var _laser_left: float = attack_seconds(Balance.LASER_PHASE_TWO_INTERVAL_SECONDS)
+var _block_left: float = attack_seconds(Balance.BLOCK_INTERVAL_SECONDS)
 var _next_attack_id: int = 1
 var _fight_started: bool = false
 var _phase_changed_at: float = 0.0
@@ -79,8 +93,8 @@ func clear() -> void:
 	_move_seconds = _duration_for_phase(1)
 	_move_left = 0.0
 	_spawn_left = 0.0
-	_laser_left = Balance.LASER_PHASE_TWO_INTERVAL_SECONDS
-	_block_left = Balance.BLOCK_INTERVAL_SECONDS
+	_laser_left = attack_seconds(Balance.LASER_PHASE_TWO_INTERVAL_SECONDS)
+	_block_left = attack_seconds(Balance.BLOCK_INTERVAL_SECONDS)
 	_next_attack_id = 1
 	_fight_started = false
 	_phase_changed_at = 0.0
@@ -158,8 +172,8 @@ func set_round_elapsed_seconds(seconds: float) -> void:
 
 func _duration_for_phase(number: int) -> float:
 	if number == 1:
-		return maxf(Balance.PHASE_ONE_STEP_SECONDS, _player_step_seconds * Balance.PHASE_ONE_PLAYER_STEP_FACTOR)
-	return Balance.PHASE_TWO_STEP_SECONDS if number == 2 else Balance.PHASE_THREE_STEP_SECONDS
+		return movement_seconds(maxf(Balance.PHASE_ONE_STEP_SECONDS, _player_step_seconds * Balance.PHASE_ONE_PLAYER_STEP_FACTOR))
+	return movement_seconds(Balance.PHASE_TWO_STEP_SECONDS if number == 2 else Balance.PHASE_THREE_STEP_SECONDS)
 
 
 func _set_move_duration(duration: float) -> void:
@@ -260,7 +274,7 @@ func _try_spawn(rules) -> void:
 	# Seven non-overlapping 3x3 parts fit a horizontal 21x3 strip on 24x20.
 	# Test every complete strip cheaply before bounded complete escape searches.
 	var candidates: Array[Dictionary] = []
-	var path_length: int = (Balance.SEGMENT_COUNT - 1) * Balance.SEGMENT_PATH_SPACING + 1
+	var path_length: int = (segment_count - 1) * Balance.SEGMENT_PATH_SPACING + 1
 	var forbidden: Dictionary = {}
 	for spot: Vector2i in rules.snake.cells + external_reserved:
 		forbidden[spot] = true
@@ -332,20 +346,20 @@ func _spawn_path_is_safe(proposed: Array[Vector2i], rules, check_escape: bool = 
 
 func _segments_for_path(path: Array[Vector2i]) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	if path.size() < (Balance.SEGMENT_COUNT - 1) * Balance.SEGMENT_PATH_SPACING + 1:
+	if path.size() < (segment_count - 1) * Balance.SEGMENT_PATH_SPACING + 1:
 		return result
-	for index in range(Balance.SEGMENT_COUNT):
+	for index in range(segment_count):
 		var path_index: int = index * Balance.SEGMENT_PATH_SPACING
 		var direction: Vector2i = path[path_index] - path[path_index + 1] if path_index + 1 < path.size() else path[path_index - 1] - path[path_index]
 		var old: Dictionary = segments[index] if index < segments.size() else {}
 		result.append({"cell": path[path_index], "heading": direction,
 			"previous_cell": old.get("cell", path[path_index]),
-			"previous_heading": old.get("heading", direction), "index": index})
+			"previous_heading": old.get("heading", direction), "index": index, "size": body_size})
 	return result
 
 
 func _path_geometry_is_valid(path: Array[Vector2i], rules) -> bool:
-	return Navigation.geometry_is_valid(path, rules.board.columns, rules.board.rows)
+	return Navigation.geometry_is_valid(path, rules.board.columns, rules.board.rows, segment_count)
 
 
 func _candidate_path(direction: Vector2i, rules, allow_snake: bool = false) -> Array[Vector2i]:
@@ -386,7 +400,7 @@ func _plan_step(rules) -> void:
 		for spot: Vector2i in rules.snake.cells + external_reserved:
 			blocked[spot] = true
 		var planned: Dictionary = Navigation.find_route(head_path, heading, rules.snake.head,
-			rules.board.columns, rules.board.rows, blocked, first_directions, _recent_heads)
+			rules.board.columns, rules.board.rows, blocked, first_directions, _recent_heads, segment_count)
 		_navigation_expanded = int(planned["expanded"])
 		_route.assign(planned["route"].slice(0, Balance.NAVIGATION_CACHE_STEPS))
 		_route_target = rules.snake.head
@@ -467,12 +481,12 @@ func _tick_attack_planning(delta: float, rules) -> void:
 		_laser_left = maxf(0.0, _laser_left - delta)
 		if _laser_left <= EPSILON:
 			_plan_laser(rules)
-			_laser_left = Balance.LASER_PHASE_TWO_INTERVAL_SECONDS if boss_phase == 2 else Balance.LASER_PHASE_THREE_INTERVAL_SECONDS
+			_laser_left = attack_seconds(Balance.LASER_PHASE_TWO_INTERVAL_SECONDS) if boss_phase == 2 else attack_seconds(Balance.LASER_PHASE_THREE_INTERVAL_SECONDS)
 	if boss_phase == 3:
 		_block_left = maxf(0.0, _block_left - delta)
 		if _block_left <= EPSILON:
 			_plan_blocks(rules)
-			_block_left = Balance.BLOCK_INTERVAL_SECONDS
+			_block_left = attack_seconds(Balance.BLOCK_INTERVAL_SECONDS)
 
 
 func _plan_laser(rules) -> bool:
@@ -748,7 +762,7 @@ func snapshot() -> Dictionary:
 				"remaining": attack["remaining"], "duration": attack["duration"],
 				"warning_duration": attack["warning_duration"], "origin": attack["origin"],
 				"axis": attack["axis"], "id": attack["id"]})
-	return {"enemy_id": enemy_id, "phase": "finished" if phase == "retreating" else phase, "boss_phase": boss_phase,
+	return {"extreme": extreme, "segment_count": segment_count, "segment_size": body_size, "body_size": body_size, "enemy_id": enemy_id, "phase": "finished" if phase == "retreating" else phase, "boss_phase": boss_phase,
 		"cell": cell, "next_cell": next_cell, "heading": heading,
 		"next_heading": next_cell - cell if next_cell != cell else heading,
 		"time": time, "round_elapsed_seconds": round_elapsed_seconds,

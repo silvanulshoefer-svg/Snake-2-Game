@@ -17,4 +17,4 @@ func _activate(_rules) -> void:
 
 func _active_tick(delta: float, _rules, _result: Dictionary) -> void:
 	if _countdown(delta):
-		_hide("cooldown", Balance.MINE_COOLDOWN_SECONDS)
+		_hide("cooldown", attack_seconds(Balance.MINE_COOLDOWN_SECONDS))

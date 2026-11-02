@@ -728,7 +728,11 @@ func update_round_hud(data: Dictionary) -> void:
 	var time_label: Label = _round_hud_labels["time"]
 	var urgent: bool = float(_data.get("remaining_seconds", 0.0)) <= 10.0
 	time_label.add_theme_color_override("font_color", CORAL if urgent else TEXT)
+	var caption: Label = _hud_metrics[1].get_meta("heading") as Label
+	caption.text = "ZEIT"
+	caption.add_theme_font_size_override("font_size", 10)
 	if _boss_progress != null and is_instance_valid(_boss_progress):
+		_boss_survival_caption.text = "ÜBERLEBEN"
 		_boss_progress.value = float(_data.get("boss_progress", 1.0))
 		var phase: int = clampi(int(_data.get("boss_phase", 1)), 1, 3)
 		var phase_labels: Array = _data.get("boss_phase_labels", ["JÄGER", "LASER", "ÜBERLASTUNG"])
@@ -1105,6 +1109,7 @@ func _settings_menu() -> void:
 		["easy", "Einfach", "180 ms / Feld"],
 		["normal", "Normal", "120 ms / Feld"],
 		["hard", "Schwer", "75 ms / Feld"],
+		["extreme", "Extrem", "75 ms / Feld"],
 	]
 	_color_controls()
 	_settings_heading("SCHWIERIGKEIT", _difficulty_label(), 278)
@@ -1118,9 +1123,10 @@ func _settings_menu() -> void:
 		var button: Button = _button(row, identifier, "", 48)
 		button.tooltip_text = "%s · %s" % [choice[1], choice[2]]
 		_selection_style(button, active)
-		_label(button, str(choice[1]) + ("  ●" if active else ""), Rect2(8, 4, 200, 23),
+		var content_width: float = (672.0 - 12.0 * (choices.size() - 1)) / choices.size() - 16.0
+		_label(button, str(choice[1]) + ("  ●" if active else ""), Rect2(8, 4, content_width, 23),
 			15, MINT if active else TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
-		_label(button, str(choice[2]), Rect2(8, 26, 200, 17), 11, MUTED, false, HORIZONTAL_ALIGNMENT_CENTER)
+		_label(button, str(choice[2]), Rect2(8, 26, content_width, 17), 11, MUTED, false, HORIZONTAL_ALIGNMENT_CENTER)
 	var skin_id: String = str(_data.get("skin_id", "classic"))
 	var background_id: String = str(_data.get("background_id", "classic"))
 	_settings_heading("SCHLANGEN-SKIN", str(Catalog.skin(skin_id)["label"]), 362)
@@ -1481,6 +1487,8 @@ func _difficulty_label() -> String:
 			return "Einfach"
 		"hard":
 			return "Schwer"
+		"extreme":
+			return "Extrem"
 	return "Normal"
 
 

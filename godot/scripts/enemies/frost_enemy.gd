@@ -13,7 +13,7 @@ func _init(random_seed: int = -1) -> void:
 func _activate(rules) -> void:
 	phase = "active"
 	_steps = 0
-	phase_left = Balance.FROST_STEP_SECONDS
+	phase_left = movement_seconds(Balance.FROST_STEP_SECONDS)
 	next_cell = _plan_mobile(rules, true)
 
 
@@ -26,4 +26,4 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 		_add_field(previous, "frost", Balance.FROST_FIELD_WARNING_SECONDS,
 			Balance.FROST_FIELD_SECONDS, Balance.FROST_MAX_FIELDS)
 	next_cell = _plan_mobile(rules, _steps % Balance.FROST_TURN_STEPS == 0)
-	phase_left = Balance.FROST_STEP_SECONDS
+	phase_left = movement_seconds(Balance.FROST_STEP_SECONDS)

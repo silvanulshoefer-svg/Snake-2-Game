@@ -3,11 +3,29 @@ extends RefCounted
 ## Pure final-boss grid logic. Decorative necks never create collision cells.
 ## All major attacks belong to one coordinator and reserve their future hazards.
 
+const Difficulty = preload("res://scripts/enemies/enemy_difficulty.gd")
 const Balance = preload("res://scripts/enemies/hydra_balance.gd")
 const NO_CELL: Vector2i = Vector2i(-1, -1)
 const CARDINALS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
 const ROLES: Array[String] = ["destruction", "projectile", "summon"]
 const EPSILON: float = Balance.TIME_EPSILON_SECONDS
+
+var extreme: bool = false
+var core_size: Vector2i = Vector2i(Balance.CORE_SIZE, Balance.CORE_SIZE)
+
+func configure_difficulty(id: String) -> void:
+	extreme = id == "extreme"
+	core_size = Vector2i(5, 4) if extreme else Vector2i(Balance.CORE_SIZE, Balance.CORE_SIZE)
+	body_size = core_size
+
+func movement_seconds(seconds: float) -> float:
+	return Difficulty.movement(seconds, extreme, true)
+
+func attack_seconds(seconds: float) -> float:
+	return Difficulty.attack(seconds, extreme)
+
+func projectile_seconds(seconds: float) -> float:
+	return Difficulty.projectile(seconds, extreme)
 
 var enemy_id: String = "chaos_hydra"
 var phase: String = "waiting"
@@ -78,8 +96,8 @@ func clear() -> void:
 	time = 0.0
 	round_elapsed_seconds = 0.0
 	_fight_started = false
-	_core_left = Balance.CORE_STEP_SECONDS[0]
-	_head_left.assign([Balance.HEAD_STEP_SECONDS[0], Balance.HEAD_STEP_SECONDS[0], Balance.HEAD_STEP_SECONDS[0]])
+	_core_left = movement_seconds(Balance.CORE_STEP_SECONDS[0])
+	_head_left.assign([movement_seconds(Balance.HEAD_STEP_SECONDS[0]), movement_seconds(Balance.HEAD_STEP_SECONDS[0]), movement_seconds(Balance.HEAD_STEP_SECONDS[0])])
 	_spawn_left = 0.0
 	_attack_left = Balance.FIRST_ATTACK_DELAY_SECONDS
 	_head_cursor = 0
@@ -141,9 +159,9 @@ func set_round_elapsed_seconds(seconds: float) -> void:
 	var number: int = 3 if round_elapsed_seconds + EPSILON >= Balance.PHASE_THREE_ELAPSED_SECONDS else (
 		2 if round_elapsed_seconds + EPSILON >= Balance.PHASE_TWO_ELAPSED_SECONDS else 1)
 	if number != boss_phase:
-		_core_left *= Balance.CORE_STEP_SECONDS[number - 1] / Balance.CORE_STEP_SECONDS[boss_phase - 1]
+		_core_left *= movement_seconds(Balance.CORE_STEP_SECONDS[number - 1]) / movement_seconds(Balance.CORE_STEP_SECONDS[boss_phase - 1])
 		for index in range(_head_left.size()):
-			_head_left[index] *= Balance.HEAD_STEP_SECONDS[number - 1] / Balance.HEAD_STEP_SECONDS[boss_phase - 1]
+			_head_left[index] *= movement_seconds(Balance.HEAD_STEP_SECONDS[number - 1]) / movement_seconds(Balance.HEAD_STEP_SECONDS[boss_phase - 1])
 		boss_phase = number
 		_phase_changed_at = time
 		_attack_left = minf(_attack_left, Balance.FIRST_ATTACK_DELAY_SECONDS)
@@ -210,8 +228,9 @@ func advance_time(delta: float, rules, protected_contact: bool = false) -> Dicti
 	return result
 
 
-func _part(anchor: Vector2i, size: int, direction: Vector2i = Vector2i.DOWN) -> Dictionary:
-	return {"cell": anchor, "size": Vector2i(size, size), "heading": direction,
+func _part(anchor: Vector2i, size: Variant, direction: Vector2i = Vector2i.DOWN) -> Dictionary:
+	var dimensions: Vector2i = size if size is Vector2i else Vector2i(int(size), int(size))
+	return {"cell": anchor, "size": dimensions, "heading": direction,
 		"previous_cell": anchor, "previous_heading": direction}
 
 
@@ -251,10 +270,10 @@ func _try_spawn(rules) -> void:
 				forbidden[spot] = true
 	for distance in range(1, Balance.SAFE_FORWARD_CELLS + 1):
 		forbidden[rules.snake.head + rules.snake.direction * distance] = true
-	var offsets: Array[Vector2i] = _square(Vector2i.ZERO, Balance.CORE_SIZE)
+	var offsets: Array[Vector2i] = _square(Vector2i.ZERO, core_size)
 	for offset: Vector2i in Balance.HEAD_OFFSETS:
 		_append_cells(offsets, _square(offset, Balance.HEAD_SIZE))
-	for y in range(4, rules.board.rows - Balance.CORE_SIZE + 1):
+	for y in range(4, rules.board.rows - core_size.y + 1):
 		for x in range(3, rules.board.columns - 6):
 			var anchor := Vector2i(x, y)
 			var available: bool = true
@@ -267,7 +286,7 @@ func _try_spawn(rules) -> void:
 	candidates.sort_custom(func(a: Dictionary, b: Dictionary): return int(a["score"]) > int(b["score"]))
 	for index in range(mini(candidates.size(), Balance.SPAWN_SEARCH_ATTEMPTS)):
 		var candidate: Dictionary = candidates[index]
-		var proposed: Dictionary = _part(candidate["cell"], Balance.CORE_SIZE)
+		var proposed: Dictionary = _part(candidate["cell"], core_size)
 		var proposed_heads: Array[Dictionary] = _initial_heads(candidate["cell"])
 		if not _spawn_is_safe(proposed, proposed_heads, rules):
 			continue
@@ -309,7 +328,7 @@ func _geometry_is_valid(proposed_core: Dictionary, proposed_heads: Array[Diction
 	parts.append_array(proposed_heads)
 	var seen: Dictionary = {}
 	for index in range(parts.size()):
-		var expected: int = Balance.CORE_SIZE if index == 0 else Balance.HEAD_SIZE
+		var expected: Vector2i = core_size if index == 0 else Vector2i(Balance.HEAD_SIZE, Balance.HEAD_SIZE)
 		if parts[index]["cell"] == NO_CELL:
 			return false
 		for spot: Vector2i in _square(parts[index]["cell"], expected):
@@ -324,9 +343,9 @@ func _geometry_is_valid(proposed_core: Dictionary, proposed_heads: Array[Diction
 
 
 func _plan_all_movement(rules) -> void:
-	_core_left = Balance.CORE_STEP_SECONDS[boss_phase - 1]
+	_core_left = movement_seconds(Balance.CORE_STEP_SECONDS[boss_phase - 1])
 	for index in range(Balance.HEAD_COUNT):
-		_head_left[index] = Balance.HEAD_STEP_SECONDS[boss_phase - 1]
+		_head_left[index] = movement_seconds(Balance.HEAD_STEP_SECONDS[boss_phase - 1])
 	_plan_core_step(rules)
 	for index in range(Balance.HEAD_COUNT):
 		_plan_head_step(index, rules)
@@ -342,7 +361,7 @@ func _tick_movement(delta: float, rules) -> void:
 			core = next_core.duplicate(true)
 			cell = core["cell"]
 			heading = core["heading"]
-		_core_left = Balance.CORE_STEP_SECONDS[boss_phase - 1]
+		_core_left = movement_seconds(Balance.CORE_STEP_SECONDS[boss_phase - 1])
 		_plan_core_step(rules)
 	for index in range(Balance.HEAD_COUNT):
 		if _head_left[index] > EPSILON:
@@ -352,7 +371,7 @@ func _tick_movement(delta: float, rules) -> void:
 		if _geometry_is_valid(core, proposed, rules):
 			previous_heads[index] = heads[index].duplicate(true)
 			heads[index] = next_heads[index].duplicate(true)
-		_head_left[index] = Balance.HEAD_STEP_SECONDS[boss_phase - 1]
+		_head_left[index] = movement_seconds(Balance.HEAD_STEP_SECONDS[boss_phase - 1])
 		_plan_head_step(index, rules)
 
 
@@ -364,7 +383,7 @@ func _plan_core_step(rules) -> void:
 	var choices: Array[Vector2i] = CARDINALS.duplicate()
 	choices.sort_custom(func(a: Vector2i, b: Vector2i): return _manhattan(cell + a + Vector2i(2, 2), rules.snake.head) < _manhattan(cell + b + Vector2i(2, 2), rules.snake.head))
 	for direction: Vector2i in choices:
-		var proposed: Dictionary = _part(cell + direction, Balance.CORE_SIZE, direction)
+		var proposed: Dictionary = _part(cell + direction, core_size, direction)
 		proposed["previous_cell"] = cell
 		proposed["previous_heading"] = core["heading"]
 		if not _geometry_is_valid(proposed, heads, rules) or not _geometry_is_valid(proposed, next_heads, rules):
@@ -420,7 +439,7 @@ func _coordinate_attack(rules) -> bool:
 			2: planned = _plan_projectile(rules)
 			3: planned = _plan_summon(rules)
 		if planned:
-			_attack_left = Balance.ATTACK_INTERVAL_SECONDS[boss_phase - 1]
+			_attack_left = attack_seconds(Balance.ATTACK_INTERVAL_SECONDS[boss_phase - 1])
 			return true
 	return false
 
@@ -477,7 +496,7 @@ func _plan_projectile(rules) -> bool:
 	if path.is_empty() or rules.snake.cells.has(path[0]) or not _attack_cells_available(path, rules, true):
 		return false
 	var count: int = mini(Balance.PROJECTILE_VOLLEY_COUNTS[boss_phase - 1], Balance.PROJECTILE_MAX_COUNT - projectiles.size())
-	var duration: float = path.size() * Balance.PROJECTILE_STEP_SECONDS[boss_phase - 1] + (count - 1) * Balance.PROJECTILE_VOLLEY_SECONDS[boss_phase - 1]
+	var duration: float = path.size() * projectile_seconds(Balance.PROJECTILE_STEP_SECONDS[boss_phase - 1]) + (count - 1) * Balance.PROJECTILE_VOLLEY_SECONDS[boss_phase - 1]
 	if not _safe_new_hazard(path, rules, -1, true, duration + Balance.PROJECTILE_WARNING_SECONDS[boss_phase - 1]):
 		return false
 	var attack: Dictionary = _add_attack("hydra_projectile", 2, path, Balance.PROJECTILE_WARNING_SECONDS[boss_phase - 1], duration)
@@ -487,7 +506,7 @@ func _plan_projectile(rules) -> bool:
 	attack["shots_left"] = count
 	attack["volley_left"] = 0.0
 	attack["volley_seconds"] = Balance.PROJECTILE_VOLLEY_SECONDS[boss_phase - 1]
-	attack["projectile_seconds"] = Balance.PROJECTILE_STEP_SECONDS[boss_phase - 1]
+	attack["projectile_seconds"] = projectile_seconds(Balance.PROJECTILE_STEP_SECONDS[boss_phase - 1])
 	next_heads[1] = heads[1].duplicate(true)
 	return true
 
@@ -508,6 +527,17 @@ func _projectile_ray(origin: Vector2i, target: Vector2i, rules) -> Array[Vector2
 	return result
 
 
+func unit_size() -> Vector2i:
+	return Vector2i(2, 1) if extreme else Vector2i.ONE
+
+func unit_cells(unit: Dictionary, next: bool = false) -> Array[Vector2i]:
+	return Difficulty.cells(unit.get("next_cell" if next else "cell", NO_CELL), unit_size())
+
+func _summon_footprints(anchors: Array[Vector2i]) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	for at: Vector2i in anchors: _append_cells(result, Difficulty.cells(at, unit_size()))
+	return result
+
 func _plan_summon(rules) -> bool:
 	if not _can_plan_head(3):
 		return false
@@ -523,11 +553,16 @@ func _plan_summon(rules) -> bool:
 		var spot := Vector2i(_random.randi_range(0, rules.board.columns - 1), _random.randi_range(0, rules.board.rows - 1))
 		if _manhattan(spot, rules.snake.head) < Balance.SUMMON_SPAWN_DISTANCE:
 			continue
-		var proposed: Array[Vector2i] = creatures.duplicate()
+		var proposed: Array[Vector2i] = _summon_footprints(creatures)
 		_append_cells(proposed, blocks)
-		if proposed.has(spot) or not _attack_cells_available([spot], rules):
-			continue
-		proposed.append(spot)
+		var extra: Array[Vector2i] = []
+		if creatures.size() < count: extra = Difficulty.cells(spot, unit_size())
+		else: extra.append(spot)
+		var overlapping: bool = false
+		for at in extra:
+			if at in proposed: overlapping = true
+		if overlapping or not _attack_cells_available(extra, rules): continue
+		_append_cells(proposed, extra)
 		if not _safe_new_hazard(proposed, rules, -1, false,
 				Balance.SUMMON_WARNING_SECONDS[boss_phase - 1] + Balance.SUMMON_LIFETIME_SECONDS):
 			continue
@@ -537,13 +572,13 @@ func _plan_summon(rules) -> bool:
 			blocks.append(spot)
 	if creatures.is_empty():
 		return false
-	var reserved: Array[Vector2i] = creatures.duplicate()
+	var reserved: Array[Vector2i] = _summon_footprints(creatures)
 	_append_cells(reserved, blocks)
 	var attack: Dictionary = _add_attack("hydra_summon", 3, reserved, Balance.SUMMON_WARNING_SECONDS[boss_phase - 1], Balance.SUMMON_LIFETIME_SECONDS)
 	attack["spawn_cells"] = creatures.duplicate()
 	attack["blocks"] = blocks.duplicate()
 	attack["block_left"] = Balance.BLOCK_ACTIVE_SECONDS
-	attack["summon_seconds"] = Balance.SUMMON_STEP_SECONDS[boss_phase - 1]
+	attack["summon_seconds"] = Difficulty.movement(Balance.SUMMON_STEP_SECONDS[boss_phase - 1], extreme)
 	return true
 
 
@@ -635,7 +670,7 @@ func _activate_attack(attack: Dictionary, rules) -> bool:
 				break
 			var creature: Dictionary = {"id": _next_summon_id, "group_id": int(attack["id"]),
 				"cell": spot, "previous_cell": spot, "next_cell": spot, "heading": Vector2i.DOWN,
-				"phase": "active", "remaining": Balance.SUMMON_LIFETIME_SECONDS,
+				"phase": "active", "size": unit_size(), "remaining": Balance.SUMMON_LIFETIME_SECONDS,
 				"duration": Balance.SUMMON_LIFETIME_SECONDS, "move_seconds": float(attack["summon_seconds"]),
 				"move_left": float(attack["summon_seconds"])}
 			summons.append(creature)
@@ -714,8 +749,8 @@ func _tick_summons(delta: float, rules) -> bool:
 			creature["previous_cell"] = old
 			creature["cell"] = target
 			creature["heading"] = target - old
-			if rules.enemy_contact_cells().has(target):
-				lethal = true
+			for at in unit_cells(creature):
+				if rules.enemy_contact_cells().has(at): lethal = true
 		creature["move_left"] = float(creature["move_seconds"])
 		creature["next_cell"] = _plan_summon_step(creature, rules)
 	return lethal
@@ -729,27 +764,22 @@ func _plan_summon_step(creature: Dictionary, rules) -> Vector2i:
 		var target: Vector2i = current + direction
 		if not _summon_target_available(target, int(creature["id"]), rules):
 			continue
-		if not _safe_new_hazard([target], rules):
+		if not _safe_new_hazard(Difficulty.cells(target, unit_size()), rules):
 			continue
 		return target
 	return current
 
 
 func _summon_target_available(target: Vector2i, own_id: int, rules, allow_snake: bool = false) -> bool:
-	if not rules.board.contains(target) or external_reserved.has(target) or target == rules.food:
-		return false
-	if not allow_snake and rules.snake.cells.has(target):
-		return false
-	if _geometry_cells(core, heads).has(target) or _geometry_cells(next_core, next_heads).has(target):
-		return false
-	for other: Dictionary in summons:
-		if int(other["id"]) != own_id and (other["cell"] == target or other["next_cell"] == target):
-			return false
-	for attack: Dictionary in attacks:
-		if attack["kind"] != "hydra_summon" and attack["future_cells"].has(target):
-			return false
-		if attack.get("blocks", []).has(target):
-			return false
+	for at: Vector2i in Difficulty.cells(target, unit_size()):
+		if not rules.board.contains(at) or external_reserved.has(at) or at == rules.food: return false
+		if not allow_snake and rules.snake.cells.has(at): return false
+		if _geometry_cells(core, heads).has(at) or _geometry_cells(next_core, next_heads).has(at): return false
+		for other: Dictionary in summons:
+			if int(other["id"]) != own_id and (at in unit_cells(other) or at in unit_cells(other, true)): return false
+		for attack: Dictionary in attacks:
+			if attack["kind"] != "hydra_summon" and attack["future_cells"].has(at): return false
+			if attack.get("blocks", []).has(at): return false
 	return true
 
 
@@ -778,7 +808,7 @@ func _safe_new_hazard(proposed: Array[Vector2i], rules, own_attack_id: int = -1,
 		if not allow_snake_on_future_path and rules.snake.cells.has(spot):
 			return false
 		_append_cell(hazards, spot)
-	var horizon_seconds: float = maxf(Balance.CORE_STEP_SECONDS[boss_phase - 1], proposed_lifetime)
+	var horizon_seconds: float = maxf(movement_seconds(Balance.CORE_STEP_SECONDS[boss_phase - 1]), proposed_lifetime)
 	for attack: Dictionary in attacks:
 		var life: float = float(attack["remaining"])
 		if attack["phase"] == "warning":
@@ -853,8 +883,8 @@ func _attack_future_cells(own_attack_id: int = -1) -> Array[Vector2i]:
 		for index in range(int(shot["path_index"]), shot["path"].size()):
 			_append_cell(result, shot["path"][index])
 	for creature: Dictionary in summons:
-		_append_cell(result, creature["cell"])
-		_append_cell(result, creature["next_cell"])
+		_append_cells(result, unit_cells(creature))
+		_append_cells(result, unit_cells(creature, true))
 	return result
 
 
@@ -870,16 +900,17 @@ func _active_attack_cells() -> Array[Vector2i]:
 	for shot: Dictionary in projectiles:
 		_append_cell(result, shot["cell"])
 	for creature: Dictionary in summons:
-		_append_cell(result, creature["cell"])
+		_append_cells(result, unit_cells(creature))
 	return result
 
 
-func _square(anchor: Vector2i, size: int) -> Array[Vector2i]:
+func _square(anchor: Vector2i, size: Variant) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	if anchor == NO_CELL:
 		return result
-	for y in range(size):
-		for x in range(size):
+	var dimensions: Vector2i = size if size is Vector2i else Vector2i(int(size), int(size))
+	for y in range(dimensions.y):
+		for x in range(dimensions.x):
 			result.append(anchor + Vector2i(x, y))
 	return result
 
@@ -888,7 +919,7 @@ func _geometry_cells(proposed_core: Dictionary, proposed_heads: Array[Dictionary
 	var result: Array[Vector2i] = []
 	if proposed_core.is_empty():
 		return result
-	_append_cells(result, _square(proposed_core["cell"], Balance.CORE_SIZE))
+	_append_cells(result, _square(proposed_core["cell"], core_size))
 	for part: Dictionary in proposed_heads:
 		_append_cells(result, _square(part["cell"], Balance.HEAD_SIZE))
 	return result
@@ -929,7 +960,7 @@ func warning_cells() -> Array[Vector2i]:
 			_append_cell(result, shot["path"][index])
 	for creature: Dictionary in summons:
 		if creature["next_cell"] != creature["cell"]:
-			_append_cell(result, creature["next_cell"])
+			_append_cells(result, unit_cells(creature, true))
 	return result
 
 
@@ -992,8 +1023,8 @@ func snapshot() -> Dictionary:
 	var effects: Array[Dictionary] = []
 	var blocks: Array[Dictionary] = []
 	for index in range(displayed_heads.size()):
-		displayed_heads[index]["move_seconds"] = Balance.HEAD_STEP_SECONDS[boss_phase - 1]
-		displayed_heads[index]["move_progress"] = clampf(1.0 - _head_left[index] / Balance.HEAD_STEP_SECONDS[boss_phase - 1], 0.0, 1.0)
+		displayed_heads[index]["move_seconds"] = movement_seconds(Balance.HEAD_STEP_SECONDS[boss_phase - 1])
+		displayed_heads[index]["move_progress"] = clampf(1.0 - _head_left[index] / movement_seconds(Balance.HEAD_STEP_SECONDS[boss_phase - 1]), 0.0, 1.0)
 		displayed_heads[index]["attack_phase"] = "idle"
 		displayed_heads[index]["attack_kind"] = ""
 		displayed_heads[index]["charge_progress"] = 0.0
@@ -1033,6 +1064,9 @@ func snapshot() -> Dictionary:
 				"remaining": shot["remaining"], "duration": shot["duration"], "id": shot["id"], "axis": shot["axis"]})
 	var displayed_summons: Array[Dictionary] = summons.duplicate(true)
 	for creature: Dictionary in displayed_summons:
+		creature["size"] = unit_size()
+		creature["body_cells"] = unit_cells(creature)
+		creature["next_body_cells"] = unit_cells(creature, true)
 		creature["move_progress"] = clampf(1.0 - float(creature["move_left"]) / float(creature["move_seconds"]), 0.0, 1.0)
 		effects.append({"cell": creature["cell"], "kind": "hydra_summon", "phase": "active", "heading": creature["heading"],
 			"remaining": creature["remaining"], "duration": creature["duration"], "id": creature["id"]})
@@ -1042,9 +1076,9 @@ func snapshot() -> Dictionary:
 	var necks: Array[Dictionary] = []
 	if not core.is_empty():
 		for part: Dictionary in heads:
-			necks.append({"head_id": part["id"], "from": Vector2(core["cell"]) + Vector2(2, 2),
+			necks.append({"head_id": part["id"], "from": Vector2(core["cell"]) + Vector2(core_size) * 0.5,
 				"to": Vector2(part["cell"]) + Vector2.ONE, "lethal": false})
-	return {"enemy_id": enemy_id, "phase": phase, "boss_phase": boss_phase, "phase_left": phase_left,
+	return {"extreme": extreme, "core_size": core_size, "head_size": Vector2i(Balance.HEAD_SIZE, Balance.HEAD_SIZE), "body_size": body_size, "enemy_id": enemy_id, "phase": phase, "boss_phase": boss_phase, "phase_left": phase_left,
 		"cell": cell, "next_cell": next_cell, "heading": heading, "next_heading": next_cell - cell if next_cell != cell else heading,
 		"core": core.duplicate(true), "previous_core": previous_core.duplicate(true), "next_core": next_core.duplicate(true),
 		"heads": displayed_heads, "previous_heads": previous_heads.duplicate(true), "next_heads": next_heads.duplicate(true),
@@ -1053,8 +1087,8 @@ func snapshot() -> Dictionary:
 		"footprint_size": body_size, "attacks": attacks.duplicate(true), "projectiles": displayed_shots, "summons": displayed_summons,
 		"blocks": blocks, "effect_cells": effects, "warning_cells": warning_cells(), "danger_cells": danger_cells(),
 		"time": time, "round_elapsed_seconds": round_elapsed_seconds, "phase_changed_at": _phase_changed_at,
-		"move_seconds": Balance.CORE_STEP_SECONDS[boss_phase - 1], "step_seconds": Balance.CORE_STEP_SECONDS[boss_phase - 1],
-		"move_progress": clampf(1.0 - _core_left / Balance.CORE_STEP_SECONDS[boss_phase - 1], 0.0, 1.0),
+		"move_seconds": movement_seconds(Balance.CORE_STEP_SECONDS[boss_phase - 1]), "step_seconds": movement_seconds(Balance.CORE_STEP_SECONDS[boss_phase - 1]),
+		"move_progress": clampf(1.0 - _core_left / movement_seconds(Balance.CORE_STEP_SECONDS[boss_phase - 1]), 0.0, 1.0),
 		"major_attack_limit": Balance.MAJOR_ATTACK_LIMITS[boss_phase - 1], "attack_head_cursor": _head_cursor + 1,
 		"teleport_target": NO_CELL, "attack_axis": heading}
 

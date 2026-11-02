@@ -31,7 +31,7 @@ func _init(columns: int = 24, rows: int = 20, random_seed: int = -1) -> void:
 		_random.randomize()
 	_reset()
 
-func _reset() -> void:
+func _reset(extra_segments: int = 0) -> void:
 	var center := Vector2i(board.columns / 2, board.rows / 2)
 	var initial: Array[Vector2i] = [center, center + Vector2i.LEFT, center + Vector2i.LEFT * 2]
 	snake = BodyScript.new(initial, Vector2i.RIGHT)
@@ -40,11 +40,35 @@ func _reset() -> void:
 	segment_underground.clear()
 	_pending_growth = 0
 	clear_turns()
+	if extra_segments > 0:
+		_start_extended_body(extra_segments)
 	_spawn_food()
 
-func start_round() -> void:
-	_reset()
+func start_round(extra_segments: int = 0) -> void:
+	_reset(extra_segments)
 	phase = Phase.RUNNING
+
+
+func _start_extended_body(extra_segments: int) -> void:
+	# The current 24x20 board has a Hamiltonian cycle. A consecutive section
+	# supplies a connected body and a legal next step even at full capacity,
+	# where the next head cell is the tail being released by that same step.
+	var route: Array[Vector2i] = []
+	var transpose: bool = board.rows % 2 != 0 and board.columns % 2 == 0
+	var width: int = board.rows if transpose else board.columns
+	var height: int = board.columns if transpose else board.rows
+	for y in range(height):
+		for x in range(1, width):
+			var at := Vector2i(x if y % 2 == 0 else width - x, y)
+			route.append(Vector2i(at.y, at.x) if transpose else at)
+	for y in range(height - 1, -1, -1):
+		route.append(Vector2i(y, 0) if transpose else Vector2i(0, y))
+	var length: int = INITIAL_LENGTH + mini(extra_segments, route.size() - INITIAL_LENGTH)
+	var cells: Array[Vector2i] = []
+	for index in range(length - 1, -1, -1): cells.append(route[index])
+	snake.cells.assign(cells)
+	var next: Vector2i = route[length % route.size()]
+	snake.direction = next - snake.head
 
 func request_turn(direction: Vector2i) -> bool:
 	if phase != Phase.RUNNING or _turn_queue.size() >= MAX_QUEUED_TURNS:
