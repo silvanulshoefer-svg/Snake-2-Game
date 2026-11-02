@@ -13,7 +13,11 @@ const FADE_SECONDS: float = 0.85
 const MAX_SFX_VOICES: int = 8
 const MUSIC_GAIN: float = 0.70
 const SFX_GAIN: float = 0.85
-const APPLE_INTERVAL: float = 0.12
+const APPLE_INTERVAL: float = 0.22
+const MAX_CRUNCH_VOICES: int = 2
+const DEATH_FADE_OUT: float = 0.12
+const DEATH_HOLD_UNTIL: float = 1.45
+const DEATH_DUCK_SECONDS: float = 1.95
 const GLOBAL_INTERVAL: float = 0.025
 
 var automatic_processing: bool = true
@@ -40,6 +44,8 @@ var _played: Dictionary = {}
 var _attempted: Dictionary = {}
 var _suppressed: int = 0
 var _asset_loads: int = 0
+var _death_duck_elapsed: float = DEATH_DUCK_SECONDS
+var _music_duck_gain: float = 1.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -84,16 +90,41 @@ func _process(seconds: float) -> void:
 func advance(seconds: float) -> void:
 	if not is_finite(seconds) or seconds <= 0.0: return
 	_clock += seconds
-	if not _configured or _fade_elapsed >= FADE_SECONDS: return
+	if not _configured: return
+	var duck_active: bool = _death_duck_elapsed < DEATH_DUCK_SECONDS
+	if duck_active:
+		_death_duck_elapsed = minf(DEATH_DUCK_SECONDS, _death_duck_elapsed + seconds)
+		if _death_duck_elapsed < DEATH_FADE_OUT:
+			_music_duck_gain = lerpf(1.0, 0.015, _death_duck_elapsed / DEATH_FADE_OUT)
+		elif _death_duck_elapsed <= DEATH_HOLD_UNTIL:
+			_music_duck_gain = 0.015
+		else:
+			var recovery: float = (_death_duck_elapsed-DEATH_HOLD_UNTIL)/(DEATH_DUCK_SECONDS-DEATH_HOLD_UNTIL)
+			_music_duck_gain = lerpf(0.015, 1.0, recovery * recovery * (3.0-2.0*recovery))
+	if _fade_elapsed >= FADE_SECONDS:
+		if duck_active: _apply_music_gains()
+		return
 	_fade_elapsed = minf(FADE_SECONDS, _fade_elapsed + seconds)
 	var progress: float = _fade_elapsed / FADE_SECONDS
 	var smooth: float = progress * progress * (3.0 - 2.0 * progress)
 	for index in range(2):
 		_gains[index] = lerpf(_fade_from[index], _fade_to[index], smooth)
-		_music_players[index].volume_db = linear_to_db(maxf(0.0001, _gains[index] * MUSIC_GAIN))
 		if _fade_elapsed >= FADE_SECONDS and _fade_to[index] == 0.0:
 			_music_players[index].stop()
 			_music_players[index].stream = null
+	_apply_music_gains()
+
+func duck_music_for_death() -> void:
+	_death_duck_elapsed = 0.0
+
+func reset_music_duck() -> void:
+	_death_duck_elapsed = DEATH_DUCK_SECONDS
+	_music_duck_gain = 1.0
+	_apply_music_gains()
+
+func _apply_music_gains() -> void:
+	for index in range(_music_players.size()):
+		_music_players[index].volume_db = linear_to_db(maxf(0.0001, _gains[index] * MUSIC_GAIN * _music_duck_gain))
 
 func set_music(id: String) -> void:
 	if not _configured or id == _music_id: return
@@ -132,7 +163,15 @@ func play_sfx(id: String) -> bool:
 		_suppressed += 1
 		return false
 	var voice: AudioStreamPlayer
+	var crunch_voices: int = 0
 	for player in _sfx_players:
+		if player.playing and String(player.get_meta("cue", "")) in ["apple", "apple_gold"]: crunch_voices += 1
+		if id == "death" and player.playing and player.get_meta("cue", "") == "death": voice = player
+	if apple and crunch_voices >= MAX_CRUNCH_VOICES:
+		_suppressed += 1
+		return false
+	for player in _sfx_players:
+		if voice != null: break
 		if not player.playing:
 			voice = player
 			break
@@ -148,6 +187,7 @@ func play_sfx(id: String) -> bool:
 	voice.stream = _sfx_streams[id]
 	voice.volume_db = linear_to_db(SFX_GAIN)
 	voice.set_meta("priority", priority)
+	voice.set_meta("cue", id)
 	voice.play()
 	_next_by_id[id] = _clock + _cooldown(id)
 	_next_global = _clock + GLOBAL_INTERVAL
@@ -193,7 +233,7 @@ func snapshot() -> Dictionary:
 		if player.playing: music_voices += 1
 	for player in _sfx_players:
 		if player.playing: sfx_voices += 1
-	return {"music_id": _music_id, "music_voices": music_voices, "sfx_voices": sfx_voices, "pool_size": _sfx_players.size(), "gains": _gains.duplicate(), "played": _played.duplicate(), "attempted": _attempted.duplicate(), "suppressed": _suppressed, "asset_loads": _asset_loads, "music_count": _music_streams.size(), "sfx_count": _sfx_streams.size(), "asset_errors": asset_errors.duplicate(), "settings_error": last_error}
+	return {"music_id": _music_id, "music_voices": music_voices, "sfx_voices": sfx_voices, "pool_size": _sfx_players.size(), "gains": _gains.duplicate(), "music_duck_gain": _music_duck_gain, "played": _played.duplicate(), "attempted": _attempted.duplicate(), "suppressed": _suppressed, "asset_loads": _asset_loads, "music_count": _music_streams.size(), "sfx_count": _sfx_streams.size(), "asset_errors": asset_errors.duplicate(), "settings_error": last_error}
 
 func _load_settings() -> void:
 	_settings = DEFAULTS.duplicate()
@@ -248,12 +288,14 @@ func _load_asset(path: String) -> AudioStream:
 	return stream
 
 func _priority(id: String) -> int:
-	if id in ["death", "boss_destroyed", "phoenix"]: return 8
+	if id == "death": return 10
+	if id in ["boss_destroyed", "phoenix"]: return 8
 	if id in ["round_complete", "round_start", "boss_spawn", "shield", "portal"]: return 6
 	if id in ["ui_select", "apple", "fire_tail"]: return 1
 	return 5
 
 func _cooldown(id: String) -> float:
+	if id == "death": return 0.0 # The controller owns one-shot-per-life deduplication.
 	if id in ["apple", "apple_gold"]: return APPLE_INTERVAL
 	if id in ["fire_tail", "cosmic", "unstoppable", "black_hole", "static_field"]: return 1.2
 	if id == "ui_select": return 0.075

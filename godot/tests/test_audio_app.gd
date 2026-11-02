@@ -81,6 +81,7 @@ func test_all_worlds_modes_and_boss_music() -> void:
 		_expect(app.audio_manager.snapshot().music_voices <= 1, "boss exit retires its previous music voice")
 		app._main_menu()
 	app._start_round()
+	app.rules.phase = app.RulesScript.Phase.GAME_OVER
 	app._open_screen("dying")
 	_expect(app.audio_manager.snapshot().music_id == "menu" and _attempts(app, "death") > 0, "death selects menu music and one-shot death cue")
 	await _dispose(app)

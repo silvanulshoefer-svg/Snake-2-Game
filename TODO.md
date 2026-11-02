@@ -1,5 +1,41 @@
 # Aufgaben und Checklisten – Snake
 
+## Git-Veröffentlichung Biss, Kasse und Todessound – 02.11.2026
+
+### GIT-26 – Freigegebene Soundüberarbeitung veröffentlichen
+
+- **Beschreibung:** Nutzerauftrag «commit push and merge» für aktuellen AUDIO-06/AUDIO-07-Stand ausführen; allgemeine menschliche Freigabe gemäss AGENTS.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Git-Ausführung durch Codex.
+- **Status:** In Bearbeitung.
+- **Abschlusskriterien:** Commit, Push, normaler PR-Merge nach main, sauberer synchroner Git-Stand. CC0-Quellen/Nachweise und fertige Sounds enthalten; keine lokalen Bibliotheken, Caches oder Prüfartefakte veröffentlichen.
+- **Tests / Probleme:** Vorhandener letzter Fokus212/0 und native12/0, davor Todes-/Schutzfokus260/0 und native10/0, Exit0. Keine neuen umfangreichen Tests. git diff --check erfolgreich; Remote-main gleich Basisd4f3b20. Erneut fehlenden Index aus geprüftem HEAD-identischem index7 wiederhergestellt, Arbeitsdateien unverändert; Ursache unbekannt. Konkrete menschliche Hörmethoden/Geräte nicht genannt.
+- **GitHub Issue:** Keiner verknüpft.
+
+
+## Echter Apfelbiss und Registrierkasse – 02.11.2026
+
+### AUDIO-07 – Lizenzierte Aufnahmen statt synthetischem Biss und Kaufakkord
+
+- **Beschreibung:** Echten CC0-Apfelbiss auf0,24s schneiden; Goldvariante0,27s mit leisem Schimmer. Echte Kassenaufnahme als0,68s Glocke/Mechanikfolge für Kauf und Upgrade verwenden. Google-Snake-Datei nicht übernehmen, übrige Sounds/Musik schützen.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Codex-Recherche, Bearbeitung und Integration.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Herkunft/Urheber/Lizenz und Bearbeitung reproduzierbar dokumentiert; kein generiertes Rauschen als Biss; erfolgreiche Käufe/Upgrades mit Kasse, unbezahlbare/stale Angebote ohne Erfolgsklang. Bestehender Sog-/Lautstärke-/Poolschutz und andere Audiodateien erhalten; tatsächliche Wiedergabe geprüft und fehlende Hörabnahme offengelegt.
+- **Tests / Probleme:** Quellen und CC0 auf Originalseiten geprüft; Generator --verify45/45, Godot-Import Exit0. Finaler Fokus212/0 in4 Suiten, native Mixerprüfung12/0, Exit0/saubere Logs; tatsächlicher Main-Kauf/Upgrade, unbezahlbare/stale Angebote, alle drei Modi/Gold/Sog/Todesschutz und feste Player/45 Cacheloads geprüft. Alle anderen41 Musik-/SFX-Dateien sowie AudioManager/Controller byteidentisch zum Stand vor diesem Folgeauftrag. Kein eigener akustischer Hörtest möglich; die genaue Identität des Mechanikimpulses als Schubladenschliessen ist ohne Hörprüfung nicht bestätigt. Er wird als Abschluss nach der echten Kassenglocke gesetzt. Menschliche Klangbeurteilung AUDIO-05 bleibt offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+
+## Apfel-Crunch und Todessound – 02.11.2026
+
+### AUDIO-06 – Knackigen Apfelbiss und eindeutigen Game Over integrieren
+
+- **Beschreibung:** Bisherigen Apfel-Plopp durch körnigen, ungestimmten Crunch ersetzen; Goldvariante mit leisem Schimmer. Dramatischer fallender Todessound mit tiefem Abschluss, einmal je tatsächlichem Tod; Musik kurz ausblenden und wiederherstellen. Bestehende Regler/Pool verwenden.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Codex-Synthese/Implementierung/Prüfungen.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Dateien0,2–0,5s beziehungsweise1–2s; Classic/Roguelike/Sandbox lösen korrekt aus, Schild/Phönix ohne Todeston; kein Doppelton bei Menü-/Animationsrückkehr, erneuter echter Tod möglich; maximal zwei Crunch-Stimmen, keine neuen Player oder Runtime-Erzeugung.
+- **Tests / Probleme:** Finaler Headless-Fokus260/0 in5 Suiten, davon57 neue Assertions, Exit0/saubere Logs. Native WASAPI-Mixerprobe10/0: alle drei neuen Dateien nichtstill, Musik-RMS während Todesduck deutlich reduziert und danach wiederhergestellt. Generator --verify45/45 und Import erfolgreich. Erster Fokus255/5 wegen falscher Roguelike-Testvergabe über Sandbox-API und altem künstlichem Tod ohne GAME_OVER; Fixtures korrigiert und vollständig nachgeprüft. Keine neue Gesamtsuite oder subjektive Hörprüfung. Klangbeurteilung bleibt AUDIO-05.
+- **GitHub Issue:** Keiner verknüpft.
+
+
 ## Git-Veröffentlichung Audiosystem – 02.11.2026
 
 ### GIT-25 – Freigegebenes Originalaudiosystem veröffentlichen
@@ -58,7 +94,7 @@
 - **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet.
 - **Status:** Geplant.
 - **Abschlusskriterien:** Tatsächliche Rückmeldung und Geräte nur soweit genannt dokumentieren.
-- **Tests / Probleme:** Allgemeine Nutzerfreigabe durch «commit push and merge» am02.11.2026 gemäss AGENTS. Konkrete Hörmethoden, Geräte oder prüfende Personen nicht genannt; diese konkrete Klangbeurteilung bleibt offen.
+- **Tests / Probleme:** Allgemeine Nutzerfreigabe durch «commit push and merge» am02.11.2026 gemäss AGENTS; konkrete Hörmethoden/Geräte nicht genannt.  Allgemeine Nutzerfreigabe durch «commit push and merge» am02.11.2026 gemäss AGENTS. Konkrete Hörmethoden, Geräte oder prüfende Personen nicht genannt; diese konkrete Klangbeurteilung bleibt offen.
 - **GitHub Issue:** Keiner verknüpft.
 
 

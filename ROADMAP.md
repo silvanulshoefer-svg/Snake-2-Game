@@ -1,5 +1,15 @@
 # Roadmap – Snake
 
+## Beschlossen: echte Biss-/Kassenaufnahmen – 02.11.2026
+
+Der Folgeauftrag ersetzt den als unnatürlich beurteilten synthetischen Crunch und die Kauf-/Upgrade-Akkorde durch bearbeitete echte CC0-Aufnahmen. Apfel von Anthousai/Freesound398756, Registrierkasse von Tompalompa/Freesound475915; kurze Schnitte0,24/0,27s und0,68s, keine Google-Snake-Originaldatei. Der bisherige Todessound, Musik und übrige Effekte bleiben erhalten. Quellen/Lizenz und selektive Wiedererzeugung dokumentieren, fehlende akustische Hörbeurteilung offen benennen. AUDIO-07 erfasst Umsetzung/Prüfung, AUDIO-05 konkrete menschliche Klangabnahme bleibt offen. Allgemeine Nutzerfreigabe und Git-Veröffentlichungsauftrag am02.11.2026 unter GIT-26.
+
+
+## Beschlossen: Crunch und markanter Todessound – 02.11.2026
+
+Folgeauftrag zur Vertonung: normaler Apfelbiss0,34s mit Knacken/Knirschen, goldener Biss0,42s mit leisem Schimmer; fallender Arcade-Tod1,62s mit tiefem Abschluss. Nur tatsächlicher Tod spielt einmal, keine Auslösung bei Schild/Phönix. Temporäre Musikabsenkung mit0,12s Abblendung, leiser Phase und sanfter Rückkehr bis1,95s; gespeicherte Lautstärken unverändert. Crunch-Gruppe220ms und maximal zwei Stimmen gegen Sog-Stapel. AUDIO-06 technisch geprüft260/0 plus native10/0; subjektive Klangbeurteilung AUDIO-05 offen. Allgemeine Nutzerfreigabe und Git-Veröffentlichungsauftrag am02.11.2026 unter GIT-26.
+
+
 ## Beschlossen: vollständige Originalvertonung – 02.11.2026
 
 Ausdrücklicher Nutzerauftrag: Originalmusik für sechs Welten, Maschinenwurm, Chaos-Hydra, Hauptmenü und Shop; abwechslungsreiche Schleifen von ungefähr mindestens60 Sekunden und passende Ereignis-/Power-up-SFX. Dateien vorab erzeugen und mitliefern, keine Runtime-Synthese/Downloads. Zentrale Musiküberblendung und begrenzter SFX-Pool, Master/Music/SFX und dauerhafte sofortige Lautstärke-/Stummeinstellungen auch aus Pause. Bestehende Grafik, Spieltempo, KI und Speichersysteme erhalten. AUDIO-01 bis AUDIO-04 technisch abgeschlossen:45 Originaldateien, Gesamtsuite2104/0 in80 Suiten, native Wiedergabe/Loops17/0 und tatsächliche Main-Bedienung14/0; konstante Audio-Player/Cache bei Last. AUDIO-05 menschliche Klangbeurteilung bleibt offen. Genaue Grenzen in godot/TESTING.md. Allgemeine Nutzerfreigabe und Git-Veröffentlichungsauftrag am02.11.2026 unter GIT-25.
