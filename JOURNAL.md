@@ -1240,3 +1240,18 @@ Einträge werden chronologisch vom ältesten zum neuesten Datum geführt. Die bi
 9. **Tatsächliche Tests mit Ergebnis und Grenzen:** Vorhandener vollständiger Lauf1544/0 in71 Suiten, Exit0 bestätigt; native41/0, Sandbox5/0, Rendering25/0, Mehrgegnerprobe4/0. Keine neue Spieltestsuite ausgeführt. Quellhash-/UID-/Ladepfadprüfung und Whitespaceprüfung erfolgreich; Dokumentationslinks vor Commit erneut prüfen. Bekannte Grenzen unter godot/TESTING.md bleiben bestehen.
 10. **Offene Probleme und nächste Schritte:** Featurecommit, Push, PR-Prüfung und normaler Merge, lokaler main-Abgleich und Ergebnisnachtrag. Nicht genannte menschliche Einzelprüfungen bleiben ohne zusätzlichen Nachweis.
 11. **Betroffene Dateien / GitHub:** Vollständiger galaktischer Stand auf feature/galactic-passives; zusätzliche Gitdokumentation nur TODO/ROADMAP/JOURNAL. Noch kein neuer Commit oder PR bei diesem Eintrag.
+
+
+### 2026-11-02 – Galaktische Fähigkeiten: Commit, Push und Merge abgeschlossen / GIT-20
+
+1. **Datum:** 2026-11-02 (Europe/Zurich).
+2. **Verantwortliche Person:** Nicht zugeordnet; Gitaktionen und Dokumentation durch Codex.
+3. **Ziel beziehungsweise Aufgabe:** Nutzerauftrag «commit push and merge» für die freigegebenen galaktischen Dauerfähigkeiten abschliessen.
+4. **Durchgeführte Arbeiten und tatsächliche Beiträge:**33 geprüfte Dateien gezielt vorgemerkt; Featurecommit f77ce29ad67c1d79517ca4266d3d1623af0eb92b erstellt und feature/galactic-passives gepusht. PR#23 erstellt, Basis1bf18bd und exakten Featurehead sowie Mergefähigkeit geprüft; normalen Merge mit erwartetem Head ausgeführt. Lokalen main per Fast-forward auf20a5fc10cfda0a63092353ae24bfeacb0f6eb150 synchronisiert. GIT-20 und diesen Ergebnisnachtrag aktualisiert.
+5. **KI-Einsatz und menschliche Prüfung:** Gitaktionen/Dokumentation durch Codex. Allgemeine Nutzerfreigabe gemäss AGENTS vorhanden, keine konkreten nicht genannten menschlichen Einzelmethoden ergänzt.
+6. **Wichtige Entscheidungen und bekannte Grundlage:** Nur autorisierten geprüften Stand veröffentlichen, keine neuen Spieländerungen oder umfassenden Tests; kein Force-Push, Reset oder Umschreiben bestehender Historie. Reiner Ergebnisnachtrag nur TODO/JOURNAL.
+7. **Aufgetretene Probleme:** Anfängliche lokale falsche Remote-Referenz bereits im vorherigen Eintrag dokumentiert und repariert. Keine Mergekonflikte. GitHub berechnete Mergefähigkeit erst nach PR-Erstellung; anschliessend mergeable=true. Keine Statuschecks oder Workflowläufe vorhanden, daher kein CI-Erfolg behauptet.
+8. **Lösungen und Lösungsversuche:** GitHub-Connector mit erwartetem Featurehead verwendet; Fetch/Switch/Fast-forward ohne Überschreiben fremder Inhalte. Mergeinhalt exakt identisch zu Featurecommit.
+9. **Tatsächliche Tests mit Ergebnis und Grenzen:** Vorhandene1544/0 in71 Suiten und native Nachweise unverändert, keine erneute Spieltestsuite. Vor Commit und nach Merge377 finale Quell-/Test-/Assethashes bestätigt; alle386 Ausgangspfade,158 UIDs/512 Ladepfade und Journalhistorie vor Veröffentlichung geprüft. Whitespace und Dokumentationslinks geprüft. HEAD=origin/main=20a5fc10cfda0a63092353ae24bfeacb0f6eb150 und sauberer Arbeitsbaum vor diesem Nachtrag; dessen Whitespace vor Commit erneut prüfen.
+10. **Offene Probleme und nächste Schritte:** GIT-20 abgeschlossen. Reinen Nachtrag committen/pushen, danach sauberen Arbeitsbaum und identischen lokalen/entfernten main bestätigen. Keine weitere Entwicklung beauftragt.
+11. **Betroffene Dateien / GitHub:** Featurecommit f77ce29ad67c1d79517ca4266d3d1623af0eb92b, [PR #23](https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/23), Merge20a5fc10cfda0a63092353ae24bfeacb0f6eb150. Dieser Nachtrag nur TODO.md/JOURNAL.md, eigene Commit-ID steht erst nach Commit fest.
