@@ -5,11 +5,12 @@ const LIGHT := Color("cfedff")
 const Layout = preload("res://scripts/presentation/board_layout.gd")
 
 
-static func draw(v, head: Vector2, state: Dictionary, events: Array[Dictionary], seconds: float) -> void:
+static func draw(v, head: Vector2, state: Dictionary, events: Array[Dictionary], seconds: float, rhythm: Vector2 = Vector2.ZERO) -> void:
 	if int(state.get("shield_charges", 0)) > 0 or float(state.get("shield_grace", 0.0)) > 0.0:
 		var pulse: float = 0.5 + sin(seconds * 3.0) * 0.5
-		v.draw_circle(head, 16.5 + pulse, Color(BLUE, 0.08), true, -1.0, true)
-		v.draw_arc(head, 15.0 + pulse, 0, TAU, 32, Color(BLUE, 0.65), 1.3, true)
+		var beat: float = clampf(rhythm.x * 0.7 + rhythm.y * 0.3, 0.0, 1.0)
+		v.draw_circle(head, 16.5 + pulse + beat * 0.5, Color(BLUE, 0.08 + beat * 0.02), true, -1.0, true)
+		v.draw_arc(head, 15.0 + pulse, 0, TAU, 32, Color(BLUE, 0.65 + beat * 0.07), 1.3 + beat * 0.15, true)
 		for i in range(4):
 			var at: Vector2 = head + Vector2.from_angle(seconds * 0.8 + i * TAU / 4) * (18 + sin(seconds + i))
 			v.draw_circle(at, 1.0, Color(LIGHT, 0.75), true, -1.0, true)

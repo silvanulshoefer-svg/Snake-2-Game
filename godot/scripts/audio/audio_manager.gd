@@ -5,6 +5,7 @@ extends Node
 
 signal settings_changed(settings: Dictionary)
 signal settings_error(message: String)
+const BeatClock = preload("res://scripts/audio/music_beat_clock.gd")
 
 const MUSIC_IDS: Array[String] = ["menu", "shop", "cyber", "jungle", "space", "retro", "volcano", "underwater", "boss10", "boss20"]
 const SFX_IDS: Array[String] = ["apple", "apple_gold", "purchase", "upgrade", "shop_open", "reroll", "round_complete", "round_start", "death", "enemy_destroyed", "boss_spawn", "boss_destroyed", "shield", "portal", "sprint", "frost", "slow", "shock", "rewind", "phoenix", "predator", "double", "burrow", "apple_breeder", "fire_tail", "snake_king", "cosmic", "unstoppable", "black_hole", "ui_select", "ui_confirm", "luck", "magnet", "static_field", "time_thief"]
@@ -19,6 +20,8 @@ const DEATH_FADE_OUT: float = 0.12
 const DEATH_HOLD_UNTIL: float = 1.45
 const DEATH_DUCK_SECONDS: float = 1.95
 const GLOBAL_INTERVAL: float = 0.025
+const APPLE_GAIN_DB: float = 3.0
+const MENU_GAIN_DB: float = -6.0
 
 var automatic_processing: bool = true
 var preferences_path: String = "user://audio.cfg"
@@ -46,6 +49,11 @@ var _suppressed: int = 0
 var _asset_loads: int = 0
 var _death_duck_elapsed: float = DEATH_DUCK_SECONDS
 var _music_duck_gain: float = 1.0
+var _output_latency: float = 0.0
+var _rhythm_voice: int = -1
+var _rhythm_streams: Array = [null,null]
+var _rhythm_progress: Array[bool] = [false,false]
+var _rhythm_positions: Array[float] = [-1.0,-1.0]
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -57,6 +65,8 @@ func configure(path: String = "user://audio.cfg") -> void:
 	_ensure_bus("SFX")
 	_ensure_master_limiter()
 	_load_settings()
+	# This driver query may be costly; it is never repeated by the frame clock.
+	_output_latency = maxf(0.0,AudioServer.get_output_latency())
 	for id in MUSIC_IDS:
 		var stream = _load_asset("res://assets/audio/music/" + id + ".ogg")
 		if stream is AudioStreamOggVorbis:
@@ -144,6 +154,10 @@ func set_music(id: String) -> void:
 			var player: AudioStreamPlayer = _music_players[destination]
 			player.stop()
 			player.stream = _music_streams[id]
+			player.set_meta("music_id",id)
+			_rhythm_streams[destination] = null
+			_rhythm_progress[destination] = false
+			_rhythm_positions[destination] = -1.0
 			_gains[destination] = 0.0
 			player.volume_db = -80.0
 			player.play()
@@ -185,7 +199,7 @@ func play_sfx(id: String) -> bool:
 		return false
 	voice.stop()
 	voice.stream = _sfx_streams[id]
-	voice.volume_db = linear_to_db(SFX_GAIN)
+	voice.volume_db = linear_to_db(SFX_GAIN) + sound_gain_db(id)
 	voice.set_meta("priority", priority)
 	voice.set_meta("cue", id)
 	voice.play()
@@ -196,6 +210,47 @@ func play_sfx(id: String) -> bool:
 		_last_apple = id
 	_played[id] = int(_played.get(id, 0)) + 1
 	return true
+
+static func sound_gain_db(id: String) -> float:
+	if id in ["apple","apple_gold"]: return APPLE_GAIN_DB
+	if id in ["ui_select","ui_confirm"]: return MENU_GAIN_DB
+	return 0.0
+
+func rhythm_snapshot() -> Dictionary:
+	if not _configured: return BeatClock.inactive()
+	var best: int = -1
+	for index in range(_music_players.size()):
+		var player: AudioStreamPlayer = _music_players[index]
+		if not player.playing or player.stream_paused or _gains[index] <= 0.0001: continue
+		if best < 0 or _gains[index] > _gains[best]: best = index
+	if best < 0: return BeatClock.inactive()
+	# Keep the currently dominant audible voice until the other is clearly
+	# stronger. Rapid crossfade reversals cannot alternate clocks every frame.
+	if _rhythm_voice >= 0 and _rhythm_voice != best:
+		var old: AudioStreamPlayer = _music_players[_rhythm_voice]
+		if old.playing and not old.stream_paused and _gains[_rhythm_voice] > 0.0001 and _gains[_rhythm_voice]+0.08 >= _gains[best]:
+			best = _rhythm_voice
+	_rhythm_voice = best
+	var current: AudioStreamPlayer = _music_players[best]
+	if _rhythm_streams[best] != current.stream:
+		_rhythm_streams[best] = current.stream
+		_rhythm_progress[best] = false
+		_rhythm_positions[best] = -1.0
+	var id: String = String(current.get_meta("music_id",""))
+	if id.is_empty(): return BeatClock.inactive()
+	var raw: float = current.get_playback_position()
+	var duration: float = current.stream.get_length()
+	if raw > _output_latency: _rhythm_progress[best] = true
+	var audible: float = raw + maxf(0.0,AudioServer.get_time_since_last_mix()) - _output_latency
+	if audible < 0.0 and not _rhythm_progress[best]: return BeatClock.inactive()
+	var position: float = fposmod(audible,duration)
+	var previous: float = _rhythm_positions[best]
+	# Audio mix and render queries are not atomic. Discard only tiny backwards
+	# jitter, while large seeks and legitimate end-to-start wraps stay immediate.
+	if previous >= 0.0 and position < previous and position > previous-0.05:
+		position = previous
+	_rhythm_positions[best] = position
+	return BeatClock.position_snapshot(id,position,duration)
 
 func settings_snapshot() -> Dictionary:
 	return _settings.duplicate()

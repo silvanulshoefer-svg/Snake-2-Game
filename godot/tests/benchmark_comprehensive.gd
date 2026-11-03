@@ -1,0 +1,178 @@
+extends SceneTree
+## Native, deterministic fixed-tick Main scenarios; a CPU/GPU/memory probe,
+## not an assertion of achievable FPS on other machines. No real user saves.
+const Main=preload("res://scenes/main.tscn")
+const Probe=preload("res://tests/benchmark_controller_probe.gd")
+const CASES: Array[String]=["normal","snake100","snake200","enemies","projectiles","flames","black_hole","cosmic","ghosts","boss10","boss20","gravity","passives","extreme","beat"]
+const STEP: float=1.0/120.0
+var viewport: SubViewport
+var app
+var samples: int=120
+var results: Array[Dictionary]=[]
+var failures: Array[String]=[]
+var checks: int=0
+var profile_draw: bool=false
+
+func _initialize() -> void:
+	root.hide()
+	_run.call_deferred()
+
+func check(ok: bool, message: String) -> void:
+	checks+=1
+	if not ok: failures.append(message)
+
+func settle() -> void:
+	await process_frame
+	await process_frame
+	if DisplayServer.get_name()!="headless": await RenderingServer.frame_post_draw
+
+func _run() -> void:
+	var selected: Array[String]=CASES.duplicate()
+	for argument: String in OS.get_cmdline_user_args():
+		if argument=="profile_draw": profile_draw=true
+		if argument.begins_with("frames="): samples=maxi(20,int(argument.trim_prefix("frames=")))
+		if argument.begins_with("case="): selected.assign([argument.trim_prefix("case=")])
+	viewport=SubViewport.new()
+	viewport.size=Vector2i(1280,720)
+	viewport.gui_embed_subwindows=true
+	viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+	root.add_child(viewport)
+	RenderingServer.viewport_set_measure_render_time(viewport.get_viewport_rid(),true)
+	print("PERF3 ENV ",JSON.stringify({"godot":Engine.get_version_info().string,"display":DisplayServer.get_name(),"audio":AudioServer.get_driver_name(),"resolution":"1280x720","samples":samples,"gpu":RenderingServer.get_video_adapter_name()}))
+	for name: String in selected:
+		await _scenario(name)
+	check(results.size()==selected.size(),"all requested scenarios completed")
+	for failure in failures: printerr("FAILED: ",failure)
+	print("PERF3_RESULT ",JSON.stringify({"results":results,"checks":checks,"failures":failures}))
+	print("PERF3 ",checks," checks, ",failures.size()," failed")
+	load("res://scripts/presentation/world_environment.gd")._texture_cache.clear()
+	load("res://scripts/presentation/board_background.gd")._floor_texture_cache.clear()
+	viewport.queue_free()
+	await process_frame
+	await process_frame
+	quit(0 if failures.is_empty() else 1)
+
+func _scenario(name: String) -> void:
+	print("PERF3 START ",name)
+	app=Main.instantiate()
+	app.set_script(Probe)
+	app.automatic_ticks=false
+	app.import_legacy_scores=false
+	var fixture: String="user://tests/perf3_%d_%s"%[OS.get_process_id(),name]
+	app.database_path=fixture+".sqlite3"
+	app.preferences_path=fixture+".cfg"
+	app.display_preferences_path=fixture+".display.cfg"
+	viewport.add_child(app)
+	await settle()
+	app.set_process(false)
+	if profile_draw: app.enemy_view.set_script(load("res://tests/enemy_draw_probe.gd"))
+	if app.get_window().focus_exited.is_connected(app._on_focus_exited): app.get_window().focus_exited.disconnect(app._on_focus_exited)
+	app.rules._random.seed=24680
+	app.enemy_director._random.seed=13579
+	app.extended._random.seed=11223
+	app._enemy_food_random.seed=42424
+	app.board_view._random.seed=9876
+	app.activate("sandbox:open")
+	if not app.sandbox.immortal: app.activate("sandbox:immortal")
+	if name=="extreme":
+		app.activate("sandbox:difficulty:extreme")
+		app.activate("sandbox:saved_apples:197")
+	var powers: Dictionary={}
+	match name:
+		"flames": powers={"fire_tail":3}
+		"black_hole": powers={"black_hole":1}
+		"cosmic": powers={"cosmic_suction":1,"apple_breeder":3}
+		"ghosts": powers={"snake_king":3,"doppelganger":3}
+		"passives","beat": powers={"sprint":3,"static_field":3,"apple_breeder":3,"fire_tail":3,"snake_king":3,"black_hole":1,"cosmic_suction":1,"shield":3,"apple_magnet":3,"wall_portal":3,"rewind":3,"phoenix":3,"burrow":4}
+	for id: String in powers: app.activate("sandbox:level:%s:%d"%[id,int(powers[id])])
+	var round_number: int=10 if name=="boss10" else 20 if name=="boss20" else 18 if name=="gravity" else 2
+	app.activate("sandbox:round:%d"%round_number)
+	if app.screen=="boss_intro": app._begin_boss_fight()
+	app.activate("sandbox:open")
+	if name in ["snake100","snake200","passives","beat"]: app.activate("sandbox:length:%d"%(100 if name=="snake100" else 200))
+	app.activate("sandbox:resume")
+	if round_number==2:
+		app.enemy_director.clear()
+		if name in ["enemies","projectiles","black_hole","passives","beat"]:
+			app.enemy_director.spawn_existing("projectile_hunter" if name=="projectiles" else "beetle",8,app.rules)
+			for actor in app.enemy_director.actors: actor._activate(app.rules)
+	if name=="projectiles":
+		for actor in app.enemy_director.actors:
+			for index in range(6): actor.projectiles.append({"cell":Vector2i(index*3+1,8),"direction":Vector2i.DOWN,"remaining":actor.projectile_seconds(actor.Balance.PROJECTILE_STEP_SECONDS)})
+	if name=="gravity":
+		app.enemy_director.enemy._activate(app.rules)
+		app.enemy_director.enemy._warn_field(app.rules)
+	if name in ["flames","passives","beat"]:
+		for index in range(240 if name=="flames" else 120): app.extended.leave_cell(Vector2i(index%24,index/24),app.power_up_manager)
+	if name in ["cosmic","passives","beat"]:
+		for index in range(30): app.rules.spawn_extra(app.enemy_director.reserved_cells())
+	if name in ["ghosts","passives","beat"]:
+		for index in range(30): app.extended.collected(app.power_up_manager,app.rules,app.enemy_director)
+	if name=="ghosts": app._on_ability(&"doppelganger")
+	if name in ["passives","beat"]: app.extended.hold(true)
+	app._configure_extended_enemies()
+	app._present_enemies()
+	app._present_power_ups()
+	app.automatic_ticks=true
+	app.audio_manager.automatic_processing=true
+	app.audio_manager.set_process(true)
+	app._ignore_frame_time=false
+	check(app.screen=="playing" and app.database_error.is_empty(),name+" initializes actual Main")
+	print("PERF3 READY ",name)
+	for frame in range(20):
+		app._process(STEP)
+		await settle_frame()
+	app.profile_us.clear()
+	app.profile_calls.clear()
+	if profile_draw: app.enemy_view.draw_costs.clear()
+	print("PERF3 SAMPLE ",name)
+	var node_start: int=get_node_count()
+	var memory_start: float=Performance.get_monitor(Performance.MEMORY_STATIC)
+	var times: Array[float]=[]
+	var logic: Array[float]=[]
+	var render_cpu: Array[float]=[]
+	var render_gpu: Array[float]=[]
+	var traces: Array[String]=[]
+	for frame in range(samples):
+		var begin: int=Time.get_ticks_usec()
+		app._process(STEP)
+		logic.append((Time.get_ticks_usec()-begin)/1000.0)
+		if frame%20==0: traces.append(JSON.stringify(model_state()))
+		await settle_frame()
+		times.append((Time.get_ticks_usec()-begin)/1000.0)
+		render_cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(viewport.get_viewport_rid()))
+		render_gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(viewport.get_viewport_rid()))
+	check(app.screen=="playing",name+" remains active")
+	check(get_node_count()==node_start,name+" fixed nodes")
+	check(app.audio_manager.get_child_count()==10 and app.audio_manager._asset_loads==45,name+" bounded audio pool/cache")
+	var profile: Dictionary={}
+	for key: String in app.profile_us: profile[key]={"ms_per_frame":float(app.profile_us[key])/1000.0/samples,"calls":app.profile_calls[key]}
+	var row: Dictionary={"case":name,"frames":samples,"frame":stats(times),"logic":stats(logic),"render_cpu":stats(render_cpu),"render_gpu":stats(render_gpu),"static_start":memory_start,"static_end":Performance.get_monitor(Performance.MEMORY_STATIC),"nodes":get_node_count(),"orphans":Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT),"resources":Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT),"draw_calls":Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),"video_memory":Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED),"profile":profile,"trace":traces,"model":model_state()}
+	results.append(row)
+	if profile_draw and not app.enemy_view.draw_costs.is_empty():
+		row["enemy_draw"]=stats(app.enemy_view.draw_costs)
+		print("PROFILE enemy_draw_ms ",JSON.stringify(row.enemy_draw))
+	print("PERF3 CASE ",name," ",JSON.stringify({"frame":row.frame,"logic":row.logic,"profile":profile,"nodes":row.nodes}))
+	app.queue_free()
+	await settle()
+	app=null
+
+func settle_frame() -> void:
+	if DisplayServer.get_name()=="headless": await process_frame
+	else: await RenderingServer.frame_post_draw
+
+func stats(values: Array[float]) -> Dictionary:
+	var sorted: Array[float]=values.duplicate()
+	sorted.sort()
+	var mean: float=0
+	for value in sorted: mean+=value/sorted.size()
+	return {"mean_ms":mean,"fps":1000.0/mean if mean>0 else 0.0,"median_ms":sorted[sorted.size()/2],"p99_ms":sorted[mini(sorted.size()-1,ceili(sorted.size()*.99)-1)],"max_ms":sorted[-1]}
+
+func model_state() -> Dictionary:
+	var actors: Array=[]
+	for actor in app.enemy_director.actors:
+		var row: Dictionary={"type":actor.enemy_id,"cell":actor.cell,"heading":actor.heading,"phase":actor.phase,"left":actor.phase_left}
+		for property in ["segments","projectiles","effects","boss_phase","attacks"]:
+			if property in actor: row[property]=actor.get(property).duplicate(true) if actor.get(property) is Array else actor.get(property)
+		actors.append(row)
+	return {"cells":app.rules.snake.cells.duplicate(),"direction":app.rules.snake.direction,"food":app.rules.food,"score":app.rules.score,"wallet":app.round_manager.wallet.balance,"clock":app.round_manager.remaining_seconds,"growth":app.rules.pending_growth_count(),"rng":str(app.rules._random.state),"enemy_rng":str(app.enemy_director._random.state),"flames":app.extended.flames.size(),"flights":app.extended.flights.size(),"actors":actors}

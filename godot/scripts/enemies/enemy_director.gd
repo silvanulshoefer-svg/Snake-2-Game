@@ -168,12 +168,14 @@ func begin_boss_fight(rules) -> bool:
 
 func _other_cells(actor, danger_only: bool = false) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
+	var seen: Dictionary = {}
 	for other in actors:
 		if other == actor:
 			continue
 		var cells: Array[Vector2i] = other.danger_cells() if danger_only else other.reserved_cells()
 		for spot in cells:
-			if spot not in result:
+			if not seen.has(spot):
+				seen[spot] = true
 				result.append(spot)
 	return result
 
@@ -437,11 +439,16 @@ var _detached_fields: Array[Dictionary] = []
 
 func danger_cells() -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
+	var seen: Dictionary = {}
 	for actor in actors:
 		for spot: Vector2i in actor.danger_cells():
-			if not result.has(spot): result.append(spot)
+			if not seen.has(spot):
+				seen[spot] = true
+				result.append(spot)
 	for field: Dictionary in _detached_fields:
-		if not result.has(field["cell"]): result.append(field["cell"])
+		if not seen.has(field["cell"]):
+			seen[field["cell"]] = true
+			result.append(field["cell"])
 	return result
 
 func hits_snake(cells: Array[Vector2i]) -> bool:
@@ -476,12 +483,16 @@ func resolve_head_contact(rules) -> Dictionary:
 
 func reserved_cells() -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
+	var seen: Dictionary = {}
 	for actor in actors:
 		for spot in actor.reserved_cells():
-			if spot not in result:
+			if not seen.has(spot):
+				seen[spot] = true
 				result.append(spot)
 	for field: Dictionary in _detached_fields:
-		if not result.has(field["cell"]): result.append(field["cell"])
+		if not seen.has(field["cell"]):
+			seen[field["cell"]] = true
+			result.append(field["cell"])
 	return result
 
 func snapshot() -> Dictionary:
@@ -533,6 +544,20 @@ func snapshot() -> Dictionary:
 	result["phase_left"] = minf(boundary, next_effect_boundary()) if not detached and not ability_status.time_slow and ability_status.records.is_empty() else next_effect_boundary()
 	if not is_finite(float(result["phase_left"])): result["phase_left"] = 0.0
 	return result
+
+
+func next_update_boundary() -> float:
+	# Same scheduling minimum as snapshot(), without constructing display
+	# bodies, warnings, projectile descriptions and copies of every actor.
+	var boundary: float = INF
+	var detached: bool = false
+	for actor in actors:
+		if actor.phase == "defeated": detached = true
+		else: boundary = minf(boundary, float(actor.phase_left))
+	if _round in [7,11] and not _reinforced:
+		boundary = minf(boundary,maxf(0.000000001,Balance.SECOND_ACTOR_AFTER_SECONDS-_round_elapsed))
+	var result: float = minf(boundary,next_effect_boundary()) if not detached and not ability_status.time_slow and ability_status.records.is_empty() else next_effect_boundary()
+	return result if is_finite(result) else 0.0
 
 
 func _deadline(current: float, seconds: float, factor: float) -> float:
@@ -665,21 +690,28 @@ func configure_extended(rules, radius: float, slow: float, flames: Array[Diction
 	lure_cells.clear()
 	for decoy in decoys: lure_cells.append(decoy.cells[0])
 	ability_status.movement.clear()
+	var fire_cells: Dictionary = {}
+	if stun > 0:
+		for flame in flames: fire_cells[flame.cell] = true
 	for actor in actors:
 		var boss: bool = actor.has_method("begin_fight")
-		var body: Array[Vector2i] = _target_body(actor)
+		var body: Array[Vector2i] = []
+		if radius > 0 or not fire_cells.is_empty(): body = _target_body(actor)
 		var multiplier: float = 1.0 - slow * (0.5 if boss else 1.0) if radius > 0 and AbilityStatus.in_radius(body, rules.snake.head, radius) else 1.0
 		if not boss and actor.enemy_id in ["mine", "bomb", "laser", "poison"]: multiplier = 1.0
 		ability_status.movement[ability_status.key_for(actor)] = multiplier
-		for flame in flames:
-			if stun > 0 and flame.cell in body:
+		for at in body:
+			if fire_cells.has(at):
 				ability_status.apply(actor, "heat" if boss else "stun", stun)
 				if not boss: _cancel_pending_attack(actor)
+				break
 		for unit in _children(actor):
 			var cells: Array[Vector2i] = actor.unit_cells(unit)
 			ability_status.movement[ability_status.key_for(actor, int(unit.id))] = 1.0 - slow if radius > 0 and AbilityStatus.in_radius(cells, rules.snake.head, radius) else 1.0
-			for flame in flames:
-				if stun > 0 and flame.cell in cells: ability_status.apply(actor, "stun", stun, int(unit.id))
+			for at in cells:
+				if fire_cells.has(at):
+					ability_status.apply(actor, "stun", stun, int(unit.id))
+					break
 
 func _lure_for(at: Vector2i) -> Vector2i:
 	var result := Vector2i(-1, -1)

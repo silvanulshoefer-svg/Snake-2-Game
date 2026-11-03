@@ -33,18 +33,27 @@ func apply(actor, kind: String, seconds: float, unit_id: int = -1) -> void:
 	records[key] = state
 
 func flags(actor, boss: bool = false, unit_id: int = -1) -> Dictionary:
-	var state: Dictionary = records.get(key_for(actor, unit_id), {})
+	var key: String = key_for(actor, unit_id)
+	var state: Dictionary = records.get(key, {})
 	var frost: bool = float(state.get("frost", 0.0)) > EPSILON
 	var stun: bool = not boss and float(state.get("stun", 0.0)) > EPSILON
 	var speed: float = 0.5 if time_slow else 1.0
 	if not boss and (frost or stun): speed = 0.0
 	elif frost: speed *= 0.75
 	if boss and float(state.get("heat", 0.0)) > EPSILON: speed *= 0.7
+	var movement_factor: float = float(movement.get(key, 1.0))
 	return {"ability_frozen": frost and not boss, "ability_frosted": frost,
-		"ability_stunned": stun, "ability_speed": speed * float(movement.get(key_for(actor, unit_id), 1.0)), "clock_speed": speed, "static_slow": float(movement.get(key_for(actor, unit_id), 1.0)) < 1.0}
+		"ability_stunned": stun, "ability_speed": speed * movement_factor, "clock_speed": speed, "static_slow": movement_factor < 1.0}
 
 func factor(actor, boss: bool = false, unit_id: int = -1) -> float:
-	return float(flags(actor, boss, unit_id)["clock_speed"])
+	# Scheduling needs only the clock multiplier, not a display Dictionary.
+	var state: Dictionary = records.get(key_for(actor, unit_id), {})
+	var frost: bool = float(state.get("frost",0.0)) > EPSILON
+	var speed: float = 0.5 if time_slow else 1.0
+	if not boss and (frost or float(state.get("stun",0.0)) > EPSILON): return 0.0
+	if frost: speed *= 0.75
+	if boss and float(state.get("heat",0.0)) > EPSILON: speed *= 0.7
+	return speed
 
 func advance(seconds: float) -> void:
 	if not is_finite(seconds) or seconds <= 0.0: return

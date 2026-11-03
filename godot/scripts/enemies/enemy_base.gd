@@ -278,9 +278,10 @@ func _can_move(target: Vector2i, rules, allow_head: bool = true,
 	for spot: Vector2i in body_cells_at(target, direction):
 		if not rules.board.contains(spot) or external_reserved.has(spot):
 			return false
-		for index in range(rules.snake.cells.size()):
-			if rules.snake.cells[index] == spot and (index != 0 or not allow_head):
-				return false
+		# Native membership avoids a GDScript/property lookup per segment.
+		# Start after the head only when that exact contact is allowed.
+		if rules.snake.cells.find(spot,1 if allow_head else 0) >= 0:
+			return false
 	return true
 
 

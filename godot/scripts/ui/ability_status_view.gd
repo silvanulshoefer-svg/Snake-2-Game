@@ -14,6 +14,11 @@ var _phoenix: Label
 var _slot_names: Array[Label] = []
 var _slot_status: Array[Label] = []
 var _slot_rects: Array[Rect2] = []
+var _presented: bool = false
+var _layout_signature: Array = []
+var _slot_styles: Array[StyleBoxFlat] = []
+var _slot_style_keys: Array[Vector3i] = []
+var _panel_style: StyleBoxFlat = Design.box(Color("101e31"),8,Color("345272"))
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -59,6 +64,8 @@ func _ready() -> void:
 	_phoenix.add_theme_color_override("font_color", Color("ffd36a"))
 	add_child(_phoenix)
 	for index in range(7):
+		_slot_styles.append(null)
+		_slot_style_keys.append(Vector3i(-1,-1,-1))
 		var title := Label.new()
 		title.name = "Ability%dName" % (index + 1)
 		var status_label := Label.new()
@@ -75,9 +82,12 @@ func _ready() -> void:
 	present(state)
 
 func present(value: Dictionary) -> void:
-	state = value.duplicate()
+	if _presented and state == value: return
+	# Keep the comparison detached from caller-owned mutable slot dictionaries.
+	state = value.duplicate(true)
 	visible = state.has("slots") or int(state.get("shield_level", 0)) > 0 or int(state.get("portal_level", 0)) > 0 or int(state.get("burrow_level", 0)) > 0
 	if not is_node_ready(): return
+	_presented = true
 	var extra: Dictionary = state.get("extended", {})
 	_sprint.visible = float(extra.get("sprint_capacity",0)) > 0
 	_sprint.text = "SPACE · %.1f/%.0f s" % [float(extra.get("stamina",0)),float(extra.get("sprint_capacity",0))]
@@ -129,6 +139,10 @@ func present(value: Dictionary) -> void:
 
 func _layout() -> void:
 	if _shield == null: return
+	var signature: Array = [size,compact,state.has("slots"),int(state.get("burrow_level",0))>0]
+	if signature == _layout_signature: return
+	_layout_signature = signature
+	queue_redraw()
 	if state.has("slots"):
 		_layout_slots()
 		return
@@ -145,7 +159,7 @@ func _layout() -> void:
 	_progress.size = Vector2(size.x * fraction - 36 if compact else size.x - 39, 3)
 
 func _draw() -> void:
-	draw_style_box(Design.box(Color("101e31"), 8, Color("345272")), Rect2(Vector2.ZERO, size))
+	draw_style_box(_panel_style, Rect2(Vector2.ZERO, size))
 	if state.has("slots"):
 		_draw_slots()
 		return
@@ -231,7 +245,11 @@ func _draw_slots() -> void:
 		var owned: bool = int(slot.get("level", 0)) > 0
 		var active: bool = bool(slot.get("active", false))
 		var tint: Color = Rarities.COLORS.get(String(slot.get("rarity", "")), Color("647389"))
-		draw_style_box(Design.box(Color("202846") if active else Color("142337"), 5, tint if owned else Color("364355")), rect)
+		var style_key := Vector3i(1 if active else 0,1 if owned else 0,int(tint.to_rgba32()))
+		if style_key != _slot_style_keys[index]:
+			_slot_style_keys[index] = style_key
+			_slot_styles[index] = Design.box(Color("202846") if active else Color("142337"),5,tint if owned else Color("364355"))
+		draw_style_box(_slot_styles[index], rect)
 		if active: draw_rect(Rect2(rect.position + Vector2(2, 2), Vector2(3, rect.size.y - 4)), Color(tint, 0.8))
 		var center: Vector2 = rect.position + Vector2(rect.size.x - 14, 23 if compact else 21)
 		Icons.draw_icon(self, String(slot.get("id", "")), center, 7.0, tint if owned else Color("58697e"))

@@ -102,11 +102,16 @@ const DESIGN_BOUNDS := {
 
 var animation_speed: float = 1.0
 var _snapshot: Dictionary = {}
+var _hazard_cache: Dictionary = {}
+var _visible_effect_cache: Array[Dictionary] = []
+var _visible_effect_cache_valid: bool = false
 var _appearance: Dictionary = {}
+var _appearance_enemy_id: String = ""
 var _background_id: String = "classic"
 var _animations = Timeline.new()
 var _motion = Motion.new()
 var _projectile_visuals: Array[Dictionary] = []
+var _projectile_key_lookup: Dictionary = {}
 var _boss_turns: Dictionary = {}
 var _boss_phase: int = 0
 var _boss_phase_age: float = 60.0
@@ -116,6 +121,8 @@ var _hydra_phase: int = 0
 var _hydra_phase_age: float = 60.0
 var _ability_ice: Dictionary = {}
 var _thaw_events: Array[Dictionary] = []
+var _rhythm_strength: float = 0.0
+const RHYTHM_WORLD_STRENGTH := {"classic": 1.0, "garden": 0.65, "starlight": 0.55, "paper": 0.8, "dusk": 1.0, "lagoon": 0.55}
 const LONG_CHASER_BOUNDS := Rect2(-53.0, -25.0, 106.0, 50.0)
 const EXTREME_CHASER_BOUNDS := Rect2(-67.5, -25.5, 135.0, 51.0)
 
@@ -125,12 +132,19 @@ func _init() -> void:
 	_appearance = Catalog.appearance("", "classic")
 
 
-func present(snapshot: Dictionary, background_id: String) -> void:
+func present(snapshot: Dictionary, background_id: String, take_ownership: bool = false) -> void:
 	_boss_finish.clear()
-	_snapshot = snapshot.duplicate(true)
+	_hazard_cache.clear()
+	_visible_effect_cache.clear()
+	_visible_effect_cache_valid = false
+	# Main hands over a fresh detached model snapshot. Other callers retain
+	# the public copy-on-present contract (including editor/test previews).
+	_snapshot = snapshot if take_ownership else snapshot.duplicate(true)
 	_synchronize_ability_ice()
+	if _appearance.is_empty() or _background_id != background_id or String(_snapshot.get("enemy_id","")) != _appearance_enemy_id:
+		_appearance = Catalog.appearance(String(snapshot.get("enemy_id", "")), background_id)
+		_appearance_enemy_id = String(snapshot.get("enemy_id",""))
 	_background_id = background_id
-	_appearance = Catalog.appearance(String(snapshot.get("enemy_id", "")), background_id)
 	var hydra: Dictionary = _hydra_state()
 	if not hydra.is_empty():
 		_synchronize_hydra(hydra)
@@ -154,9 +168,13 @@ func present(snapshot: Dictionary, background_id: String) -> void:
 
 func clear() -> void:
 	_snapshot.clear()
+	_hazard_cache.clear()
+	_visible_effect_cache.clear()
+	_visible_effect_cache_valid = false
 	_animations.clear()
 	_motion.clear()
 	_projectile_visuals.clear()
+	_projectile_key_lookup.clear()
 	_boss_turns.clear()
 	_boss_phase = 0
 	_boss_phase_age = 60.0
@@ -275,6 +293,18 @@ func _boss_angle(index: int) -> float:
 func set_animations_paused(value: bool) -> void:
 	_animations.paused = value
 	_motion.paused = value
+
+
+func set_rhythm_state(state: Dictionary) -> void:
+	if not bool(state.get("active", false)):
+		_rhythm_strength = 0.0
+	elif not _animations.paused:
+		var pulse: float = float(state.get("pulse", 0.0))
+		var downbeat: float = float(state.get("downbeat", 0.0))
+		pulse = clampf(pulse, 0.0, 1.0) if is_finite(pulse) else 0.0
+		downbeat = clampf(downbeat, 0.0, 1.0) if is_finite(downbeat) else 0.0
+		_rhythm_strength = (pulse * 0.72 + downbeat * 0.28) * float(RHYTHM_WORLD_STRENGTH.get(_background_id, 0.7))
+	if visible and not _animations.paused and (_boss_phase > 0 or _hydra_phase > 0): queue_redraw()
 
 
 func play_collision_feedback(cells: Array[Vector2i]) -> void:
@@ -405,6 +435,7 @@ func _grid_geometry_snapshot() -> Array[Dictionary]:
 
 
 func _presentation_hazard_cells() -> Dictionary:
+	if not _hazard_cache.is_empty(): return _hazard_cache
 	## Model warnings also reserve ordinary next bodies for AI/collision safety.
 	## Only the view omits those movement cues and current-body raster frames.
 	## Build each actor's contribution separately so another actor's overlapping
@@ -449,12 +480,14 @@ func _presentation_hazard_cells() -> Dictionary:
 			if not result.warning.has(cell): result.warning.append(cell)
 		for cell in danger:
 			if not result.danger.has(cell): result.danger.append(cell)
+	_hazard_cache = result
 	return result
 
 
 func _synchronize_motion() -> void:
 	var sources: Array[Dictionary] = []
 	_projectile_visuals.clear()
+	_projectile_key_lookup.clear()
 	var actors: Array[Dictionary] = _actor_snapshots()
 	for index in range(actors.size()):
 		var state: Dictionary = actors[index]
@@ -478,6 +511,9 @@ func _synchronize_motion() -> void:
 			source["progress"] = clampf(1.0 - float(shot.get("remaining", shot_seconds)) / shot_seconds, 0.0, 1.0)
 			sources.append(source)
 			_projectile_visuals.append({"key": keys[shot_index], "cell": cell, "heading": direction})
+			var lookup_key := Vector4i(cell.x,cell.y,direction.x,direction.y)
+			# Keep the existing first-match rule for overlapping identical shots.
+			if not _projectile_key_lookup.has(lookup_key): _projectile_key_lookup[lookup_key]=keys[shot_index]
 	for region in _grid_geometry_snapshot():
 		var kind: String = String(region.kind)
 		if kind == "actor":
@@ -566,10 +602,10 @@ func _apply_progress_clock(source: Dictionary, clock: Dictionary, state: Diction
 
 
 func _projectile_effect_key(effect: Dictionary) -> String:
-	for projectile in _projectile_visuals:
-		if projectile.cell == effect.get("cell") and projectile.heading == effect.get("heading", Vector2i.RIGHT):
-			return String(projectile.key)
-	return ""
+	if not effect.get("cell") is Vector2i or not effect.get("heading",Vector2i.RIGHT) is Vector2i: return ""
+	var cell: Vector2i=effect.cell
+	var heading: Vector2i=effect.get("heading",Vector2i.RIGHT)
+	return String(_projectile_key_lookup.get(Vector4i(cell.x,cell.y,heading.x,heading.y),""))
 
 
 func _creature_owner(key: String) -> Dictionary:
@@ -581,6 +617,7 @@ func _creature_owner(key: String) -> Dictionary:
 
 
 func _visible_effects() -> Array[Dictionary]:
+	if _visible_effect_cache_valid: return _visible_effect_cache
 	# Independent actors retain their own cloud timers in the model. Rendering
 	# shows one tile per effect kind, with active poison taking precedence over
 	# a second cloud's warning and the longest surviving lifetime staying visible.
@@ -600,6 +637,8 @@ func _visible_effects() -> Array[Dictionary]:
 	var effects: Array[Dictionary] = []
 	for effect in merged.values():
 		effects.append(effect)
+	_visible_effect_cache = effects
+	_visible_effect_cache_valid = true
 	return effects
 
 
@@ -716,13 +755,13 @@ func _draw() -> void:
 	var hydra: Dictionary = _hydra_state()
 	if not hydra.is_empty():
 		var regions: Array[Dictionary] = geometry_snapshot()
-		HydraArt.draw_boss(self, hydra, _appearance, float(hydra.get("time", seconds)) if hydra.has("ability_speed") else seconds, regions, _hydra_phase_age)
+		HydraArt.draw_boss(self, hydra, _appearance, float(hydra.get("time", seconds)) if hydra.has("ability_speed") else seconds, regions, _hydra_phase_age, _rhythm_strength)
 		_draw_boss_ability_status(regions, hydra)
 		return
 	var boss: Dictionary = _boss_state()
 	if not boss.is_empty():
 		var regions: Array[Dictionary] = geometry_snapshot()
-		BossArt.draw_boss(self, boss, _appearance, float(boss.get("time", seconds)) if boss.has("ability_speed") else seconds, regions, _boss_phase_age)
+		BossArt.draw_boss(self, boss, _appearance, float(boss.get("time", seconds)) if boss.has("ability_speed") else seconds, regions, _boss_phase_age, _rhythm_strength)
 		_draw_boss_ability_status(regions, boss)
 		return
 	var pulse: float = 0.5 + 0.5 * sin(seconds * 7.0)

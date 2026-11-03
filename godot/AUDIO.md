@@ -49,3 +49,8 @@ Automatisierte Prüfungen decken importierte Dateien, Routing, echte Loopwiederg
 `death.wav` ist ein1,62s langer fallender Arcade-Abschluss mit dunklem Intervall und kräftigem tiefem Impuls. Der Controller meldet ihn nur bei tatsächlichem GAME_OVER und merkt sich die Auslösung bis zum nächsten Runden-/Lebensstart. Schild/Phönix verhindern diesen Pfad. Erneutes Anzeigen einer Sandbox-Todesanimation erzeugt keinen zweiten Ton; der nächste echte Tod darf sofort wieder klingen. Eine noch laufende alte Todesstimme wird dabei wiederverwendet, statt weitere Todesklänge zu stapeln; höchste SFX-Priorität schützt den Ton vor Verdrängung.
 
 Währenddessen multipliziert der Manager die Musikspieler temporär mit einer Duck-Hüllkurve:0,12s bis1,5% Pegel, halten bis1,45s, dann weich auf volle Lautstärke bis1,95s. Crossfades bleiben davon unabhängig. Kein Regler-/Buswert und keine gespeicherte Einstellung wird geändert. Ein bewusst gestartetes neues Leben hebt den alten Duck auf. Konstanten im AudioManager erlauben eine gezielte spätere Anpassung. Spielerpool und Streamcache bleiben unverändert.
+
+
+## Musikgebundene Darstellung und individuelle Pegel
+
+Der AudioManager liefert einen hardwarepositionsbasierten Rhythmussnapshot an die vorhandenen Ansichten. Crunch/Gold erhalten+3dB, gewöhnliche UI-Auswahl/Bestätigung−6dB; Kauf/Upgrade und andere wichtige SFX erhalten keinen zusätzlichen Pegel. Es werden keine Audiodateien verändert. BPM/Takte, Pause/Loops/Crossfades, der gespeicherte Grafikschalter und die Testgrenzen stehen in [MUSIC_SYNC.md](MUSIC_SYNC.md).

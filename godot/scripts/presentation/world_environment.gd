@@ -23,6 +23,7 @@ var _weights: Dictionary = {"classic": 1.0}
 var _from_weights: Dictionary = {}
 var _transition: Tween
 var _elapsed: float = 0.0
+var _rhythm_strength: float = 0.0
 
 
 func _init() -> void:
@@ -131,6 +132,22 @@ func effect_geometry_snapshot() -> Array[Dictionary]:
 		return []
 	return effect_geometry(canvas_rect, playfield_rect, design_id, _elapsed)
 
+func set_rhythm_state(state: Dictionary) -> void:
+	var strength: float = 0.0
+	if animations_enabled and bool(state.get("active", false)):
+		var pulse: float = clampf(float(state.get("pulse", 0.0)),0.0,1.0)
+		var down: float = clampf(float(state.get("downbeat", 0.0)),0.0,1.0)
+		match design_id:
+			"classic": strength = .04*pulse+.02*down
+			"garden": strength = .015*pulse+.015*down
+			"starlight": strength = .01*down+.01*clampf(float(state.get("bass_pulse",pulse)),0.0,1.0)
+			"paper": strength = (.035 if down>.5 else 0.0)+.015*pulse
+			"dusk": strength = .035*clampf(float(state.get("bass_pulse",pulse)),0.0,1.0)+.02*down
+			"lagoon": strength = .025*(.5+.5*cos(TAU*float(state.get("beat_phase",0.0))))
+	if not is_equal_approx(strength,_rhythm_strength):
+		_rhythm_strength = strength
+		queue_redraw()
+
 
 func _draw() -> void:
 	# Recompose opacity so normal source-over blending exactly represents the weights.
@@ -158,6 +175,11 @@ func _draw() -> void:
 				remaining_effects -= count
 				if remaining_effects == 0:
 					break
+	if animations_enabled and _rhythm_strength>0.0001:
+		var glow: Color = Catalog.background(design_id).get("accent",Color.WHITE)
+		glow.a = _rhythm_strength
+		# Four exterior rectangles keep every gameplay/grid pixel untouched.
+		for region in environment_regions(canvas_rect,playfield_rect): draw_rect(region,glow)
 
 
 static func blended_weights(previous: Dictionary, identifier: String, amount: float) -> Dictionary:

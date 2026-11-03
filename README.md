@@ -1,5 +1,12 @@
 # Snake 2.0 – Informatik-Schulprojekt
 
+
+## Musik und visuelle Akzente
+
+Flammen, statisches Feld, kosmisches Leuchten, schwarzes Loch, Schild und Bosslichter reagieren subtil auf die tatsächliche Musikposition. Die sechs Welten sowie Menü und Shop besitzen passende Lichtakzente. Spieltempo, Gefahren, Eingaben und Apfelaufnahme bleiben unabhängig vom Takt.
+
+Unter **Einstellungen → Grafik → Musiksynchronisierte Effekte** lassen sich die Akzente dauerhaft ein-/ausschalten. Vorhandene Skin-/Hintergrundschalter werden weiter beachtet. Musik-Mute lässt den internen Rhythmus weiterlaufen; eine Spielpause hält die Darstellung an. Crunch/Gold sind um3dB angehoben, gewöhnliche Menüklänge um6dB abgesenkt; Klangdateien und Kasse bleiben unverändert. [Technik, Tempi und Grenzen](godot/MUSIC_SYNC.md).
+
 ## Musik und Soundeffekte
 
 Das Spiel enthält zehn eigens erzeugte Musikstücke für die sechs Welten, beide Bosse, Hauptmenü und Shop sowie35 Soundeffekte für Sammeln, Käufe, Gegner und Fähigkeiten. Die Stücke sind ungefähr62–80 Sekunden lang und wiederholbar; Musikwechsel blenden über0,85 Sekunden über. Alles ist bereits im Projekt enthalten, ohne Audio-Downloads oder Python zur Spielzeit.
@@ -362,3 +369,8 @@ Die Beschreibung ist ein Vorschlag und erstellt selbst keine Issues, Branches, P
 - Schulische Vorgaben zum KI-Einsatz
 - Pflichtumfang, Abgabetermin sowie Präsentations- und Fachgesprächsvorgaben
 - Ergebnisse der noch offenen gemeinsamen menschlichen Abnahme
+
+
+## Laufzeitoptimierung
+
+Wiederholte Gegner-/HUD-Arbeit, unnötige Körperkopien und Positionsberechnungen sowie Effektallokationen wurden reduziert. Grafik, Beat, Sounds, Balancing und Speicherformat bleiben erhalten. Die technischen Messungen und weiterhin teuren Sandboxfälle stehen im [Performancebericht](godot/PERFORMANCE.md); reproduzierbare native Proben liegen unter godot/tests/.

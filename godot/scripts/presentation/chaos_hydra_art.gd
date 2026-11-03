@@ -86,7 +86,7 @@ static func _summon_body_or_movement_effect(effect: Dictionary, state: Dictionar
 
 
 static func draw_boss(v, state: Dictionary, a: Dictionary, seconds: float,
-		regions: Array[Dictionary], phase_age: float) -> void:
+		regions: Array[Dictionary], phase_age: float, rhythm: float = 0.0) -> void:
 	var core: Dictionary = {}
 	var heads: Array[Dictionary] = []
 	for region in regions:
@@ -100,6 +100,7 @@ static func draw_boss(v, state: Dictionary, a: Dictionary, seconds: float,
 	var core_center: Vector2 = core.get("visual_center", core.actor_center)
 	var stage: int = clampi(int(state.get("boss_phase", 1)), 1, 3)
 	var energy: Color = (a.accent as Color).lerp(HOT, [0.0, 0.18, 0.65][stage - 1])
+	energy = energy.lerp(RIM, clampf(rhythm, 0.0, 1.0) * 0.12)
 	var world: String = String(a.background_id)
 	var intro: bool = String(state.get("phase", "")) == "intro"
 	var finish: bool = String(state.get("phase", "")) == "finished"
@@ -180,14 +181,26 @@ static func _neck(v, from: Vector2, to: Vector2, id: int, a: Dictionary, energy:
 			var at: Vector2 = points[index]
 			if String(a.background_id) == "garden":
 				for sign_value in [-1.0, 1.0]:
-					var leaf: Vector2 = at + normal * sign_value * 7.0
-					v.draw_colored_polygon(PackedVector2Array([at, leaf + Vector2(0, -4), leaf + normal * sign_value * 3.0, leaf + Vector2(0, 3)]), Color(a.body, alpha * 0.65))
+					v.draw_colored_polygon(neck_leaf_polygon(at,normal,sign_value), Color(a.body, alpha * 0.65))
 			elif String(a.background_id) == "starlight":
 				v.draw_arc(at, 7, time + index, time + index + PI * 1.5, 12, Color(a.detail, alpha * 0.45), 0.9, true)
 			elif String(a.background_id) == "dusk":
 				v.draw_polyline(PackedVector2Array([at - normal * 5, at + normal * 2 + Vector2(2, -2), at + normal * 5]), Color(energy, alpha * 0.6), 1.1, true)
 	if String(a.background_id) == "lagoon":
 		v.draw_polyline(points, Color(a.detail, alpha * 0.32), 2.0, true)
+
+
+static func neck_leaf_polygon(at: Vector2, normal: Vector2, sign_value: float) -> PackedVector2Array:
+	var leaf: Vector2=at+normal*sign_value*7.0
+	if absf(normal.x)>=0.0001:
+		return PackedVector2Array([at,leaf+Vector2(0,-4),leaf+normal*sign_value*3.0,leaf+Vector2(0,3)])
+	# World-vertical side offsets collapse the old leaf to one line when the
+	# neck normal is vertical (or zero at a clamped edge). Keep the leaf visible
+	# with a local tangent only in that degenerate pose, never a failed polygon.
+	var direction: Vector2=normal*sign_value if not normal.is_zero_approx() else Vector2.RIGHT*sign_value
+	var tangent: Vector2=direction.orthogonal()
+	leaf=at+direction*7.0
+	return PackedVector2Array([at,leaf-tangent*4.0,leaf+direction*3.0,leaf+tangent*3.0])
 
 
 static func _core(v, a: Dictionary, energy: Color, time: float, stage: int, alpha: float, lethal: bool,

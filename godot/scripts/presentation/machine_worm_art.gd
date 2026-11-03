@@ -69,7 +69,7 @@ static func geometry(state: Dictionary) -> Array[Dictionary]:
 
 
 static func draw_boss(v, state: Dictionary, appearance: Dictionary, seconds: float,
-		regions: Array[Dictionary], phase_age: float) -> void:
+		regions: Array[Dictionary], phase_age: float, rhythm: float = 0.0) -> void:
 	var actors: Array[Dictionary] = []
 	for region in regions:
 		if String(region.kind) == "actor":
@@ -80,6 +80,8 @@ static func draw_boss(v, state: Dictionary, appearance: Dictionary, seconds: flo
 		return
 	var stage: int = clampi(int(state.get("boss_phase", 1)), 1, 3)
 	var energy: Color = (appearance.accent as Color).lerp(HOT, [0.0, 0.2, 0.78][stage - 1])
+	# Only luminous detail colours change; hull geometry and attack warnings do not.
+	energy = energy.lerp(RIM, clampf(rhythm, 0.0, 1.0) * 0.12)
 	var finishing: bool = String(state.get("phase", "")) == "finished"
 	var intro: bool = String(state.get("phase", "")) == "intro"
 	var amount: float = clampf(float(state.get("finish_progress", 0.0)), 0.0, 1.0) if finishing else 0.0
