@@ -1,6 +1,6 @@
 # Roguelike-Shop: 22 Power-ups und dynamische Preise
 
-**Aktuelle Anpassung03.11.2026:** [SHOP_BALANCE.md](SHOP_BALANCE.md) beschreibt die neue0,5-s-Eintrittssperre, einen Standard-Gratisreroll, vier Portalstufen mit Rundennachfüllung,15-%-Kaufpreisreduktion und die Migration alter Preis-/Portalstände. Die folgenden datierten älteren Beschreibungen dokumentieren ihre damaligen Regeln.
+**Aktuelle Anpassung03.11.2026:** [SHOP_BALANCE.md](SHOP_BALANCE.md) beschreibt die neue0,5-s-Eintrittssperre, einen Standard-Gratisreroll, vier Portalstufen ohne Rundennachfüllung,15-%-Kaufpreisreduktion und die Migration alter Preis-/Portalstände. Die folgenden datierten älteren Beschreibungen dokumentieren ihre damaligen Regeln.
 
 ## Kosmischer Sog: Wachstumsgrenze – 02.11.2026
 
@@ -79,7 +79,7 @@ Die Tabelle nennt **Grundpreise**. Die Karten zeigen den für die anstehende Run
 | Fähigkeit | Seltenheit | Stufe1 | Stufe2 | Stufe3 | Stufe4 |
 | --- | --- | --- | --- | --- | --- |
 | Schutzschild | Selten/Blau | 6Äpfel: ein Gegnertreffer | 8Äpfel: zusätzlich Selbstkontakt | 12Äpfel: zusätzlich Regeneration20s | — |
-| Wandportal | Gewöhnlich/Grau | 5Äpfel: eine Ladung/Runde | 6Äpfel: zwei/Runde | 9Äpfel: drei/Runde | 16Äpfel: unbegrenzt |
+| Wandportal | Gewöhnlich/Grau | 5Äpfel: eine Ladung | 6Äpfel: setzt auf zwei | 9Äpfel: setzt auf drei | 16Äpfel: unbegrenzt |
 | Glück | Selten/Blau | 7Äpfel: 10%Goldchance, besserer Shop | 9Äpfel: weiterhin10%, noch bessere Shopchancen | 16Äpfel: 20%, stärkste Shopverteilung | — |
 | Apfelmagnet | Gewöhnlich/Grau | 4 Äpfel: Radius 1 | 6 Äpfel: Radius 2 | 10 Äpfel: Radius 3 und +2 Prozentpunkte Goldchance | — |
 | Graben | Episch/Violett | 10 Äpfel: 3 Rasterfelder, 2 Verwendungen | 14 Äpfel: 5 Rasterfelder, 2 Verwendungen | 18 Äpfel: 8 Rasterfelder, 3 Verwendungen | 24 Äpfel: 5 Sekunden, 3 Verwendungen |

@@ -1,5 +1,27 @@
 # Aufgaben und Checklisten – Snake
 
+## Wandportal ohne Rundennachfüllung – 03.11.2026
+
+### BAL-03 – Verbleibende Portalladungen über Runden erhalten
+
+- **Beschreibung:** Ausdrückliche Folgekorrektur: kein automatisches Auffüllen beim Rundenwechsel. Endliche Restladungen bleiben erhalten; vier Stufen, Kauf-/Upgradeverhalten, Stufe4 unbegrenzt und Preise unverändert.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Codex-Umsetzung und Prüfungen.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Verbrauchte und teilweise verbrauchte Ladungen bleiben über Runden und Shop-Checkpoints erhalten; aktuelle Beschreibung/HUD konsistent, Stufe4 weiter unbegrenzt.
+- **Tests / Probleme:**1504/0 im gezielten Headless-Lauf, Exit0: neue Ladungserwartung, teilweise verbrauchte Checkpoints und echter Main-Rundenwechsel, bestehende Kauf-/Portal-/Shopregression. Kein vollständiger oder nativer erneuter Grafik-/Hardwaretest. Eingeschränkter Zertifikatsspeicher meldet weiterhin eine Umgebungsdiagnose.
+- **GitHub Issue:** Keiner verknüpft.
+
+### GIT-29 – Wandportal-Korrektur veröffentlichen
+
+- **Beschreibung:** Auf ausdrücklichen Nutzerauftrag den geprüften BAL-03-Stand committen, pushen und per Pull Request in `main` mergen.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Git-Ausführung durch Codex.
+- **Status:** In Bearbeitung.
+- **Abschlusskriterien:** Featurecommit auf eigenem Branch, Push erfolgreich, PR geprüft und gemergt, lokales `main` mit `origin/main` synchron und Arbeitsbaum sauber; tatsächliches Ergebnis dokumentiert.
+- **Tests / Probleme:** Vorhandener gezielter BAL-03-Nachweis 1504/0, Exit0; keine zusätzlichen Tests für den Veröffentlichungsauftrag. Git-Prüfungen laufen.
+- **GitHub Issue:** Keiner verknüpft.
+
+
+
 ## Shop, Wandportal und Gegnerbalance – 03.11.2026
 
 ### BAL-01 – Sechs beauftragte Anpassungen integrieren und prüfen

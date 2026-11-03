@@ -1590,3 +1590,33 @@ Featurecommit `c1dd97b2472761ee42fd8b481d69123e53d3884c` mit49 Dateien erstellt 
 ### Ergebnis GIT-28 – 03.11.2026
 
 Featurecommit `3bccc1598f0b0b613caff6c3eafa0ba88fcd6657` mit58 geprüften Projektdateien erstellt und nach origin/feature/shop-portal-enemy-balance gepusht. [PR #31](https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/31) war konfliktfrei und wurde mit erwarteter Head-SHA als `9635cb72aebffd737ee2044f25033f8335d23aa2` in main gemergt. GitHub meldete keine Commitstatuschecks; kein CI-Erfolg daraus abgeleitet. Lokales main per Fast-forward synchronisiert, Feature-/Merge-Bäume identisch und Status vor diesem reinen Dokumentationsnachtrag sauber. GIT-28 abgeschlossen; tatsächliches Ergebnis wird separat committed und gepusht. Keine zusätzlichen Spieltests oder Produktänderungen; BAL-02 und OPT-05 bleiben offen. Die vorherige Anmeldeblockade hat die nun erfolgreich ausgeführten Git-Aktionen nicht mehr verhindert; daraus keine erneute native Prüfung ableiten.
+
+
+## Wandportal ohne Rundennachfüllung – 03.11.2026
+
+1. **Datum:**03.11.2026, Europe/Zurich.
+2. **Verantwortliche Person:** Nicht zugeordnet; Codex-Implementierung, Prüfungen und Dokumentation.
+3. **Ziel / TODO:** BAL-03, ausdrückliche Folgekorrektur «keine Rundennachfüllung beim Wandportal». AGENTS/ROADMAP/TODO, Status und Ladungs-/Runden-Hooks geprüft.
+4. **Arbeiten / Beiträge:** Nur die Wandportal-Ressource von charge_scope round auf none umgestellt. Stufenbeschreibungen, aktuelle Bedienungsdokumentation und betroffene Testerwartungen angepasst; Restladungen nach Checkpoint plus Rundenstart zusätzlich geprüft.
+5. **KI / menschliche Prüfung:** Umsetzung/Tests von Codex, keine Teilagenten oder neue Fremdassets. Keine konkrete menschliche Einzelprüfung für diese Korrektur genannt.
+6. **Entscheidungen / Grundlage:** Nutzer hebt nur die Nachfüllung auf. Kauf/Upgrade setzt weiterhin auf das Kontingent der gekauften Stufe; Stufe4 bleibt unbegrenzt. Preise, vier Stufen, Portalanimation und Kollisionslogik unverändert.
+7. **Probleme:** Keine Implementierungsfehler beobachtet; Headless-Umgebung meldet weiterhin eingeschränkten Zertifikatsspeicher.
+8. **Lösungen / Versuche:** Bestehendes datengetriebenes Scope-Feld verwendet, keine Sonderlogik oder neue Speicherversion eingeführt. Alte Testannahmen zur Nachfüllung auf Erhalt des tatsächlichen Restbestands korrigiert.
+9. **Tatsächliche Tests / Ergebnis / Grenzen:** portal_no_refill_test.gd über lokale Headless-Prüfhülle:1504/0, Exit0.1479 BAL-Prüfungen,24 Effektregressionen und1 tatsächlicher Main-Rundenwechsel; endliche/teilverbrauchte Ladungen, Checkpoints und unbegrenzte Stufe4 geprüft. Kein neuer Gesamtlauf oder nativer Grafik-/Hardwaretest; genaue Methode in TESTING.md.
+10. **Offen / nächster Schritt:** Keine bekannte funktionale Abweichung im geprüften Umfang. Frühere native BAL-02-/OPT-05-Grenzen bleiben bestehen. Keine Commits, Pushes oder Merges für diesen Folgeauftrag.
+11. **Dateien / GitHub:** wall_portal.tres, test_shop_balance_app.gd, test_power_up_effects_app.gd, README/SHOP/SHOP_BALANCE/ROADMAP/TODO/JOURNAL/TESTING. Keine neuen Issues oder Commits.
+
+
+## Git-Veröffentlichung der Wandportal-Korrektur – 03.11.2026 / GIT-29
+
+1. **Datum:**03.11.2026, Europe/Zurich.
+2. **Verantwortliche Person:** Nicht zugeordnet; Git-Ausführung durch Codex.
+3. **Ziel / TODO:** Nutzerauftrag «commit push and merge», GIT-29.
+4. **Arbeiten / Beiträge:** Vorhandene BAL-03-Änderungen, Git-Status und Dokumentation geprüft; gezielten Testnachweis übernommen. Veröffentlichungsablauf wird auf eigenem Branch durchgeführt.
+5. **KI / menschliche Prüfung:** Der ausdrückliche Git-Auftrag gilt gemäss AGENTS als menschliche Freigabe des aktuellen Stands; keine zusätzlichen Einzeltests oder Teammitglieder daraus abgeleitet.
+6. **Entscheidungen / Grundlage:** Nur die aktuellen zehn BAL-03-Dateien veröffentlichen; keine weiteren Produktänderungen.
+7. **Probleme:** Noch keine bekannt.
+8. **Lösungen / Versuche:** Keine zusätzlichen Lösungsversuche erforderlich.
+9. **Tatsächliche Tests / Ergebnis / Grenzen:** Keine neuen Tests für diesen Git-Auftrag. BAL-03-Nachweis bleibt 1504/0, Exit0, siehe TESTING.md.
+10. **Offen / nächster Schritt:** Commit, Push, Pull Request, Merge und Synchronisierung von `main` abschliessen und Ergebnis nachtragen.
+11. **Dateien / GitHub:** TODO.md, JOURNAL.md sowie BAL-03-Änderungen; PR/Commit noch nicht erstellt.
