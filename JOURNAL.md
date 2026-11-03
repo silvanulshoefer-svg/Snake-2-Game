@@ -1612,11 +1612,11 @@ Featurecommit `3bccc1598f0b0b613caff6c3eafa0ba88fcd6657` mit58 geprüften Projek
 1. **Datum:**03.11.2026, Europe/Zurich.
 2. **Verantwortliche Person:** Nicht zugeordnet; Git-Ausführung durch Codex.
 3. **Ziel / TODO:** Nutzerauftrag «commit push and merge», GIT-29.
-4. **Arbeiten / Beiträge:** Vorhandene BAL-03-Änderungen, Git-Status und Dokumentation geprüft; gezielten Testnachweis übernommen. Veröffentlichungsablauf wird auf eigenem Branch durchgeführt.
+4. **Arbeiten / Beiträge:** Vorhandene BAL-03-Änderungen, Git-Status und Dokumentation geprüft; Branch `feature/wall-portal-no-refill` mit Featurecommit `0f1a25961b54de6e3f779e3a222b012fcbf91c84` gepusht. PR #32 erstellt und nach Mergeability-Prüfung gemergt; Mergecommit `aae12c5b45bba20dffc395d9f8623c041676184a`. Lokales `main` per Fast-forward synchronisiert.
 5. **KI / menschliche Prüfung:** Der ausdrückliche Git-Auftrag gilt gemäss AGENTS als menschliche Freigabe des aktuellen Stands; keine zusätzlichen Einzeltests oder Teammitglieder daraus abgeleitet.
 6. **Entscheidungen / Grundlage:** Nur die aktuellen zehn BAL-03-Dateien veröffentlichen; keine weiteren Produktänderungen.
 7. **Probleme:** Noch keine bekannt.
 8. **Lösungen / Versuche:** Keine zusätzlichen Lösungsversuche erforderlich.
 9. **Tatsächliche Tests / Ergebnis / Grenzen:** Keine neuen Tests für diesen Git-Auftrag. BAL-03-Nachweis bleibt 1504/0, Exit0, siehe TESTING.md.
-10. **Offen / nächster Schritt:** Commit, Push, Pull Request, Merge und Synchronisierung von `main` abschliessen und Ergebnis nachtragen.
-11. **Dateien / GitHub:** TODO.md, JOURNAL.md sowie BAL-03-Änderungen; PR/Commit noch nicht erstellt.
+10. **Offen / nächster Schritt:** Keine offenen Git-Schritte. BAL-02/OPT-05-Grenzen und native/menschliche Spielabnahme bleiben separat offen.
+11. **Dateien / GitHub:** Zehn BAL-03-Dateien einschliesslich TODO/JOURNAL; [PR #32](https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/32), Featurecommit `0f1a25961b54de6e3f779e3a222b012fcbf91c84`, Mergecommit `aae12c5b45bba20dffc395d9f8623c041676184a`.

@@ -2,7 +2,7 @@
 
 ## Folgekorrektur: Wandportal ohne Rundennachfüllung – 03.11.2026
 
-Der Nutzer hebt ausschliesslich die zuvor beauftragte Rundennachfüllung auf. Wandportal-Ladungen bleiben künftig verbraucht beziehungsweise teilweise verbraucht, auch nach Laden eines Shop-Checkpoints. Vier Stufen, Kontingente1/2/3/unbegrenzt nach Kauf/Upgrade und Preise bleiben bestehen. BAL-03 implementiert und mit1504/0 gezielt geprüft. Der frühere Beschluss mit Rundennachfüllung unten ist in diesem Punkt historisch überholt. Keine Git-Veröffentlichung für diesen Folgeauftrag beauftragt.
+Der Nutzer hebt ausschliesslich die zuvor beauftragte Rundennachfüllung auf. Wandportal-Ladungen bleiben künftig verbraucht beziehungsweise teilweise verbraucht, auch nach Laden eines Shop-Checkpoints. Vier Stufen, Kontingente1/2/3/unbegrenzt nach Kauf/Upgrade und Preise bleiben bestehen. BAL-03 implementiert und mit1504/0 gezielt geprüft. Der frühere Beschluss mit Rundennachfüllung unten ist in diesem Punkt historisch überholt. Die Veröffentlichung wurde anschliessend separat mit GIT-29 freigegeben und abgeschlossen.
 
 
 ## Beschlossen: Shopkomfort, Portal und Gegnerbalance – 03.11.2026

@@ -15,9 +15,9 @@
 
 - **Beschreibung:** Auf ausdrücklichen Nutzerauftrag den geprüften BAL-03-Stand committen, pushen und per Pull Request in `main` mergen.
 - **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Git-Ausführung durch Codex.
-- **Status:** In Bearbeitung.
+- **Status:** Abgeschlossen.
 - **Abschlusskriterien:** Featurecommit auf eigenem Branch, Push erfolgreich, PR geprüft und gemergt, lokales `main` mit `origin/main` synchron und Arbeitsbaum sauber; tatsächliches Ergebnis dokumentiert.
-- **Tests / Probleme:** Vorhandener gezielter BAL-03-Nachweis 1504/0, Exit0; keine zusätzlichen Tests für den Veröffentlichungsauftrag. Git-Prüfungen laufen.
+- **Tests / Probleme:** Vorhandener gezielter BAL-03-Nachweis 1504/0, Exit0; keine zusätzlichen Tests für den Veröffentlichungsauftrag. PR #32 mergebar geprüft und erfolgreich gemergt; lokales `main` per Fast-forward mit `origin/main` synchron, Arbeitsbaum sauber. Keine CI-Checks als erfolgreich behauptet.
 - **GitHub Issue:** Keiner verknüpft.
 
 
