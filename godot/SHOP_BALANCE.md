@@ -16,14 +16,14 @@ Es wird erst am Ende auf ganze Äpfel aufgerundet; ganzzahlige Prozentrechnung v
 
 ## Wandportal und Speicherkompatibilität
 
-| Stufe | Verwendungen pro Runde | Grundpreis vor Preisformel |
+| Stufe | Ladungen nach Kauf/Upgrade | Grundpreis vor Preisformel |
 | --- | --- | --- |
 | 1 | 1 | 5 |
 | 2 | 2 | 6 |
 | 3 | 3 | 9 |
 | 4 | unbegrenzt, HUD ∞ | 16 |
 
-Das bestehende Ladungs-/Runden-Hooksystem füllt endliche Ladungen bei jedem neuen Rundenstart auf. Regeln, Zielprüfung und Körper-/Teleportanimation bleiben erhalten.
+Seit der ausdrücklichen Folgeanpassung vom03.11.2026 gibt es keine Rundennachfüllung. Verbleibende Ladungen bleiben über Runden und gespeicherte Shops erhalten. Kauf/Upgrade setzt sie wie bisher auf das Kontingent der gekauften Stufe; nur Stufe4 ist unbegrenzt. Regeln, Zielprüfung und Körper-/Teleportanimation bleiben erhalten.
 
 Die Checkpointhülle bleibt Version1; der Shop-Nutzdatenblock erhält `shop_version: 2`. Ältere Blöcke ohne diese Kennung werden vor der normalen strikten Validierung gezielt konvertiert. Gekaufte alte unbegrenzte Stufe3 wird Stufe4 samt unbegrenzten Ladungen. Stufe1/2 und bereits verbrauchte Rerolls bleiben erhalten. Alte Preiszitate werden zuerst gegen die damaligen Grund-/Rundenpreise geprüft und danach auf die neue zentrale Formel umgestellt; ein ungekauftes altes Portal-Stufe3-Angebot wird zum neuen endlichen dritten Upgrade. Guthaben und Besitz werden dabei nicht belastet. Neue Speicherstände werden nicht erneut migriert; veränderte Preiszitate und unbekannte Shopversionen werden abgewiesen. Das nächste reguläre Speichern schreibt das neue Format.
 

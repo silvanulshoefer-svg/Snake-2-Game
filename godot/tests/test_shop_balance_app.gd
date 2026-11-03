@@ -53,7 +53,16 @@ func _test_prices_rerolls_portals() -> void:
 			check(m.use_portal() == (level == 4 or count < level), "portal finite uses or unlimited level "+str(level))
 		m.on_round_ended(1); m.on_round_started(2)
 		check(m.ability_snapshot().portal_unlimited == (level==4), "HUD infinity only level4")
-		check(m.ability_snapshot().portal_charges == (level if level in [1,2,3] else 0), "portal round refill")
+		check(m.ability_snapshot().portal_charges == 0, "spent portal charges stay spent across rounds")
+	for level in [2,3]:
+		var m=manager(); var w=Wallet.new()
+		m._owned[Manager.PORTAL]={"level":level,"charges":level}
+		m.on_round_started(1); m.use_portal(); m.on_round_ended(1)
+		m.open_shop(1,w)
+		var restored=manager()
+		check(restored.restore_checkpoint(m.checkpoint_state(),w),"partly spent portal checkpoint restores")
+		restored.close_shop(session(restored)); restored.on_round_started(2)
+		check(restored.ability_snapshot().portal_charges==level-1,"saved remaining portal charges survive next round")
 	for dice in range(4):
 		var m = manager(); var w = Wallet.new(); w.balance = 40
 		if dice > 0: m._owned[Manager.FATE_DICE] = {"level":dice,"charges":-1}

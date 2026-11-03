@@ -1,5 +1,10 @@
 # Roadmap – Snake
 
+## Folgekorrektur: Wandportal ohne Rundennachfüllung – 03.11.2026
+
+Der Nutzer hebt ausschliesslich die zuvor beauftragte Rundennachfüllung auf. Wandportal-Ladungen bleiben künftig verbraucht beziehungsweise teilweise verbraucht, auch nach Laden eines Shop-Checkpoints. Vier Stufen, Kontingente1/2/3/unbegrenzt nach Kauf/Upgrade und Preise bleiben bestehen. BAL-03 implementiert und mit1504/0 gezielt geprüft. Der frühere Beschluss mit Rundennachfüllung unten ist in diesem Punkt historisch überholt. Keine Git-Veröffentlichung für diesen Folgeauftrag beauftragt.
+
+
 ## Beschlossen: Shopkomfort, Portal und Gegnerbalance – 03.11.2026
 
 Nutzerauftrag: 0,5-s-Sperre beim Shopöffnen inklusive Fortsetzen; ein freier Standardreroll pro Besuch, Schicksalswürfel nur für zusätzliche5/3/1-Rerolls; zentrale Kaufpreise85 % mit bisheriger4-%-Rundenskalierung. Wandportal neu1/2/3/unbegrenzt bei Grundpreisen5/6/9/16 und vier Stufen, Ladungen je Runde auffüllen; alte unbegrenzte Stufe3 nach4 migrieren. Normale Gegner10 %, Projektile/Bosse5 % langsamer, bestehende Schwierigkeits-/Verlangsamungsfaktoren erhalten. Verfolger in Runde3 neu2×2, diagonal ohne Geschwindigkeitsvorteil und ohne blockierte Ecken zu schneiden, Extrem quadratisch vergrössert. BAL-01 dokumentiert Umsetzung/Tests; kein neuer Gegner, keine weitere Mechanik und keine Git-Veröffentlichung beauftragt. Frühere abweichende Beschlüsse bleiben historische Nachweise.

@@ -253,7 +253,7 @@ func test_round_transition_keeps_inventory_and_cooldown() -> void:
 	app.power_up_manager.use_portal()
 	app.round_manager._begin_round(5)
 	app._start_roguelike_round()
-	_expect(app.context().abilities.shield_recharge == 20.0 and app.context().abilities.portal_charges == 2, "round start does not reset inventory, cooldown or spent portal count")
+	_expect(app.context().abilities.shield_recharge == 20.0 and app.context().abilities.portal_charges == 1, "round start does not reset inventory, cooldown or spent portal count")
 	await _dispose(app)
 
 func test_all_four_actual_wall_crossings() -> void:

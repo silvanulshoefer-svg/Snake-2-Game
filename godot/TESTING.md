@@ -1,5 +1,12 @@
 # Godot: Prüfungen und gemeinsame Abnahme
 
+## Wandportal ohne Rundennachfüllung – 03.11.2026 / BAL-03
+
+Tatsächlich ausgeführt: `powershell -NoProfile -ExecutionPolicy Bypass -File .artifacts/balance_local_run.ps1 -Script res://../.artifacts/portal_no_refill_test.gd -Label portal_no_refill`: **1504 erfolgreiche Assertions/Fälle,0 Fehler, Exit0**. Bestehender versionierter BAL-Test nun1479 Prüfungen, Power-up-Effektregression24 und echter Main-Rundenübergang1. Stufen0–4, verbrauchte endliche Ladungen, teilweise verbrauchte Stufe2/3 über Shop-Checkpoint und nächsten Rundenstart, Stufe4 weiterhin unbegrenzt; Kauf/Upgrade und vorhandene Portalregeln geprüft. Ressourcenbeschreibung und aktuelle Bedienungsdokumentation angepasst. Keine neue Speicherformatversion notwendig: vorhandene Restladungen werden schon korrekt gespeichert; nur die automatische Rundenauffüllung entfällt.
+
+Lokales isoliertes Headless-Profil; bekannte Diagnose zum eingeschränkten Windows-Zertifikatsspeicher, keine fehlgeschlagenen Assertions oder SCRIPT ERROR. Kein neuer vollständiger Gesamtlauf, keine native Sicht-/Hardwareeingabeprüfung und keine Git-Aktionen. Frühere BAL-01-Tests zur Rundennachfüllung beschreiben den damaligen Stand und sind durch diese explizite Korrektur ersetzt.
+
+
 ## Shop, Portal und Gegnerbalance – 03.11.2026 / BAL-01
 
 Regeln und Speicherkompatibilität: [SHOP_BALANCE.md](SHOP_BALANCE.md). Branch `feature/shop-portal-enemy-balance`, Basis `e9d2ba8`; keine Git-Veröffentlichung. Umsetzung, Testfixtures und Prüfungen durch Codex; keine menschlichen Einzelmethoden erfunden.
