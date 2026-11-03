@@ -361,7 +361,7 @@ func test_electric_zone_preserves_warning_and_active_durations() -> void:
 	_expect(actor.phase == "attack_active" and _same_cells(actor.danger_cells(), warned), "The enlarged discharge retains its exact zone for the complete active interval.")
 	actor.advance_time(0.0001, rules)
 	_expect(actor.phase == "active" and actor.attack_cells.is_empty(), "The attack expires at its existing deadline and releases every electrical field.")
-	_expect(is_equal_approx(actor.phase_left, Balance.ELECTRIC_BEETLE_STEP_SECONDS), "Movement resumes with the original grid step interval.")
+	_expect(is_equal_approx(actor.phase_left, actor.movement_seconds(Balance.ELECTRIC_BEETLE_STEP_SECONDS)), "Movement resumes with the original grid step interval.")
 
 
 func test_electric_attack_expires_and_movement_resumes() -> void:
@@ -580,7 +580,7 @@ func test_shadow_speed_tracks_the_configured_player_interval() -> void:
 		actor.set_player_step_seconds(interval)
 		actor._activate(rules)
 		var before: Vector2i = actor.segments[0]
-		actor.advance_time(interval - 0.00001, rules)
+		actor.advance_time(interval / 0.90 - 0.00001, rules)
 		_expect(actor.segments[0] == before, "Enemy Snake waits the full configured player step interval.")
 		actor.advance_time(0.00001, rules)
 		_expect(actor.segments[0] != before, "Enemy Snake moves at the requested player-equivalent speed.")

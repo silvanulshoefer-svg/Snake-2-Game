@@ -86,7 +86,7 @@ func test_exact_wallet_costs_and_no_second_purchase() -> void:
 	var wallet = _wallet()
 	for id in ["luck", "apple_magnet"]:
 		for level in range(3): _buy(manager, wallet, id)
-	_expect(wallet.balance == 500 - 8 - 10 - 18 - 5 - 8 - 13 and wallet.total_collected == 500, "existing wallet debited exact rounded upcoming-round costs, collection count retained")
+	_expect(wallet.balance == 500 - 7 - 9 - 16 - 4 - 7 - 11 and wallet.total_collected == 500, "existing wallet debited exact rounded upcoming-round costs, collection count retained")
 	manager = _manager()
 	var shop: Dictionary = manager.open_shop(1, wallet)
 	var slot: int = shop.offers[0].slot
@@ -290,7 +290,7 @@ func test_max_levels_are_excluded_from_offers() -> void:
 	var final_shop: Dictionary = manager.open_shop(10, wallet)
 	_expect(final_shop.empty and final_shop.owned.size() == 5 and final_shop.offers.size() == 3, "all five maximum-level products leave empty slots")
 	for data in final_shop.owned:
-		_expect(data.level == data.max_level and data.level == (4 if data.id == "burrow" else 3), "each product reaches its own maximum level")
+		_expect(data.level == data.max_level and data.level == (4 if data.id in ["burrow", "wall_portal"] else 3), "each product reaches its own maximum level")
 
 
 func test_three_unique_slots_from_twenty_two_products() -> void:

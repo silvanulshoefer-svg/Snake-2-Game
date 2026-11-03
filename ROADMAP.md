@@ -1,5 +1,13 @@
 # Roadmap – Snake
 
+## Beschlossen: Shopkomfort, Portal und Gegnerbalance – 03.11.2026
+
+Nutzerauftrag: 0,5-s-Sperre beim Shopöffnen inklusive Fortsetzen; ein freier Standardreroll pro Besuch, Schicksalswürfel nur für zusätzliche5/3/1-Rerolls; zentrale Kaufpreise85 % mit bisheriger4-%-Rundenskalierung. Wandportal neu1/2/3/unbegrenzt bei Grundpreisen5/6/9/16 und vier Stufen, Ladungen je Runde auffüllen; alte unbegrenzte Stufe3 nach4 migrieren. Normale Gegner10 %, Projektile/Bosse5 % langsamer, bestehende Schwierigkeits-/Verlangsamungsfaktoren erhalten. Verfolger in Runde3 neu2×2, diagonal ohne Geschwindigkeitsvorteil und ohne blockierte Ecken zu schneiden, Extrem quadratisch vergrössert. BAL-01 dokumentiert Umsetzung/Tests; kein neuer Gegner, keine weitere Mechanik und keine Git-Veröffentlichung beauftragt. Frühere abweichende Beschlüsse bleiben historische Nachweise.
+
+BAL-01 lokal implementiert und automatisiert geprüft; genaue Ergebnisse/Grenzen in TESTING.md. Native Beurteilung BAL-02 wegen Freigabeprüfungs-Anmeldung offen. Nachträglicher Git-Auftrag des Nutzers liegt vor; auf die spätere Antwort «Vorerst nur lokal weiterarbeiten» hin zurückgestellt (GIT-28).
+
+Erneuter ausdrücklicher Git-Auftrag03.11.2026: Veröffentlichung des aktuellen BAL-01-Stands unter GIT-28 freigegeben; die zuvor vorläufige lokale Beschränkung ist für Commit/Push/Merge aufgehoben.
+
 ## Beauftragt: umfassende Laufzeitoptimierung – 03.11.2026
 
 Nach den zusätzlichen Fähigkeiten und Beat-/Audioeffekten beauftragt der Nutzer eine erneute messgestützte Prüfung aller Systeme. Ziel sind weniger CPU-/Renderkosten, stabile Frametimes und begrenzte Ressourcen bei langen Schlangen, Gegnern, beiden Bossen und gleichzeitig aktiven Fähigkeiten. Grafik, Sounds, Gameplay, Balancing, Runformat und sämtliche Modi bleiben erhalten. OPT-01 bis OPT-04 technisch abgeschlossen: vollständige Regression4518/0, abschliessender Fokus2719/0, native248/0 und15 Lastszenarien mit identischen Modellen. Messwerte/Grenzen und verbleibende Renderkosten in godot/PERFORMANCE.md; OPT-05 hält die nicht isolierten Test-Shutdownreferenzen offen. Weiteres umfassendes Geometriebatching ist eine mögliche, noch nicht beschlossene Folgearbeit. Keine neuen Spielmechaniken oder Git-Veröffentlichung beschlossen.

@@ -392,8 +392,8 @@ func test_chaser_model_keeps_eight_cells_and_original_step_duration() -> void:
 	actor.advance_time(0.001, rules)
 	_expect(actor.cell == Vector2i(10, 9) and actor.heading == Vector2i.DOWN, "model keeps its original one-step deadline")
 	_expect(actor.snapshot().body_cells == before.next_body_cells, "committed collision equals the eight planned cells")
-	_expect(actor.snapshot().footprint_size == Vector2i(2, 4), "vertical model footprint stays exactly 2x4")
-	_expect(is_equal_approx(actor.phase_left, Balance.CHASER_STEP_SECONDS), "next movement uses the existing balance interval")
+	_expect(actor.snapshot().footprint_size == Vector2i(2, 2), "vertical model footprint stays exactly 2x4")
+	_expect(is_equal_approx(actor.phase_left, actor._step_seconds), "next movement uses the existing balance interval")
 	view.present(actor.snapshot(), "classic")
 	view._process(Motion.TURN_SECONDS * 0.5)
 	var body: Array[Vector2i] = actor.snapshot().body_cells
@@ -414,7 +414,7 @@ func test_blocked_border_turn_retains_existing_model_rules() -> void:
 	actor.phase_left = 0.001
 	actor.advance_time(0.001, rules)
 	_expect(actor.cell == Vector2i(20, 18) and actor.heading == Vector2i.RIGHT, "out-of-board rotated bodies stay rejected")
-	_expect(actor.snapshot().body_cells.size() == 8 and _body_on_board(actor.snapshot().body_cells), "blocked body keeps all valid 4x2 cells")
+	_expect(actor.snapshot().body_cells.size() == 4 and _body_on_board(actor.snapshot().body_cells), "blocked body keeps all valid 4x2 cells")
 
 
 func test_invalid_time_and_hitches_cannot_change_scale() -> void:

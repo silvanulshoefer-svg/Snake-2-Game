@@ -54,9 +54,9 @@ func test_both_purchase_and_exclusion() -> void:
 	var shop: Dictionary = value.open_shop(1, wallet)
 	for offer in shop.offers:
 		if not offer.has("id"): continue
-		expect(int(offer.price) == 26, "4 percent existing upcoming-round scaling")
+		expect(int(offer.price) == 23, "4 percent existing upcoming-round scaling")
 		expect(value.purchase(shop.session_id, offer.slot).ok, "both can be purchased in the same run")
-	expect(wallet.balance == 48 and value.passive_owned(Manager.COSMIC) and value.passive_owned(Manager.UNSTOPPABLE), "only actual quoted purchases debit wallet")
+	expect(wallet.balance == 54 and value.passive_owned(Manager.COSMIC) and value.passive_owned(Manager.UNSTOPPABLE), "only actual quoted purchases debit wallet")
 	value.close_shop(value.shop_snapshot().session_id)
 	var next: Dictionary = value.open_shop(2, wallet)
 	expect(next.empty, "owned max-level passives never offered again")

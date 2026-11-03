@@ -230,8 +230,8 @@ func test_shop_preview_and_purchase() -> void:
 	var balance: int = 50 - cost
 	_expect(cost > 0 and app.round_manager.wallet.balance == balance, "real dynamic-price purchase debits its actual quote")
 	_expect(label.text == "Gesparte Äpfel: %d → +%d Körpersegmente" % [balance, balance], "same existing shop label updates immediately after purchase")
-	app.activate("next_round")
-	app.activate("next_round")
+	app._shop_unlock_at_usec = 0; app.menus.update_shop_context(app.context()); app.activate("next_round")
+	app._shop_unlock_at_usec = 0; app.menus.update_shop_context(app.context()); app.activate("next_round")
 	await _tree.create_timer(0.3).timeout
 	await _settle()
 	_expect(app.screen == "playing" and app.round_manager.round_number == 2 and app.rules.snake.cells.size() == 3 + balance, "shop close starts one fresh extended body")

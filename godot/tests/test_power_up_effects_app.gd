@@ -253,7 +253,7 @@ func test_round_transition_keeps_inventory_and_cooldown() -> void:
 	app.power_up_manager.use_portal()
 	app.round_manager._begin_round(5)
 	app._start_roguelike_round()
-	_expect(app.context().abilities.shield_recharge == 20.0 and app.context().abilities.portal_charges == 1, "round start does not reset inventory, cooldown or spent portal count")
+	_expect(app.context().abilities.shield_recharge == 20.0 and app.context().abilities.portal_charges == 2, "round start does not reset inventory, cooldown or spent portal count")
 	await _dispose(app)
 
 func test_all_four_actual_wall_crossings() -> void:
@@ -311,7 +311,7 @@ func test_high_speed_preserves_queue_and_one_portal_use() -> void:
 func test_reset_and_classic_have_no_abilities() -> void:
 	var app = await _new_app()
 	_grant(app, "shield", 3)
-	_grant(app, "wall_portal", 3)
+	_grant(app, "wall_portal", 4)
 	app._restart_current_mode()
 	_expect(app.context().abilities.shield_level == 0 and app.context().abilities.portal_level == 0 and app.board_view._ability_events.is_empty(), "new run resets all levels, effects and timers")
 	app._start_round()
@@ -355,7 +355,7 @@ func _check_split(view, detail: String) -> void:
 
 func test_all_worlds_preserve_split_segment_interpolation() -> void:
 	var app = await _new_app()
-	_grant(app, "wall_portal", 3)
+	_grant(app, "wall_portal", 4)
 	for world in Catalog.BACKGROUND_IDS:
 		app.board_view.set_appearance("cyber", world)
 		for direction in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
@@ -363,12 +363,12 @@ func test_all_worlds_preserve_split_segment_interpolation() -> void:
 			for step in range(4):
 				app.advance(app.step_seconds())
 				_check_split(app.board_view, world)
-	_expect(app.context().abilities.portal_unlimited, "repeated all-world crossings never exhaust level three")
+	_expect(app.context().abilities.portal_unlimited, "repeated all-world crossings never exhaust level four")
 	await _dispose(app)
 
 func test_corner_double_wrap_has_no_cross_board_edge() -> void:
 	var app = await _new_app()
-	_grant(app, "wall_portal", 3)
+	_grant(app, "wall_portal", 4)
 	app.rules.snake.cells.assign([Vector2i(23, 0), Vector2i(22, 0), Vector2i(21, 0)])
 	app.rules.snake.direction = Vector2i.RIGHT
 	app.board_view.reset_visuals(app.rules)
@@ -399,7 +399,7 @@ func test_effects_pause_expire_and_remain_bounded() -> void:
 func test_hud_recharge_and_unlimited_status() -> void:
 	var app = await _new_app()
 	_grant(app, "shield", 3)
-	_grant(app, "wall_portal", 3)
+	_grant(app, "wall_portal", 4)
 	app.power_up_manager.absorb_collision("enemy")
 	app.power_up_manager.advance_gameplay(5.0)
 	app._update_round_hud()

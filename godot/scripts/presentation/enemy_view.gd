@@ -123,6 +123,7 @@ var _ability_ice: Dictionary = {}
 var _thaw_events: Array[Dictionary] = []
 var _rhythm_strength: float = 0.0
 const RHYTHM_WORLD_STRENGTH := {"classic": 1.0, "garden": 0.65, "starlight": 0.55, "paper": 0.8, "dusk": 1.0, "lagoon": 0.55}
+const COMPACT_CHASER_BOUNDS := Rect2(-18, -18, 36, 36)
 const LONG_CHASER_BOUNDS := Rect2(-53.0, -25.0, 106.0, 50.0)
 const EXTREME_CHASER_BOUNDS := Rect2(-67.5, -25.5, 135.0, 51.0)
 
@@ -533,6 +534,7 @@ func _synchronize_motion() -> void:
 				continue
 			var source: Dictionary = _motion_source(key, key, region.cell, region.actor_center,
 				region.body_rect, float(region.actor_angle), duration, state)
+			if bool(state.get("compact_chaser", false)): source["diagonal"] = true
 			if bool(region.get("boss_segment", false)):
 				_apply_progress_clock(source, state, state)
 				source["turn_seconds"] = BossArt.TURN_SECONDS
@@ -704,12 +706,15 @@ func _actor_geometry(cell: Vector2i, state: Dictionary = {}) -> Dictionary:
 	var enlarged: bool = _body_cells(state).size() > 1
 	var long_chaser: bool = enemy_id == "chaser" and enlarged
 	if long_chaser:
-		local_bounds = EXTREME_CHASER_BOUNDS if bool(state.get("extreme", false)) else LONG_CHASER_BOUNDS
+		local_bounds = COMPACT_CHASER_BOUNDS if bool(state.get("compact_chaser", false)) else (EXTREME_CHASER_BOUNDS if bool(state.get("extreme", false)) else LONG_CHASER_BOUNDS)
 	elif enemy_id in LateArt.IDS:
 		local_bounds = LateArt.RAMMER_BOUNDS if enemy_id == "rammer" else LateArt.BODY_BOUNDS
 	elif enemy_id in EndgameArt.IDS:
 		local_bounds = EndgameArt.GRAVITY_BOUNDS if enemy_id == "gravity_core" else EndgameArt.BODY_BOUNDS
-	if enlarged:
+	if bool(state.get("compact_chaser", false)):
+		# Fixed rotation-invariant envelope, including diagonal headings.
+		scale_factor = (minf(body_rect.size.x, body_rect.size.y)-5.0) / COMPACT_CHASER_BOUNDS.size.x
+	elif enlarged:
 		# Fit once, uniformly, inside the actual occupied area. The old 1.35
 		# decorative overhang applies only to unchanged single-cell actors.
 		var oriented_size: Vector2 = (Transform2D(angle, Vector2.ZERO) * local_bounds).size
@@ -717,6 +722,8 @@ func _actor_geometry(cell: Vector2i, state: Dictionary = {}) -> Dictionary:
 			(body_rect.size.y - 5.0) / oriented_size.y)
 	var orientation := Transform2D(angle, Vector2.ZERO).scaled(Vector2.ONE * scale_factor)
 	var relative_bounds: Rect2 = orientation * local_bounds
+	if bool(state.get("compact_chaser", false)):
+		relative_bounds = Rect2(local_bounds.position * scale_factor, local_bounds.size * scale_factor)
 	# Some inherited silhouettes have an asymmetric analytic envelope. Centre
 	# that entire envelope, rather than shifting its edges outside the hitbox.
 	var center: Vector2 = body_rect.get_center() - relative_bounds.get_center() if enlarged else Layout.cell_center(cell)
@@ -880,6 +887,8 @@ func _animated_chaser_geometry(region: Dictionary, motion: Dictionary) -> Dictio
 	var scale_factor: float = float(region.actor_scale)
 	var orientation := Transform2D(angle, Vector2.ZERO).scaled(Vector2.ONE * scale_factor)
 	var relative_bounds: Rect2 = orientation * (region.local_body_bounds as Rect2)
+	if bool(region.state.get("compact_chaser", false)):
+		relative_bounds = Rect2(COMPACT_CHASER_BOUNDS.position * scale_factor, COMPACT_CHASER_BOUNDS.size * scale_factor)
 	var center: Vector2 = region.get("visual_center", region.actor_center)
 	# Near a wall, shift only as far inward as necessary. No scaling or tween
 	# is introduced; this continuous projection vanishes again at the endpoint.
@@ -904,9 +913,16 @@ func _draw_animated_actor(region: Dictionary) -> void:
 		_draw_extreme_hull_world(region.get("visual_rect", region.body_rect))
 	draw_set_transform(pose.center, float(pose.angle), Vector2.ONE * float(pose.scale))
 	if region.long_chaser:
-		if bool(state.get("extreme", false)): _draw_extreme_hull_local(EXTREME_CHASER_BOUNDS)
-		_draw_long_chaser(String(_appearance.design), float(pose.motion.seconds) * float(pose.motion.speed) / 6.0)
-		AnimationArt.draw_actor(self, enemy_id, _appearance, float(pose.motion.seconds), state, pose.motion)
+		if bool(state.get("compact_chaser", false)):
+			if bool(state.get("extreme", false)):
+				draw_circle(Vector2.ZERO, 16.8, Color(_appearance.accent, 0.8), false, 1.0, true)
+			_disc(Vector2.ZERO, 16.0, _appearance.shade)
+			_disc(Vector2.ZERO, 12.5, _appearance.body)
+			_draw_actor(String(_appearance.design), float(pose.motion.seconds), state)
+		else:
+			if bool(state.get("extreme", false)): _draw_extreme_hull_local(EXTREME_CHASER_BOUNDS)
+			_draw_long_chaser(String(_appearance.design), float(pose.motion.seconds) * float(pose.motion.speed) / 6.0)
+			AnimationArt.draw_actor(self, enemy_id, _appearance, float(pose.motion.seconds), state, pose.motion)
 	else:
 		_draw_actor(String(_appearance.design), float(pose.motion.seconds), state)
 	draw_set_transform(Vector2.ZERO)

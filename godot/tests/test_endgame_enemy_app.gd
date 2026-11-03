@@ -510,6 +510,9 @@ func test_restart_main_and_classic_clear_gravity_and_all_owned_effects() -> void
 
 
 func _next_round(app) -> void:
+	# Timing/input of the entry lock is covered separately by BAL-01.
+	app._shop_unlock_at_usec = 0
+	app.menus.update_shop_context(app.context())
 	app.activate("next_round")
 	await _tree.create_timer(0.18).timeout
 	await _settle()

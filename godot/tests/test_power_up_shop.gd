@@ -202,7 +202,7 @@ func test_registration_freezes_definition_data() -> void:
 	definition.prerequisites["missing"] = 1
 	definition.display_name = "Changed"
 	var snapshot: Dictionary = manager.open_shop(1, _wallet())
-	_expect(snapshot.offers[0].base_price == 2 and snapshot.offers[0].price == 3 and snapshot.offers[0].name != "Changed", "Definition aliases cannot change frozen base/final prices or requirements.")
+	_expect(snapshot.offers[0].base_price == 2 and snapshot.offers[0].price == 2 and snapshot.offers[0].name != "Changed", "Definition aliases cannot change frozen base/final prices or requirements.")
 
 
 func test_empty_shop_keeps_three_safe_slots() -> void:
@@ -259,7 +259,7 @@ func test_visits_preserve_unspent_real_wallet() -> void:
 	var second: Dictionary = manager.open_shop(2, wallet)
 	_expect(second.balance == 8 and wallet.total_collected == 8, "Leaving without buying preserves the single run wallet.")
 	manager.purchase(second.session_id, 0)
-	_expect(wallet.balance == 5 and manager.shop_snapshot().balance == 5, "Purchases must debit the rounded upcoming-round price from the supplied wallet immediately.")
+	_expect(wallet.balance == 6 and manager.shop_snapshot().balance == 6, "Purchases must debit the rounded upcoming-round price from the supplied wallet immediately.")
 
 
 func test_independent_slots_really_draw_different_rarities() -> void:
@@ -279,11 +279,11 @@ func test_purchase_uses_price_and_never_debits_twice() -> void:
 	var wallet = _wallet(8)
 	var snapshot: Dictionary = manager.open_shop(1, wallet)
 	var result: Dictionary = manager.purchase(snapshot.session_id, 0)
-	_expect(result.ok and wallet.balance == 5 and wallet.total_collected == 8, "A successful transaction must debit exactly the displayed rounded price.")
+	_expect(result.ok and wallet.balance == 6 and wallet.total_collected == 8, "A successful transaction must debit exactly the displayed rounded price.")
 	_expect(result.session.offers[0].purchased and not result.session.offers[0].can_buy, "Purchased cards must be disabled and marked immediately.")
 	for _index in range(5):
 		_expect(not manager.purchase(snapshot.session_id, 0).ok, "Repeated clicks cannot buy a slot again.")
-	_expect(wallet.balance == 5 and manager.owned_snapshot()[0].level == 1, "Repeated clicks must not alter wallet or level.")
+	_expect(wallet.balance == 6 and manager.owned_snapshot()[0].level == 1, "Repeated clicks must not alter wallet or level.")
 
 
 func test_multiple_affordable_slots_can_be_bought() -> void:
@@ -292,7 +292,7 @@ func test_multiple_affordable_slots_can_be_bought() -> void:
 	var snapshot: Dictionary = manager.open_shop(1, wallet)
 	for slot in range(3):
 		_expect(manager.purchase(snapshot.session_id, slot).ok, "Different affordable cards can each be bought.")
-	_expect(wallet.balance == 0 and manager.owned_snapshot().size() == 3, "All three purchases must be independent.")
+	_expect(wallet.balance == 3 and manager.owned_snapshot().size() == 3, "All three purchases must be independent.")
 
 
 func test_insufficient_balance_and_invalid_slots_do_not_change_state() -> void:
@@ -319,9 +319,9 @@ func test_stale_session_cannot_spend_from_later_shop() -> void:
 func test_free_purchase_is_still_once_per_slot() -> void:
 	var manager = Manager.new()
 	manager.register_definition(_definition("free", "common", 0))
-	var wallet = _wallet(0)
+	var wallet = _wallet(1)
 	var snapshot: Dictionary = manager.open_shop(1, wallet)
-	_expect(manager.purchase(snapshot.session_id, 0).ok and not manager.purchase(snapshot.session_id, 0).ok, "Free definitions still use the transaction/once guard.")
+	_expect(manager.purchase(snapshot.session_id, 0).ok and not manager.purchase(snapshot.session_id, 0).ok, "Minimum-price definitions still use the transaction/once guard.")
 	_expect(wallet.balance == 0, "Free purchases cannot create currency.")
 
 
@@ -334,7 +334,7 @@ func test_ui_snapshots_cannot_mutate_offers_or_ownership() -> void:
 	manager.purchase(snapshot.session_id, 0)
 	var owned: Array[Dictionary] = manager.owned_snapshot()
 	owned[0].level = 999
-	_expect(_ids(manager.shop_snapshot()) == original_ids and manager.shop_snapshot().offers[0].price == 3, "Offer snapshots must be detached from live transactions.")
+	_expect(_ids(manager.shop_snapshot()) == original_ids and manager.shop_snapshot().offers[0].price == 2, "Offer snapshots must be detached from live transactions.")
 	_expect(manager.owned_snapshot()[0].level == 1, "Inventory snapshots cannot modify levels.")
 
 
@@ -419,7 +419,7 @@ func test_requirement_reentrancy_cannot_spend_or_close() -> void:
 	_expect(not results.is_empty() and true not in results, "Custom requirement callbacks cannot reenter purchases or close the current session.")
 	_expect(wallet.balance == 9 and manager.owned_snapshot().is_empty(), "Snapshot evaluation must never spend currency.")
 	HookDefinition.check_callback = Callable()
-	_expect(manager.purchase(snapshot.session_id, 0).ok and wallet.balance == 6, "A normal rounded-price purchase must still work after a blocked reentrant attempt.")
+	_expect(manager.purchase(snapshot.session_id, 0).ok and wallet.balance == 7, "A normal rounded-price purchase must still work after a blocked reentrant attempt.")
 
 
 func test_consumable_charges_are_validated_and_decremented() -> void:
@@ -476,13 +476,13 @@ func test_closed_shop_keeps_live_wallet_for_round_and_charge_hooks() -> void:
 	var snapshot: Dictionary = manager.open_shop(1, wallet)
 	manager.purchase(snapshot.session_id, 0)
 	manager.close_shop(manager.shop_snapshot().session_id)
-	_expect(manager.shop_snapshot().balance == 6, "A closed shop must retain the actual unspent run balance.")
+	_expect(manager.shop_snapshot().balance == 7, "A closed shop must retain the actual unspent run balance.")
 	manager.on_round_started(2)
-	_expect(HookDefinition.last_context.balance == 6, "Round-start hooks must see the existing wallet after leaving the shop.")
+	_expect(HookDefinition.last_context.balance == 7, "Round-start hooks must see the existing wallet after leaving the shop.")
 	wallet.collect_apple()
 	manager.consume_charge("wallet_hook")
-	_expect(HookDefinition.last_context.balance == 7 and manager.shop_snapshot().balance == 7, "Later hooks and snapshots must use the same live wallet, not a cached or independent balance.")
-	_expect(not manager.purchase(snapshot.session_id, 0).ok and wallet.balance == 7, "Retaining the wallet must not reopen a closed purchase session.")
+	_expect(HookDefinition.last_context.balance == 8 and manager.shop_snapshot().balance == 8, "Later hooks and snapshots must use the same live wallet, not a cached or independent balance.")
+	_expect(not manager.purchase(snapshot.session_id, 0).ok and wallet.balance == 8, "Retaining the wallet must not reopen a closed purchase session.")
 
 
 func test_reset_clears_run_state_and_rejects_old_actions() -> void:

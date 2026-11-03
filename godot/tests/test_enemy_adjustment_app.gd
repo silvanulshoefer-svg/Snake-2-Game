@@ -252,16 +252,16 @@ func test_shop_displays_and_spends_the_reduced_existing_wallet() -> void:
 
 
 func test_shop_affordability_uses_balance_after_fake() -> void:
-	var app = await _new_app(4)
+	var app = await _new_app(5)
 	# Base two costs four for round 17; the fake makes it unaffordable.
-	_register_shop_fixture(app, 2)
+	_register_shop_fixture(app, 3)
 	_fake(app, app.rules.snake.head + Vector2i.RIGHT)
 	app.advance(app.step_seconds())
 	_finish_round(app)
-	_expect(app.screen == "shop" and app.context().shop.balance == 3, "The shop receives the three apples left by the fake.")
-	_expect(not app.context().shop.offers[0].can_buy and app.menus.shop_view.cards[0].buy_button.disabled, "An offer formerly affordable at four apples becomes disabled after the one-apple penalty.")
+	_expect(app.screen == "shop" and app.context().shop.balance == 4, "The shop receives the four apples left by the fake.")
+	_expect(not app.context().shop.offers[0].can_buy and app.menus.shop_view.cards[0].buy_button.disabled, "An offer formerly affordable at five apples becomes disabled after the one-apple penalty.")
 	app.activate("shop_buy:%d:0" % int(app.context().shop.session_id))
-	_expect(app.round_manager.wallet.balance == 3 and app.power_up_manager.owned_snapshot().is_empty(), "A stale purchase intention cannot spend the pre-penalty balance or grant an unaffordable power-up.")
+	_expect(app.round_manager.wallet.balance == 4 and app.power_up_manager.owned_snapshot().is_empty(), "A stale purchase intention cannot spend the pre-penalty balance or grant an unaffordable power-up.")
 	await _dispose(app)
 
 

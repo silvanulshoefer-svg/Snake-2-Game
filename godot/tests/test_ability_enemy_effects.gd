@@ -50,9 +50,9 @@ func _actor(number: int, rules):
 func test_frost_radius_uses_any_body_cell_and_circle() -> void:
 	var rules = _rules()
 	var director = _actor(3, rules)
-	_expect(director.apply_frost(Vector2i(8, 4), 2.0, 2.0) == 1, "Far end of 4x2 footprint counts.")
+	_expect(director.apply_frost(Vector2i(6, 4), 2.0, 2.0) == 1, "Far corner of the 2x2 footprint counts.")
 	director.ability_status.clear()
-	_expect(director.apply_frost(Vector2i(8, 6), 2.0, 2.0) == 0, "Diagonal outside circle does not count.")
+	_expect(director.apply_frost(Vector2i(6, 6), 2.0, 2.0) == 0, "Diagonal outside circle does not count.")
 
 func test_frozen_body_clock_and_attack_resume() -> void:
 	var rules = _rules()

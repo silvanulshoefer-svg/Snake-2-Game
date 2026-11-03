@@ -634,7 +634,7 @@ func test_actor_art_keeps_exact_full_footprint_collision() -> void:
 		var state: Dictionary = app.enemy_director.snapshot()
 		for theme_id in Catalog.BACKGROUND_IDS:
 			app.enemy_view.present(state, theme_id)
-			_expect(state.danger_cells == state.body_cells and state.body_cells.size() == (8 if number == 3 else 4), "Actual dangerous cells must match the requested four/eight-cell body.")
+			_expect(state.danger_cells == state.body_cells and state.body_cells.size() == 4, "Actual dangerous cells must match the requested four/eight-cell body.")
 			for y in range(-1, 5):
 				for x in range(-1, 6):
 					var sample: Vector2i = center + Vector2i(x, y)
@@ -668,6 +668,9 @@ func test_enlarged_bomb_draws_all_sixteen_tiles_without_extra_hazards() -> void:
 
 
 func _next_round(app) -> void:
+	# Timing/input of the entry lock is covered separately by BAL-01.
+	app._shop_unlock_at_usec = 0
+	app.menus.update_shop_context(app.context())
 	app.activate("next_round")
 	await _tree.create_timer(0.18).timeout
 	await _settle()

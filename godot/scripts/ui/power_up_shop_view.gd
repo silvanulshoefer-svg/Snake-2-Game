@@ -90,13 +90,13 @@ func _ready() -> void:
 	next_button.add_theme_stylebox_override("hover", Design.box(Color("99ffda"), 11, Color("dbfff2")))
 	next_button.add_theme_stylebox_override("pressed", Design.box(Color("55cda1"), 11, Design.MINT))
 	next_button.pressed.connect(func() -> void:
-		if not closing:
+		if not closing and not next_button.disabled:
 			action_requested.emit("next_round"))
 	add_child(next_button)
 	reroll_button = AnimatedButton.new()
 	reroll_button.name = "ShopReroll"
 	reroll_button.add_theme_font_size_override("font_size", 13)
-	reroll_button.tooltip_text = "Angebote neu laden – Schicksalswürfel"
+	reroll_button.tooltip_text = "Einmal pro Shop gratis; Schicksalswürfel ermöglicht weitere Rerolls"
 	reroll_button.pressed.connect(func() -> void:
 		if not closing and not reroll_button.disabled:
 			action_requested.emit("shop_reroll:%d" % int(data.get("shop", {}).get("session_id", 0))))
@@ -180,14 +180,16 @@ func update_shop(context: Dictionary) -> void:
 	if reroll_button.visible:
 		action_buttons["shop_reroll:%d" % int(snapshot.get("session_id", 0))] = reroll_button
 		if not reroll_button.disabled: focus_controls.append(reroll_button)
-		_offers_hint.text = "SCHICKSALSWÜRFEL · ANGEBOTE NEU LADEN"
+		_offers_hint.text = "SCHICKSALSWÜRFEL · ANGEBOTE NEU LADEN" if bool(reroll.get("paid_unlocked", false)) else "EIN GRATIS-REROLL PRO SHOP"
+		if int(reroll.get("used", 0)) > 0 and not bool(reroll.get("paid_unlocked", false)):
+			reroll_button.text = "Gratis-Reroll verbraucht"
 	next_button.text = "Zurück zur Sandbox" if bool(snapshot.get("sandbox_shop", false)) else "Nächste Runde  →"
 	var generation: int = int(snapshot.get("session_id", 0))
 	if _offer_generation >= 0 and generation != _offer_generation: play_entry()
 	_offer_generation = generation
 	action_buttons["next_round"] = next_button
-	next_button.disabled = closing
-	if not closing:
+	next_button.disabled = closing or bool(data.get("shop_entry_locked", false))
+	if not next_button.disabled:
 		focus_controls.append(next_button)
 	_layout()
 	queue_redraw()

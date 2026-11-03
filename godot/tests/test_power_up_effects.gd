@@ -64,11 +64,11 @@ func test_next_level_prices_and_descriptions() -> void:
 	for id in ["shield", "wall_portal"]:
 		var manager = _manager()
 		var wallet = _wallet()
-		var prices: Array = [6, 8, 12] if id == "shield" else [5, 6, 11]
+		var prices: Array = [6, 8, 12] if id == "shield" else [5, 6, 9, 16]
 		var texts: Array[String] = []
-		for level in range(3):
+		for level in range(prices.size()):
 			var data: Dictionary = manager._definition_snapshot(id)
-			_expect(data.price == prices[level] and data.level == level and data.max_level == 3, "next upgrade has its own price and current level")
+			_expect(data.price == prices[level] and data.level == level and data.max_level == prices.size(), "next upgrade has its own price and current level")
 			_expect(data.rarity == ("rare" if id == "shield" else "common"), "correct existing rarity ID")
 			texts.append(data.description)
 			buy(manager, wallet, id)
@@ -88,8 +88,8 @@ func test_exact_prices_wallet_and_duplicate_purchase() -> void:
 	var manager = _manager()
 	var wallet = _wallet()
 	for id in ["shield", "wall_portal"]:
-		for i in range(3): buy(manager, wallet, id)
-	_expect(wallet.balance == 200 - 7 - 9 - 14 - 6 - 8 - 14 and wallet.total_collected == 200, "one existing wallet, exact rounded upcoming-round debit, collection total intact")
+		for i in range(3 if id == "shield" else 4): buy(manager, wallet, id)
+	_expect(wallet.balance == 200 - 6 - 8 - 12 - 5 - 7 - 10 - 18 and wallet.total_collected == 200, "one existing wallet, exact rounded upcoming-round debit, collection total intact")
 	manager = _manager()
 	var shop: Dictionary = manager.open_shop(1, wallet)
 	var slot: int = shop.offers[0].slot
@@ -101,7 +101,7 @@ func test_maximum_levels_leave_empty_slots() -> void:
 	var manager = _manager()
 	var wallet = _wallet()
 	for id in ["shield", "wall_portal"]:
-		for i in range(3): buy(manager, wallet, id)
+		for i in range(3 if id == "shield" else 4): buy(manager, wallet, id)
 	var shop: Dictionary = manager.open_shop(7, wallet)
 	_expect(shop.empty and shop.offers.size() == 3 and shop.owned.size() == 2, "both maximum-level products disappear without inventing replacements")
 
@@ -185,12 +185,14 @@ func test_portal_upgrade_sets_exact_remaining_counts() -> void:
 	_expect(manager.ability_snapshot().portal_charges == 2, "upgrade resets remaining charges to exactly two")
 	manager.use_portal()
 	buy(manager, wallet, "wall_portal")
-	_expect(manager.ability_snapshot().portal_unlimited, "level three becomes unlimited")
+	_expect(manager.ability_snapshot().portal_charges == 3 and not manager.ability_snapshot().portal_unlimited, "level three has three uses")
+	buy(manager, wallet, "wall_portal")
+	_expect(manager.ability_snapshot().portal_unlimited, "level four becomes unlimited")
 
 func test_portal_levels_one_two_and_unlimited() -> void:
-	for level in [1, 2, 3]:
+	for level in [1, 2, 3, 4]:
 		var manager = _level("wall_portal", level)
-		for i in range(20): _expect(manager.use_portal() == (level == 3 or i < level), "exact finite/unlimited portal uses")
+		for i in range(20): _expect(manager.use_portal() == (level == 4 or i < level), "exact finite/unlimited portal uses")
 		_expect(manager.ability_snapshot().portal_charges >= 0, "HUD never exposes negative finite charges")
 
 func _edge(direction: Vector2i):

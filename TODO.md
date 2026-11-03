@@ -1,5 +1,36 @@
 # Aufgaben und Checklisten – Snake
 
+## Shop, Wandportal und Gegnerbalance – 03.11.2026
+
+### BAL-01 – Sechs beauftragte Anpassungen integrieren und prüfen
+
+- **Beschreibung:** Shopstart 0,5 s zentral sperren; Wandportal vier Stufen mit Rundennachfüllung und Legacy-Migration; ein Standard-Gratisreroll und zusätzliche Würfelrerolls; zentrale 85-%-Preise samt Rundenskalierung; Gegner-/Projektil-/Bosstempo um10/5/5 % reduzieren; quadratischen2×2-Verfolger mit gleich schneller diagonaler Verfolgung integrieren.
+- **Priorität / zuständige Person:** Hoch / Nicht zugeordnet; Codex-Implementierung und technische Tests.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Neue Regeln und Speicherkompatibilität automatisiert nachgewiesen; tatsächliche Main-Shopübergänge sowie sechs Designs prüfen; keine anderen Mechaniken verändern. Ergebnisse und manuelle Grenzen dokumentieren; keine Git-Veröffentlichung.
+- **Tests / Probleme:** Finale1475 neue Shop-/Portal-/Migrations-/Preis-/Verfolgerprüfungen im Fokus4714/0; Domänen1698/0. Gesamtlauf6463/60 in88 Suiten: alte Testannahmen korrigiert und alle betroffenen Fälle gezielt nachgeprüft; kein erneut komplett grüner Gesamtlauf behauptet. Zusätzliche App-Prüfung: Portal-/Fähigkeitsdarstellung22+8 erfolgreich, Graben nach Stufe4-Fixture bis auf anschliessend gezielt korrigierten Preisfall erfolgreich. Verbliebene Hook-/Schattenfälle zuletzt2/0. Originale579 Pfade und144 geschützte Hashes geprüft. Native Grafik-/Eingabeprüfung unter BAL-02 offen, OPT-05 bleibt bestehen. Details in godot/TESTING.md.
+- **GitHub Issue:** Keiner verknüpft.
+
+### BAL-02 – Native Sicht-/Eingabeprüfung auf Zielgerät
+
+- **Beschreibung:** Deaktivierten Shopbutton mit realen Maus-/Tastatur-/Controllerereignissen, gehaltenen Tasten, geladene Shops und alle sechs kompakten Verfolgermotive nativ beurteilen. Headless-Main-/Signalkontrollen und Geometrieprüfungen ersetzen dies nicht vollständig.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet.
+- **Status:** Blockiert.
+- **Abschlusskriterien:** Erneuerte Anmeldung erlaubt nativen Prüflauf; tatsächliche Ergebnisse und verbleibende menschliche Balancebeurteilung dokumentieren.
+- **Tests / Probleme:** Automatische Freigabeprüfung konnte wegen widerrufenem Anmeldetoken nicht abgeschlossen werden; nativer Test wurde nicht gestartet. Nutzer wählte anschliessend ausdrücklich «Vorerst nur lokal weiterarbeiten».
+- **GitHub Issue:** Keiner verknüpft.
+
+### GIT-28 – Freigegebenen Shop-/Balancestand veröffentlichen
+
+- **Beschreibung:** Nutzerauftrag «commit push and merge» liegt vor und gilt als allgemeine menschliche Freigabe gemäss AGENTS. Anschliessend ausdrücklich vorerst nur lokal weiterarbeiten; Veröffentlichung bis zur erneuten Freigabe zur Fortsetzung zurückgestellt.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; spätere Git-Ausführung durch Codex.
+- **Status:** In Bearbeitung.
+- **Abschlusskriterien:** Nach Aufhebung der lokalen Beschränkung Commit/Push/PR-Merge durchführen, main synchronisieren und Ergebnis dokumentieren.
+- **Tests / Probleme:** Kein Commit, Push oder Merge für BAL-01 durchgeführt. Git-Aktionen seit der fehlgeschlagenen automatischen Anmeldung nicht versucht; keine erfolgreiche erneute Anmeldung gemeldet.
+- **GitHub Issue:** Keiner verknüpft.
+
+**Erneute Freigabe03.11.2026:** Nutzer beauftragt erneut «commit, push and merge» und hebt damit die vorläufige lokale Beschränkung für diese Git-Aktionen auf. Vorhandene Testnachweise werden übernommen; BAL-02/OPT-05 bleiben separat offen.
+
 ## Git-Veröffentlichung – 03.11.2026
 
 ### GIT-27 – Musik-Synchronisation und Laufzeitoptimierung veröffentlichen

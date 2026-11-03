@@ -303,7 +303,7 @@ func test_chaser_reduces_distance_without_diagonal_motion() -> void:
 	for index in range(30):
 		director.advance_time(0.1, rules)
 		var cell: Vector2i = director.snapshot().cell
-		_expect(absi(cell.x - previous.x) + absi(cell.y - previous.y) <= 1, "A chase step cannot cut diagonally.")
+		_expect(maxi(absi(cell.x - previous.x), absi(cell.y - previous.y)) <= 1, "A chase step cannot cut diagonally.")
 		previous = cell
 	_expect(absi(previous.x - rules.snake.head.x) + absi(previous.y - rules.snake.head.y) < initial, "The chaser must approach the stationary head.")
 
@@ -568,7 +568,7 @@ func test_beetle_turns_after_three_successful_grid_moves() -> void:
 	var director = _beetle_in_open_space(rules)
 	for index in range(3):
 		var announced: Vector2i = director.snapshot().next_cell
-		director.advance_time(Balance.BEETLE_STEP_SECONDS, rules)
+		director.advance_time(director.enemy.movement_seconds(Balance.BEETLE_STEP_SECONDS), rules)
 		var data: Dictionary = director.snapshot()
 		_expect(data.cell == announced, "Each beetle move must execute the previously visible destination.")
 		if index < 2:
@@ -583,13 +583,13 @@ func test_beetle_turn_plan_is_stable_until_the_move() -> void:
 	var rules = _rules()
 	var director = _beetle_in_open_space(rules)
 	for index in range(3):
-		director.advance_time(Balance.BEETLE_STEP_SECONDS, rules)
+		director.advance_time(director.enemy.movement_seconds(Balance.BEETLE_STEP_SECONDS), rules)
 	var announced: Vector2i = director.snapshot().next_cell
 	var start: Vector2i = director.snapshot().cell
-	director.advance_time(Balance.BEETLE_STEP_SECONDS * 0.5, rules)
+	director.advance_time(director.enemy.movement_seconds(Balance.BEETLE_STEP_SECONDS) * 0.5, rules)
 	_expect(director.snapshot().cell == start and director.snapshot().next_cell == announced,
 		"A faster patrol may not change its announced turn halfway through the warning.")
-	director.advance_time(Balance.BEETLE_STEP_SECONDS * 0.5, rules)
+	director.advance_time(director.enemy.movement_seconds(Balance.BEETLE_STEP_SECONDS) * 0.5, rules)
 	_expect(director.snapshot().cell == announced, "A planned turn must still land on the announced grid cell.")
 
 
@@ -620,10 +620,10 @@ func test_chaser_turn_does_not_replace_an_announced_move() -> void:
 	var announced: Vector2i = director.snapshot().next_cell
 	var start: Vector2i = director.snapshot().cell
 	rules.snake.direction = Vector2i.UP
-	director.advance_time(Balance.CHASER_STEP_SECONDS * 0.5, rules)
+	director.advance_time(director.enemy._step_seconds * 0.5, rules)
 	_expect(director.snapshot().cell == start and director.snapshot().next_cell == announced,
 		"A Snake direction change must not secretly replace the chaser's already announced attack.")
-	director.advance_time(Balance.CHASER_STEP_SECONDS * 0.5, rules)
+	director.advance_time(director.enemy._step_seconds * 0.5, rules)
 	_expect(director.snapshot().cell == announced, "The old visible destination must be executed before a new prediction is planned.")
 	_expect(director.snapshot().warning_cells.has(director.snapshot().next_cell), "The next prediction needs its own new warning interval.")
 

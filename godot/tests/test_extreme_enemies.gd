@@ -98,12 +98,12 @@ func _hydra_fixture(rules):
 	return actor
 
 func test_interval_factors_are_exact() -> void:
-	_close(Profile.movement(1.0, true), 1.0 / 1.30, "Normal movement +30%")
-	_close(Profile.movement(1.0, true, true), 1.0 / 1.20, "Boss movement +20%")
-	_close(Profile.projectile(1.0, true), 1.0 / 1.20, "Projectile movement +20%")
+	_close(Profile.movement(1.0, true), 1.0 / (1.30*0.90), "Normal movement +30%")
+	_close(Profile.movement(1.0, true, true), 1.0 / (1.20*0.95), "Boss movement +20%")
+	_close(Profile.projectile(1.0, true), 1.0 / (1.20*0.95), "Projectile movement +20%")
 	_close(Profile.attack(1.0, true), 1.0 / 1.15, "Attack cooldown +15% frequency")
 	for seconds in [0.12, 0.5, 2.5]:
-		_close(Profile.movement(seconds, false), seconds, "Ordinary movement untouched")
+		_close(Profile.movement(seconds, false), seconds/0.90, "Ordinary movement untouched")
 		_close(Profile.attack(seconds, false), seconds, "Ordinary cooldown untouched")
 
 func test_ordinary_profiles_keep_all_original_dimensions() -> void:
@@ -119,7 +119,7 @@ func test_ordinary_profiles_keep_all_original_dimensions() -> void:
 				_expect(actor.core_size == Vector2i(4, 4) and actor.snapshot().body_cells.size() == 28, "Original hydra")
 			else:
 				_expect(actor.body_size == actor._normal_body_size, "Original rectangular geometry / %d" % number)
-				_close(actor.movement_seconds(0.7), 0.7, "Original movement / %d" % number)
+				_close(actor.movement_seconds(0.7), 0.7/0.90, "Original movement / %d" % number)
 				_close(actor.attack_seconds(2.0), 2.0, "Original cooldown / %d" % number)
 
 func test_all_twenty_rounds_spawn_complete_bounded_bodies() -> void:
@@ -144,11 +144,11 @@ func test_spawn_warning_lifetimes_are_unchanged() -> void:
 func test_profile_configuration_never_accumulates_sizes() -> void:
 	var actor = _director(3, _rules()).enemy
 	for _index in range(30): actor.configure_difficulty("extreme")
-	_expect(actor.body_size == Vector2i(5, 2), "Repeated ticks cannot enlarge repeatedly")
+	_expect(actor.body_size == Vector2i(3, 3), "Repeated ticks cannot enlarge repeatedly")
 	actor.configure_difficulty("hard")
-	_expect(actor.body_size == Vector2i(4, 2), "Return to original dimensions")
+	_expect(actor.body_size == Vector2i(2, 2), "Return to original dimensions")
 	actor.configure_difficulty("extreme")
-	_expect(actor.body_size == Vector2i(5, 2), "Re-entry deterministic")
+	_expect(actor.body_size == Vector2i(3, 3), "Re-entry deterministic")
 
 func test_normal_footprints_use_full_integer_cells() -> void:
 	for pair in [[Vector2i.ONE, Vector2i(2, 1)], [Vector2i(2, 2), Vector2i(3, 2)],
@@ -159,15 +159,15 @@ func test_rotated_chaser_keeps_ten_cells() -> void:
 	var actor = _active(3, _rules()).enemy
 	for direction in actor.CARDINALS:
 		actor.heading = direction
-		_expect(actor.body_cells_at(actor.cell).size() == 10, "All cardinal rotations retain ten cells")
-		_expect(actor.snapshot().body_size == (Vector2i(2, 5) if direction.y != 0 else Vector2i(5, 2)), "Snapshot matches actual orientation")
+		_expect(actor.body_cells_at(actor.cell).size() == 9, "All cardinal rotations retain ten cells")
+		_expect(actor.snapshot().body_size == Vector2i(3, 3), "Snapshot matches actual orientation")
 
 func test_chaser_checks_added_edge_cell_and_snake_tail() -> void:
 	var rules = _rules()
 	var actor = _active(3, rules).enemy
-	_expect(not actor._can_move(Vector2i(20, 3), rules, true, Vector2i.RIGHT), "Fifth column cannot leave board")
-	_expect(not actor._can_move(Vector2i(3, 16), rules, true, Vector2i.UP), "Fifth row cannot leave board")
-	rules.snake.cells.assign([Vector2i(12, 10), Vector2i(7, 3), Vector2i(8, 3)])
+	_expect(not actor._can_move(Vector2i(22, 3), rules, true, Vector2i.RIGHT), "Fifth column cannot leave board")
+	_expect(not actor._can_move(Vector2i(3, 18), rules, true, Vector2i.UP), "Fifth row cannot leave board")
+	rules.snake.cells.assign([Vector2i(12, 10), Vector2i(6, 3), Vector2i(7, 3)])
 	_expect(not actor._can_move(Vector2i(4, 3), rules, true, Vector2i.RIGHT), "Tail in new fifth column blocks full-body movement")
 
 func test_beetle_random_spawn_facing_fits_at_edges() -> void:
@@ -192,9 +192,9 @@ func test_shadow_has_six_actual_segments() -> void:
 func test_shadow_player_step_factor_scales_once() -> void:
 	var actor = _active(15, _rules()).enemy
 	actor.set_player_step_seconds(0.1)
-	_close(actor._step_seconds, 0.1 * Balance.SHADOW_STEP_FACTOR / 1.3, "Hard player speed and Extrem once")
+	_close(actor._step_seconds, 0.1 * Balance.SHADOW_STEP_FACTOR / (1.3*0.9), "Hard player speed and Extrem once")
 	for _index in range(8): actor.configure_difficulty("extreme"); actor.set_player_step_seconds(0.1)
-	_close(actor._step_seconds, 0.1 * Balance.SHADOW_STEP_FACTOR / 1.3, "Repeated configuration is stable")
+	_close(actor._step_seconds, 0.1 * Balance.SHADOW_STEP_FACTOR / (1.3*0.9), "Repeated configuration is stable")
 
 func test_worm_has_eight_connected_real_segments() -> void:
 	var rules = _rules()
@@ -215,9 +215,9 @@ func test_worm_navigation_checks_eighth_segment() -> void:
 func test_worm_all_phase_speeds_and_cooldowns() -> void:
 	var actor = _director(10, _rules()).enemy
 	actor.set_player_step_seconds(0.12)
-	_close(actor._duration_for_phase(1), WormBalance.PHASE_ONE_STEP_SECONDS / 1.2, "Worm phase 1")
-	_close(actor._duration_for_phase(2), WormBalance.PHASE_TWO_STEP_SECONDS / 1.2, "Worm phase 2")
-	_close(actor._duration_for_phase(3), WormBalance.PHASE_THREE_STEP_SECONDS / 1.2, "Worm phase 3")
+	_close(actor._duration_for_phase(1), WormBalance.PHASE_ONE_STEP_SECONDS / (1.2*0.95), "Worm phase 1")
+	_close(actor._duration_for_phase(2), WormBalance.PHASE_TWO_STEP_SECONDS / (1.2*0.95), "Worm phase 2")
+	_close(actor._duration_for_phase(3), WormBalance.PHASE_THREE_STEP_SECONDS / (1.2*0.95), "Worm phase 3")
 	_close(actor._laser_left, WormBalance.LASER_PHASE_TWO_INTERVAL_SECONDS / 1.15, "Worm laser cooldown")
 	_close(actor._block_left, WormBalance.BLOCK_INTERVAL_SECONDS / 1.15, "Worm block cooldown")
 
@@ -259,10 +259,10 @@ func test_hydra_rejects_partial_core_outside_board() -> void:
 
 func test_hydra_phase_speeds_and_cooldowns() -> void:
 	var actor = _director(20, _rules()).enemy
-	_close(actor._core_left, HydraBalance.CORE_STEP_SECONDS[0] / 1.2, "Initial core movement")
-	for duration in HydraBalance.HEAD_STEP_SECONDS: _close(actor.movement_seconds(duration), duration / 1.2, "Head movement")
+	_close(actor._core_left, HydraBalance.CORE_STEP_SECONDS[0] / (1.2*0.95), "Initial core movement")
+	for duration in HydraBalance.HEAD_STEP_SECONDS: _close(actor.movement_seconds(duration), duration / (1.2*0.95), "Head movement")
 	for duration in HydraBalance.ATTACK_INTERVAL_SECONDS: _close(actor.attack_seconds(duration), duration / 1.15, "Coordinated attack cooldown")
-	for duration in HydraBalance.PROJECTILE_STEP_SECONDS: _close(actor.projectile_seconds(duration), duration / 1.2, "Hydra projectile speed")
+	for duration in HydraBalance.PROJECTILE_STEP_SECONDS: _close(actor.projectile_seconds(duration), duration / (1.2*0.95), "Hydra projectile speed")
 
 func test_hydra_movement_stays_connected_and_bounded() -> void:
 	var rules = _rules()
@@ -298,7 +298,7 @@ func test_attack_warnings_and_active_times_stay_full() -> void:
 func test_projectiles_use_twenty_percent_faster_grid_steps() -> void:
 	var rules = _rules()
 	var actor = _active(13, rules).enemy
-	var duration: float = Balance.PROJECTILE_STEP_SECONDS / 1.2
+	var duration: float = Balance.PROJECTILE_STEP_SECONDS / (1.2*0.95)
 	actor.projectiles.assign([{"cell": Vector2i(4, 3), "direction": Vector2i.RIGHT, "remaining": duration}])
 	actor._tick_projectiles(duration, rules)
 	_expect(actor.projectiles[0].cell == Vector2i(5, 3), "One faster grid step")
@@ -309,7 +309,7 @@ func test_projectiles_check_each_arrival_cell() -> void:
 	var rules = _rules()
 	var actor = _active(13, rules).enemy
 	rules.snake.cells.assign([Vector2i(5, 3), Vector2i(5, 4), Vector2i(5, 5)])
-	actor.projectiles.assign([{"cell": Vector2i(4, 3), "direction": Vector2i.RIGHT, "remaining": Balance.PROJECTILE_STEP_SECONDS / 1.2}])
+	actor.projectiles.assign([{"cell": Vector2i(4, 3), "direction": Vector2i.RIGHT, "remaining": Balance.PROJECTILE_STEP_SECONDS / (1.2*0.95)}])
 	_expect(actor._tick_projectiles(3.0, rules), "Large elapsed time cannot jump over first occupied cell")
 	_expect(actor.projectiles[0].cell == Vector2i(5, 3), "Only one collision boundary per model slice")
 
@@ -330,7 +330,7 @@ func test_slow_motion_scales_extreme_movement_once() -> void:
 	director.advance_time(0.2, rules)
 	_close(actor.time, 0.1, "Exactly one half-speed clock")
 	_close(actor.phase_left, 0.9, "Extrem interval is not halved twice")
-	_close(actor.movement_seconds(Balance.PROJECTILE_HUNTER_STEP_SECONDS), Balance.PROJECTILE_HUNTER_STEP_SECONDS / 1.3, "Profile remains independent of status")
+	_close(actor.movement_seconds(Balance.PROJECTILE_HUNTER_STEP_SECONDS), Balance.PROJECTILE_HUNTER_STEP_SECONDS / (1.3*0.9), "Profile remains independent of status")
 
 func test_frost_then_slow_resumes_without_compounding() -> void:
 	var rules = _rules()
@@ -365,7 +365,7 @@ func test_summoner_children_use_full_two_cell_footprints() -> void:
 	_expect(actor.danger_cells().has(Vector2i(11, 3)), "Added child cell is dangerous")
 	_expect(actor.reserved_cells().has(Vector2i(11, 3)), "Added child cell reserves space")
 	_expect(actor.snapshot().creatures[0].body_cells.size() == 2, "Renderer receives full child hull")
-	_close(actor.snapshot().creatures[0].move_seconds, Balance.SUMMONER_CREATURE_STEP_SECONDS / 1.3, "Independent child movement speed")
+	_close(actor.snapshot().creatures[0].move_seconds, Balance.SUMMONER_CREATURE_STEP_SECONDS / (1.3*0.9), "Independent child movement speed")
 
 func test_summoner_child_bounds_and_other_cells_are_checked() -> void:
 	var rules = _rules()
@@ -469,7 +469,7 @@ func test_hydra_enlarged_summons_match_full_warned_zone() -> void:
 	for at in warned: _expect(active.has(at), "No extra or omitted activation cell")
 	for child in actor.summons:
 		_bounded(actor.unit_cells(child), rules, "Actual summoned unit")
-		_close(child.move_seconds, HydraBalance.SUMMON_STEP_SECONDS[2] / 1.3, "Normal child speed in final boss")
+		_close(child.move_seconds, HydraBalance.SUMMON_STEP_SECONDS[2] / (1.3*0.9), "Normal child speed in final boss")
 		_close(child.remaining, HydraBalance.SUMMON_LIFETIME_SECONDS, "Unchanged child lifetime")
 
 func test_hydra_attacks_preserve_phase_warning_times() -> void:
@@ -481,5 +481,5 @@ func test_hydra_attacks_preserve_phase_warning_times() -> void:
 		if actor.attacks.is_empty(): continue
 		var attack: Dictionary = actor.attacks[0]
 		_close(attack.warning_duration, HydraBalance.PROJECTILE_WARNING_SECONDS[phase_number - 1], "Projectile warning remains full")
-		_close(attack.projectile_seconds, HydraBalance.PROJECTILE_STEP_SECONDS[phase_number - 1] / 1.2, "Only flight becomes faster")
+		_close(attack.projectile_seconds, HydraBalance.PROJECTILE_STEP_SECONDS[phase_number - 1] / (1.2*0.95), "Only flight becomes faster")
 		_expect(attack.shots_left == HydraBalance.PROJECTILE_VOLLEY_COUNTS[phase_number - 1], "Original phase volley pattern")

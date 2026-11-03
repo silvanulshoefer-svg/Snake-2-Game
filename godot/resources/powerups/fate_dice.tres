@@ -8,7 +8,7 @@
 script = ExtResource("1")
 id = &"fate_dice"
 display_name = "Schicksalswürfel"
-description = "Pro Shopbesuch einmal gratis Angebote neu laden. Weitere Rerolls kosten je nach Stufe 5, 3 oder 1 Apfel."
+description = "Zusätzliche Rerolls nach dem kostenlosen Standard-Reroll: je nach Stufe 5, 3 oder 1 Apfel."
 icon = ExtResource("2")
 rarity = "epic"
 price = 10
@@ -17,4 +17,4 @@ permanent = true
 consumable = false
 icon_glyph = "⚄"
 level_prices = Array[int]([10, 14, 19])
-level_descriptions = PackedStringArray("Einmal pro Shop gratis neu laden. Jeder weitere Reroll: 5 Äpfel.", "Einmal pro Shop gratis neu laden. Jeder weitere Reroll: 3 Äpfel.", "Einmal pro Shop gratis neu laden. Jeder weitere Reroll: 1 Apfel.")
+level_descriptions = PackedStringArray("Zusätzliche Rerolls nach dem Standard-Reroll: 5 Äpfel.", "Zusätzliche Rerolls nach dem Standard-Reroll: 3 Äpfel.", "Zusätzliche Rerolls nach dem Standard-Reroll: 1 Apfel.")

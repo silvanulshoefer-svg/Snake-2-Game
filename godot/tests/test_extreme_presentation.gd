@@ -159,22 +159,22 @@ func test_extreme_chaser_turns_keep_rigid_dimensions() -> void:
 	state.cell = Vector2i(8, 8)
 	state.heading = Vector2i.RIGHT
 	state.body_cells = []
-	for y in range(2):
-		for x in range(5): state.body_cells.append(state.cell + Vector2i(x, y))
+	for y in range(3):
+		for x in range(3): state.body_cells.append(state.cell + Vector2i(x, y))
 	var view = View.new()
 	view.present(state, "classic")
 	var scale: float = view.animated_actor_geometry(_actors(view)[0]).scale
 	for heading in [Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP, Vector2i.RIGHT]:
 		state.heading = heading
 		state.body_cells = []
-		var size := Vector2i(5, 2) if heading.y == 0 else Vector2i(2, 5)
+		var size := Vector2i(3, 3)
 		for y in range(size.y):
 			for x in range(size.x): state.body_cells.append(state.cell + Vector2i(x, y))
 		view.present(state, "classic")
 		for _sample in range(9):
 			var region: Dictionary = _actors(view)[0]
 			var pose: Dictionary = view.animated_actor_geometry(region)
-			_expect(is_equal_approx(pose.scale, scale) and region.local_body_bounds == View.EXTREME_CHASER_BOUNDS, "5x2 authored hull turns rigidly without shrinking")
+			_expect(is_equal_approx(pose.scale, scale) and region.local_body_bounds == View.COMPACT_CHASER_BOUNDS, "5x2 authored hull turns rigidly without shrinking")
 			view._process(Motion.TURN_SECONDS / 8.0)
 	view.free()
 

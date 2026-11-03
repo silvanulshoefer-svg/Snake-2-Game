@@ -35,7 +35,9 @@ static func draw_actor(v, enemy_id: String, a: Dictionary, seconds: float, state
 			v.draw_circle(Vector2(6, gait * 0.4), 0.7, detail, true, -1, true)
 		"chaser":
 			# A wave passes down the existing long body; the head stays anchored.
-			if (state.get("body_cells", []) as Array).size() > 1:
+			if bool(state.get("compact_chaser", false)):
+				v.draw_arc(Vector2.ZERO, 14.0, -0.6 + gait * 0.1, 0.6 + gait * 0.1, 10, accent, 1.2, true)
+			elif (state.get("body_cells", []) as Array).size() > 1:
 				for index in range(4):
 					var at := Vector2(-27 + index * 16, -6 + sin(seconds * 8.5 - index * 0.8) * 1.5)
 					v.draw_line(at, at + Vector2(6, 0), Color(detail, 0.65), 1.1, true)

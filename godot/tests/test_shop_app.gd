@@ -135,6 +135,9 @@ func _finish_to_shop(app) -> void:
 	if app.screen == "boss_finish":
 		app.advance(WormBalance.FINISH_SECONDS)
 
+	# Advance only the new entry gate in this pre-existing transition fixture.
+	app._shop_unlock_at_usec = 0
+	app.menus.update_shop_context(app.context())
 
 func _empty_enemies(app, detail: String) -> void:
 	var snapshot: Dictionary = app.enemy_director.snapshot()
@@ -145,7 +148,7 @@ func _empty_enemies(app, detail: String) -> void:
 
 
 func _next(app) -> void:
-	app.activate("next_round")
+	app._shop_unlock_at_usec = 0; app.menus.update_shop_context(app.context()); app.activate("next_round")
 	await _tree.create_timer(0.18).timeout
 	await _settle()
 
@@ -351,7 +354,7 @@ func test_shop_contains_no_reroll_action_and_keeps_fixed_slots() -> void:
 	_finish_to_shop(app)
 	var before: Dictionary = app.context().shop
 	for identifier in app.menus.action_buttons:
-		_expect(not String(identifier).to_lower().contains("reroll"), "No reroll button exists in the real menu.")
+		_expect(not String(identifier).to_lower().contains("reroll") or String(identifier).begins_with("shop_reroll:"), "Only the standard session-scoped reroll is present.")
 	for action in ["reroll", "shop_reroll", "refresh_offers", "play", "resume", "test_round:7"]:
 		app.activate(action)
 	app._refresh_ui()
@@ -377,14 +380,14 @@ func test_next_round_closing_rejects_duplicate_actions() -> void:
 	_start(app)
 	_finish_to_shop(app)
 	for index in range(8):
-		app.activate("next_round")
+		app._shop_unlock_at_usec = 0; app.menus.update_shop_context(app.context()); app.activate("next_round")
 	app.advance(99.0)
 	_expect(app.round_manager.round_number == 1 and app.round_manager.remaining_seconds == 0.0, "The close animation cannot secretly consume next-round time or skip rounds.")
 	await _tree.create_timer(0.18).timeout
 	await _settle()
 	_expect(app.screen == "playing" and app.round_manager.round_number == 2
 		and app.round_manager.remaining_seconds == 20.0, "A burst of native-style callbacks starts exactly one next round after closing.")
-	app.activate("next_round")
+	app._shop_unlock_at_usec = 0; app.menus.update_shop_context(app.context()); app.activate("next_round")
 	_expect(app.round_manager.round_number == 2, "A delayed Next event during play is rejected.")
 	await _dispose(app)
 
@@ -414,7 +417,7 @@ func test_purchase_uses_the_real_wallet_and_updates_context_immediately() -> voi
 	var cells: Array = app.rules.snake.cells.duplicate()
 	app.activate(_buy_action(app))
 	var data: Dictionary = app.context()
-	_expect(data.balance == 2 and data.shop.balance == 2 and app.round_manager.wallet.total_collected == 5
+	_expect(data.balance == 3 and data.shop.balance == 3 and app.round_manager.wallet.total_collected == 5
 		and data.shop.offers[0].upgrade_level == 2 and not data.shop.offers[0].purchased and data.shop.owned.size() == 1 and data.shop.owned[0].level == 1,
 		"One controller purchase debits the existing wallet once and immediately updates offer, owned level and context.")
 	_expect(app.rules.snake.cells == cells and app.rules.phase == Rules.Phase.PAUSED
@@ -426,7 +429,7 @@ func test_native_purchase_updates_existing_button_without_double_charge() -> voi
 	var app = await _new_app()
 	_register(app)
 	_start(app)
-	_credit(app, 5)
+	_credit(app, 3)
 	_finish_to_shop(app)
 	await _settle()
 	var action: String = _buy_action(app)
@@ -435,11 +438,11 @@ func test_native_purchase_updates_existing_button_without_double_charge() -> voi
 		var button: Button = app.menus.action_buttons[action]
 		var instance: int = button.get_instance_id()
 		await _click(app, action)
-		_expect(app.round_manager.wallet.balance == 2 and button.disabled and app.context().shop.offers[0].upgrade_level == 2, "A native click replaces the last card with the unaffordable next upgrade.")
+		_expect(app.round_manager.wallet.balance == 1 and button.disabled and app.context().shop.offers[0].upgrade_level == 2, "A native click replaces the last card with the unaffordable next upgrade.")
 		_expect(app.menus.shop_view.cards[0].buy_button.get_instance_id() == instance and not app.menus.action_buttons.has(action), "Buying updates controls in place instead of replacing focused input targets.")
 		button.pressed.emit()
 		app.activate(action)
-		_expect(app.round_manager.wallet.balance == 2 and app.context().shop.owned[0].level == 1, "Repeated native signals and stale purchase callbacks cannot debit twice.")
+		_expect(app.round_manager.wallet.balance == 1 and app.context().shop.owned[0].level == 1, "Repeated native signals and stale purchase callbacks cannot debit twice.")
 	await _dispose(app)
 
 
@@ -454,10 +457,10 @@ func test_multiple_affordable_offers_can_be_purchased_once_each() -> void:
 		ids.append(app.context().shop.offers[slot].id)
 		app.activate(_buy_action(app, slot))
 	_expect(ids.size() == 3 and ids[0] != ids[1] and ids[1] != ids[2] and ids[0] != ids[2], "All three fixed slots are distinct eligible definitions.")
-	_expect(app.round_manager.wallet.balance == 0 and app.round_manager.wallet.total_collected == 6
+	_expect(app.round_manager.wallet.balance == 3 and app.round_manager.wallet.total_collected == 6
 		and app.context().shop.owned.size() == 3, "Three different affordable offers may be bought within one visit without losing cumulative collection.")
 	await _next(app)
-	_expect(app.round_manager.wallet.balance == 0 and app.power_up_manager.owned_snapshot().size() == 3, "Inventory and remaining currency survive the actual next-round start.")
+	_expect(app.round_manager.wallet.balance == 3 and app.power_up_manager.owned_snapshot().size() == 3, "Inventory and remaining currency survive the actual next-round start.")
 	await _dispose(app)
 
 
@@ -504,7 +507,7 @@ func test_previous_visit_purchase_cannot_buy_from_the_new_visit() -> void:
 	_expect(current_action != old_action and app.round_manager.wallet.balance == 5
 		and app.context().shop.owned.is_empty(), "A callback from the previous visit cannot buy the same slot in a later session.")
 	app.activate(current_action)
-	_expect(app.round_manager.wallet.balance == 2, "The current session remains independently purchasable at its round-adjusted price.")
+	_expect(app.round_manager.wallet.balance == 3, "The current session remains independently purchasable at its round-adjusted price.")
 	await _dispose(app)
 
 
@@ -515,7 +518,7 @@ func test_closing_shop_rejects_late_purchase_callbacks() -> void:
 	_credit(app, 5)
 	_finish_to_shop(app)
 	var action: String = _buy_action(app)
-	app.activate("next_round")
+	app._shop_unlock_at_usec = 0; app.menus.update_shop_context(app.context()); app.activate("next_round")
 	app.activate(action)
 	await _tree.create_timer(0.18).timeout
 	await _settle()
@@ -669,6 +672,7 @@ func test_lifecycle_hooks_fire_once_on_success_and_both_death_paths() -> void:
 		definition.max_level = 2
 		_expect(app.power_up_manager.register_definition(definition), "A test-only hook Resource can observe actual controller lifecycle boundaries.")
 		_start(app)
+		_credit(app, 1)
 		_finish_to_shop(app)
 		app.activate(_buy_action(app))
 		await _next(app)

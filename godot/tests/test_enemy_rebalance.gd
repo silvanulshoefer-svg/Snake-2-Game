@@ -56,7 +56,7 @@ func _director(number: int, rules, seed_value: int = 27):
 
 func _body_size(number: int, heading: Vector2i) -> Vector2i:
 	if number == 3:
-		return Vector2i(2, 4) if heading.y != 0 else Vector2i(4, 2)
+		return Vector2i(2, 2)
 	return Vector2i(3, 3) if number == 8 else Vector2i(2, 2)
 
 
@@ -137,8 +137,8 @@ func test_chaser_rotates_only_when_announced_move_executes() -> void:
 	actor.phase = "active"
 	actor.phase_left = 0.2
 	var before: Dictionary = director.snapshot()
-	_expect(before.footprint_size == Vector2i(4, 2) and before.next_body_cells.size() == 8, "Current body keeps old facing while its rotated target is announced.")
-	_expect(before.next_body_cells.has(Vector2i(6, 9)) and not before.next_body_cells.has(Vector2i(8, 6)), "The vertical preview must occupy two by four cells.")
+	_expect(before.footprint_size == Vector2i(2, 2) and before.next_body_cells.size() == 4, "Current body keeps old facing while its rotated target is announced.")
+	_expect(before.next_body_cells.has(Vector2i(6, 7)) and not before.next_body_cells.has(Vector2i(8, 6)), "The vertical preview must occupy two by four cells.")
 	director.advance_time(0.199, rules)
 	_expect(actor.heading == Vector2i.RIGHT and actor.cell == Vector2i(5, 5), "Announcing a turn cannot rotate the live collision early.")
 	director.advance_time(0.001, rules)

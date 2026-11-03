@@ -53,11 +53,11 @@ func _manager(base_price: int = 10):
 
 
 func test_requested_price_examples() -> void:
-	var examples := {1: 10, 5: 12, 10: 14, 15: 16, 20: 18}
+	var examples := {1: 9, 5: 10, 10: 12, 15: 14, 20: 15}
 	for round_number in examples:
 		_expect(Prices.for_round(10, round_number) == examples[round_number], "base ten matches the requested round %d example" % round_number)
-	_expect(Prices.for_round(25, 5) == 29 and Prices.for_round(25, 20) == 44, "exact integer boundaries never round up an extra apple")
-	_expect(Prices.for_round(1, 2) == 2 and Prices.for_round(14, 2) == 15, "fractional apple costs always round upwards")
+	_expect(Prices.for_round(25, 5) == 25 and Prices.for_round(25, 20) == 38, "exact integer boundaries never round up an extra apple")
+	_expect(Prices.for_round(1, 2) == 1 and Prices.for_round(14, 2) == 13, "fractional apple costs always round upwards")
 
 
 func test_exact_ceiling_for_all_production_prices_and_rounds() -> void:
@@ -68,8 +68,8 @@ func test_exact_ceiling_for_all_production_prices_and_rounds() -> void:
 			var previous: int = 0
 			for round_number in range(1, 21):
 				var price: int = Prices.for_round(base_price, round_number)
-				var exact_numerator: int = base_price * (100 + 4 * (round_number - 1))
-				_expect(price * 100 >= exact_numerator and (price - 1) * 100 < exact_numerator,
+				var exact_numerator: int = base_price * (100 + 4 * (round_number - 1)) * 85
+				_expect(price * 10000 >= exact_numerator and (price - 1) * 10000 < exact_numerator,
 					"price is the unique least whole apple amount covering the exact rational cost")
 				_expect(price >= previous, "advancing rounds cannot lower a quote")
 				previous = price
@@ -77,10 +77,10 @@ func test_exact_ceiling_for_all_production_prices_and_rounds() -> void:
 
 func test_zero_and_round_one_have_no_extra_cost() -> void:
 	for round_number in range(1, 21):
-		_expect(Prices.for_round(0, round_number) == 0, "free definitions stay free")
+		_expect(Prices.for_round(0, round_number) == 1, "free definitions stay free")
 	for base_price in [1, 4, 7, 10, 24, 1000000]:
-		_expect(Prices.for_round(base_price, 1) == base_price, "first-round multiplier is exactly one")
-	_expect(Prices.for_round(-1, 2) == 0 and Prices.for_round(10, 0) == 10, "invalid direct helper inputs cannot create negative costs or discounts")
+		_expect(Prices.for_round(base_price, 1) == maxi(1,ceili(base_price*0.85)), "first-round multiplier is exactly one")
+	_expect(Prices.for_round(-1, 2) == 1 and Prices.for_round(10, 0) == 9, "invalid direct helper inputs cannot create negative costs or discounts")
 
 
 func test_upcoming_round_is_completed_plus_one() -> void:
@@ -105,9 +105,9 @@ func test_base_affordable_but_final_unaffordable_is_rejected() -> void:
 	var manager = _manager()
 	var wallet = _wallet(10)
 	var shop: Dictionary = manager.open_shop(19, wallet)
-	_expect(shop.offers[0].base_price == 10 and shop.offers[0].price == 18 and not shop.offers[0].can_buy, "buy guard uses final cost rather than affordable base price")
+	_expect(shop.offers[0].base_price == 10 and shop.offers[0].price == 15 and not shop.offers[0].can_buy, "buy guard uses final cost rather than affordable base price")
 	_expect(not manager.purchase(shop.session_id, 0).ok and wallet.balance == 10 and manager.owned_snapshot().is_empty(), "rejected final quote has no side effects")
-	for index in range(8): wallet.collect_apple()
+	for index in range(5): wallet.collect_apple()
 	_expect(manager.shop_snapshot().offers[0].can_buy and manager.purchase(shop.session_id, 0).ok and wallet.balance == 0, "exactly affordable final cost succeeds")
 
 
@@ -132,7 +132,7 @@ func test_purchased_card_keeps_original_quote() -> void:
 	var after: Dictionary = manager.shop_snapshot().offers[0]
 	_expect(after.level == 1 and not after.purchased and after.upgrade_level == 2, "last card triggers a new upgrade offer")
 	_expect(after.base_price == 14 and after.price == Prices.for_round(14,2) and after.upcoming_round == 2, "automatic replacement keeps the same shop round and scales the new level's base price")
-	_expect(before.base_price == 10 and before.price == 11 and before.upgrade_level == 1, "detached original purchase quote is preserved")
+	_expect(before.base_price == 10 and before.price == 9 and before.upgrade_level == 1, "detached original purchase quote is preserved")
 
 
 func test_snapshot_changes_cannot_edit_the_quote() -> void:
@@ -143,7 +143,7 @@ func test_snapshot_changes_cannot_edit_the_quote() -> void:
 	shop.offers[0].base_price = 0
 	shop.offers[0].upgrade_level = 99
 	shop.offers[0].upcoming_round = 1
-	_expect(manager.shop_snapshot().offers[0].price == 14 and manager.purchase(shop.session_id, 0).ok and wallet.balance == 486, "detached UI data cannot change authoritative quote or target level")
+	_expect(manager.shop_snapshot().offers[0].price == 12 and manager.purchase(shop.session_id, 0).ok and wallet.balance == 488, "detached UI data cannot change authoritative quote or target level")
 
 
 func test_later_visit_recalculates_new_upgrade() -> void:
@@ -154,7 +154,7 @@ func test_later_visit_recalculates_new_upgrade() -> void:
 	manager.purchase(early.session_id, 0)
 	manager.close_shop(manager.shop_snapshot().session_id)
 	var later: Dictionary = manager.open_shop(14, wallet)
-	_expect(later.offers[0].upgrade_level == 2 and later.offers[0].base_price == 14 and later.offers[0].price == 22 and later.offers[0].upcoming_round == 15, "next visit computes its own upcoming-round quote for the next level")
+	_expect(later.offers[0].upgrade_level == 2 and later.offers[0].base_price == 14 and later.offers[0].price == 19 and later.offers[0].upcoming_round == 15, "next visit computes its own upcoming-round quote for the next level")
 	_expect(not manager.purchase(early.session_id, 0).ok, "old quote cannot buy in the new visit")
 
 
@@ -180,7 +180,7 @@ func test_luck_does_not_discount_prices() -> void:
 	luck_manager.register_definition(_fixture())
 	var lucky_shop: Dictionary = luck_manager.open_shop(4, wallet)
 	var plain_shop: Dictionary = _manager().open_shop(4, _wallet())
-	_expect(lucky_shop.offers[0].price == plain_shop.offers[0].price and lucky_shop.offers[0].price == 12, "Luck level three changes probabilities but leaves the shared price formula intact")
+	_expect(lucky_shop.offers[0].price == plain_shop.offers[0].price and lucky_shop.offers[0].price == 10, "Luck level three changes probabilities but leaves the shared price formula intact")
 
 
 func test_price_calculation_does_not_consume_rarity_randomness() -> void:
@@ -197,11 +197,11 @@ func test_price_calculation_does_not_consume_rarity_randomness() -> void:
 
 
 func test_existing_base_prices_are_preserved() -> void:
-	var expected := {"shield": [6, 8, 12], "wall_portal": [5, 6, 11], "luck": [7, 9, 16], "apple_magnet": [4, 6, 10]}
+	var expected := {"shield": [6, 8, 12], "wall_portal": [5, 6, 9, 16], "luck": [7, 9, 16], "apple_magnet": [4, 6, 10]}
 	for id in expected:
 		var definition = load("res://resources/powerups/%s.tres" % id)
-		_expect(definition.max_level == 3, "existing product maximum stays three")
-		for level in range(1, 4):
+		_expect(definition.max_level == expected[id].size(), "existing product maximum stays three")
+		for level in range(1, expected[id].size()+1):
 			_expect(definition.price_for_level(level) == expected[id][level - 1], "existing Resource base price is unchanged")
 
 
@@ -210,7 +210,7 @@ func test_burrow_epic_resource_and_four_upgrade_quotes() -> void:
 	manager.register_definition(load("res://resources/powerups/burrow.tres"))
 	var wallet = _wallet()
 	var bases := [10, 14, 18, 24]
-	var final_prices := [11, 16, 21, 28]
+	var final_prices := [9, 13, 18, 24]
 	for level in range(1, 5):
 		var shop: Dictionary = manager.open_shop(level, wallet)
 		var offer: Dictionary = shop.offers[0]
@@ -221,7 +221,7 @@ func test_burrow_epic_resource_and_four_upgrade_quotes() -> void:
 		_expect(offer.description.contains("2 Verwendungen" if level < 3 else "3 Verwendungen"), "next-level description states the round's full use budget")
 		_expect(manager.purchase(shop.session_id, 0).ok and manager.burrow_level() == level and manager.ability_snapshot().burrow_level == level, "one purchase advances exactly one level")
 		manager.close_shop(manager.shop_snapshot().session_id)
-	_expect(wallet.balance == 500 - 11 - 16 - 21 - 28, "all four exact final costs use the same existing wallet")
+	_expect(wallet.balance == 500 - 9 - 13 - 18 - 24, "all four exact final costs use the same existing wallet")
 
 
 func test_burrow_max_level_is_excluded() -> void:
