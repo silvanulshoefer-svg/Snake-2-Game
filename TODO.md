@@ -24,12 +24,14 @@
 
 - **Beschreibung:** Nutzerauftrag «commit push and merge» liegt vor und gilt als allgemeine menschliche Freigabe gemäss AGENTS. Anschliessend ausdrücklich vorerst nur lokal weiterarbeiten; Veröffentlichung bis zur erneuten Freigabe zur Fortsetzung zurückgestellt.
 - **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; spätere Git-Ausführung durch Codex.
-- **Status:** In Bearbeitung.
+- **Status:** Abgeschlossen.
 - **Abschlusskriterien:** Nach Aufhebung der lokalen Beschränkung Commit/Push/PR-Merge durchführen, main synchronisieren und Ergebnis dokumentieren.
 - **Tests / Probleme:** Kein Commit, Push oder Merge für BAL-01 durchgeführt. Git-Aktionen seit der fehlgeschlagenen automatischen Anmeldung nicht versucht; keine erfolgreiche erneute Anmeldung gemeldet.
 - **GitHub Issue:** Keiner verknüpft.
 
 **Erneute Freigabe03.11.2026:** Nutzer beauftragt erneut «commit, push and merge» und hebt damit die vorläufige lokale Beschränkung für diese Git-Aktionen auf. Vorhandene Testnachweise werden übernommen; BAL-02/OPT-05 bleiben separat offen.
+
+**Git-Ergebnis03.11.2026:** Featurecommit `3bccc15`, [PR #31](https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/31) erfolgreich per Mergecommit `9635cb7` in main übernommen. Lokales main synchronisiert, Feature-/Merge-Bäume identisch und Arbeitsverzeichnis vor diesem Abschlussnachtrag sauber. Keine Remote-Commitstatuschecks gemeldet. Abschlussnotiz separat committed/gepusht.
 
 ## Git-Veröffentlichung – 03.11.2026
 

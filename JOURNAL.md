@@ -1585,3 +1585,8 @@ Featurecommit `c1dd97b2472761ee42fd8b481d69123e53d3884c` mit49 Dateien erstellt 
 9. **Tests / Ergebnis / Grenzen:** Vorhandener finaler Fokus4714/0 und gezielte Nachprüfungen aller60 früher roten Gesamtlauf-Assertions übernommen; letzter Zweifällelauf2/0. Kein neuer Gesamtlauf oder native Sicht-/Eingabeprüfung. Dateihashes/Journalpräfix/Links und leeres Staging geprüft.
 10. **Offen / nächster Schritt:** Commit, Push, PR-Merge und lokale main-Synchronisation durchführen; tatsächliches Ergebnis nachtragen. Native BAL-02 und Testendehinweise OPT-05 bleiben gesondert offen.
 11. **Dateien / GitHub:** Freigegebene BAL-01-Dateien, TODO/ROADMAP/JOURNAL; Ausgangs-HEAD e9d2ba8, Branch feature/shop-portal-enemy-balance. PR/Commit erst nach tatsächlichem Abschluss ergänzen.
+
+
+### Ergebnis GIT-28 – 03.11.2026
+
+Featurecommit `3bccc1598f0b0b613caff6c3eafa0ba88fcd6657` mit58 geprüften Projektdateien erstellt und nach origin/feature/shop-portal-enemy-balance gepusht. [PR #31](https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/31) war konfliktfrei und wurde mit erwarteter Head-SHA als `9635cb72aebffd737ee2044f25033f8335d23aa2` in main gemergt. GitHub meldete keine Commitstatuschecks; kein CI-Erfolg daraus abgeleitet. Lokales main per Fast-forward synchronisiert, Feature-/Merge-Bäume identisch und Status vor diesem reinen Dokumentationsnachtrag sauber. GIT-28 abgeschlossen; tatsächliches Ergebnis wird separat committed und gepusht. Keine zusätzlichen Spieltests oder Produktänderungen; BAL-02 und OPT-05 bleiben offen. Die vorherige Anmeldeblockade hat die nun erfolgreich ausgeführten Git-Aktionen nicht mehr verhindert; daraus keine erneute native Prüfung ableiten.
