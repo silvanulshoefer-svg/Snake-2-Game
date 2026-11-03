@@ -464,6 +464,8 @@ func test_round_complete_waits_for_explicit_next_action() -> void:
 		"Waiting, pause keys and directions cannot start the next round automatically.")
 	_expect(app.rules.snake.cells == cells and app.rules.food == food and app.round_manager.remaining_seconds == 0.0,
 		"Completion must freeze the actual board and timer indefinitely.")
+	app._shop_unlock_at_usec = 0
+	app.menus.update_shop_context(app.context())
 	await _click(app, "next_round")
 	await _tree.create_timer(0.18).timeout
 	await _settle()
@@ -519,9 +521,9 @@ func test_repeated_next_round_action_cannot_skip_rounds() -> void:
 	await _next_round(app)
 	_expect(app.round_manager.round_number == 1, "A stale Next action during play must be ignored.")
 	_complete_current_round(app)
-	app.activate("next_round")
-	app.activate("next_round")
-	app.activate("next_round")
+	app._shop_unlock_at_usec = 0; app.menus.update_shop_context(app.context()); app.activate("next_round")
+	app._shop_unlock_at_usec = 0; app.menus.update_shop_context(app.context()); app.activate("next_round")
+	app._shop_unlock_at_usec = 0; app.menus.update_shop_context(app.context()); app.activate("next_round")
 	await _tree.create_timer(0.18).timeout
 	await _settle()
 	_expect(app.round_manager.round_number == 2 and app.round_manager.completed_rounds == 1,
@@ -805,6 +807,9 @@ func test_difficulty_changes_movement_but_not_round_duration() -> void:
 
 
 func _next_round(app) -> void:
+	# Timing/input of the entry lock is covered separately by BAL-01.
+	app._shop_unlock_at_usec = 0
+	app.menus.update_shop_context(app.context())
 	app.activate("next_round")
 	await _tree.create_timer(0.18).timeout
 	await _settle()

@@ -2,7 +2,7 @@ class_name SnakePowerUpManager
 extends RefCounted
 ## Run-local shop/inventory service. No Snake, enemy, rendering or storage access.
 ## Main explicitly registers approved Resources. Standalone managers
-## may keep an empty/custom registry. Only owned Fate Dice permits rerolling.
+## may keep an empty/custom registry. Every visit includes one free reroll; Fate Dice unlocks paid rerolls.
 
 const Checkpoint = preload("res://scripts/data/run_checkpoint_store.gd")
 const Definition = preload("res://scripts/powerups/power_up_definition.gd")
@@ -173,13 +173,13 @@ func reroll_state() -> Dictionary:
 	var level: int = ability_level(FATE_DICE)
 	var cost: int = 0 if _rerolls_used == 0 else REROLL_COSTS[clampi(level, 1, 3) - 1]
 	var available: bool = false
-	if _active and level > 0 and not _busy and not _checking_requirement:
+	if _active and not _busy and not _checking_requirement:
 		for id in registered_ids():
 			if _eligibility(String(id)).is_empty():
 				available = true
 				break
-	return {"visible": level > 0, "cost": cost, "used": _rerolls_used,
-		"can_reroll": _active and level > 0 and available and _shop_balance() >= cost and not _busy and not _checking_requirement}
+	return {"visible": true, "cost": cost, "used": _rerolls_used, "paid_unlocked": level > 0,
+		"can_reroll": _active and (_rerolls_used == 0 or level > 0) and available and _shop_balance() >= cost and not _busy and not _checking_requirement}
 
 
 func reroll(session_id: int) -> Dictionary:
@@ -294,13 +294,15 @@ func _empty_shop_message() -> String:
 
 func checkpoint_state() -> Dictionary:
 	if not _active or _sandbox_enabled or _busy or _checking_requirement: return {}
-	return {"owned": _owned.duplicate(true), "offers": _offers.duplicate(true),
+	return {"shop_version": 2, "owned": _owned.duplicate(true), "offers": _offers.duplicate(true),
 		"completed_round": _completed_round, "rerolls_used": _rerolls_used,
 		"random_state": str(_random.state)}
 
 
 func restore_checkpoint(data: Dictionary, wallet) -> bool:
 	if _busy or _checking_requirement or _sandbox_enabled or not wallet is Wallet: return false
+	data = _migrate_shop_checkpoint(data)
+	if data.is_empty(): return false
 	if not Checkpoint.integer(data.get("completed_round"),1,19) or not Checkpoint.integer(data.get("rerolls_used"),0,1000000000) or not Checkpoint.rng_text(data.get("random_state")): return false
 	if not data.get("owned") is Dictionary or not data.get("offers") is Array or data.offers.size() != OFFER_COUNT: return false
 	var owned: Dictionary = {}
@@ -353,6 +355,37 @@ func restore_checkpoint(data: Dictionary, wallet) -> bool:
 	_random.state = data.random_state.to_int()
 	_session_id += 1; _active = true
 	return true
+
+
+func _migrate_shop_checkpoint(source: Dictionary) -> Dictionary:
+	if source.get("shop_version", 1) == 2: return source
+	if source.has("shop_version"): return {}
+	if not source.get("owned") is Dictionary or not source.get("offers") is Array or not Checkpoint.integer(source.get("completed_round"), 1, 19): return {}
+	var migrated: Dictionary = source.duplicate(true)
+	var portal: Dictionary = migrated.owned.get(PORTAL, {})
+	if not portal.is_empty():
+		if not Checkpoint.integer(portal.get("level"), 1, 3): return {}
+		if int(portal.level) == 3:
+			if portal.get("charges") != -1: return {}
+			portal.level = 4
+	for offer in migrated.offers:
+		if not offer is Dictionary: return {}
+		if not offer.has("id"): continue
+		if not _definitions.has(offer.id) or not Checkpoint.integer(offer.get("upgrade_level"), 1, 3 if offer.id == PORTAL else int(_definitions[offer.id].max_level)): return {}
+		var target: int = int(offer.upgrade_level)
+		var base: int = [5, 6, 11][target-1] if offer.id == PORTAL else _definitions[offer.id].price_for_level(target)
+		@warning_ignore("integer_division")
+		var old_price: int = (base * (100 + 4 * int(migrated.completed_round)) + 99) / 100
+		if offer.get("base_price") != base or offer.get("price") != old_price: return {}
+		# An unbought old unlimited offer becomes the new third upgrade. Already
+		# purchased unlimited ownership remains level four without charging again.
+		if offer.id == PORTAL and target == 3 and offer.get("purchased", false): target = 4
+		base = _definitions[offer.id].price_for_level(target)
+		offer.upgrade_level = target
+		offer.base_price = base
+		offer.price = Prices.for_round(base, int(migrated.completed_round)+1)
+	migrated.shop_version = 2
+	return migrated
 
 
 func owned_snapshot() -> Array[Dictionary]:
@@ -607,12 +640,12 @@ func absorb_collision(kind: String) -> Dictionary:
 
 func portal_available() -> bool:
 	var state: Dictionary = _owned.get(PORTAL, {})
-	return int(state.get("level", 0)) >= 3 or int(state.get("charges", 0)) > 0
+	return int(state.get("level", 0)) >= 4 or int(state.get("charges", 0)) > 0
 
 
 func use_portal() -> bool:
 	if _busy or _checking_requirement or not portal_available(): return false
-	return true if int(_owned[PORTAL].level) == 3 else consume_charge(PORTAL)
+	return true if int(_owned[PORTAL].level) == 4 else consume_charge(PORTAL)
 
 
 func advance_gameplay(seconds: float) -> bool:
@@ -795,7 +828,7 @@ func ability_snapshot() -> Dictionary:
 		"shield_recharge_duration": SHIELD_RECHARGE_SECONDS, "shield_grace": _shield_grace,
 		"portal_level": int(portal.get("level", 0)),
 		"portal_charges": maxi(0, int(portal.get("charges", 0))),
-		"portal_unlimited": int(portal.get("level", 0)) >= 3,
+		"portal_unlimited": int(portal.get("level", 0)) >= 4,
 		"luck_level": int(_owned.get(LUCK, {}).get("level", 0)),
 		"burrow_level": burrow_level(),
 		"magnet_level": int(_owned.get(MAGNET, {}).get("level", 0)),

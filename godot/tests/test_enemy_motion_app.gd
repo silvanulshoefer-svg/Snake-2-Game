@@ -289,6 +289,9 @@ func test_classic_returns_to_the_existing_snake_interpolation() -> void:
 
 
 func _next_round(app) -> void:
+	# Timing/input of the entry lock is covered separately by BAL-01.
+	app._shop_unlock_at_usec = 0
+	app.menus.update_shop_context(app.context())
 	app.activate("next_round")
 	await _tree.create_timer(0.18).timeout
 	await _settle()

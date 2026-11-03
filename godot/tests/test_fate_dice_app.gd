@@ -43,7 +43,7 @@ func run(scene_tree: SceneTree) -> Dictionary:
 	app.power_up_manager.register_definition(load("res://resources/powerups/fate_dice.tres"))
 	app.activate("test_round:1"); app.round_manager.wallet.balance = 300
 	app.advance(20); await settle()
-	check(app.screen == "shop" and not app.menus.shop_view.reroll_button.visible, "initial shop no dice button")
+	check(app.screen == "shop" and app.menus.shop_view.reroll_button.visible, "initial shop standard free button")
 	await capture("dice_offer")
 	await click(app.menus.shop_view.cards[0].buy_button)
 	check(app.power_up_manager.ability_level("fate_dice") == 1 and app.menus.shop_view.reroll_button.visible, "actual purchase reveals button")

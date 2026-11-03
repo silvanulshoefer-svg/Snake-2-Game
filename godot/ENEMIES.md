@@ -1,5 +1,7 @@
 # Gegner – aktueller Stand 27.10.2026
 
+**Balance03.11.2026:** Normale Bewegung zentral10 %, Bosskörper und Projektile5 % langsamer. Verfolger nun2×2 und diagonal, Extrem3×3. Frühere Schrittzeiten unten gelten vor diesem zentralen Faktor. Warnzeiten/Muster unverändert; [Details](SHOP_BALANCE.md). Die frühere4×2-Spawnfalle unten ist historisch und mit der Quadratgrundform entfallen.
+
 **Schild-/Portalintegration (PU-01 bis PU-04,30.10.2026):** Tödliche Körper-/Angriffsflächen bleiben unverändert. Der Controller kann einen Treffer durch den gekauften Schild abfangen; ein Wandportal prüft das Ziel weiterhin auf diese Gefahren. Director und beide Boss-Ticks erhalten nur einen optionalen Schutzkontaktparameter, damit bereits abgefangener Kontakt nicht die restliche Gegner-/Bosszeit vorzeitig abbricht. Ohne Schild bleibt der Standardpfad erhalten; Phasen, Angriffe, Warnzeiten, KI und Balancewerte bleiben gleich. Details und Kollisionspriorität in [SHOP.md](SHOP.md), Nachweise in [TESTING.md](TESTING.md).
 
 **Nutzerfreigabe28.10.2026:** Allgemeine Prüfung/Zufriedenheit mit beiden Bossen einschliesslich Wurmreparatur durch «commit push and merge» gemäss AGENTS bestätigt (BOSS-04/HYDRA-04/WORM-03, Veröffentlichung GIT-09). Keine konkreten Personen/Geräte/Dauer/Einzelmethoden mitgeteilt. Die nachfolgenden damaligen offenen Abnahmestände bleiben als Verlauf erhalten.
@@ -18,7 +20,7 @@ Allgemeine Nutzerfreigabe des aktuellen Stands einschliesslich Runden 17–19 am
 |---|---|---|---|
 | 1 | Stachelmine | 2×2 | Alle vier Felder erhalten 1,1 s Spawnwarnung, sind danach 2,1 s tödlich. 0,35 s Pause vor neuer Standortwarnung. |
 | 2 | Wanderkäfer | 2×2 | Ein Schritt alle ca. 0,267 s, ohne visuelle Bewegungsvorschau. Kurve nach drei gelungenen Schritten; Randumkehr und vollständige interne Zielprüfung. |
-| 3 | Verfolger | 4 lang, 2 breit | Horizontal 4×2, vertikal 2×4. Kopf, segmentierter Körper und Ende als eigene längliche Weltmotive. Ein Schritt alle ca. 0,567 s, weiterhin vorausschauende Verfolgung ohne sichtbare Zielvorschau. |
+| 3 | Verfolger | 2×2 | Acht Richtungen, volle Körperprüfung und keine blockierten diagonalen Ecken. Kardinal ca.0,630 s/Schritt, diagonal √2-mal so lange; keine Bewegungsvorschau. |
 | 4 | Zeitbombe | 2×2 | Drei Sekunden Countdown; Körper plus ein umlaufender Feldrand bilden im Inneren eine vollständig markierte 4×4-Fläche mit 16 Feldern. Genau diese Fläche explodiert 0,7 s; vorher ungefährlich. |
 | 5 | Apfeldieb | 1×1 | Ein Schritt alle 0,25 s, doppelt so schnell wie vorher. Bleibt harmlos; Diebstahl ersetzt nur Nahrung, ohne Guthaben/Punkte/Wachstum abzuziehen. |
 | 6 | Frostgeist | 1×1 | Schritte alle0,32 s ohne Bewegungsvorschau, Eisfelder0,25 s gelb vorgewarnt und3,2 s aktiv. Frost wirkt1,6 s und verzögert Richtungen, nicht das Bewegungstempo. |
@@ -50,7 +52,7 @@ Die Grösse bleibt ganzzahlig und wird für Spawn, Reservierung, Bewegungsplanun
 | 1×1 | 2×1 | Ein zusätzliches Feld; gilt auch für beschworene Kreaturen |
 | 2×2 | 3×2 | Ein zusätzliches Feld auf der Längsachse |
 | 3×2 | 4×2 | Ausrichtung folgt dem vorhandenen Richtungsmodell |
-| Verfolger 4×2 / 2×4 | 5×2 / 2×5 | Zehn Felder, starre Darstellung ohne Grösseninterpolation |
+| Verfolger2×2 | 3×3 | Neun Felder, starre kompakte Darstellung ohne Grösseninterpolation |
 | 3×3 | 4×3 | Vollständige grössere Fläche, keine Teilfelder |
 | Schatten-Schlange: fünf 1×1-Segmente | sechs 1×1-Segmente | Ein zusätzliches verbundenes Segment statt dickerer Einzelteile |
 | Maschinenwurm: sieben 3×3-Teile | acht 3×3-Teile | 63→72 Felder, rund 14,3 % mehr; Navigation berücksichtigt alle acht |

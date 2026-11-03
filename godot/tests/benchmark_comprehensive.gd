@@ -83,7 +83,7 @@ func _scenario(name: String) -> void:
 		"black_hole": powers={"black_hole":1}
 		"cosmic": powers={"cosmic_suction":1,"apple_breeder":3}
 		"ghosts": powers={"snake_king":3,"doppelganger":3}
-		"passives","beat": powers={"sprint":3,"static_field":3,"apple_breeder":3,"fire_tail":3,"snake_king":3,"black_hole":1,"cosmic_suction":1,"shield":3,"apple_magnet":3,"wall_portal":3,"rewind":3,"phoenix":3,"burrow":4}
+		"passives","beat": powers={"sprint":3,"static_field":3,"apple_breeder":3,"fire_tail":3,"snake_king":3,"black_hole":1,"cosmic_suction":1,"shield":3,"apple_magnet":3,"wall_portal":4,"rewind":3,"phoenix":3,"burrow":4}
 	for id: String in powers: app.activate("sandbox:level:%s:%d"%[id,int(powers[id])])
 	var round_number: int=10 if name=="boss10" else 20 if name=="boss20" else 18 if name=="gravity" else 2
 	app.activate("sandbox:round:%d"%round_number)

@@ -27,7 +27,7 @@ func run() -> Dictionary:
 	var m = fixture()
 	var w = wallet(200)
 	m.open_shop(8,w)
-	check(not m.shop_snapshot().reroll.visible and not m.reroll(session(m)).success, "no reroll without ownership")
+	check(m.shop_snapshot().reroll.visible and m.shop_snapshot().reroll.can_reroll, "standard free reroll visible without ownership")
 	check(m.shop_snapshot().offers[0].price == Prices.for_round(10,9), "round-scaled initial price")
 	check(m.purchase(session(m),0).ok and m.ability_level(Manager.FATE_DICE) == 1, "purchase level1")
 	check(m.shop_snapshot().reroll.can_reroll and m.shop_snapshot().reroll.cost == 0, "immediately unlock free reroll after purchase")
@@ -109,5 +109,5 @@ func run() -> Dictionary:
 		m.close_shop(session(m)); m.open_sandbox_shop(4,30)
 		check(m.shop_snapshot().reroll.cost == 0, "sandbox visit resets free")
 		m.reset_run()
-		check(not m.shop_snapshot().reroll.visible and not m.shop_snapshot().active, "reset clears dice session")
+		check(not m.shop_snapshot().reroll.can_reroll and not m.shop_snapshot().active, "reset clears dice session")
 	return {"passed": passed, "failures": failures}

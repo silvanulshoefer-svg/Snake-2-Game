@@ -93,7 +93,7 @@ func run(scene_tree: SceneTree) -> Dictionary:
 	saved = value.run_checkpoint.load_checkpoint()
 	check(saved.balance == 247-int(shop.offers[0].price) and saved.shop.offers[0].purchased, "purchase and quoted card saved")
 	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(path)
-	value._leave_shop(); await tree.create_timer(0.25).timeout; await settle()
+	value._shop_unlock_at_usec = 0; value.menus.update_shop_context(value.context()); value._leave_shop(); await tree.create_timer(0.25).timeout; await settle()
 	check(value.screen == "playing" and value.round_manager.round_number == 6, "checkpoint does not skip next round")
 	check(FileAccess.get_file_as_bytes(path) == bytes, "leaving shop preserves exact checkpoint")
 	value.round_manager.wallet.balance = 1; value.rules.score = 777
@@ -124,7 +124,7 @@ func run(scene_tree: SceneTree) -> Dictionary:
 	value._main_menu(); value._start_round(); value._save_shop_checkpoint()
 	check(FileAccess.get_file_as_bytes(path) == bytes, "classic cannot overwrite normal run")
 	value._main_menu(); value.activate("continue_run")
-	value._leave_shop(); await tree.create_timer(0.25).timeout; await settle()
+	value._shop_unlock_at_usec = 0; value.menus.update_shop_context(value.context()); value._leave_shop(); await tree.create_timer(0.25).timeout; await settle()
 	value.power_up_manager._owned.erase(Manager.PHOENIX)
 	value.power_up_manager._owned.erase(Manager.UNSTOPPABLE)
 	value.power_up_manager._owned.erase(Manager.COSMIC)
@@ -133,7 +133,7 @@ func run(scene_tree: SceneTree) -> Dictionary:
 	value._main_menu(); check(value._checkpoint_preview.is_empty(), "death has no continuation")
 	# A normal victory clears the same checkpoint before the finale animation.
 	value.run_checkpoint.save(saved); value._main_menu(); value.activate("continue_run")
-	value._leave_shop(); await tree.create_timer(0.25).timeout; await settle()
+	value._shop_unlock_at_usec = 0; value.menus.update_shop_context(value.context()); value._leave_shop(); await tree.create_timer(0.25).timeout; await settle()
 	value.round_manager.start_test_round(20); value._start_roguelike_round(); value._begin_boss_fight()
 	value.round_manager.advance_time(100); value._finish_timed_round()
 	check(not FileAccess.file_exists(path) and value.round_manager.state == value.round_manager.State.VICTORY, "round20 victory clears before final animation")

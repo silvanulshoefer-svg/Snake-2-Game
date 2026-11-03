@@ -148,7 +148,7 @@ func test_number_bindings_echo_pause_menu_and_shift(tree: SceneTree) -> void:
 
 
 func _state() -> Dictionary:
-	var result := {"slots": [], "phoenix": {"level": 3, "charges": 1, "max_charges": 2}, "shield_level": 3, "shield_charges": 1, "portal_level": 3, "portal_unlimited": true, "burrow_level": 4, "burrow_active": true, "burrow_remaining_seconds": 3.2, "burrow_remaining_uses": 2, "burrow_max_uses": 3}
+	var result := {"slots": [], "phoenix": {"level": 3, "charges": 1, "max_charges": 2}, "shield_level": 3, "shield_charges": 1, "portal_level": 4, "portal_unlimited": true, "burrow_level": 4, "burrow_active": true, "burrow_remaining_seconds": 3.2, "burrow_remaining_uses": 2, "burrow_max_uses": 3}
 	for id in Catalog.slot_ids(): result.slots.append({"id": id, "level": 3 if not id.is_empty() else 0, "rarity": "rare" if result.slots.size() < 2 else "epic" if result.slots.size() < 4 else "legendary", "charges": 1, "max_charges": 2, "active": false})
 	return result
 

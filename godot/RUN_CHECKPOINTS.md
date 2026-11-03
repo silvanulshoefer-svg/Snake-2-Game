@@ -1,5 +1,7 @@
 # Roguelike-Checkpoints
 
+**Kompatibilität03.11.2026:** Die Checkpointhülle bleibt Version1. Der Shopblock verwendet nun `shop_version: 2`; alte unbegrenzte Portalstufe3 wird4, alte Zitate werden validiert und neu bepreist. Der Standard-Gratisreroll verwendet weiterhin `rerolls_used`, einschliesslich verbrauchter Verwendungen ohne Würfel. Fortsetzen sperrt den Rundenstart erneut0,5 s. [Migration im Detail](SHOP_BALANCE.md).
+
 Seit dem Auftrag vom 02.11.2026 bleibt der zuletzt erreichte normale Roguelike-Shop erhalten. Nach beispielsweise Runde5 wird der Shop vor Runde6 gespeichert. Wird Runde6 unterbrochen, öffnet **Run fortsetzen – Runde 6** wieder diesen Shop; Runde6 muss erneut gespielt werden.
 
 ## Bedienung

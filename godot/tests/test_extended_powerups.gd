@@ -49,7 +49,7 @@ func shop_upgrades() -> void:
 		for level in range(1,maximum+1):
 			var shop: Dictionary = m.open_shop(level,wallet)
 			var offer: Dictionary = shop.offers[0]
-			expect(offer.price==ceili(offer.base_price*(1+0.04*level)),"upcoming round quote")
+			expect(offer.price==ceili(offer.base_price*(1+0.04*level)*0.85-0.0000001),"upcoming round quote")
 			expect(m.purchase(shop.session_id,0).ok and m.ability_level(id)==level,"actual upgrade")
 			m.close_shop(m.shop_snapshot().session_id)
 		var next: Dictionary = m.open_shop(maximum+1,wallet)

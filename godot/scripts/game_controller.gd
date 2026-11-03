@@ -112,6 +112,9 @@ var _checkpoint_error: String = ""
 var _checkpoint_enabled_run: bool = false
 var _new_run_confirmation_pending: bool = false
 var _round_initial_extra: int = 0
+const SHOP_ENTRY_LOCK_SECONDS: float = 0.5
+var _shop_unlock_at_usec: int = 0
+var _shop_lock_presented: bool = false
 var _shop_closing: bool = false
 var _shop_exit_session: int = -1
 var audio_manager
@@ -338,6 +341,7 @@ func context(include_details: bool = true) -> Dictionary:
 		data["unlimited_balance"] = true
 	if _uses_round_gameplay():
 		if include_details: data["shop"] = power_up_manager.shop_snapshot()
+		data["shop_entry_locked"] = _shop_entry_locked()
 		data["abilities"] = _ability_snapshot(not include_details)
 	if _is_boss_round():
 		var boss_phase: int = 1 if round_manager.remaining_seconds > 40.0 else (2 if round_manager.remaining_seconds > 20.0 else 3)
@@ -377,6 +381,9 @@ func _refresh_ui() -> void:
 
 func _open_screen(next: String, preserve_motion: bool = false) -> void:
 	var previous_screen: String = screen
+	if next == "shop" and previous_screen != "shop":
+		_shop_unlock_at_usec = Time.get_ticks_usec() + int(SHOP_ENTRY_LOCK_SECONDS * 1000000.0)
+		_shop_lock_presented = true
 	if next != "playing": _hold_sprint(false)
 	if next not in ["playing", "pause", "sandbox_menu", "audio"]:
 		_cancel_apple_flight()
@@ -565,7 +572,12 @@ func _reroll_shop(session_id: int) -> void:
 	menus.update_shop_context(context())
 
 
+func _shop_entry_locked() -> bool:
+	return Time.get_ticks_usec() < _shop_unlock_at_usec
+
+
 func _leave_shop() -> void:
+	if _shop_entry_locked(): return
 	if screen == "shop" and sandbox.active and not _shop_closing:
 		power_up_manager.close_shop(int(power_up_manager.shop_snapshot().session_id))
 		_open_screen("sandbox_menu", true)
@@ -1596,6 +1608,9 @@ func _on_death_finished() -> void:
 	_open_screen("sandbox_death" if sandbox.active else "game_over")
 
 func _process(delta: float) -> void:
+	if screen == "shop" and _shop_lock_presented and not _shop_entry_locked():
+		_shop_lock_presented = false
+		menus.update_shop_context(context())
 	var presented_before: int = _enemy_presentation_serial
 	if automatic_ticks:
 		advance(0.0 if _ignore_frame_time else delta)

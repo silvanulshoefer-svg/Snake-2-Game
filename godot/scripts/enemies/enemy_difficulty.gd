@@ -1,15 +1,20 @@
 extends RefCounted
-## Extreme-only parameters. Ordinary balance constants remain immutable.
+## Shared movement balance applied once, followed by the existing difficulty profile.
+const NORMAL_SPEED: float = 0.90
+const PROJECTILE_SPEED: float = 0.95
+const BOSS_SPEED: float = 0.95
 const NORMAL_MOVEMENT: float = 1.30
 const PROJECTILES: float = 1.20
 const BOSS_MOVEMENT: float = 1.20
 const ATTACKS: float = 1.15
 
 static func movement(seconds: float, extreme: bool, boss: bool = false) -> float:
-	return seconds / (BOSS_MOVEMENT if boss else NORMAL_MOVEMENT) if extreme else seconds
+	var speed: float = BOSS_SPEED if boss else NORMAL_SPEED
+	if extreme: speed *= BOSS_MOVEMENT if boss else NORMAL_MOVEMENT
+	return seconds / speed
 
 static func projectile(seconds: float, extreme: bool) -> float:
-	return seconds / PROJECTILES if extreme else seconds
+	return seconds / (PROJECTILE_SPEED * (PROJECTILES if extreme else 1.0))
 
 static func attack(seconds: float, extreme: bool) -> float:
 	return seconds / ATTACKS if extreme else seconds

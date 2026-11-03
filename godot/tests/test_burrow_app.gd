@@ -548,7 +548,7 @@ func test_surface_fields_cannot_reapply_status_underground() -> void:
 func test_all_round_charges_exhaust_and_refill_on_next_round() -> void:
 	for level in range(1, 5):
 		var app = await _new_app()
-		_level(app, "wall_portal", 3)
+		_level(app, "wall_portal", 4)
 		_level(app, "burrow", level)
 		var uses: int = 2 if level < 3 else 3
 		for use in range(uses):
@@ -636,19 +636,19 @@ func test_actual_shop_freezes_dynamic_price_and_debits_it_once() -> void:
 	var manager_script = load("res://scripts/powerups/power_up_manager.gd")
 	app.power_up_manager = manager_script.new(612)
 	app.power_up_manager.register_definition(load("res://resources/powerups/burrow.tres"))
-	for index in range(16): app.round_manager.wallet.collect_apple()
+	for index in range(14): app.round_manager.wallet.collect_apple()
 	_deadline(app)
 	var shop: Dictionary = app.context().shop
 	var offer: Dictionary = shop.offers[0]
-	_expect(offer.id == "burrow" and offer.price == 16 and offer.can_buy, "the real shop for round 15 rounds base ten times 1.56 up to sixteen")
+	_expect(offer.id == "burrow" and offer.price == 14 and offer.can_buy, "the real shop for round 15 rounds base ten times 1.56 with85-percent pricing up to fourteen")
 	var card = app.menus.shop_view.cards[0]
 	_expect(card.offer.price == offer.price and card._slot_label.text.contains("STUFE"), "the native card shows the exact frozen next-level offer")
 	app.advance(100.0)
 	app._refresh_ui()
-	_expect(app.context().shop.offers[0].price == 16, "waiting and refreshing cannot increase a price inside an open shop")
+	_expect(app.context().shop.offers[0].price == 14, "waiting and refreshing cannot increase a price inside an open shop")
 	app.activate("shop_buy:%d:0" % shop.session_id)
 	app.activate("shop_buy:%d:0" % shop.session_id)
-	_expect(app.round_manager.wallet.balance == 0 and app.round_manager.wallet.total_collected == 16, "displayed sixteen is debited once through the existing wallet")
+	_expect(app.round_manager.wallet.balance == 0 and app.round_manager.wallet.total_collected == 14, "displayed fourteen is debited once through the existing wallet")
 	_expect(app.power_up_manager.owned_snapshot()[0].level == 1 and app.context().shop.offers[0].upgrade_level == 2 and not app.context().shop.offers[0].purchased, "the four-level epic resource uses the existing successful-purchase path")
 	await _dispose(app)
 

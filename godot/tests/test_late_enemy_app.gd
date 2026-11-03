@@ -300,7 +300,13 @@ func test_shadow_apple_is_replaced_without_player_credit_or_double_theft() -> vo
 	# so the new apple cannot coincidentally appear in the player's same-step
 	# destination and legitimately award a separate normal pickup.
 	app.rules._random.seed = 0
-	app.advance(app.step_seconds())
+	# Respect Main's hitch cap: advance real controller-sized slices until the
+	# newly slower enemy deadline, rather than assuming one player step suffices.
+	var wait_left: float = actor._step_seconds + 0.005
+	while wait_left > 0.0 and actor.segments[0] != Vector2i(7, 4):
+		var slice: float = minf(0.005, wait_left)
+		app.advance(slice)
+		wait_left -= slice
 	_expect(actor.segments.size() == 6 and actor.segments[0] == Vector2i(7, 4), "The real controller must let the enemy Snake eat and grow one segment.")
 	_expect(app.rules.food != Vector2i(7, 4) and not actor.segments.has(app.rules.food), "The stolen apple is replaced on a free cell outside the enemy's complete body.")
 	_expect(app.rules.score == 0 and app.rules.snake.cells.size() == 3 and app.round_manager.round_apples == 0 and app.round_manager.wallet.balance == 0, "Enemy apples cannot award player score, growth, apple count or wallet balance.")
@@ -393,6 +399,9 @@ func test_tail_shrink_is_bounded_and_preserves_core_queue_and_score() -> void:
 
 
 func _next_round(app) -> void:
+	# Timing/input of the entry lock is covered separately by BAL-01.
+	app._shop_unlock_at_usec = 0
+	app.menus.update_shop_context(app.context())
 	app.activate("next_round")
 	await _tree.create_timer(0.18).timeout
 	await _settle()

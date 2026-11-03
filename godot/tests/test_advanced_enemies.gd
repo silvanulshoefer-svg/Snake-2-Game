@@ -518,7 +518,7 @@ func test_spider_one_drop_covers_a_connected_four_cell_patch() -> void:
 	actor.phase = "active"
 	actor.phase_left = Balance.SPIDER_STEP_SECONDS
 	for step_index in range(Balance.WEB_DROP_STEPS):
-		actor.advance_time(Balance.SPIDER_STEP_SECONDS,rules)
+		actor.advance_time(actor.movement_seconds(Balance.SPIDER_STEP_SECONDS),rules)
 	var fields: Array = actor.effects.duplicate(true)
 	_expect(fields.size() == 4, "A drop from the 2 by 2 spider must create four actual raster fields.")
 	var connected: Array[Vector2i] = []
