@@ -57,6 +57,9 @@ var _alpha: float = 1.0
 var _heading_from: float = 0.0
 var _heading_to: float = 0.0
 var _animations_paused: bool = false
+var _rhythm_pulse: float = 0.0
+var _rhythm_downbeat: float = 0.0
+const RHYTHM_WORLD_STRENGTH := {"classic": 1.0, "garden": 0.65, "starlight": 0.55, "paper": 0.8, "dusk": 1.0, "lagoon": 0.55}
 var animation_speed: float = 1.0:
 	set(value):
 		animation_speed = clampf(value, 0.25, 2.0) if is_finite(value) else 1.0
@@ -292,6 +295,26 @@ func set_animations_paused(paused: bool) -> void:
 	_update_tween_pause()
 
 
+func set_rhythm_state(state: Dictionary) -> void:
+	# A central audio-position snapshot is the only musical clock. Paused
+	# artwork retains its last pulse; resuming samples the current audio beat.
+	if not bool(state.get("active", false)):
+		_rhythm_pulse = 0.0
+		_rhythm_downbeat = 0.0
+	elif not _animations_paused:
+		var pulse: float = float(state.get("pulse", 0.0))
+		var downbeat: float = float(state.get("downbeat", 0.0))
+		_rhythm_pulse = clampf(pulse, 0.0, 1.0) if is_finite(pulse) else 0.0
+		_rhythm_downbeat = clampf(downbeat, 0.0, 1.0) if is_finite(downbeat) else 0.0
+	if visible and not _animations_paused: queue_redraw()
+
+
+func rhythm_accent() -> Vector2:
+	if not skin_effects_enabled: return Vector2.ZERO
+	var strength: float = float(RHYTHM_WORLD_STRENGTH.get(background_id, 0.7))
+	return Vector2(_rhythm_pulse, _rhythm_downbeat) * strength
+
+
 func _update_tween_pause() -> void:
 	for animation in [_eat_tween, _death_tween]:
 		if animation != null and animation.is_valid():
@@ -418,6 +441,7 @@ func _draw() -> void:
 	_draw_positions_cache = visual_positions()
 	_draw_path_valid = false
 	_drawing_geometry = true
+	var rhythm: Vector2 = rhythm_accent()
 	BurrowArt.draw_holes(self, _burrow_state, background_id, _ability_seconds)
 	ActiveArt.draw_underlay(self, _new_ability_state, _ability_seconds)
 	if _food.x >= 0 and _food.y >= 0:
@@ -432,12 +456,12 @@ func _draw() -> void:
 		var glow_paths: Array[PackedVector2Array] = []
 		if _has_portal_history(): glow_paths.assign(portal_paths())
 		else: glow_paths.append(visual_path())
-		GalacticArt.body(self, glow_paths, true, _ability_seconds)
+		GalacticArt.body(self, glow_paths, true, _ability_seconds, rhythm)
 	_draw_snake()
 	var extended_state: Dictionary = _ability_state.get("extended", {})
 	var points: PackedVector2Array = visual_positions()
 	if not points.is_empty():
-		preload("res://scripts/presentation/extended_ability_art.gd").draw(self, extended_state, points[0], visual_path(), _ability_seconds, _new_ability_events)
+		preload("res://scripts/presentation/extended_ability_art.gd").draw(self, extended_state, points[0], visual_path(), _ability_seconds, _new_ability_events, rhythm)
 	var head_positions: PackedVector2Array = visual_positions()
 	if not head_positions.is_empty():
 		if not _burrow_depths.is_empty():
@@ -447,9 +471,9 @@ func _draw() -> void:
 			shown_abilities = _ability_state.duplicate()
 			shown_abilities.shield_charges = 0
 			shown_abilities.shield_grace = 0.0
-		AbilityArt.draw(self, head_positions[0], shown_abilities, _ability_events, _ability_seconds)
+		AbilityArt.draw(self, head_positions[0], shown_abilities, _ability_events, _ability_seconds, rhythm)
 		ActiveArt.draw(self, head_positions[0], head_angle(), _new_ability_state, _new_ability_events, _ability_seconds)
-		GalacticArt.head(self, head_positions[0], bool(_ability_state.get("cosmic_suction", false)), _apple_flight, _new_ability_events, _ability_seconds)
+		GalacticArt.head(self, head_positions[0], bool(_ability_state.get("cosmic_suction", false)), _apple_flight, _new_ability_events, _ability_seconds, rhythm)
 		if bool(_apple_flight.get("active", false)):
 			var apple: Vector2 = _apple_flight.position
 			AppleArt.magnet(self, apple, head_positions[0], CELL_SIZE, _ability_seconds)
@@ -497,6 +521,21 @@ func visual_positions(alpha: float = -1.0) -> PackedVector2Array:
 		else:
 			positions.append(target)
 	return positions
+
+
+func visual_head_position() -> Vector2:
+	# The magnet needs one point, even when the body contains hundreds of cells.
+	if _drawing_geometry and not _draw_positions_cache.is_empty(): return _draw_positions_cache[0]
+	if _cells.is_empty(): return Vector2.INF
+	var target: Vector2 = _center(_cells[0])
+	if _current != _cells or _previous.is_empty(): return target
+	var old: Vector2 = _center(_previous[0])
+	var wrap: Vector2i = _wrap_direction(_previous[0],_cells[0])
+	if wrap == Vector2i.ZERO: return old.lerp(target,_alpha)
+	var point: Vector2 = old+Vector2(wrap)*CELL_SIZE*_alpha
+	point.x=BOARD_RECT.position.x+fposmod(point.x-BOARD_RECT.position.x,BOARD_RECT.size.x)
+	point.y=BOARD_RECT.position.y+fposmod(point.y-BOARD_RECT.position.y,BOARD_RECT.size.y)
+	return point
 
 
 func visual_path(alpha: float = -1.0) -> PackedVector2Array:

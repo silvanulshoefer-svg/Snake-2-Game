@@ -67,6 +67,10 @@ var background_id: String = "classic"
 var snake_color: Color = Color("47ca91")
 var background_animations: bool = true
 var skin_effects: bool = true
+var music_sync_effects: bool = true
+var _last_rhythm: Dictionary = {}
+var _enemy_presentation_serial: int = 0
+var _round_hud_abilities: Dictionary = {}
 var _color_preview_dirty: bool = false
 var _color_refresh_queued: bool = false
 var preferences_error: String = ""
@@ -114,6 +118,7 @@ var audio_manager
 var _audio_return_screen: String = "settings"
 var _death_audio_played: bool = false
 const AUDIO_WORLDS := {"classic": "cyber", "garden": "jungle", "starlight": "space", "paper": "retro", "dusk": "volcano", "lagoon": "underwater"}
+const RHYTHM_OFF := {"active": false}
 const AUDIO_EFFECTS := {"frost_wave": "frost", "time_slow": "slow", "shock_wave": "shock", "rewind": "rewind", "predator": "predator", "ghost_summon": "double", "phoenix": "phoenix", "shield": "shield", "portal": "portal", "apple_grow": "apple_breeder", "black_implode": "black_hole", "enemy_destroyed": "enemy_destroyed", "galactic_enemy": "enemy_destroyed", "galactic_boss": "boss_destroyed", "cosmic_collect": "cosmic"}
 
 var extended = preload("res://scripts/roguelike/extended_run_effects.gd").new()
@@ -158,6 +163,7 @@ func _ready() -> void:
 	snake_color = preferences.snake_color
 	background_animations = preferences.background_animations
 	skin_effects = preferences.skin_effects
+	music_sync_effects = preferences.music_sync_effects
 	selected_mode = preferences.game_mode
 	preferences_error = preferences.error_message
 	world_environment.set_animations_enabled(background_animations)
@@ -295,6 +301,7 @@ func context(include_details: bool = true) -> Dictionary:
 		"snake_color": snake_color,
 		"background_animations": background_animations,
 		"skin_effects": skin_effects,
+		"music_sync_effects": music_sync_effects,
 		"preferences_error": preferences_error,
 		"mode": mode,
 		"selected_mode": selected_mode,
@@ -387,7 +394,7 @@ func _open_screen(next: String, preserve_motion: bool = false) -> void:
 	board_view.set_animations_paused(screen not in ["playing", "dying"])
 	enemy_view.set_animations_paused(screen not in ["playing", "boss_intro", "boss_finish", "final_boss_finish", "dying"] or (sandbox.active and sandbox.enemies_paused))
 	menus.set_animations_paused(screen in ["pause", "sandbox_menu"])
-	world_environment.set_suspended(screen in ["pause", "game_over", "round_complete", "boss_finish", "final_boss_finish", "shop", "victory", "sandbox_menu", "sandbox_death", "sandbox_complete"])
+	world_environment.set_suspended(screen in ["pause", "game_over", "round_complete", "boss_finish", "final_boss_finish", "shop", "victory", "sandbox_menu", "sandbox_death", "sandbox_complete"] or (screen == "audio" and _audio_return_screen == "pause"))
 	if screen not in ["playing", "boss_intro", "boss_finish", "final_boss_finish", "pause", "sandbox_menu", "audio"]:
 		_clear_enemies()
 	_sync_audio_screen(previous_screen)
@@ -684,6 +691,12 @@ func activate(action: String) -> void:
 		"graphics":
 			if action == "settings":
 				_open_screen("settings")
+			elif action == "music_sync_effects":
+				music_sync_effects = not music_sync_effects
+				preferences.save_music_sync_effects(music_sync_effects)
+				preferences_error = preferences.error_message
+				_update_music_visuals()
+				_refresh_ui()
 			elif action.begins_with("display_mode:"):
 				display_manager.set_mode(action.trim_prefix("display_mode:"))
 			elif action.begins_with("resolution:"):
@@ -988,7 +1001,7 @@ func _advance_roguelike(seconds: float) -> void:
 		if not moved and not control_effects.movement_stopped() and not movement_history.rewinding:
 			slice = minf(slice, maxf(0.0, movement_step_seconds() - elapsed))
 		if enemy_director.enemy != null and (not sandbox.active or not sandbox.enemies_paused):
-			slice = minf(slice, maxf(0.000000001, float(enemy_director.snapshot()["phase_left"])))
+			slice = minf(slice, maxf(0.000000001, enemy_director.next_update_boundary()))
 		if frost_remaining > 0.0:
 			slice = minf(slice, frost_remaining)
 		if web_remaining > 0.0:
@@ -1332,6 +1345,9 @@ func _present_power_ups() -> void:
 		state["ghost"] = ghost_snake.snapshot()
 		state["rewind_active"] = movement_history.rewinding
 		state["rewind_trails"] = _rewind_trails.duplicate(true)
+	# Active artwork does not consume extended flames/apples/decoys. The
+	# passive view already owns that detached snapshot through its shallow copy.
+	state.erase("extended")
 	board_view.set_new_ability_state(state)
 
 
@@ -1367,8 +1383,8 @@ func _try_claim_magnet_food() -> void:
 
 
 func _advance_magnet(seconds: float) -> void:
-	if screen == "playing" and rules.phase == RulesScript.Phase.RUNNING:
-		for apple in extended.advance_extra_apples(seconds, power_up_manager, rules, board_view.visual_positions()[0], burrow.active or movement_history.rewinding):
+	if screen == "playing" and rules.phase == RulesScript.Phase.RUNNING and (not rules.extra_food.is_empty() or not extended.flights.is_empty()):
+		for apple in extended.advance_extra_apples(seconds, power_up_manager, rules, board_view.visual_head_position(), burrow.active or movement_history.rewinding):
 			_credit_real_apple(int(apple.value))
 			if screen != "playing": return
 			board_view.play_apple_collection(bool(apple.golden))
@@ -1378,7 +1394,7 @@ func _advance_magnet(seconds: float) -> void:
 	_try_claim_magnet_food()
 	if not apple_flight.active: return
 	apple_flight.cosmic = _cosmic()
-	var head: Vector2 = board_view.visual_positions()[0]
+	var head: Vector2 = board_view.visual_head_position()
 	var golden: bool = apple_flight.golden
 	if apple_flight.advance(seconds, head, Layout.CELL_SIZE, movement_step_seconds()):
 		var value: int = rules.collect_claimed_food(power_up_manager.COSMIC_MAX_LENGTH if _cosmic() else 0)
@@ -1497,6 +1513,7 @@ func _clear_enemies() -> void:
 		enemy_view.clear()
 
 func _present_enemies() -> void:
+	_enemy_presentation_serial += 1
 	if not is_instance_valid(enemy_view):
 		return
 	var finish_visible: bool = screen in ["boss_finish", "final_boss_finish"] or (screen == "pause" and _pause_return_screen in ["boss_finish", "final_boss_finish"])
@@ -1505,7 +1522,7 @@ func _present_enemies() -> void:
 		snapshot["finish_progress"] = 1.0 - _boss_finish_remaining / _boss_finish_seconds()
 		for actor in snapshot.get("actors", []):
 			actor["finish_progress"] = snapshot["finish_progress"]
-		enemy_view.present(snapshot, background_id)
+		enemy_view.present(snapshot, background_id, true)
 	elif _uses_round_gameplay() and screen in ["playing", "boss_intro", "pause", "sandbox_menu"]:
 		var snapshot: Dictionary = enemy_director.snapshot()
 		# Public phase_left is the earliest attack/field boundary. Presentation
@@ -1517,7 +1534,7 @@ func _present_enemies() -> void:
 			snapshot["intro_progress"] = 1.0 - boss_intro_remaining / _boss_intro_seconds()
 			for actor in snapshot.get("actors", []):
 				actor["intro_progress"] = snapshot["intro_progress"]
-		enemy_view.present(snapshot, background_id)
+		enemy_view.present(snapshot, background_id, true)
 	elif screen != "dying":
 		enemy_view.clear()
 
@@ -1564,9 +1581,11 @@ func _update_round_hud() -> void:
 	if _is_boss_round():
 		menus.update_round_hud(data)
 		return
-	var signature: String = "%s/%s/%s/%s/%s" % [data["round_number"], data["time_text"], data["round_apples"], data["balance"], str(data.get("abilities", {}))]
-	if signature != _round_hud_signature:
+	var signature: String = "%s/%s/%s/%s" % [data["round_number"], data["time_text"], data["round_apples"], data["balance"]]
+	var abilities: Dictionary = data.get("abilities", {})
+	if signature != _round_hud_signature or abilities != _round_hud_abilities:
 		_round_hud_signature = signature
+		_round_hud_abilities = abilities
 		menus.update_round_hud(data)
 
 func _on_death_finished() -> void:
@@ -1577,13 +1596,34 @@ func _on_death_finished() -> void:
 	_open_screen("sandbox_death" if sandbox.active else "game_over")
 
 func _process(delta: float) -> void:
+	var presented_before: int = _enemy_presentation_serial
 	if automatic_ticks:
 		advance(0.0 if _ignore_frame_time else delta)
 	_ignore_frame_time = false
+	_update_music_visuals()
 	var alpha: float = elapsed / movement_step_seconds() if screen in ["playing", "pause", "sandbox_menu"] and rules.phase != RulesScript.Phase.WON else 1.0
 	if movement_history.rewinding: _present_rewind()
 	else: board_view.present(rules, alpha)
-	_present_enemies()
+	if presented_before == _enemy_presentation_serial: _present_enemies()
+
+func _update_music_visuals() -> void:
+	if not is_instance_valid(audio_manager): return
+	# Pause holds the rendered pose. Resume samples the real music position anew;
+	# no visual clock accumulates an offset while the game is stopped.
+	if screen == "pause" or (screen == "audio" and _audio_return_screen == "pause"): return
+	var rhythm: Dictionary = audio_manager.rhythm_snapshot()
+	if not music_sync_effects:
+		rhythm["active"] = false
+		rhythm["pulse"] = 0.0
+		rhythm["downbeat"] = 0.0
+		rhythm["half_pulse"] = 0.0
+		rhythm["bass_pulse"] = 0.0
+	_last_rhythm = rhythm
+	board_view.set_rhythm_state(rhythm)
+	if is_instance_valid(enemy_view): enemy_view.set_rhythm_state(rhythm if skin_effects else RHYTHM_OFF)
+	# Covered/frozen world layers retain their pose; the shop has its own accent.
+	if not world_environment.suspended: world_environment.set_rhythm_state(rhythm)
+	menus.set_rhythm_state(rhythm)
 
 
 func _start_sandbox() -> void:

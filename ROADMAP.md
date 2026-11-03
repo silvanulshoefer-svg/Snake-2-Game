@@ -1,5 +1,14 @@
 # Roadmap – Snake
 
+## Beauftragt: umfassende Laufzeitoptimierung – 03.11.2026
+
+Nach den zusätzlichen Fähigkeiten und Beat-/Audioeffekten beauftragt der Nutzer eine erneute messgestützte Prüfung aller Systeme. Ziel sind weniger CPU-/Renderkosten, stabile Frametimes und begrenzte Ressourcen bei langen Schlangen, Gegnern, beiden Bossen und gleichzeitig aktiven Fähigkeiten. Grafik, Sounds, Gameplay, Balancing, Runformat und sämtliche Modi bleiben erhalten. OPT-01 bis OPT-04 technisch abgeschlossen: vollständige Regression4518/0, abschliessender Fokus2719/0, native248/0 und15 Lastszenarien mit identischen Modellen. Messwerte/Grenzen und verbleibende Renderkosten in godot/PERFORMANCE.md; OPT-05 hält die nicht isolierten Test-Shutdownreferenzen offen. Weiteres umfassendes Geometriebatching ist eine mögliche, noch nicht beschlossene Folgearbeit. Keine neuen Spielmechaniken oder Git-Veröffentlichung beschlossen.
+
+## Beschlossen: musikgebundene visuelle Akzente – 02.11.2026
+
+Ausdrücklicher Folgeauftrag: vorhandene Musik sowie Crunch/Kasse als Dateien erhalten, tatsächliche Audiowiedergabeposition mit bekannten BPM/Takt/Offsetdaten zentral für rein visuelle Akzente verwenden. Feuer, geeignete passive Effekte, Bossleuchten, sechs Welten, Menü und Shop rhythmisch/dezent gestalten; Pausen/Loops/Wechsel berücksichtigen und Grafiktoggle speichern. Crunch/Gold+3dB, gewöhnliche Menüauswahl/Bestätigung−6dB; Kasse und übrige wichtige Sounds unverändert. Keine Kopplung von Kollision/Tempo/Dauer/Eingaben/Belohnung an den Beat. SYNC-01 bis SYNC-03 am03.11.2026 technisch abgeschlossen: Gesamtsuite2701/0, finale Main-/Settings-/Weltnachprüfung90/0, native Wiedergabe über180s/alle zehn Loops und echte Main-/Sandbox-/Grafikbedienung geprüft; gepaarte native Lastproben mit identischen Modellen/fixen Nodes. SYNC-04 menschliche Rhythmus-/Gerätebeurteilung bleibt offen. Messwerte und Grenzen in godot/TESTING.md. Keine Git-Veröffentlichung beauftragt oder durchgeführt.
+
+
 ## Beschlossen: echte Biss-/Kassenaufnahmen – 02.11.2026
 
 Der Folgeauftrag ersetzt den als unnatürlich beurteilten synthetischen Crunch und die Kauf-/Upgrade-Akkorde durch bearbeitete echte CC0-Aufnahmen. Apfel von Anthousai/Freesound398756, Registrierkasse von Tompalompa/Freesound475915; kurze Schnitte0,24/0,27s und0,68s, keine Google-Snake-Originaldatei. Der bisherige Todessound, Musik und übrige Effekte bleiben erhalten. Quellen/Lizenz und selektive Wiedererzeugung dokumentieren, fehlende akustische Hörbeurteilung offen benennen. AUDIO-07 erfasst Umsetzung/Prüfung, AUDIO-05 konkrete menschliche Klangabnahme bleibt offen. Allgemeine Nutzerfreigabe und Git-Veröffentlichungsauftrag am02.11.2026 unter GIT-26.

@@ -37,6 +37,8 @@ var _content_rect := Rect2(32, 24, 672, 672)
 var _wallet_rect := Rect2()
 var _owned_rect := Rect2()
 var _close_tween: Tween
+var _rhythm_pulse: float = 0.0
+var _rhythm_downbeat: float = 0.0
 
 
 func _ready() -> void:
@@ -298,10 +300,17 @@ func _draw() -> void:
 		draw_rect(Rect2(0, factor * size.y, size.x, size.y / 23.0 + 1), tint)
 	var center: Vector2 = Vector2(size.x * 0.82, 115)
 	for index in range(4):
-		draw_arc(center, 90.0 + index * 38.0, 0.2, 4.3, 44, Color(_accent, 0.04), 1.0, true)
+		draw_arc(center, 90.0 + index * 38.0, 0.2, 4.3, 44, Color(_accent, 0.04 + _rhythm_pulse * 0.016 + _rhythm_downbeat * 0.01), 1.0, true)
 	var x: float = _content_rect.position.x
 	var y: float = _content_rect.position.y
 	draw_line(Vector2(x, y + 84), Vector2(x + _content_rect.size.x, y + 84), Color("293b51"), 1.0, true)
-	draw_line(Vector2(x, y + 84), Vector2(x + 112, y + 84), _accent, 2.0, true)
+	draw_line(Vector2(x, y + 84), Vector2(x + 112, y + 84), _accent.lerp(Color.WHITE, _rhythm_pulse * 0.08), 2.0, true)
 	draw_style_box(Design.box(Color("17273a"), 12, Color("6c5638")), _wallet_rect)
 	draw_style_box(Design.box(Color("101c2e"), 10, Color("293c54")), _owned_rect)
+
+
+func set_rhythm_state(state: Dictionary, enabled: bool = true) -> void:
+	var active: bool = enabled and bool(state.get("active", false))
+	_rhythm_pulse = clampf(float(state.get("pulse", 0.0)), 0.0, 1.0) if active else 0.0
+	_rhythm_downbeat = clampf(float(state.get("downbeat", 0.0)), 0.0, 1.0) if active else 0.0
+	queue_redraw()

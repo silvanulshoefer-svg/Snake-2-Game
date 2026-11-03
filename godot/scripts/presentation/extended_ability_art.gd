@@ -3,15 +3,20 @@ const Layout = preload("res://scripts/presentation/board_layout.gd")
 const Apple = preload("res://scripts/presentation/collectible_apple_art.gd")
 const CYAN := Color("65fff4")
 const GOLD := Color("ffd36b")
+static var _apple_template_vertices := PackedVector2Array()
+static var _apple_template_colors := PackedColorArray()
 
-static func draw(v, state: Dictionary, head: Vector2, path: PackedVector2Array, seconds: float, events: Array[Dictionary]) -> void:
+static func draw(v, state: Dictionary, head: Vector2, path: PackedVector2Array, seconds: float, events: Array[Dictionary], rhythm: Vector2 = Vector2.ZERO) -> void:
 	if state.is_empty(): return
+	var accent: float = clampf(rhythm.x * 0.72 + rhythm.y * 0.28, 0.0, 1.0)
+	var flames: Array = state.get("flames", [])
+	var fire: Vector2 = flame_accent(flames.size(), rhythm)
 	var flame_vertices := PackedVector2Array()
 	var flame_colors := PackedColorArray()
 	var radius: float = float(state.get("static_radius", 0)) * Layout.CELL_SIZE
 	if radius > 0:
-		v.draw_circle(head, radius, Color("539dff", 0.035), true, -1, true)
-		v.draw_arc(head, radius, 0, TAU, 64, Color("68aaff", 0.25), 1.4, true)
+		v.draw_circle(head, radius, Color("539dff", 0.035 + accent * 0.012), true, -1, true)
+		v.draw_arc(head, radius, 0, TAU, 64, Color("68aaff", 0.25 + accent * 0.11), 1.4 + accent * 0.25, true)
 	if bool(state.get("sprinting", false)):
 		if v._has_portal_history():
 			for part in v.portal_paths():
@@ -21,29 +26,35 @@ static func draw(v, state: Dictionary, head: Vector2, path: PackedVector2Array, 
 		for index in range(5):
 			var at: Vector2 = head + Vector2(-38 - index * 7, sin(seconds * 14 + index) * 24)
 			if Layout.BOARD_RECT.has_point(at): v.draw_line(at, at + Vector2(18, 0), Color(CYAN, 0.6), 1.5, true)
-	for flame in state.get("flames", []):
+	# The same three flame tips sway together. Calculate their trigonometry
+	# and tint once, preserving the original triangles and per-flame fading.
+	var tips: Array[Vector2] = []
+	if not flames.is_empty():
+		for index in range(3): tips.append(Vector2(index*6-6+sin(seconds*12+index)*3,(-9-4*sin(seconds*8+index))*fire.x))
+	var tip_tint: Color = Color("ffc66b").lerp(Color("fff2b6"),fire.y*0.25)
+	for flame in flames:
 		var at: Vector2 = Layout.cell_center(flame.cell)
 		var alpha: float = minf(1, float(flame.remaining) * 2)
 		for index in range(3):
 			var x: float = index * 6 - 6
-			var tip: Vector2 = at + Vector2(x + sin(seconds * 12 + index) * 3, -9 - 4 * sin(seconds * 8 + index))
+			var tip: Vector2 = at + tips[index]
 			flame_vertices.append_array(PackedVector2Array([at + Vector2(x-5, 6), tip, at+Vector2(x+5, 6)]))
-			flame_colors.append_array(PackedColorArray([Color("e74722",alpha*0.7),Color("ffc66b",alpha*0.8),Color("f57b2c",alpha*0.7)]))
+			flame_colors.append_array(PackedColorArray([Color("e74722",alpha*(0.7+fire.y*0.06)),Color(tip_tint,alpha*(0.8+fire.y*0.1)),Color("f57b2c",alpha*(0.7+fire.y*0.06))]))
 	# Extra ordinary apples share the exact circle/leaf geometry in one surface.
 	for apple in state.get("extra_food", []):
 		if not apple.claimed and not apple.golden: _append_apple(Layout.cell_center(apple.cell), flame_vertices, flame_colors)
 	for flight in state.get("extra_flights", []):
 		if not flight.golden: _append_apple(flight.position, flame_vertices, flame_colors)
 	if bool(state.get("black_hole", false)):
-		v.draw_circle(head, 26, Color("170d2f", 0.24), true, -1, true)
+		v.draw_circle(head, 26 + accent * 1.4, Color("170d2f", 0.24 + accent * 0.025), true, -1, true)
 		for index in range(3):
 			var points := PackedVector2Array()
 			for step in range(30):
 				var angle: float = seconds * 2 + index * TAU / 3 + step * 0.18
-				points.append(head + Vector2.from_angle(angle) * (8 + step * 0.8))
+				points.append(head + Vector2.from_angle(angle) * (8 + step * 0.8) * (1.0 + accent * 0.035))
 			var added: PackedVector2Array = _ribbon(points, 0.75, false)
 			flame_vertices.append_array(added)
-			for vertex in range(added.size()): flame_colors.append(Color(CYAN if index == 0 else Color("b082ff"), 0.5))
+			for vertex in range(added.size()): flame_colors.append(Color(CYAN if index == 0 else Color("b082ff"), 0.5 + accent * 0.08))
 	if not flame_vertices.is_empty():
 		# One colored triangle surface for all flames, rather than hundreds of draws.
 		var arrays: Array = []
@@ -86,6 +97,16 @@ static func draw(v, state: Dictionary, head: Vector2, path: PackedVector2Array, 
 			var tint: Color = Color("7dff96") if kind == "apple_grow" else Color("b082ff") if kind == "black_implode" else GOLD
 			v.draw_arc(at, 5 + 24 * (1-fraction if kind == "black_implode" else fraction), 0, TAU, 24, Color(tint, 1-fraction), 2, true)
 
+static func flame_accent(count: int, rhythm: Vector2) -> Vector2:
+	# One bounded intensity value for the entire existing flame surface. More
+	# flames soften the accent without removing/changing any hazard or lifetime.
+	var crowd: float = maxf(0.4, 1.0 / (1.0 + maxi(0, count - 24) * 0.018))
+	var pulse: float = clampf(rhythm.x, 0.0, 1.0)
+	var downbeat: float = clampf(rhythm.y, 0.0, 1.0)
+	return Vector2(1.0 + (pulse * 0.12 + downbeat * 0.06) * crowd,
+		(pulse * 0.7 + downbeat * 0.3) * crowd)
+
+
 static func _ribbon(path: PackedVector2Array, width: float = 14.5, taper: bool = true) -> PackedVector2Array:
 	var result := PackedVector2Array()
 	var count: int = mini(32, path.size())
@@ -103,6 +124,19 @@ static func _ribbon(path: PackedVector2Array, width: float = 14.5, taper: bool =
 	return result
 
 static func _append_apple(at: Vector2, vertices: PackedVector2Array, colors: PackedColorArray) -> void:
+	if _apple_template_vertices.is_empty(): _build_apple_template()
+	var start: int = vertices.size()
+	vertices.resize(start+_apple_template_vertices.size())
+	for index in range(_apple_template_vertices.size()): vertices[start+index]=at+_apple_template_vertices[index]
+	colors.append_array(_apple_template_colors)
+
+
+static func _build_apple_template() -> void:
+	# Exact existing tessellation/colour order, retained once rather than
+	# rebuilding all circles, trigonometry and little arrays per apple/frame.
+	var at := Vector2.ZERO
+	var vertices := PackedVector2Array()
+	var colors := PackedColorArray()
 	# Packed arrays are reference-counted; append updates the supplied buffers.
 	for entry in [[Vector2(-3,1),Color("ff7785")],[Vector2(3,1),Color("f8687d")]]:
 		for step in range(24):
@@ -112,3 +146,5 @@ static func _append_apple(at: Vector2, vertices: PackedVector2Array, colors: Pac
 		for point in part[0]:
 			vertices.append(at+point)
 			colors.append(part[1])
+	_apple_template_vertices=vertices
+	_apple_template_colors=colors

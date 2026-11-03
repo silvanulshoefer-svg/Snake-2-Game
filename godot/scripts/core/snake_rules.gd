@@ -126,10 +126,8 @@ func step(allow_turn: bool = true, abilities: Dictionary = {}) -> Dictionary:
 		next = Vector2i(posmod(next.x, board.columns), posmod(next.y, board.rows))
 	# Galactic self-contact wins before debug immortality, shield or revival.
 	if bool(abilities.get("lethal_self", false)):
-		var self_occupied: Array[Vector2i] = snake.cells.duplicate()
 		var would_grow: bool = _pending_growth > 0 or ((next == food and not food_in_flight or extra_at(next) >= 0) and not bool(abilities.get("underground", false)))
-		if not would_grow: self_occupied.pop_back()
-		if next in self_occupied:
+		if _body_contains(next,would_grow):
 			phase = Phase.GAME_OVER
 			clear_turns()
 			result["self_collision"] = true
@@ -157,17 +155,15 @@ func step(allow_turn: bool = true, abilities: Dictionary = {}) -> Dictionary:
 	var extra_index: int = extra_at(next) if not underground else -1
 	var eating: bool = (next == food and not food_in_flight or extra_index >= 0) and not underground
 	var growing: bool = eating or _pending_growth > 0
-	var occupied: Array[Vector2i] = snake.cells.duplicate()
-	if not growing:
-		occupied.pop_back()
+	var self_collision: bool = _body_contains(next,growing)
 	var protected_self: bool = (bool(abilities.get("self_protection", false)) and not underground) or bool(abilities.get("revival_protection", false))
-	if board.contains(next) and occupied.has(next) and protected_self:
+	if board.contains(next) and self_collision and protected_self:
 		# Reject the invalid step, never overlap body segments or shrink the snake.
 		# Restore a controllable pose and discard the now-invalid queued chain.
 		snake.direction = previous_direction
 		clear_turns()
 		return {"self_blocked": true, "portal_used": false}
-	if not board.contains(next) or occupied.has(next):
+	if not board.contains(next) or self_collision:
 		phase = Phase.GAME_OVER
 		clear_turns()
 		return result
@@ -192,9 +188,14 @@ func step(allow_turn: bool = true, abilities: Dictionary = {}) -> Dictionary:
 func _test_step_is_valid(next: Vector2i, underground: bool) -> bool:
 	if not board.contains(next): return false
 	var growing: bool = _pending_growth > 0 or (next == food and not food_in_flight and not underground)
-	var occupied: Array[Vector2i] = snake.cells.duplicate()
-	if not growing: occupied.pop_back()
-	return next not in occupied
+	return not _body_contains(next,growing)
+
+
+func _body_contains(at: Vector2i, growing: bool) -> bool:
+	# Native Array.find avoids a full temporary body copy. The first match
+	# also preserves collision behaviour for deliberately malformed test poses.
+	var index: int = snake.cells.find(at)
+	return index >= 0 and index < snake.cells.size()-(0 if growing else 1)
 
 
 func _safe_test_step(next: Vector2i, underground: bool) -> Dictionary:

@@ -5,13 +5,14 @@ const CYAN := Color("65fff4")
 const VIOLET := Color("b894ff")
 const MAX_SPARKS: int = 16
 
-static func body(v, paths: Array[PackedVector2Array], active: bool, seconds: float) -> void:
+static func body(v, paths: Array[PackedVector2Array], active: bool, seconds: float, rhythm: Vector2 = Vector2.ZERO) -> void:
 	if not active: return
+	var beat: float = clampf(rhythm.x * 0.65 + rhythm.y * 0.35, 0.0, 1.0)
 	var total: int = 0
 	for path in paths:
 		if path.size() < 2: continue
-		v.draw_polyline(path, Color(VIOLET, 0.11), 28.0, true)
-		v.draw_polyline(path, Color(CYAN, 0.13 + 0.025 * sin(seconds * 3.0)), 25.0, true)
+		v.draw_polyline(path, Color(VIOLET, 0.11 + beat * 0.015), 28.0, true)
+		v.draw_polyline(path, Color(CYAN, 0.13 + 0.025 * sin(seconds * 3.0) + beat * 0.025), 25.0, true)
 		var stride: int = maxi(1, ceili(float(path.size()) / MAX_SPARKS))
 		for index in range(0, path.size(), stride):
 			if total >= MAX_SPARKS: break
@@ -19,10 +20,11 @@ static func body(v, paths: Array[PackedVector2Array], active: bool, seconds: flo
 			var at: Vector2 = path[index] + Vector2.from_angle(seconds + index * 1.73) * 10.0
 			if Layout.BOARD_RECT.has_point(at): v.draw_circle(at, 1.5, Color(CYAN if index % 2 else VIOLET, 0.65), true, -1.0, true)
 
-static func head(v, at: Vector2, suction: bool, flight: Dictionary, events: Array[Dictionary], seconds: float) -> void:
+static func head(v, at: Vector2, suction: bool, flight: Dictionary, events: Array[Dictionary], seconds: float, rhythm: Vector2 = Vector2.ZERO) -> void:
 	if suction:
+		var beat: float = clampf(rhythm.x * 0.7 + rhythm.y * 0.3, 0.0, 1.0)
 		for ring in range(2):
-			v.draw_arc(at, 17.0 + ring * 4.0, seconds * 2 + ring * PI, seconds * 2 + ring * PI + 3.9, 24, Color(CYAN if ring == 0 else VIOLET, 0.48), 1.3, true)
+			v.draw_arc(at, 17.0 + ring * 4.0 + beat * 0.8, seconds * 2 + ring * PI, seconds * 2 + ring * PI + 3.9, 24, Color(CYAN if ring == 0 else VIOLET, 0.48 + beat * 0.08), 1.3 + beat * 0.15, true)
 	if bool(flight.get("active", false)) and bool(flight.get("cosmic", false)):
 		var apple: Vector2 = flight.position
 		var along: Vector2 = (at - apple).normalized()

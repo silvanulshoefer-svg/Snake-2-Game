@@ -46,6 +46,8 @@ var _updating_name: bool = false
 var _score_label: Label
 var _score_tween: Tween
 var _animations_paused: bool = false
+var _rhythm_pulse: float = 0.0
+var _rhythm_downbeat: float = 0.0
 var color_picker: ColorPickerButton
 var _color_label: Label
 var _custom_color_text: Label
@@ -103,6 +105,9 @@ func show_screen(screen: String, data: Dictionary) -> void:
 				break
 	_screen = screen
 	_data = data.duplicate(true)
+	if not bool(_data.get("music_sync_effects", true)) or not bool(_data.get("background_animations", true)):
+		_rhythm_pulse = 0.0
+		_rhythm_downbeat = 0.0
 	if not is_node_ready():
 		return
 	# Sandbox values change frequently. Preserve native fields, tab, scroll and
@@ -260,6 +265,18 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+func set_rhythm_state(state: Dictionary) -> void:
+	# Root passes the same playback-derived snapshot used by every world effect.
+	# No separate beat clock, tween, control rebuild or new nodes are required.
+	var enabled: bool = bool(_data.get("music_sync_effects", true)) and bool(_data.get("background_animations", true)) and bool(state.get("active", false))
+	_rhythm_pulse = clampf(float(state.get("pulse", 0.0)), 0.0, 1.0) if enabled else 0.0
+	_rhythm_downbeat = clampf(float(state.get("downbeat", 0.0)), 0.0, 1.0) if enabled else 0.0
+	if _screen == "shop" and is_instance_valid(shop_view):
+		shop_view.set_rhythm_state(state, enabled)
+	elif _screen in ["main", "highscores", "settings", "graphics", "audio", "skins", "modes"]:
+		queue_redraw()
+
+
 func _draw() -> void:
 	if _screen in ["main", "highscores", "settings", "graphics", "audio", "skins", "modes"]:
 		_draw_menu_backdrop()
@@ -305,9 +322,9 @@ func _draw_menu_backdrop() -> void:
 			_canvas_rect.size.x, _canvas_rect.size.y / 31.0 + 1.0), tint)
 	for index in range(5):
 		var radius: float = 165.0 + index * 48.0
-		draw_arc(Vector2(710, 225), radius, 1.5, 4.5, 40, Color(0.48, 0.62, 0.95, 0.045), 1.0, true)
+		draw_arc(Vector2(710, 225), radius, 1.5, 4.5, 40, Color(0.48, 0.62, 0.95, 0.045 + _rhythm_pulse * 0.018 + _rhythm_downbeat * 0.012), 1.0, true)
 	draw_line(Vector2(32, 79), Vector2(704, 79), Color("28394f"), 1.0, true)
-	draw_line(Vector2(32, 79), Vector2(118, 79), MINT, 2.0, true)
+	draw_line(Vector2(32, 79), Vector2(118, 79), MINT.lerp(Color.WHITE, _rhythm_pulse * 0.10), 2.0, true)
 	draw_line(Vector2(32, 674), Vector2(704, 674), Color("25354a"), 1.0, true)
 
 
@@ -861,6 +878,7 @@ func _shop_menu() -> void:
 	_content.add_child(shop_view)
 	shop_view.action_requested.connect(func(action: String) -> void: action_requested.emit(action))
 	update_shop_context(_data)
+	shop_view.set_rhythm_state({"active": _rhythm_pulse > 0.0, "pulse": _rhythm_pulse, "downbeat": _rhythm_downbeat}, bool(_data.get("music_sync_effects", true)) and bool(_data.get("background_animations", true)))
 	shop_view.play_entry()
 
 
@@ -1269,6 +1287,12 @@ func _graphics_menu() -> void:
 	for value in [true, false]:
 		var button: Button = _button(sync, "vsync:" + ("on" if value else "off"), "VSync " + ("Ein" if value else "Aus"), 44)
 		_selection_style(button, enabled == value)
+	var rhythm_enabled: bool = bool(_data.get("music_sync_effects", true))
+	var rhythm_button: Button = _button(sync, "music_sync_effects", "Musiksynchronisierte Effekte · " + ("Ein" if rhythm_enabled else "Aus"), 44)
+	rhythm_button.size_flags_stretch_ratio = 2.0
+	rhythm_button.add_theme_font_size_override("font_size", 13)
+	rhythm_button.tooltip_text = "Dezente Musikimpulse in Feuer, Licht und Effekten. Beeinflusst weder Spieltempo noch Kollisionen."
+	_selection_style(rhythm_button, rhythm_enabled)
 	var error: String = str(_data.get("display_error", ""))
 	_wrapped(error if not error.is_empty() else "VSync stimmt die Bildausgabe auf den Bildschirm ab. Fenstergrössen bleiben proportional.",
 		Rect2(34, 570, 668, 38), CORAL if not error.is_empty() else MUTED, 13)

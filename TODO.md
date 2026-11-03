@@ -1,5 +1,105 @@
 # Aufgaben und Checklisten – Snake
 
+## Git-Veröffentlichung – 03.11.2026
+
+### GIT-27 – Musik-Synchronisation und Laufzeitoptimierung veröffentlichen
+
+- **Beschreibung:** Vom Nutzer mit «commit push and merge» freigegebenen Stand committen, pushen und in main mergen; Codex führt die Git-Aktionen aus.
+- **Priorität / zuständige Person:** Hoch / Nicht zugeordnet.
+- **Status:** In Bearbeitung.
+- **Abschlusskriterien:** Featurecommit und PR gemergt, lokales main synchron und Git-Status sauber; Ergebnis dokumentiert.
+- **Tests / Probleme:** Vorhandene Nachweise übernommen: Gesamtsuite4518/0, finaler Fokus2719/0, nativer Lebensdauerlauf248/0 und Lastvergleich je61/0. Keine neuen umfangreichen Tests. OPT-05 Shutdownhinweise und spezifische menschliche Hör-/Langzeitprüfungen bleiben offen.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Umfassende Laufzeitoptimierung – 03.11.2026
+
+### OPT-01 – Profilieren und Ausgangsstand sichern
+
+- **Beschreibung:** Aktuellen Stand inklusive uncommittierter Beat-Arbeit sichern; fünfzehn Lastszenarien mit echten Main-/Audio-/Renderpfaden, festen Seeds und isolierten Testdateien messen. CPU-Teilkosten, Frametimes, Renderzeit, Speicher und Nodes erfassen.
+- **Priorität / zuständige Person:** Hoch / Nicht zugeordnet; Codex-Analyse/Messungen.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Messbarer Ausgangsstand, konkrete priorisierte Engpässe und dokumentierte Messgrenzen; bisherige Änderungen erhalten.
+- **Tests / Probleme:** Finales unmittelbar aufeinanderfolgendes Vorher-/Nachherpaar mit je61/0 über15 Fälle, identische Modelle/Zwischenverläufe. CPU-/Render-/Speicherdaten und Grenzen im Performancebericht/JSON;567 Eingangspfade gesichert.
+- **GitHub Issue:** Keiner verknüpft.
+
+### OPT-02 – Nachgewiesene Render- und UI-Kosten reduzieren
+
+- **Beschreibung:** Vermeidbare Snapshotkopien, wiederholte Darstellungsberechnungen und UI-Arbeit gezielt verringern; Qualität, Bewegung, Beat und Grafikeinstellungen erhalten.
+- **Priorität / zuständige Person:** Hoch / Nicht zugeordnet; Codex-Umsetzung.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Messbare Verbesserung, gleiche Geometrie/aktive Effekte, keine verzögerten Anzeigen; gezielte Regression erfolgreich.
+- **Tests / Probleme:** Gleiche Darstellung durch144/0 Geometrievergleiche, vorhandene Warn-/Bewegungs-/Beatprüfungen und native Bilder abgesichert. Warnbündelversuch mangels belegtem Zusatznutzen verworfen. Frischer Fokus2719/0 nach letzter reiner Hydra-Blattkorrektur.
+- **GitHub Issue:** Keiner verknüpft.
+
+### OPT-03 – Simulation, Fähigkeiten, Gegner und Ressourcen prüfen
+
+- **Beschreibung:** Bewegungs-/Kollisions-/Status-/Angriffsgrenzen ohne Balancingänderung effizienter abfragen. Audio-Pool, Verlaufsgrenzen, Speicherung und Objektlebensdauer untersuchen; nur belegte Engpässe ändern.
+- **Priorität / zuständige Person:** Hoch / Nicht zugeordnet; Codex-Umsetzung.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Eingaben, Portal/Graben/Rückspulung/Sprint/Extrem, Gegner-/Bosszeiten und Soggrenze20 erhalten; Audioassets, persönliche Daten und Runformat geschützt.
+- **Tests / Probleme:** Gesamtsuite4518/0, genaue1280 Zeitgrenzenvergleiche aller20 Gegnerfamilien sowie Körper-/Portal-/Statusprüfungen. AudioManager/45 Audiodateien, Balancingressourcen, Eingaberouter, Speichermodelle und persönliche Daten unverändert.
+- **GitHub Issue:** Keiner verknüpft.
+
+### OPT-04 – Regression, Lastvergleich und Lebensdauer dokumentieren
+
+- **Beschreibung:** Gezielte Tests, verfügbare Gesamtsuite, fünfzehn native Szenarien vorher/nachher und wiederholte Rundentransitionen prüfen. Wirkungslose/fehlerhafte Optimierungen zurücknehmen; verbleibende Engpässe dokumentieren.
+- **Priorität / zuständige Person:** Hoch / Nicht zugeordnet; Codex-Prüfungen/Dokumentation.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Kein bekannter funktionaler Rückschritt; tatsächliche Messwerte/Fehler/Grenzen dokumentiert, TODO/JOURNAL aktuell. Keine Git-Veröffentlichung.
+- **Tests / Probleme:** Finale native248/0 über182,878s/3171 Frames/100 Sandboxwechsel, fünf normale Runden mit Shop-Tweens,20 Checkpoints/Laden und Classic-Steuerung. Konstante45 Menünodes/170 Ressourcen/0 Orphans, freigegebene Rundeneffekte. Full-Shutdownhinweise bleiben separat OPT-05 offen; keine menschliche Langzeit-/Gerätegarantie.
+- **GitHub Issue:** Keiner verknüpft.
+
+
+**Abschlussnachweis OPT-01 bis OPT-04:** Gesamtsuite4518/0 in87 Suiten, nach letzter reiner Hydra-Grafikkorrektur frischer Fokus2719/0 und native248/0 über100 Sandboxwechsel/fünf normale Runden; finale15 Lastszenarien je61/0 mit exakt gleichen Modellen/Zwischenverläufen. Ausführliche Messwerte, frühere verworfene Läufe, offene Shutdown-/Dateisystembeobachtung und Testgrenzen in [godot/PERFORMANCE.md](godot/PERFORMANCE.md). Keine Git-Aktionen. Frühere Fehlversuche und deren Nachprüfungen sind im Journal/Testbericht erhalten.
+
+### OPT-05 – Testprozess-Shutdownreferenzen isolieren
+
+- **Beschreibung:** Vollständiger Headless-Lauf meldet am Ende10 ObjectDB-/6 Ressourcen-/PagedAllocator-Hinweise, frühere Läufe teils7/4. Neue Fokussuite/nativer Ressourcenlauf separat ohne laufenden Nodeanstieg; Ursprung der Abschlussreferenzen nicht isoliert.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet.
+- **Status:** Geplant.
+- **Abschlusskriterien:** Ursprüngliche/zusätzliche Referenzen isoliert zugeordnet; Produktions- und Testbereinigung unterscheiden, keine pauschale Freigabe lebender Ressourcen.
+- **Tests / Probleme:**4518 Assertions erfolgreich, aber Hinweise bleiben ausdrücklich offen. Nächster technischer Schritt: gezielte Aufteilung/verbose-Ressourcenausgabe der vollständigen Testfolge. Keine neue Funktion beschlossen.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Musik und visuelle Akzente synchronisieren – 02.–03.11.2026
+
+### SYNC-01 – Zentralen audiopositionsbasierten Beat und Pegel anbinden
+
+- **Beschreibung:** Exakte BPM-/Takt-/Offsetdaten der zehn bestehenden Stücke verwenden; tatsächliche Wiedergabeposition mit Mix-/Ausgabelatenzkorrektur, Loop-/Seek-/Pause-/Crossfadebehandlung statt eigenem Rhythmustimer. Crunch/Gold +3 dB, UI-Auswahl/Bestätigung −6 dB, Kasse/sonstige SFX unverändert.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Codex-Umsetzung/Prüfungen.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Alle zehn Tempi/Loops stimmen; über Minuten kein aufsummierter Drift; Mute stoppt interne Beatquelle nicht; Originaldateien/Busregler unverändert und Aktionssounds ohne Beatverzögerung.
+- **Tests / Probleme:** Beat363/0 und native26/0, Exit0; 180,015 s mit10.799 Positionsabfragen und alle zehn echten Dateiloops geprüft. Maximale Abfragedifferenz zur unmittelbar danach gelesenen korrigierten Hardwareposition11,671 ms, keine akustische End-to-End-Latenzmessung. Alle45 WAV/OGG-Dateien laut SHA-256 unverändert. Gesamtsuite2701/0; Details/Grenzen in godot/TESTING.md.
+- **GitHub Issue:** Keiner verknüpft.
+
+### SYNC-02 – Zurückhaltende Renderakzente und gespeicherten Schalter ergänzen
+
+- **Beschreibung:** Feuerschweif, statisches Feld, schwarzes Loch, kosmisches Leuchten, Schild und Bossleuchten über eine gemeinsame Beatphase akzentuieren. Sechs Welten, Menü und Shop erhalten dezente Stilvarianten; Grafiktoggle persistent. Keine Gameplayänderung.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Codex-Darstellung/UI.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Feuer heller/grösser mit stärkerer Eins; natürliche Bewegung dazwischen; keine zusätzlichen Flammenvertices/Partikelnode-Timer, dichte Felder abgeschwächt; vorhandene Grafikschalter/Pause beachten; Spielfeld nicht mit Hintergrundimpulsen übermalen.
+- **Tests / Probleme:** Visuell83 und Settings37 im erfolgreichen Gesamt-/Fokuslauf; native visuelle25, Grafik-/Shopbedienung6 und tatsächliche Main-Szene15, jeweils0 Fehler/Exit0. Vertex-/Drawzahlen bei1/60/480 Flammen, zwölf Boss-/Weltkombinationen und unveränderte Bossgeometrie geprüft. Native Bilder von sechs Welten, Menü/Shop, Feuer und Hydra betrachtet. Menschliche Rhythmus-/Mischungsbeurteilung bleibt separat SYNC-04.
+- **GitHub Issue:** Keiner verknüpft.
+
+### SYNC-03 – Gesamteinbindung und begrenzte Last prüfen
+
+- **Beschreibung:** Genau eine Beatabfrage pro Mainframe verteilen; Pause/Resume, Sandbox, alle Modi, Tempo/Gameplay und Preference prüfen. Vollständige Tests und gepaarten nativen Lastvergleich dokumentieren.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; Codex-Integration/Tests.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Keine Änderung von Feuerdauer, Betäubung, Kollision, Geschwindigkeiten, Guthaben oder Queue; keine auffällige gemessene Lastverschlechterung im begrenzten Vergleich. Tatsächliche Methoden/Fehler/Grenzen dokumentieren.
+- **Tests / Probleme:** Fokus689/0 und Gesamtsuite2701/0, Exit0. Letzte gezielte Nachprüfung90/0 (Main48, Settings37, Environment5) nach Unterbindung verdeckter Welt-Redraws;500 Dispatches mit fixer Nodezahl/unveränderten Modellen. Native HEAD-/Neu-Lastproben je7/0 bei120/400 Segmenten: identische Modelle und63 Nodes, p95 neu57,200/69,624 ms gegenüber62,675/75,619 ms. Mediane schwanken leicht; Einzelpaar ohne allgemeine FPS-Garantie. Absichtliche Negativdiagnosen und bekannte Gesamtsuite-Shutdownhinweise unverändert, keine fehlgeschlagenen Assertions. Details in godot/TESTING.md.
+- **GitHub Issue:** Keiner verknüpft.
+
+### SYNC-04 – Menschliche Rhythmus-/Mischungsbeurteilung auf Zielgeräten
+
+- **Beschreibung:** Subtilität, musikalisches Zusammenwirken, Crunch-/Menülautstärken und tatsächliche Geräte-/Ausgabelatenz im echten Run beurteilen.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet.
+- **Status:** Geplant.
+- **Abschlusskriterien:** Konkrete Rückmeldung mit Geräten/Methoden nur soweit tatsächlich genannt dokumentieren.
+- **Tests / Probleme:** Keine menschliche Abnahme oder eigene akustische Hörprüfung für diesen Folgeauftrag bekannt; native digitale Wiedergabe/Bilder ersetzen dies nicht. Keine allgemeine FPS-/Bluetooth-Latenzgarantie. Keine Git-Veröffentlichung beauftragt oder durchgeführt.
+- **GitHub Issue:** Keiner verknüpft.
+
+
 ## Git-Veröffentlichung Biss, Kasse und Todessound – 02.11.2026
 
 ### GIT-26 – Freigegebene Soundüberarbeitung veröffentlichen

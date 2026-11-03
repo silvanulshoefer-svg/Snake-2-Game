@@ -102,9 +102,12 @@ func _fire_projectile(rules) -> void:
 
 func _tick_projectiles(delta: float, rules) -> bool:
 	var lethal: bool = false
+	# Snake/depth state cannot change inside this projectile-only sweep.
+	var contact: Array[Vector2i] = []
+	if not projectiles.is_empty(): contact = rules.enemy_contact_cells()
 	for index in range(projectiles.size() - 1, -1, -1):
 		var projectile: Dictionary = projectiles[index]
-		if rules.enemy_contact_cells().has(projectile["cell"]):
+		if contact.has(projectile["cell"]):
 			lethal = true
 		projectile["remaining"] = maxf(0.0, float(projectile["remaining"]) - delta)
 		if float(projectile["remaining"]) > TIME_EPSILON_SECONDS:
@@ -117,7 +120,7 @@ func _tick_projectiles(delta: float, rules) -> bool:
 			continue
 		projectile["cell"] = target
 		projectile["remaining"] = projectile_seconds(Balance.PROJECTILE_STEP_SECONDS)
-		if rules.enemy_contact_cells().has(target):
+		if contact.has(target):
 			lethal = true
 	return lethal
 

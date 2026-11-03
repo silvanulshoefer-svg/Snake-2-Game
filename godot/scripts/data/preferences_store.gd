@@ -11,6 +11,7 @@ var background_id: String = "classic"
 var snake_color: Color = Color("47ca91")
 var background_animations: bool = true
 var skin_effects: bool = true
+var music_sync_effects: bool = true
 var game_mode: String = "classic"
 var error_message: String = ""
 var _path: String = DEFAULT_PATH
@@ -25,6 +26,7 @@ func load_preferences(path: String = DEFAULT_PATH) -> bool:
 	snake_color = Color("47ca91")
 	background_animations = true
 	skin_effects = true
+	music_sync_effects = true
 	game_mode = "classic"
 	error_message = ""
 	_may_save = true
@@ -59,11 +61,15 @@ func load_preferences(path: String = DEFAULT_PATH) -> bool:
 	var valid_skin_effects: bool = skin_effect_value is bool
 	if valid_skin_effects:
 		skin_effects = skin_effect_value
+	var rhythm_value: Variant = _config.get_value("appearance", "music_sync_effects", true)
+	var valid_rhythm: bool = rhythm_value is bool
+	if valid_rhythm:
+		music_sync_effects = rhythm_value
 	var mode_value: Variant = _config.get_value("game", "mode", "classic")
 	var valid_mode: bool = valid_game_mode(mode_value)
 	if valid_mode:
 		game_mode = mode_value
-	if not valid_skin or not valid_background or not valid_color or not valid_animations or not valid_skin_effects or not valid_mode:
+	if not valid_skin or not valid_background or not valid_color or not valid_animations or not valid_skin_effects or not valid_rhythm or not valid_mode:
 		# Loading is read-only: a future/unknown selection is not silently rewritten.
 		error_message = "Ungültige Einstellung: Standardwert wird verwendet. Erneute Auswahl zum Speichern."
 		return false
@@ -115,6 +121,16 @@ func save_game_mode(new_mode: String) -> bool:
 		return false
 	# Leave every appearance/future setting intact when only changing the mode.
 	_config.set_value("game", "mode", game_mode)
+	return _write_config()
+
+
+func save_music_sync_effects(enabled: bool) -> bool:
+	# Independent visual preference. Keep audio levels and every existing key.
+	music_sync_effects = enabled
+	if not _may_save:
+		error_message = "Die vorhandene Einstellungsdatei ist fehlerhaft und wird nicht überschrieben. Auswahl gilt nur für diese Sitzung."
+		return false
+	_config.set_value("appearance", "music_sync_effects", enabled)
 	return _write_config()
 
 

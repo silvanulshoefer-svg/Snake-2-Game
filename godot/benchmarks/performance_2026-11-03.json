@@ -1,0 +1,2502 @@
+{
+  "date": "2026-11-03",
+  "timezone": "Europe/Zurich",
+  "engine": "Godot4.7.2 official",
+  "gpu": "NVIDIA GeForce RTX3060 Laptop GPU",
+  "rendering": "OpenGL3.3 Compatibility",
+  "audio": "WASAPI",
+  "resolution": [
+    1280,
+    720
+  ],
+  "warmup_frames": 20,
+  "sampled_frames_per_case": 120,
+  "simulation_step_seconds": 0.008333333333333333,
+  "baseline": "working tree including uncommitted music-sync changes; HEAD1aae64a unchanged",
+  "baseline_manifest_sha256": "19b5a3c3bc8419dde71a217ccf43db786a7052250f3911db0d4895ac423837c9",
+  "before": [
+    {
+      "case": "normal",
+      "draw_calls": 188.0,
+      "frame": {
+        "fps": 59.9202760726853,
+        "max_ms": 18.309,
+        "mean_ms": 16.6888416666667,
+        "median_ms": 16.664,
+        "p99_ms": 17.956
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 348.820985070462,
+        "max_ms": 5.719,
+        "mean_ms": 2.8668,
+        "median_ms": 2.651,
+        "p99_ms": 4.579
+      },
+      "nodes": 63,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.0792916666666667
+        },
+        "enemy_present": {
+          "calls": 240,
+          "ms_per_frame": 0.240741666666667
+        },
+        "food_safety": {
+          "calls": 135,
+          "ms_per_frame": 0.00768333333333333
+        },
+        "hud": {
+          "calls": 120,
+          "ms_per_frame": 1.30709166666667
+        },
+        "magnet": {
+          "calls": 120,
+          "ms_per_frame": 0.0714416666666667
+        },
+        "passive_status": {
+          "calls": 367,
+          "ms_per_frame": 0.060275
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 0.545175
+        }
+      },
+      "render_cpu": {
+        "fps": 552.176035771928,
+        "max_ms": 2.58699989318848,
+        "mean_ms": 1.81101665993532,
+        "median_ms": 1.67799997329712,
+        "p99_ms": 2.56599998474121
+      },
+      "render_gpu": {
+        "fps": 657.516232019688,
+        "max_ms": 4.93599987030029,
+        "mean_ms": 1.52087500095367,
+        "median_ms": 1.06299996376038,
+        "p99_ms": 4.81699991226196
+      },
+      "resources": 161.0,
+      "static_end": 106958118.0,
+      "static_start": 106929490.0,
+      "video_memory": 38241520.0,
+      "model_and_trace_sha256": "a7e03be5366360b8b30b1fecb0325bfd78578b01bc132b379062d01194fe5f7c"
+    },
+    {
+      "case": "snake100",
+      "draw_calls": 188.0,
+      "frame": {
+        "fps": 45.447280775573,
+        "max_ms": 30.662,
+        "mean_ms": 22.0035166666667,
+        "median_ms": 22.402,
+        "p99_ms": 26.462
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 238.91580009915,
+        "max_ms": 8.243,
+        "mean_ms": 4.185575,
+        "median_ms": 4.146,
+        "p99_ms": 7.571
+      },
+      "nodes": 63,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.106241666666667
+        },
+        "enemy_present": {
+          "calls": 240,
+          "ms_per_frame": 0.330225
+        },
+        "food_safety": {
+          "calls": 135,
+          "ms_per_frame": 0.00975833333333333
+        },
+        "hud": {
+          "calls": 120,
+          "ms_per_frame": 1.773075
+        },
+        "magnet": {
+          "calls": 120,
+          "ms_per_frame": 0.402966666666667
+        },
+        "passive_status": {
+          "calls": 367,
+          "ms_per_frame": 0.073775
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 0.792008333333333
+        }
+      },
+      "render_cpu": {
+        "fps": 439.087575969538,
+        "max_ms": 3.63299989700317,
+        "mean_ms": 2.27745000024637,
+        "median_ms": 2.34800004959106,
+        "p99_ms": 3.23600006103516
+      },
+      "render_gpu": {
+        "fps": 561.421895690495,
+        "max_ms": 4.87400007247925,
+        "mean_ms": 1.78119166294734,
+        "median_ms": 1.07099997997284,
+        "p99_ms": 4.83799982070923
+      },
+      "resources": 161.0,
+      "static_end": 107029822.0,
+      "static_start": 106974194.0,
+      "video_memory": 38250724.0,
+      "model_and_trace_sha256": "0a3a7d311e344373f007ad7eef0d55f6b7fcdee7dd323aea53014473e2767bbc"
+    },
+    {
+      "case": "snake200",
+      "draw_calls": 188.0,
+      "frame": {
+        "fps": 44.0588802876164,
+        "max_ms": 31.151,
+        "mean_ms": 22.6969,
+        "median_ms": 22.818,
+        "p99_ms": 29.798
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 251.843177253524,
+        "max_ms": 5.768,
+        "mean_ms": 3.970725,
+        "median_ms": 4.036,
+        "p99_ms": 5.513
+      },
+      "nodes": 63,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.097775
+        },
+        "enemy_present": {
+          "calls": 240,
+          "ms_per_frame": 0.307775
+        },
+        "food_safety": {
+          "calls": 135,
+          "ms_per_frame": 0.00890833333333333
+        },
+        "hud": {
+          "calls": 120,
+          "ms_per_frame": 1.52606666666667
+        },
+        "magnet": {
+          "calls": 120,
+          "ms_per_frame": 0.613466666666667
+        },
+        "passive_status": {
+          "calls": 367,
+          "ms_per_frame": 0.0698833333333333
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 0.69125
+        }
+      },
+      "render_cpu": {
+        "fps": 495.061760549653,
+        "max_ms": 3.58200001716614,
+        "mean_ms": 2.01994999349117,
+        "median_ms": 2.0789999961853,
+        "p99_ms": 3.11899995803833
+      },
+      "render_gpu": {
+        "fps": 441.304643428455,
+        "max_ms": 5.30999994277954,
+        "mean_ms": 2.26600833435853,
+        "median_ms": 1.12100005149841,
+        "p99_ms": 5.29099988937378
+      },
+      "resources": 161.0,
+      "static_end": 107133786.0,
+      "static_start": 107039470.0,
+      "video_memory": 38259460.0,
+      "model_and_trace_sha256": "d7e0c6860ac73452110a220a4aab25da2d2f06d134e722570e261558b486cfed"
+    },
+    {
+      "case": "enemies",
+      "draw_calls": 252.0,
+      "frame": {
+        "fps": 38.2924258538972,
+        "max_ms": 35.692,
+        "mean_ms": 26.114825,
+        "median_ms": 25.478,
+        "p99_ms": 34.739
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 92.6152461674653,
+        "max_ms": 16.946,
+        "mean_ms": 10.7973583333333,
+        "median_ms": 10.66,
+        "p99_ms": 16.739
+      },
+      "nodes": 63,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.08335
+        },
+        "enemy_present": {
+          "calls": 240,
+          "ms_per_frame": 4.58321666666667
+        },
+        "food_safety": {
+          "calls": 136,
+          "ms_per_frame": 0.141341666666667
+        },
+        "hud": {
+          "calls": 120,
+          "ms_per_frame": 1.34613333333333
+        },
+        "magnet": {
+          "calls": 120,
+          "ms_per_frame": 0.0751083333333333
+        },
+        "passive_status": {
+          "calls": 368,
+          "ms_per_frame": 0.461208333333333
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 0.627158333333333
+        }
+      },
+      "render_cpu": {
+        "fps": 435.366251678614,
+        "max_ms": 3.18600010871887,
+        "mean_ms": 2.29691666762034,
+        "median_ms": 2.22900009155273,
+        "p99_ms": 3.1340000629425
+      },
+      "render_gpu": {
+        "fps": 459.54298480233,
+        "max_ms": 5.2020001411438,
+        "mean_ms": 2.17607499857744,
+        "median_ms": 1.10800004005432,
+        "p99_ms": 5.19399976730347
+      },
+      "resources": 161.0,
+      "static_end": 107438478.0,
+      "static_start": 107383066.0,
+      "video_memory": 38276848.0,
+      "model_and_trace_sha256": "5da0ec1d7cc537522372c89ebf6330c4f8772a708fcce634a31650d76edc0fad"
+    },
+    {
+      "case": "projectiles",
+      "draw_calls": 7342.0,
+      "frame": {
+        "fps": 10.2891402754506,
+        "max_ms": 442.701,
+        "mean_ms": 97.18985,
+        "median_ms": 69.709,
+        "p99_ms": 414.324
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 34.761842273355,
+        "max_ms": 62.589,
+        "mean_ms": 28.767175,
+        "median_ms": 26.858,
+        "p99_ms": 48.091
+      },
+      "nodes": 63,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.0995666666666667
+        },
+        "enemy_present": {
+          "calls": 240,
+          "ms_per_frame": 15.972625
+        },
+        "food_safety": {
+          "calls": 138,
+          "ms_per_frame": 0.539683333333333
+        },
+        "hud": {
+          "calls": 120,
+          "ms_per_frame": 1.381175
+        },
+        "magnet": {
+          "calls": 120,
+          "ms_per_frame": 0.08395
+        },
+        "passive_status": {
+          "calls": 370,
+          "ms_per_frame": 0.539041666666667
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 0.75965
+        }
+      },
+      "render_cpu": {
+        "fps": 139.149472048636,
+        "max_ms": 65.8000030517578,
+        "mean_ms": 7.18651666641235,
+        "median_ms": 5.39599990844727,
+        "p99_ms": 56.9910011291504
+      },
+      "render_gpu": {
+        "fps": 191.007373384173,
+        "max_ms": 52.7859992980957,
+        "mean_ms": 5.23539998630683,
+        "median_ms": 3.73499989509583,
+        "p99_ms": 44.9379997253418
+      },
+      "resources": 161.0,
+      "static_end": 113045426.0,
+      "static_start": 107999034.0,
+      "video_memory": 44895752.0,
+      "model_and_trace_sha256": "332c7bae2fe694fa4a5dd352b33e6762e0972eac84d32756322a44588b085536"
+    },
+    {
+      "case": "flames",
+      "draw_calls": 190.0,
+      "frame": {
+        "fps": 54.8444816168153,
+        "max_ms": 27.748,
+        "mean_ms": 18.233375,
+        "median_ms": 16.976,
+        "p99_ms": 25.722
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 249.09443792878,
+        "max_ms": 6.406,
+        "mean_ms": 4.01454166666667,
+        "median_ms": 3.924,
+        "p99_ms": 6.348
+      },
+      "nodes": 63,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.0885833333333333
+        },
+        "enemy_present": {
+          "calls": 240,
+          "ms_per_frame": 0.266158333333333
+        },
+        "food_safety": {
+          "calls": 135,
+          "ms_per_frame": 0.00804166666666667
+        },
+        "hud": {
+          "calls": 120,
+          "ms_per_frame": 1.35384166666667
+        },
+        "magnet": {
+          "calls": 120,
+          "ms_per_frame": 0.0723166666666667
+        },
+        "passive_status": {
+          "calls": 367,
+          "ms_per_frame": 0.0867916666666667
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 1.3823
+        }
+      },
+      "render_cpu": {
+        "fps": 587.814603880992,
+        "max_ms": 2.95000004768372,
+        "mean_ms": 1.70121666491032,
+        "median_ms": 1.57299995422363,
+        "p99_ms": 2.69300007820129
+      },
+      "render_gpu": {
+        "fps": 577.43388204092,
+        "max_ms": 5.21099996566772,
+        "mean_ms": 1.7318000053366,
+        "median_ms": 1.03799998760223,
+        "p99_ms": 5.08599996566772
+      },
+      "resources": 161.0,
+      "static_end": 109001302.0,
+      "static_start": 108980954.0,
+      "video_memory": 46723100.0,
+      "model_and_trace_sha256": "edfcfadc1e903c9e8d0d46782ad6e688e97bf454196eadebe5bdf37dd64f6be4"
+    },
+    {
+      "case": "black_hole",
+      "draw_calls": 204.0,
+      "frame": {
+        "fps": 46.7015838842174,
+        "max_ms": 40.425,
+        "mean_ms": 21.41255,
+        "median_ms": 20.02,
+        "p99_ms": 39.111
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 159.006948603654,
+        "max_ms": 16.013,
+        "mean_ms": 6.28903333333333,
+        "median_ms": 5.826,
+        "p99_ms": 13.549
+      },
+      "nodes": 63,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.0789916666666667
+        },
+        "enemy_present": {
+          "calls": 240,
+          "ms_per_frame": 2.02759166666667
+        },
+        "food_safety": {
+          "calls": 136,
+          "ms_per_frame": 0.0543583333333333
+        },
+        "hud": {
+          "calls": 120,
+          "ms_per_frame": 1.323625
+        },
+        "magnet": {
+          "calls": 120,
+          "ms_per_frame": 0.0696583333333333
+        },
+        "passive_status": {
+          "calls": 368,
+          "ms_per_frame": 0.246208333333333
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 0.585658333333333
+        }
+      },
+      "render_cpu": {
+        "fps": 405.728893509905,
+        "max_ms": 5.38800001144409,
+        "mean_ms": 2.46469999055068,
+        "median_ms": 2.29900002479553,
+        "p99_ms": 4.69000005722046
+      },
+      "render_gpu": {
+        "fps": 511.844943066281,
+        "max_ms": 5.31400012969971,
+        "mean_ms": 1.95371667444706,
+        "median_ms": 1.15499997138977,
+        "p99_ms": 5.28800010681152
+      },
+      "resources": 161.0,
+      "static_end": 108959158.0,
+      "static_start": 108908842.0,
+      "video_memory": 46714760.0,
+      "model_and_trace_sha256": "b76b9d4d0db3946d8f9ed88ed746b5376bbe4d25303e455ab678fb745de35b0a"
+    },
+    {
+      "case": "cosmic",
+      "draw_calls": 304.0,
+      "frame": {
+        "fps": 51.8957966999463,
+        "max_ms": 26.385,
+        "mean_ms": 19.2693833333333,
+        "median_ms": 18.593,
+        "p99_ms": 26.174
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 317.348657747406,
+        "max_ms": 6.187,
+        "mean_ms": 3.15110833333333,
+        "median_ms": 2.776,
+        "p99_ms": 6.09
+      },
+      "nodes": 63,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.082525
+        },
+        "enemy_present": {
+          "calls": 240,
+          "ms_per_frame": 0.23435
+        },
+        "food_safety": {
+          "calls": 152,
+          "ms_per_frame": 0.00454166666666667
+        },
+        "hud": {
+          "calls": 120,
+          "ms_per_frame": 1.476825
+        },
+        "magnet": {
+          "calls": 120,
+          "ms_per_frame": 0.215208333333333
+        },
+        "passive_status": {
+          "calls": 367,
+          "ms_per_frame": 0.0566916666666667
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 0.552325
+        }
+      },
+      "render_cpu": {
+        "fps": 393.345899256564,
+        "max_ms": 4.19999980926514,
+        "mean_ms": 2.54229166209698,
+        "median_ms": 2.35500001907349,
+        "p99_ms": 4.06500005722046
+      },
+      "render_gpu": {
+        "fps": 515.063459437921,
+        "max_ms": 5.13899993896484,
+        "mean_ms": 1.94150833586852,
+        "median_ms": 1.16999995708466,
+        "p99_ms": 5.11399984359741
+      },
+      "resources": 161.0,
+      "static_end": 108860406.0,
+      "static_start": 108814722.0,
+      "video_memory": 46901036.0,
+      "model_and_trace_sha256": "ac656770922fd2b50c15bcb5c194e7c8523e1d28cd25ef13f6b2ca7972232d24"
+    },
+    {
+      "case": "ghosts",
+      "draw_calls": 288.0,
+      "frame": {
+        "fps": 50.0961637610196,
+        "max_ms": 28.469,
+        "mean_ms": 19.9616083333333,
+        "median_ms": 19.568,
+        "p99_ms": 26.068
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 218.937750524082,
+        "max_ms": 7.683,
+        "mean_ms": 4.56750833333333,
+        "median_ms": 4.327,
+        "p99_ms": 6.539
+      },
+      "nodes": 63,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.0728916666666667
+        },
+        "enemy_present": {
+          "calls": 240,
+          "ms_per_frame": 0.23685
+        },
+        "food_safety": {
+          "calls": 136,
+          "ms_per_frame": 0.00688333333333333
+        },
+        "hud": {
+          "calls": 121,
+          "ms_per_frame": 2.83510833333333
+        },
+        "magnet": {
+          "calls": 120,
+          "ms_per_frame": 0.0657
+        },
+        "passive_status": {
+          "calls": 367,
+          "ms_per_frame": 0.0850833333333333
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 0.64375
+        }
+      },
+      "render_cpu": {
+        "fps": 454.089646527347,
+        "max_ms": 3.28999996185303,
+        "mean_ms": 2.20220832526684,
+        "median_ms": 2.0239999294281,
+        "p99_ms": 3.28299999237061
+      },
+      "render_gpu": {
+        "fps": 518.847125026682,
+        "max_ms": 5.05100011825562,
+        "mean_ms": 1.92734998762608,
+        "median_ms": 1.10300004482269,
+        "p99_ms": 5.02899980545044
+      },
+      "resources": 161.0,
+      "static_end": 108851298.0,
+      "static_start": 108789974.0,
+      "video_memory": 46838372.0,
+      "model_and_trace_sha256": "af03b4ea766183994b4eb0a471df33ccaa52b5eaabb99a77d28767489d8e3ba9"
+    },
+    {
+      "case": "boss10",
+      "draw_calls": 571.0,
+      "frame": {
+        "fps": 19.2652150648202,
+        "max_ms": 72.895,
+        "mean_ms": 51.907025,
+        "median_ms": 53.754,
+        "p99_ms": 72.804
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 92.4406646483788,
+        "max_ms": 28.052,
+        "mean_ms": 10.81775,
+        "median_ms": 10.54,
+        "p99_ms": 22.519
+      },
+      "nodes": 66,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.141333333333333
+        },
+        "enemy_present": {
+          "calls": 240,
+          "ms_per_frame": 3.59744166666667
+        },
+        "food_safety": {
+          "calls": 135,
+          "ms_per_frame": 0.244083333333333
+        },
+        "hud": {
+          "calls": 120,
+          "ms_per_frame": 2.894775
+        },
+        "magnet": {
+          "calls": 120,
+          "ms_per_frame": 0.086625
+        },
+        "passive_status": {
+          "calls": 367,
+          "ms_per_frame": 0.407083333333333
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 0.759625
+        }
+      },
+      "render_cpu": {
+        "fps": 146.947532506779,
+        "max_ms": 9.22200012207031,
+        "mean_ms": 6.80514999429385,
+        "median_ms": 6.77699995040894,
+        "p99_ms": 9.17599964141846
+      },
+      "render_gpu": {
+        "fps": 363.277490324237,
+        "max_ms": 5.52199983596802,
+        "mean_ms": 2.75271666049957,
+        "median_ms": 1.34200000762939,
+        "p99_ms": 5.5149998664856
+      },
+      "resources": 161.0,
+      "static_end": 126532750.0,
+      "static_start": 126480474.0,
+      "video_memory": 47153728.0,
+      "model_and_trace_sha256": "c769213f11774ac3a255c9ca8a39bb7cfdfd2de17411ad681bbf22b92a629e3f"
+    },
+    {
+      "case": "boss20",
+      "draw_calls": 467.0,
+      "frame": {
+        "fps": 22.8876815636864,
+        "max_ms": 53.926,
+        "mean_ms": 43.691625,
+        "median_ms": 42.685,
+        "p99_ms": 52.948
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 94.1637318970226,
+        "max_ms": 16.23,
+        "mean_ms": 10.6198,
+        "median_ms": 10.044,
+        "p99_ms": 14.633
+      },
+      "nodes": 66,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.111266666666667
+        },
+        "enemy_present": {
+          "calls": 240,
+          "ms_per_frame": 3.55240833333333
+        },
+        "food_safety": {
+          "calls": 136,
+          "ms_per_frame": 0.230783333333333
+        },
+        "hud": {
+          "calls": 120,
+          "ms_per_frame": 2.77886666666667
+        },
+        "magnet": {
+          "calls": 120,
+          "ms_per_frame": 0.12455
+        },
+        "passive_status": {
+          "calls": 368,
+          "ms_per_frame": 0.394525
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 0.839633333333333
+        }
+      },
+      "render_cpu": {
+        "fps": 186.292591074146,
+        "max_ms": 7.43599987030029,
+        "mean_ms": 5.36790000200272,
+        "median_ms": 5.08599996566772,
+        "p99_ms": 7.33599996566772
+      },
+      "render_gpu": {
+        "fps": 404.271803728467,
+        "max_ms": 5.58099985122681,
+        "mean_ms": 2.47358334362507,
+        "median_ms": 1.27400004863739,
+        "p99_ms": 5.5789999961853
+      },
+      "resources": 161.0,
+      "static_end": 126285166.0,
+      "static_start": 126222738.0,
+      "video_memory": 46933918.0,
+      "model_and_trace_sha256": "c38e33346eab53fa09f44661890572d5bcb81cd08d11c393ce11f8b9b50a4664"
+    },
+    {
+      "case": "gravity",
+      "draw_calls": 493.0,
+      "frame": {
+        "fps": 23.8407864598637,
+        "max_ms": 57.149,
+        "mean_ms": 41.944925,
+        "median_ms": 42.556,
+        "p99_ms": 53.423
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 85.5680865264491,
+        "max_ms": 18.728,
+        "mean_ms": 11.6866,
+        "median_ms": 11.559,
+        "p99_ms": 16.337
+      },
+      "nodes": 63,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.0957083333333333
+        },
+        "enemy_present": {
+          "calls": 240,
+          "ms_per_frame": 6.18654166666667
+        },
+        "food_safety": {
+          "calls": 137,
+          "ms_per_frame": 0.319116666666667
+        },
+        "hud": {
+          "calls": 120,
+          "ms_per_frame": 1.686775
+        },
+        "magnet": {
+          "calls": 120,
+          "ms_per_frame": 0.1058
+        },
+        "passive_status": {
+          "calls": 368,
+          "ms_per_frame": 0.226025
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 0.762841666666667
+        }
+      },
+      "render_cpu": {
+        "fps": 176.669340775377,
+        "max_ms": 8.43599987030029,
+        "mean_ms": 5.66029168168704,
+        "median_ms": 5.72599983215332,
+        "p99_ms": 8.30900001525879
+      },
+      "render_gpu": {
+        "fps": 389.481405963065,
+        "max_ms": 5.53900003433228,
+        "mean_ms": 2.56751666367054,
+        "median_ms": 1.3289999961853,
+        "p99_ms": 5.53700017929077
+      },
+      "resources": 161.0,
+      "static_end": 125611170.0,
+      "static_start": 125436242.0,
+      "video_memory": 46888640.0,
+      "model_and_trace_sha256": "64b26d9970235bd1fb81c3f99a609426c4ab950586fef525e7390c130528ea2d"
+    },
+    {
+      "case": "passives",
+      "draw_calls": 323.0,
+      "frame": {
+        "fps": 16.1465308438433,
+        "max_ms": 243.461,
+        "mean_ms": 61.9328083333333,
+        "median_ms": 59.451,
+        "p99_ms": 141.337
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 45.5533133202443,
+        "max_ms": 196.043,
+        "mean_ms": 21.9523,
+        "median_ms": 17.733,
+        "p99_ms": 92.899
+      },
+      "nodes": 63,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.113575
+        },
+        "enemy_present": {
+          "calls": 240,
+          "ms_per_frame": 3.719175
+        },
+        "food_safety": {
+          "calls": 242,
+          "ms_per_frame": 0.0232083333333333
+        },
+        "hud": {
+          "calls": 120,
+          "ms_per_frame": 3.842475
+        },
+        "magnet": {
+          "calls": 120,
+          "ms_per_frame": 1.70360833333333
+        },
+        "passive_status": {
+          "calls": 456,
+          "ms_per_frame": 1.59850833333333
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 1.49935
+        }
+      },
+      "render_cpu": {
+        "fps": 251.015567102687,
+        "max_ms": 7.80299997329712,
+        "mean_ms": 3.98381666739782,
+        "median_ms": 3.80599999427795,
+        "p99_ms": 7.18300008773804
+      },
+      "render_gpu": {
+        "fps": 366.55212019724,
+        "max_ms": 5.49100017547607,
+        "mean_ms": 2.72812499205271,
+        "median_ms": 1.307000041008,
+        "p99_ms": 5.48899984359741
+      },
+      "resources": 161.0,
+      "static_end": 126587876.0,
+      "static_start": 126464512.0,
+      "video_memory": 47563872.0,
+      "model_and_trace_sha256": "c59b13a972b3e3153aef82b3a86de1c4583af482d9a151a4eea6ee2e1f73b188"
+    },
+    {
+      "case": "extreme",
+      "draw_calls": 188.0,
+      "frame": {
+        "fps": 47.4125771343364,
+        "max_ms": 29.177,
+        "mean_ms": 21.09145,
+        "median_ms": 20.971,
+        "p99_ms": 28.748
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 234.078287483249,
+        "max_ms": 6.64,
+        "mean_ms": 4.272075,
+        "median_ms": 4.158,
+        "p99_ms": 6.626
+      },
+      "nodes": 63,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.08215
+        },
+        "enemy_present": {
+          "calls": 240,
+          "ms_per_frame": 0.261291666666667
+        },
+        "food_safety": {
+          "calls": 146,
+          "ms_per_frame": 0.00851666666666667
+        },
+        "hud": {
+          "calls": 120,
+          "ms_per_frame": 1.39863333333333
+        },
+        "magnet": {
+          "calls": 253,
+          "ms_per_frame": 1.22476666666667
+        },
+        "passive_status": {
+          "calls": 373,
+          "ms_per_frame": 0.065625
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 0.6129
+        }
+      },
+      "render_cpu": {
+        "fps": 546.983612117485,
+        "max_ms": 2.70099997520447,
+        "mean_ms": 1.8282083372275,
+        "median_ms": 1.75199997425079,
+        "p99_ms": 2.62199997901917
+      },
+      "render_gpu": {
+        "fps": 505.07601660203,
+        "max_ms": 5.35599994659424,
+        "mean_ms": 1.97989998956521,
+        "median_ms": 1.11300003528595,
+        "p99_ms": 5.35599994659424
+      },
+      "resources": 161.0,
+      "static_end": 125767124.0,
+      "static_start": 125677880.0,
+      "video_memory": 46977384.0,
+      "model_and_trace_sha256": "16d072717ae8fc2d4a4f79f0d0c9833412fb378c93ecd63a7669447aab1f8bba"
+    },
+    {
+      "case": "beat",
+      "draw_calls": 340.0,
+      "frame": {
+        "fps": 18.2265560922264,
+        "max_ms": 176.828,
+        "mean_ms": 54.865,
+        "median_ms": 52.198,
+        "p99_ms": 154.614
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 52.3265244896856,
+        "max_ms": 138.342,
+        "mean_ms": 19.1107666666667,
+        "median_ms": 16.148,
+        "p99_ms": 103.037
+      },
+      "nodes": 63,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.0878
+        },
+        "enemy_present": {
+          "calls": 240,
+          "ms_per_frame": 3.16148333333333
+        },
+        "food_safety": {
+          "calls": 242,
+          "ms_per_frame": 0.0206916666666667
+        },
+        "hud": {
+          "calls": 120,
+          "ms_per_frame": 3.42106666666667
+        },
+        "magnet": {
+          "calls": 120,
+          "ms_per_frame": 1.51928333333333
+        },
+        "passive_status": {
+          "calls": 456,
+          "ms_per_frame": 1.38835833333333
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 1.249625
+        }
+      },
+      "render_cpu": {
+        "fps": 279.566486306381,
+        "max_ms": 6.89300012588501,
+        "mean_ms": 3.57696665724119,
+        "median_ms": 3.67899990081787,
+        "p99_ms": 5.69399976730347
+      },
+      "render_gpu": {
+        "fps": 399.790775280202,
+        "max_ms": 5.48799991607666,
+        "mean_ms": 2.5013083388408,
+        "median_ms": 1.30900001525879,
+        "p99_ms": 5.47399997711182
+      },
+      "resources": 161.0,
+      "static_end": 126769212.0,
+      "static_start": 126643072.0,
+      "video_memory": 47598816.0,
+      "model_and_trace_sha256": "c59b13a972b3e3153aef82b3a86de1c4583af482d9a151a4eea6ee2e1f73b188"
+    }
+  ],
+  "after": [
+    {
+      "case": "normal",
+      "draw_calls": 188.0,
+      "frame": {
+        "fps": 56.9228368254703,
+        "max_ms": 27.734,
+        "mean_ms": 17.5676416666667,
+        "median_ms": 16.688,
+        "p99_ms": 25.896
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 395.538327663951,
+        "max_ms": 5.766,
+        "mean_ms": 2.5282,
+        "median_ms": 2.531,
+        "p99_ms": 5.363
+      },
+      "nodes": 63,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.103833333333333
+        },
+        "enemy_present": {
+          "calls": 120,
+          "ms_per_frame": 0.134483333333333
+        },
+        "food_safety": {
+          "calls": 135,
+          "ms_per_frame": 0.0096
+        },
+        "hud": {
+          "calls": 120,
+          "ms_per_frame": 0.734208333333333
+        },
+        "magnet": {
+          "calls": 120,
+          "ms_per_frame": 0.0449666666666667
+        },
+        "passive_status": {
+          "calls": 367,
+          "ms_per_frame": 0.0731
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 0.723975
+        }
+      },
+      "render_cpu": {
+        "fps": 470.136537233307,
+        "max_ms": 3.87299990653992,
+        "mean_ms": 2.12704165875912,
+        "median_ms": 2.2260000705719,
+        "p99_ms": 3.74799990653992
+      },
+      "render_gpu": {
+        "fps": 706.322767224734,
+        "max_ms": 4.05200004577637,
+        "mean_ms": 1.41578333079815,
+        "median_ms": 1.01499998569489,
+        "p99_ms": 3.0550000667572
+      },
+      "resources": 161.0,
+      "static_end": 107431392.0,
+      "static_start": 107010884.0,
+      "video_memory": 38241520.0,
+      "model_and_trace_sha256": "a7e03be5366360b8b30b1fecb0325bfd78578b01bc132b379062d01194fe5f7c"
+    },
+    {
+      "case": "snake100",
+      "draw_calls": 188.0,
+      "frame": {
+        "fps": 52.026677546023,
+        "max_ms": 46.101,
+        "mean_ms": 19.2209083333333,
+        "median_ms": 18.621,
+        "p99_ms": 31.299
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 416.757832442513,
+        "max_ms": 3.707,
+        "mean_ms": 2.399475,
+        "median_ms": 2.416,
+        "p99_ms": 3.563
+      },
+      "nodes": 63,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.101508333333333
+        },
+        "enemy_present": {
+          "calls": 120,
+          "ms_per_frame": 0.129625
+        },
+        "food_safety": {
+          "calls": 135,
+          "ms_per_frame": 0.00935833333333333
+        },
+        "hud": {
+          "calls": 120,
+          "ms_per_frame": 0.687716666666667
+        },
+        "magnet": {
+          "calls": 120,
+          "ms_per_frame": 0.044275
+        },
+        "passive_status": {
+          "calls": 367,
+          "ms_per_frame": 0.07105
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 0.713583333333333
+        }
+      },
+      "render_cpu": {
+        "fps": 461.515385114081,
+        "max_ms": 4.81799983978271,
+        "mean_ms": 2.1667750030756,
+        "median_ms": 2.16700005531311,
+        "p99_ms": 4.3730001449585
+      },
+      "render_gpu": {
+        "fps": 579.351897784213,
+        "max_ms": 4.76700019836426,
+        "mean_ms": 1.72606666833162,
+        "median_ms": 1.05299997329712,
+        "p99_ms": 4.75099992752075
+      },
+      "resources": 161.0,
+      "static_end": 107503096.0,
+      "static_start": 107447436.0,
+      "video_memory": 38250724.0,
+      "model_and_trace_sha256": "0a3a7d311e344373f007ad7eef0d55f6b7fcdee7dd323aea53014473e2767bbc"
+    },
+    {
+      "case": "snake200",
+      "draw_calls": 188.0,
+      "frame": {
+        "fps": 54.8536322246804,
+        "max_ms": 26.88,
+        "mean_ms": 18.2303333333333,
+        "median_ms": 16.925,
+        "p99_ms": 26.654
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 495.294700346706,
+        "max_ms": 3.433,
+        "mean_ms": 2.019,
+        "median_ms": 1.815,
+        "p99_ms": 3.301
+      },
+      "nodes": 63,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.084575
+        },
+        "enemy_present": {
+          "calls": 120,
+          "ms_per_frame": 0.107225
+        },
+        "food_safety": {
+          "calls": 135,
+          "ms_per_frame": 0.00780833333333333
+        },
+        "hud": {
+          "calls": 120,
+          "ms_per_frame": 0.582833333333333
+        },
+        "magnet": {
+          "calls": 120,
+          "ms_per_frame": 0.0373
+        },
+        "passive_status": {
+          "calls": 367,
+          "ms_per_frame": 0.0612083333333333
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 0.586608333333333
+        }
+      },
+      "render_cpu": {
+        "fps": 582.880789270764,
+        "max_ms": 3.19700002670288,
+        "mean_ms": 1.71561667223771,
+        "median_ms": 1.53900003433228,
+        "p99_ms": 2.89000010490417
+      },
+      "render_gpu": {
+        "fps": 520.962216553026,
+        "max_ms": 5.34100008010864,
+        "mean_ms": 1.91952500243982,
+        "median_ms": 1.07799994945526,
+        "p99_ms": 5.26800012588501
+      },
+      "resources": 161.0,
+      "static_end": 107607060.0,
+      "static_start": 107512744.0,
+      "video_memory": 38259460.0,
+      "model_and_trace_sha256": "d7e0c6860ac73452110a220a4aab25da2d2f06d134e722570e261558b486cfed"
+    },
+    {
+      "case": "enemies",
+      "draw_calls": 252.0,
+      "frame": {
+        "fps": 45.3754306411964,
+        "max_ms": 30.482,
+        "mean_ms": 22.0383583333333,
+        "median_ms": 21.714,
+        "p99_ms": 29.379
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 146.798687619733,
+        "max_ms": 11.242,
+        "mean_ms": 6.81205,
+        "median_ms": 6.613,
+        "p99_ms": 9.529
+      },
+      "nodes": 63,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.0826416666666667
+        },
+        "enemy_present": {
+          "calls": 120,
+          "ms_per_frame": 2.10544166666667
+        },
+        "food_safety": {
+          "calls": 136,
+          "ms_per_frame": 0.153158333333333
+        },
+        "hud": {
+          "calls": 120,
+          "ms_per_frame": 0.605133333333333
+        },
+        "magnet": {
+          "calls": 120,
+          "ms_per_frame": 0.047025
+        },
+        "passive_status": {
+          "calls": 368,
+          "ms_per_frame": 0.324766666666667
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 0.631
+        }
+      },
+      "render_cpu": {
+        "fps": 423.16101341286,
+        "max_ms": 3.42899990081787,
+        "mean_ms": 2.36316666305065,
+        "median_ms": 2.29500007629395,
+        "p99_ms": 3.29800009727478
+      },
+      "render_gpu": {
+        "fps": 490.320263167983,
+        "max_ms": 5.27299976348877,
+        "mean_ms": 2.03948332369328,
+        "median_ms": 1.11199998855591,
+        "p99_ms": 5.21799993515015
+      },
+      "resources": 161.0,
+      "static_end": 107913036.0,
+      "static_start": 107857624.0,
+      "video_memory": 38276848.0,
+      "model_and_trace_sha256": "5da0ec1d7cc537522372c89ebf6330c4f8772a708fcce634a31650d76edc0fad"
+    },
+    {
+      "case": "projectiles",
+      "draw_calls": 7342.0,
+      "frame": {
+        "fps": 12.8006444697802,
+        "max_ms": 414.144,
+        "mean_ms": 78.1210666666667,
+        "median_ms": 54.885,
+        "p99_ms": 399.279
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 65.4857762165483,
+        "max_ms": 28.147,
+        "mean_ms": 15.2704916666667,
+        "median_ms": 14.724,
+        "p99_ms": 24.601
+      },
+      "nodes": 63,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.082725
+        },
+        "enemy_present": {
+          "calls": 120,
+          "ms_per_frame": 6.44234166666667
+        },
+        "food_safety": {
+          "calls": 138,
+          "ms_per_frame": 0.508475
+        },
+        "hud": {
+          "calls": 120,
+          "ms_per_frame": 0.589408333333333
+        },
+        "magnet": {
+          "calls": 120,
+          "ms_per_frame": 0.0448
+        },
+        "passive_status": {
+          "calls": 370,
+          "ms_per_frame": 0.331933333333333
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 0.635525
+        }
+      },
+      "render_cpu": {
+        "fps": 145.911735269967,
+        "max_ms": 68.9150009155273,
+        "mean_ms": 6.85345834692319,
+        "median_ms": 5.46999979019165,
+        "p99_ms": 55.6300010681152
+      },
+      "render_gpu": {
+        "fps": 188.716038856147,
+        "max_ms": 51.7369995117188,
+        "mean_ms": 5.29896667003632,
+        "median_ms": 3.81800007820129,
+        "p99_ms": 44.9000015258789
+      },
+      "resources": 161.0,
+      "static_end": 113523780.0,
+      "static_start": 108475772.0,
+      "video_memory": 65933352.0,
+      "model_and_trace_sha256": "332c7bae2fe694fa4a5dd352b33e6762e0972eac84d32756322a44588b085536"
+    },
+    {
+      "case": "flames",
+      "draw_calls": 190.0,
+      "frame": {
+        "fps": 56.2589486890259,
+        "max_ms": 26.275,
+        "mean_ms": 17.77495,
+        "median_ms": 16.709,
+        "p99_ms": 24.831
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 322.326769506813,
+        "max_ms": 5.481,
+        "mean_ms": 3.10244166666667,
+        "median_ms": 2.82,
+        "p99_ms": 5.244
+      },
+      "nodes": 63,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.0961666666666667
+        },
+        "enemy_present": {
+          "calls": 120,
+          "ms_per_frame": 0.109233333333333
+        },
+        "food_safety": {
+          "calls": 135,
+          "ms_per_frame": 0.00823333333333333
+        },
+        "hud": {
+          "calls": 120,
+          "ms_per_frame": 0.571483333333333
+        },
+        "magnet": {
+          "calls": 120,
+          "ms_per_frame": 0.0406333333333333
+        },
+        "passive_status": {
+          "calls": 367,
+          "ms_per_frame": 0.507783333333333
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 1.01205833333333
+        }
+      },
+      "render_cpu": {
+        "fps": 561.934555295543,
+        "max_ms": 3.40599989891052,
+        "mean_ms": 1.77956666052342,
+        "median_ms": 1.5809999704361,
+        "p99_ms": 3.18899989128113
+      },
+      "render_gpu": {
+        "fps": 556.400457674525,
+        "max_ms": 5.26700019836426,
+        "mean_ms": 1.79726667404175,
+        "median_ms": 1.38499999046326,
+        "p99_ms": 5.22900009155273
+      },
+      "resources": 161.0,
+      "static_end": 109335648.0,
+      "static_start": 109319748.0,
+      "video_memory": 63500316.0,
+      "model_and_trace_sha256": "edfcfadc1e903c9e8d0d46782ad6e688e97bf454196eadebe5bdf37dd64f6be4"
+    },
+    {
+      "case": "black_hole",
+      "draw_calls": 204.0,
+      "frame": {
+        "fps": 53.3627184036009,
+        "max_ms": 29.302,
+        "mean_ms": 18.739675,
+        "median_ms": 17.853,
+        "p99_ms": 24.976
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 260.698977408261,
+        "max_ms": 9.174,
+        "mean_ms": 3.83584166666667,
+        "median_ms": 3.52,
+        "p99_ms": 8.385
+      },
+      "nodes": 63,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.0740916666666667
+        },
+        "enemy_present": {
+          "calls": 120,
+          "ms_per_frame": 0.841575
+        },
+        "food_safety": {
+          "calls": 136,
+          "ms_per_frame": 0.057425
+        },
+        "hud": {
+          "calls": 120,
+          "ms_per_frame": 0.54845
+        },
+        "magnet": {
+          "calls": 120,
+          "ms_per_frame": 0.0373333333333333
+        },
+        "passive_status": {
+          "calls": 368,
+          "ms_per_frame": 0.177625
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 0.549908333333333
+        }
+      },
+      "render_cpu": {
+        "fps": 432.351413302032,
+        "max_ms": 4.28900003433228,
+        "mean_ms": 2.31293334364891,
+        "median_ms": 2.30100011825562,
+        "p99_ms": 4.10599994659424
+      },
+      "render_gpu": {
+        "fps": 501.077316671874,
+        "max_ms": 5.12400007247925,
+        "mean_ms": 1.99569999823968,
+        "median_ms": 1.18400001525879,
+        "p99_ms": 5.06799983978271
+      },
+      "resources": 161.0,
+      "static_end": 109438212.0,
+      "static_start": 109382424.0,
+      "video_memory": 63491976.0,
+      "model_and_trace_sha256": "b76b9d4d0db3946d8f9ed88ed746b5376bbe4d25303e455ab678fb745de35b0a"
+    },
+    {
+      "case": "cosmic",
+      "draw_calls": 310.0,
+      "frame": {
+        "fps": 53.5761643216677,
+        "max_ms": 24.957,
+        "mean_ms": 18.6650166666667,
+        "median_ms": 18.297,
+        "p99_ms": 23.328
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 481.332327883582,
+        "max_ms": 3.758,
+        "mean_ms": 2.07756666666667,
+        "median_ms": 1.913,
+        "p99_ms": 3.373
+      },
+      "nodes": 63,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.07945
+        },
+        "enemy_present": {
+          "calls": 120,
+          "ms_per_frame": 0.102883333333333
+        },
+        "food_safety": {
+          "calls": 152,
+          "ms_per_frame": 0.00474166666666667
+        },
+        "hud": {
+          "calls": 120,
+          "ms_per_frame": 0.5795
+        },
+        "magnet": {
+          "calls": 120,
+          "ms_per_frame": 0.16555
+        },
+        "passive_status": {
+          "calls": 367,
+          "ms_per_frame": 0.0587083333333333
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 0.542191666666667
+        }
+      },
+      "render_cpu": {
+        "fps": 371.808257681289,
+        "max_ms": 4.61600017547607,
+        "mean_ms": 2.68955833911896,
+        "median_ms": 2.51600003242493,
+        "p99_ms": 4.58400011062622
+      },
+      "render_gpu": {
+        "fps": 525.421650025753,
+        "max_ms": 5.31899976730347,
+        "mean_ms": 1.90323333640893,
+        "median_ms": 1.16999995708466,
+        "p99_ms": 5.13199996948242
+      },
+      "resources": 161.0,
+      "static_end": 109339124.0,
+      "static_start": 109292252.0,
+      "video_memory": 63688428.0,
+      "model_and_trace_sha256": "ac656770922fd2b50c15bcb5c194e7c8523e1d28cd25ef13f6b2ca7972232d24"
+    },
+    {
+      "case": "ghosts",
+      "draw_calls": 288.0,
+      "frame": {
+        "fps": 44.375760628272,
+        "max_ms": 33.728,
+        "mean_ms": 22.534825,
+        "median_ms": 22.275,
+        "p99_ms": 28.992
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 258.113918577964,
+        "max_ms": 6.136,
+        "mean_ms": 3.87425833333333,
+        "median_ms": 3.93,
+        "p99_ms": 5.97
+      },
+      "nodes": 63,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.0919666666666667
+        },
+        "enemy_present": {
+          "calls": 120,
+          "ms_per_frame": 0.138008333333333
+        },
+        "food_safety": {
+          "calls": 136,
+          "ms_per_frame": 0.00880833333333333
+        },
+        "hud": {
+          "calls": 121,
+          "ms_per_frame": 1.9686
+        },
+        "magnet": {
+          "calls": 120,
+          "ms_per_frame": 0.0424666666666667
+        },
+        "passive_status": {
+          "calls": 367,
+          "ms_per_frame": 0.102725
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 0.756316666666667
+        }
+      },
+      "render_cpu": {
+        "fps": 368.537918010876,
+        "max_ms": 3.77800011634827,
+        "mean_ms": 2.71342499951521,
+        "median_ms": 2.79099988937378,
+        "p99_ms": 3.6470000743866
+      },
+      "render_gpu": {
+        "fps": 504.125427640153,
+        "max_ms": 5.25,
+        "mean_ms": 1.98363332847754,
+        "median_ms": 1.12600004673004,
+        "p99_ms": 5.15899991989136
+      },
+      "resources": 161.0,
+      "static_end": 109320140.0,
+      "static_start": 109258816.0,
+      "video_memory": 63615588.0,
+      "model_and_trace_sha256": "af03b4ea766183994b4eb0a471df33ccaa52b5eaabb99a77d28767489d8e3ba9"
+    },
+    {
+      "case": "boss10",
+      "draw_calls": 571.0,
+      "frame": {
+        "fps": 31.9449439539269,
+        "max_ms": 48.699,
+        "mean_ms": 31.3038583333333,
+        "median_ms": 30.182,
+        "p99_ms": 45.924
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 247.430843079359,
+        "max_ms": 10.458,
+        "mean_ms": 4.04153333333333,
+        "median_ms": 3.595,
+        "p99_ms": 8.866
+      },
+      "nodes": 66,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.0768166666666667
+        },
+        "enemy_present": {
+          "calls": 120,
+          "ms_per_frame": 1.08463333333333
+        },
+        "food_safety": {
+          "calls": 135,
+          "ms_per_frame": 0.172066666666667
+        },
+        "hud": {
+          "calls": 120,
+          "ms_per_frame": 0.810658333333333
+        },
+        "magnet": {
+          "calls": 120,
+          "ms_per_frame": 0.0370583333333333
+        },
+        "passive_status": {
+          "calls": 367,
+          "ms_per_frame": 0.114541666666667
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 0.571391666666667
+        }
+      },
+      "render_cpu": {
+        "fps": 205.158014258481,
+        "max_ms": 8.03400039672852,
+        "mean_ms": 4.87429167032242,
+        "median_ms": 4.4210000038147,
+        "p99_ms": 7.73400020599365
+      },
+      "render_gpu": {
+        "fps": 456.907875136546,
+        "max_ms": 5.5310001373291,
+        "mean_ms": 2.18862500389417,
+        "median_ms": 1.31900000572205,
+        "p99_ms": 5.44700002670288
+      },
+      "resources": 161.0,
+      "static_end": 127032912.0,
+      "static_start": 126983436.0,
+      "video_memory": 63930944.0,
+      "model_and_trace_sha256": "c769213f11774ac3a255c9ca8a39bb7cfdfd2de17411ad681bbf22b92a629e3f"
+    },
+    {
+      "case": "boss20",
+      "draw_calls": 467.0,
+      "frame": {
+        "fps": 41.7418599894532,
+        "max_ms": 36.444,
+        "mean_ms": 23.9567666666667,
+        "median_ms": 23.052,
+        "p99_ms": 36.437
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 261.441326030406,
+        "max_ms": 5.569,
+        "mean_ms": 3.82495,
+        "median_ms": 3.482,
+        "p99_ms": 5.542
+      },
+      "nodes": 66,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.0704166666666667
+        },
+        "enemy_present": {
+          "calls": 120,
+          "ms_per_frame": 1.01875833333333
+        },
+        "food_safety": {
+          "calls": 136,
+          "ms_per_frame": 0.168575
+        },
+        "hud": {
+          "calls": 120,
+          "ms_per_frame": 0.810125
+        },
+        "magnet": {
+          "calls": 120,
+          "ms_per_frame": 0.0366916666666667
+        },
+        "passive_status": {
+          "calls": 368,
+          "ms_per_frame": 0.117333333333333
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 0.5385
+        }
+      },
+      "render_cpu": {
+        "fps": 281.596275131303,
+        "max_ms": 6.5310001373291,
+        "mean_ms": 3.55118333697319,
+        "median_ms": 3.22499990463257,
+        "p99_ms": 5.92000007629395
+      },
+      "render_gpu": {
+        "fps": 514.40770450728,
+        "max_ms": 5.23299980163574,
+        "mean_ms": 1.94398332536221,
+        "median_ms": 1.21399998664856,
+        "p99_ms": 5.23199987411499
+      },
+      "resources": 161.0,
+      "static_end": 126787528.0,
+      "static_start": 126725068.0,
+      "video_memory": 63711134.0,
+      "model_and_trace_sha256": "c38e33346eab53fa09f44661890572d5bcb81cd08d11c393ce11f8b9b50a4664"
+    },
+    {
+      "case": "gravity",
+      "draw_calls": 493.0,
+      "frame": {
+        "fps": 41.2467518182943,
+        "max_ms": 34.736,
+        "mean_ms": 24.2443333333333,
+        "median_ms": 24.187,
+        "p99_ms": 31.673
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 229.476659355285,
+        "max_ms": 6.872,
+        "mean_ms": 4.35774166666667,
+        "median_ms": 4.244,
+        "p99_ms": 6.696
+      },
+      "nodes": 63,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.0753583333333333
+        },
+        "enemy_present": {
+          "calls": 120,
+          "ms_per_frame": 1.88965833333333
+        },
+        "food_safety": {
+          "calls": 137,
+          "ms_per_frame": 0.228133333333333
+        },
+        "hud": {
+          "calls": 120,
+          "ms_per_frame": 0.501141666666667
+        },
+        "magnet": {
+          "calls": 120,
+          "ms_per_frame": 0.0341083333333333
+        },
+        "passive_status": {
+          "calls": 368,
+          "ms_per_frame": 0.117508333333333
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 0.525416666666667
+        }
+      },
+      "render_cpu": {
+        "fps": 269.158475238232,
+        "max_ms": 6.04099988937378,
+        "mean_ms": 3.71528334418933,
+        "median_ms": 3.54999995231628,
+        "p99_ms": 6.03999996185303
+      },
+      "render_gpu": {
+        "fps": 444.663481033817,
+        "max_ms": 5.48799991607666,
+        "mean_ms": 2.24889167348544,
+        "median_ms": 1.30799996852875,
+        "p99_ms": 5.47800016403198
+      },
+      "resources": 161.0,
+      "static_end": 126090764.0,
+      "static_start": 125917012.0,
+      "video_memory": 63665856.0,
+      "model_and_trace_sha256": "64b26d9970235bd1fb81c3f99a609426c4ab950586fef525e7390c130528ea2d"
+    },
+    {
+      "case": "passives",
+      "draw_calls": 340.0,
+      "frame": {
+        "fps": 26.2012051681004,
+        "max_ms": 110.295,
+        "mean_ms": 38.1661833333333,
+        "median_ms": 35.961,
+        "p99_ms": 85.588
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 101.161417372619,
+        "max_ms": 83.364,
+        "mean_ms": 9.88519166666667,
+        "median_ms": 7.921,
+        "p99_ms": 53.352
+      },
+      "nodes": 63,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.07075
+        },
+        "enemy_present": {
+          "calls": 120,
+          "ms_per_frame": 1.08709166666667
+        },
+        "food_safety": {
+          "calls": 242,
+          "ms_per_frame": 0.01545
+        },
+        "hud": {
+          "calls": 120,
+          "ms_per_frame": 1.45588333333333
+        },
+        "magnet": {
+          "calls": 120,
+          "ms_per_frame": 0.241908333333333
+        },
+        "passive_status": {
+          "calls": 456,
+          "ms_per_frame": 0.714391666666667
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 0.7945
+        }
+      },
+      "render_cpu": {
+        "fps": 336.766479905759,
+        "max_ms": 4.9539999961853,
+        "mean_ms": 2.96941667199135,
+        "median_ms": 2.83699989318848,
+        "p99_ms": 4.56199979782104
+      },
+      "render_gpu": {
+        "fps": 414.790030381353,
+        "max_ms": 7.30800008773804,
+        "mean_ms": 2.41085833013058,
+        "median_ms": 1.30799996852875,
+        "p99_ms": 5.57399988174438
+      },
+      "resources": 161.0,
+      "static_end": 126988670.0,
+      "static_start": 126867098.0,
+      "video_memory": 64376032.0,
+      "model_and_trace_sha256": "c59b13a972b3e3153aef82b3a86de1c4583af482d9a151a4eea6ee2e1f73b188"
+    },
+    {
+      "case": "extreme",
+      "draw_calls": 188.0,
+      "frame": {
+        "fps": 53.9289970824412,
+        "max_ms": 24.979,
+        "mean_ms": 18.5429,
+        "median_ms": 17.912,
+        "p99_ms": 24.835
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 487.15335993732,
+        "max_ms": 3.462,
+        "mean_ms": 2.05274166666667,
+        "median_ms": 1.958,
+        "p99_ms": 3.268
+      },
+      "nodes": 63,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.0820083333333333
+        },
+        "enemy_present": {
+          "calls": 120,
+          "ms_per_frame": 0.105033333333333
+        },
+        "food_safety": {
+          "calls": 146,
+          "ms_per_frame": 0.008375
+        },
+        "hud": {
+          "calls": 120,
+          "ms_per_frame": 0.574758333333333
+        },
+        "magnet": {
+          "calls": 253,
+          "ms_per_frame": 0.0665333333333333
+        },
+        "passive_status": {
+          "calls": 373,
+          "ms_per_frame": 0.06155
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 0.576533333333333
+        }
+      },
+      "render_cpu": {
+        "fps": 560.493608342072,
+        "max_ms": 2.82800006866455,
+        "mean_ms": 1.7841416656971,
+        "median_ms": 1.67400002479553,
+        "p99_ms": 2.74200010299683
+      },
+      "render_gpu": {
+        "fps": 524.686503772002,
+        "max_ms": 5.13899993896484,
+        "mean_ms": 1.90589998563131,
+        "median_ms": 1.08599996566772,
+        "p99_ms": 5.12799978256226
+      },
+      "resources": 161.0,
+      "static_end": 126245410.0,
+      "static_start": 126156166.0,
+      "video_memory": 63754600.0,
+      "model_and_trace_sha256": "16d072717ae8fc2d4a4f79f0d0c9833412fb378c93ecd63a7669447aab1f8bba"
+    },
+    {
+      "case": "beat",
+      "draw_calls": 340.0,
+      "frame": {
+        "fps": 20.5811252215687,
+        "max_ms": 146.909,
+        "mean_ms": 48.5882083333333,
+        "median_ms": 41.628,
+        "p99_ms": 132.4
+      },
+      "frames": 120,
+      "logic": {
+        "fps": 73.9604397934285,
+        "max_ms": 113.296,
+        "mean_ms": 13.5207416666667,
+        "median_ms": 9.878,
+        "p99_ms": 84.252
+      },
+      "nodes": 63,
+      "orphans": 0.0,
+      "profile": {
+        "beat": {
+          "calls": 120,
+          "ms_per_frame": 0.0932666666666667
+        },
+        "enemy_present": {
+          "calls": 120,
+          "ms_per_frame": 1.43003333333333
+        },
+        "food_safety": {
+          "calls": 242,
+          "ms_per_frame": 0.0222083333333333
+        },
+        "hud": {
+          "calls": 120,
+          "ms_per_frame": 1.90216666666667
+        },
+        "magnet": {
+          "calls": 120,
+          "ms_per_frame": 0.328691666666667
+        },
+        "passive_status": {
+          "calls": 456,
+          "ms_per_frame": 0.98915
+        },
+        "power_present": {
+          "calls": 120,
+          "ms_per_frame": 0.989791666666667
+        }
+      },
+      "render_cpu": {
+        "fps": 268.418545631625,
+        "max_ms": 8.41199970245361,
+        "mean_ms": 3.72552499175072,
+        "median_ms": 3.17899990081787,
+        "p99_ms": 8.14000034332275
+      },
+      "render_gpu": {
+        "fps": 372.593280381693,
+        "max_ms": 5.48899984359741,
+        "mean_ms": 2.68389166593552,
+        "median_ms": 1.38100004196167,
+        "p99_ms": 5.48600006103516
+      },
+      "resources": 161.0,
+      "static_end": 127166762.0,
+      "static_start": 127051450.0,
+      "video_memory": 64376032.0,
+      "model_and_trace_sha256": "c59b13a972b3e3153aef82b3a86de1c4583af482d9a151a4eea6ee2e1f73b188"
+    }
+  ],
+  "lifecycle": {
+    "frames": 3171,
+    "samples": [
+      {
+        "cycle": 0,
+        "decoys": 0,
+        "flames": 0,
+        "flights": 0,
+        "nodes": 45,
+        "orphans": 0.0,
+        "resources": 170.0,
+        "static_bytes": 86597446.0,
+        "video_bytes": 99511687.0
+      },
+      {
+        "cycle": 1,
+        "decoys": 0,
+        "flames": 0,
+        "flights": 0,
+        "nodes": 45,
+        "orphans": 0.0,
+        "resources": 170.0,
+        "static_bytes": 87172663.0,
+        "video_bytes": 99539755.0
+      },
+      {
+        "cycle": 2,
+        "decoys": 0,
+        "flames": 0,
+        "flights": 0,
+        "nodes": 45,
+        "orphans": 0.0,
+        "resources": 170.0,
+        "static_bytes": 87489943.0,
+        "video_bytes": 101702883.0
+      },
+      {
+        "cycle": 3,
+        "decoys": 0,
+        "flames": 0,
+        "flights": 0,
+        "nodes": 45,
+        "orphans": 0.0,
+        "resources": 170.0,
+        "static_bytes": 87487983.0,
+        "video_bytes": 101637747.0
+      },
+      {
+        "cycle": 4,
+        "decoys": 0,
+        "flames": 0,
+        "flights": 0,
+        "nodes": 45,
+        "orphans": 0.0,
+        "resources": 170.0,
+        "static_bytes": 87488835.0,
+        "video_bytes": 103767963.0
+      }
+    ],
+    "seconds": 182.878392,
+    "transitions": 100
+  },
+  "checkpoint_save_ms": [
+    9.804,
+    9.032,
+    8.07,
+    9.518,
+    8.838,
+    7.816,
+    8.623,
+    8.811,
+    10.505,
+    8.156,
+    7.589,
+    9.094,
+    7.784,
+    7.581,
+    10.324,
+    12.129,
+    8.578,
+    9.3,
+    8.607,
+    7.294
+  ],
+  "full_tests": {
+    "passed": 4518,
+    "failed": 0,
+    "suites": 87
+  },
+  "fresh_focus_tests": {
+    "passed": 2719,
+    "failed": 0
+  },
+  "lifecycle_checks": 248,
+  "same_final_code_earlier_control": [
+    {
+      "case": "normal",
+      "draw_calls": 188.0,
+      "frame": {
+        "fps": 59.793264786999,
+        "max_ms": 19.723,
+        "mean_ms": 16.7242916666667,
+        "median_ms": 16.662,
+        "p99_ms": 17.85
+      },
+      "logic": {
+        "fps": 468.541352678885,
+        "max_ms": 3.504,
+        "mean_ms": 2.13428333333333,
+        "median_ms": 2.256,
+        "p99_ms": 3.102
+      },
+      "nodes": 63
+    },
+    {
+      "case": "snake100",
+      "draw_calls": 188.0,
+      "frame": {
+        "fps": 56.0957105012573,
+        "max_ms": 27.43,
+        "mean_ms": 17.826675,
+        "median_ms": 17.129,
+        "p99_ms": 21.925
+      },
+      "logic": {
+        "fps": 448.385252609042,
+        "max_ms": 3.147,
+        "mean_ms": 2.230225,
+        "median_ms": 2.284,
+        "p99_ms": 3.061
+      },
+      "nodes": 63
+    },
+    {
+      "case": "snake200",
+      "draw_calls": 188.0,
+      "frame": {
+        "fps": 39.7054648616562,
+        "max_ms": 38.48,
+        "mean_ms": 25.18545,
+        "median_ms": 24.194,
+        "p99_ms": 37.108
+      },
+      "logic": {
+        "fps": 357.196011311207,
+        "max_ms": 6.646,
+        "mean_ms": 2.79958333333333,
+        "median_ms": 2.607,
+        "p99_ms": 5.041
+      },
+      "nodes": 63
+    },
+    {
+      "case": "enemies",
+      "draw_calls": 252.0,
+      "frame": {
+        "fps": 41.1715784359741,
+        "max_ms": 30.633,
+        "mean_ms": 24.2886,
+        "median_ms": 24.251,
+        "p99_ms": 30.594
+      },
+      "logic": {
+        "fps": 133.422281521014,
+        "max_ms": 13.109,
+        "mean_ms": 7.495,
+        "median_ms": 7.576,
+        "p99_ms": 11.384
+      },
+      "nodes": 63
+    },
+    {
+      "case": "projectiles",
+      "draw_calls": 7342.0,
+      "frame": {
+        "fps": 13.0687008535169,
+        "max_ms": 397.407,
+        "mean_ms": 76.5187,
+        "median_ms": 53.738,
+        "p99_ms": 364.58
+      },
+      "logic": {
+        "fps": 65.2837039362265,
+        "max_ms": 24.291,
+        "mean_ms": 15.3177583333333,
+        "median_ms": 15.076,
+        "p99_ms": 23.977
+      },
+      "nodes": 63
+    },
+    {
+      "case": "flames",
+      "draw_calls": 190.0,
+      "frame": {
+        "fps": 50.4061687069264,
+        "max_ms": 24.952,
+        "mean_ms": 19.8388416666667,
+        "median_ms": 20.261,
+        "p99_ms": 23.943
+      },
+      "logic": {
+        "fps": 284.687377673392,
+        "max_ms": 5.252,
+        "mean_ms": 3.512625,
+        "median_ms": 3.732,
+        "p99_ms": 4.873
+      },
+      "nodes": 63
+    },
+    {
+      "case": "black_hole",
+      "draw_calls": 204.0,
+      "frame": {
+        "fps": 47.6714294397296,
+        "max_ms": 35.967,
+        "mean_ms": 20.976925,
+        "median_ms": 19.706,
+        "p99_ms": 35.95
+      },
+      "logic": {
+        "fps": 219.863977485929,
+        "max_ms": 12.386,
+        "mean_ms": 4.54826666666666,
+        "median_ms": 4.138,
+        "p99_ms": 11.24
+      },
+      "nodes": 63
+    },
+    {
+      "case": "cosmic",
+      "draw_calls": 298.0,
+      "frame": {
+        "fps": 48.8862490314412,
+        "max_ms": 27.028,
+        "mean_ms": 20.45565,
+        "median_ms": 20.115,
+        "p99_ms": 26.422
+      },
+      "logic": {
+        "fps": 424.211144026753,
+        "max_ms": 4.036,
+        "mean_ms": 2.35731666666667,
+        "median_ms": 2.289,
+        "p99_ms": 3.974
+      },
+      "nodes": 63
+    },
+    {
+      "case": "ghosts",
+      "draw_calls": 288.0,
+      "frame": {
+        "fps": 50.7244079510509,
+        "max_ms": 25.453,
+        "mean_ms": 19.714375,
+        "median_ms": 19.553,
+        "p99_ms": 25.412
+      },
+      "logic": {
+        "fps": 298.913449610665,
+        "max_ms": 5.018,
+        "mean_ms": 3.34545,
+        "median_ms": 3.307,
+        "p99_ms": 4.596
+      },
+      "nodes": 63
+    },
+    {
+      "case": "boss10",
+      "draw_calls": 571.0,
+      "frame": {
+        "fps": 22.8145296613601,
+        "max_ms": 664.053,
+        "mean_ms": 43.8317166666667,
+        "median_ms": 38.32,
+        "p99_ms": 50.376
+      },
+      "logic": {
+        "fps": 196.532511390697,
+        "max_ms": 16.933,
+        "mean_ms": 5.08821666666666,
+        "median_ms": 5.015,
+        "p99_ms": 11.893
+      },
+      "nodes": 66
+    },
+    {
+      "case": "boss20",
+      "draw_calls": 467.0,
+      "frame": {
+        "fps": 32.1197080104411,
+        "max_ms": 37.363,
+        "mean_ms": 31.1335333333333,
+        "median_ms": 31.707,
+        "p99_ms": 37.276
+      },
+      "logic": {
+        "fps": 200.926942963538,
+        "max_ms": 7.924,
+        "mean_ms": 4.97693333333333,
+        "median_ms": 5.083,
+        "p99_ms": 7.483
+      },
+      "nodes": 66
+    },
+    {
+      "case": "gravity",
+      "draw_calls": 493.0,
+      "frame": {
+        "fps": 33.1829225195351,
+        "max_ms": 41.78,
+        "mean_ms": 30.1359833333333,
+        "median_ms": 30.326,
+        "p99_ms": 40.295
+      },
+      "logic": {
+        "fps": 183.736558522391,
+        "max_ms": 8.611,
+        "mean_ms": 5.442575,
+        "median_ms": 5.264,
+        "p99_ms": 8.387
+      },
+      "nodes": 63
+    },
+    {
+      "case": "passives",
+      "draw_calls": 323.0,
+      "frame": {
+        "fps": 21.0875184735448,
+        "max_ms": 150.14,
+        "mean_ms": 47.4214166666667,
+        "median_ms": 45.175,
+        "p99_ms": 100.923
+      },
+      "logic": {
+        "fps": 78.8789720492362,
+        "max_ms": 110.266,
+        "mean_ms": 12.67765,
+        "median_ms": 10.062,
+        "p99_ms": 68.076
+      },
+      "nodes": 63
+    },
+    {
+      "case": "extreme",
+      "draw_calls": 188.0,
+      "frame": {
+        "fps": 47.1914778483203,
+        "max_ms": 28.38,
+        "mean_ms": 21.1902666666667,
+        "median_ms": 21.333,
+        "p99_ms": 26.303
+      },
+      "logic": {
+        "fps": 429.344248218221,
+        "max_ms": 3.697,
+        "mean_ms": 2.32913333333333,
+        "median_ms": 2.398,
+        "p99_ms": 3.68
+      },
+      "nodes": 63
+    },
+    {
+      "case": "beat",
+      "draw_calls": 340.0,
+      "frame": {
+        "fps": 22.3091203774108,
+        "max_ms": 134.9,
+        "mean_ms": 44.8247166666667,
+        "median_ms": 42.439,
+        "p99_ms": 91.726
+      },
+      "logic": {
+        "fps": 83.8282694072922,
+        "max_ms": 101.772,
+        "mean_ms": 11.92915,
+        "median_ms": 9.618,
+        "p99_ms": 55.233
+      },
+      "nodes": 63
+    }
+  ]
+}

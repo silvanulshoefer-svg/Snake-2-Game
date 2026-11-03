@@ -1616,3 +1616,62 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .artifacts/seven_run.ps1 -Sc
 - Verwaltungsproblem vor Entwicklung: `.git/index` fehlte; erhaltene `index 7` enthielt exakt denselben Indexbaum wie HEADd4f3b20 mit549 Pfaden und ohne Staging-Diff. Nur fehlendes Ziel daraus wiederhergestellt. Fehlende README anhand vollständigem erwarteten vorherigen Auftragsinhalt aus README2 zurückbenannt; keine Fremdänderung ersetzt. Ursache unbekannt. Ein WAV-Mirror lieferteHTTP403; stattdessen öffentliche HQ-Vorschau direkt von Freesound verwendet, keine Anmeldung/Schranke umgangen. Editor-Zeilenenden an55 Importdateien nur nach Baseline-Hashbeweis zurückgesetzt.
 
 Quellen, Urheber, CC0, Downloadhashes und Bearbeitung: [tools/audio_sources/README.md](../tools/audio_sources/README.md), [THIRD_PARTY.md](../THIRD_PARTY.md), Audio-Manifest. Neue `tests/test_audio_recorded_foley.gd` ist im Gesamtrunner registriert. AUDIO-05 menschliche Natürlichkeits-/Mischungsbeurteilung bleibt offen. Keine neuen Commits/Pushes/Merges.
+
+
+## Musikgebundene Darstellung – 03.11.2026
+
+Auftrag begonnen02.11., technische Abschlussprüfung03.11.2026, Europe/Zurich. Architektur/Tempi: [MUSIC_SYNC.md](MUSIC_SYNC.md). Vorhandene Musik und SFX werden nicht neu erzeugt. Zehn Kompositionsprofile mit korrektem BPM/Beat0/4er-Takt wurden gegen Manifest und ursprünglichen Generator abgeglichen.
+
+Tatsächlich ausgeführte Hauptbefehle (PowerShell im Repository, Godot4.7.2; lokale Runner/Logs unter ignoriertem `.artifacts/`):
+
+```powershell
+& .\.tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --editor --path .\godot --import --quit --log-file .artifacts/beat_import.log
+powershell -NoProfile -ExecutionPolicy Bypass -File .artifacts/seven_run.ps1 -Script res://../.artifacts/beat_focus.gd -Label beat_focus
+powershell -NoProfile -ExecutionPolicy Bypass -File .artifacts/seven_run.ps1 -Script res://tests/run_tests.gd -Label beat_full
+powershell -NoProfile -ExecutionPolicy Bypass -File .artifacts/seven_run.ps1 -Script res://../.artifacts/beat_final_root.gd -Label beat_final_root
+powershell -NoProfile -ExecutionPolicy Bypass -File .artifacts/seven_run.ps1 -Script res://../.artifacts/music_beat_native.gd -Label music_beat_native -Native
+powershell -NoProfile -ExecutionPolicy Bypass -File .artifacts/seven_run.ps1 -Script res://../.artifacts/beat_actual_main_native.gd -Label beat_actual_main_native -Native
+powershell -NoProfile -ExecutionPolicy Bypass -File .artifacts/beat_baseline_run.ps1 -Script res://tests/benchmark_runtime.gd -Label beat_perf_before -Native
+powershell -NoProfile -ExecutionPolicy Bypass -File .artifacts/seven_run.ps1 -Script res://tests/benchmark_runtime.gd -Label beat_perf_after -Native
+```
+
+- **Import Exit0**, keine Parser-/Importfehler. **Gemeinsamer Fokus689/0 in9 Suiten**, **Gesamtsuite2701/0 in86 Suiten**, Exit0. Neue Suiten: Beat363, Darstellung83, Settings37, Main47. Nach dem während des Gesamtlaufs ergänzten Schutz gegen verdeckte Welt-Redraws eigene frische Nachprüfung **90/0**: finale Main48 +Settings37 +Environment5, Exit0/saubere Logs. Der Gesamtlauf verwendete noch Main47; keine zusätzliche komplette Wiederholung behauptet. Native Lastprobe verwendet den finalen Controller.
+- **Beat363/0** prüft Phasen, zehn Tempi, echte Dateidauern, Viertel-/Halb-/Taktimpulse, beide Seiten der Loops einschliesslich Basskontinuität, kleine Positionsrücksprünge, grössere Seeks, Crossfade/Hysterese, Musik aus/an, Pause, frühe Audiopuffer, Pegelzuordnung und feste Nodes/Streamloads. Reine10000-Aufrufe-CPU-Probe im Gesamtlauf:11,666µs je Snapshot; keine Frame-/Hardwaregarantie.
+- **Native WASAPI26/0**, saubere Logs: alle zehn tatsächlichen Decoder über ihr jeweiliges Dateiende gesucht und weiterlaufen lassen; richtige Profile nach jedem Musikwechsel. Anschliessend **180,015s /10.799 Positionsabfragen** über reale Loops. Maximale Differenz zwischen Snapshot und unmittelbar danach gelesener latenzkorrigierter Wiedergabeposition **11,671ms**; bleibt begrenzt statt sich aufzusummieren. Das misst die digitalen Abfragen, keine akustische End-to-End-Latenz. Angehaltener Stream liefert inaktiv, stummgeschaltete laufende Musik weiter aktiv; Cache45/fixe Player unverändert.
+- **Darstellung83/0**, ergänzender visueller Fokus117/0 einschliesslich alter Boss-/Fähigkeitsdarstellung. Recording-Canvas prüft Feuerhöhe/Helligkeit, stärkere erste Zählzeit, natürliche Bewegung, Crowdattenuation und gleiche Vertices/Drawzahlen bei1/60/480 Flammen. Zwölf Boss-/Weltkombinationen behalten identische Geometrie und ändern nur Leuchtfarben. Statisches Feld, schwarzes Loch, kosmischer Sog und Schild reagieren begrenzt. **Native25/0**, sechzehn PNGs unter `.artifacts/beat_visuals_native_96788/`, alle sechs Welten aus/an und beide Bosse; Pixelveränderungen/fixe Nodes geprüft, Bilder betrachtet.
+- **Settings37/0**, vorhandene Config ohne Umschreiben laden, bool validieren, unbekannte Felder erhalten und neue Preference unabhängig speichern. **Native UI6/0**, Mausbedienung/Labels/Grafikgrenzen sowie Menü-/Shopbilder und500 Updates mit unveränderter Nodezahl. `.artifacts/music_sync_graphics.png`, Menü-/Shopbilder betrachtet. Bestehende Skin-/Animationsschalter bleiben wirksam.
+- **Finale Main48/0**: genau ein Audio-Snapshot je Frame für alle Views,500 Updates ohne zusätzliche Nodes; Snake-/Runden-/Wallet-/Feuer-/Gegnermodell unverändert. Pause/Audio aus Pause halten Pose/Abfragen; Resume übernimmt aktuelle Phase; Grafikschalter inklusive Neustartpersistenz, sechs Weltstärken maximal0,061 und vier Aussenflächen ausserhalb des Rasters. Verdeckte/suspendierte Welt wird nicht neu gepulst.
+- **Tatsächliche native Main-Szene15/0**, saubere Logs: isolierte Main startet, echte Sandbox stellt Feuer/statisches Feld/kosmischen Sog/schwarzes Loch bereit. Cyber112BPM-Puls0,016235 gegenüber0,960379 aufgenommen; aktive Hydra mit156BPM/Puls0,997629. Flame-Akzent wächst subtil, Roundclock/Lebensdauer bleiben unverändert; Pause/Resume, Mute, Grafikklick aus/an mit gespeicherter Preference und fixer Pool geprüft. Bilder `.artifacts/beat_actual_main_99360/world_offbeat.png`, `world_onbeat.png`, `hydra_onbeat.png` betrachtet. Gameplay für Bildabgleich gezielt manuell fortgeschritten/angehalten; kein menschlicher vollständiger Spielrun behauptet.
+- **Pegel/Assets:** +3dB nur Apfel/Gold, −6dB nur ui_select/ui_confirm,0dB Zusatz für Kasse/Upgrade/Tod/Bossbeginn/andere SFX. Alle45 WAV/OGG-Dateien per SHA-256 identisch zum Eingang. Native Wiedergabe verwendet echte Dateien; bestehender220ms-Crunch-/Zweistimmenschutz und Limiter erhalten. Keine eigene akustische Hörprüfung; ob die Mischung subjektiv angenehm ist, bleibt SYNC-04/AUDIO-05.
+
+### Begrenzter nativer Vorher-/Nachhervergleich
+
+Unverändertes `tests/benchmark_runtime.gd` in zwei getrennten nativen Prozessen mit demselben Enginebinary/1280×720 und festen Seeds. Vorherprojekt aus `git archive HEAD godot` (Basis1aae64a) unter `.artifacts/beat_baseline/godot` extrahiert/importiert, kein Reset der Arbeit. Erst vollständige Tests beendet, dann Vorher/Nachher nacheinander. Je60 echte Renderframes pro Länge; Sandbox mit Gegnern, Äpfeln, Flammen, Helfern und Effekten. Time Thief nur in vorhandener Benchmarkfixture aus, damit die Messrunde nicht vorzeitig endet.
+
+| Anfangslänge | Frame-Median vorher/neu (ms) | Frame-p95 vorher/neu (ms) | Logik-Median vorher/neu (ms) | Logik-p95 vorher/neu (ms) |
+|---|---:|---:|---:|---:|
+|120|46,386 /45,804|62,675 /57,200|14,313 /13,618|21,624 /18,485|
+|400|53,187 /56,196|75,619 /69,624|14,140 /13,324|20,360 /23,324|
+
+Je **7/0, Exit0**, saubere Logs; beide `MODEL`-Zeilen (Kopf, Länge, Guthaben, RNG, Gegnerzahl, Bildschirm) exakt identisch. Je63 Nodes,66/72 Flammen und4/5 Helfer. Neue p95-Framezeiten niedriger;400er-Median und Logik-p95 etwas höher, übrige Kennwerte niedriger. Einzelpaar bei schwankender Desktop-/Renderlast, keine statistisch abgesicherte Beschleunigung oder universelle FPS-Zusage. Keine auffällige neue Lastspitze in dieser begrenzten Probe; Performance auf allen Zielgeräten und Bosskombinationen nicht umfassend vermessen.
+
+### Diagnosen und offene Beurteilung
+
+Gesamtsuite: absichtliche SQL-/ConfigFile-Fehler aus Tests mit beschädigten Dateien; bekannte Shutdownhinweise zu7 ObjectDB-Instanzen,4 Ressourcen und PagedAllocator bestehen weiter. **Keine fehlgeschlagenen Assertions oder SCRIPT ERROR**, diese Enginehinweise werden nicht als behoben ausgegeben. Erste isolierte Beatprobe hatte einen Audio-Thread-Aufräumhinweis beim Testende; Testbereinigung ergänzt, finale isolierte/native Läufe sauber. Keine Gameplayänderung zur Erfüllung eines Tests.
+
+Verwaltung: fehlenden `.git/index` ausschliesslich aus geprüftem HEAD-identischem `index 9` wiederhergestellt; Ursache unbekannt, keine echten Dateilöschungen. Editor änderte Zeilenenden von55 Importmetadaten plus Buslayout; nur bei exaktem Baseline-Hashbeweis zurückgesetzt, keine Parameter überschrieben. Alte Journalbytes und persönliche Datenbank geschützt. Keine Commits/Pushes/Merges.
+
+Offen **SYNC-04**: menschlicher Hör-/Sehtest über mehrere Minuten in sechs Welten, beiden Bossen und dichten Sandboxfeldern; musikalische Subtilität, Pausen-/Loopempfinden und Mischung auf Lautsprechern/Kopfhörern beurteilen. Tatsächliche akustische Geräte-/Bluetooth-Latenz und subjektiver Gleichklang wurden nicht gemessen. Technische Phasen-/Pixel-/Modelldaten und native Wiedergabe ersetzen diese Rückmeldung nicht.
+
+
+## Umfassende Laufzeitoptimierung – 03.11.2026
+
+Vollständiger Bericht samt Modulen, unveränderten Funktionen,15 Vorher-/Nachherfällen, Speicherverlauf, Befehlen/Fehlversuchen und offenen Grenzen: [PERFORMANCE.md](PERFORMANCE.md). Kompakte tatsächliche Messdaten: [performance_2026-11-03.json](benchmarks/performance_2026-11-03.json).
+
+- Import perf3_import2 Exit0 nach überprüfter Wiederherstellung des unerwartet umbenannten extended_ability_art-Skripts. Original-UID erhalten, zuletzt frische byteidentische Datei statt erneutem Zurückbenennen verwendet.161 Produktions-preload/extends-Pfade geprüft; persönliche Daten und45 Audiodateien unverändert.
+- Gesamtsuite perf3_full2 **4518/0 in87 Suiten**, Exit0. Neue Performance-Suite darin1816; nach späterer reiner Hydra-Blattkorrektur frischer Fokus perf3_focus_ready **2719/0** mit2540 neuen/erweiterten Prüfungen. Exakte Schedulingwerte aller20 Familien/Statuskombinationen und native Körper-/Head-/Projektil-/HUD-/Blattverträge. Kein weiterer kompletter Gesamtlauf behauptet.
+- Finale native Matrix perf3_pair_before/perf3_pair_after je **61/0**, Exit0/saubere Logs,15 Fälle/je120 Renderframes/20 Warmup/feste Seeds. Alle Modelle und aufgezeichneten Zwischenverläufe exakt gleich. Vorher enthielt die noch uncommittierte Beat-Arbeit; keine Verwechslung mit HEAD. Timing-/Speicher-/GPUdetails und Grenzen im Bericht/JSON. Frühere Mess-/Fixtureläufe nicht als final ausgegeben.
+- Native Ressourcenprobe perf3_soak_ready **248/0**, keine abschliessenden Parser-/Laufzeit-/Polygonfehler:100 Sandboxrundenwechsel, alle20 Runden/sechs Welten, danach fünf normale Runden mit realem Shop-Exit,20 Checkpoints samt Laden und Classic-Eingabe. Sechs Welt-/zwei Bossbilder betrachtet. Renderer-/Engineheapmessung, keine OS-Auslastungsprozente/Working-Set-Garantie und kein menschlicher Langzeit-/Hörtest.
+- Geometrievergleich perf3_geometry **144/0**. Verworfene Warnbündelprobe perf3_warning_pixels **3/0**, nativ pixelidentisch, jedoch mangels belegtem Zusatznutzen vollständig zurückgenommen. Anfangs zwei typisierte leere Arrays korrigiert; Hunter-Testfixture von falscher Runde12 auf13 korrigiert. Erstes Benchmark-Audiofeld/Geisteraktivierung und unvollständiger nativer Lauf verworfen. Prüfhülle wertet SCRIPT ERROR trotz Engine-Exit0 sowie fehlende Abschlussmarker als Fehlschlag.
+- Die unbrauchbaren Abschlussläufe mit verschwundenem Skript wurden gestoppt/verworfen. Gültiger Dauertest vor Hydra-Korrektur248/0 hatte zwei echte Polygonfehler; diese führten zur gezielten Korrektur und frischen Nachprüfung. Kein früherer fehlerhafter Lauf als sauber ausgegeben.
+- Absichtliche Datenbank-/Config-Negativfehler bleiben. Vollständiger Testprozess meldet am Ende10 ObjectDB-/6 Ressourcen-/PagedAllocator-Hinweise, Herkunft nicht isoliert; gegenüber früher teils7/4 abweichend. Nicht als behoben gewertet, OPT-05 offen. Finale gezielte/native Proben und stabile Laufzeitressourcen davon trennen. Lokale Runner/Logs/Bilder bleiben ignorierte Artefakte.
