@@ -232,9 +232,11 @@ Alle fünf erhalten je sechs eigene Weltformen und passende Angriffszeichen. Die
 
 Jeder neue Typ besitzt sechs eigene Weltformen und passende Effekte. Gravitationsfelder sind violett markiert; nur der Kern selbst ist eine tödliche Körperfläche. Die bestehende Richtungsqueue bleibt erhalten, Tempoeffekte stapeln sich nicht. Über **Teststart: Runde wählen** könnt ihr jede neue Runde direkt testen. Werte und manuelle Checkliste: [godot/ENEMIES.md](godot/ENEMIES.md). Tatsächliche technische Prüfungen: [godot/TESTING.md](godot/TESTING.md). Mit «commit push and merge» hat der Nutzer am 27.10.2026 den aktuellen Stand allgemein freigegeben (END-03/GIT-07); konkrete Personen, Geräte, Dauer oder Einzelmethoden wurden nicht mitgeteilt. Runde 20 enthält weiterhin keinen implementierten Endboss.
 
-## Godot: sechs Themenskins, Themenwelten und freie Farben
+## Godot: Themenskins, Themenwelten und freie Farben
 
 Neu vom **26.10.2026**: **Cyber**, **Wald**, **Galaxie**, **Pixel**, **Lava** und **Korallen** besitzen eigene Paletten, Körpermuster, Köpfe und Schwanzdetails. Eine dauerhafte helle Kante mit dunkler Aussenkontur hält sie auf allen sechs Böden sichtbar. Zusätzlicher Oberflächenschimmer lässt sich unabhängig abschalten; die Kontur und die eigentlichen Muster bleiben erhalten. Die fünf bisherigen Muster mit freier Farbe sind weiterhin verfügbar. [Übersicht aller 36 Kombinationen](docs/skins/overview.png), [Technik und neue Skins ergänzen](godot/SKINS.md).
+
+**PNG-Comicvarianten vom 04.11.2026:** Die sechs IDs `retro_comic`, `cyber_comic`, `jungle_comic`, `volcano_comic`, `underwater_comic` und `space_comic` verwenden die einzeln gelieferten transparenten Draufsicht-PNGs aus `godot/assets/snake_6_worlds/`. Die bisherigen sechs Themen-Skins und fünf klassischen Muster bleiben unverändert verfügbar. Die neue Comic-Auswahl ist unabhängig vom gewählten Hintergrund; Auswahl und Welt bleiben über die vorhandene Einstellungsdatei gespeichert. Importdetails, Anschlusslogik, Schwanzverjüngung und Prüfgrenzen stehen in [godot/SKINS.md](godot/SKINS.md) und [godot/TESTING.md](godot/TESTING.md).
 
 Die sechs Themen setzen sich jetzt mit **passenden ruhigen Böden innerhalb des Spielfelds** fort: Technik, Waldboden, kosmischer Nebel, Pixelboden, Basalt und Unterwasserboden. Grössere Pflanzen, Planeten, Lava und Blasen bleiben am Rand. Das Brett bleibt 24 × 20 Zellen gross; eine feine Umrandung ersetzt den kräftigen Doppelrahmen.
 
@@ -245,7 +247,7 @@ Die klassischen Muster zeichnen die Schlange weiterhin **ohne Leuchten**, als du
 Unter **Einstellungen** wählt ihr unabhängig voneinander:
 
 - **Klassische Farbe:** sechs Farbvorgaben oder **Eigene Farbe wählen …** für eine freie RGB-/Hex-Farbe mit sofortiger Vorschau. Die Themenskins behalten ihre eigenen Paletten; eure klassische Wunschfarbe bleibt gespeichert.
-- **Schlangen-Skin → Skin auswählen:** sechs neue Themenkarten und die bisherigen **Einfarbig**, **Bänder**, **Mosaik**, **Botanik**, **Schuppen**. Jede Karte zeigt eine Schlange auf dem aktuell gewählten Hintergrund. Anklicken oder per Pfeilen/Tab und Enter wählen; ESC führt zurück zu den Einstellungen.
+- **Schlangen-Skin → Skin auswählen:** zwölf Themenkarten und die bisherigen **Einfarbig**, **Bänder**, **Mosaik**, **Botanik**, **Schuppen**. Jede Karte zeigt eine Schlange auf dem aktuell gewählten Hintergrund. Anklicken oder per Pfeilen/Tab und Enter wählen; ESC führt zurück zu den Einstellungen.
 - **Hintergrund:** **Cyber Neon**, **Dschungel**, **Weltraum**, **Retro Pixel**, **Vulkan** oder **Unterwasser**. Jede Vorschau zeigt den passenden Themenboden und seine Umgebung. Auswahl wechselt weich über 0,45 Sekunden.
 - **Hintergrundanimationen: Ein / Aus:** bewegt ausschliesslich die Umgebung. Aus blendet dekorative Effekte aus; die statische Grafik und das Spielfeld bleiben sichtbar. Pause friert die Umgebungsbewegung ein.
 - **Skin-Effekte: Ein / Aus:** schaltet den zusätzlichen Schimmer der neuen Skins unabhängig von der Umgebung. Muster, Kontur, Bewegung sowie Fress-/Wachstums-/Todesanimationen bleiben vorhanden.

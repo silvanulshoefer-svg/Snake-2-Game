@@ -1055,6 +1055,13 @@ func test_skin_gallery_all_cards_mouse_and_keyboard() -> void:
 	_expect(app.menus.action_buttons["skin:jungle"].has_focus(), "Right must navigate the visible gallery grid.")
 	await _key(app, KEY_SPACE, 32)
 	_expect(app.skin_id == "jungle", "Space must select the focused themed card.")
+	app.menus.action_buttons["skin:retro"].grab_focus()
+	await _key(app, KEY_DOWN)
+	_expect(app.menus.action_buttons["skin:jungle_comic"].has_focus(), "Down must follow the fourth gallery column into the second themed row.")
+	await _key(app, KEY_DOWN)
+	_expect(app.menus.action_buttons["skin:retro_comic"].has_focus(), "Down must reach the third row without skipping comic variants.")
+	await _key(app, KEY_UP)
+	_expect(app.menus.action_buttons["skin:jungle_comic"].has_focus(), "Up must return through the same four-column skin grid.")
 	await _dispose(app)
 
 

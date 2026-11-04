@@ -1,5 +1,34 @@
 # Aufgaben und Checklisten – Snake
 
+## Gelieferte PNG-Comic-Schlangensprites – 04.11.2026
+
+### SKIN-PNG-01 – Sechs Vogelperspektiv-PNG-Skins integrieren
+
+- **Beschreibung:** Die vom Nutzer gelieferte Sprite-Serie für Ruinen/Retro, Neon City/Cyber, Dschungel, Vulkan, Unterwasser und Weltraum als sechs neue, separat gespeicherte Skin-IDs integrieren. Transparenz, Manifest-Pivots/Anschlüsse, grosse/mittlere/kleine Körperteile, Kurven und zwei Taper-Übergänge verwenden. Alle alten Skin-IDs und Agent-Bs Shop-/Portaländerungen erhalten.
+- **Priorität / zuständige Person:** Hoch / Nicht zugeordnet; Codex-Implementierung und technische Prüfung.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Original-PNGs/Hashes unverändert; alle sechs IDs auswählbar/persistiert und unabhängig von sechs Welten; vier Kurvenrichtungen, kurze/lange Schwanz-Taper, Interpolation, Modi und Effekte geprüft; keine Änderung von Gameplay/Raster/Kollision/Highscores. Import, Screenshots und tatsächliche Testresultate dokumentiert. Vollständige Regression oder deren konkrete Blockade festhalten.
+- **Tests / Probleme:** Finale 25/0 Skin-Domainprüfungen und 43/0 Main-App-Prüfungen; isolierte bestehende Suiten `test_advanced_enemies.gd`31/0, `test_advanced_enemy_app.gd`30/0 und `test_extended_powerups_app.gd`15/0. Native Main-Captures: 6 kurze + 6 100-Teil-Ansichten, 6 Shield-/Portal-/Phoenix-Overlays und ein Cyber-200-Teil-Fall; separate Testszene zeigt alle acht Formen. Vollständiger `run_tests.gd`-Lauf wurde versucht, blieb nach mehr als fünf Minuten beim bestehenden `test_advanced_enemy_app.gd` ohne Abschlussmarker stehen und wurde nur als eigener Testprozess beendet; kein Gesamtsuite-Erfolg behauptet. Bekannte absichtliche SQL-/Config-Negativdiagnosen nicht als Fehler der PNG-Integration gewertet.
+- **GitHub Issue:** Keiner verknüpft.
+
+### SKIN-PNG-02 – Sichtprüfung auf Zielgeräten
+
+- **Beschreibung:** Alpha-Anschlüsse, vier Kurven, kurze/lange Taper und Texturfilterung auf den tatsächlichen Teammonitoren/DPI beurteilen; alle sechs Welten und Power-up-Overlays mit längeren bewegten Durchläufen prüfen.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet.
+- **Status:** Bereit.
+- **Abschlusskriterien:** Tatsächlich ausführende Person, Datum, Fenster-/DPI-/Monitorinformationen soweit bekannt sowie konkrete visuelle Befunde und Reproduktionen dokumentiert.
+- **Tests / Probleme:** Codex hat native Godot-Aufnahmen erstellt und betrachtet. Menschliche Prüfung auf Zielgeräten, echte längere Eingabe-/Wachstumsdurchläufe und subjektive Nahtbewertung sind nicht erfolgt.
+- **GitHub Issue:** Keiner verknüpft.
+
+### SKIN-PNG-03 – Kurven-PNGs durch dynamische Verbinder ersetzen
+
+- **Beschreibung:** Auf Folgeauftrag Kurven-PNGs aus dem aktiven Renderer entfernen. Gerade Körperplatten, Kopf, Schwanz, feste Spriteabstände/-grössen, Gameplay und Portalverhalten erhalten; nur Kurven mit vorallokierten, interpolierten Bézier-Verbindern unter den vorhandenen Sprites füllen.
+- **Priorität / zuständige Person:** Hoch / Nicht zugeordnet; Codex-Implementierung und gezielte technische Prüfung.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Kurven-PNGs werden nicht geladen oder gezeichnet; unveränderte Geradeaus-Transforms, dynamische 90°-/S-/U-/Mehrfachkurven, Tail-Anschluss, Wachstum/Taper, Interpolation und Portaltrennung geprüft. Keine Spielmechanik oder anderen Designbereiche geändert. Native Hauptszene und Power-up-Layer geprüft; Ergebnisse und Grenzen dokumentiert.
+- **Tests / Probleme:** Fokussierter Themenskin-Runner28/0; Power-up-/Shop-/Regel-/Control-Effects-Fokus99/0; Comic-App-Fokus43/0. Sechs native Skin-Testbilder, 19 Main-Captures und fünf Main-Interpolationsansichten auf 1280×720. Erwartete SQL-/Config-Negativdiagnosen im App-Fokus; keine fehlerhaften Assertions. Kein vollständiger Gesamtlauf und keine FPS-Messung.
+- **GitHub Issue:** Keiner verknüpft.
+
 ## Wandportal ohne Rundennachfüllung – 03.11.2026
 
 ### BAL-03 – Verbleibende Portalladungen über Runden erhalten

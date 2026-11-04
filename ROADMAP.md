@@ -1,5 +1,13 @@
 # Roadmap – Snake
 
+## Folgekorrektur: Comic-Kurven ohne Kurven-PNGs – 04.11.2026
+
+Der Nutzer beauftragt als Nachkorrektur zu SKIN-PNG-01, die gelieferten Kurven-PNGs nicht mehr aktiv zu zeichnen. Die unveränderten geraden Körperplatten, Köpfe und Schwänze bleiben; ein begrenzter Bézier-Connector aus bestehenden Comic-Farben wird ausschliesslich unter 90°-Kurven und interpolierten Positionen gebatcht. Portal-Kanten bleiben getrennt. Kurven-PNG-Dateien verbleiben unverändert im gelieferten Assetpaket, werden aber vom Renderer nicht geladen. SKIN-PNG-03 erfasst Umsetzung und gezielte Prüfung in TODO.md; menschliche Geräte-/Spielgefühlbeurteilung bleibt SKIN-PNG-02. Keine Spielregeln oder neuen Skins, kein Commit/Push/Merge.
+
+## Beschlossene PNG-Comic-Schlangensprites – 04.11.2026
+
+Der Nutzer verwirft ausdrücklich die vorher vorbereiteten einfachen SVG-Comicvarianten als verbindliche Grafikquelle und stellt ein ZIP mit 60 einzelnen PNGs samt Manifest und Kompositionshinweisen bereit. Diese werden unter sechs neuen, unabhängig von Welten wählbaren IDs integriert: `retro_comic`, `cyber_comic`, `jungle_comic`, `volcano_comic`, `underwater_comic`, `space_comic`. Bestehende sechs prozedurale Themen-Skins und fünf klassische Muster bleiben unverändert. PNGs sind Vogelperspektive; Manifest-Pivots/Anschlüsse und Rasterinterpolation bestimmen die Darstellung. Kopf, drei Breiten, zwei Kurven, zwei Taper, Schwanzspitze und Effekt pro Welt. Spielregeln, Raster, Save/Highscores und Power-up-Logik bleiben unverändert. Technische Umsetzung/Nachweise unter SKIN-PNG-01 in TODO.md und godot/TESTING.md; menschliche Zielgeräte-/Nahtbeurteilung bleibt separat offen. Kein Commit/Push/Merge beauftragt.
+
 ## Folgekorrektur: Wandportal ohne Rundennachfüllung – 03.11.2026
 
 Der Nutzer hebt ausschliesslich die zuvor beauftragte Rundennachfüllung auf. Wandportal-Ladungen bleiben künftig verbraucht beziehungsweise teilweise verbraucht, auch nach Laden eines Shop-Checkpoints. Vier Stufen, Kontingente1/2/3/unbegrenzt nach Kauf/Upgrade und Preise bleiben bestehen. BAL-03 implementiert und mit1504/0 gezielt geprüft. Der frühere Beschluss mit Rundennachfüllung unten ist in diesem Punkt historisch überholt. Die Veröffentlichung wurde anschliessend separat mit GIT-29 freigegeben und abgeschlossen.

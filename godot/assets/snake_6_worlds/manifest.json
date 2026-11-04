@@ -1,0 +1,4896 @@
+{
+  "schema_version": 1,
+  "coordinate_system": {
+    "origin": "top_left_of_final_png",
+    "x_positive": "right",
+    "y_positive": "down",
+    "unit": "pixel"
+  },
+  "view": "orthographic_top_down",
+  "export_canvas_px": [
+    128,
+    128
+  ],
+  "generation": "built-in image generation, one tool call per asset",
+  "connector_guarantee": false,
+  "assets": [
+    {
+      "id": "01_ruinen/head_idle",
+      "theme": "01_ruinen",
+      "type": "head_idle",
+      "file": "skins/01_ruinen/head_idle.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        26,
+        20,
+        76,
+        88
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": null,
+        "rear": {
+          "position_px": [
+            63.5,
+            104
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 42,
+          "measured_width_px": 42
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11413,
+      "partial_alpha_pixel_count": 4796,
+      "opaque_pixel_count": 175,
+      "source_size_px": [
+        1190,
+        1322
+      ],
+      "source_alpha_bbox_xywh": [
+        202,
+        191,
+        784,
+        950
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "90f10d46a359454ffcc824ff10bdd70f9971d73900c56715649393fb21e31d84",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        168,
+        189,
+        936,
+        954
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        202,
+        191,
+        784,
+        950
+      ]
+    },
+    {
+      "id": "01_ruinen/body_large",
+      "theme": "01_ruinen",
+      "type": "body_large",
+      "file": "skins/01_ruinen/body_large.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        40,
+        40,
+        48,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            43
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 46,
+          "measured_width_px": 44
+        },
+        "rear": {
+          "position_px": [
+            63.5,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 46,
+          "measured_width_px": 46
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14108,
+      "partial_alpha_pixel_count": 2129,
+      "opaque_pixel_count": 147,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        382,
+        202,
+        490,
+        850
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "db8ebcf8897b63360d6bf4e4f1e71711be9c6ee09b18fcb7c467b1bac24737b0",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        0,
+        199,
+        1194,
+        981
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        382,
+        202,
+        490,
+        850
+      ]
+    },
+    {
+      "id": "01_ruinen/body_medium",
+      "theme": "01_ruinen",
+      "type": "body_medium",
+      "file": "skins/01_ruinen/body_medium.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        46,
+        40,
+        36,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            64.0,
+            43
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 34,
+          "measured_width_px": 33
+        },
+        "rear": {
+          "position_px": [
+            63.5,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 34,
+          "measured_width_px": 34
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14765,
+      "partial_alpha_pixel_count": 1486,
+      "opaque_pixel_count": 133,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        441,
+        331,
+        371,
+        592
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "c267cf75c775d0d626da4f3305b03e982b024b46b4d842e93ac48c193da56866",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        0,
+        0,
+        1184,
+        1198
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        441,
+        331,
+        371,
+        592
+      ]
+    },
+    {
+      "id": "01_ruinen/body_small",
+      "theme": "01_ruinen",
+      "type": "body_small",
+      "file": "skins/01_ruinen/body_small.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        52,
+        40,
+        24,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            45
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 22,
+          "measured_width_px": 22
+        },
+        "rear": {
+          "position_px": [
+            63.5,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 22,
+          "measured_width_px": 20
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 15254,
+      "partial_alpha_pixel_count": 1044,
+      "opaque_pixel_count": 86,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        434,
+        204,
+        385,
+        846
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "61b2fd0a2c18b2f0ed25f308343e1b6e9e8c24b1d5b7740bba2e85ada5149889",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        43,
+        79,
+        1163,
+        1109
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        434,
+        204,
+        385,
+        846
+      ]
+    },
+    {
+      "id": "01_ruinen/curve_left",
+      "theme": "01_ruinen",
+      "type": "curve_left",
+      "file": "skins/01_ruinen/curve_left.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        20,
+        20,
+        88,
+        88
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            89.0,
+            23
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 35,
+          "measured_width_px": 35
+        },
+        "rear": {
+          "position_px": [
+            23,
+            92.5
+          ],
+          "outward_normal": [
+            -1,
+            0
+          ],
+          "body_width_px": 30,
+          "measured_width_px": 30
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11857,
+      "partial_alpha_pixel_count": 4239,
+      "opaque_pixel_count": 288,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        287,
+        223,
+        688,
+        804
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "8e004697d24e3277730e8fdd44e09dc29959c54df80496f56c7c6f28067dafa8",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        33,
+        9,
+        1193,
+        1221
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        287,
+        223,
+        688,
+        804
+      ]
+    },
+    {
+      "id": "01_ruinen/curve_right",
+      "theme": "01_ruinen",
+      "type": "curve_right",
+      "file": "skins/01_ruinen/curve_right.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        20,
+        20,
+        88,
+        88
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            38.0,
+            23
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 35,
+          "measured_width_px": 35
+        },
+        "rear": {
+          "position_px": [
+            104,
+            89.5
+          ],
+          "outward_normal": [
+            1,
+            0
+          ],
+          "body_width_px": 34,
+          "measured_width_px": 34
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11489,
+      "partial_alpha_pixel_count": 4605,
+      "opaque_pixel_count": 290,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        309,
+        282,
+        634,
+        668
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "9b18ea3b5252fc22a279d87e64a79ac9ae7b7f0d39597b0a742b12dbb1efa22b",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        31,
+        31,
+        1175,
+        1199
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        309,
+        282,
+        634,
+        668
+      ]
+    },
+    {
+      "id": "01_ruinen/taper_large_to_medium",
+      "theme": "01_ruinen",
+      "type": "taper_large_to_medium",
+      "file": "skins/01_ruinen/taper_large_to_medium.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        40,
+        40,
+        48,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            43
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 46,
+          "measured_width_px": 46
+        },
+        "rear": {
+          "position_px": [
+            63.5,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 30,
+          "measured_width_px": 30
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14369,
+      "partial_alpha_pixel_count": 1881,
+      "opaque_pixel_count": 134,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        330,
+        317,
+        594,
+        633
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "374451bd0a50dfb49cce9ff37c9f72c3f72b1f98c9c8b59df5f84512f90436cc",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        31,
+        23,
+        1195,
+        1205
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        330,
+        317,
+        594,
+        633
+      ]
+    },
+    {
+      "id": "01_ruinen/taper_medium_to_small",
+      "theme": "01_ruinen",
+      "type": "taper_medium_to_small",
+      "file": "skins/01_ruinen/taper_medium_to_small.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        46,
+        40,
+        36,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            64.5,
+            45
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 32,
+          "measured_width_px": 32
+        },
+        "rear": {
+          "position_px": [
+            63.0,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 19,
+          "measured_width_px": 19
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14977,
+      "partial_alpha_pixel_count": 1298,
+      "opaque_pixel_count": 109,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        352,
+        254,
+        537,
+        763
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "abf5f850613c06d53a9a56d876741f2cba26f402a59426b9eefeaaa3f439dbd1",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        170,
+        182,
+        984,
+        919
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        352,
+        254,
+        537,
+        763
+      ]
+    },
+    {
+      "id": "01_ruinen/tail_tip",
+      "theme": "01_ruinen",
+      "type": "tail_tip",
+      "file": "skins/01_ruinen/tail_tip.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        52,
+        40,
+        24,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            43
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 24,
+          "measured_width_px": 24
+        },
+        "rear": null
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 15466,
+      "partial_alpha_pixel_count": 829,
+      "opaque_pixel_count": 89,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        370,
+        286,
+        514,
+        765
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "dde6e53bd55c23282c450e4f2b4d03df029a038909dbd6cc923d0aa505d58e9d",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        33,
+        48,
+        1030,
+        1005
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        370,
+        286,
+        514,
+        765
+      ]
+    },
+    {
+      "id": "01_ruinen/effect",
+      "theme": "01_ruinen",
+      "type": "effect",
+      "file": "skins/01_ruinen/effect.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        32,
+        32,
+        64,
+        64
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": null,
+      "connectors": {
+        "front": null,
+        "rear": null
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14305,
+      "partial_alpha_pixel_count": 1884,
+      "opaque_pixel_count": 195,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        340,
+        375,
+        587,
+        555
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "b6c1f8ee5ce33450df4f2df275486be962e8f59912ce0f348403bfc1990f48d3",
+      "limitations": [
+        "Einzelbild; keine gezeichnete Animationsfolge."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        113,
+        216,
+        888,
+        891
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        340,
+        375,
+        587,
+        555
+      ]
+    },
+    {
+      "id": "02_neon_city/head_idle",
+      "theme": "02_neon_city",
+      "type": "head_idle",
+      "file": "skins/02_neon_city/head_idle.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        26,
+        20,
+        76,
+        88
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": null,
+        "rear": {
+          "position_px": [
+            63.5,
+            104
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 44,
+          "measured_width_px": 44
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11314,
+      "partial_alpha_pixel_count": 4888,
+      "opaque_pixel_count": 182,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        251,
+        141,
+        753,
+        943
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "1ac57dd839b334933da5f35b068e5eda02e0d76e33e08d7a78a0e7737cac2a53",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        91,
+        22,
+        1117,
+        1192
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        251,
+        141,
+        753,
+        943
+      ]
+    },
+    {
+      "id": "02_neon_city/body_large",
+      "theme": "02_neon_city",
+      "type": "body_large",
+      "file": "skins/02_neon_city/body_large.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        40,
+        40,
+        48,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            43
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 46,
+          "measured_width_px": 46
+        },
+        "rear": {
+          "position_px": [
+            63.5,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 46,
+          "measured_width_px": 46
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14093,
+      "partial_alpha_pixel_count": 2132,
+      "opaque_pixel_count": 159,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        362,
+        261,
+        529,
+        732
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "b8708800b10a2e2b13775eb6815890f17146917f7fda1dcfb503b8efdc9bff67",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        65,
+        23,
+        982,
+        1191
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        362,
+        261,
+        529,
+        732
+      ]
+    },
+    {
+      "id": "02_neon_city/body_medium",
+      "theme": "02_neon_city",
+      "type": "body_medium",
+      "file": "skins/02_neon_city/body_medium.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        46,
+        40,
+        36,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            43
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 34,
+          "measured_width_px": 34
+        },
+        "rear": {
+          "position_px": [
+            63.5,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 34,
+          "measured_width_px": 34
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14664,
+      "partial_alpha_pixel_count": 1584,
+      "opaque_pixel_count": 136,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        410,
+        328,
+        433,
+        596
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "b8fde68670d7ac2719a28a476831b2a5b9cf5ef3ca39d8204e14a59fd0e7708e",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        0,
+        0,
+        1152,
+        1198
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        410,
+        328,
+        433,
+        596
+      ]
+    },
+    {
+      "id": "02_neon_city/body_small",
+      "theme": "02_neon_city",
+      "type": "body_small",
+      "file": "skins/02_neon_city/body_small.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        52,
+        40,
+        24,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            43
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 24,
+          "measured_width_px": 24
+        },
+        "rear": {
+          "position_px": [
+            63.5,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 24,
+          "measured_width_px": 24
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 15240,
+      "partial_alpha_pixel_count": 1030,
+      "opaque_pixel_count": 114,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        461,
+        298,
+        332,
+        658
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "e54690404dd5c5589bddd839dc4afde9dd000159681e25bd96f6f32b1e2a8122",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        25,
+        53,
+        1191,
+        1161
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        461,
+        298,
+        332,
+        658
+      ]
+    },
+    {
+      "id": "02_neon_city/curve_left",
+      "theme": "02_neon_city",
+      "type": "curve_left",
+      "file": "skins/02_neon_city/curve_left.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        20,
+        20,
+        88,
+        88
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            90.5,
+            23
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 34,
+          "measured_width_px": 34
+        },
+        "rear": {
+          "position_px": [
+            23,
+            91.5
+          ],
+          "outward_normal": [
+            -1,
+            0
+          ],
+          "body_width_px": 32,
+          "measured_width_px": 32
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11899,
+      "partial_alpha_pixel_count": 4212,
+      "opaque_pixel_count": 273,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        235,
+        241,
+        755,
+        773
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "dbee5c0fce2f4af8192040656543eafa6f9ab21f6935d72fc57e0250998d185d",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        53,
+        57,
+        1087,
+        1111
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        235,
+        241,
+        755,
+        773
+      ]
+    },
+    {
+      "id": "02_neon_city/curve_right",
+      "theme": "02_neon_city",
+      "type": "curve_right",
+      "file": "skins/02_neon_city/curve_right.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        20,
+        20,
+        88,
+        88
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            36.0,
+            24
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 31,
+          "measured_width_px": 31
+        },
+        "rear": {
+          "position_px": [
+            104,
+            91.5
+          ],
+          "outward_normal": [
+            1,
+            0
+          ],
+          "body_width_px": 32,
+          "measured_width_px": 32
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11795,
+      "partial_alpha_pixel_count": 4302,
+      "opaque_pixel_count": 287,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        308,
+        311,
+        633,
+        631
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "4c5de96a1bc475ece13272e568c870de3b332a40392f093453e8c69775b2e08f",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        0,
+        0,
+        1253,
+        1254
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        308,
+        311,
+        633,
+        631
+      ]
+    },
+    {
+      "id": "02_neon_city/taper_large_to_medium",
+      "theme": "02_neon_city",
+      "type": "taper_large_to_medium",
+      "file": "skins/02_neon_city/taper_large_to_medium.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        40,
+        40,
+        48,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            43
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 48,
+          "measured_width_px": 48
+        },
+        "rear": {
+          "position_px": [
+            63.0,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 29,
+          "measured_width_px": 29
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14375,
+      "partial_alpha_pixel_count": 1865,
+      "opaque_pixel_count": 144,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        313,
+        310,
+        628,
+        644
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "678dab70e2291a75124cb393f107c0a142f9073c7aa987ebb8512fba720a4c73",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        55,
+        28,
+        1145,
+        1193
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        313,
+        310,
+        628,
+        644
+      ]
+    },
+    {
+      "id": "02_neon_city/taper_medium_to_small",
+      "theme": "02_neon_city",
+      "type": "taper_medium_to_small",
+      "file": "skins/02_neon_city/taper_medium_to_small.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        46,
+        40,
+        36,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            43
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 36,
+          "measured_width_px": 36
+        },
+        "rear": {
+          "position_px": [
+            63.5,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 18,
+          "measured_width_px": 18
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14927,
+      "partial_alpha_pixel_count": 1333,
+      "opaque_pixel_count": 124,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        343,
+        275,
+        567,
+        704
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "c9fbe727cb4e02396554f3494b8eb1abb022491aba16b60cd1bfb9b6a9176087",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        81,
+        117,
+        1105,
+        1097
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        343,
+        275,
+        567,
+        704
+      ]
+    },
+    {
+      "id": "02_neon_city/tail_tip",
+      "theme": "02_neon_city",
+      "type": "tail_tip",
+      "file": "skins/02_neon_city/tail_tip.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        52,
+        40,
+        24,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            43
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 24,
+          "measured_width_px": 24
+        },
+        "rear": null
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 15520,
+      "partial_alpha_pixel_count": 762,
+      "opaque_pixel_count": 102,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        294,
+        208,
+        664,
+        866
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "c7453f648fac63fe2a6d4ffc65511aa6e80c7ea372880efea7caa951fa6b8dbd",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        178,
+        39,
+        992,
+        1151
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        294,
+        208,
+        664,
+        866
+      ]
+    },
+    {
+      "id": "02_neon_city/effect",
+      "theme": "02_neon_city",
+      "type": "effect",
+      "file": "skins/02_neon_city/effect.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        32,
+        32,
+        64,
+        64
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": null,
+      "connectors": {
+        "front": null,
+        "rear": null
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14042,
+      "partial_alpha_pixel_count": 2075,
+      "opaque_pixel_count": 267,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        318,
+        441,
+        599,
+        348
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "7811d4a148ace1178fef88b63ffd9cd8ddd056bd8e51139cadbce267443e65e6",
+      "limitations": [
+        "Einzelbild; keine gezeichnete Animationsfolge."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        25,
+        39,
+        1109,
+        927
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        318,
+        441,
+        599,
+        348
+      ]
+    },
+    {
+      "id": "03_dschungel/head_idle",
+      "theme": "03_dschungel",
+      "type": "head_idle",
+      "file": "skins/03_dschungel/head_idle.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        26,
+        20,
+        76,
+        88
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": null,
+        "rear": {
+          "position_px": [
+            63.5,
+            104
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 40,
+          "measured_width_px": 40
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11230,
+      "partial_alpha_pixel_count": 4972,
+      "opaque_pixel_count": 182,
+      "source_size_px": [
+        1190,
+        1322
+      ],
+      "source_alpha_bbox_xywh": [
+        218,
+        192,
+        752,
+        945
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "62de4b7bee8b80c98450f1d30f6f011b9712485b3ece3f4508e01eebca3c803b",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        103,
+        190,
+        1001,
+        1060
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        218,
+        192,
+        752,
+        945
+      ]
+    },
+    {
+      "id": "03_dschungel/body_large",
+      "theme": "03_dschungel",
+      "type": "body_large",
+      "file": "skins/03_dschungel/body_large.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        40,
+        40,
+        48,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            43
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 46,
+          "measured_width_px": 46
+        },
+        "rear": {
+          "position_px": [
+            63.5,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 46,
+          "measured_width_px": 46
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14103,
+      "partial_alpha_pixel_count": 2120,
+      "opaque_pixel_count": 161,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        402,
+        277,
+        450,
+        697
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "40b59b8f36bdd628e88e37e605134a8b57997231986e38e215d4a5e932774863",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        258,
+        275,
+        723,
+        714
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        402,
+        277,
+        450,
+        697
+      ]
+    },
+    {
+      "id": "03_dschungel/body_medium",
+      "theme": "03_dschungel",
+      "type": "body_medium",
+      "file": "skins/03_dschungel/body_medium.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        46,
+        40,
+        36,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            43
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 34,
+          "measured_width_px": 34
+        },
+        "rear": {
+          "position_px": [
+            63.0,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 34,
+          "measured_width_px": 33
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14700,
+      "partial_alpha_pixel_count": 1550,
+      "opaque_pixel_count": 134,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        417,
+        323,
+        418,
+        632
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "c1a992d8d4f29d1c8d54793ed5aa29d16ffba5ed1ea9e4f416fd2886a8a1dab8",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        49,
+        31,
+        1161,
+        1070
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        417,
+        323,
+        418,
+        632
+      ]
+    },
+    {
+      "id": "03_dschungel/body_small",
+      "theme": "03_dschungel",
+      "type": "body_small",
+      "file": "skins/03_dschungel/body_small.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        52,
+        40,
+        24,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            43
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 22,
+          "measured_width_px": 22
+        },
+        "rear": {
+          "position_px": [
+            63.5,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 22,
+          "measured_width_px": 22
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 15236,
+      "partial_alpha_pixel_count": 1025,
+      "opaque_pixel_count": 123,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        403,
+        218,
+        447,
+        817
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "c488668d8b27d607c935764d0490708dde7b4d17916e440456e03e1843c295a7",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        0,
+        69,
+        1138,
+        1161
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        403,
+        218,
+        447,
+        817
+      ]
+    },
+    {
+      "id": "03_dschungel/curve_left",
+      "theme": "03_dschungel",
+      "type": "curve_left",
+      "file": "skins/03_dschungel/curve_left.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        20,
+        20,
+        88,
+        88
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            88.5,
+            23
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 36,
+          "measured_width_px": 36
+        },
+        "rear": {
+          "position_px": [
+            24,
+            90.5
+          ],
+          "outward_normal": [
+            -1,
+            0
+          ],
+          "body_width_px": 34,
+          "measured_width_px": 34
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11567,
+      "partial_alpha_pixel_count": 4539,
+      "opaque_pixel_count": 278,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        310,
+        312,
+        635,
+        635
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "817c1187a5fdf526ae9a1a177b75cb1b5b241085ad91eadbc5a4fcbbb59e1921",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        0,
+        29,
+        1200,
+        1137
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        310,
+        312,
+        635,
+        635
+      ]
+    },
+    {
+      "id": "03_dschungel/curve_right",
+      "theme": "03_dschungel",
+      "type": "curve_right",
+      "file": "skins/03_dschungel/curve_right.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        20,
+        20,
+        88,
+        88
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            37.0,
+            23
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 35,
+          "measured_width_px": 35
+        },
+        "rear": {
+          "position_px": [
+            104,
+            89.5
+          ],
+          "outward_normal": [
+            1,
+            0
+          ],
+          "body_width_px": 34,
+          "measured_width_px": 34
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11558,
+      "partial_alpha_pixel_count": 4536,
+      "opaque_pixel_count": 290,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        240,
+        266,
+        753,
+        731
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "3ccb84af16b1e1bf5aba34caebbbb5de3e23991396ad7ff6c452162a2f905c47",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        81,
+        70,
+        1119,
+        1160
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        240,
+        266,
+        753,
+        731
+      ]
+    },
+    {
+      "id": "03_dschungel/taper_large_to_medium",
+      "theme": "03_dschungel",
+      "type": "taper_large_to_medium",
+      "file": "skins/03_dschungel/taper_large_to_medium.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        40,
+        40,
+        48,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            43
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 46,
+          "measured_width_px": 46
+        },
+        "rear": {
+          "position_px": [
+            63.5,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 30,
+          "measured_width_px": 30
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14355,
+      "partial_alpha_pixel_count": 1882,
+      "opaque_pixel_count": 147,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        297,
+        316,
+        656,
+        660
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "ad1bf4a2af92747075c764c4d0d213f02aedaa441c17445ee13fc334293d6431",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        41,
+        186,
+        1097,
+        955
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        297,
+        316,
+        656,
+        660
+      ]
+    },
+    {
+      "id": "03_dschungel/taper_medium_to_small",
+      "theme": "03_dschungel",
+      "type": "taper_medium_to_small",
+      "file": "skins/03_dschungel/taper_medium_to_small.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        46,
+        40,
+        36,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            46
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 32,
+          "measured_width_px": 32
+        },
+        "rear": {
+          "position_px": [
+            63.5,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 20,
+          "measured_width_px": 20
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14941,
+      "partial_alpha_pixel_count": 1330,
+      "opaque_pixel_count": 113,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        338,
+        254,
+        572,
+        721
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "28659e5bc888eec13dd8ed40306bc4f51337c8e8cded78f184e807534b023651",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        57,
+        51,
+        1153,
+        1143
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        338,
+        254,
+        572,
+        721
+      ]
+    },
+    {
+      "id": "03_dschungel/tail_tip",
+      "theme": "03_dschungel",
+      "type": "tail_tip",
+      "file": "skins/03_dschungel/tail_tip.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        52,
+        40,
+        24,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            43
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 24,
+          "measured_width_px": 24
+        },
+        "rear": null
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 15415,
+      "partial_alpha_pixel_count": 874,
+      "opaque_pixel_count": 95,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        386,
+        260,
+        479,
+        774
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "3089a94d3a42ef289a19ef8f91e1ed12f8f3bca014ea7f258b46e6643e7512a3",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        81,
+        33,
+        1137,
+        1068
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        386,
+        260,
+        479,
+        774
+      ]
+    },
+    {
+      "id": "03_dschungel/effect",
+      "theme": "03_dschungel",
+      "type": "effect",
+      "file": "skins/03_dschungel/effect.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        32,
+        32,
+        64,
+        64
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": null,
+      "connectors": {
+        "front": null,
+        "rear": null
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 13806,
+      "partial_alpha_pixel_count": 2355,
+      "opaque_pixel_count": 223,
+      "source_size_px": [
+        1536,
+        1024
+      ],
+      "source_alpha_bbox_xywh": [
+        527,
+        283,
+        483,
+        460
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "74cd7f32d654306f66459aaabef4f420997bea9155c2c5adb0d3549e85e7e07f",
+      "limitations": [
+        "Einzelbild; keine gezeichnete Animationsfolge."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        249,
+        191,
+        1007,
+        697
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        527,
+        283,
+        483,
+        460
+      ]
+    },
+    {
+      "id": "04_vulkan/head_idle",
+      "theme": "04_vulkan",
+      "type": "head_idle",
+      "file": "skins/04_vulkan/head_idle.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        26,
+        20,
+        76,
+        88
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": null,
+        "rear": {
+          "position_px": [
+            63.0,
+            104
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 41,
+          "measured_width_px": 41
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11180,
+      "partial_alpha_pixel_count": 5023,
+      "opaque_pixel_count": 181,
+      "source_size_px": [
+        1190,
+        1322
+      ],
+      "source_alpha_bbox_xywh": [
+        226,
+        195,
+        736,
+        933
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "f11c3ad62b16dd5044eb44e97fee18534b94e895e295465b7277e64d6d80ec74",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        33,
+        55,
+        1085,
+        1243
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        226,
+        195,
+        736,
+        933
+      ]
+    },
+    {
+      "id": "04_vulkan/body_large",
+      "theme": "04_vulkan",
+      "type": "body_large",
+      "file": "skins/04_vulkan/body_large.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        40,
+        40,
+        48,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            43
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 48,
+          "measured_width_px": 44
+        },
+        "rear": {
+          "position_px": [
+            63.5,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 48,
+          "measured_width_px": 48
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14114,
+      "partial_alpha_pixel_count": 2124,
+      "opaque_pixel_count": 146,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        412,
+        252,
+        430,
+        748
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "5ff70adaf9504d6775c090361922f89fed419f4619b8f74c854ea40f064f2e6a",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        0,
+        32,
+        1208,
+        1158
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        412,
+        252,
+        430,
+        748
+      ]
+    },
+    {
+      "id": "04_vulkan/body_medium",
+      "theme": "04_vulkan",
+      "type": "body_medium",
+      "file": "skins/04_vulkan/body_medium.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        46,
+        40,
+        36,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            43
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 32,
+          "measured_width_px": 32
+        },
+        "rear": {
+          "position_px": [
+            63.5,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 32,
+          "measured_width_px": 32
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14698,
+      "partial_alpha_pixel_count": 1556,
+      "opaque_pixel_count": 130,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        385,
+        309,
+        481,
+        633
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "3d4e8edd145bdf05cd17252b8a4fe2874e399a64dfeee8b210c8c661f31d95b9",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        45,
+        159,
+        1173,
+        918
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        385,
+        309,
+        481,
+        633
+      ]
+    },
+    {
+      "id": "04_vulkan/body_small",
+      "theme": "04_vulkan",
+      "type": "body_small",
+      "file": "skins/04_vulkan/body_small.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        52,
+        40,
+        24,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            46
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 22,
+          "measured_width_px": 22
+        },
+        "rear": {
+          "position_px": [
+            63.5,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 22,
+          "measured_width_px": 20
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 15261,
+      "partial_alpha_pixel_count": 1011,
+      "opaque_pixel_count": 112,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        416,
+        260,
+        421,
+        743
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "589c26f8afa171a3b37d04f8b81d6cb189ea469d577997f8db8d3d59550dc9fb",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        0,
+        0,
+        1220,
+        1220
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        416,
+        260,
+        421,
+        743
+      ]
+    },
+    {
+      "id": "04_vulkan/curve_left",
+      "theme": "04_vulkan",
+      "type": "curve_left",
+      "file": "skins/04_vulkan/curve_left.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        20,
+        20,
+        88,
+        88
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            85.5,
+            23
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 40,
+          "measured_width_px": 40
+        },
+        "rear": {
+          "position_px": [
+            23,
+            88.5
+          ],
+          "outward_normal": [
+            -1,
+            0
+          ],
+          "body_width_px": 36,
+          "measured_width_px": 36
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11361,
+      "partial_alpha_pixel_count": 4763,
+      "opaque_pixel_count": 260,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        270,
+        271,
+        685,
+        725
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "96c3529cd9ec7962f67d8f2faf3372393066f86cb76c0b46a05d392604c44622",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        47,
+        31,
+        1161,
+        1191
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        270,
+        271,
+        685,
+        725
+      ]
+    },
+    {
+      "id": "04_vulkan/curve_right",
+      "theme": "04_vulkan",
+      "type": "curve_right",
+      "file": "skins/04_vulkan/curve_right.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        20,
+        20,
+        88,
+        88
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            38.0,
+            23
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 35,
+          "measured_width_px": 35
+        },
+        "rear": {
+          "position_px": [
+            103,
+            88.0
+          ],
+          "outward_normal": [
+            1,
+            0
+          ],
+          "body_width_px": 35,
+          "measured_width_px": 35
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11561,
+      "partial_alpha_pixel_count": 4549,
+      "opaque_pixel_count": 274,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        259,
+        288,
+        696,
+        723
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "911b58429df9ffc84b69f5131d695313259bcb547a0d4ef05385052320a3a86a",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        49,
+        101,
+        1080,
+        1065
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        259,
+        288,
+        696,
+        723
+      ]
+    },
+    {
+      "id": "04_vulkan/taper_large_to_medium",
+      "theme": "04_vulkan",
+      "type": "taper_large_to_medium",
+      "file": "skins/04_vulkan/taper_large_to_medium.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        40,
+        40,
+        48,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            44
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 42,
+          "measured_width_px": 42
+        },
+        "rear": {
+          "position_px": [
+            63.5,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 28,
+          "measured_width_px": 28
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14427,
+      "partial_alpha_pixel_count": 1831,
+      "opaque_pixel_count": 126,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        336,
+        309,
+        581,
+        653
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "b29c55dca81ff9af15b308fa5fd22d456dea68bc8bb1ede6c0e9387d8187ed4f",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        33,
+        23,
+        1169,
+        1199
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        336,
+        309,
+        581,
+        653
+      ]
+    },
+    {
+      "id": "04_vulkan/taper_medium_to_small",
+      "theme": "04_vulkan",
+      "type": "taper_medium_to_small",
+      "file": "skins/04_vulkan/taper_medium_to_small.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        46,
+        40,
+        36,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            43
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 32,
+          "measured_width_px": 32
+        },
+        "rear": {
+          "position_px": [
+            63.5,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 20,
+          "measured_width_px": 20
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14899,
+      "partial_alpha_pixel_count": 1365,
+      "opaque_pixel_count": 120,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        333,
+        257,
+        587,
+        746
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "35c805f43f5fd3fad579d36cb0e8c9fd5020ffb0f3b79f0b89b0ee05832ad120",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        0,
+        37,
+        1208,
+        1177
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        333,
+        257,
+        587,
+        746
+      ]
+    },
+    {
+      "id": "04_vulkan/tail_tip",
+      "theme": "04_vulkan",
+      "type": "tail_tip",
+      "file": "skins/04_vulkan/tail_tip.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        52,
+        40,
+        24,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            43
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 22,
+          "measured_width_px": 22
+        },
+        "rear": null
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 15507,
+      "partial_alpha_pixel_count": 789,
+      "opaque_pixel_count": 88,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        331,
+        203,
+        592,
+        873
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "cabba9ddb2921fd33e107bd82392d9a8840a10f4ea3068c3115cffc7b66165f7",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        0,
+        23,
+        1226,
+        1192
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        331,
+        203,
+        592,
+        873
+      ]
+    },
+    {
+      "id": "04_vulkan/effect",
+      "theme": "04_vulkan",
+      "type": "effect",
+      "file": "skins/04_vulkan/effect.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        32,
+        32,
+        64,
+        64
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": null,
+      "connectors": {
+        "front": null,
+        "rear": null
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14416,
+      "partial_alpha_pixel_count": 1792,
+      "opaque_pixel_count": 176,
+      "source_size_px": [
+        1261,
+        1247
+      ],
+      "source_alpha_bbox_xywh": [
+        471,
+        486,
+        333,
+        312
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "2303bb4f002eae45abdcde59e716816a4a2f90eaa3841d052fe20ef69a7c65b5",
+      "limitations": [
+        "Einzelbild; keine gezeichnete Animationsfolge."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        88,
+        250,
+        1030,
+        906
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        471,
+        486,
+        333,
+        312
+      ]
+    },
+    {
+      "id": "05_unterwasser/head_idle",
+      "theme": "05_unterwasser",
+      "type": "head_idle",
+      "file": "skins/05_unterwasser/head_idle.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        26,
+        20,
+        76,
+        88
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": null,
+        "rear": {
+          "position_px": [
+            62.5,
+            104
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 40,
+          "measured_width_px": 40
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11370,
+      "partial_alpha_pixel_count": 4843,
+      "opaque_pixel_count": 171,
+      "source_size_px": [
+        1190,
+        1322
+      ],
+      "source_alpha_bbox_xywh": [
+        178,
+        157,
+        833,
+        1007
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "933716514aa2b8e55c690fa4278f60e4600974342d4964b7eceb95885be0e0f2",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        0,
+        41,
+        1158,
+        1281
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        178,
+        157,
+        833,
+        1007
+      ]
+    },
+    {
+      "id": "05_unterwasser/body_large",
+      "theme": "05_unterwasser",
+      "type": "body_large",
+      "file": "skins/05_unterwasser/body_large.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        40,
+        40,
+        48,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            50
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 48,
+          "measured_width_px": 44
+        },
+        "rear": {
+          "position_px": [
+            63.5,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 48,
+          "measured_width_px": 48
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14219,
+      "partial_alpha_pixel_count": 2052,
+      "opaque_pixel_count": 113,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        389,
+        117,
+        466,
+        983
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "1226af590679757a47d688ef81c8726b635a45f3e12b9865d36dd4bcb6d8817e",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        186,
+        31,
+        837,
+        1105
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        389,
+        117,
+        466,
+        983
+      ]
+    },
+    {
+      "id": "05_unterwasser/body_medium",
+      "theme": "05_unterwasser",
+      "type": "body_medium",
+      "file": "skins/05_unterwasser/body_medium.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        46,
+        40,
+        36,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            53
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 32,
+          "measured_width_px": 32
+        },
+        "rear": {
+          "position_px": [
+            63.5,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 32,
+          "measured_width_px": 32
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14817,
+      "partial_alpha_pixel_count": 1458,
+      "opaque_pixel_count": 109,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        399,
+        223,
+        456,
+        797
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "a8c7bcc442431a0ed1d2c14d43239ef6f091a2b222efe5522a9481dcbc5e885b",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        49,
+        63,
+        1169,
+        1169
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        399,
+        223,
+        456,
+        797
+      ]
+    },
+    {
+      "id": "05_unterwasser/body_small",
+      "theme": "05_unterwasser",
+      "type": "body_small",
+      "file": "skins/05_unterwasser/body_small.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        52,
+        40,
+        24,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            64.0,
+            45
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 21,
+          "measured_width_px": 21
+        },
+        "rear": {
+          "position_px": [
+            63.5,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 21,
+          "measured_width_px": 20
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 15259,
+      "partial_alpha_pixel_count": 1034,
+      "opaque_pixel_count": 91,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        434,
+        371,
+        369,
+        718
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "930f2f8e7049498a9ce1b4b6647251aed4abd4b0e4db71c3dae7f1377d0b0d84",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        55,
+        20,
+        1135,
+        1073
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        434,
+        371,
+        369,
+        718
+      ]
+    },
+    {
+      "id": "05_unterwasser/curve_left",
+      "theme": "05_unterwasser",
+      "type": "curve_left",
+      "file": "skins/05_unterwasser/curve_left.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        20,
+        20,
+        88,
+        88
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            83.0,
+            23
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 33,
+          "measured_width_px": 33
+        },
+        "rear": {
+          "position_px": [
+            23,
+            89.5
+          ],
+          "outward_normal": [
+            -1,
+            0
+          ],
+          "body_width_px": 34,
+          "measured_width_px": 34
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11701,
+      "partial_alpha_pixel_count": 4401,
+      "opaque_pixel_count": 282,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        252,
+        291,
+        751,
+        689
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "a112dfcb024a0429836b9f8997d6b67385e7411f07c27114ccd4e40404fc3b7a",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        0,
+        289,
+        1168,
+        895
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        252,
+        291,
+        751,
+        689
+      ]
+    },
+    {
+      "id": "05_unterwasser/curve_right",
+      "theme": "05_unterwasser",
+      "type": "curve_right",
+      "file": "skins/05_unterwasser/curve_right.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        20,
+        20,
+        88,
+        88
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            39.0,
+            23
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 37,
+          "measured_width_px": 37
+        },
+        "rear": {
+          "position_px": [
+            104,
+            87.5
+          ],
+          "outward_normal": [
+            1,
+            0
+          ],
+          "body_width_px": 38,
+          "measured_width_px": 38
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11024,
+      "partial_alpha_pixel_count": 5065,
+      "opaque_pixel_count": 295,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        259,
+        265,
+        720,
+        726
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "a5bb1d7c8e476ab25e1ce8e866c43c87f85fad3271e1b829795ec3ab9c61c76c",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        42,
+        49,
+        1190,
+        1101
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        259,
+        265,
+        720,
+        726
+      ]
+    },
+    {
+      "id": "05_unterwasser/taper_large_to_medium",
+      "theme": "05_unterwasser",
+      "type": "taper_large_to_medium",
+      "file": "skins/05_unterwasser/taper_large_to_medium.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        40,
+        40,
+        48,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            53
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 42,
+          "measured_width_px": 42
+        },
+        "rear": {
+          "position_px": [
+            63.5,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 28,
+          "measured_width_px": 28
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14563,
+      "partial_alpha_pixel_count": 1704,
+      "opaque_pixel_count": 117,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        362,
+        252,
+        525,
+        750
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "b9326f0e64e77f453636ae94159a3915c41f92238b9469a3bc8c9f1a6a2b16c7",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        0,
+        0,
+        1226,
+        1224
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        362,
+        252,
+        525,
+        750
+      ]
+    },
+    {
+      "id": "05_unterwasser/taper_medium_to_small",
+      "theme": "05_unterwasser",
+      "type": "taper_medium_to_small",
+      "file": "skins/05_unterwasser/taper_medium_to_small.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        46,
+        40,
+        36,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            53
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 34,
+          "measured_width_px": 34
+        },
+        "rear": {
+          "position_px": [
+            63.5,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 20,
+          "measured_width_px": 20
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 15012,
+      "partial_alpha_pixel_count": 1269,
+      "opaque_pixel_count": 103,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        336,
+        191,
+        579,
+        888
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "30a8ec70235ed3ce50efe3a84c24d940080cb09bf66f0c490a1ae0e664e8cf13",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        55,
+        23,
+        1147,
+        1191
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        336,
+        191,
+        579,
+        888
+      ]
+    },
+    {
+      "id": "05_unterwasser/tail_tip",
+      "theme": "05_unterwasser",
+      "type": "tail_tip",
+      "file": "skins/05_unterwasser/tail_tip.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        52,
+        40,
+        24,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            43
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 22,
+          "measured_width_px": 22
+        },
+        "rear": null
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 15461,
+      "partial_alpha_pixel_count": 830,
+      "opaque_pixel_count": 93,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        325,
+        235,
+        602,
+        816
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "edeedfe2dffad651154944bd5a3e7b353d344e135792ec99d11c414bb0f65562",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        31,
+        181,
+        1167,
+        1019
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        325,
+        235,
+        602,
+        816
+      ]
+    },
+    {
+      "id": "05_unterwasser/effect",
+      "theme": "05_unterwasser",
+      "type": "effect",
+      "file": "skins/05_unterwasser/effect.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        32,
+        32,
+        64,
+        64
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": null,
+      "connectors": {
+        "front": null,
+        "rear": null
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14608,
+      "partial_alpha_pixel_count": 1624,
+      "opaque_pixel_count": 152,
+      "source_size_px": [
+        1261,
+        1247
+      ],
+      "source_alpha_bbox_xywh": [
+        360,
+        307,
+        536,
+        636
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "78709c2e085a788ca333dc0b8ba1270c432f04be7c449cb1ef548d403ccdd7a7",
+      "limitations": [
+        "Einzelbild; keine gezeichnete Animationsfolge."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        150,
+        64,
+        1038,
+        1132
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        360,
+        307,
+        536,
+        636
+      ]
+    },
+    {
+      "id": "06_weltraum/head_idle",
+      "theme": "06_weltraum",
+      "type": "head_idle",
+      "file": "skins/06_weltraum/head_idle.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        26,
+        20,
+        76,
+        88
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": null,
+        "rear": {
+          "position_px": [
+            63.5,
+            104
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 40,
+          "measured_width_px": 40
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11375,
+      "partial_alpha_pixel_count": 4833,
+      "opaque_pixel_count": 176,
+      "source_size_px": [
+        1190,
+        1322
+      ],
+      "source_alpha_bbox_xywh": [
+        189,
+        163,
+        805,
+        996
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "3788bc10d35e663f61ee28e54404bd87bd6a26d688d064340219ff636b4ffbda",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        0,
+        25,
+        1160,
+        1273
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        189,
+        163,
+        805,
+        996
+      ]
+    },
+    {
+      "id": "06_weltraum/body_large",
+      "theme": "06_weltraum",
+      "type": "body_large",
+      "file": "skins/06_weltraum/body_large.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        40,
+        40,
+        48,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            43
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 48,
+          "measured_width_px": 48
+        },
+        "rear": {
+          "position_px": [
+            63.5,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 48,
+          "measured_width_px": 48
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14080,
+      "partial_alpha_pixel_count": 2137,
+      "opaque_pixel_count": 167,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        383,
+        199,
+        488,
+        856
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "d4d871b6b77d5e5e6987bcec56e87f9fcc06bb3bd51726c604dfadf9c25f2ce2",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        113,
+        101,
+        1008,
+        1041
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        383,
+        199,
+        488,
+        856
+      ]
+    },
+    {
+      "id": "06_weltraum/body_medium",
+      "theme": "06_weltraum",
+      "type": "body_medium",
+      "file": "skins/06_weltraum/body_medium.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        46,
+        40,
+        36,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            43
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 34,
+          "measured_width_px": 34
+        },
+        "rear": {
+          "position_px": [
+            63.5,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 34,
+          "measured_width_px": 32
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14680,
+      "partial_alpha_pixel_count": 1568,
+      "opaque_pixel_count": 136,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        409,
+        290,
+        436,
+        685
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "2987d306039716aeacec41a053e21f3f670fbbc609367139faecfd43db96f719",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        97,
+        67,
+        994,
+        1145
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        409,
+        290,
+        436,
+        685
+      ]
+    },
+    {
+      "id": "06_weltraum/body_small",
+      "theme": "06_weltraum",
+      "type": "body_small",
+      "file": "skins/06_weltraum/body_small.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        52,
+        40,
+        24,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            43
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 24,
+          "measured_width_px": 24
+        },
+        "rear": {
+          "position_px": [
+            63.5,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 24,
+          "measured_width_px": 24
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": true,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 15232,
+      "partial_alpha_pixel_count": 1027,
+      "opaque_pixel_count": 125,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        420,
+        297,
+        413,
+        658
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "5b7635df3859822adc9763cffcaf6dfd3f1dd8ad428bdf950c684aa8145c73e9",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        154,
+        152,
+        1004,
+        975
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        420,
+        297,
+        413,
+        658
+      ]
+    },
+    {
+      "id": "06_weltraum/curve_left",
+      "theme": "06_weltraum",
+      "type": "curve_left",
+      "file": "skins/06_weltraum/curve_left.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        20,
+        20,
+        88,
+        88
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            88.5,
+            23
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 38,
+          "measured_width_px": 38
+        },
+        "rear": {
+          "position_px": [
+            23,
+            88.5
+          ],
+          "outward_normal": [
+            -1,
+            0
+          ],
+          "body_width_px": 38,
+          "measured_width_px": 38
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11432,
+      "partial_alpha_pixel_count": 4679,
+      "opaque_pixel_count": 273,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        240,
+        232,
+        733,
+        772
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "f4d7b84cddb356a17a19f82a7696f99e0410113773a2d241a31a4cd53ffbfd6a",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        89,
+        54,
+        1135,
+        1136
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        240,
+        232,
+        733,
+        772
+      ]
+    },
+    {
+      "id": "06_weltraum/curve_right",
+      "theme": "06_weltraum",
+      "type": "curve_right",
+      "file": "skins/06_weltraum/curve_right.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        20,
+        20,
+        88,
+        88
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            39.0,
+            23
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 39,
+          "measured_width_px": 39
+        },
+        "rear": {
+          "position_px": [
+            104,
+            87.0
+          ],
+          "outward_normal": [
+            1,
+            0
+          ],
+          "body_width_px": 39,
+          "measured_width_px": 39
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11102,
+      "partial_alpha_pixel_count": 5002,
+      "opaque_pixel_count": 280,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        286,
+        279,
+        678,
+        699
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "671975504ad718e36a5100fa96e91fecc38113cfb668fd1c6aaa045e1b0e3697",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        0,
+        37,
+        1219,
+        1169
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        286,
+        279,
+        678,
+        699
+      ]
+    },
+    {
+      "id": "06_weltraum/taper_large_to_medium",
+      "theme": "06_weltraum",
+      "type": "taper_large_to_medium",
+      "file": "skins/06_weltraum/taper_large_to_medium.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        40,
+        40,
+        48,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            45
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 42,
+          "measured_width_px": 42
+        },
+        "rear": {
+          "position_px": [
+            63.0,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 27,
+          "measured_width_px": 27
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14400,
+      "partial_alpha_pixel_count": 1860,
+      "opaque_pixel_count": 124,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        335,
+        285,
+        584,
+        681
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "b77b6e70232cb97a61b59c5e838d865f6605cbb51f7affacc063e42728214887",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        162,
+        144,
+        883,
+        837
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        335,
+        285,
+        584,
+        681
+      ]
+    },
+    {
+      "id": "06_weltraum/taper_medium_to_small",
+      "theme": "06_weltraum",
+      "type": "taper_medium_to_small",
+      "file": "skins/06_weltraum/taper_medium_to_small.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        46,
+        40,
+        36,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            43
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 34,
+          "measured_width_px": 34
+        },
+        "rear": {
+          "position_px": [
+            63.5,
+            84
+          ],
+          "outward_normal": [
+            0,
+            1
+          ],
+          "body_width_px": 20,
+          "measured_width_px": 20
+        }
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14895,
+      "partial_alpha_pixel_count": 1367,
+      "opaque_pixel_count": 122,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        324,
+        243,
+        605,
+        774
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "67389eed471f1be4f323686c10a835c78df28f21e5583ea0df171f6e3173c855",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        182,
+        83,
+        881,
+        1083
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        324,
+        243,
+        605,
+        774
+      ]
+    },
+    {
+      "id": "06_weltraum/tail_tip",
+      "theme": "06_weltraum",
+      "type": "tail_tip",
+      "file": "skins/06_weltraum/tail_tip.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        52,
+        40,
+        24,
+        48
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": [
+        0,
+        -1
+      ],
+      "connectors": {
+        "front": {
+          "position_px": [
+            63.5,
+            43
+          ],
+          "outward_normal": [
+            0,
+            -1
+          ],
+          "body_width_px": 24,
+          "measured_width_px": 24
+        },
+        "rear": null
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 15393,
+      "partial_alpha_pixel_count": 894,
+      "opaque_pixel_count": 97,
+      "source_size_px": [
+        1254,
+        1254
+      ],
+      "source_alpha_bbox_xywh": [
+        335,
+        261,
+        585,
+        740
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "638f7bf1e5cc831fef6d32ba906c13728fd3606ab01a2e903537ab931ba9c71c",
+      "limitations": [
+        "Separat generiert; Anschlussbreite und dunkle Abschlusslinien im Spiel visuell abstimmen."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        162,
+        36,
+        1046,
+        1178
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        335,
+        261,
+        585,
+        740
+      ]
+    },
+    {
+      "id": "06_weltraum/effect",
+      "theme": "06_weltraum",
+      "type": "effect",
+      "file": "skins/06_weltraum/effect.png",
+      "png_size_px": [
+        128,
+        128
+      ],
+      "alpha_bbox_xywh": [
+        32,
+        32,
+        64,
+        64
+      ],
+      "pivot_px": [
+        64,
+        64
+      ],
+      "forward_direction_png": null,
+      "connectors": {
+        "front": null,
+        "rear": null
+      },
+      "connector_status": "estimated_from_alpha_silhouette",
+      "recommended_overlap_px": 3,
+      "repeatable": false,
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14612,
+      "partial_alpha_pixel_count": 1590,
+      "opaque_pixel_count": 182,
+      "source_size_px": [
+        1536,
+        1024
+      ],
+      "source_alpha_bbox_xywh": [
+        531,
+        223,
+        459,
+        577
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "5d9e2e8786ac92d002073ade2de447c9af3b5e4bc76ba31e60379ff15e139383",
+      "limitations": [
+        "Einzelbild; keine gezeichnete Animationsfolge."
+      ],
+      "alpha_cleanup_threshold": 8,
+      "source_raw_alpha_bbox_xywh": [
+        407,
+        69,
+        891,
+        864
+      ],
+      "source_cleaned_alpha_bbox_xywh": [
+        531,
+        223,
+        459,
+        577
+      ]
+    }
+  ]
+}
