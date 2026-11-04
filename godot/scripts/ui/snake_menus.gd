@@ -23,6 +23,7 @@ const AnimatedButton = preload("res://scripts/ui/arcade_button.gd")
 const Catalog = preload("res://scripts/data/appearance_catalog.gd")
 const Preview = preload("res://scripts/ui/appearance_preview.gd")
 const SnakeArt = preload("res://scripts/presentation/snake_art.gd")
+const SnakeComicArt = preload("res://scripts/presentation/snake_comic_art.gd")
 const AppleIcon = preload("res://scripts/ui/apple_counter_icon.gd")
 const ShopView = preload("res://scripts/ui/power_up_shop_view.gd")
 const AbilityStatus = preload("res://scripts/ui/ability_status_view.gd")
@@ -56,6 +57,7 @@ var _color_swatches: Dictionary = {}
 var _updating_color: bool = false
 var _color_pending: bool = false
 var _hero_mesh: ArrayMesh
+var _comic_hero = SnakeComicArt.new()
 var _round_hud_labels: Dictionary = {}
 var _boss_progress: ProgressBar
 var _boss_survival_caption: Label
@@ -1194,7 +1196,7 @@ func _settings_menu() -> void:
 	_place(selected_preview, Rect2(10, 7, 164, 62))
 	_label(skin_button, "Skin auswählen  →", Rect2(190, 6, 450, 31), 18, TEXT, true)
 	_label(skin_button, "Eigene Themenpalette · klassische Farbe bleibt gespeichert"
-		if skin_id in Catalog.THEMED_SKIN_IDS else "6 Themen-Skins und 5 klassische Muster",
+		if skin_id in Catalog.THEMED_SKIN_IDS else "12 Themen-Skins und 5 klassische Muster",
 		Rect2(190, 37, 450, 25), 13, MUTED)
 	skin_button.tooltip_text = "Alle Schlangen mit einer Vorschau auf dem aktuellen Hintergrund ansehen."
 	_settings_heading("HINTERGRUND", str(Catalog.background(background_id)["label"]), 477)
@@ -1314,10 +1316,11 @@ func _skins_menu() -> void:
 	var background_id: String = str(_data.get("background_id", "classic"))
 	_section_title("SCHLANGEN-SKINS", "Deine Schlange. Dein Stil.",
 		"Vorschau auf " + str(Catalog.background(background_id)["label"]) + " · Auswahl wird sofort gespeichert.")
+	var card_width: float = (672.0 - 36.0) / 4.0
 	for index in range(Catalog.THEMED_SKIN_IDS.size()):
 		var identifier: String = str(Catalog.THEMED_SKIN_IDS[index])
 		_skin_card(identifier, skin_id, background_id,
-			Rect2(32 + (index % 3) * 228, 214 + (index / 3) * 138, 216, 126))
+			Rect2(32 + (index % 4) * (card_width + 12), 214 + (index / 4) * 91, card_width, 83))
 	_settings_heading("KLASSISCHE MUSTER · EIGENE FARBE", str(Catalog.skin(skin_id)["label"]), 492)
 	_appearance_row("skin", Catalog.LEGACY_SKIN_IDS, skin_id, background_id, 519)
 	var themed: bool = skin_id in Catalog.THEMED_SKIN_IDS
@@ -1344,9 +1347,10 @@ func _skin_card(identifier: String, skin_id: String, background_id: String, rect
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	button.add_child(preview)
 	_preview_controls.append(preview)
-	_place(preview, Rect2(8, 7, rect.size.x - 16, 82))
+	var label_top: float = rect.size.y - 23.0
+	_place(preview, Rect2(7, 5, rect.size.x - 14, label_top - 7.0))
 	_label(button, ("✓  " if active else "") + str(skin["label"]),
-		Rect2(8, 94, rect.size.x - 16, 24), 15, MINT if active else TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
+		Rect2(5, label_top, rect.size.x - 10, 21), 13, MINT if active else TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _color_controls() -> void:
@@ -1586,16 +1590,23 @@ func _wire_focus() -> void:
 
 
 func _wire_skin_focus() -> void:
-	# Tab follows every card; arrow keys follow the visible card grid instead.
+	# Tab follows every card; arrows follow the current four-column gallery grid.
 	var themed: Array = Catalog.THEMED_SKIN_IDS
 	var legacy: Array = Catalog.LEGACY_SKIN_IDS
+	var columns: int = 4
 	for index in range(themed.size()):
 		var current: Control = action_buttons["skin:" + str(themed[index])]
-		var row_start: int = (index / 3) * 3
-		var left: Control = action_buttons["skin:" + str(themed[row_start + posmod(index - 1, 3)])]
-		var right: Control = action_buttons["skin:" + str(themed[row_start + (index + 1) % 3])]
-		var top: Control = action_buttons["settings"] if index < 3 else action_buttons["skin:" + str(themed[index - 3])]
-		var bottom: Control = action_buttons["skin:" + str(themed[index + 3])] if index < 3 else action_buttons["skin:" + str(legacy[(index - 3) * 2])]
+		var row_start: int = (index / columns) * columns
+		var row_size: int = mini(columns, themed.size() - row_start)
+		var column: int = index - row_start
+		var left: Control = action_buttons["skin:" + str(themed[row_start + posmod(column - 1, row_size)])]
+		var right: Control = action_buttons["skin:" + str(themed[row_start + (column + 1) % row_size])]
+		var top: Control = action_buttons["settings"] if index < columns else action_buttons["skin:" + str(themed[index - columns])]
+		var bottom: Control
+		if index + columns < themed.size():
+			bottom = action_buttons["skin:" + str(themed[index + columns])]
+		else:
+			bottom = action_buttons["skin:" + str(legacy[posmod(column, legacy.size())])]
 		current.focus_neighbor_left = current.get_path_to(left)
 		current.focus_neighbor_right = current.get_path_to(right)
 		current.focus_neighbor_top = current.get_path_to(top)
@@ -1604,7 +1615,10 @@ func _wire_skin_focus() -> void:
 		var current: Control = action_buttons["skin:" + str(legacy[index])]
 		var left: Control = action_buttons["skin:" + str(legacy[posmod(index - 1, legacy.size())])]
 		var right: Control = action_buttons["skin:" + str(legacy[(index + 1) % legacy.size()])]
-		var top: Control = action_buttons["skin:" + str(themed[3 + roundi(index * 0.5)])]
+		var last_row_start: int = ((themed.size() - 1) / columns) * columns
+		var last_row_size: int = mini(columns, themed.size() - last_row_start)
+		var last_column: int = roundi(float(index) * float(last_row_size - 1) / float(maxi(1, legacy.size() - 1)))
+		var top: Control = action_buttons["skin:" + str(themed[last_row_start + last_column])]
 		current.focus_neighbor_left = current.get_path_to(left)
 		current.focus_neighbor_right = current.get_path_to(right)
 		current.focus_neighbor_top = current.get_path_to(top)
@@ -1666,12 +1680,17 @@ func _draw_hero_snake() -> void:
 		origin + Vector2(50, -15), origin + Vector2(15, -15), origin + Vector2(15, 20),
 		origin + Vector2(15, 55), origin + Vector2(-20, 55), origin + Vector2(-72, 55),
 	])
-	var skin: Dictionary = Catalog.skin(str(_data.get("skin_id", "classic")), _current_snake_color())
+	var skin_id: String = str(_data.get("skin_id", "classic"))
+	var skin: Dictionary = Catalog.skin(skin_id, _current_snake_color())
 	var effects: bool = bool(_data.get("skin_effects", true))
 	var path: PackedVector2Array = SnakeArt.skin_path(points, skin, 18.0)
-	_hero_mesh = SnakeArt.build_skin_ribbon(path, 15.0, 85.0, skin, 1.0, [], effects, _time)
-	draw_mesh(_hero_mesh, null)
-	SnakeArt.draw_skin_head(self, points[0], 0.0, skin, 15.0, 0.0, effects, _time)
+	if not str(skin.get("comic_source", "")).is_empty():
+		if _comic_hero.configure(skin_id):
+			_comic_hero.draw_preview(self, path, 7.5, _time, effects)
+	else:
+		_hero_mesh = SnakeArt.build_skin_ribbon(path, 15.0, 85.0, skin, 1.0, [], effects, _time)
+		draw_mesh(_hero_mesh, null)
+		SnakeArt.draw_skin_head(self, points[0], 0.0, skin, 15.0, 0.0, effects, _time)
 	var apple: Vector2 = origin + Vector2(75, -70)
 	draw_circle(apple + Vector2(0, 3), 10.0, Color("9d334f"), true, -1.0, true)
 	draw_circle(apple + Vector2(-3, 1), 9.0, CORAL, true, -1.0, true)

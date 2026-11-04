@@ -1,0 +1,968 @@
+{
+  "sprite_count": 60,
+  "checks": "Reopened all output PNGs. Actual alpha-zero pixels, nonempty content, partial alpha, transparent canvas corners and safe bounds measured.",
+  "all_have_real_transparency": true,
+  "all_128_square": true,
+  "files": [
+    {
+      "file": "skins/01_ruinen/head_idle.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11413,
+      "partial_alpha_pixel_count": 4796,
+      "opaque_pixel_count": 175,
+      "alpha_bbox_xywh": [
+        26,
+        20,
+        76,
+        88
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "90f10d46a359454ffcc824ff10bdd70f9971d73900c56715649393fb21e31d84"
+    },
+    {
+      "file": "skins/01_ruinen/body_large.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14108,
+      "partial_alpha_pixel_count": 2129,
+      "opaque_pixel_count": 147,
+      "alpha_bbox_xywh": [
+        40,
+        40,
+        48,
+        48
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "db8ebcf8897b63360d6bf4e4f1e71711be9c6ee09b18fcb7c467b1bac24737b0"
+    },
+    {
+      "file": "skins/01_ruinen/body_medium.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14765,
+      "partial_alpha_pixel_count": 1486,
+      "opaque_pixel_count": 133,
+      "alpha_bbox_xywh": [
+        46,
+        40,
+        36,
+        48
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "c267cf75c775d0d626da4f3305b03e982b024b46b4d842e93ac48c193da56866"
+    },
+    {
+      "file": "skins/01_ruinen/body_small.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 15254,
+      "partial_alpha_pixel_count": 1044,
+      "opaque_pixel_count": 86,
+      "alpha_bbox_xywh": [
+        52,
+        40,
+        24,
+        48
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "61b2fd0a2c18b2f0ed25f308343e1b6e9e8c24b1d5b7740bba2e85ada5149889"
+    },
+    {
+      "file": "skins/01_ruinen/curve_left.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11857,
+      "partial_alpha_pixel_count": 4239,
+      "opaque_pixel_count": 288,
+      "alpha_bbox_xywh": [
+        20,
+        20,
+        88,
+        88
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "8e004697d24e3277730e8fdd44e09dc29959c54df80496f56c7c6f28067dafa8"
+    },
+    {
+      "file": "skins/01_ruinen/curve_right.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11489,
+      "partial_alpha_pixel_count": 4605,
+      "opaque_pixel_count": 290,
+      "alpha_bbox_xywh": [
+        20,
+        20,
+        88,
+        88
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "9b18ea3b5252fc22a279d87e64a79ac9ae7b7f0d39597b0a742b12dbb1efa22b"
+    },
+    {
+      "file": "skins/01_ruinen/taper_large_to_medium.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14369,
+      "partial_alpha_pixel_count": 1881,
+      "opaque_pixel_count": 134,
+      "alpha_bbox_xywh": [
+        40,
+        40,
+        48,
+        48
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "374451bd0a50dfb49cce9ff37c9f72c3f72b1f98c9c8b59df5f84512f90436cc"
+    },
+    {
+      "file": "skins/01_ruinen/taper_medium_to_small.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14977,
+      "partial_alpha_pixel_count": 1298,
+      "opaque_pixel_count": 109,
+      "alpha_bbox_xywh": [
+        46,
+        40,
+        36,
+        48
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "abf5f850613c06d53a9a56d876741f2cba26f402a59426b9eefeaaa3f439dbd1"
+    },
+    {
+      "file": "skins/01_ruinen/tail_tip.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 15466,
+      "partial_alpha_pixel_count": 829,
+      "opaque_pixel_count": 89,
+      "alpha_bbox_xywh": [
+        52,
+        40,
+        24,
+        48
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "dde6e53bd55c23282c450e4f2b4d03df029a038909dbd6cc923d0aa505d58e9d"
+    },
+    {
+      "file": "skins/01_ruinen/effect.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14305,
+      "partial_alpha_pixel_count": 1884,
+      "opaque_pixel_count": 195,
+      "alpha_bbox_xywh": [
+        32,
+        32,
+        64,
+        64
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "b6c1f8ee5ce33450df4f2df275486be962e8f59912ce0f348403bfc1990f48d3"
+    },
+    {
+      "file": "skins/02_neon_city/head_idle.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11314,
+      "partial_alpha_pixel_count": 4888,
+      "opaque_pixel_count": 182,
+      "alpha_bbox_xywh": [
+        26,
+        20,
+        76,
+        88
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "1ac57dd839b334933da5f35b068e5eda02e0d76e33e08d7a78a0e7737cac2a53"
+    },
+    {
+      "file": "skins/02_neon_city/body_large.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14093,
+      "partial_alpha_pixel_count": 2132,
+      "opaque_pixel_count": 159,
+      "alpha_bbox_xywh": [
+        40,
+        40,
+        48,
+        48
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "b8708800b10a2e2b13775eb6815890f17146917f7fda1dcfb503b8efdc9bff67"
+    },
+    {
+      "file": "skins/02_neon_city/body_medium.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14664,
+      "partial_alpha_pixel_count": 1584,
+      "opaque_pixel_count": 136,
+      "alpha_bbox_xywh": [
+        46,
+        40,
+        36,
+        48
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "b8fde68670d7ac2719a28a476831b2a5b9cf5ef3ca39d8204e14a59fd0e7708e"
+    },
+    {
+      "file": "skins/02_neon_city/body_small.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 15240,
+      "partial_alpha_pixel_count": 1030,
+      "opaque_pixel_count": 114,
+      "alpha_bbox_xywh": [
+        52,
+        40,
+        24,
+        48
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "e54690404dd5c5589bddd839dc4afde9dd000159681e25bd96f6f32b1e2a8122"
+    },
+    {
+      "file": "skins/02_neon_city/curve_left.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11899,
+      "partial_alpha_pixel_count": 4212,
+      "opaque_pixel_count": 273,
+      "alpha_bbox_xywh": [
+        20,
+        20,
+        88,
+        88
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "dbee5c0fce2f4af8192040656543eafa6f9ab21f6935d72fc57e0250998d185d"
+    },
+    {
+      "file": "skins/02_neon_city/curve_right.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11795,
+      "partial_alpha_pixel_count": 4302,
+      "opaque_pixel_count": 287,
+      "alpha_bbox_xywh": [
+        20,
+        20,
+        88,
+        88
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "4c5de96a1bc475ece13272e568c870de3b332a40392f093453e8c69775b2e08f"
+    },
+    {
+      "file": "skins/02_neon_city/taper_large_to_medium.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14375,
+      "partial_alpha_pixel_count": 1865,
+      "opaque_pixel_count": 144,
+      "alpha_bbox_xywh": [
+        40,
+        40,
+        48,
+        48
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "678dab70e2291a75124cb393f107c0a142f9073c7aa987ebb8512fba720a4c73"
+    },
+    {
+      "file": "skins/02_neon_city/taper_medium_to_small.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14927,
+      "partial_alpha_pixel_count": 1333,
+      "opaque_pixel_count": 124,
+      "alpha_bbox_xywh": [
+        46,
+        40,
+        36,
+        48
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "c9fbe727cb4e02396554f3494b8eb1abb022491aba16b60cd1bfb9b6a9176087"
+    },
+    {
+      "file": "skins/02_neon_city/tail_tip.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 15520,
+      "partial_alpha_pixel_count": 762,
+      "opaque_pixel_count": 102,
+      "alpha_bbox_xywh": [
+        52,
+        40,
+        24,
+        48
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "c7453f648fac63fe2a6d4ffc65511aa6e80c7ea372880efea7caa951fa6b8dbd"
+    },
+    {
+      "file": "skins/02_neon_city/effect.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14042,
+      "partial_alpha_pixel_count": 2075,
+      "opaque_pixel_count": 267,
+      "alpha_bbox_xywh": [
+        32,
+        32,
+        64,
+        64
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "7811d4a148ace1178fef88b63ffd9cd8ddd056bd8e51139cadbce267443e65e6"
+    },
+    {
+      "file": "skins/03_dschungel/head_idle.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11230,
+      "partial_alpha_pixel_count": 4972,
+      "opaque_pixel_count": 182,
+      "alpha_bbox_xywh": [
+        26,
+        20,
+        76,
+        88
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "62de4b7bee8b80c98450f1d30f6f011b9712485b3ece3f4508e01eebca3c803b"
+    },
+    {
+      "file": "skins/03_dschungel/body_large.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14103,
+      "partial_alpha_pixel_count": 2120,
+      "opaque_pixel_count": 161,
+      "alpha_bbox_xywh": [
+        40,
+        40,
+        48,
+        48
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "40b59b8f36bdd628e88e37e605134a8b57997231986e38e215d4a5e932774863"
+    },
+    {
+      "file": "skins/03_dschungel/body_medium.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14700,
+      "partial_alpha_pixel_count": 1550,
+      "opaque_pixel_count": 134,
+      "alpha_bbox_xywh": [
+        46,
+        40,
+        36,
+        48
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "c1a992d8d4f29d1c8d54793ed5aa29d16ffba5ed1ea9e4f416fd2886a8a1dab8"
+    },
+    {
+      "file": "skins/03_dschungel/body_small.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 15236,
+      "partial_alpha_pixel_count": 1025,
+      "opaque_pixel_count": 123,
+      "alpha_bbox_xywh": [
+        52,
+        40,
+        24,
+        48
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "c488668d8b27d607c935764d0490708dde7b4d17916e440456e03e1843c295a7"
+    },
+    {
+      "file": "skins/03_dschungel/curve_left.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11567,
+      "partial_alpha_pixel_count": 4539,
+      "opaque_pixel_count": 278,
+      "alpha_bbox_xywh": [
+        20,
+        20,
+        88,
+        88
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "817c1187a5fdf526ae9a1a177b75cb1b5b241085ad91eadbc5a4fcbbb59e1921"
+    },
+    {
+      "file": "skins/03_dschungel/curve_right.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11558,
+      "partial_alpha_pixel_count": 4536,
+      "opaque_pixel_count": 290,
+      "alpha_bbox_xywh": [
+        20,
+        20,
+        88,
+        88
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "3ccb84af16b1e1bf5aba34caebbbb5de3e23991396ad7ff6c452162a2f905c47"
+    },
+    {
+      "file": "skins/03_dschungel/taper_large_to_medium.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14355,
+      "partial_alpha_pixel_count": 1882,
+      "opaque_pixel_count": 147,
+      "alpha_bbox_xywh": [
+        40,
+        40,
+        48,
+        48
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "ad1bf4a2af92747075c764c4d0d213f02aedaa441c17445ee13fc334293d6431"
+    },
+    {
+      "file": "skins/03_dschungel/taper_medium_to_small.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14941,
+      "partial_alpha_pixel_count": 1330,
+      "opaque_pixel_count": 113,
+      "alpha_bbox_xywh": [
+        46,
+        40,
+        36,
+        48
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "28659e5bc888eec13dd8ed40306bc4f51337c8e8cded78f184e807534b023651"
+    },
+    {
+      "file": "skins/03_dschungel/tail_tip.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 15415,
+      "partial_alpha_pixel_count": 874,
+      "opaque_pixel_count": 95,
+      "alpha_bbox_xywh": [
+        52,
+        40,
+        24,
+        48
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "3089a94d3a42ef289a19ef8f91e1ed12f8f3bca014ea7f258b46e6643e7512a3"
+    },
+    {
+      "file": "skins/03_dschungel/effect.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 13806,
+      "partial_alpha_pixel_count": 2355,
+      "opaque_pixel_count": 223,
+      "alpha_bbox_xywh": [
+        32,
+        32,
+        64,
+        64
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "74cd7f32d654306f66459aaabef4f420997bea9155c2c5adb0d3549e85e7e07f"
+    },
+    {
+      "file": "skins/04_vulkan/head_idle.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11180,
+      "partial_alpha_pixel_count": 5023,
+      "opaque_pixel_count": 181,
+      "alpha_bbox_xywh": [
+        26,
+        20,
+        76,
+        88
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "f11c3ad62b16dd5044eb44e97fee18534b94e895e295465b7277e64d6d80ec74"
+    },
+    {
+      "file": "skins/04_vulkan/body_large.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14114,
+      "partial_alpha_pixel_count": 2124,
+      "opaque_pixel_count": 146,
+      "alpha_bbox_xywh": [
+        40,
+        40,
+        48,
+        48
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "5ff70adaf9504d6775c090361922f89fed419f4619b8f74c854ea40f064f2e6a"
+    },
+    {
+      "file": "skins/04_vulkan/body_medium.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14698,
+      "partial_alpha_pixel_count": 1556,
+      "opaque_pixel_count": 130,
+      "alpha_bbox_xywh": [
+        46,
+        40,
+        36,
+        48
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "3d4e8edd145bdf05cd17252b8a4fe2874e399a64dfeee8b210c8c661f31d95b9"
+    },
+    {
+      "file": "skins/04_vulkan/body_small.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 15261,
+      "partial_alpha_pixel_count": 1011,
+      "opaque_pixel_count": 112,
+      "alpha_bbox_xywh": [
+        52,
+        40,
+        24,
+        48
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "589c26f8afa171a3b37d04f8b81d6cb189ea469d577997f8db8d3d59550dc9fb"
+    },
+    {
+      "file": "skins/04_vulkan/curve_left.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11361,
+      "partial_alpha_pixel_count": 4763,
+      "opaque_pixel_count": 260,
+      "alpha_bbox_xywh": [
+        20,
+        20,
+        88,
+        88
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "96c3529cd9ec7962f67d8f2faf3372393066f86cb76c0b46a05d392604c44622"
+    },
+    {
+      "file": "skins/04_vulkan/curve_right.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11561,
+      "partial_alpha_pixel_count": 4549,
+      "opaque_pixel_count": 274,
+      "alpha_bbox_xywh": [
+        20,
+        20,
+        88,
+        88
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "911b58429df9ffc84b69f5131d695313259bcb547a0d4ef05385052320a3a86a"
+    },
+    {
+      "file": "skins/04_vulkan/taper_large_to_medium.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14427,
+      "partial_alpha_pixel_count": 1831,
+      "opaque_pixel_count": 126,
+      "alpha_bbox_xywh": [
+        40,
+        40,
+        48,
+        48
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "b29c55dca81ff9af15b308fa5fd22d456dea68bc8bb1ede6c0e9387d8187ed4f"
+    },
+    {
+      "file": "skins/04_vulkan/taper_medium_to_small.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14899,
+      "partial_alpha_pixel_count": 1365,
+      "opaque_pixel_count": 120,
+      "alpha_bbox_xywh": [
+        46,
+        40,
+        36,
+        48
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "35c805f43f5fd3fad579d36cb0e8c9fd5020ffb0f3b79f0b89b0ee05832ad120"
+    },
+    {
+      "file": "skins/04_vulkan/tail_tip.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 15507,
+      "partial_alpha_pixel_count": 789,
+      "opaque_pixel_count": 88,
+      "alpha_bbox_xywh": [
+        52,
+        40,
+        24,
+        48
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "cabba9ddb2921fd33e107bd82392d9a8840a10f4ea3068c3115cffc7b66165f7"
+    },
+    {
+      "file": "skins/04_vulkan/effect.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14416,
+      "partial_alpha_pixel_count": 1792,
+      "opaque_pixel_count": 176,
+      "alpha_bbox_xywh": [
+        32,
+        32,
+        64,
+        64
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "2303bb4f002eae45abdcde59e716816a4a2f90eaa3841d052fe20ef69a7c65b5"
+    },
+    {
+      "file": "skins/05_unterwasser/head_idle.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11370,
+      "partial_alpha_pixel_count": 4843,
+      "opaque_pixel_count": 171,
+      "alpha_bbox_xywh": [
+        26,
+        20,
+        76,
+        88
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "933716514aa2b8e55c690fa4278f60e4600974342d4964b7eceb95885be0e0f2"
+    },
+    {
+      "file": "skins/05_unterwasser/body_large.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14219,
+      "partial_alpha_pixel_count": 2052,
+      "opaque_pixel_count": 113,
+      "alpha_bbox_xywh": [
+        40,
+        40,
+        48,
+        48
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "1226af590679757a47d688ef81c8726b635a45f3e12b9865d36dd4bcb6d8817e"
+    },
+    {
+      "file": "skins/05_unterwasser/body_medium.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14817,
+      "partial_alpha_pixel_count": 1458,
+      "opaque_pixel_count": 109,
+      "alpha_bbox_xywh": [
+        46,
+        40,
+        36,
+        48
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "a8c7bcc442431a0ed1d2c14d43239ef6f091a2b222efe5522a9481dcbc5e885b"
+    },
+    {
+      "file": "skins/05_unterwasser/body_small.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 15259,
+      "partial_alpha_pixel_count": 1034,
+      "opaque_pixel_count": 91,
+      "alpha_bbox_xywh": [
+        52,
+        40,
+        24,
+        48
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "930f2f8e7049498a9ce1b4b6647251aed4abd4b0e4db71c3dae7f1377d0b0d84"
+    },
+    {
+      "file": "skins/05_unterwasser/curve_left.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11701,
+      "partial_alpha_pixel_count": 4401,
+      "opaque_pixel_count": 282,
+      "alpha_bbox_xywh": [
+        20,
+        20,
+        88,
+        88
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "a112dfcb024a0429836b9f8997d6b67385e7411f07c27114ccd4e40404fc3b7a"
+    },
+    {
+      "file": "skins/05_unterwasser/curve_right.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11024,
+      "partial_alpha_pixel_count": 5065,
+      "opaque_pixel_count": 295,
+      "alpha_bbox_xywh": [
+        20,
+        20,
+        88,
+        88
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "a5bb1d7c8e476ab25e1ce8e866c43c87f85fad3271e1b829795ec3ab9c61c76c"
+    },
+    {
+      "file": "skins/05_unterwasser/taper_large_to_medium.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14563,
+      "partial_alpha_pixel_count": 1704,
+      "opaque_pixel_count": 117,
+      "alpha_bbox_xywh": [
+        40,
+        40,
+        48,
+        48
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "b9326f0e64e77f453636ae94159a3915c41f92238b9469a3bc8c9f1a6a2b16c7"
+    },
+    {
+      "file": "skins/05_unterwasser/taper_medium_to_small.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 15012,
+      "partial_alpha_pixel_count": 1269,
+      "opaque_pixel_count": 103,
+      "alpha_bbox_xywh": [
+        46,
+        40,
+        36,
+        48
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "30a8ec70235ed3ce50efe3a84c24d940080cb09bf66f0c490a1ae0e664e8cf13"
+    },
+    {
+      "file": "skins/05_unterwasser/tail_tip.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 15461,
+      "partial_alpha_pixel_count": 830,
+      "opaque_pixel_count": 93,
+      "alpha_bbox_xywh": [
+        52,
+        40,
+        24,
+        48
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "edeedfe2dffad651154944bd5a3e7b353d344e135792ec99d11c414bb0f65562"
+    },
+    {
+      "file": "skins/05_unterwasser/effect.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14608,
+      "partial_alpha_pixel_count": 1624,
+      "opaque_pixel_count": 152,
+      "alpha_bbox_xywh": [
+        32,
+        32,
+        64,
+        64
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "78709c2e085a788ca333dc0b8ba1270c432f04be7c449cb1ef548d403ccdd7a7"
+    },
+    {
+      "file": "skins/06_weltraum/head_idle.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11375,
+      "partial_alpha_pixel_count": 4833,
+      "opaque_pixel_count": 176,
+      "alpha_bbox_xywh": [
+        26,
+        20,
+        76,
+        88
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "3788bc10d35e663f61ee28e54404bd87bd6a26d688d064340219ff636b4ffbda"
+    },
+    {
+      "file": "skins/06_weltraum/body_large.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14080,
+      "partial_alpha_pixel_count": 2137,
+      "opaque_pixel_count": 167,
+      "alpha_bbox_xywh": [
+        40,
+        40,
+        48,
+        48
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "d4d871b6b77d5e5e6987bcec56e87f9fcc06bb3bd51726c604dfadf9c25f2ce2"
+    },
+    {
+      "file": "skins/06_weltraum/body_medium.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14680,
+      "partial_alpha_pixel_count": 1568,
+      "opaque_pixel_count": 136,
+      "alpha_bbox_xywh": [
+        46,
+        40,
+        36,
+        48
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "2987d306039716aeacec41a053e21f3f670fbbc609367139faecfd43db96f719"
+    },
+    {
+      "file": "skins/06_weltraum/body_small.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 15232,
+      "partial_alpha_pixel_count": 1027,
+      "opaque_pixel_count": 125,
+      "alpha_bbox_xywh": [
+        52,
+        40,
+        24,
+        48
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "5b7635df3859822adc9763cffcaf6dfd3f1dd8ad428bdf950c684aa8145c73e9"
+    },
+    {
+      "file": "skins/06_weltraum/curve_left.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11432,
+      "partial_alpha_pixel_count": 4679,
+      "opaque_pixel_count": 273,
+      "alpha_bbox_xywh": [
+        20,
+        20,
+        88,
+        88
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "f4d7b84cddb356a17a19f82a7696f99e0410113773a2d241a31a4cd53ffbfd6a"
+    },
+    {
+      "file": "skins/06_weltraum/curve_right.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 11102,
+      "partial_alpha_pixel_count": 5002,
+      "opaque_pixel_count": 280,
+      "alpha_bbox_xywh": [
+        20,
+        20,
+        88,
+        88
+      ],
+      "source_alpha_touches_canvas": true,
+      "sha256": "671975504ad718e36a5100fa96e91fecc38113cfb668fd1c6aaa045e1b0e3697"
+    },
+    {
+      "file": "skins/06_weltraum/taper_large_to_medium.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14400,
+      "partial_alpha_pixel_count": 1860,
+      "opaque_pixel_count": 124,
+      "alpha_bbox_xywh": [
+        40,
+        40,
+        48,
+        48
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "b77b6e70232cb97a61b59c5e838d865f6605cbb51f7affacc063e42728214887"
+    },
+    {
+      "file": "skins/06_weltraum/taper_medium_to_small.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14895,
+      "partial_alpha_pixel_count": 1367,
+      "opaque_pixel_count": 122,
+      "alpha_bbox_xywh": [
+        46,
+        40,
+        36,
+        48
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "67389eed471f1be4f323686c10a835c78df28f21e5583ea0df171f6e3173c855"
+    },
+    {
+      "file": "skins/06_weltraum/tail_tip.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 15393,
+      "partial_alpha_pixel_count": 894,
+      "opaque_pixel_count": 97,
+      "alpha_bbox_xywh": [
+        52,
+        40,
+        24,
+        48
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "638f7bf1e5cc831fef6d32ba906c13728fd3606ab01a2e903537ab931ba9c71c"
+    },
+    {
+      "file": "skins/06_weltraum/effect.png",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixel_count": 14612,
+      "partial_alpha_pixel_count": 1590,
+      "opaque_pixel_count": 182,
+      "alpha_bbox_xywh": [
+        32,
+        32,
+        64,
+        64
+      ],
+      "source_alpha_touches_canvas": false,
+      "sha256": "5d9e2e8786ac92d002073ade2de447c9af3b5e4bc76ba31e60379ff15e139383"
+    }
+  ]
+}

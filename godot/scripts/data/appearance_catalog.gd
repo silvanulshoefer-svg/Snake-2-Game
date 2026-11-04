@@ -4,7 +4,8 @@ extends RefCounted
 
 const DEFAULT_SNAKE_COLOR := Color("47ca91")
 const LEGACY_SKIN_IDS := ["classic", "arctic", "ember", "floral", "scales"]
-const THEMED_SKIN_IDS := ["cyber", "jungle", "galaxy", "retro", "lava", "coral"]
+const COMIC_SKIN_IDS := ["cyber_comic", "jungle_comic", "volcano_comic", "underwater_comic", "space_comic", "retro_comic"]
+const THEMED_SKIN_IDS := ["cyber", "jungle", "galaxy", "retro", "lava", "coral"] + COMIC_SKIN_IDS
 const SKIN_IDS := LEGACY_SKIN_IDS + THEMED_SKIN_IDS
 const BACKGROUND_IDS := ["classic", "garden", "starlight", "paper", "dusk", "lagoon"]
 const COLOR_PRESET_IDS := ["mint", "red", "blue", "gold", "violet", "white"]
@@ -75,6 +76,48 @@ const SKINS := {
 		"eye": Color("f2fff7"), "pupil": Color("19334e"), "pattern": "coral",
 		"head_design": "pearl_fins", "body_design": "ocean_scales", "tail_design": "fin_tip",
 		"effect": "iridescence", "motif_spacing": 22.0, "preview": "procedural"},
+	"cyber_comic": {"label": "Cyber Neon – Comic", "category": "Cyber Neon", "themed": true,
+		"head": Color("258ca8"), "body": Color("26344d"), "tail": Color("16566b"),
+		"outline": Color("07101e"), "rim": Color("c2d0e6"), "highlight": Color("9efaff"),
+		"accent": Color("22ecf3"), "secondary": Color("f557c8"), "shadow": Color("0e1c32"),
+		"eye": Color("f2fcff"), "pupil": Color("112035"), "pattern": "comic_sprite",
+		"head_design": "armored_visor", "body_design": "cyan_armor_plates", "tail_design": "circuit_tip",
+		"effect": "neon_sparks", "motif_spacing": 28.0, "preview": "comic_texture", "comic_source": "02_neon_city"},
+	"jungle_comic": {"label": "Dschungel – Comic", "category": "Dschungel", "themed": true,
+		"head": Color("8bc94b"), "body": Color("62a43c"), "tail": Color("3a7840"),
+		"outline": Color("08160f"), "rim": Color("d9ef8a"), "highlight": Color("eff99a"),
+		"accent": Color("b8e760"), "secondary": Color("f45d9c"), "shadow": Color("26492c"),
+		"eye": Color("f4f3cf"), "pupil": Color("101d15"), "pattern": "comic_sprite",
+		"head_design": "leaf_crown", "body_design": "layered_leaf_armor", "tail_design": "leaf_tip",
+		"effect": "leaf_particles", "motif_spacing": 28.0, "preview": "comic_texture", "comic_source": "03_dschungel"},
+	"volcano_comic": {"label": "Vulkan – Comic", "category": "Vulkan", "themed": true,
+		"head": Color("514450"), "body": Color("3c303d"), "tail": Color("241f2a"),
+		"outline": Color("07070c"), "rim": Color("817078"), "highlight": Color("fff27a"),
+		"accent": Color("ff9825"), "secondary": Color("f04c2e"), "shadow": Color("1b1018"),
+		"eye": Color("fff6a2"), "pupil": Color("220b0c"), "pattern": "comic_sprite",
+		"head_design": "basalt_flame_crest", "body_design": "fractured_lava_plates", "tail_design": "ember_tip",
+		"effect": "ember_sparks", "motif_spacing": 28.0, "preview": "comic_texture", "comic_source": "04_vulkan"},
+	"underwater_comic": {"label": "Unterwasser – Comic", "category": "Unterwasser", "themed": true,
+		"head": Color("43cad1"), "body": Color("198caf"), "tail": Color("10506f"),
+		"outline": Color("03131d"), "rim": Color("92f1e4"), "highlight": Color("d7fbf4"),
+		"accent": Color("64e3df"), "secondary": Color("ef91d0"), "shadow": Color("125272"),
+		"eye": Color("efffff"), "pupil": Color("06233c"), "pattern": "comic_sprite",
+		"head_design": "coral_fin_crown", "body_design": "glass_ocean_scales", "tail_design": "fin_tip",
+		"effect": "bubble_trail", "motif_spacing": 28.0, "preview": "comic_texture", "comic_source": "05_unterwasser"},
+	"space_comic": {"label": "Weltraum – Comic", "category": "Weltraum", "themed": true,
+		"head": Color("7355c4"), "body": Color("4a3b9b"), "tail": Color("25235f"),
+		"outline": Color("09091c"), "rim": Color("d0a6ff"), "highlight": Color("fff2a1"),
+		"accent": Color("c4a0fa"), "secondary": Color("ffe98a"), "shadow": Color("201949"),
+		"eye": Color("f7edff"), "pupil": Color("15143a"), "pattern": "comic_sprite",
+		"head_design": "saturn_ring_crown", "body_design": "nebula_armor_stars", "tail_design": "golden_comet_tip",
+		"effect": "cosmic_sparkles", "motif_spacing": 28.0, "preview": "comic_texture", "comic_source": "06_weltraum"},
+	"retro_comic": {"label": "Retro Pixel – Comic", "category": "Retro Pixel", "themed": true,
+		"head": Color("d9d4a0"), "body": Color("a8c86b"), "tail": Color("698c50"),
+		"outline": Color("101715"), "rim": Color("eff0bd"), "highlight": Color("fff2bd"),
+		"accent": Color("b6cf72"), "secondary": Color("f0d47b"), "shadow": Color("304231"),
+		"eye": Color("fffbe0"), "pupil": Color("14201a"), "pattern": "comic_sprite",
+		"head_design": "pixel_ruin_face", "body_design": "stepped_cream_scales", "tail_design": "pixel_stairs",
+		"effect": "pixel_spark", "motif_spacing": 28.0, "preview": "comic_texture", "comic_source": "01_ruinen"},
 }
 
 const GAMEPLAY_SURFACE := Color("0e1b2b")

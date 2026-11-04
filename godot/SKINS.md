@@ -1,4 +1,26 @@
-# Themenskins – Stand 26.10.2026
+# Themenskins – aktueller Stand 04.11.2026
+
+## PNG-Comicvarianten – Stand 04.11.2026
+
+Sechs zusätzliche, separat gespeicherte IDs verwenden die vom Nutzer gelieferte Draufsicht-PNG-Serie aus `assets/snake_6_worlds/skins/`: `retro_comic` → Ruinen, `cyber_comic` → Neon City, `jungle_comic` → Dschungel, `volcano_comic` → Vulkan, `underwater_comic` → Unterwasser, `space_comic` → Weltraum. Die bisherigen fünf klassischen Muster und sechs prozeduralen Themen-IDs bleiben unverändert. Alle Skins können mit jeder der sechs unabhängigen Welten kombiniert werden.
+
+`manifest.json` enthält Pivot, geschätzte Anschlusspositionen/-normalen, sichtbare Alpha-Bounds, empfohlene Überlappung und SHA-256 der 60 PNGs. Alle Quelldateien sind 128×128 mit echtem Alpha; sichtbare Motive werden nicht anhand der Canvasgröße bemessen. `Sprite2D`-äquivalente Texturfilterung ist linear. Import: Lossless (`compress/mode=0`), Alpha-Randkorrektur Ein, Premultiplied Alpha Aus, keine Mipmaps; die Spielzelle bleibt 28 px.
+
+### Zusammensetzung und Größen
+
+`SnakeComicArt` verwendet die bereits interpolierten `BoardView.visual_positions()`, Rasterzellen und `head_angle()`. Es fügt keine Nodes pro Segment hinzu: die vorhandenen geraden/tapernden PNG-Teile bleiben in ihren bisherigen Batches; ein vorallokierter `MultiMesh` ergänzt ausschliesslich Kurvenverbindungen. Kurven-PNG-Einträge werden beim Laden übersprungen. Die 128×128-Quads bleiben gleichmässig skaliert; ihr Ursprung kommt aus dem Manifest-Pivot. Normale grosse Körperteile erhalten eine Sprite-Skala `C / (rear_connector_y - front_connector_y)`. Bei Neon City beträgt der Anschlussabstand 41 PNG-Pixel, damit ist der Massstab für C=28 px `28/41 ≈ 0,683`; die sichtbare Alpha-Breite von 48 px wird etwa 32,8 px und schliesst mit ungefähr 2,4 px optischer Überlappung an den 28-px-Mittelpunktabstand an. Gerade Platten, Abstände und Skalierung bleiben unverändert. Mittel-/Kleinteile erscheinen nur in der dynamischen Schwanzverjüngung und werden anhand ihrer eigenen Verbindungslänge skaliert.
+
+Der Kopf behält sein Seitenverhältnis. Seine Skala wird aus den sichtbaren Alpha-Breiten von Kopf und grossem Körper gebildet, sodass die Kopfbreite etwa 1,22× der normalen sichtbaren Breite beträgt; das ist eine visuelle Skalierung, keine Änderung der Rasterzelle. Manifest-Pivots/Anschlusspositionen legen Kopf- und Schwanzmittelpunkte fest. Bei sehr kurzen Schlangen werden nur passende Verjüngungsstufen eingesetzt; zusätzliche Länge fügt `body_large`-Teile vor den zwei Übergängen ein, der Schwanz bleibt am tatsächlichen Ende.
+
+An einem Richtungswechsel wird die separate Kurvenplatte nicht verwendet. Stattdessen verbindet ein vierteiliger Bézier-Bogen die unveränderten benachbarten PNG-Platten mit dem vorhandenen dunklen/metallischen Streifenmesh. Seine Rundung ist auf höchstens `0.22 × Zellgrösse` und 30 % der angrenzenden interpolierten Kanten beschränkt, damit nahe Kurven nicht übermässig abgekürzt werden. Das Mesh wird nur an Kurvenzellen ausgegeben; gerade Abschnitte behalten ausschliesslich ihre bisherigen Körper-Sprites. Die Platten auf einer Kurve folgen einer lokalen Winkelhalbierenden, ohne in Grösse oder Seitenverhältnis verändert zu werden. Portal-Kanten werden ausgeschlossen. Kopf-/Schwanz-PNGs bleiben bestehen; das Schwanz-Front-Connectorziel wird aus dem tatsächlichen letzten Platten-Connector berechnet.
+
+Die kurzen separaten PNG-Effekte bleiben auf höchstens acht Instanzen pro Comic-Schlange begrenzt und erhalten die vorhandene `rhythm_accent()`-Phase. Der Rhythmus beeinflusst nur Alpha/Rotation der Effekte; keine Spielwerte. `BoardView._draw()` zeichnet alle bestehenden Schild-/Portal-/Fähigkeits-/Trail-Layer nach der Schlange, also oberhalb der PNGs. Graben färbt den gerenderten Körper über den bereits vorhandenen Depth-Farbpfad, ohne Kollisionsdaten zu verwenden.
+
+Die vollständige Asset-/Prompt-/Alpha-Dokumentation und das Originalmanifest liegen unter `godot/assets/snake_6_worlds/`. Die separate In-Project-Testszene ist `tests/comic_sprite_visual.tscn` (Q/E Skin, T Effekte, Space Animation); sie zeigt gerade kurze/lange Schlangen, 90°-, S-, U- und Mehrfachkurven sowie Schwanzverjüngungen mit derselben Compositor-Klasse wie das Spiel. Native Vergleichsbilder liegen ausserhalb der Projektdateien unter `.artifacts/comic_sprite_test/`, `.artifacts/comic_sprite_capture/` und `.artifacts/comic_curve_motion/`.
+
+Die sechs Comic-Texturfamilien ergänzen die nachfolgend beschriebenen prozeduralen Themenskins; sie überschreiben diese nicht.
+
+## Bisherige prozedurale Themenskins – historischer Stand 26.10.2026
 
 Sechs zusätzliche rein kosmetische Designs nach der gelieferten Bildreferenz. Die Referenz ist kein verwendetes Spritesheet: Kopf, Körper, Motive und Schwanz werden lokal durch GDScript gezeichnet. Keine neuen Texturdateien, Generatoraufrufe oder Abhängigkeiten für die Skins. Die vorhandenen Hintergrundbilder und ihre Herkunft bleiben erhalten. Die [36er-Übersicht](../docs/skins/overview.png) besteht aus tatsächlich gerenderten Godot-Aufnahmen mit **Skin-Effekten aus**.
 
@@ -38,9 +60,9 @@ Motivanzahl und Meshgrösse wachsen mit der sichtbaren Schlange. Beim geprüften
 
 ## Auswahl und Speicherung
 
-**Einstellungen → Skin auswählen** öffnet sechs grosse Themenkarten und die separate Reihe der fünf klassischen Muster. Name, Auswahlkontur, Häkchen und aktuelle Vorschau sind sichtbar. Maus, Tab/Shift+Tab, Pfeile und Enter/Leertaste funktionieren; ESC oder der Zurück-Button führt zu den Einstellungen. Die Vorschau zeigt den aktuell gewählten Boden und seine Umgebung, mit geclippter Zeichenfläche innerhalb der Karte.
+**Einstellungen → Skin auswählen** öffnet zwölf Themenkarten und die separate Reihe der fünf klassischen Muster. Die sechs PNG-Comics verwenden die gelieferten Draufsicht-Texturen als Kopf/Körper/Schwanz und behalten die prozeduralen Varianten separat. Name, Auswahlkontur, Häkchen und aktuelle Vorschau sind sichtbar. Maus, Tab/Shift+Tab, Pfeile und Enter/Leertaste funktionieren; ESC oder der Zurück-Button führt zu den Einstellungen. Die Vorschau verwendet bei PNG-Comics den gleichen `SnakeComicArt`-Compositor wie das Spiel.
 
-**Skin-Effekte** und **Hintergrundanimationen** sind unabhängig. `PreferencesStore` speichert die Skin-ID und den booleschen Schlüssel `skin_effects` gemeinsam mit Hintergrund, Wunschfarbe und bisherigem Umgebungsschalter in `user://appearance.cfg`. Fehlender Schlüssel: Ein; ungültiger Typ: Hinweis und sicherer Standard. Blosses Laden schreibt keine alte Datei um. Bestehende Fehlerbehandlung, temporäres Speichern und Erhalt unbekannter Config-Schlüssel gelten weiter. Highscores bleiben in ihrer bisherigen SQLite-Datei.
+**Skin-Effekte** und **Hintergrundanimationen** sind unabhängig. `PreferencesStore` speichert die Skin-ID und den booleschen Schlüssel `skin_effects` gemeinsam mit Hintergrund, Wunschfarbe und bisherigem Umgebungsschalter in `user://appearance.cfg`. Fehlender Schlüssel: Ein; ungültiger Typ: Hinweis und sicherer Standard. Blosses Laden schreibt keine alte Datei um. Bestehende Fehlerbehandlung, temporäres Speichern und Erhalt unbekannter Config-Schlüssel gelten weiter. Highscores bleiben in ihrer bisherigen SQLite-Datei. PNG-Comic-Effekte verwenden die bestehende `rhythm_accent()`-Quelle und sind ausschliesslich visuell.
 
 ## Einen weiteren Skin ergänzen
 
