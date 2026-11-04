@@ -1649,3 +1649,17 @@ Featurecommit `3bccc1598f0b0b613caff6c3eafa0ba88fcd6657` mit58 geprüften Projek
 9. **Durchgeführte Tests und Ergebnisse:** `comic_backbone_focus.gd` **28/0**; `powerups_focus.gd` **99/0**; `comic_sprite_app_focus.gd` **43/0**. Native Comic-Testszene sechs Skins mit geraden, 90°-, S-, U-, Mehrfachkurven und Taper; native Main-Capture 19 Bilder einschliesslich 100/200-Segmentkörpern und vorhandenen Power-up-Layern. Fünf Main-Szenenbilder Alpha0/0,25/0,5/0,75/1; Positionsausgabe bestätigt die interpolierten Kopf-/Schwanzänderungen. Die Main-Fixture war synthetisch, kein natürliches Tastaturspiel. Kein vollständiger Gesamtlauf, keine kontrollierte FPS-Messung oder menschliche Geräteabnahme.
 10. **Offene Probleme und nächste Schritte:** SKIN-PNG-02 bleibt für manuelle Monitor-/DPI-, Naht- und echte längere Spielbeurteilung offen. Keine Commit-, Push- oder Merge-Aktion.
 11. **Betroffene Dateien / GitHub:** `godot/scripts/presentation/snake_comic_art.gd`, `godot/tests/test_themed_skins.gd`, `godot/SKINS.md`, `godot/TESTING.md`, `ROADMAP.md`, `TODO.md`, `JOURNAL.md`; temporäre Capture-/Runnerdateien unter ignoriertem `.artifacts/`. Keine Issues/Commits.
+
+### 2026-11-04 – Comic-PNGs und Kurvenkorrektur veröffentlichen / GIT-30
+
+1. **Datum:** 2026-11-04, Europe/Zurich.
+2. **Verantwortliche Person:** Nicht zugeordnet; Git-Ausführung durch Codex.
+3. **Ziel beziehungsweise Aufgabe:** Der Nutzerauftrag «commit push and merge» für den aktuellen Comic-PNG-Skin- und dynamischen Kurvenstand.
+4. **Durchgeführte Arbeiten und Mitwirkende:** Ausgangsbranch `main`, Remote und sauberen Arbeitsbaum geprüft. Featurebranch `feature/comic-snake-curve-connectors` angelegt; 141 freigegebene Dateien einschliesslich gelieferter PNGs, Renderer, Tests und Dokumentation committed und gepusht. PR #33 erstellt, Mergefähigkeit geprüft, regulär gemergt und lokales `main` per Fast-forward synchronisiert. Nur die Importdateien mit Statusänderungen ohne Inhaltsdiff wurden nicht in den Featurecommit aufgenommen.
+5. **Einsatz von KI:** Codex führte Commit, Push, PR-Erstellung, Merge und Synchronisierung aus. Der ausdrückliche Wortlaut gilt gemäss AGENTS als menschliche Freigabe des aktuellen Stands; keine weiteren konkreten Prüfer, Geräte oder Methoden genannt.
+6. **Wichtige Entscheidungen:** Der etablierte Featurebranch-/PR-Ablauf mit normalem Mergecommit wurde verwendet.
+7. **Aufgetretene Probleme:** GitHub CLI war nicht installiert; die integrierte Browserseite war abgemeldet. Git Credential Manager war für das Remote verfügbar.
+8. **Lösungen beziehungsweise Lösungsversuche:** PR-Erstellung und Merge über GitHub API mit dem lokal konfigurierten Credential Manager; Zugangsdaten wurden nicht ausgegeben. Kein alternativer Veröffentlichungsweg erforderlich.
+9. **Durchgeführte Tests und Ergebnisse:** Keine neuen Produkttests für den Git-Auftrag. Vorhandene Nachweise übernommen: Comic-Fokus28/0, Power-up-/Regel-Fokus99/0, Comic-App43/0, native Bilder/Interpolationsaufnahmen; vorheriger `git diff --cached --check` erfolgreich. PR mergeable und clean; Status-API hatte keine Commitstatuschecks, Check-Runs0. Lokaler `main` danach per Fast-forward synchron.
+10. **Offene Probleme und nächste Schritte:** Keine offenen Git-Aktionen. SKIN-PNG-02 und fehlende Gesamt-/menschliche Geräteprüfung bleiben wie dokumentiert offen.
+11. **Betroffene Dateien / GitHub:** Freigegebener Comic-PNG-Stand; Featurecommit `bb3d1c6`; [PR #33](https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/33); Mergecommit `084bcf2`. Keine weiteren Issues.

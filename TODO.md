@@ -29,6 +29,17 @@
 - **Tests / Probleme:** Fokussierter Themenskin-Runner28/0; Power-up-/Shop-/Regel-/Control-Effects-Fokus99/0; Comic-App-Fokus43/0. Sechs native Skin-Testbilder, 19 Main-Captures und fünf Main-Interpolationsansichten auf 1280×720. Erwartete SQL-/Config-Negativdiagnosen im App-Fokus; keine fehlerhaften Assertions. Kein vollständiger Gesamtlauf und keine FPS-Messung.
 - **GitHub Issue:** Keiner verknüpft.
 
+### GIT-30 – PNG-Comicstand veröffentlichen
+
+- **Beschreibung:** Auf ausdrücklichen Nutzerauftrag den aktuellen Comic-PNG-Skin- und dynamischen Kurvenstand committen, pushen und per Pull Request in `main` mergen.
+- **Priorität / zuständige Person:** Hoch / Nicht zugeordnet; Git-Ausführung durch Codex.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Featurecommit gepusht, PR mergebar geprüft und gemergt, lokales `main` mit `origin/main` synchron, Abschluss in JOURNAL/TODO dokumentiert.
+- **Tests / Probleme:** Vorhandene fokussierte Nachweise übernommen: Comic28/0, Power-ups/Regeln99/0, Comic-App43/0; keine zusätzlichen Tests für den Git-Auftrag. GitHub meldete keine Commitstatuschecks oder Check-Runs.
+- **GitHub Issue:** Keiner verknüpft.
+
+**Git-Ergebnis 04.11.2026:** Featurecommit `bb3d1c6`, [PR #33](https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/33) erfolgreich per normalem Mergecommit `084bcf2` in `main` übernommen. Push und lokaler Fast-forward erfolgreich; Arbeitsbaum nach dem Merge sauber. Keine CI-Checks gemeldet.
+
 ## Wandportal ohne Rundennachfüllung – 03.11.2026
 
 ### BAL-03 – Verbleibende Portalladungen über Runden erhalten
