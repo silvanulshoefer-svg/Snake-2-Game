@@ -2,10 +2,13 @@ class_name SnakeBoard
 extends RefCounted
 ## Grid geometry only; drawing and input belong to other nodes.
 
+const DEFAULT_COLUMNS := 40
+const DEFAULT_ROWS := 20
+
 var columns: int
 var rows: int
 
-func _init(width: int = 24, height: int = 20) -> void:
+func _init(width: int = DEFAULT_COLUMNS, height: int = DEFAULT_ROWS) -> void:
 	assert(width >= 4 and height >= 4, "The board must be at least 4 x 4 cells.")
 	columns = width
 	rows = height

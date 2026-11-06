@@ -265,9 +265,10 @@ func test_other_modes_keep_base_body() -> void:
 
 func test_sandbox_finite_values() -> void:
 	var app = await _app()
+	var capacity: int = app.rules.board.columns * app.rules.board.rows
 	for value in [-1, 0, 10, 25, 50, 1000000]:
 		_sandbox(app, 3, value)
-		_expect(app.rules.snake.cells.size() == 3 + mini(maxi(0, value), 477), "finite override replaces unlimited buying flag")
+		_expect(app.rules.snake.cells.size() == 3 + mini(maxi(0, value), capacity - 3), "finite override replaces unlimited buying flag")
 		_expect(app.context().unlimited_balance and app.round_manager.remaining_seconds == 20, "unlimited shop and regular clock retained")
 	await _dispose(app)
 
@@ -292,10 +293,11 @@ func test_full_capacity_first_step() -> void:
 	_rogue(app)
 	_restart_with_wallet(app, 1000000)
 	app.enemy_director.clear()
-	_expect(app.rules.snake.cells.size() == 480 and app.rules.food == Vector2i(-1, -1), "only capacity limits enormous savings")
+	var capacity: int = app.rules.board.columns * app.rules.board.rows
+	_expect(app.rules.snake.cells.size() == capacity and app.rules.food == Vector2i(-1, -1), "only capacity limits enormous savings")
 	app.advance(app.movement_step_seconds())
-	_expect(app.screen == "playing" and app.rules.snake.cells.size() == 480 and app.rules.phase == app.rules.Phase.RUNNING, "actual controller safely releases tail on full-board first step")
-	_expect(app.board_view._current.size() == 480, "presentation receives every actual segment")
+	_expect(app.screen == "playing" and app.rules.snake.cells.size() == capacity and app.rules.phase == app.rules.Phase.RUNNING, "actual controller safely releases tail on full-board first step")
+	_expect(app.board_view._current.size() == capacity, "presentation receives every actual segment")
 	await _dispose(app)
 
 func test_normal_gold_reward() -> void:

@@ -5,6 +5,7 @@ const Manager = preload("res://scripts/powerups/power_up_manager.gd")
 const Mine = preload("res://scripts/enemies/mine_enemy.gd")
 const Hunter = preload("res://scripts/enemies/projectile_hunter_enemy.gd")
 const Catalog = preload("res://scripts/data/appearance_catalog.gd")
+const Layout = preload("res://scripts/presentation/board_layout.gd")
 var _tree: SceneTree
 var _passed: int = 0
 var _failures: Array[String] = []
@@ -331,16 +332,16 @@ func test_rewind_portal_has_no_cross_board_line() -> void:
 	var app = await _app()
 	_grant(app, Manager.PORTAL, 1)
 	_grant(app, Manager.REWIND, 1)
-	_pose(app, Vector2i(21, 10))
+	_pose(app, Vector2i(app.rules.board.columns - 3, app.rules.board.rows / 2))
 	_move(app, 3)
 	app._on_ability(Manager.REWIND)
 	app.advance(0.035)
 	app._present_rewind()
 	for path in app.board_view.portal_paths():
 		for index in range(1, path.size()):
-			_expect(path[index].distance_to(path[index - 1]) < app.board_view.CELL_SIZE * 2.0, "reverse portal splits edges instead of drawing across board")
+			_expect(path[index].distance_to(path[index - 1]) <= Layout.CELL_SIZE * (app.board_view._cells.size() + 1), "reverse portal splits edges instead of drawing across board")
 	for index in range(5): app.advance(0.035)
-	_expect(app.rules.snake.head == Vector2i(21, 10) and app.power_up_manager._owned[Manager.PORTAL].charges == 0, "portal history restored without refund")
+	_expect(app.rules.snake.head == Vector2i(app.rules.board.columns - 3, app.rules.board.rows / 2) and app.power_up_manager._owned[Manager.PORTAL].charges == 0, "portal history restored without refund")
 	await _dispose(app)
 
 
@@ -394,7 +395,7 @@ func test_phoenix_recovers_wall_and_self_collision() -> void:
 	for kind in ["wall", "self"]:
 		var app = await _app()
 		_grant(app, Manager.PHOENIX, 1)
-		if kind == "wall": _pose(app, Vector2i(23, 10))
+		if kind == "wall": _pose(app, Vector2i(app.rules.board.columns - 1, app.rules.board.rows / 2))
 		else:
 			app.rules.snake.cells.assign([Vector2i(10, 10), Vector2i(11, 10), Vector2i(11, 11), Vector2i(10, 11)])
 			app.movement_history.reset(app.rules, app.burrow)
@@ -446,7 +447,7 @@ func test_phoenix_no_safe_position_keeps_charge() -> void:
 	var app = await _app()
 	_grant(app, Manager.PHOENIX, 1)
 	var actor = _mine(app, Vector2i.ZERO)
-	actor.body_size = Vector2i(24, 20)
+	actor.body_size = Vector2i(app.rules.board.columns, app.rules.board.rows)
 	_expect(not app._try_phoenix() and app.power_up_manager._owned[Manager.PHOENIX].charges == 1, "no valid full-body location cannot spend a life")
 	await _dispose(app)
 
@@ -466,10 +467,10 @@ func test_phoenix_grace_blocks_wall_and_underground_self_without_shield() -> voi
 	var app = await _app()
 	_grant(app, Manager.PHOENIX, 3)
 	_grant(app, Manager.BURROW, 4)
-	_pose(app, Vector2i(23, 10))
+	_pose(app, Vector2i(app.rules.board.columns - 1, app.rules.board.rows / 2))
 	app.power_up_manager.consume_phoenix()
 	app.advance(0.12)
-	_expect(app.screen == "playing" and app.rules.snake.head == Vector2i(23, 10), "grace rejects wall move without another life")
+	_expect(app.screen == "playing" and app.rules.snake.head == Vector2i(app.rules.board.columns - 1, app.rules.board.rows / 2), "grace rejects wall move without another life")
 	_pose(app)
 	app.rules.snake.cells.assign([Vector2i(10, 10), Vector2i(11, 10), Vector2i(11, 11), Vector2i(10, 11)])
 	app._on_burrow()

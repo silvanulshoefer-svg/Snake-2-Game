@@ -168,7 +168,9 @@ func _eat_next(app) -> void:
 
 func _place_at_wall(app) -> void:
 	app.rules.clear_turns()
-	app.rules.snake.cells.assign([Vector2i(23, 10), Vector2i(22, 10), Vector2i(21, 10)])
+	var last_column: int = app.rules.board.columns - 1
+	var middle_row: int = app.rules.board.rows / 2
+	app.rules.snake.cells.assign([Vector2i(last_column, middle_row), Vector2i(last_column - 1, middle_row), Vector2i(last_column - 2, middle_row)])
 	app.rules.snake.direction = Vector2i.RIGHT
 	app.rules.food = Vector2i.ZERO
 	app.elapsed = 0.0
@@ -416,7 +418,7 @@ func test_deadline_wins_over_simultaneous_collision() -> void:
 	app.advance(app.step_seconds())
 	_expect(app.screen == "shop" and app.round_manager.completed_rounds == 1,
 		"A timer deadline simultaneous with the next wall step must complete the round first.")
-	_expect(not app.board_view.is_dying() and app.rules.snake.head == Vector2i(23, 10),
+	_expect(not app.board_view.is_dying() and app.rules.snake.head == Vector2i(app.rules.board.columns - 1, app.rules.board.rows / 2),
 		"No collision or movement may happen after the successful deadline.")
 	await _dispose(app)
 
@@ -674,11 +676,12 @@ func test_main_menu_aborts_and_clears_run() -> void:
 func test_full_board_waits_for_timer_and_supports_pause() -> void:
 	var app = await _new_app()
 	_start_roguelike(app)
+	var capacity: int = app.rules.board.columns * app.rules.board.rows
 	# A contiguous serpentine fills every cell except its final leftward step.
 	var path: Array[Vector2i] = []
-	for y in range(20):
-		for offset in range(24):
-			path.append(Vector2i(offset if y % 2 == 0 else 23 - offset, y))
+	for y in range(app.rules.board.rows):
+		for offset in range(app.rules.board.columns):
+			path.append(Vector2i(offset if y % 2 == 0 else app.rules.board.columns - 1 - offset, y))
 	var final_food: Vector2i = path.pop_back()
 	path.reverse()
 	app.rules.snake.cells.assign(path)
@@ -686,7 +689,7 @@ func test_full_board_waits_for_timer_and_supports_pause() -> void:
 	app.rules.food = final_food
 	app.advance(app.step_seconds())
 	await _settle()
-	_expect(app.rules.phase == Rules.Phase.WON and app.rules.snake.cells.size() == 480,
+	_expect(app.rules.phase == Rules.Phase.WON and app.rules.snake.cells.size() == capacity,
 		"The unchanged rules must still recognize a genuinely full board.")
 	_expect(app.screen == "playing" and app.round_manager.state == Manager.State.RUNNING,
 		"A full board cannot bypass the survival timer or end a twenty-round run early.")

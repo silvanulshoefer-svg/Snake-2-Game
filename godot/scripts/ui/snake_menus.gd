@@ -8,15 +8,16 @@ signal name_changed(value: String)
 signal snake_color_changed(color: Color)
 signal snake_color_committed
 
-const NAVY := Color("080d1b")
-const PANEL := Color("131d33")
-const BORDER := Color("30435f")
-const TEXT := Color("f1f6ff")
-const MUTED := Color("a2b4cc")
-const MINT := Color("70f3c2")
-const CYAN := Color("79d8ff")
-const CORAL := Color("ff7785")
-const VIOLET := Color("ae9aff")
+const NAVY := Color("080a0d")
+const INK := Color("080a0d")
+const PANEL := Color("171b20")
+const BORDER := Color("090c10")
+const TEXT := Color("fff3dc")
+const MUTED := Color("b9c2c2")
+const MINT := Color("ffd451")
+const CYAN := Color("58d9ed")
+const CORAL := Color("ff735f")
+const VIOLET := Color("c78cff")
 const WINDOW_SIZE := Vector2(736, 720)
 const Design = preload("res://scripts/ui/arcade_theme.gd")
 const AnimatedButton = preload("res://scripts/ui/arcade_button.gd")
@@ -29,8 +30,19 @@ const ShopView = preload("res://scripts/ui/power_up_shop_view.gd")
 const AbilityStatus = preload("res://scripts/ui/ability_status_view.gd")
 const SandboxView = preload("res://scripts/ui/sandbox_menu_view.gd")
 const AudioSettingsView = preload("res://scripts/ui/audio_settings_view.gd")
+const EnvironmentArt = preload("res://scripts/presentation/world_environment.gd")
+const Layout = preload("res://scripts/presentation/board_layout.gd")
 # ROUND_TEST_TOOLS: temporary helper; remove this preload and the menu hook.
 const RoundTestTools = preload("res://scripts/dev/round_test_tools.gd")
+const MENU_BACKGROUND_FILES := {
+	"main": "01_hauptmenue.png", "highscores": "01_hauptmenue.png",
+	"settings": "02_einstellungen.png", "graphics": "02_einstellungen.png", "audio": "02_einstellungen.png",
+	"modes": "03_spielmodus_auswahl.png", "sandbox_menu": "03_spielmodus_auswahl.png",
+	"skins": "04_skin_auswahl.png", "shop": "05_shop.png", "round_complete": "05_shop.png",
+	"pause": "06_pause.png", "game_over": "07_game_over.png", "sandbox_death": "07_game_over.png",
+	"sandbox_complete": "07_game_over.png", "victory": "07_game_over.png", "boss_intro": "01_hauptmenue.png",
+}
+static var _menu_background_cache: Dictionary = {}
 
 var action_buttons: Dictionary = {}
 var name_input: LineEdit
@@ -280,10 +292,8 @@ func set_rhythm_state(state: Dictionary) -> void:
 
 
 func _draw() -> void:
-	if _screen in ["main", "highscores", "settings", "graphics", "audio", "skins", "modes"]:
+	if _screen in MENU_BACKGROUND_FILES:
 		_draw_menu_backdrop()
-	elif _screen in ["boss_intro", "pause", "game_over", "round_complete", "victory", "sandbox_death", "sandbox_complete"]:
-		draw_rect(_canvas_rect, Color(0.016, 0.025, 0.065, 0.52 if _screen == "boss_intro" else 0.82))
 	if _screen in ["playing", "boss_intro", "boss_finish", "final_boss_finish", "dying", "pause", "game_over", "round_complete", "victory", "sandbox_death", "sandbox_complete"]:
 		# Detailed environments may extend behind the HUD, but these quiet
 		# backings stay outside the unchanged local gameplay rectangle.
@@ -315,19 +325,15 @@ func _animate_screen_entry() -> void:
 
 
 func _draw_menu_backdrop() -> void:
-	draw_rect(_canvas_rect, NAVY)
-	# Restrained gradient and orbital lines are bounded draw calls, not nodes.
-	for index in range(32):
-		var factor: float = float(index) / 31.0
-		var tint: Color = NAVY.lerp(Color("142743"), (1.0 - factor) * 0.5)
-		draw_rect(Rect2(_canvas_rect.position.x, _canvas_rect.position.y + factor * _canvas_rect.size.y,
-			_canvas_rect.size.x, _canvas_rect.size.y / 31.0 + 1.0), tint)
-	for index in range(5):
-		var radius: float = 165.0 + index * 48.0
-		draw_arc(Vector2(710, 225), radius, 1.5, 4.5, 40, Color(0.48, 0.62, 0.95, 0.045 + _rhythm_pulse * 0.018 + _rhythm_downbeat * 0.012), 1.0, true)
-	draw_line(Vector2(32, 79), Vector2(704, 79), Color("28394f"), 1.0, true)
-	draw_line(Vector2(32, 79), Vector2(118, 79), MINT.lerp(Color.WHITE, _rhythm_pulse * 0.10), 2.0, true)
-	draw_line(Vector2(32, 674), Vector2(704, 674), Color("25354a"), 1.0, true)
+	var filename: String = str(MENU_BACKGROUND_FILES.get(_screen, "01_hauptmenue.png"))
+	var path: String = "res://assets/backgrounds/comic13/02_menues/" + filename
+	var texture: Texture2D = _menu_background_cache.get(path)
+	if texture == null and ResourceLoader.exists(path):
+		texture = load(path) as Texture2D
+		if texture != null:
+			_menu_background_cache[path] = texture
+	if texture != null:
+		draw_texture_rect(texture, EnvironmentArt.texture_destination(_canvas_rect, texture.get_size()), false)
 
 
 func _draw_hero_card() -> void:
@@ -343,7 +349,7 @@ func _draw_hero_card() -> void:
 	draw_arc(Vector2(563, 226), 108, 3.0, 5.3, 28, Color(0.55, 0.68, 1.0, 0.15), 2.0, true)
 
 
-func _style(color: Color, radius: int = 12, border: Color = BORDER, border_width: int = 1) -> StyleBoxFlat:
+func _style(color: Color, radius: int = 5, border: Color = BORDER, border_width: int = 2) -> StyleBoxFlat:
 	return Design.box(color, radius, border, border_width)
 
 
@@ -670,6 +676,9 @@ func set_viewport_layout(canvas_rect: Rect2, board_rect: Rect2) -> void:
 	# Resize never rebuilds the HUD or its focused controls and score animation.
 	_canvas_rect = canvas_rect
 	_board_rect = board_rect
+	var root_extent := Vector2(canvas_rect.end.x - Layout.CONTENT_ORIGIN.x,
+		canvas_rect.end.y - Layout.CONTENT_ORIGIN.y)
+	size = Vector2(maxf(WINDOW_SIZE.x, root_extent.x), maxf(WINDOW_SIZE.y, root_extent.y))
 	if is_node_ready():
 		_apply_viewport_layout()
 		queue_redraw()

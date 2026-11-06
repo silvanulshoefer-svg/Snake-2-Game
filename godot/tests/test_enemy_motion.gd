@@ -251,7 +251,7 @@ func test_fast_rammer_uses_its_existing_charge_interval() -> void:
 	for index in range(1, 14):
 		fixture.view._process(duration / 13.0)
 		var at: Vector2 = _center(_actor(fixture.view))
-		_expect(at.x > prior.x and at.x - prior.x < 3.0, "fast charge has real sub-cell frames")
+		_expect(at.x > prior.x and at.x - prior.x < Layout.CELL_SIZE / 10.0, "fast charge has real sub-cell frames")
 		prior = at
 	_near(prior, fixture.end, ".065 seconds reaches the single committed cell")
 	fixture.view.free()
@@ -319,8 +319,8 @@ func test_rammer_turn_at_same_anchor_updates_the_whole_visual_pose() -> void:
 	var changed: Dictionary = _actor(fixture.view)
 	var target: Vector2 = _actual(changed)
 	_expect(changed.cell == before.cell and fixture.actor.phase == "charging", "the real warning boundary rotates in place at the same anchor")
-	_expect(changed.body_rect.size == Vector2(56, 84) and before.body_rect.size == Vector2(84, 56), "logical 3x2 changes immediately to the complete 2x3 footprint")
-	_near(target - start, Vector2(-14, 14), "the real footprint rotation changes its artwork center")
+	_expect(changed.body_rect.size == Vector2(2, 3) * Layout.CELL_SIZE and before.body_rect.size == Vector2(3, 2) * Layout.CELL_SIZE, "logical 3x2 changes immediately to the complete 2x3 footprint")
+	_near(target - start, Vector2(-Layout.CELL_SIZE * 0.5, Layout.CELL_SIZE * 0.5), "the real footprint rotation changes its artwork center")
 	_near(_center(changed), start, "in-place rotation begins at the existing visible center")
 	fixture.actor.advance_time(0.0325, fixture.rules)
 	_present_actor(fixture.view, fixture.actor)
@@ -604,7 +604,7 @@ func test_worm_all_seven_parts_interpolate_without_separating() -> void:
 	for index in range(parts.size()):
 		_near(_center(parts[index]), _actual(old[index]).lerp(_actual(parts[index]), 0.5), "worm segment %d traverses its own observed edge" % index)
 		_expect(parts[index].body_cells.size() == 9, "each moving plate retains exactly nine model cells")
-		if index > 0: _expect(_center(parts[index - 1]).distance_to(_center(parts[index])) <= 84.002, "adjacent plates stay joined while the body bends")
+		if index > 0: _expect(_center(parts[index - 1]).distance_to(_center(parts[index])) <= Layout.CELL_SIZE * 3.0 + 0.002, "adjacent plates stay joined while the body bends")
 	view.free()
 
 
@@ -646,8 +646,8 @@ func test_hydra_projectile_can_interpolate_its_actual_diagonal_edge() -> void:
 func test_hydra_summon_and_warning_keep_separate_geometry() -> void:
 	var view = View.new()
 	var state: Dictionary = HydraFixture.new().fixture(3)
-	state.summons = [{"id": 3, "cell": Vector2i(20, 16), "heading": Vector2i.LEFT, "move_seconds": 0.65, "move_left": 0.65}]
-	state.effect_cells = [{"cell": Vector2i(19, 16), "kind": "hydra_summon", "phase": "warning"}]
+	state.summons = [{"id": 3, "cell": Vector2i(Layout.COLUMNS - 4, Layout.ROWS - 4), "heading": Vector2i.LEFT, "move_seconds": 0.65, "move_left": 0.65}]
+	state.effect_cells = [{"cell": Vector2i(Layout.COLUMNS - 5, Layout.ROWS - 4), "kind": "hydra_summon", "phase": "warning"}]
 	view.present(state, "lagoon")
 	var warning: Dictionary = _regions(view, "warning")[0].duplicate(true)
 	var start: Vector2 = _center(_regions(view, "creature")[0])
@@ -732,7 +732,7 @@ func test_hunter_reorder_and_new_shot_cannot_steal_a_live_trajectory() -> void:
 		if String(region.get("effect_kind", "")) != "projectile": continue
 		count += 1
 		var expected: Vector2 = Layout.cell_center(region.cell)
-		if region.cell.x in [6, 10]: expected -= Vector2(14, 0)
+		if region.cell.x in [6, 10]: expected -= Vector2(Layout.CELL_SIZE * 0.5, 0)
 		_near(_center(region), expected, "global trajectory match preserves both survivors and the actual new shot")
 	_expect(count == 3, "all and only the three actual shots are rendered")
 	view.free()

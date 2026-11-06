@@ -98,12 +98,12 @@ func _init() -> void:
 	add_child(_backdrop)
 	_pattern_batch = MultiMesh.new()
 	_pattern_batch.transform_format = MultiMesh.TRANSFORM_2D
-	_pattern_batch.instance_count = 600
+	_pattern_batch.instance_count = 800
 	_pattern_batch.visible_instance_count = 0
 	_burrow_pattern_batch = MultiMesh.new()
 	_burrow_pattern_batch.transform_format = MultiMesh.TRANSFORM_2D
 	_burrow_pattern_batch.use_colors = true
-	_burrow_pattern_batch.instance_count = 600
+	_burrow_pattern_batch.instance_count = 800
 	_burrow_pattern_batch.visible_instance_count = 0
 	set_appearance("classic", "classic")
 

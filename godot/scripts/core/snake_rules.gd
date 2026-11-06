@@ -26,7 +26,7 @@ var _pending_growth: int = 0
 var _turn_queue: Array[Vector2i] = []
 var _random := RandomNumberGenerator.new()
 
-func _init(columns: int = 24, rows: int = 20, random_seed: int = -1) -> void:
+func _init(columns: int = BoardScript.DEFAULT_COLUMNS, rows: int = BoardScript.DEFAULT_ROWS, random_seed: int = -1) -> void:
 	board = BoardScript.new(columns, rows)
 	if random_seed >= 0:
 		_random.seed = random_seed
@@ -55,7 +55,7 @@ func start_round(extra_segments: int = 0) -> void:
 
 
 func _start_extended_body(extra_segments: int) -> void:
-	# The current 24x20 board has a Hamiltonian cycle. A consecutive section
+	# The rectangular board has a Hamiltonian cycle. A consecutive section
 	# supplies a connected body and a legal next step even at full capacity,
 	# where the next head cell is the tail being released by that same step.
 	var route: Array[Vector2i] = []

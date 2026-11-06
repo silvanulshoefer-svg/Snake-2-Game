@@ -282,9 +282,9 @@ func test_portal_enemy_destination_is_lethal_without_shield() -> void:
 	var app = await _new_app()
 	_grant(app, "wall_portal", 1)
 	_edge(app, Vector2i.RIGHT)
-	_mine(app, Vector2i(0, 9))
+	_mine(app, Vector2i(0, app.rules.board.rows / 2))
 	app.advance(app.step_seconds())
-	_expect(app.rules.snake.head == Vector2i(0, 9) and app.screen == "dying" and app.context().abilities.portal_charges == 0, "destination hazard wins without portal immunity")
+	_expect(app.rules.snake.head == Vector2i(0, app.rules.board.rows / 2) and app.screen == "dying" and app.context().abilities.portal_charges == 0, "destination hazard wins without portal immunity")
 	await _dispose(app)
 
 func test_portal_and_shield_resolve_independently_at_destination() -> void:
@@ -292,7 +292,7 @@ func test_portal_and_shield_resolve_independently_at_destination() -> void:
 	_grant(app, "shield", 1)
 	_grant(app, "wall_portal", 1)
 	_edge(app, Vector2i.RIGHT)
-	_mine(app, Vector2i(0, 9))
+	_mine(app, Vector2i(0, app.rules.board.rows / 2))
 	app.advance(app.step_seconds())
 	_expect(app.screen == "playing" and app.context().abilities.portal_charges == 0 and app.context().abilities.shield_charges == 0, "portal spends its crossing, shield separately absorbs real enemy destination")
 	await _dispose(app)
@@ -369,14 +369,16 @@ func test_all_worlds_preserve_split_segment_interpolation() -> void:
 func test_corner_double_wrap_has_no_cross_board_edge() -> void:
 	var app = await _new_app()
 	_grant(app, "wall_portal", 4)
-	app.rules.snake.cells.assign([Vector2i(23, 0), Vector2i(22, 0), Vector2i(21, 0)])
+	var last_column: int = app.rules.board.columns - 1
+	var last_row: int = app.rules.board.rows - 1
+	app.rules.snake.cells.assign([Vector2i(last_column, 0), Vector2i(last_column - 1, 0), Vector2i(last_column - 2, 0)])
 	app.rules.snake.direction = Vector2i.RIGHT
 	app.board_view.reset_visuals(app.rules)
 	app.advance(app.step_seconds())
 	app._on_direction(Vector2i.UP)
 	app.advance(app.step_seconds())
 	_check_split(app.board_view, "double corner wrap")
-	_expect(app.rules.snake.head == Vector2i(0, 19) and app.screen == "playing", "corner wraps both axes on successive steps")
+	_expect(app.rules.snake.head == Vector2i(0, last_row) and app.screen == "playing", "corner wraps both axes on successive steps")
 	await _dispose(app)
 
 func test_effects_pause_expire_and_remain_bounded() -> void:

@@ -4,6 +4,7 @@ extends Control
 signal action_requested(action: String)
 
 const Design = preload("res://scripts/ui/arcade_theme.gd")
+const Board = preload("res://scripts/core/snake_board.gd")
 const Rarities = preload("res://scripts/powerups/power_up_rarities.gd")
 const AnimatedButton = preload("res://scripts/ui/arcade_button.gd")
 const SPEEDS: Array[float] = [0.25, 0.5, 1.0, 1.5, 2.0]
@@ -43,7 +44,9 @@ func _ready() -> void:
 	var panel := PanelContainer.new()
 	panel.name = "SandboxPanel"
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	panel.add_theme_stylebox_override("panel", Design.box(Color("101b2d"), 14, Color("43667c")))
+	var panel_style: StyleBoxFlat = Design.box(Color.TRANSPARENT, 5, Design.EDGE, 2)
+	panel_style.draw_center = false
+	panel.add_theme_stylebox_override("panel", panel_style)
 	add_child(panel)
 	var margin := MarginContainer.new()
 	for side in ["left", "top", "right", "bottom"]:
@@ -208,7 +211,7 @@ func _build_player(parent: VBoxContainer) -> void:
 	_length = SpinBox.new()
 	_length.name = "SandboxSnakeLength"
 	_length.min_value = 3
-	_length.max_value = 479
+	_length.max_value = Board.DEFAULT_COLUMNS * Board.DEFAULT_ROWS - 1
 	_length.step = 1
 	_length.custom_minimum_size = Vector2(150, 40)
 	row.add_child(_length)

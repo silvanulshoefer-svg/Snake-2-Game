@@ -142,7 +142,7 @@ func _safe_pose(app, head: Vector2i = Vector2i(10, 10)) -> void:
 	app.rules.snake.cells.assign([head, head + Vector2i.LEFT, head + Vector2i.LEFT * 2])
 	app.rules.snake.direction = Vector2i.RIGHT
 	app.rules.clear_turns()
-	app.rules.food = Vector2i(22, 18)
+	app.rules.food = Vector2i(app.rules.board.columns - 2, app.rules.board.rows - 2)
 	app.elapsed = 0.0
 	app.burrow.reset(app.power_up_manager.burrow_level(), 3)
 	app._sync_burrow_rules()
@@ -459,7 +459,7 @@ func test_f1_toggles_end_screens_and_pauses_death_animation() -> void:
 	_command(app, "enemies_clear")
 	app.activate("sandbox:immortal")
 	_resume(app)
-	_safe_pose(app, Vector2i(23, 10))
+	_safe_pose(app, Vector2i(app.rules.board.columns - 1, 10))
 	app.advance(app.movement_step_seconds())
 	_expect(app.screen == "dying" and app.board_view.is_dying(), "fixture starts the real lethal animation")
 	_panel(app)
@@ -508,20 +508,22 @@ func test_boss_timer_reset_keeps_actual_attack_phase() -> void:
 
 func test_full_board_completes_even_with_disabled_timer() -> void:
 	var app = await _app()
+	var capacity: int = app.rules.board.columns * app.rules.board.rows
+	var last_row: int = app.rules.board.rows - 1
 	for setting in ["timer_pause", "timer_disable"]:
 		_start(app, 2)
 		_command(app, "enemies_clear")
 		if app.sandbox.timer_paused: app.activate("sandbox:timer_pause")
 		if app.sandbox.timer_disabled: app.activate("sandbox:timer_disable")
 		app.activate("sandbox:" + setting)
-		app.activate("sandbox:length:479")
-		_expect(app.rules.snake.head == Vector2i(1, 19) and app.rules.snake.direction == Vector2i.LEFT, "contiguous 479-segment fixture approaches the final free cell")
-		app.rules.food = Vector2i(0, 19)
+		app.activate("sandbox:length:%d" % (capacity - 1))
+		_expect(app.rules.snake.head == Vector2i(1, last_row) and app.rules.snake.direction == Vector2i.LEFT, "contiguous almost-full fixture approaches the final free cell")
+		app.rules.food = Vector2i(0, last_row)
 		app.rules.food_golden = false
 		var balance: int = app.round_manager.wallet.balance
 		_resume(app)
 		app.advance(app.movement_step_seconds())
-		_expect(app.screen == "sandbox_complete" and app.rules.snake.cells.size() == 480 and _valid_body(app), "a genuinely full board completes Sandbox even without a running countdown")
+		_expect(app.screen == "sandbox_complete" and app.rules.snake.cells.size() == capacity and _valid_body(app), "a genuinely full board completes Sandbox even without a running countdown")
 		_expect(app.rules.score == 1 and app.round_manager.round_apples == 1 and app.round_manager.wallet.balance == balance + 1, "the final real apple is rewarded exactly once before completion")
 		app.advance(100.0)
 		_expect(app.screen == "sandbox_complete" and app.round_manager.wallet.balance == balance + 1, "full board never gets stuck playing or repeats the reward")
@@ -624,7 +626,8 @@ func test_normal_and_golden_apple_spawn_validly() -> void:
 func test_length_change_keeps_valid_contiguous_body() -> void:
 	var app = await _app()
 	_start(app)
-	for length in [3, 12, 96, 479, 7, 3]:
+	var capacity: int = app.rules.board.columns * app.rules.board.rows
+	for length in [3, 12, 96, capacity - 1, 7, 3]:
 		_command(app, "length:%d" % length)
 		_expect(app.rules.snake.cells.size() == length and _valid_body(app), "length option creates exactly the requested valid unique segments")
 		for index in range(1, app.rules.snake.cells.size()):
@@ -683,7 +686,7 @@ func test_immortality_wall_keeps_moving_inside_board() -> void:
 	_set_level(app, Manager.PHOENIX, 3)
 	_command(app, "enemies_clear")
 	_resume(app)
-	_safe_pose(app, Vector2i(23, 10))
+	_safe_pose(app, Vector2i(app.rules.board.columns - 1, 10))
 	var shield: int = _owned(app, Manager.SHIELD).charges
 	var lives: int = _owned(app, Manager.PHOENIX).charges
 	var changed: bool = false
@@ -743,7 +746,7 @@ func test_disabling_immortality_restores_death_screen() -> void:
 	_command(app, "enemies_clear")
 	app.activate("sandbox:immortal")
 	_resume(app)
-	_safe_pose(app, Vector2i(23, 10))
+	_safe_pose(app, Vector2i(app.rules.board.columns - 1, 10))
 	app.advance(app.movement_step_seconds())
 	_expect(app.screen == "dying" and app.board_view.is_dying(), "disabling immortality immediately restores normal lethal wall animation")
 	await _tree.create_timer(app.death_duration + 0.08).timeout
@@ -864,7 +867,7 @@ func test_classic_after_sandbox_keeps_normal_rules_and_highscore() -> void:
 	app.activate("sandbox:exit")
 	app.activate("play")
 	_expect(app.mode == "classic" and not app.sandbox.active and is_equal_approx(app.movement_step_seconds(), 0.12), "classic restores normal mode and movement interval")
-	_safe_pose(app, Vector2i(23, 10))
+	_safe_pose(app, Vector2i(app.rules.board.columns - 1, 10))
 	app.rules.score = 7
 	app.advance(app.step_seconds())
 	await _tree.create_timer(app.death_duration + 0.08).timeout

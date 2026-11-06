@@ -196,9 +196,9 @@ func test_portal_levels_one_two_and_unlimited() -> void:
 		_expect(manager.ability_snapshot().portal_charges >= 0, "HUD never exposes negative finite charges")
 
 func _edge(direction: Vector2i):
-	var rules = Rules.new(24, 20, 99)
+	var rules = Rules.new(28, 14, 99)
 	rules.start_round()
-	var head := Vector2i(23 if direction.x > 0 else 0, 9) if direction.x != 0 else Vector2i(7, 19 if direction.y > 0 else 0)
+	var head := Vector2i(rules.board.columns - 1 if direction.x > 0 else 0, 7) if direction.x != 0 else Vector2i(14, rules.board.rows - 1 if direction.y > 0 else 0)
 	rules.snake.cells.assign([head, head - direction, head - direction * 2])
 	rules.snake.direction = direction
 	rules.food = Vector2i(12, 12)
@@ -209,22 +209,23 @@ func test_four_wall_directions_preserve_other_axis() -> void:
 		var rules = _edge(direction)
 		var old: Array[Vector2i] = rules.snake.cells.duplicate()
 		var result: Dictionary = rules.step(true, {"wall_portal": true})
-		var target := Vector2i(posmod(old[0].x + direction.x, 24), posmod(old[0].y + direction.y, 20))
+		var target := Vector2i(posmod(old[0].x + direction.x, rules.board.columns),
+			posmod(old[0].y + direction.y, rules.board.rows))
 		_expect(rules.snake.cells == [target, old[0], old[1]] and rules.snake.direction == direction and rules.phase == Rules.Phase.RUNNING and result.portal_used, "only head wraps, body follows without a global teleport")
 
 func test_portal_destination_self_collision_is_real() -> void:
 	var rules = _edge(Vector2i.RIGHT)
-	rules.snake.cells.assign([Vector2i(23, 9), Vector2i(0, 9), Vector2i(1, 9), Vector2i(2, 9)])
+	rules.snake.cells.assign([Vector2i(rules.board.columns - 1, 7), Vector2i(0, 7), Vector2i(1, 7), Vector2i(2, 7)])
 	rules.step(true, {"wall_portal": true})
 	_expect(rules.phase == Rules.Phase.GAME_OVER, "portal destination does not ignore real body collision")
 
 func test_portal_collects_real_food_and_keeps_tail_rules() -> void:
 	var rules = _edge(Vector2i.RIGHT)
-	rules.food = Vector2i(0, 9)
+	rules.food = Vector2i(0, 7)
 	rules.step(true, {"wall_portal": true})
 	_expect(rules.score == 1 and rules.snake.cells.size() == 4, "normal food at destination grows and scores exactly once")
 	rules = _edge(Vector2i.RIGHT)
-	rules.snake.cells.assign([Vector2i(23, 9), Vector2i(22, 9), Vector2i(0, 9)])
+	rules.snake.cells.assign([Vector2i(rules.board.columns - 1, 7), Vector2i(rules.board.columns - 2, 7), Vector2i(0, 7)])
 	rules.step(true, {"wall_portal": true})
 	_expect(rules.phase == Rules.Phase.RUNNING, "vacating tail remains a legal destination")
 

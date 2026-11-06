@@ -77,9 +77,7 @@ static func preview_playfield(rect: Rect2) -> Rect2:
 static func draw_design(canvas: CanvasItem, rect: Rect2, identifier: String) -> void:
 	if rect.size.x < 4.0 or rect.size.y < 4.0:
 		return
-	var playfield: Rect2 = preview_playfield(rect)
-	EnvironmentArt.draw_static(canvas, rect, playfield, identifier)
-	_draw_commands(canvas, design_geometry(playfield, identifier))
+	EnvironmentArt.draw_static(canvas, rect, rect, identifier)
 
 
 static func design_geometry(rect: Rect2, identifier: String) -> Array[Dictionary]:
@@ -199,8 +197,3 @@ static func _draw_floor(canvas: CanvasItem, command: Dictionary) -> void:
 	var rect: Rect2 = command["rect"]
 	var opacity: float = command["opacity"]
 	canvas.draw_rect(rect, Color(command["color"], opacity))
-	var texture: Texture2D = floor_texture_for(command["id"])
-	if texture != null:
-		var tint: Color = command["tint"]
-		tint.a = float(command["texture_opacity"]) * opacity
-		canvas.draw_texture_rect_region(texture, rect, floor_source_region(rect, texture.get_size()), tint)

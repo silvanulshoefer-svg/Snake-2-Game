@@ -249,7 +249,14 @@ func test_unlimited_walls_and_preserved_portal_charges() -> void:
 	for with_portal in [false, true]:
 		if with_portal: grant(value, Manager.PORTAL, 1)
 		var charges: int = int(value.power_up_manager._owned.get(Manager.PORTAL, {}).get("charges", 0))
-		for entry in [[Vector2i(0, 10), Vector2i.LEFT, Vector2i(23, 10)], [Vector2i(23, 10), Vector2i.RIGHT, Vector2i(0, 10)], [Vector2i(12, 0), Vector2i.UP, Vector2i(12, 19)], [Vector2i(12, 19), Vector2i.DOWN, Vector2i(12, 0)]]:
+		var last_column: int = value.rules.board.columns - 1
+		var last_row: int = value.rules.board.rows - 1
+		var middle_column: int = value.rules.board.columns / 2
+		var middle_row: int = value.rules.board.rows / 2
+		for entry in [[Vector2i(0, middle_row), Vector2i.LEFT, Vector2i(last_column, middle_row)],
+			[Vector2i(last_column, middle_row), Vector2i.RIGHT, Vector2i(0, middle_row)],
+			[Vector2i(middle_column, 0), Vector2i.UP, Vector2i(middle_column, last_row)],
+			[Vector2i(middle_column, last_row), Vector2i.DOWN, Vector2i(middle_column, 0)]]:
 			for repeat in range(3):
 				var cells: Array[Vector2i] = [entry[0], entry[0] - entry[1], entry[0] - entry[1] * 2]
 				pose(value, cells, entry[1])

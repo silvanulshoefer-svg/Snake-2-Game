@@ -5,6 +5,7 @@ const View = preload("res://scripts/presentation/board_view.gd")
 const Rules = preload("res://scripts/core/snake_rules.gd")
 const Catalog = preload("res://scripts/data/appearance_catalog.gd")
 const Art = preload("res://scripts/presentation/snake_art.gd")
+const Layout = preload("res://scripts/presentation/board_layout.gd")
 
 var _tree: SceneTree
 var _passed: int = 0
@@ -63,7 +64,7 @@ func _expect(condition: bool, detail: String) -> void:
 
 
 func _rules():
-	var rules = Rules.new(24, 20, 127)
+	var rules = Rules.new(Layout.COLUMNS, Layout.ROWS, 127)
 	rules.start_round()
 	rules.food = Vector2i.ZERO
 	return rules
@@ -90,7 +91,7 @@ func _eat(view, rules) -> void:
 
 
 func _center(cell: Vector2i) -> Vector2:
-	return View.BOARD_RECT.position + (Vector2(cell) + Vector2.ONE * 0.5) * 28.0
+	return View.BOARD_RECT.position + (Vector2(cell) + Vector2.ONE * 0.5) * Layout.CELL_SIZE
 
 
 func test_interpolation_endpoints_and_clamp() -> void:
@@ -133,9 +134,9 @@ func test_corner_path_has_no_diagonal_shortcuts() -> void:
 		for index in range(path.size() - 1):
 			var edge: Vector2 = path[index + 1] - path[index]
 			_expect(is_zero_approx(edge.x) or is_zero_approx(edge.y), "The continuous centreline must include the real grid corner.")
-			_expect(edge.length() <= 28.001, "Connected sections must be at most one cell long.")
+			_expect(edge.length() <= Layout.CELL_SIZE + 0.001, "Connected sections must be at most one cell long.")
 	var midpoint: PackedVector2Array = view.visual_path(0.5)
-	_expect(midpoint.has(_center(Vector2i(12, 10))), "A turn must explicitly retain the old head corner.")
+	_expect(midpoint.has(_center(Vector2i(Layout.COLUMNS / 2, Layout.ROWS / 2))), "A turn must explicitly retain the old head corner.")
 	view.free()
 
 
@@ -188,7 +189,7 @@ func test_grown_tail_starts_at_old_tail() -> void:
 	var start: PackedVector2Array = view.visual_positions(0.0)
 	var finish: PackedVector2Array = view.visual_positions(1.0)
 	_expect(start.size() == 4 and start[-1] == start[-2], "The added tail must begin overlapped with the old tail.")
-	_expect(finish[-1].distance_to(finish[-2]) == 28.0, "At the step end the new tail is exactly one cell behind.")
+	_expect(is_equal_approx(finish[-1].distance_to(finish[-2]), Layout.CELL_SIZE), "At the step end the new tail is exactly one cell behind.")
 	view.free()
 
 
@@ -534,15 +535,16 @@ func test_gameplay_motifs_reuse_a_bounded_native_batch() -> void:
 func test_full_board_geometry_remains_bounded() -> void:
 	var rules = _rules()
 	rules.snake.cells.clear()
-	for row in range(20):
-		for index in range(24):
-			rules.snake.cells.append(Vector2i(index if row % 2 == 0 else 23 - index, row))
+	for row in range(Layout.ROWS):
+		for index in range(Layout.COLUMNS):
+			rules.snake.cells.append(Vector2i(index if row % 2 == 0 else Layout.COLUMNS - 1 - index, row))
 	rules.food = Vector2i(-1, -1)
 	var view = _view(rules)
 	var cells: Array = rules.snake.cells.duplicate()
 	for _iteration in range(30):
 		var positions: PackedVector2Array = view.visual_positions(0.5)
 		var path: PackedVector2Array = view.visual_path(0.5)
-		_expect(positions.size() == 480 and path.size() <= 959, "Full-board geometry must stay linear in snake length.")
+		var capacity: int = Layout.COLUMNS * Layout.ROWS
+		_expect(positions.size() == capacity and path.size() <= capacity * 2 - 1, "Full-board geometry must stay linear in snake length.")
 	_expect(view.get_child_count() == 1 and view.particles.is_empty() and rules.snake.cells == cells, "A long snake must not create segment nodes, particles or change rules.")
 	view.free()

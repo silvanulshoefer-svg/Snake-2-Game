@@ -80,7 +80,7 @@ func test_each_segment_retains_its_nine_cell_geometry() -> void:
 	_expect(rendered.size() == 7, "head, five body plates and tail remain separate")
 	var union: Dictionary = {}
 	for region in rendered:
-		_expect(region.body_cells.size() == 9 and region.body_rect.size == Vector2(84, 84), "exact 3x3 footprint")
+		_expect(region.body_cells.size() == 9 and region.body_rect.size == Vector2.ONE * Layout.CELL_SIZE * 3.0, "exact 3x3 footprint")
 		_expect(Layout.BOARD_RECT.encloses(region.body_rect), "whole segment inside board")
 		for cell in region.body_cells: union[cell] = true
 	_expect(union.size() == state.body_cells_union.size(), "rendered union equals model footprint")
@@ -100,13 +100,13 @@ func test_bent_body_does_not_fill_empty_bounding_box_cells() -> void:
 func test_hazard_geometry_matches_authoritative_cells_and_phase() -> void:
 	var state: Dictionary = fixture(3)
 	state.effect_cells = [{"kind": "boss_laser", "cell": Vector2i(2, 2), "axis": Vector2i.RIGHT, "phase": "warning"},
-		{"kind": "boss_block", "cell": Vector2i(22, 18), "phase": "active"}]
+		{"kind": "boss_block", "cell": Vector2i(Layout.COLUMNS - 2, Layout.ROWS - 2), "phase": "active"}]
 	var view = View.new()
 	view.present(state, "dusk")
 	var regions: Array[Dictionary] = view.geometry_snapshot()
 	_expect(regions.size() == 9, "exactly seven segment and two supplied attack regions")
 	_expect(regions[0].kind == "warning" and regions[1].kind == "danger", "authoritative phase, never animated into danger")
-	_expect(regions[0].rect.size == Vector2.ONE * 28 and regions[1].rect.size == Vector2.ONE * 28, "all attacks use normal cells")
+	_expect(regions[0].rect.size == Vector2.ONE * Layout.CELL_SIZE and regions[1].rect.size == Vector2.ONE * Layout.CELL_SIZE, "all attacks use normal cells")
 	view._process(0.3)
 	_expect(view.geometry_snapshot()[0].kind == "warning", "presentation time cannot activate laser")
 	view.free()

@@ -19,15 +19,16 @@ func _expect(ok: bool, message: String) -> void:
 	if not ok: _failures.append("Extrem length: " + message)
 
 func test_examples() -> void:
-	var rules = Rules.new(24, 20, 713)
+	var rules = Rules.new(Rules.BoardScript.DEFAULT_COLUMNS, Rules.BoardScript.DEFAULT_ROWS, 713)
 	for saved in [0, 10, 25, 50]:
 		rules.start_round(saved)
 		_expect(rules.snake.cells.size() == 3 + saved, "one extra segment per saved apple")
 		_expect(rules.score == 0 and rules.pending_growth_count() == 0, "starting length is not a collection or owed growth")
 
 func test_every_possible_length_can_step() -> void:
-	var rules = Rules.new(24, 20, 714)
-	for extra in range(478):
+	var rules = Rules.new()
+	var capacity: int = rules.board.columns * rules.board.rows
+	for extra in range(capacity - Rules.INITIAL_LENGTH + 1):
 		rules.start_round(extra)
 		var occupied: Dictionary = {}
 		var previous := Vector2i(-100, -100)
@@ -42,9 +43,10 @@ func test_every_possible_length_can_step() -> void:
 
 func test_capacity_only() -> void:
 	var rules = Rules.new()
-	for extra in [51, 200, 476, 477, 478, 1000000]:
+	var capacity: int = rules.board.columns * rules.board.rows
+	for extra in [51, 200, capacity - 4, capacity - 3, capacity - 2, 1000000]:
 		rules.start_round(extra)
-		_expect(rules.snake.cells.size() == mini(3 + extra, 480), "only actual capacity limits length")
+		_expect(rules.snake.cells.size() == mini(3 + extra, capacity), "only actual capacity limits length")
 
 func test_no_accumulation() -> void:
 	var rules = Rules.new()
@@ -63,15 +65,17 @@ func test_normal_growth() -> void:
 
 func test_food() -> void:
 	var rules = Rules.new()
-	for extra in [10, 25, 50, 476, 477]:
+	var capacity: int = rules.board.columns * rules.board.rows
+	for extra in [10, 25, 50, capacity - 4, capacity - 3]:
 		rules.start_round(extra)
 		_expect(rules.food not in rules.snake.cells, "food outside starting body")
-		_expect(rules.board.contains(rules.food) if extra < 477 else rules.food == Vector2i(-1, -1), "no impossible food at full capacity")
+		_expect(rules.board.contains(rules.food) if extra < capacity - Rules.INITIAL_LENGTH else rules.food == Vector2i(-1, -1), "no impossible food at full capacity")
 
 func test_original_pose() -> void:
 	var rules = Rules.new()
 	rules.start_round(0)
-	_expect(rules.snake.cells == [Vector2i(12, 10), Vector2i(11, 10), Vector2i(10, 10)] and rules.snake.direction == Vector2i.RIGHT, "zero extra preserves original centered pose")
+	var center := Vector2i(rules.board.columns / 2, rules.board.rows / 2)
+	_expect(rules.snake.cells == [center, center + Vector2i.LEFT, center + Vector2i.LEFT * 2] and rules.snake.direction == Vector2i.RIGHT, "zero extra preserves the centered pose")
 
 func test_reset_state() -> void:
 	var rules = Rules.new()

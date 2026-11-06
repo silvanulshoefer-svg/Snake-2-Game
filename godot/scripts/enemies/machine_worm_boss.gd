@@ -271,7 +271,7 @@ func _forget_body() -> void:
 
 
 func _try_spawn(rules) -> void:
-	# Seven non-overlapping 3x3 parts fit a horizontal 21x3 strip on 24x20.
+	# Seven non-overlapping 3x3 parts fit a horizontal 21x3 strip on the 40x20 board.
 	# Test every complete strip cheaply before bounded complete escape searches.
 	var candidates: Array[Dictionary] = []
 	var path_length: int = (segment_count - 1) * Balance.SEGMENT_PATH_SPACING + 1

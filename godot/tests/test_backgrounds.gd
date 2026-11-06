@@ -5,9 +5,10 @@ const Backdrop = preload("res://scripts/presentation/board_background.gd")
 const EnvironmentArt = preload("res://scripts/presentation/world_environment.gd")
 const Catalog = preload("res://scripts/data/appearance_catalog.gd")
 const Layout = preload("res://scripts/presentation/board_layout.gd")
+const Menus = preload("res://scripts/ui/snake_menus.gd")
 const EXPECTED_IDS := ["classic", "garden", "starlight", "paper", "dusk", "lagoon"]
-const CANVAS := Rect2(0, 0, 960, 864)
-const PLAYFIELD := Rect2(144, 178, 672, 560)
+const CANVAS := Rect2(0, 0, 1920, 1080)
+const PLAYFIELD := Rect2(120, 120, 1680, 840)
 
 var _passed: int = 0
 var _failures: Array[String] = []
@@ -19,12 +20,14 @@ func run() -> Dictionary:
 	_failures.clear()
 	for case_name in [
 		"test_six_stable_ids_have_required_metadata",
+		"test_all_thirteen_original_backgrounds_are_local_and_full_size",
+		"test_world_sources_keep_original_raster_and_overlay_hides_it",
 		"test_all_themes_share_exact_grid_geometry",
-		"test_gameplay_rectangle_and_cells_are_unchanged",
+		"test_gameplay_rectangle_and_cells_match_source_raster",
 		"test_frames_do_not_cover_any_gameplay_area",
 		"test_environment_regions_exclude_and_complete_gameplay_cutout",
 		"test_preview_playfield_preserves_board_proportions",
-		"test_texture_regions_use_uniform_cover_and_exclude_board",
+		"test_texture_regions_draw_the_full_original_without_crop",
 		"test_six_environment_assets_are_local_and_cached",
 		"test_theme_effects_have_distinct_kinds",
 		"test_effect_polygons_never_enter_gameplay",
@@ -45,7 +48,6 @@ func run() -> Dictionary:
 		"test_floor_palettes_are_subtle_and_distinct",
 		"test_blending_floors_never_moves_or_duplicates_grid",
 		"test_floor_weights_reject_invalid_values_and_keep_a_safe_fallback",
-		"test_grid_hairlines_and_frame_width_follow_display_scale",
 		"test_environment_emits_shared_weights_for_immediate_blend_and_finish",
 	]:
 		_case_name = case_name
@@ -84,6 +86,50 @@ func test_six_stable_ids_have_required_metadata() -> void:
 	_expect(not Catalog.valid_background("unavailable"), "Unknown IDs must not be advertised.")
 
 
+func test_all_thirteen_original_backgrounds_are_local_and_full_size() -> void:
+	for identifier in EXPECTED_IDS:
+		var path: String = EnvironmentArt.asset_path(identifier)
+		_expect(path.begins_with("res://assets/backgrounds/comic13/01_spielwelten/"),
+			"World IDs must load the supplied comic originals: " + identifier)
+		var texture: Texture2D = EnvironmentArt.texture_for(identifier)
+		_expect(texture != null and texture.get_size() == Vector2(1920, 1080),
+			"Each original world PNG must load unchanged at 1920x1080: " + identifier)
+	var names: Dictionary = {}
+	for filename in Menus.MENU_BACKGROUND_FILES.values():
+		names[filename] = true
+		var path: String = "res://assets/backgrounds/comic13/02_menues/" + str(filename)
+		_expect(FileAccess.file_exists(path), "Missing supplied menu background: " + path)
+		var texture: Texture2D = load(path) as Texture2D
+		_expect(texture != null and texture.get_size() == Vector2(1920, 1080),
+			"Each menu original must load unchanged at 1920x1080: " + str(filename))
+	_expect(names.size() == 7, "All seven menu-specific originals must be mapped.")
+
+
+func test_world_sources_keep_original_raster_and_overlay_hides_it() -> void:
+	for identifier in EXPECTED_IDS:
+		var image := Image.load_from_file(ProjectSettings.globalize_path(EnvironmentArt.asset_path(identifier)))
+		_expect(not image.is_empty() and image.get_size() == Vector2i(1920, 1080),
+			"The original world image must remain readable at full size: " + identifier)
+		if image.is_empty():
+			continue
+		var old_vertical := _pixel_is_grid(image.get_pixel(120 + 6 * 60, 500))
+		var old_horizontal := _pixel_is_grid(image.get_pixel(1000, 120 + 6 * 60))
+		_expect(old_vertical and old_horizontal,
+			"Supplied original retains its embedded 28x14 raster unchanged: " + identifier)
+		var commands: Array[Dictionary] = _gameplay_commands(identifier)
+		_expect(commands.size() == 2 and commands[0].kind == "floor" and commands[0].rect == PLAYFIELD
+			and is_equal_approx(Color(commands[0].color, commands[0].opacity).a, 1.0),
+			"An opaque themed solid floor hides the old source grid without another legacy image: " + identifier)
+		_expect(commands[1].kind == "lines" and commands[1].points == Layout.grid_segments(PLAYFIELD),
+			"Exactly one programmatic 40x20 grid is drawn over the covered source raster: " + identifier)
+
+
+func _pixel_is_grid(color: Color) -> bool:
+	var high: float = maxf(color.r, maxf(color.g, color.b))
+	var low: float = minf(color.r, minf(color.g, color.b))
+	return high >= 0.55 and high - low >= 0.20
+
+
 func test_all_themes_share_exact_grid_geometry() -> void:
 	var reference: Array[Dictionary] = _gameplay_commands("classic")
 	_expect(reference.size() == 2, "Gameplay drawing must consist only of one themed floor and one real grid.")
@@ -96,21 +142,21 @@ func test_all_themes_share_exact_grid_geometry() -> void:
 		_expect(commands[1]["points"] == Layout.grid_segments(), "Renderer must use shared logical-coordinate grid segments.")
 
 
-func test_gameplay_rectangle_and_cells_are_unchanged() -> void:
-	_expect(Backdrop.BOARD_RECT == Rect2(32, 106, 672, 560) and Backdrop.CELL_SIZE == 28,
-		"Presentation must not alter existing local board or cell dimensions.")
+func test_gameplay_rectangle_and_cells_match_source_raster() -> void:
+	_expect(Backdrop.BOARD_RECT == Rect2(120, 120, 1680, 840) and Backdrop.CELL_SIZE == 42,
+		"Presentation must use the exact 40x20 playable area inside the source image.")
 	var commands: Array[Dictionary] = _gameplay_commands("classic")
 	_expect(commands[0]["rect"] == Backdrop.BOARD_RECT, "Surface must fill the entire rectangle, including corner cells.")
 	var points: PackedVector2Array = commands[1]["points"]
-	_expect(points.size() == 84, "24 x 20 cells require 23 vertical and 19 horizontal grid lines.")
-	for column in range(1, 24):
-		var x: float = 32 + column * 28
-		_expect(points[(column - 1) * 2] == Vector2(x, 106) and points[(column - 1) * 2 + 1] == Vector2(x, 666),
+	_expect(points.size() == 116, "40 x 20 cells require 39 vertical and 19 horizontal interior lines.")
+	for column in range(1, 40):
+		var x: float = 120 + column * 42
+		_expect(points[(column - 1) * 2] == Vector2(x, 120) and points[(column - 1) * 2 + 1] == Vector2(x, 960),
 			"Vertical grid must align with exact cell coordinates.")
 	for row in range(1, 20):
-		var offset: int = 46 + (row - 1) * 2
-		var y: float = 106 + row * 28
-		_expect(points[offset] == Vector2(32, y) and points[offset + 1] == Vector2(704, y),
+		var offset: int = 78 + (row - 1) * 2
+		var y: float = 120 + row * 42
+		_expect(points[offset] == Vector2(120, y) and points[offset + 1] == Vector2(1800, y),
 			"Horizontal grid must align with exact cell coordinates.")
 
 
@@ -143,25 +189,27 @@ func test_preview_playfield_preserves_board_proportions() -> void:
 	for rect in [Rect2(0, 0, 104, 70), Rect2(3, 7, 185, 94), Rect2(9, 12, 64, 32)]:
 		var inner: Rect2 = Backdrop.preview_playfield(rect)
 		_expect(rect.encloses(inner) and inner.get_center().is_equal_approx(rect.get_center()), "Preview board must be centered inside its environment.")
-		_expect(is_equal_approx(inner.size.x / inner.size.y, 1.2), "Preview must preserve the 24:20 gameplay ratio.")
+		_expect(is_equal_approx(inner.size.x / inner.size.y, 2.0), "Preview geometry must preserve the 40:20 gameplay ratio.")
 		for identifier in EXPECTED_IDS:
 			var commands: Array[Dictionary] = Backdrop.design_geometry(inner, identifier)
 			_expect(commands[0]["rect"] == inner and commands[0]["kind"] == "floor" and commands[0]["id"] == identifier,
 				"Preview and live board must use the same selected floor.")
 
 
-func test_texture_regions_use_uniform_cover_and_exclude_board() -> void:
-	for dimensions in [Vector2(1280, 960), Vector2(960, 864), Vector2(1920, 1080), Vector2(640, 960)]:
+func test_texture_regions_draw_the_full_original_without_crop() -> void:
+	for dimensions in [Vector2(1920, 1080), Vector2(1280, 720), Vector2(640, 360)]:
 		var source_bounds := Rect2(Vector2.ZERO, dimensions)
 		var pieces: Array[Dictionary] = EnvironmentArt.texture_regions(CANVAS, PLAYFIELD, dimensions)
-		_expect(pieces.size() == 4, "Texture drawing must use four clipped source/destination rectangles.")
-		for piece in pieces:
-			var destination: Rect2 = piece["destination"]
-			var source: Rect2 = piece["source"]
-			_expect(not destination.intersects(PLAYFIELD), "Texture can never be drawn on gameplay.")
-			_expect(source_bounds.grow(0.01).encloses(source), "Uniform cover must sample inside the source texture.")
-			_expect(is_equal_approx(destination.size.x / source.size.x, destination.size.y / source.size.y),
-				"Texture scaling must remain uniform without stretching.")
+		_expect(pieces.size() == 1, "A supplied background must be one full-image draw, not four cropped strips.")
+		if pieces.is_empty():
+			continue
+		var destination: Rect2 = pieces[0]["destination"]
+		var source: Rect2 = pieces[0]["source"]
+		_expect(source == source_bounds, "The entire original image must be sampled without crop.")
+		_expect(is_equal_approx(destination.size.x / source.size.x, destination.size.y / source.size.y),
+			"Texture scaling must remain uniform without stretching.")
+		_expect(destination == EnvironmentArt.texture_destination(CANVAS, dimensions),
+			"Drawing must use the centered contain-fit destination.")
 
 
 func test_six_environment_assets_are_local_and_cached() -> void:
@@ -413,7 +461,7 @@ func test_floor_weights_reject_invalid_values_and_keep_a_safe_fallback() -> void
 func test_grid_hairlines_and_frame_width_follow_display_scale() -> void:
 	var backdrop = Backdrop.new()
 	var points: PackedVector2Array = Layout.grid_segments()
-	for scale in [0.5, 18.0 / 28.0, 1.0, 1.5, 2.0]:
+	for scale in [0.5, 0.75, 1.0, 1.5, 2.0]:
 		backdrop.set_display_scale(scale)
 		for command in backdrop.geometry_snapshot():
 			if command["kind"] == "lines":

@@ -496,9 +496,9 @@ func test_empty_and_duplicate_paths_are_safe() -> void:
 
 func test_full_board_uses_bounded_reusable_pattern_batches() -> void:
 	var raw := PackedVector2Array()
-	for row in range(20):
-		for column in range(24):
-			raw.append(Layout.cell_center(Vector2i(column if row % 2 == 0 else 23 - column, row)))
+	for row in range(Layout.ROWS):
+		for column in range(Layout.COLUMNS):
+			raw.append(Layout.cell_center(Vector2i(column if row % 2 == 0 else Layout.COLUMNS - 1 - column, row)))
 	for identifier in THEMED_IDS:
 		var skin: Dictionary = Catalog.skin(identifier)
 		var path: PackedVector2Array = Art.skin_path(raw, skin)
@@ -507,7 +507,7 @@ func test_full_board_uses_bounded_reusable_pattern_batches() -> void:
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_2D
 		batch.mesh = Art.make_skin_pattern_mesh(skin, false)
-		batch.instance_count = 600
+		batch.instance_count = 800
 		var source: ArrayMesh = batch.mesh
 		for _iteration in range(3):
 			Art.update_skin_pattern_batch(batch, path, 10.5, 68.0, skin)

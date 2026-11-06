@@ -89,16 +89,16 @@ func test_decorative_necks_do_not_fill_empty_collision_space() -> void:
 func test_hazards_and_units_match_supplied_cells() -> void:
 	var state: Dictionary = fixture(3)
 	state.effect_cells = [{"kind": "hydra_area", "cell": Vector2i(1, 2), "phase": "warning"},
-		{"kind": "hydra_block", "cell": Vector2i(22, 18), "phase": "active"}]
+		{"kind": "hydra_block", "cell": Vector2i(Layout.COLUMNS - 2, Layout.ROWS - 2), "phase": "active"}]
 	state.projectiles = [{"id": 1, "cell": Vector2i(3, 4), "heading": Vector2i(1, 1)}]
-	state.summons = [{"id": 2, "cell": Vector2i(20, 16), "heading": Vector2i.LEFT}]
+	state.summons = [{"id": 2, "cell": Vector2i(Layout.COLUMNS - 4, Layout.ROWS - 4), "heading": Vector2i.LEFT}]
 	var view = View.new()
 	view.present(state, "dusk")
 	var regions: Array[Dictionary] = view.geometry_snapshot()
 	_expect(regions.size() == 8, "only four supplied hazard/unit regions")
 	_expect(regions[0].kind == "warning" and regions[1].kind == "danger", "warning uses model state")
 	_expect(regions[2].kind == "projectile" and regions[3].kind == "creature", "each unit separate")
-	for index in range(4): _expect(regions[index].rect.size == Vector2.ONE * 28, "normal unit raster")
+	for index in range(4): _expect(regions[index].rect.size == Vector2.ONE * Layout.CELL_SIZE, "normal unit raster")
 	view.free()
 
 
