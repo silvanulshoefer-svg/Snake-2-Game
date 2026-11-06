@@ -1,5 +1,34 @@
 # Aufgaben und Checklisten – Snake
 
+## Vollständige Comic-UI-Integration – 06.11.2026
+
+### GIT-31 – Comic-UI-Integration veröffentlichen
+
+- **Beschreibung:** Den vom Nutzer ausdrücklich freigegebenen Comic-UI-Stand mit separatem Featurecommit veröffentlichen, nach `origin` pushen und in `main` zusammenführen. Keine weiteren Produktänderungen.
+- **Priorität / zuständige Person:** Hoch / Nicht zugeordnet; Git-Ausführung durch Codex.
+- **Status:** In Bearbeitung.
+- **Abschlusskriterien:** Ausschliesslich geprüfte Projektdateien einschliesslich Comic-Assets enthalten; Commit mit korrekter bekannter Autorenidentität und Copilot-Coauthor-Trailer; Push erfolgreich; Änderungen regulär nach `main` zusammengeführt; Remote und lokaler `main` synchron; Ergebnis im Journal dokumentiert.
+- **Tests / Probleme:** Vorhandener Comic-UI-Fokus 1’595/0, sechs native 1920×1080-Ansichten und `git diff --check` erfolgreich. 141 als geändert markierte bestehende Importdateien haben keinen inhaltlichen Diff; sie sind Zeilenenden-Arbeitskopieabweichungen und nicht Teil des Produkt-Diffs.
+- **GitHub Issue:** Keiner verknüpft.
+
+### COMIC-UI-01 – Comic-UI-v2 integrieren und technisch prüfen
+
+- **Beschreibung:** Das gelieferte Comic-UI-Paket vollständig in die bestehenden Godot-Ansichten einbinden. Dynamische Bedienung, Shop, sieben Fähigkeitsslots, Äpfel und vorhandene Effekte erhalten; keine Änderung an Spielregeln, Menüstruktur, 13 Hintergründen oder dem 40×20-Spielfeld.
+- **Priorität / zuständige Person:** Hoch / Nicht zugeordnet; technische Umsetzung und Prüfung durch Codex.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Alle 139 Manifestgrafiken und neun Effektreihen eingebunden; alle 22 Power-up-Icons resourcebasiert im Shop sichtbar; alle fünf Seltenheitsrahmen nutzbar; Menüs und HUD nativ gerendert und betrachtet; Layout/Bedienaktionen durch gezielte UI-, Shop-, Einstellungs-, Sandbox- und Fähigkeitsprüfungen abgedeckt; Assetzuordnung und Testgrenzen dokumentiert. Menschliche Zielgeräteabnahme separat offen.
+- **Tests / Probleme:** Comic-UI-Fokus 1’595 bestanden, 0 fehlgeschlagen, Exit 0; enthält Manifest-/Hash-/Import-/Nine-Patch-Prüfungen und Einzelanzeige aller 22 Shop-Icons. Sechs native Godot-Aufnahmen in 1920×1080 (Hauptmenü, Einstellungen, Grafik, Audio, Shop und Roguelike-HUD) geprüft; Shop/HUD zeigen echte UI-Controls und Icons, mit isoliertem Testguthaben und deterministischem Angebot. Zu geringer Kontrast der hervorgehobenen Primäraktionen in Hauptmenü/Shop gefunden, auf lesbare helle Textfarbe korrigiert und automatisiert abgesichert. Absichtliche SQLite-/ConfigFile-Negativfixtures erzeugen erwartete Diagnosen. Keine fehlenden Manifestassets festgestellt. Vollständige Gesamtsuite, Ultrawide-/DPI-Abnahme und menschliche Spielrunde nicht ausgeführt.
+- **GitHub Issue:** Keiner verknüpft.
+
+### COMIC-UI-02 – Comic-UI auf Teamgeräten menschlich abnehmen
+
+- **Beschreibung:** Die integrierten Ansichten auf den tatsächlich verwendeten Monitoren und DPI-Einstellungen prüfen. Menünavigation, Hover/Fokus/Disabled-Zustände, Einstellungen, Shop, Pause/Neustart und laufenden HUD-Einsatz beurteilen; Befunde und Reproduktionen festhalten.
+- **Priorität / zuständige Person:** Nicht festgelegt / Nicht zugeordnet; gemeinsame Prüfung durch Robin und Silvan gemäss bestehender Vereinbarung.
+- **Status:** Bereit.
+- **Abschlusskriterien:** Prüfer, tatsächliches Datum und Gerät/Fenstergrösse soweit bekannt festhalten; konkrete Bedien- und Darstellungsbefunde inklusive allfälliger Probleme dokumentieren. Keine technische oder menschliche Freigabe vorwegnehmen.
+- **Tests / Probleme:** Codex hat sechs native 1920×1080-Captures betrachtet und automatisierte UI-/Shoptests ausgeführt. Menschliche Prüfung, physische Zielgeräte, andere Auflösungen/DPI und eine echte manuelle Spielrunde bleiben offen.
+- **GitHub Issue:** Keiner verknüpft.
+
 ## Gelieferte PNG-Comic-Schlangensprites – 04.11.2026
 
 ### SKIN-PNG-01 – Sechs Vogelperspektiv-PNG-Skins integrieren
@@ -2529,3 +2558,13 @@ Die folgenden früheren Einträge bleiben zur Nachvollziehbarkeit erhalten. Ein 
 - **Tests/Prüfungen:** Statische Prüfung der Godot-Konfiguration, Builder-/Renderer-Quellen, Ressourcen und PNG-Metadaten. Vorhandene synthetische Screenshotreferenzen dokumentiert. Kein neuer Godot-Lauf, keine neuen Screenshots.
 - **Probleme/offene Punkte:** Screenshotserie deckt nicht alle dynamischen Zustände ab; reale Zielmonitor-/DPI-Darstellung nicht geprüft. Die vorherigen uncommitteten Dokuänderungen konnten nach einem Kodierungsfehler nicht wiederhergestellt werden; die Dateien wurden aus HEAD restauriert. Siehe Spezifikation/JOURNAL.
 - **GitHub Issue:** Nicht bekannt
+
+## Repository-Synchronisierung – 06.11.2026
+
+### REPO-SYNC-01 – GitHub-Änderungen in lokale Arbeitskopie übernehmen
+- **Beschreibung:** Die neuen Änderungen von `origin/main` in die lokale Arbeitskopie integrieren und vorhandene lokale Änderungen erhalten.
+- **Priorität / zuständige Person:** Mittel / Nicht zugeordnet; Synchronisierung durch Codex.
+- **Status:** Abgeschlossen
+- **Abschlusskriterien:** `main` ist per Fast-Forward mit `origin/main` synchronisiert; die vom Nutzer ausdrücklich freigegebene GitHub-Fassung von `godot/project.godot` ist übernommen; alle übrigen lokalen Änderungen bleiben erhalten; keine unaufgelösten Konflikte.
+- **Tests / Probleme:** `git fetch origin main` und `git merge --ff-only origin/main` erfolgreich. `HEAD` und `origin/main` stimmen überein (0 Commits voraus, 0 zurück); 128 bereits vorhandene lokale Änderungen sind erhalten, `godot/project.godot` wurde nach Rückfrage durch die GitHub-Fassung ersetzt. Keine unaufgelösten Konflikte. Keine Spieltests für die reine Synchronisierung ausgeführt.
+- **GitHub Issue:** Keiner verknüpft; die eingehenden Änderungen stammen aus PR #34.

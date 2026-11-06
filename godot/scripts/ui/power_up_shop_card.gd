@@ -5,6 +5,7 @@ extends Control
 signal purchase_requested(slot: int)
 
 const Design = preload("res://scripts/ui/arcade_theme.gd")
+const Comic = preload("res://scripts/ui/comic_ui_assets.gd")
 const AnimatedButton = preload("res://scripts/ui/arcade_button.gd")
 const AppleIcon = preload("res://scripts/ui/apple_counter_icon.gd")
 const Rarities = preload("res://scripts/powerups/power_up_rarities.gd")
@@ -26,11 +27,11 @@ var _description_label: Label
 var _price_label: Label
 var _price_icon: Control
 var _icon: TextureRect
-var _hover: float = 0.0
-var _reveal: float = 0.0
-var _clock: float = 0.0
+var animations_enabled: bool = true
+var _effect: String = ""
+var _effect_delay: float = 0.0
+var _effect_age: float = 0.0
 var _hover_tween: Tween
-var _reveal_tween: Tween
 var _closing: bool = false
 
 
@@ -96,6 +97,7 @@ func _label(text: String, font_size: int, color: Color, bold: bool = false) -> L
 
 
 func update_offer(data: Dictionary, index: int) -> void:
+	var was_purchased: bool = bool(offer.get("purchased", false))
 	offer = data.duplicate(true)
 	slot = index
 	if not is_node_ready():
@@ -133,11 +135,13 @@ func update_offer(data: Dictionary, index: int) -> void:
 		"busy": "Kauf wird verarbeitet.",
 	}.get(reason, reason)
 	var edge: Color = style.color
-	buy_button.add_theme_stylebox_override("normal", Design.box(Color("182c3e"), 9, edge.darkened(0.42)))
-	buy_button.add_theme_stylebox_override("hover", Design.box(Color("244252"), 9, edge))
-	buy_button.add_theme_stylebox_override("pressed", Design.box(Color("2e525b"), 9, edge.lightened(0.15)))
-	buy_button.add_theme_stylebox_override("disabled", Design.box(Color("172334"), 9, Color("304052")))
+	buy_button.add_theme_stylebox_override("normal", Comic.button_style("normal", true))
+	buy_button.add_theme_stylebox_override("hover", Comic.button_style("hover", true))
+	buy_button.add_theme_stylebox_override("pressed", Comic.button_style("pressed", true))
+	buy_button.add_theme_stylebox_override("disabled", Comic.button_style("disabled", true))
 	buy_button.add_theme_color_override("font_disabled_color", Design.MINT if purchased else Color("8495ab"))
+	if purchased and not was_purchased:
+		_play_effect("purchase")
 	_layout()
 	queue_redraw()
 
@@ -147,18 +151,25 @@ func rarity_style() -> Dictionary:
 
 
 func play_reveal(delay: float = 0.0) -> void:
-	if _reveal_tween != null and _reveal_tween.is_valid():
-		_reveal_tween.kill()
-	_reveal = 0.0
-	_reveal_tween = create_tween()
-	if delay > 0.0:
-		_reveal_tween.tween_interval(delay)
-	_reveal_tween.tween_method(_set_reveal, 0.0, 1.0,
-		0.6 if str(offer.get("rarity", "")) == "galactic" else 0.32).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if not str(offer.get("id", "")).is_empty():
+		_play_effect("rarity_glint", delay)
 
 
-func _set_reveal(value: float) -> void:
-	_reveal = value
+func set_animations_enabled(value: bool) -> void:
+	animations_enabled = value
+	if not value:
+		_effect = ""
+		_effect_delay = 0.0
+		_effect_age = 0.0
+		queue_redraw()
+
+
+func _play_effect(name: String, delay: float = 0.0) -> void:
+	if not animations_enabled:
+		return
+	_effect = name
+	_effect_delay = maxf(delay, 0.0)
+	_effect_age = 0.0
 	queue_redraw()
 
 
@@ -171,12 +182,7 @@ func _animate_hover(target: float) -> void:
 	if _hover_tween != null and _hover_tween.is_valid():
 		_hover_tween.kill()
 	_hover_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_hover_tween.tween_method(_set_hover, _hover, target, 0.16)
-
-
-func _set_hover(value: float) -> void:
-	_hover = value
-	queue_redraw()
+	_hover_tween.tween_property(self, "self_modulate", Color(1.0, 1.0, 1.0) if target == 0.0 else Color(1.05, 1.05, 1.05), 0.16)
 
 
 func _layout() -> void:
@@ -205,65 +211,35 @@ func _layout() -> void:
 
 
 func _process(delta: float) -> void:
-	_clock = fmod(_clock + minf(maxf(delta, 0.0), 0.1), 120.0)
-	if str(offer.get("rarity", "")) in ["legendary", "galactic"]:
-		queue_redraw()
+	if animations_enabled and not _effect.is_empty():
+		if _effect_delay > 0.0:
+			_effect_delay = maxf(0.0, _effect_delay - delta)
+		else:
+			_effect_age = minf(_effect_age + minf(maxf(delta, 0.0), 0.1), 0.5)
+			if _effect_age >= 0.5:
+				_effect = ""
+		if not _effect.is_empty():
+			queue_redraw()
 
 
 func _draw() -> void:
 	if size.x < 40.0 or size.y < 200.0:
 		return
 	var empty: bool = str(offer.get("id", "")).is_empty()
-	var style: Dictionary = rarity_style()
-	var accent: Color = Color("45566e") if empty else style.color
-	var secondary: Color = style.secondary
-	var rank: int = 0 if empty else int(style.rank)
-	var frame: StyleBoxFlat = Design.box(Color("111c30"), 15, accent.darkened(0.27 if not empty else 0.0), 1)
-	frame.shadow_size = 8
-	frame.shadow_color = Color(0, 0, 0, 0.19)
-	draw_style_box(frame, Rect2(Vector2.ONE * 2.0, size - Vector2.ONE * 4.0))
-	# Fixed draw-call budget. No particle nodes, spawned timers or looping tweens.
-	for index in range(8):
-		var factor: float = float(index) / 7.0
-		var tint: Color = accent
-		tint.a = (0.043 if empty else 0.075 + _hover * 0.035) * (1.0 - factor)
-		draw_rect(Rect2(8, 8 + index * 24, size.x - 16, 25), tint)
-	draw_line(Vector2(16, 39), Vector2(size.x - 16, 39), Color(accent, 0.28), 1.0, true)
-	var center := Vector2(size.x * 0.5, 80)
-	for index in range(3):
-		draw_circle(center, 42.0 - index * 5.0, Color(accent, (0.015 if empty else 0.022) * (index + 1)), true, -1.0, true)
-	draw_arc(center, 34.0, 0.0, TAU, 48, Color(accent, 0.2 if empty else 0.42), 1.0, true)
-	if _icon == null or not _icon.visible:
-		var radius: float = 12.0 if empty else 17.0
-		var diamond := PackedVector2Array([center + Vector2(0, -radius), center + Vector2(radius, 0),
-			center + Vector2(0, radius), center + Vector2(-radius, 0), center + Vector2(0, -radius)])
-		draw_polyline(diamond, Color(accent, 0.6 if empty else 0.95), 1.5, true)
-		draw_circle(center, 3.0, Color(accent, 0.4 if empty else 0.8), true, -1.0, true)
-	if rank > 0:
-		for index in range(rank):
-			var x: float = size.x * 0.5 + (float(index) - float(rank - 1) * 0.5) * 7.0
-			draw_circle(Vector2(x, 110), 1.25, accent, true, -1.0, true)
-	if rank >= 4:
-		var pulse: float = 0.5 + sin(_clock * 2.2) * 0.5
-		var border: StyleBoxFlat = Design.box(Color.TRANSPARENT, 15, Color(accent, 0.18 + pulse * 0.22 + _hover * 0.2), 2)
-		border.draw_center = false
-		draw_style_box(border, Rect2(Vector2.ONE * 4, size - Vector2.ONE * 8))
-		var shine_y: float = 46.0 + fmod(_clock * 20.0, maxf(1.0, size.y - 130.0))
-		draw_line(Vector2(6, shine_y), Vector2(6, shine_y + 32), Color(accent, 0.72), 2.0, true)
-		draw_line(Vector2(size.x - 6, size.y - shine_y), Vector2(size.x - 6, size.y - shine_y - 32), Color(secondary, 0.65), 2.0, true)
-	if rank == 5:
-		for index in range(12):
-			var phase: float = fmod(_clock * 0.08 + float(index) * 0.08333, 1.0)
-			var x: float = 18.0 + fmod(float(index * 67), maxf(1.0, size.x - 36.0))
-			var y: float = 48.0 + phase * 66.0
-			var alpha: float = sin(phase * PI) * 0.6
-			draw_circle(Vector2(x, y), 1.0 + float(index % 2) * 0.45, Color(accent.lerp(secondary, float(index % 3) * 0.5), alpha), true, -1.0, true)
-		var opening: float = sin(_reveal * PI)
-		if opening > 0.001:
-			draw_arc(center, 35.0 + _reveal * 19.0, -PI + _reveal, PI + _reveal, 48,
-				Color(accent, opening * 0.65), 2.0, true)
-	if bool(offer.get("purchased", false)):
-		var check_center := Vector2(size.x - 25, 24)
-		draw_circle(check_center, 9.0, Color("254a42"), true, -1.0, true)
-		draw_polyline(PackedVector2Array([check_center + Vector2(-4, 0), check_center + Vector2(-1, 3),
-			check_center + Vector2(5, -4)]), Design.MINT, 1.6, true)
+	draw_style_box(Comic.stylebox("ui/panels/base.png"),
+		Rect2(Vector2.ONE * 2.0, size - Vector2.ONE * 4.0))
+	var rarity := str(offer.get("rarity", "common"))
+	if rarity not in ["common", "rare", "epic", "legendary", "galactic"]:
+		rarity = "common"
+	var frame := Comic.stylebox("ui/shop/card_" + rarity + ".png")
+	if frame != null:
+		draw_style_box(frame, Rect2(Vector2.ONE * 2.0, size - Vector2.ONE * 4.0))
+	if not _effect.is_empty() and _effect_delay <= 0.0:
+		var texture := Comic.effect_frame(_effect, mini(floori(_effect_age * 12.0), 5))
+		if texture != null:
+			var effect_size := Vector2(112, 112)
+			var effect_rect := Rect2(Vector2(size.x * 0.5, 80) - effect_size * 0.5, effect_size)
+			var alpha := 1.0 - clampf(_effect_age / 0.5, 0.0, 1.0)
+			draw_texture_rect(texture, effect_rect, false, Color(1.0, 1.0, 1.0, alpha))
+	if empty:
+		return

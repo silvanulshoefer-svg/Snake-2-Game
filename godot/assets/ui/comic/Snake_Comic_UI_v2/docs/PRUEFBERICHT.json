@@ -1,0 +1,8 @@
+{
+  "png_count": 139,
+  "powerup_count": 22,
+  "shop_cards": 5,
+  "issues": [],
+  "actual_size_visual_review": "54px powerups,42px apples; separate QA artifacts outside delivery",
+  "godot_engine_test": false
+}

@@ -4,6 +4,7 @@ extends Control
 signal action_requested(action: String)
 
 const Design = preload("res://scripts/ui/arcade_theme.gd")
+const Comic = preload("res://scripts/ui/comic_ui_assets.gd")
 const Board = preload("res://scripts/core/snake_board.gd")
 const Rarities = preload("res://scripts/powerups/power_up_rarities.gd")
 const AnimatedButton = preload("res://scripts/ui/arcade_button.gd")
@@ -44,9 +45,7 @@ func _ready() -> void:
 	var panel := PanelContainer.new()
 	panel.name = "SandboxPanel"
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var panel_style: StyleBoxFlat = Design.box(Color.TRANSPARENT, 5, Design.EDGE, 2)
-	panel_style.draw_center = false
-	panel.add_theme_stylebox_override("panel", panel_style)
+	panel.add_theme_stylebox_override("panel", Comic.stylebox("ui/panels/base.png"))
 	add_child(panel)
 	var margin := MarginContainer.new()
 	for side in ["left", "top", "right", "bottom"]:
@@ -119,7 +118,7 @@ func _button(parent: Node, action: String, caption: String, primary: bool = fals
 	button.add_theme_font_size_override("font_size", 13)
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	if primary:
-		button.add_theme_stylebox_override("normal", Design.box(Color("20514d"), 8, Design.MINT))
+		button.add_theme_stylebox_override("normal", Comic.button_style("selected", true))
 	parent.add_child(button)
 	button.pressed.connect(func() -> void: action_requested.emit(action))
 	action_buttons[action] = button
@@ -330,7 +329,8 @@ func _update_rounds(rounds: Array) -> void:
 				if str(round_data.get("enemy_id", "")) == previous_spawn: _spawn_type.select(spawn_index)
 	for number in round_buttons:
 		var selected: bool = int(number) == int(data.get("round_number", 1))
-		round_buttons[number].add_theme_stylebox_override("normal", Design.box(Color("173e42") if selected else Color("16263b"), 8, Design.MINT if selected else Color("34485d")))
+		round_buttons[number].add_theme_stylebox_override("normal",
+			Comic.button_style("selected" if selected else "normal", true))
 
 
 func _update_products(products: Array) -> void:
@@ -397,7 +397,7 @@ func _build_product(parent: VBoxContainer, product: Dictionary) -> void:
 	var rarity: String = str(product.get("rarity", "common"))
 	var panel := PanelContainer.new()
 	panel.name = "SandboxPowerUp_" + id
-	panel.add_theme_stylebox_override("panel", Design.box(Color("142238"), 9, Rarities.COLORS.get(rarity, Design.MUTED).darkened(0.45)))
+	panel.add_theme_stylebox_override("panel", Comic.stylebox("ui/shop/owned_strip.png"))
 	parent.add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
@@ -450,4 +450,4 @@ func _layout() -> void:
 
 func _draw() -> void:
 	# Only the open test menu covers the paused board; no permanent field overlay.
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.035, 0.065, 0.96))
+	draw_style_box(Comic.stylebox("ui/panels/base.png"), Rect2(Vector2.ZERO, size))

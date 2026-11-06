@@ -11,6 +11,7 @@ const Prices = preload("res://scripts/powerups/power_up_prices.gd")
 const Wallet = preload("res://scripts/roguelike/apple_wallet.gd")
 const Abilities = preload("res://scripts/powerups/active_ability_catalog.gd")
 const Schedule = preload("res://scripts/roguelike/round_schedule.gd")
+const Comic = preload("res://scripts/ui/comic_ui_assets.gd")
 const OFFER_COUNT: int = 3
 const SHIELD := "shield"
 const PORTAL := "wall_portal"
@@ -69,7 +70,11 @@ func register_definition(definition: Resource) -> bool:
 	if not definition.validation_error().is_empty() or _definitions.has(String(definition.id)):
 		return false
 	# Callers cannot edit prices/requirements after registration through aliases.
-	_definitions[String(definition.id)] = definition.duplicate(true)
+	var registered: Definition = definition.duplicate(true) as Definition
+	var icon_path := Comic.ROOT + "icons/powerups/" + String(definition.id) + ".png"
+	if FileAccess.file_exists(icon_path):
+		registered.icon = Comic.powerup_icon(String(definition.id))
+	_definitions[String(definition.id)] = registered
 	return true
 
 

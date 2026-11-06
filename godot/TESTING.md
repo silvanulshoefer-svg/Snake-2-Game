@@ -1,5 +1,32 @@
 # Godot: Prüfungen und gemeinsame Abnahme
 
+## Comic-UI-v2 – vollständige Laufzeitintegration – 06.11.2026 / COMIC-UI-01
+
+Das Paket `assets/ui/comic/Snake_Comic_UI_v2/` enthält **139 PNGs** plus Manifest und Zuordnungsdokument. Alle Quelldateien sind vorhanden und stimmen mit ihren Manifest-SHA-256-Werten überein; Godot lädt jede Grafik in der angegebenen Grösse und erhält den Alpha-Kanal. Die gelieferten Buttons, Panels, Controls, Navigations-/HUD-Icons, Äpfel und neun sechsteilige Effektreihen sind mit den vorhandenen Controls und Ereignissen verbunden; Texte und Spielwerte bleiben dynamisch. `manifest.json` steuert Nine-Patch-Ränder und Exportmassstab. Die 22 Resource-IDs laden ihre Originalicons über den Power-up-Manager; die Shopkarte zeigt jedes Icon einzeln. Alle fünf Raritätsrahmen werden geprüft. Die sechs Spiel- und sieben Menü-Hintergründe sowie 40×20 Raster, 42×42 logische Zellen und deren Position bleiben unverändert.
+
+### Gelieferte Dateien und tatsächliche Laufzeitnutzung
+
+| Assetgruppe im Paket | Laufzeitverwendung |
+|---|---|
+| `manifest.json` | `scripts/ui/comic_ui_assets.gd`: Pfade, Prüfdaten, logische Nine-Patch-Ränder und Exportmassstab |
+| `ui/buttons/*.png` | Normal/Hover/Pressed/Disabled/Selected und kompakte Zustände: `scripts/ui/arcade_button.gd`, `scripts/ui/arcade_theme.gd`, verwendet von `scripts/ui/snake_menus.gd` |
+| `ui/panels/*.png`, `ui/shop/card_*.png` | Menüs, HUD-Metriken, Fähigkeitsslots, Besitzleiste und fünf Shopraritäten: `arcade_theme.gd`, `snake_menus.gd`, `power_up_shop_card.gd`, `power_up_shop_view.gd`, `ability_status_view.gd` |
+| `ui/controls/*.png` | Slider, Toggles, Tabs, Inputs, Scroll- und Fortschrittsanzeigen: `arcade_theme.gd`, `audio_settings_view.gd`, `sandbox_menu_view.gd`, `snake_menus.gd` |
+| `icons/navigation/*.png` | Aktionsbasierte Icons für bestehende und dynamisch erzeugte Menüs/Shopbuttons: `comic_ui_assets.gd`, `snake_menus.gd`, `power_up_shop_view.gd` |
+| `icons/hud/*.png`, Fähigkeitsslot-Zustände | Runde, Timer, Äpfel, Schild/Cooldown und sieben Slots: `snake_menus.gd`, `ability_status_view.gd`, `apple_counter_icon.gd` |
+| `icons/powerups/<resource-id>.png` | Geladen über die registrierte Resource-ID in `scripts/powerups/power_up_manager.gd`, angezeigt durch `power_up_shop_card.gd` |
+| `collectibles/apple_red.png`, `apple_gold.png` | Spielfeld- und HUD-Äpfel, ohne Änderung an Hitboxen/Werten: `scripts/presentation/board_view.gd`, `collectible_apple_art.gd`, `apple_counter_icon.gd` |
+| `effects/<name>/frame_00.png` bis `frame_05.png` | Bestehende UI-/Sammel-/Fähigkeitsereignisse über `scripts/ui/comic_ui_effect_layer.gd`, aufgerufen von `snake_menus.gd` und `board_view.gd` |
+
+Die vom Paket mitgelieferte [UI-Zuordnung](assets/ui/comic/Snake_Comic_UI_v2/docs/UI_ZUORDNUNG.md) beschreibt zusätzlich die unveränderten logischen Ansichtsbereiche. Technische Ressourcennamen und ihre Aufrufer stehen in obiger Tabelle; es wurden keine Ersatzicons gezeichnet.
+
+### Tatsächliche Prüfungen und Grenzen
+
+- **Asset-/UI-Fokus:** `Godot_v4.7.2-stable_win64_console.exe --headless --path godot --script ..\.artifacts\comic_ui_v2_focus_runner.gd`: **1’595 bestanden, 0 fehlgeschlagen, Exit 0**. Die Runner-Suiten prüfen 139 Manifestdateien samt SHA-256, Importgrösse/Transparenz, Nine-Patch-Ränder, die fünf Seltenheitsrahmen und jedes der 22 Resource-Icons in der Shopkarte sowie bestehende Menüs, Audio-/Grafiksettings, Shopaktionen, Sandbox und Ability-HUD. Sichtbare SQLite-/ConfigFile-Fehlerdiagnosen gehören zu absichtlich beschädigten Negativfixtures.
+- **Native Ansichten:** Die Hauptszene wurde mit Godot 4.7.2 bei 1920×1080 gerendert. Sechs Aufnahmen wurden betrachtet: Hauptmenü, Einstellungen, Grafik, Audio, Shop und Roguelike-HUD. Im deterministischen Shopbeispiel erscheinen drei Originalicons (darunter Schockwelle); nach echtem Shopkauf/Übergang zeigt das HUD sieben Slots samt ausgewähltem Ability-Icon. Das Testguthaben und der deterministische Shopseed sind isolierte Screenshot-Fixtures, keine Spielstands- oder Balancemessung. Dateien liegen lokal und nicht versioniert unter `../.artifacts/comic_ui_v2_screenshots/`.
+- **Sichtprüfung/Fix:** Zunächst dunkle Textfarbe auf ausgewählten Primäraktionen im Hauptmenü und Shop entdeckt. Auf helle Comic-Textfarbe korrigiert; zwei Assertions sichern die Kontrasteinstellung zusätzlich. Die finalen Aufnahmen zeigen lesbare Beschriftungen und sichtbare Controls.
+- **Nicht ausgeführt:** vollständige `tests/run_tests.gd`-Gesamtsuite, menschliche manuelle Spielrunde, physische Zielgeräte-/DPI-/Ultrawide-Prüfung und Sichtprüfung jeder Animation in sämtlichen Zuständen. Diese Abnahme bleibt als COMIC-UI-02 in `TODO.md` offen. Während dieser Integration wurden keine Hintergründe oder Spielregeln geändert.
+
 ## Comic-Redesign mit festem 16:9 – 04.11.2026 / COMIC16-01, COMIC16-02
 
 Godot-Projektvorgabe: `window/size/viewport_width=1920`, `viewport_height=1080`, `stretch/mode=canvas_items`, `stretch/aspect=keep`. Die vorhandenen Fenster-/Randlos-/Exklusiv- und VSync-Funktionen bleiben erhalten. Die sechs Weltbilder sind1322×1190, enthalten kein Raster und werden vollständig proportional in die 16:9-Canvas eingepasst. Hintergrundpixel ausserhalb der Bildfläche bleiben im dunklen Thema; das bestehende Godot-Raster wird separat generiert. Seine 24×20-Zellen sind quadratisch und innerhalb des Bild-Mittelbereichs platziert.

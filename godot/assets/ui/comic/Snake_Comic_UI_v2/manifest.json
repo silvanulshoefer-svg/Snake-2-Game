@@ -1,0 +1,3977 @@
+{
+  "version": "2.0",
+  "reference_canvas_px": [
+    1920,
+    1080
+  ],
+  "menu_logical_canvas": [
+    736,
+    720
+  ],
+  "menu_scale_at_1920": 1.4556,
+  "board": {
+    "columns": 40,
+    "rows": 20,
+    "cell_logical": [
+      42,
+      42
+    ],
+    "rect": [
+      120,
+      120,
+      1680,
+      840
+    ]
+  },
+  "assets": [
+    {
+      "file": "collectibles/apple_gold.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "Apfel aus strikter Draufsicht",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1191,
+      "content_bbox": [
+        2,
+        2,
+        62,
+        61
+      ],
+      "sha256": "b9d0f6d4b51dc7446ec6f1f4bf644ed81def2e3bc027fd67c150970d23b3345b",
+      "type": "collectible",
+      "board_cell_logical": [
+        42,
+        42
+      ]
+    },
+    {
+      "file": "collectibles/apple_red.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "Apfel aus strikter Draufsicht",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1205,
+      "content_bbox": [
+        2,
+        3,
+        62,
+        60
+      ],
+      "sha256": "3717c4fb2fd37ed7b00742fd41326462178b50a4672ffc2834c9dffc3d358eb3",
+      "type": "collectible",
+      "board_cell_logical": [
+        42,
+        42
+      ]
+    },
+    {
+      "file": "effects/rarity_glint/frame_00.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "rarity_glint UI-Feedback",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 63920,
+      "content_bbox": [
+        39,
+        117,
+        136,
+        171
+      ],
+      "sha256": "4c81b5a54fc44266811f3a301726258d55441311c4d120cd1c6401e27daac738",
+      "type": "animation_frame",
+      "animation": "effects/rarity_glint",
+      "frame": 0,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ]
+    },
+    {
+      "file": "effects/rarity_glint/frame_01.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "rarity_glint UI-Feedback",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 63037,
+      "content_bbox": [
+        35,
+        114,
+        179,
+        174
+      ],
+      "sha256": "d0741a831958ff8b60a1d1d3204940dea51227a43c6e0a73963d578010ad4ebc",
+      "type": "animation_frame",
+      "animation": "effects/rarity_glint",
+      "frame": 1,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ]
+    },
+    {
+      "file": "effects/rarity_glint/frame_02.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "rarity_glint UI-Feedback",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 62459,
+      "content_bbox": [
+        35,
+        103,
+        202,
+        173
+      ],
+      "sha256": "4dbcefa0baef21a8d02ba9059b457e873ee5820ea0e8e0c0e24cda95d569e17f",
+      "type": "animation_frame",
+      "animation": "effects/rarity_glint",
+      "frame": 2,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ]
+    },
+    {
+      "file": "effects/rarity_glint/frame_03.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "rarity_glint UI-Feedback",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 62418,
+      "content_bbox": [
+        49,
+        85,
+        228,
+        153
+      ],
+      "sha256": "043f2936a495b7c9c19e24c36bd58330bbbc05f1e4cd00f945d8d9425ba6eb03",
+      "type": "animation_frame",
+      "animation": "effects/rarity_glint",
+      "frame": 3,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ]
+    },
+    {
+      "file": "effects/rarity_glint/frame_04.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "rarity_glint UI-Feedback",
+      "alpha_min": 0,
+      "alpha_max": 250,
+      "transparent_pixels": 63616,
+      "content_bbox": [
+        90,
+        84,
+        225,
+        142
+      ],
+      "sha256": "f5b89a3c63c51ad2a478563c2f3477f242f4613ab9618b7373fab9d2ba291b36",
+      "type": "animation_frame",
+      "animation": "effects/rarity_glint",
+      "frame": 4,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ]
+    },
+    {
+      "file": "effects/rarity_glint/frame_05.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "rarity_glint UI-Feedback",
+      "alpha_min": 0,
+      "alpha_max": 241,
+      "transparent_pixels": 64411,
+      "content_bbox": [
+        118,
+        91,
+        224,
+        140
+      ],
+      "sha256": "6d2700c88d95d4fef20a575644fdf06b6a9fda90b13727ea02438dca227e0fcf",
+      "type": "animation_frame",
+      "animation": "effects/rarity_glint",
+      "frame": 5,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ]
+    },
+    {
+      "file": "effects/reroll/frame_00.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "reroll UI-Feedback",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 62444,
+      "content_bbox": [
+        95,
+        64,
+        188,
+        193
+      ],
+      "sha256": "acd5acd0e61f5dfa8d897f49e70acc9599d7a6451b5632c241dd1a40afd75129",
+      "type": "animation_frame",
+      "animation": "effects/reroll",
+      "frame": 0,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ]
+    },
+    {
+      "file": "effects/reroll/frame_01.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "reroll UI-Feedback",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 57948,
+      "content_bbox": [
+        55,
+        56,
+        194,
+        197
+      ],
+      "sha256": "9659cdab8e7bd375bdc90c79283f448e6195813cfccf2eb43fb5e692259b1a7b",
+      "type": "animation_frame",
+      "animation": "effects/reroll",
+      "frame": 1,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ]
+    },
+    {
+      "file": "effects/reroll/frame_02.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "reroll UI-Feedback",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 52383,
+      "content_bbox": [
+        34,
+        50,
+        206,
+        209
+      ],
+      "sha256": "56c93d69306016d9ed2d9236671f944d2b802f8b16661d9f9301cc477a3187e8",
+      "type": "animation_frame",
+      "animation": "effects/reroll",
+      "frame": 2,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ]
+    },
+    {
+      "file": "effects/reroll/frame_03.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "reroll UI-Feedback",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 44202,
+      "content_bbox": [
+        43,
+        43,
+        227,
+        206
+      ],
+      "sha256": "c924fe489f8011eaa741a1c9a94beb1cdf9eea457ac6e868b3d1c8f1aa0b5792",
+      "type": "animation_frame",
+      "animation": "effects/reroll",
+      "frame": 3,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ]
+    },
+    {
+      "file": "effects/reroll/frame_04.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "reroll UI-Feedback",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 57224,
+      "content_bbox": [
+        50,
+        47,
+        203,
+        196
+      ],
+      "sha256": "f5604df80eb57f76fdc93196953b129b8601ddaa678f1cf3a1042dda5036e8da",
+      "type": "animation_frame",
+      "animation": "effects/reroll",
+      "frame": 4,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ]
+    },
+    {
+      "file": "effects/reroll/frame_05.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "reroll UI-Feedback",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 62480,
+      "content_bbox": [
+        51,
+        60,
+        185,
+        179
+      ],
+      "sha256": "6e9c01bf878b2dffe832cd5597349838505684c76e4ade4a2b551ee211eadd66",
+      "type": "animation_frame",
+      "animation": "effects/reroll",
+      "frame": 5,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ]
+    },
+    {
+      "file": "icons/navigation/audio.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "audio",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 2191,
+      "content_bbox": [
+        2,
+        8,
+        62,
+        55
+      ],
+      "sha256": "93cc599b5e1652a848fe38ab79478b8c27c7bb0a91954ae04258fd9cafed0b1c",
+      "type": "navigation_icon"
+    },
+    {
+      "file": "icons/navigation/classic.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "classic",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 2904,
+      "content_bbox": [
+        14,
+        2,
+        49,
+        62
+      ],
+      "sha256": "fe854f35de8b4cd34707ef67e40726ca3dce7814e9cadf72d6a7db880f22585c",
+      "type": "navigation_icon"
+    },
+    {
+      "file": "icons/navigation/home.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "home",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1560,
+      "content_bbox": [
+        2,
+        5,
+        62,
+        59
+      ],
+      "sha256": "901461f0f8bcf4be87bdc525b3ff00ad032ea22084799696289739e7ab0210e9",
+      "type": "navigation_icon"
+    },
+    {
+      "file": "icons/navigation/mute.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "mute",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1699,
+      "content_bbox": [
+        2,
+        3,
+        62,
+        61
+      ],
+      "sha256": "b66b3246deb0eef72a21915761aff06131b69b578dc72ca429aeedf10def7afa",
+      "type": "navigation_icon"
+    },
+    {
+      "file": "icons/navigation/roguelike.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "roguelike",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 2613,
+      "content_bbox": [
+        4,
+        2,
+        60,
+        62
+      ],
+      "sha256": "02b45d4275654265b701320fd0ac2e0881b0d0c4fedf47069b5061050665c421",
+      "type": "navigation_icon"
+    },
+    {
+      "file": "icons/navigation/sandbox.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "sandbox",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 2136,
+      "content_bbox": [
+        4,
+        2,
+        60,
+        62
+      ],
+      "sha256": "ae8b7f32771ae09a4907facfe9e096010ea07f4eeb1b24bada149d035fa3c87a",
+      "type": "navigation_icon"
+    },
+    {
+      "file": "icons/navigation/worlds.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "worlds",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1172,
+      "content_bbox": [
+        2,
+        2,
+        61,
+        62
+      ],
+      "sha256": "e08f52fd51875615c238c09198f816b51b52fbbbb712c0f11005cd1313cbb74e",
+      "type": "navigation_icon"
+    },
+    {
+      "file": "icons/powerups/apple_breeder.png",
+      "png_pixels": [
+        128,
+        128
+      ],
+      "purpose": "Apfelzüchter",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 9337,
+      "content_bbox": [
+        12,
+        4,
+        116,
+        124
+      ],
+      "sha256": "c3f3432da7844f988b041223b16c0ec430d3ec37b5eab78eac0e74ed5a56e906",
+      "type": "powerup_icon",
+      "resource_id": "apple_breeder",
+      "display_px": [
+        54,
+        54
+      ],
+      "new_generation": true
+    },
+    {
+      "file": "icons/powerups/apple_magnet.png",
+      "png_pixels": [
+        128,
+        128
+      ],
+      "purpose": "Apfelmagnet",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 9366,
+      "content_bbox": [
+        6,
+        4,
+        122,
+        124
+      ],
+      "sha256": "75648f00ce6cc4bf836a60d13a7dd786aeebf748c38576c92e445d6fe65a4506",
+      "type": "powerup_icon",
+      "resource_id": "apple_magnet",
+      "display_px": [
+        54,
+        54
+      ],
+      "new_generation": true
+    },
+    {
+      "file": "icons/powerups/black_hole.png",
+      "png_pixels": [
+        128,
+        128
+      ],
+      "purpose": "Schwarzes Loch",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 6264,
+      "content_bbox": [
+        4,
+        6,
+        124,
+        122
+      ],
+      "sha256": "b33827675cc83a56659fb376fc702d83eca72f2266e9abd75943d25381695099",
+      "type": "powerup_icon",
+      "resource_id": "black_hole",
+      "display_px": [
+        54,
+        54
+      ],
+      "new_generation": true
+    },
+    {
+      "file": "icons/powerups/burrow.png",
+      "png_pixels": [
+        128,
+        128
+      ],
+      "purpose": "Graben",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 6280,
+      "content_bbox": [
+        4,
+        6,
+        124,
+        122
+      ],
+      "sha256": "257fb4fc3aea66093bc4841952fb9af86807dbf32c67021c5f5cf3bfd2ed9e20",
+      "type": "powerup_icon",
+      "resource_id": "burrow",
+      "display_px": [
+        54,
+        54
+      ],
+      "new_generation": true
+    },
+    {
+      "file": "icons/powerups/cosmic_suction.png",
+      "png_pixels": [
+        128,
+        128
+      ],
+      "purpose": "Kosmischer Sog",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 7036,
+      "content_bbox": [
+        8,
+        4,
+        119,
+        124
+      ],
+      "sha256": "61ef444106c318220fb8b3c21395f386c1ff076b773d0788961aba9ab3491866",
+      "type": "powerup_icon",
+      "resource_id": "cosmic_suction",
+      "display_px": [
+        54,
+        54
+      ],
+      "new_generation": true
+    },
+    {
+      "file": "icons/powerups/doppelganger.png",
+      "png_pixels": [
+        128,
+        128
+      ],
+      "purpose": "Doppelgänger",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 8114,
+      "content_bbox": [
+        4,
+        18,
+        124,
+        109
+      ],
+      "sha256": "374c877c55791db6363b0afc51d3dd0bff09cc828425162be3d6515c2febd164",
+      "type": "powerup_icon",
+      "resource_id": "doppelganger",
+      "display_px": [
+        54,
+        54
+      ],
+      "new_generation": true
+    },
+    {
+      "file": "icons/powerups/fate_dice.png",
+      "png_pixels": [
+        128,
+        128
+      ],
+      "purpose": "Schicksalswürfel",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 6395,
+      "content_bbox": [
+        11,
+        4,
+        116,
+        124
+      ],
+      "sha256": "2f7bdd260a57fc0aa59b62a4ec3c439a051953de6b3a2745d3a61c3662210d91",
+      "type": "powerup_icon",
+      "resource_id": "fate_dice",
+      "display_px": [
+        54,
+        54
+      ],
+      "new_generation": true
+    },
+    {
+      "file": "icons/powerups/fire_tail.png",
+      "png_pixels": [
+        128,
+        128
+      ],
+      "purpose": "Feuerschweif",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 9346,
+      "content_bbox": [
+        4,
+        4,
+        124,
+        124
+      ],
+      "sha256": "760a72e5ed4a0e532fd93cd4852b43334338d242d862eea205479f991ce2078b",
+      "type": "powerup_icon",
+      "resource_id": "fire_tail",
+      "display_px": [
+        54,
+        54
+      ],
+      "new_generation": true
+    },
+    {
+      "file": "icons/powerups/frost_wave.png",
+      "png_pixels": [
+        128,
+        128
+      ],
+      "purpose": "Frostwelle",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 7563,
+      "content_bbox": [
+        4,
+        4,
+        124,
+        124
+      ],
+      "sha256": "3ffcd75cc8967d16564633a552ef198826b6e1681944edeb9b5236f9f19373c6",
+      "type": "powerup_icon",
+      "resource_id": "frost_wave",
+      "display_px": [
+        54,
+        54
+      ],
+      "new_generation": true
+    },
+    {
+      "file": "icons/powerups/luck.png",
+      "png_pixels": [
+        128,
+        128
+      ],
+      "purpose": "Glück",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 8423,
+      "content_bbox": [
+        13,
+        4,
+        114,
+        124
+      ],
+      "sha256": "48beb3a323a35654de63a950d1715e256321e15549d05c0778ac206c3e04d161",
+      "type": "powerup_icon",
+      "resource_id": "luck",
+      "display_px": [
+        54,
+        54
+      ],
+      "new_generation": true
+    },
+    {
+      "file": "icons/powerups/phoenix.png",
+      "png_pixels": [
+        128,
+        128
+      ],
+      "purpose": "Phönix",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 8401,
+      "content_bbox": [
+        4,
+        4,
+        124,
+        123
+      ],
+      "sha256": "ce6e281b0dc9733e801c929bb1491d7b55c3cafe968f044f769afe61cd219dfd",
+      "type": "powerup_icon",
+      "resource_id": "phoenix",
+      "display_px": [
+        54,
+        54
+      ],
+      "new_generation": true
+    },
+    {
+      "file": "icons/powerups/predator.png",
+      "png_pixels": [
+        128,
+        128
+      ],
+      "purpose": "Raubtier",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 10529,
+      "content_bbox": [
+        4,
+        17,
+        124,
+        111
+      ],
+      "sha256": "f3d70a7559f6663710de8d4413f98cdb58146a0c79c607f5e97b74e318ecc957",
+      "type": "powerup_icon",
+      "resource_id": "predator",
+      "display_px": [
+        54,
+        54
+      ],
+      "new_generation": true
+    },
+    {
+      "file": "icons/powerups/rewind.png",
+      "png_pixels": [
+        128,
+        128
+      ],
+      "purpose": "Rückspulung",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 6803,
+      "content_bbox": [
+        12,
+        4,
+        116,
+        124
+      ],
+      "sha256": "c0c84f1958aa8e4c94651b8a82e74e7c61add3ec667ab2fce9273a34a31b2f8c",
+      "type": "powerup_icon",
+      "resource_id": "rewind",
+      "display_px": [
+        54,
+        54
+      ],
+      "new_generation": true
+    },
+    {
+      "file": "icons/powerups/shield.png",
+      "png_pixels": [
+        128,
+        128
+      ],
+      "purpose": "Schutzschild",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 8470,
+      "content_bbox": [
+        16,
+        4,
+        112,
+        124
+      ],
+      "sha256": "c6076ed0c33922539164b887ded65eba39980baf8eb4545248b50d2f07fc9fda",
+      "type": "powerup_icon",
+      "resource_id": "shield",
+      "display_px": [
+        54,
+        54
+      ],
+      "new_generation": true
+    },
+    {
+      "file": "icons/powerups/shock_wave.png",
+      "png_pixels": [
+        128,
+        128
+      ],
+      "purpose": "Schockwelle",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 8757,
+      "content_bbox": [
+        6,
+        4,
+        122,
+        124
+      ],
+      "sha256": "ea3e6fd1bd88e53e44026d47aa1275751b680091e70e869e56c6243d7c4f81fa",
+      "type": "powerup_icon",
+      "resource_id": "shock_wave",
+      "display_px": [
+        54,
+        54
+      ],
+      "new_generation": true
+    },
+    {
+      "file": "icons/powerups/snake_king.png",
+      "png_pixels": [
+        128,
+        128
+      ],
+      "purpose": "Schlangenkönig",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 9828,
+      "content_bbox": [
+        23,
+        4,
+        104,
+        124
+      ],
+      "sha256": "58423e944762fd755c034f8e79e89d739670af9de501f55c85f25f217a577b72",
+      "type": "powerup_icon",
+      "resource_id": "snake_king",
+      "display_px": [
+        54,
+        54
+      ],
+      "new_generation": true
+    },
+    {
+      "file": "icons/powerups/sprint.png",
+      "png_pixels": [
+        128,
+        128
+      ],
+      "purpose": "Sprint",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 14265,
+      "content_bbox": [
+        4,
+        49,
+        124,
+        78
+      ],
+      "sha256": "0e8c167fa59d93b514d2a2b5e502c322a56a1b0e5971889c59e0216cb0da9a78",
+      "type": "powerup_icon",
+      "resource_id": "sprint",
+      "display_px": [
+        54,
+        54
+      ],
+      "new_generation": true
+    },
+    {
+      "file": "icons/powerups/static_field.png",
+      "png_pixels": [
+        128,
+        128
+      ],
+      "purpose": "Statisches Feld",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 9288,
+      "content_bbox": [
+        4,
+        6,
+        124,
+        122
+      ],
+      "sha256": "6e37d0b2c994b6d55e3cae30e89d7264155ed2be2f432aa37db1d6af97abbf56",
+      "type": "powerup_icon",
+      "resource_id": "static_field",
+      "display_px": [
+        54,
+        54
+      ],
+      "new_generation": true
+    },
+    {
+      "file": "icons/powerups/time_slow.png",
+      "png_pixels": [
+        128,
+        128
+      ],
+      "purpose": "Zeitlupe",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 7785,
+      "content_bbox": [
+        16,
+        4,
+        111,
+        124
+      ],
+      "sha256": "ad3db4f57024ca511897c2e49abd80a5d820a370e79178a93fe5206f8089f816",
+      "type": "powerup_icon",
+      "resource_id": "time_slow",
+      "display_px": [
+        54,
+        54
+      ],
+      "new_generation": true
+    },
+    {
+      "file": "icons/powerups/time_thief.png",
+      "png_pixels": [
+        128,
+        128
+      ],
+      "purpose": "Zeitdieb",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 9054,
+      "content_bbox": [
+        25,
+        4,
+        103,
+        124
+      ],
+      "sha256": "d56adedc0d161bc27c68e18e0e2b33dfaa2610e912b899584ba5b7cbddaf394f",
+      "type": "powerup_icon",
+      "resource_id": "time_thief",
+      "display_px": [
+        54,
+        54
+      ],
+      "new_generation": true
+    },
+    {
+      "file": "icons/powerups/unstoppable.png",
+      "png_pixels": [
+        128,
+        128
+      ],
+      "purpose": "Unaufhaltsam",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 8277,
+      "content_bbox": [
+        4,
+        7,
+        124,
+        121
+      ],
+      "sha256": "216af88e7a633c31cbf54d566fc2b6f052db50daf5e48fd61ae63b11e79ed66f",
+      "type": "powerup_icon",
+      "resource_id": "unstoppable",
+      "display_px": [
+        54,
+        54
+      ],
+      "new_generation": true
+    },
+    {
+      "file": "icons/powerups/wall_portal.png",
+      "png_pixels": [
+        128,
+        128
+      ],
+      "purpose": "Wandportal",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 7357,
+      "content_bbox": [
+        4,
+        13,
+        124,
+        114
+      ],
+      "sha256": "210ed635dc046df2d5ef8c12abfbbb1525d34781bf2aec91e99838e02d50d7b8",
+      "type": "powerup_icon",
+      "resource_id": "wall_portal",
+      "display_px": [
+        54,
+        54
+      ],
+      "new_generation": true
+    },
+    {
+      "file": "ui/buttons/disabled.png",
+      "png_pixels": [
+        672,
+        108
+      ],
+      "purpose": "Wiederverwendbarer Button: disabled",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 2452,
+      "content_bbox": [
+        1,
+        1,
+        671,
+        107
+      ],
+      "sha256": "46708478406197a944f89a2c98fa527ede2e9e9f7543283158145d7081a06c74",
+      "type": "nine_patch",
+      "source_patch_px": [
+        32,
+        20,
+        32,
+        20
+      ],
+      "logical_patch_units": [
+        16.0,
+        10.0,
+        16.0,
+        10.0
+      ],
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        336.0,
+        54.0
+      ],
+      "minimum_logical_size": [
+        33.0,
+        21.0
+      ]
+    },
+    {
+      "file": "ui/buttons/disabled_compact.png",
+      "png_pixels": [
+        300,
+        80
+      ],
+      "purpose": "Kompakte Schaltfläche: disabled",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1124,
+      "content_bbox": [
+        1,
+        1,
+        299,
+        79
+      ],
+      "sha256": "1a109b940081856f55420c14e77ebea5582a8ac26eb30ce43eb90cdf9bedb980",
+      "type": "nine_patch",
+      "source_patch_px": [
+        24,
+        16,
+        24,
+        16
+      ],
+      "logical_patch_units": [
+        12.0,
+        8.0,
+        12.0,
+        8.0
+      ],
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        150.0,
+        40.0
+      ],
+      "minimum_logical_size": [
+        25.0,
+        17.0
+      ]
+    },
+    {
+      "file": "ui/buttons/hover.png",
+      "png_pixels": [
+        672,
+        108
+      ],
+      "purpose": "Wiederverwendbarer Button: hover",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 2451,
+      "content_bbox": [
+        1,
+        1,
+        671,
+        107
+      ],
+      "sha256": "136688ad2dfda0e9f6085c3a02e23c989fe9c8454d2999302421aea55629b23d",
+      "type": "nine_patch",
+      "source_patch_px": [
+        32,
+        20,
+        32,
+        20
+      ],
+      "logical_patch_units": [
+        16.0,
+        10.0,
+        16.0,
+        10.0
+      ],
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        336.0,
+        54.0
+      ],
+      "minimum_logical_size": [
+        33.0,
+        21.0
+      ]
+    },
+    {
+      "file": "ui/buttons/hover_compact.png",
+      "png_pixels": [
+        300,
+        80
+      ],
+      "purpose": "Kompakte Schaltfläche: hover",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1119,
+      "content_bbox": [
+        1,
+        1,
+        299,
+        79
+      ],
+      "sha256": "fd81b525d9a6c50094e781c59ffb78e80c0df5de18735c974209edd794d8cd70",
+      "type": "nine_patch",
+      "source_patch_px": [
+        24,
+        16,
+        24,
+        16
+      ],
+      "logical_patch_units": [
+        12.0,
+        8.0,
+        12.0,
+        8.0
+      ],
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        150.0,
+        40.0
+      ],
+      "minimum_logical_size": [
+        25.0,
+        17.0
+      ]
+    },
+    {
+      "file": "ui/buttons/normal.png",
+      "png_pixels": [
+        672,
+        108
+      ],
+      "purpose": "Wiederverwendbarer Button: normal",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 2200,
+      "content_bbox": [
+        1,
+        1,
+        671,
+        107
+      ],
+      "sha256": "0ab3d1766ffa1ce991a3101f23ec62192c573125c02cf3a0f2dcfa053bcb256d",
+      "type": "nine_patch",
+      "source_patch_px": [
+        32,
+        20,
+        32,
+        20
+      ],
+      "logical_patch_units": [
+        16.0,
+        10.0,
+        16.0,
+        10.0
+      ],
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        336.0,
+        54.0
+      ],
+      "minimum_logical_size": [
+        33.0,
+        21.0
+      ]
+    },
+    {
+      "file": "ui/buttons/normal_compact.png",
+      "png_pixels": [
+        300,
+        80
+      ],
+      "purpose": "Kompakte Schaltfläche: normal",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1070,
+      "content_bbox": [
+        1,
+        1,
+        299,
+        79
+      ],
+      "sha256": "9f9c1795c9db2a3db816d0a34417a93ca2f967da3645c2bd3329689e540a95d4",
+      "type": "nine_patch",
+      "source_patch_px": [
+        24,
+        16,
+        24,
+        16
+      ],
+      "logical_patch_units": [
+        12.0,
+        8.0,
+        12.0,
+        8.0
+      ],
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        150.0,
+        40.0
+      ],
+      "minimum_logical_size": [
+        25.0,
+        17.0
+      ]
+    },
+    {
+      "file": "ui/buttons/pressed.png",
+      "png_pixels": [
+        672,
+        108
+      ],
+      "purpose": "Wiederverwendbarer Button: pressed",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 2153,
+      "content_bbox": [
+        1,
+        1,
+        671,
+        107
+      ],
+      "sha256": "185a415a28ed458f408070d58e381da79f4cca2822f9e2ee93a82fb2b5550855",
+      "type": "nine_patch",
+      "source_patch_px": [
+        32,
+        20,
+        32,
+        20
+      ],
+      "logical_patch_units": [
+        16.0,
+        10.0,
+        16.0,
+        10.0
+      ],
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        336.0,
+        54.0
+      ],
+      "minimum_logical_size": [
+        33.0,
+        21.0
+      ]
+    },
+    {
+      "file": "ui/buttons/pressed_compact.png",
+      "png_pixels": [
+        300,
+        80
+      ],
+      "purpose": "Kompakte Schaltfläche: pressed",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1048,
+      "content_bbox": [
+        1,
+        1,
+        299,
+        79
+      ],
+      "sha256": "d0f23b77ca721e2d9349244b58ab83a9100db90677e6c362fd85b23b2f396257",
+      "type": "nine_patch",
+      "source_patch_px": [
+        24,
+        16,
+        24,
+        16
+      ],
+      "logical_patch_units": [
+        12.0,
+        8.0,
+        12.0,
+        8.0
+      ],
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        150.0,
+        40.0
+      ],
+      "minimum_logical_size": [
+        25.0,
+        17.0
+      ]
+    },
+    {
+      "file": "ui/buttons/selected.png",
+      "png_pixels": [
+        672,
+        108
+      ],
+      "purpose": "Wiederverwendbarer Button: selected",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1974,
+      "content_bbox": [
+        1,
+        1,
+        671,
+        107
+      ],
+      "sha256": "0f7bf96b9a15aa303db4ffc3607252d4939514b57565d1172b2836fa1d97242c",
+      "type": "nine_patch",
+      "source_patch_px": [
+        32,
+        20,
+        32,
+        20
+      ],
+      "logical_patch_units": [
+        16.0,
+        10.0,
+        16.0,
+        10.0
+      ],
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        336.0,
+        54.0
+      ],
+      "minimum_logical_size": [
+        33.0,
+        21.0
+      ]
+    },
+    {
+      "file": "ui/buttons/selected_compact.png",
+      "png_pixels": [
+        300,
+        80
+      ],
+      "purpose": "Kompakte Schaltfläche: selected",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 980,
+      "content_bbox": [
+        1,
+        1,
+        299,
+        79
+      ],
+      "sha256": "9c42a84b10fd322677d25466f4b6c71ded9b6f14f0487afaf68a5172e5c01970",
+      "type": "nine_patch",
+      "source_patch_px": [
+        24,
+        16,
+        24,
+        16
+      ],
+      "logical_patch_units": [
+        12.0,
+        8.0,
+        12.0,
+        8.0
+      ],
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        150.0,
+        40.0
+      ],
+      "minimum_logical_size": [
+        25.0,
+        17.0
+      ]
+    },
+    {
+      "file": "ui/controls/color_swatch_frame.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "Rahmen um dynamischen Farbchip",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1988,
+      "content_bbox": [
+        1,
+        1,
+        63,
+        63
+      ],
+      "sha256": "99f7c5fdb05c64e74b5d85044266e7a4cbd3595912c426a0cdf59093f25cffed",
+      "type": "nine_patch",
+      "source_patch_px": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "logical_patch_units": [
+        12.0,
+        12.0,
+        12.0,
+        12.0
+      ],
+      "export_pixels_per_logical_unit": 1,
+      "template_logical_size": [
+        64.0,
+        64.0
+      ],
+      "minimum_logical_size": [
+        26.0,
+        26.0
+      ]
+    },
+    {
+      "file": "ui/controls/input.png",
+      "png_pixels": [
+        992,
+        104
+      ],
+      "purpose": "Namenseingabe und vorhandene Eingabefelder",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 2717,
+      "content_bbox": [
+        1,
+        1,
+        991,
+        103
+      ],
+      "sha256": "c7809f483056ac92fd62575c2580f3af9f417cff3f0a61b9c27423bf50135fd0",
+      "type": "nine_patch",
+      "source_patch_px": [
+        32,
+        20,
+        32,
+        20
+      ],
+      "logical_patch_units": [
+        16.0,
+        10.0,
+        16.0,
+        10.0
+      ],
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        496.0,
+        52.0
+      ],
+      "minimum_logical_size": [
+        33.0,
+        21.0
+      ]
+    },
+    {
+      "file": "ui/controls/input_focus.png",
+      "png_pixels": [
+        992,
+        104
+      ],
+      "purpose": "Namenseingabe und vorhandene Eingabefelder",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 2675,
+      "content_bbox": [
+        1,
+        1,
+        991,
+        103
+      ],
+      "sha256": "e7b3b0e685b16619b943047b168f83384b60153c5dc4ba37c3a5c3f075e7e1d1",
+      "type": "nine_patch",
+      "source_patch_px": [
+        32,
+        20,
+        32,
+        20
+      ],
+      "logical_patch_units": [
+        16.0,
+        10.0,
+        16.0,
+        10.0
+      ],
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        496.0,
+        52.0
+      ],
+      "minimum_logical_size": [
+        33.0,
+        21.0
+      ]
+    },
+    {
+      "file": "ui/controls/tab_normal.png",
+      "png_pixels": [
+        300,
+        80
+      ],
+      "purpose": "Sandbox-Tab: tab_normal",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 4130,
+      "content_bbox": [
+        1,
+        6,
+        299,
+        79
+      ],
+      "sha256": "6b2adfa6a4f658d518f7afca03857d22072af46c83186c09350ef1316516d5c0",
+      "type": "nine_patch",
+      "source_patch_px": [
+        24,
+        16,
+        24,
+        16
+      ],
+      "logical_patch_units": [
+        12.0,
+        8.0,
+        12.0,
+        8.0
+      ],
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        150.0,
+        40.0
+      ],
+      "minimum_logical_size": [
+        25.0,
+        17.0
+      ]
+    },
+    {
+      "file": "ui/controls/tab_selected.png",
+      "png_pixels": [
+        300,
+        80
+      ],
+      "purpose": "Sandbox-Tab: tab_selected",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 2425,
+      "content_bbox": [
+        1,
+        1,
+        299,
+        79
+      ],
+      "sha256": "5da19f1aa1b7fca9f74f74c88d65e4c663595d47a7fafe3fa1e49ea5e0fcc326",
+      "type": "nine_patch",
+      "source_patch_px": [
+        24,
+        16,
+        24,
+        16
+      ],
+      "logical_patch_units": [
+        12.0,
+        8.0,
+        12.0,
+        8.0
+      ],
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        150.0,
+        40.0
+      ],
+      "minimum_logical_size": [
+        25.0,
+        17.0
+      ]
+    },
+    {
+      "file": "ui/controls/toggle_off.png",
+      "png_pixels": [
+        128,
+        56
+      ],
+      "purpose": "Mute-/Animations-/Effektschalter: toggle_off",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1468,
+      "content_bbox": [
+        2,
+        3,
+        126,
+        52
+      ],
+      "sha256": "831f31e1a271488b3674e05d5f93ca20ede198139e981e306cf0abcd0e426144",
+      "type": "toggle_state",
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        64,
+        28
+      ]
+    },
+    {
+      "file": "ui/controls/toggle_on.png",
+      "png_pixels": [
+        128,
+        56
+      ],
+      "purpose": "Mute-/Animations-/Effektschalter: toggle_on",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1791,
+      "content_bbox": [
+        2,
+        5,
+        126,
+        51
+      ],
+      "sha256": "ba637f1b55c78db18dde75f4a7e67bb374f3e6cfbb46aab9d6765e8745814eac",
+      "type": "toggle_state",
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        64,
+        28
+      ]
+    },
+    {
+      "file": "ui/hud/slot_active.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "Fähigkeitsslot: slot_active",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 703,
+      "content_bbox": [
+        2,
+        2,
+        62,
+        61
+      ],
+      "sha256": "b7aab6be18c24779b30e521a39bbd0a5de16909cfe2dec76bfacd207b855bec6",
+      "type": "ability_slot_state",
+      "slot_count": 7,
+      "reserved_slots": 1
+    },
+    {
+      "file": "ui/hud/slot_cooldown.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "Fähigkeitsslot: slot_cooldown",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 620,
+      "content_bbox": [
+        2,
+        2,
+        62,
+        61
+      ],
+      "sha256": "5f7c1ee78cf1a31e2c5ebddf39491e25340459b50a6ca8764ea6f0b6174747b4",
+      "type": "ability_slot_state",
+      "slot_count": 7,
+      "reserved_slots": 1
+    },
+    {
+      "file": "ui/hud/slot_inactive.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "Fähigkeitsslot: slot_inactive",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 672,
+      "content_bbox": [
+        2,
+        2,
+        62,
+        61
+      ],
+      "sha256": "d58292c9fb9f079b65ef009d6af6f8246a100a650932797524a0ce47d2b79553",
+      "type": "ability_slot_state",
+      "slot_count": 7,
+      "reserved_slots": 1
+    },
+    {
+      "file": "ui/hud/slot_selected.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "Fähigkeitsslot: slot_selected",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 642,
+      "content_bbox": [
+        2,
+        2,
+        62,
+        61
+      ],
+      "sha256": "0af6593dad20ed1e326ebf67b319e90e08fc8708599f642bf8a55c466c61784f",
+      "type": "ability_slot_state",
+      "slot_count": 7,
+      "reserved_slots": 1
+    },
+    {
+      "file": "ui/panels/base.png",
+      "png_pixels": [
+        1344,
+        784
+      ],
+      "purpose": "Gemeinsames Menüpanel",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 5548,
+      "content_bbox": [
+        1,
+        1,
+        1343,
+        783
+      ],
+      "sha256": "b101a715f913cc9a921d8c650d2bbeed1f8aaa14f1b0485a235937bfe129b8b8",
+      "type": "nine_patch",
+      "source_patch_px": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "logical_patch_units": [
+        20.0,
+        20.0,
+        20.0,
+        20.0
+      ],
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        672.0,
+        392.0
+      ],
+      "minimum_logical_size": [
+        41.0,
+        41.0
+      ]
+    },
+    {
+      "file": "ui/panels/glass.png",
+      "png_pixels": [
+        1344,
+        488
+      ],
+      "purpose": "Durchscheinendes Hero-/Unterpanel",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 4742,
+      "content_bbox": [
+        1,
+        1,
+        1343,
+        487
+      ],
+      "sha256": "9ad820d02a217f7d007954b1d54c30290f988a178971bc74a5eef4e64e32ee03",
+      "type": "nine_patch",
+      "source_patch_px": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "logical_patch_units": [
+        20.0,
+        20.0,
+        20.0,
+        20.0
+      ],
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        672.0,
+        244.0
+      ],
+      "minimum_logical_size": [
+        41.0,
+        41.0
+      ]
+    },
+    {
+      "file": "ui/shop/card_common.png",
+      "png_pixels": [
+        726,
+        760
+      ],
+      "purpose": "Shopkarte: Gewöhnlich",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 434504,
+      "content_bbox": [
+        1,
+        1,
+        725,
+        759
+      ],
+      "sha256": "3a7f2b9992f47fcaf981991ef95c0b019040074a9737fa754b00e6c0150fde7b",
+      "type": "nine_patch",
+      "source_patch_px": [
+        48,
+        48,
+        48,
+        48
+      ],
+      "logical_patch_units": [
+        24.0,
+        24.0,
+        24.0,
+        24.0
+      ],
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        363.0,
+        380.0
+      ],
+      "minimum_logical_size": [
+        49.0,
+        49.0
+      ]
+    },
+    {
+      "file": "ui/shop/card_epic.png",
+      "png_pixels": [
+        726,
+        760
+      ],
+      "purpose": "Shopkarte: Episch",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 422932,
+      "content_bbox": [
+        1,
+        1,
+        725,
+        759
+      ],
+      "sha256": "a676ef83439994cd6f8f7837e4c746255ab7a3b948fe16b27a703b2280c98f78",
+      "type": "nine_patch",
+      "source_patch_px": [
+        48,
+        48,
+        48,
+        48
+      ],
+      "logical_patch_units": [
+        24.0,
+        24.0,
+        24.0,
+        24.0
+      ],
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        363.0,
+        380.0
+      ],
+      "minimum_logical_size": [
+        49.0,
+        49.0
+      ]
+    },
+    {
+      "file": "ui/shop/card_galactic.png",
+      "png_pixels": [
+        726,
+        760
+      ],
+      "purpose": "Shopkarte: Galaktisch",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 430664,
+      "content_bbox": [
+        1,
+        1,
+        725,
+        759
+      ],
+      "sha256": "18826d34421ef8afa4710fd4c4ec5b7009c4a75ce74c60f0cde785bc2fe5f8ea",
+      "type": "nine_patch",
+      "source_patch_px": [
+        48,
+        48,
+        48,
+        48
+      ],
+      "logical_patch_units": [
+        24.0,
+        24.0,
+        24.0,
+        24.0
+      ],
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        363.0,
+        380.0
+      ],
+      "minimum_logical_size": [
+        49.0,
+        49.0
+      ]
+    },
+    {
+      "file": "ui/shop/card_legendary.png",
+      "png_pixels": [
+        726,
+        760
+      ],
+      "purpose": "Shopkarte: Legendär",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 428444,
+      "content_bbox": [
+        1,
+        1,
+        725,
+        759
+      ],
+      "sha256": "4d61a9e90e333959c2ef0e41cd39ed82e061b027155388a9b4bf35bdff9f7ebb",
+      "type": "nine_patch",
+      "source_patch_px": [
+        48,
+        48,
+        48,
+        48
+      ],
+      "logical_patch_units": [
+        24.0,
+        24.0,
+        24.0,
+        24.0
+      ],
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        363.0,
+        380.0
+      ],
+      "minimum_logical_size": [
+        49.0,
+        49.0
+      ]
+    },
+    {
+      "file": "ui/shop/card_rare.png",
+      "png_pixels": [
+        726,
+        760
+      ],
+      "purpose": "Shopkarte: Selten",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 422827,
+      "content_bbox": [
+        1,
+        1,
+        725,
+        759
+      ],
+      "sha256": "d29d3677c986168cd23ec2c0e916d9e07bb7a4e0cb2e0ebdca686f486a312f9f",
+      "type": "nine_patch",
+      "source_patch_px": [
+        48,
+        48,
+        48,
+        48
+      ],
+      "logical_patch_units": [
+        24.0,
+        24.0,
+        24.0,
+        24.0
+      ],
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        363.0,
+        380.0
+      ],
+      "minimum_logical_size": [
+        49.0,
+        49.0
+      ]
+    },
+    {
+      "file": "ui/controls/slider_track.png",
+      "png_pixels": [
+        672,
+        32
+      ],
+      "purpose": "Audio-Reglerschiene",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1697,
+      "content_bbox": [
+        2,
+        1,
+        670,
+        31
+      ],
+      "sha256": "6bf0b61a5b30e337564eaa75d162ed07d16b461f71a7c040b0879f846f7b4dac",
+      "type": "nine_patch",
+      "source_patch_px": [
+        24,
+        8,
+        24,
+        8
+      ],
+      "logical_patch_units": [
+        12.0,
+        4.0,
+        12.0,
+        4.0
+      ],
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        336.0,
+        16.0
+      ],
+      "minimum_logical_size": [
+        25.0,
+        9.0
+      ]
+    },
+    {
+      "file": "ui/controls/progress_track.png",
+      "png_pixels": [
+        992,
+        16
+      ],
+      "purpose": "Bossintro-Fortschritt",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 2177,
+      "content_bbox": [
+        5,
+        1,
+        987,
+        15
+      ],
+      "sha256": "fe8b28e49195efddb47d9c2c58ef3b2b1b955cb6f81a259984ef978f8f1bb2c1",
+      "type": "nine_patch",
+      "source_patch_px": [
+        16,
+        4,
+        16,
+        4
+      ],
+      "logical_patch_units": [
+        8.0,
+        2.0,
+        8.0,
+        2.0
+      ],
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        496.0,
+        8.0
+      ],
+      "minimum_logical_size": [
+        17.0,
+        5.0
+      ]
+    },
+    {
+      "file": "ui/controls/progress_fill.png",
+      "png_pixels": [
+        960,
+        8
+      ],
+      "purpose": "Fortschrittsfüllung",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1932,
+      "content_bbox": [
+        1,
+        1,
+        959,
+        7
+      ],
+      "sha256": "137eb71a7f9005d958b5f8b409b1bcd660fe76bee033a08c394eecb2a538cbe3",
+      "type": "nine_patch",
+      "source_patch_px": [
+        8,
+        2,
+        8,
+        2
+      ],
+      "logical_patch_units": [
+        4.0,
+        1.0,
+        4.0,
+        1.0
+      ],
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        480.0,
+        4.0
+      ],
+      "minimum_logical_size": [
+        9.0,
+        3.0
+      ]
+    },
+    {
+      "file": "ui/controls/scroll_thumb.png",
+      "png_pixels": [
+        24,
+        112
+      ],
+      "purpose": "Scrollgriff",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 790,
+      "content_bbox": [
+        1,
+        4,
+        23,
+        108
+      ],
+      "sha256": "52a33245ad848b1eb3e28018b874b73b90cdf0ef95e70683ef89a6908b6f3e48",
+      "type": "nine_patch",
+      "source_patch_px": [
+        8,
+        20,
+        8,
+        20
+      ],
+      "logical_patch_units": [
+        4.0,
+        10.0,
+        4.0,
+        10.0
+      ],
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        12.0,
+        56.0
+      ],
+      "minimum_logical_size": [
+        9.0,
+        21.0
+      ]
+    },
+    {
+      "file": "ui/controls/scroll_track.png",
+      "png_pixels": [
+        24,
+        320
+      ],
+      "purpose": "Scrollschiene",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 734,
+      "content_bbox": [
+        1,
+        1,
+        23,
+        319
+      ],
+      "sha256": "9977f944efae3ca247d1497b11e07957f09bef438de1c2dce8f99dfd721b15e8",
+      "type": "nine_patch",
+      "source_patch_px": [
+        8,
+        20,
+        8,
+        20
+      ],
+      "logical_patch_units": [
+        4.0,
+        10.0,
+        4.0,
+        10.0
+      ],
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        12.0,
+        160.0
+      ],
+      "minimum_logical_size": [
+        9.0,
+        21.0
+      ]
+    },
+    {
+      "file": "ui/controls/slider_handle.png",
+      "png_pixels": [
+        48,
+        64
+      ],
+      "purpose": "Audio-Reglergriff",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1571,
+      "content_bbox": [
+        8,
+        5,
+        39,
+        59
+      ],
+      "sha256": "3257ca042af8651ab0de7775920e631d19c44c9ef96e96fe3306defa4b755e34",
+      "type": "slider_handle",
+      "template_logical_size": [
+        24,
+        32
+      ],
+      "export_pixels_per_logical_unit": 2
+    },
+    {
+      "file": "icons/navigation/play.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "play",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1685,
+      "content_bbox": [
+        2,
+        2,
+        61,
+        62
+      ],
+      "sha256": "8c79721d8309a40dd6f428e2252db2246a5cae059c3fb5e33055f8366a9e6564",
+      "type": "navigation_icon",
+      "source": "Vorhandene Comic-Zeichnung, neu exportiert"
+    },
+    {
+      "file": "icons/navigation/settings.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "settings",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1727,
+      "content_bbox": [
+        2,
+        2,
+        61,
+        62
+      ],
+      "sha256": "76e8fa39fee3af04a977f9fc230b1e56b62c7ef524fd94e17aae42e8362508c7",
+      "type": "navigation_icon",
+      "source": "Vorhandene Comic-Zeichnung, neu exportiert"
+    },
+    {
+      "file": "icons/navigation/skins.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "skins",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 2537,
+      "content_bbox": [
+        2,
+        6,
+        62,
+        58
+      ],
+      "sha256": "39a73ec19aed120bb6682eb294871ddde0d1922273e69c124082b7369fc2806e",
+      "type": "navigation_icon",
+      "source": "Vorhandene Comic-Zeichnung, neu exportiert"
+    },
+    {
+      "file": "icons/navigation/quit.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "quit",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1098,
+      "content_bbox": [
+        2,
+        3,
+        62,
+        61
+      ],
+      "sha256": "63c6b8407345058a72570af2a21a6dae3608db77966b0bfb660584e50ceb9c95",
+      "type": "navigation_icon",
+      "source": "Vorhandene Comic-Zeichnung, neu exportiert"
+    },
+    {
+      "file": "icons/navigation/restart.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "restart",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1576,
+      "content_bbox": [
+        2,
+        2,
+        62,
+        62
+      ],
+      "sha256": "8c740310be924160344bc90ab4f66e2f9c50bdf1a01d6cebf4e594e0ba964bb3",
+      "type": "navigation_icon",
+      "source": "Vorhandene Comic-Zeichnung, neu exportiert"
+    },
+    {
+      "file": "icons/navigation/pause.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "pause",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1055,
+      "content_bbox": [
+        3,
+        2,
+        61,
+        62
+      ],
+      "sha256": "fc9941843c8f328402ee4cdeff889c5637fe3f9940da27e65754bbb29243cf23",
+      "type": "navigation_icon",
+      "source": "Vorhandene Comic-Zeichnung, neu exportiert"
+    },
+    {
+      "file": "icons/navigation/highscores.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "highscores",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1922,
+      "content_bbox": [
+        2,
+        4,
+        62,
+        60
+      ],
+      "sha256": "fde85a6d15e745762a1043d733ef5e59d984a43f3f166a17c0e7e4b07e266d41",
+      "type": "navigation_icon",
+      "source": "Vorhandene Comic-Zeichnung, neu exportiert"
+    },
+    {
+      "file": "icons/navigation/reroll.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "reroll",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1504,
+      "content_bbox": [
+        2,
+        2,
+        62,
+        62
+      ],
+      "sha256": "82f7bb37ed2a59ce1bdea5c7988e41d9d63966797fd1471786292e8f52d212e5",
+      "type": "navigation_icon",
+      "source": "Vorhandene Comic-Zeichnung, neu exportiert"
+    },
+    {
+      "file": "icons/navigation/back.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "back",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 2755,
+      "content_bbox": [
+        2,
+        14,
+        62,
+        50
+      ],
+      "sha256": "8a0c130c62436f43bf15ebfc16f6f96a4b481f2d8a3663f30d5c571b2e86d271",
+      "type": "navigation_icon"
+    },
+    {
+      "file": "icons/navigation/next.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "next",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 2755,
+      "content_bbox": [
+        2,
+        14,
+        62,
+        50
+      ],
+      "sha256": "cdd1e2359cb2c74eeb33c8301965f5bb62d4c62b9d692104909a3d9914e99319",
+      "type": "navigation_icon"
+    },
+    {
+      "file": "icons/navigation/up.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "up",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 2754,
+      "content_bbox": [
+        14,
+        2,
+        50,
+        62
+      ],
+      "sha256": "dec84554d569ddd5a60ef610b58129c165a3a1e7146f5e6ce145bde16ae131d5",
+      "type": "navigation_icon"
+    },
+    {
+      "file": "icons/navigation/down.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "down",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 2754,
+      "content_bbox": [
+        14,
+        2,
+        50,
+        62
+      ],
+      "sha256": "124ff1287596aa0197e865632a32bd7bee708d8140e3e5caca9a14380287fb4d",
+      "type": "navigation_icon"
+    },
+    {
+      "file": "ui/hud/score.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "score",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1760,
+      "content_bbox": [
+        2,
+        2,
+        62,
+        61
+      ],
+      "sha256": "601cf17a85b5e13d0e73a476873fe214d4929bf38fa9678969c4dff493cf3618",
+      "type": "hud_icon"
+    },
+    {
+      "file": "ui/hud/highscore.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "highscore",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1922,
+      "content_bbox": [
+        2,
+        4,
+        62,
+        60
+      ],
+      "sha256": "fde85a6d15e745762a1043d733ef5e59d984a43f3f166a17c0e7e4b07e266d41",
+      "type": "hud_icon"
+    },
+    {
+      "file": "ui/hud/round.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "round",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1585,
+      "content_bbox": [
+        3,
+        2,
+        61,
+        62
+      ],
+      "sha256": "4a8066f7ccfa70c1f78fcddb42911e4406a971064c6a5daec22cd099df5abcb1",
+      "type": "hud_icon"
+    },
+    {
+      "file": "ui/hud/timer.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "timer",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1891,
+      "content_bbox": [
+        8,
+        2,
+        55,
+        62
+      ],
+      "sha256": "a43f11c40d62299ed5dd6a8d8ba5211a7adda3798d51bee4943071222b9f93d6",
+      "type": "hud_icon"
+    },
+    {
+      "file": "ui/hud/shield.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "shield",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1704,
+      "content_bbox": [
+        5,
+        2,
+        59,
+        62
+      ],
+      "sha256": "2219eb8730f8f49f9eacc76ea254d37259b360bcce38a9eeca5198fb314ca087",
+      "type": "hud_icon"
+    },
+    {
+      "file": "ui/hud/cooldown.png",
+      "png_pixels": [
+        64,
+        64
+      ],
+      "purpose": "cooldown",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1811,
+      "content_bbox": [
+        9,
+        2,
+        54,
+        62
+      ],
+      "sha256": "655fbad590baed0c2348bded3049a0eea634c216b37e26cdfb94c1737598c865",
+      "type": "hud_icon"
+    },
+    {
+      "file": "ui/hud/metric_panel.png",
+      "png_pixels": [
+        448,
+        132
+      ],
+      "purpose": "HUD-Metrik; bis224×66 logische Einheiten",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 1197,
+      "content_bbox": [
+        1,
+        1,
+        447,
+        131
+      ],
+      "sha256": "24d012df4e60ce75655417bb88db5a058f37604e0a76d2fa77c93e517243ea9f",
+      "type": "nine_patch",
+      "source_patch_px": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "logical_patch_units": [
+        12.0,
+        12.0,
+        12.0,
+        12.0
+      ],
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        224.0,
+        66.0
+      ],
+      "minimum_logical_size": [
+        25.0,
+        25.0
+      ]
+    },
+    {
+      "file": "ui/shop/owned_strip.png",
+      "png_pixels": [
+        1120,
+        166
+      ],
+      "purpose": "Shop-Besitzleiste; Höhe83 logische Einheiten",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 2611,
+      "content_bbox": [
+        1,
+        1,
+        1119,
+        165
+      ],
+      "sha256": "62fc1b182a2da843fd2690ecc40c87111e7041095bea4143d0ba3a4dce0ad235",
+      "type": "nine_patch",
+      "source_patch_px": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "logical_patch_units": [
+        12.0,
+        12.0,
+        12.0,
+        12.0
+      ],
+      "export_pixels_per_logical_unit": 2,
+      "template_logical_size": [
+        560.0,
+        83.0
+      ],
+      "minimum_logical_size": [
+        25.0,
+        25.0
+      ]
+    },
+    {
+      "file": "effects/purchase/frame_00.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: purchase",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 62664,
+      "content_bbox": [
+        95,
+        81,
+        167,
+        164
+      ],
+      "sha256": "4bbc07383ac27f532a0c67bf8066bcae0d4278d28cd70112466417b08a06d261",
+      "type": "animation_frame",
+      "animation": "effects/purchase",
+      "frame": 0,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/purchase/frame_01.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: purchase",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 56779,
+      "content_bbox": [
+        54,
+        53,
+        193,
+        195
+      ],
+      "sha256": "7d68e737f28d551f833e92dbc7a7f70bfa6d668a40e74019ce4831f3ae965acf",
+      "type": "animation_frame",
+      "animation": "effects/purchase",
+      "frame": 1,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/purchase/frame_02.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: purchase",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 44852,
+      "content_bbox": [
+        25,
+        21,
+        226,
+        228
+      ],
+      "sha256": "a9acdecf7d21d11910f8cb5dbe3855a749043de90cca90f1e6ca2bdc462f72df",
+      "type": "animation_frame",
+      "animation": "effects/purchase",
+      "frame": 2,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/purchase/frame_03.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: purchase",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 54861,
+      "content_bbox": [
+        29,
+        23,
+        227,
+        217
+      ],
+      "sha256": "604b5d32d642289b01ff6e8f38fc0821ffcc8883b3a8ac0195f1effb1a0118a5",
+      "type": "animation_frame",
+      "animation": "effects/purchase",
+      "frame": 3,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/purchase/frame_04.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: purchase",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 61482,
+      "content_bbox": [
+        50,
+        38,
+        206,
+        197
+      ],
+      "sha256": "3cd8843371ac4f45d484600767858a375e01cc1fbb734d53da7bff56bad54b87",
+      "type": "animation_frame",
+      "animation": "effects/purchase",
+      "frame": 4,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/purchase/frame_05.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: purchase",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 64877,
+      "content_bbox": [
+        79,
+        68,
+        170,
+        174
+      ],
+      "sha256": "fd334748b3a7019aacbd41fe41ffa4e10d468c448e499aaf2e778d0c70eead94",
+      "type": "animation_frame",
+      "animation": "effects/purchase",
+      "frame": 5,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/powerup_activation/frame_00.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: powerup_activation",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 62347,
+      "content_bbox": [
+        77,
+        68,
+        176,
+        169
+      ],
+      "sha256": "e38550a8937b5ab8fe10cc9e0e4702ce494437c180b24c8370503ab13d6d217f",
+      "type": "animation_frame",
+      "animation": "effects/powerup_activation",
+      "frame": 0,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/powerup_activation/frame_01.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: powerup_activation",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 56128,
+      "content_bbox": [
+        46,
+        37,
+        208,
+        201
+      ],
+      "sha256": "dfe03358f286747642be436d16dfb30304660e0c915a242f3452c4310dd5be51",
+      "type": "animation_frame",
+      "animation": "effects/powerup_activation",
+      "frame": 1,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/powerup_activation/frame_02.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: powerup_activation",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 46554,
+      "content_bbox": [
+        14,
+        14,
+        236,
+        228
+      ],
+      "sha256": "e223ecb96df384101104400acab78d96540b13683e7463570015dd7df6e9fed0",
+      "type": "animation_frame",
+      "animation": "effects/powerup_activation",
+      "frame": 2,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/powerup_activation/frame_03.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: powerup_activation",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 55160,
+      "content_bbox": [
+        30,
+        25,
+        233,
+        212
+      ],
+      "sha256": "61501d8de21a317199c48de6fdf9a09d501f1c4c6cacfb9a39fc246ae5d79736",
+      "type": "animation_frame",
+      "animation": "effects/powerup_activation",
+      "frame": 3,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/powerup_activation/frame_04.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: powerup_activation",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 60250,
+      "content_bbox": [
+        40,
+        30,
+        218,
+        203
+      ],
+      "sha256": "97e1eb85bfdf5953c15f2556f326783fba8f1b85d5ad2f73a7df542dcdda1f91",
+      "type": "animation_frame",
+      "animation": "effects/powerup_activation",
+      "frame": 4,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/powerup_activation/frame_05.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: powerup_activation",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 63703,
+      "content_bbox": [
+        55,
+        53,
+        194,
+        189
+      ],
+      "sha256": "71c2eb857cbe788987de53489d96f34f7131bcef1b5e009193221308ae1650ae",
+      "type": "animation_frame",
+      "animation": "effects/powerup_activation",
+      "frame": 5,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/completion/frame_00.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: completion",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 61408,
+      "content_bbox": [
+        73,
+        64,
+        186,
+        177
+      ],
+      "sha256": "4913266a874ded4e6ba5876b2ae51f69b815566aee4270d7722e784c12e3eb39",
+      "type": "animation_frame",
+      "animation": "effects/completion",
+      "frame": 0,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/completion/frame_01.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: completion",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 55545,
+      "content_bbox": [
+        53,
+        50,
+        203,
+        194
+      ],
+      "sha256": "db27997200244873f2dfa1624566b0d8abcd164a01f785354d624e674b839c2d",
+      "type": "animation_frame",
+      "animation": "effects/completion",
+      "frame": 1,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/completion/frame_02.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: completion",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 36326,
+      "content_bbox": [
+        16,
+        12,
+        237,
+        222
+      ],
+      "sha256": "2979de74a3ad3e248559d2b5d747afaea4f32df4ce7fd87911b30d67fa3adaef",
+      "type": "animation_frame",
+      "animation": "effects/completion",
+      "frame": 2,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/completion/frame_03.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: completion",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 47150,
+      "content_bbox": [
+        25,
+        20,
+        237,
+        214
+      ],
+      "sha256": "686c38e330886d0624a359df5ef27e8091714c82e35bd307f26be6f1efc577a9",
+      "type": "animation_frame",
+      "animation": "effects/completion",
+      "frame": 3,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/completion/frame_04.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: completion",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 59214,
+      "content_bbox": [
+        41,
+        31,
+        214,
+        206
+      ],
+      "sha256": "974d21ab8ef1c974126762afe4d6b7b2c955418defcddd1a250808d62bf37a71",
+      "type": "animation_frame",
+      "animation": "effects/completion",
+      "frame": 4,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/completion/frame_05.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: completion",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 63690,
+      "content_bbox": [
+        55,
+        47,
+        202,
+        198
+      ],
+      "sha256": "ab2a3026d24bd764429ef2845caf650cbc2af73225852ce59d15f963323826c8",
+      "type": "animation_frame",
+      "animation": "effects/completion",
+      "frame": 5,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/boss_warning/frame_00.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: boss_warning",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 61949,
+      "content_bbox": [
+        79,
+        72,
+        177,
+        170
+      ],
+      "sha256": "3c6795011c0ed0e4f7bc0ddc7227594d29a5786e5015365370a6a47102178443",
+      "type": "animation_frame",
+      "animation": "effects/boss_warning",
+      "frame": 0,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/boss_warning/frame_01.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: boss_warning",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 55890,
+      "content_bbox": [
+        49,
+        47,
+        205,
+        195
+      ],
+      "sha256": "023de5b5a5d23de7fb997ecdddcd6bf4853ab5b5f2475aa60219bbc6f02ceb45",
+      "type": "animation_frame",
+      "animation": "effects/boss_warning",
+      "frame": 1,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/boss_warning/frame_02.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: boss_warning",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 46540,
+      "content_bbox": [
+        20,
+        22,
+        234,
+        221
+      ],
+      "sha256": "7a5752b313e9555e6155129a20b43770fa1e210587b8c6cf8c1c459b35f6560a",
+      "type": "animation_frame",
+      "animation": "effects/boss_warning",
+      "frame": 2,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/boss_warning/frame_03.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: boss_warning",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 53104,
+      "content_bbox": [
+        25,
+        22,
+        234,
+        220
+      ],
+      "sha256": "e14b68d94b4334583eb856f979b2b416be40b2257d124b14c8dabe2b3912fccd",
+      "type": "animation_frame",
+      "animation": "effects/boss_warning",
+      "frame": 3,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/boss_warning/frame_04.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: boss_warning",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 59926,
+      "content_bbox": [
+        32,
+        27,
+        223,
+        216
+      ],
+      "sha256": "7663b3e37b3b4caca7dd59e6135429ee0b9486558e008afddc6c70f5255f761c",
+      "type": "animation_frame",
+      "animation": "effects/boss_warning",
+      "frame": 4,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/boss_warning/frame_05.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: boss_warning",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 63568,
+      "content_bbox": [
+        41,
+        36,
+        212,
+        204
+      ],
+      "sha256": "61ec0117616143bcaac1b3d18b1500336effcc562f03cab29e69d767481170cf",
+      "type": "animation_frame",
+      "animation": "effects/boss_warning",
+      "frame": 5,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/apple_collect/frame_00.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: apple_collect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 63520,
+      "content_bbox": [
+        91,
+        75,
+        169,
+        162
+      ],
+      "sha256": "0111b4210e3edd3c28f9418604c0c8366dd81a476dd393d71700d09efeff42f4",
+      "type": "animation_frame",
+      "animation": "effects/apple_collect",
+      "frame": 0,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/apple_collect/frame_01.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: apple_collect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 58975,
+      "content_bbox": [
+        53,
+        48,
+        202,
+        196
+      ],
+      "sha256": "966d3ef8e784ca81fec578141c566e812fd877181b5b808c02b2f776de727585",
+      "type": "animation_frame",
+      "animation": "effects/apple_collect",
+      "frame": 1,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/apple_collect/frame_02.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: apple_collect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 50186,
+      "content_bbox": [
+        24,
+        23,
+        223,
+        217
+      ],
+      "sha256": "d6f57abeaab8c590485c439eee73ea40664624e82444191996515674109cb4aa",
+      "type": "animation_frame",
+      "animation": "effects/apple_collect",
+      "frame": 2,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/apple_collect/frame_03.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: apple_collect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 58005,
+      "content_bbox": [
+        31,
+        27,
+        228,
+        221
+      ],
+      "sha256": "6034e2bc1eb7c49abf929e6efd04c7aa4eaa8d91aa5ff16976c2ba9871a3e63c",
+      "type": "animation_frame",
+      "animation": "effects/apple_collect",
+      "frame": 3,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/apple_collect/frame_04.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: apple_collect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 62790,
+      "content_bbox": [
+        45,
+        41,
+        208,
+        214
+      ],
+      "sha256": "8930bffc0c14277455afb91cd4cf5aef0aebe2e1df486c11973ef15effd26922",
+      "type": "animation_frame",
+      "animation": "effects/apple_collect",
+      "frame": 4,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/apple_collect/frame_05.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: apple_collect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 64675,
+      "content_bbox": [
+        50,
+        50,
+        206,
+        203
+      ],
+      "sha256": "bc6d99cb6e91f3fabf266d1af980b4330df4b1117972100aa273d041402ad272",
+      "type": "animation_frame",
+      "animation": "effects/apple_collect",
+      "frame": 5,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/golden_apple_collect/frame_00.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: golden_apple_collect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 62940,
+      "content_bbox": [
+        89,
+        80,
+        179,
+        166
+      ],
+      "sha256": "27745c2aae1a1fccfa9b315548d572c433617753c80c30fba409a631f24219cd",
+      "type": "animation_frame",
+      "animation": "effects/golden_apple_collect",
+      "frame": 0,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/golden_apple_collect/frame_01.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: golden_apple_collect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 58006,
+      "content_bbox": [
+        50,
+        49,
+        202,
+        191
+      ],
+      "sha256": "93fda942e92fa40eccac824cdbd058ec6e4415a6d36f3efbed756f97ea7835a5",
+      "type": "animation_frame",
+      "animation": "effects/golden_apple_collect",
+      "frame": 1,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/golden_apple_collect/frame_02.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: golden_apple_collect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 48999,
+      "content_bbox": [
+        20,
+        20,
+        231,
+        220
+      ],
+      "sha256": "f099edc1216876159f720ef4c11b2f61adbc8c7f4c60444dc40308292dbefab0",
+      "type": "animation_frame",
+      "animation": "effects/golden_apple_collect",
+      "frame": 2,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/golden_apple_collect/frame_03.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: golden_apple_collect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 57889,
+      "content_bbox": [
+        26,
+        15,
+        234,
+        216
+      ],
+      "sha256": "8d9a609243e3f202c330dfef10c200b4a36b70ca7e06cc104dc31e8a6a5134c2",
+      "type": "animation_frame",
+      "animation": "effects/golden_apple_collect",
+      "frame": 3,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/golden_apple_collect/frame_04.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: golden_apple_collect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 62503,
+      "content_bbox": [
+        31,
+        24,
+        222,
+        208
+      ],
+      "sha256": "dd52cc42051e57927b6ae79c864bf0129929f0de5902be63513701b32fedba99",
+      "type": "animation_frame",
+      "animation": "effects/golden_apple_collect",
+      "frame": 4,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/golden_apple_collect/frame_05.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: golden_apple_collect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 64757,
+      "content_bbox": [
+        49,
+        43,
+        204,
+        196
+      ],
+      "sha256": "a981a74401b40cc6129d9687c515c0b12205beec9ed997273a667ccbee216f8e",
+      "type": "animation_frame",
+      "animation": "effects/golden_apple_collect",
+      "frame": 5,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/game_over/frame_00.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: game_over",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 62714,
+      "content_bbox": [
+        89,
+        87,
+        171,
+        166
+      ],
+      "sha256": "98acd8c5d685602c4257a90ea06ce198db6a09c9bc6e5c5de2f170dccbf743ac",
+      "type": "animation_frame",
+      "animation": "effects/game_over",
+      "frame": 0,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/game_over/frame_01.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: game_over",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 54770,
+      "content_bbox": [
+        52,
+        56,
+        196,
+        192
+      ],
+      "sha256": "6cff65bfe7295891e7189dff15fbcfcfcfc8955abc85571e6fdea2226b8a373d",
+      "type": "animation_frame",
+      "animation": "effects/game_over",
+      "frame": 1,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/game_over/frame_02.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: game_over",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 40659,
+      "content_bbox": [
+        18,
+        25,
+        231,
+        215
+      ],
+      "sha256": "ee33ec96292d2e9370678322604d5c355f8ef2a76889a8eb1022bea3f09af244",
+      "type": "animation_frame",
+      "animation": "effects/game_over",
+      "frame": 2,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/game_over/frame_03.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: game_over",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 48211,
+      "content_bbox": [
+        21,
+        18,
+        234,
+        224
+      ],
+      "sha256": "0d055578637211b5b2d2b8766d591e3ba78ece5a5a9eb8fd26093d6c18d0e043",
+      "type": "animation_frame",
+      "animation": "effects/game_over",
+      "frame": 3,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/game_over/frame_04.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: game_over",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 58310,
+      "content_bbox": [
+        28,
+        25,
+        223,
+        219
+      ],
+      "sha256": "ddf87ae4d4bd1875e43f235624f44fb9de40e6413578274a9b0ea456af6c3ad0",
+      "type": "animation_frame",
+      "animation": "effects/game_over",
+      "frame": 4,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    },
+    {
+      "file": "effects/game_over/frame_05.png",
+      "png_pixels": [
+        256,
+        256
+      ],
+      "purpose": "UI-Feedback: game_over",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 63792,
+      "content_bbox": [
+        49,
+        40,
+        206,
+        202
+      ],
+      "sha256": "fdfd6143bcc991838ea30947b2cd0e914855a6eb29010a2072c35e590578d2bd",
+      "type": "animation_frame",
+      "animation": "effects/game_over",
+      "frame": 5,
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "pivot_px": [
+        128,
+        128
+      ],
+      "source": "Vorgezeichnete Comic-Effektframes aus Vorgängerpaket; neuer Export"
+    }
+  ]
+}

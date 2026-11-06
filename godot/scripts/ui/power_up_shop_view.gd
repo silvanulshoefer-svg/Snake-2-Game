@@ -5,6 +5,8 @@ extends Control
 signal action_requested(action: String)
 
 const Design = preload("res://scripts/ui/arcade_theme.gd")
+const Comic = preload("res://scripts/ui/comic_ui_assets.gd")
+const EffectLayer = preload("res://scripts/ui/comic_ui_effect_layer.gd")
 const AnimatedButton = preload("res://scripts/ui/arcade_button.gd")
 const Card = preload("res://scripts/ui/power_up_shop_card.gd")
 const Catalog = preload("res://scripts/data/appearance_catalog.gd")
@@ -39,10 +41,12 @@ var _owned_rect := Rect2()
 var _close_tween: Tween
 var _rhythm_pulse: float = 0.0
 var _rhythm_downbeat: float = 0.0
+var _feedback: Control
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	theme = Design.create()
 	_title = _label("POWER-UP-SHOP", 31, Design.TEXT, true)
 	_title.name = "ShopTitle"
@@ -84,11 +88,12 @@ func _ready() -> void:
 	next_button.name = "NextShopRound"
 	next_button.text = "Nächste Runde  →"
 	next_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	next_button.custom_minimum_size = Vector2(0, 47)
+	next_button.icon = Comic.navigation_icon("next")
+	next_button.add_theme_constant_override("icon_max_width", 28)
 	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		next_button.add_theme_color_override(key, Color("082620"))
-	next_button.add_theme_stylebox_override("normal", Design.box(Design.MINT, 11, Design.MINT))
-	next_button.add_theme_stylebox_override("hover", Design.box(Color("99ffda"), 11, Color("dbfff2")))
-	next_button.add_theme_stylebox_override("pressed", Design.box(Color("55cda1"), 11, Design.MINT))
+		next_button.add_theme_color_override(key, Design.TEXT)
+	next_button.add_theme_stylebox_override("normal", Comic.button_style("selected", true))
 	next_button.pressed.connect(func() -> void:
 		if not closing and not next_button.disabled:
 			action_requested.emit("next_round"))
@@ -96,6 +101,9 @@ func _ready() -> void:
 	reroll_button = AnimatedButton.new()
 	reroll_button.name = "ShopReroll"
 	reroll_button.add_theme_font_size_override("font_size", 13)
+	reroll_button.custom_minimum_size = Vector2(0, 47)
+	reroll_button.icon = Comic.navigation_icon("reroll")
+	reroll_button.add_theme_constant_override("icon_max_width", 24)
 	reroll_button.tooltip_text = "Einmal pro Shop gratis; Schicksalswürfel ermöglicht weitere Rerolls"
 	reroll_button.pressed.connect(func() -> void:
 		if not closing and not reroll_button.disabled:
@@ -106,6 +114,10 @@ func _ready() -> void:
 	_retained_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_footer = _label("Tab / Pfeiltasten  Auswählen   ·   Enter  Bestätigen   ·   ESC  Hauptmenü", 11, Design.MUTED)
 	_footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_feedback = EffectLayer.new()
+	_feedback.name = "ShopComicFeedback"
+	_feedback.z_index = 20
+	add_child(_feedback)
 	resized.connect(_layout)
 	update_shop(data)
 	_layout()
@@ -127,10 +139,12 @@ func _label(text: String, font_size: int, color: Color, bold: bool = false) -> L
 
 
 func update_shop(context: Dictionary) -> void:
+	var previous_snapshot: Dictionary = data.get("shop", {})
 	data = context.duplicate(true)
 	if not is_node_ready():
 		return
 	var snapshot: Dictionary = data.get("shop", {})
+	_feedback.animations_enabled = bool(data.get("background_animations", true))
 	var world: Dictionary = Catalog.background(str(data.get("background_id", "classic")))
 	_accent = world.get("accent", Design.CYAN)
 	_round_label.text = "RUNDE %02d ABGESCHLOSSEN" % int(snapshot.get("completed_round", data.get("round_number", 1)))
@@ -161,6 +175,7 @@ func update_shop(context: Dictionary) -> void:
 	for index in range(3):
 		var offer: Dictionary = offers[index] if index < offers.size() and offers[index] is Dictionary else {}
 		cards[index].update_offer(offer, index)
+		cards[index].set_animations_enabled(_feedback.animations_enabled)
 		cards[index].visible = offer.has("id")
 		var identifier: String = "shop_buy:%d:%d" % [int(snapshot.get("session_id", 0)), index]
 		cards[index].buy_button.name = "ShopBuy%d" % index
@@ -173,6 +188,10 @@ func update_shop(context: Dictionary) -> void:
 	_owned_empty.visible = owned.is_empty()
 	_owned_scroll.visible = not owned.is_empty()
 	var reroll: Dictionary = snapshot.get("reroll", {})
+	var previous_reroll: Dictionary = previous_snapshot.get("reroll", {})
+	if int(previous_snapshot.get("session_id", -1)) == int(snapshot.get("session_id", -2)) \
+			and int(reroll.get("used", 0)) > int(previous_reroll.get("used", 0)):
+		_feedback.play("reroll", Vector2(size.x * 0.5, 116), Vector2(220, 220))
 	reroll_button.visible = bool(reroll.get("visible", false))
 	reroll_button.disabled = closing or not bool(reroll.get("can_reroll", false))
 	var cost: int = int(reroll.get("cost", 0))
@@ -210,7 +229,7 @@ func _update_owned(owned: Array) -> void:
 		var tint: Color = Card.STYLES.get(str(item.get("rarity", "common")), Card.STYLES.common).color
 		var panel := PanelContainer.new()
 		panel.mouse_filter = Control.MOUSE_FILTER_PASS
-		panel.add_theme_stylebox_override("panel", Design.box(Color("17253a"), 8, tint.darkened(0.55)))
+		panel.add_theme_stylebox_override("panel", Comic.stylebox("ui/shop/owned_strip.png"))
 		panel.tooltip_text = name_text + " · " + detail
 		var text := Label.new()
 		text.text = name_text + "  ·  " + detail
@@ -303,8 +322,8 @@ func _draw() -> void:
 	var y: float = _content_rect.position.y
 	draw_line(Vector2(x, y + 84), Vector2(x + _content_rect.size.x, y + 84), Color("293b51"), 1.0, true)
 	draw_line(Vector2(x, y + 84), Vector2(x + 112, y + 84), _accent.lerp(Color.WHITE, _rhythm_pulse * 0.08), 2.0, true)
-	draw_style_box(Design.box(Color("17273a"), 12, Color("6c5638")), _wallet_rect)
-	draw_style_box(Design.box(Color("101c2e"), 10, Color("293c54")), _owned_rect)
+	draw_style_box(Comic.stylebox("ui/panels/glass.png"), _wallet_rect)
+	draw_style_box(Comic.stylebox("ui/shop/owned_strip.png"), _owned_rect)
 
 
 func set_rhythm_state(state: Dictionary, enabled: bool = true) -> void:

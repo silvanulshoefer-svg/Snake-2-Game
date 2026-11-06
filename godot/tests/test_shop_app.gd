@@ -12,6 +12,7 @@ const HydraBalance = preload("res://scripts/enemies/hydra_balance.gd")
 const DisplayTests = preload("res://tests/test_display.gd")
 const Worlds = preload("res://scripts/data/appearance_catalog.gd")
 const PowerUps = preload("res://scripts/powerups/power_up_manager.gd")
+const Layout = preload("res://scripts/presentation/board_layout.gd")
 
 class HookDefinition extends "res://scripts/powerups/power_up_definition.gd":
 	var calls: Array[String] = []
@@ -682,7 +683,10 @@ func test_lifecycle_hooks_fire_once_on_success_and_both_death_paths() -> void:
 			_deadline(app)
 			_expect(app.screen == "shop", "Successful lifecycle completion reaches the shop.")
 		elif boundary == "wall":
-			app.rules.snake.cells.assign([Vector2i(23, 10), Vector2i(22, 10), Vector2i(21, 10)])
+			var wall_column: int = Layout.COLUMNS - 1
+			app.rules.snake.cells.assign([
+				Vector2i(wall_column, 10), Vector2i(wall_column - 1, 10), Vector2i(wall_column - 2, 10),
+			])
 			app.rules.snake.direction = Vector2i.RIGHT
 			app.rules.clear_turns()
 			app.elapsed = 0.0
@@ -694,10 +698,14 @@ func test_lifecycle_hooks_fire_once_on_success_and_both_death_paths() -> void:
 			app.enemy_director.enemy.phase_left = 100.0
 			app.advance(0.001)
 		if boundary != "success":
-			_expect(app.screen == "dying" and not app.context().shop.active, "Both fatal round boundaries retain death animation and never open a shop.")
+			_expect(app.screen == "dying" and not app.context().shop.active,
+				"Fatal boundary %s must retain death animation, got screen=%s shop_active=%s."
+				% [boundary, app.screen, app.context().shop.active])
 		app._finish_timed_round()
 		app.advance(0.001)
-		_expect(registered.calls == ["start:2", "end:2"], "Success, wall death and enemy death each dispatch one matching end hook without duplicate callbacks.")
+		_expect(registered.calls == ["start:2", "end:2"],
+			"Boundary %s dispatched hooks %s instead of one start/end pair."
+			% [boundary, str(registered.calls)])
 		await _dispose(app)
 
 

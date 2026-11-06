@@ -1,7 +1,7 @@
 extends Control
 ## Compact non-interactive HUD. Gameplay owns every charge and timer.
 const Design = preload("res://scripts/ui/arcade_theme.gd")
-const Icons = preload("res://scripts/presentation/active_ability_art.gd")
+const Comic = preload("res://scripts/ui/comic_ui_assets.gd")
 const Rarities = preload("res://scripts/powerups/power_up_rarities.gd")
 var state: Dictionary = {}
 var compact: bool = false
@@ -16,9 +16,7 @@ var _slot_status: Array[Label] = []
 var _slot_rects: Array[Rect2] = []
 var _presented: bool = false
 var _layout_signature: Array = []
-var _slot_styles: Array[StyleBoxFlat] = []
-var _slot_style_keys: Array[Vector3i] = []
-var _panel_style: StyleBoxFlat = Design.box(Color("101e31"),8,Color("345272"))
+var _panel_style: StyleBoxTexture = Comic.stylebox("ui/panels/glass.png")
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -41,13 +39,8 @@ func _ready() -> void:
 	_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_progress.max_value = 1.0
 	_progress.show_percentage = false
-	for entry in [["background", Color("14253b")], ["fill", Color("579eff")]]:
-		var style: StyleBoxFlat = Design.box(entry[1], 2)
-		style.content_margin_left = 0
-		style.content_margin_right = 0
-		style.content_margin_top = 0
-		style.content_margin_bottom = 0
-		_progress.add_theme_stylebox_override(entry[0], style)
+	_progress.add_theme_stylebox_override("background", Comic.stylebox("ui/controls/progress_track.png"))
+	_progress.add_theme_stylebox_override("fill", Comic.stylebox("ui/controls/progress_fill.png"))
 	add_child(_progress)
 	_sprint = Label.new()
 	_sprint.name = "SprintStamina"
@@ -64,8 +57,6 @@ func _ready() -> void:
 	_phoenix.add_theme_color_override("font_color", Color("ffd36a"))
 	add_child(_phoenix)
 	for index in range(7):
-		_slot_styles.append(null)
-		_slot_style_keys.append(Vector3i(-1,-1,-1))
 		var title := Label.new()
 		title.name = "Ability%dName" % (index + 1)
 		var status_label := Label.new()
@@ -164,17 +155,20 @@ func _draw() -> void:
 		_draw_slots()
 		return
 	var at := Vector2(15, 14)
-	draw_colored_polygon(PackedVector2Array([at + Vector2(-5, -5), at + Vector2(5, -5), at + Vector2(4, 2), at + Vector2(0, 6), at + Vector2(-4, 2)]), Color("579eff"))
+	_draw_status_icon("shield", at, 16.0)
 	var fraction: float = 1.0 / 3.0 if int(state.get("burrow_level", 0)) > 0 else 0.5
 	var portal := Vector2(size.x * fraction + 14, 14) if compact else Vector2(15, 37)
-	draw_arc(portal, 5.3, 0.3, TAU, 20, Color("aeb8c7"), 1.3, true)
-	draw_arc(portal, 2.8, 1.0, TAU + 0.5, 16, Color("579eff"), 1.0, true)
+	_draw_status_icon("cooldown", portal, 16.0)
 	if int(state.get("burrow_level", 0)) > 0:
 		var burrow := Vector2(size.x * 2.0 / 3.0 + 14, 14) if compact else Vector2(15, 60)
-		var tint := Color("bd8aff") if bool(state.get("burrow_active", false)) or bool(state.get("burrow_available", false)) else Color("647083")
-		draw_arc(burrow + Vector2(0, 4), 5.5, 0, PI, 14, Color(tint, 0.65), 1.5, true)
-		draw_line(burrow + Vector2(3, -6), burrow + Vector2(-1, 1), tint, 1.8, true)
-		draw_colored_polygon(PackedVector2Array([burrow + Vector2(-4, -1), burrow + Vector2(2, 2), burrow + Vector2(-3, 6), burrow + Vector2(-6, 3)]), tint)
+		_draw_status_icon("cooldown", burrow, 16.0)
+
+
+func _draw_status_icon(identifier: String, center: Vector2, dimension: float) -> void:
+	var texture := Comic.texture("ui/hud/" + identifier + ".png")
+	if texture != null:
+		draw_texture_rect(texture, Rect2(center - Vector2.ONE * dimension * 0.5,
+			Vector2.ONE * dimension), false)
 
 
 func _slot(index: int) -> Dictionary:
@@ -201,10 +195,11 @@ func _layout_slots() -> void:
 		var at := Vector2(6 + (index % columns) * (width + gap), 5 + (index / columns) * (row_height + gap))
 		var rect := Rect2(at, Vector2(width, row_height))
 		_slot_rects.append(rect)
-		_slot_names[index].position = at + Vector2(5, 2)
-		_slot_names[index].size = Vector2(width - 8, 15)
-		_slot_status[index].position = at + Vector2(5, row_height - 17)
-		_slot_status[index].size = Vector2(width - 8, 15)
+		var text_left: float = 5.0 if width < 52.0 else minf(row_height - 2.0, 42.0)
+		_slot_names[index].position = at + Vector2(text_left, 2)
+		_slot_names[index].size = Vector2(maxf(0.0, width - text_left - (30.0 if width >= 52.0 else 28.0)), 15)
+		_slot_status[index].position = at + Vector2(text_left, row_height - 17)
+		_slot_status[index].size = Vector2(maxf(0.0, width - text_left - (30.0 if width >= 52.0 else 28.0)), 15)
 	var top: float = 65.0 if compact else 207.0
 	if compact:
 		_shield.position = Vector2(9, top)
@@ -212,7 +207,7 @@ func _layout_slots() -> void:
 		_burrow.position = Vector2(9, top + 22)
 		_phoenix.position = Vector2(size.x * 0.5, top + 22)
 		for label in [_shield, _portal, _burrow, _phoenix]: label.size = Vector2(size.x * 0.5 - 16, 20)
-		_progress.position = Vector2(10, top + 19)
+		_progress.position = Vector2(10, top + 20)
 		_progress.size = Vector2(size.x * 0.5 - 22, 2)
 	else:
 		for index in range(4):
@@ -220,7 +215,7 @@ func _layout_slots() -> void:
 			label.position = Vector2(9, top + index * 20)
 			label.size = Vector2(size.x - 18, 20)
 			label.add_theme_font_size_override("font_size", 10 if label == _burrow else 11)
-		_progress.position = Vector2(10, top + 18)
+		_progress.position = Vector2(10, top + 80)
 		_progress.size = Vector2(size.x - 22, 2)
 	_burrow.visible = int(state.get("burrow_level", 0)) > 0
 
@@ -244,18 +239,26 @@ func _draw_slots() -> void:
 		var rect: Rect2 = _slot_rects[index]
 		var owned: bool = int(slot.get("level", 0)) > 0
 		var active: bool = bool(slot.get("active", false))
-		var tint: Color = Rarities.COLORS.get(String(slot.get("rarity", "")), Color("647389"))
-		var style_key := Vector3i(1 if active else 0,1 if owned else 0,int(tint.to_rgba32()))
-		if style_key != _slot_style_keys[index]:
-			_slot_style_keys[index] = style_key
-			_slot_styles[index] = Design.box(Color("202846") if active else Color("142337"),5,tint if owned else Color("364355"))
-		draw_style_box(_slot_styles[index], rect)
-		if active: draw_rect(Rect2(rect.position + Vector2(2, 2), Vector2(3, rect.size.y - 4)), Color(tint, 0.8))
-		var center: Vector2 = rect.position + Vector2(rect.size.x - 14, 23 if compact else 21)
-		Icons.draw_icon(self, String(slot.get("id", "")), center, 7.0, tint if owned else Color("58697e"))
-		if not owned and index != 6:
-			draw_arc(center + Vector2(0, -1), 2.6, PI, TAU, 8, Color("b0bbcd"), 1.0, true)
-			draw_rect(Rect2(center + Vector2(-3.5, -1), Vector2(7, 5)), Color("9ca9bd"))
+		var cooling_down: bool = float(slot.get("cooldown", 0.0)) > 0.0
+		draw_style_box(Comic.stylebox("ui/panels/base.png"), rect)
+		var state_image := "slot_active" if active else ("slot_cooldown" if cooling_down else ("slot_selected" if owned else "slot_inactive"))
+		var slot_texture := Comic.texture("ui/hud/" + state_image + ".png")
+		var tile_size := minf(36.0 if not compact else 22.0, rect.size.y - 6.0)
+		if rect.size.x < 52.0:
+			tile_size = minf(tile_size, rect.size.x - 4.0)
+		if slot_texture != null and tile_size > 0.0:
+			var tile := Rect2(rect.position + Vector2(2.0, (rect.size.y - tile_size) * 0.5),
+				Vector2.ONE * tile_size)
+			draw_texture_rect(slot_texture, tile, false)
+		var icon_dimension := minf(18.0, rect.size.y - 8.0)
+		if rect.size.x < 52.0:
+			icon_dimension = minf(icon_dimension, rect.size.x - 5.0)
+		var icon_texture := Comic.powerup_icon(String(slot.get("id", ""))) if owned else null
+		if icon_texture != null and icon_dimension > 0.0:
+			var icon_center := rect.position + Vector2(rect.size.x - icon_dimension * 0.5 - 3.0,
+				rect.size.y * 0.5)
+			draw_texture_rect(icon_texture, Rect2(icon_center - Vector2.ONE * icon_dimension * 0.5,
+				Vector2.ONE * icon_dimension), false)
 
 
 func _short_name(id: String) -> String:

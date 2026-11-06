@@ -2,6 +2,8 @@ class_name SnakeAudioSettingsView
 extends Control
 ## A live settings panel; snapshots update controls without rebuilding a drag.
 
+const Comic = preload("res://scripts/ui/comic_ui_assets.gd")
+
 signal action_requested(action: String)
 
 var sliders: Dictionary = {}
@@ -41,6 +43,8 @@ func _ready() -> void:
 			var mute := CheckButton.new()
 			mute.name = "Audio" + key.capitalize() + "Mute"
 			mute.text = "Stumm"
+			mute.icon = Comic.navigation_icon("mute")
+			mute.add_theme_constant_override("icon_max_width", 24)
 			mute.focus_mode = Control.FOCUS_ALL
 			mute.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 			mute.tooltip_text = ("Musik" if key == "music" else "Soundeffekte") + " unabhängig stummschalten. Die Lautstärke bleibt gespeichert."

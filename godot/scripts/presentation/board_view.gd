@@ -15,6 +15,7 @@ const BurrowArt = preload("res://scripts/presentation/burrow_art.gd")
 const ActiveArt = preload("res://scripts/presentation/active_ability_art.gd")
 const GalacticArt = preload("res://scripts/presentation/galactic_art.gd")
 const Layout = preload("res://scripts/presentation/board_layout.gd")
+const Comic = preload("res://scripts/ui/comic_ui_assets.gd")
 const BOARD_RECT := Layout.BOARD_RECT
 const CELL_SIZE := Layout.CELL_SIZE
 const CORAL := Color("ff7785")
@@ -481,6 +482,7 @@ func _draw() -> void:
 			shown_abilities.shield_grace = 0.0
 		AbilityArt.draw(self, head_positions[0], shown_abilities, _ability_events, _ability_seconds, rhythm)
 		ActiveArt.draw(self, head_positions[0], head_angle(), _new_ability_state, _new_ability_events, _ability_seconds)
+		_draw_comic_powerup_effects()
 		GalacticArt.head(self, head_positions[0], bool(_ability_state.get("cosmic_suction", false)), _apple_flight, _new_ability_events, _ability_seconds, rhythm)
 		if bool(_apple_flight.get("active", false)):
 			var apple: Vector2 = _apple_flight.position
@@ -649,15 +651,35 @@ func _draw_snake() -> void:
 func _draw_apple(center: Vector2, size_factor: float = 1.0, opacity: float = 1.0) -> void:
 	if size_factor <= 0.01:
 		return
-	draw_set_transform(center, -0.13 * (1.0 - size_factor), Vector2.ONE * size_factor)
-	draw_circle(Vector2(0, 3), 8.5, Color(Color("9d334f"), opacity), true, -1.0, true)
-	draw_circle(Vector2(-3, 1), 7.5, Color(CORAL, opacity), true, -1.0, true)
-	draw_circle(Vector2(3, 1), 7.5, Color(Color("f8687d"), opacity), true, -1.0, true)
-	draw_line(Vector2(-5, -3), Vector2(-5, 0), Color(Color("ffcdc9"), opacity), 2.0, true)
-	draw_line(Vector2(0, -6), Vector2(1, -12), Color(Color("c49369"), opacity), 2.0, true)
-	draw_colored_polygon(PackedVector2Array([Vector2(2, -11), Vector2(6, -13), Vector2(11, -11), Vector2(7, -8)]),
-		Color(Color("7de5a2"), opacity))
+	var texture := Comic.scaled_texture("collectibles/apple_red.png", roundi(CELL_SIZE))
+	if texture == null:
+		return
+	var scale_factor := size_factor
+	draw_set_transform(center, -0.13 * (1.0 - size_factor), Vector2.ONE * scale_factor)
+	var half_size := float(texture.get_width()) * 0.5
+	draw_texture_rect(texture, Rect2(-half_size, -half_size, half_size * 2.0, half_size * 2.0),
+		false, Color(1.0, 1.0, 1.0, opacity))
 	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_comic_powerup_effects() -> void:
+	if not animate_effects or _animations_paused:
+		return
+	for event in _new_ability_events:
+		if String(event.get("kind", "")) not in Comic.POWERUP_IDS:
+			continue
+		var age := float(event.get("age", 0.0))
+		if age < 0.0 or age >= 0.5:
+			continue
+		var texture_size := roundi(CELL_SIZE * 2.0)
+		var texture := Comic.resized_texture("effects/powerup_activation/frame_%02d.png" % floori(age * 12.0),
+			Vector2i(texture_size, texture_size))
+		if texture == null:
+			continue
+		var dimensions := Vector2.ONE * texture_size
+		var center := Vector2(event.get("center", Vector2.ZERO))
+		draw_texture_rect(texture, Rect2(center - dimensions * 0.5, dimensions), false,
+			Color(1.0, 1.0, 1.0, 1.0 - age / 0.5))
 
 
 func _emit_sparks(center: Vector2) -> void:

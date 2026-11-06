@@ -134,6 +134,8 @@ func test_overlay_actions_center_in_wide_canvas() -> void:
 func test_button_tweens_are_bounded_and_ui_runs_in_pause() -> void:
 	var menus = await _menu("main")
 	var button: Button = menus.action_buttons["play"]
+	_expect(button.get_theme_color("font_color").is_equal_approx(Design.TEXT),
+		"Primary button labels keep readable contrast on comic selected frames.")
 	var geometry: Rect2 = button.get_rect()
 	for index in range(20):
 		button.mouse_entered.emit()

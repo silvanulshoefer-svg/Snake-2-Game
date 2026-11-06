@@ -20,6 +20,8 @@ const CORAL := Color("ff735f")
 const VIOLET := Color("c78cff")
 const WINDOW_SIZE := Vector2(736, 720)
 const Design = preload("res://scripts/ui/arcade_theme.gd")
+const Comic = preload("res://scripts/ui/comic_ui_assets.gd")
+const EffectLayer = preload("res://scripts/ui/comic_ui_effect_layer.gd")
 const AnimatedButton = preload("res://scripts/ui/arcade_button.gd")
 const Catalog = preload("res://scripts/data/appearance_catalog.gd")
 const Preview = preload("res://scripts/ui/appearance_preview.gd")
@@ -90,6 +92,7 @@ var shop_view: Control
 var ability_hud: Control
 var sandbox_view: Control
 var audio_view: Control
+var _feedback: Control
 var score_feedback: float = 0.0:
 	set(value):
 		score_feedback = value
@@ -103,6 +106,10 @@ func _ready() -> void:
 	_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_content)
 	_content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_feedback = EffectLayer.new()
+	_feedback.name = "ComicUiFeedback"
+	_feedback.z_index = 100
+	add_child(_feedback)
 	_hero_style = _style(Color("122334"), 18, BORDER)
 	show_screen(_screen, _data)
 
@@ -119,6 +126,10 @@ func show_screen(screen: String, data: Dictionary) -> void:
 				break
 	_screen = screen
 	_data = data.duplicate(true)
+	if _feedback != null:
+		_feedback.animations_enabled = bool(_data.get("background_animations", true)) and not _animations_paused
+		if previous_screen != screen:
+			_feedback.clear()
 	if not bool(_data.get("music_sync_effects", true)) or not bool(_data.get("background_animations", true)):
 		_rhythm_pulse = 0.0
 		_rhythm_downbeat = 0.0
@@ -267,7 +278,23 @@ func show_screen(screen: String, data: Dictionary) -> void:
 	_apply_viewport_layout()
 	if previous_screen != screen:
 		_animate_screen_entry()
+		_play_screen_feedback(screen)
 	queue_redraw()
+
+
+func _play_screen_feedback(screen: String) -> void:
+	if not is_instance_valid(_feedback):
+		return
+	var effect := ""
+	match screen:
+		"boss_intro":
+			effect = "boss_warning"
+		"round_complete", "victory":
+			effect = "completion"
+		"game_over":
+			effect = "game_over"
+	if not effect.is_empty():
+		_feedback.play(effect, _canvas_rect.position + _canvas_rect.size * 0.5, Vector2(260, 260))
 
 
 func _process(delta: float) -> void:
@@ -297,9 +324,8 @@ func _draw() -> void:
 	if _screen in ["playing", "boss_intro", "boss_finish", "final_boss_finish", "dying", "pause", "game_over", "round_complete", "victory", "sandbox_death", "sandbox_complete"]:
 		# Detailed environments may extend behind the HUD, but these quiet
 		# backings stay outside the unchanged local gameplay rectangle.
-		var backing: StyleBoxFlat = _style(Color(0.026, 0.045, 0.085, 0.95), 14, BORDER)
 		for rect in _hud_backings:
-			draw_style_box(backing, rect)
+			draw_style_box(Comic.stylebox("ui/hud/metric_panel.png"), rect)
 	if _screen == "main" and _hero_style != null:
 		_draw_hero_card()
 		_draw_hero_snake()
@@ -312,6 +338,7 @@ func _build_theme() -> void:
 	_font = Design.font()
 	_bold_font = Design.font(true)
 	theme = Design.create()
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 
 
 func _animate_screen_entry() -> void:
@@ -337,11 +364,7 @@ func _draw_menu_backdrop() -> void:
 
 
 func _draw_hero_card() -> void:
-	var shadow: StyleBoxFlat = _style(Color("142d3b"), 22, Color("3a6372"))
-	shadow.shadow_color = Color(0.08, 0.25, 0.27, 0.3)
-	shadow.shadow_size = 16
-	shadow.shadow_offset = Vector2(0, 6)
-	draw_style_box(shadow, Rect2(32, 112, 672, 244))
+	draw_style_box(Comic.stylebox("ui/panels/glass.png"), Rect2(32, 112, 672, 244))
 	for index in range(12):
 		var x: float = 390.0 + index * 25.0
 		draw_line(Vector2(x, 124), Vector2(x - 65.0, 344), Color(0.4, 0.9, 0.82, 0.028), 1.0, true)
@@ -356,11 +379,7 @@ func _style(color: Color, radius: int = 5, border: Color = BORDER, border_width:
 func _panel(rect: Rect2, color: Color = PANEL) -> Panel:
 	var panel := Panel.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var box: StyleBoxFlat = _style(color, 18)
-	box.shadow_color = Color(0, 0, 0, 0.28)
-	box.shadow_size = 12
-	box.shadow_offset = Vector2(0, 5)
-	panel.add_theme_stylebox_override("panel", box)
+	panel.add_theme_stylebox_override("panel", Comic.stylebox("ui/panels/base.png"))
 	_content.add_child(panel)
 	_place(panel, rect)
 	return panel
@@ -385,6 +404,19 @@ func _label(parent: Node, text: String, rect: Rect2, font_size: int = 16,
 	parent.add_child(label)
 	_place(label, rect)
 	return label
+
+
+func _icon(parent: Node, identifier: String, rect: Rect2) -> TextureRect:
+	var result := TextureRect.new()
+	result.name = identifier.capitalize() + "Icon"
+	result.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	result.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	result.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	result.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	result.texture = Comic.navigation_icon(identifier)
+	parent.add_child(result)
+	_place(result, rect)
+	return result
 
 
 func _wrapped(text: String, rect: Rect2, color: Color = MUTED, font_size: int = 13) -> Label:
@@ -420,15 +452,15 @@ func _button(parent: Node, identifier: String, text: String, height: float = 52,
 	button.focus_mode = Control.FOCUS_ALL
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.clip_text = true
+	var icon_name := Comic.navigation_for_action(identifier)
+	if not icon_name.is_empty():
+		button.icon = Comic.navigation_icon(icon_name)
+		button.add_theme_constant_override("icon_max_width", 28)
 	if primary:
 		for item in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
-			button.add_theme_color_override(item, Color("082620"))
-		button.add_theme_stylebox_override("normal", _style(MINT, 12, MINT))
-		button.add_theme_stylebox_override("hover", _style(Color("8bf9cc"), 12, Color("d5ffec")))
-		button.add_theme_stylebox_override("pressed", _style(Color("55cda0"), 12, MINT))
-		var focus_style: StyleBoxFlat = _style(Color.TRANSPARENT, 12, Color("d5ffec"), 2)
-		focus_style.draw_center = false
-		button.add_theme_stylebox_override("focus", focus_style)
+			button.add_theme_color_override(item, Design.TEXT)
+		button.add_theme_stylebox_override("normal",
+			Comic.button_style("selected", height <= 48.0))
 	parent.add_child(button)
 	action_buttons[identifier] = button
 	button.pressed.connect(func() -> void: action_requested.emit(identifier))
@@ -448,12 +480,9 @@ func _build_brand() -> void:
 func _draw_brand_icon() -> void:
 	if _screen not in ["main", "settings", "graphics", "audio", "skins", "highscores", "modes"]:
 		return
-	draw_style_box(_style(Color("183a37"), 10, Color("183a37"), 0), Rect2(32, 27, 34, 34))
-	var points := PackedVector2Array([Vector2(41, 38), Vector2(55, 38), Vector2(55, 50), Vector2(43, 50)])
-	draw_polyline(points, MINT, 6.0, true)
-	draw_circle(points[0], 3.0, MINT, true, -1.0, true)
-	draw_circle(points[-1], 3.0, MINT, true, -1.0, true)
-	draw_circle(Vector2(42, 49), 1.0, NAVY, true, -1.0, true)
+	var texture := Comic.navigation_icon("classic")
+	if texture != null:
+		draw_texture_rect(texture, Rect2(32, 27, 34, 34), false)
 
 
 func _main_menu() -> void:
@@ -558,8 +587,8 @@ func _hud() -> void:
 		if boss:
 			_build_boss_hud()
 	else:
-		_hud_metric("PUNKTE", str(int(_data.get("score", 0))), MINT, "ScoreValue")
-		_hud_metric("REKORD", _record_text(), CYAN, "RecordValue")
+		_hud_metric("PUNKTE", str(int(_data.get("score", 0))), MINT, "ScoreValue", "score", "ScoreIcon")
+		_hud_metric("REKORD", _record_text(), CYAN, "RecordValue", "highscore", "RecordIcon")
 		_hud_metric("TEMPO", _difficulty_label(), TEXT, "DifficultyValue")
 		_score_label = _hud_metrics[0].get_meta("value") as Label
 		_apply_score_feedback()
@@ -575,23 +604,13 @@ func _build_boss_hud() -> void:
 	_boss_progress.step = 0.0001
 	_boss_progress.show_percentage = false
 	_boss_progress.tooltip_text = "Verbleibende Überlebenszeit – der Boss hat keine Lebenspunkte."
-	_boss_progress.add_theme_stylebox_override("background", _boss_meter_style(Color("0a1220")))
-	_boss_progress.add_theme_stylebox_override("fill", _boss_meter_style(CORAL))
+	_boss_progress.add_theme_stylebox_override("background", Comic.stylebox("ui/controls/progress_track.png"))
+	_boss_progress.add_theme_stylebox_override("fill", Comic.stylebox("ui/controls/progress_fill.png"))
 	_hud_root.add_child(_boss_progress)
 	_boss_survival_caption = _label(_hud_root, "ÜBERLEBEN", Rect2(), 10, MUTED, true)
 	_boss_phase_label = _label(_hud_root, "", Rect2(), 12, CYAN, true)
 	_boss_phase_label.name = "BossPhaseValue"
 	update_round_hud({})
-
-func _boss_meter_style(color: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = color
-	style.set_corner_radius_all(4)
-	style.content_margin_left = 0
-	style.content_margin_right = 0
-	style.content_margin_top = 0
-	style.content_margin_bottom = 0
-	return style
 
 func _boss_intro_menu() -> void:
 	_panel(Rect2(72, 208, 592, 292), Color("152239"))
@@ -606,8 +625,8 @@ func _boss_intro_menu() -> void:
 	_boss_intro_bar.step = 0.0001
 	_boss_intro_bar.show_percentage = false
 	_boss_intro_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_boss_intro_bar.add_theme_stylebox_override("background", _boss_meter_style(Color("0a1220")))
-	_boss_intro_bar.add_theme_stylebox_override("fill", _boss_meter_style(CYAN))
+	_boss_intro_bar.add_theme_stylebox_override("background", Comic.stylebox("ui/controls/progress_track.png"))
+	_boss_intro_bar.add_theme_stylebox_override("fill", Comic.stylebox("ui/controls/progress_fill.png"))
 	_content.add_child(_boss_intro_bar)
 	_place(_boss_intro_bar, Rect2(120, 380, 496, 8))
 	var actions: VBoxContainer = _vbox(Rect2(120, 414, 496, 54))
@@ -623,25 +642,38 @@ func _hud_metric(heading: String, value: String, color: Color, identifier: Strin
 		icon_kind: String = "", icon_name: String = "") -> Label:
 	var panel := Panel.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_theme_stylebox_override("panel", _style(Color("15233b"), 11, Color("334861")))
+	panel.add_theme_stylebox_override("panel", Comic.stylebox("ui/hud/metric_panel.png"))
 	_hud_root.add_child(panel)
 	_hud_metrics.append(panel)
-	var caption: Label = _label(panel, heading, Rect2(12, 7, 150, 18), 10, MUTED, true)
-	var number: Label = _label(panel, value, Rect2(12, 27, 150, 31), 22, color, true)
+	var has_icon := not icon_kind.is_empty()
+	var text_left := 40.0 if has_icon else 12.0
+	var caption: Label = _label(panel, heading, Rect2(text_left, 7, 150.0 - text_left, 18), 10, MUTED, true)
+	var number: Label = _label(panel, value, Rect2(text_left, 27, 150.0 - text_left, 31), 22, color, true)
 	number.name = identifier
 	number.clip_text = true
 	number.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	caption.clip_text = true
 	panel.set_meta("heading", caption)
 	panel.set_meta("value", number)
-	panel.set_meta("icon", not icon_kind.is_empty())
-	if not icon_kind.is_empty():
-		var icon = AppleIcon.new()
+	panel.set_meta("icon", has_icon)
+	if has_icon:
+		var icon: Control
+		if icon_kind in ["apple", "currency"]:
+			icon = AppleIcon.new()
+			icon.kind = icon_kind
+		else:
+			var icon_path := "ui/hud/" + icon_kind + ".png"
+			var icon_texture := Comic.texture(icon_path)
+			var texture_icon := TextureRect.new()
+			texture_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			texture_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			texture_icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			texture_icon.texture = icon_texture
+			icon = texture_icon
 		icon.name = icon_name
-		icon.kind = icon_kind
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		panel.add_child(icon)
-		_place(icon, Rect2(12, 31, 22, 22))
+		_place(icon, Rect2(12, 22, 22, 22))
 	return number
 
 
@@ -655,8 +687,8 @@ func _is_sandbox() -> bool:
 
 func _round_hud() -> void:
 	for entry in [
-		["round", "RUNDE", CYAN, "RoundNumberValue", "", ""],
-		["time", "ZEIT", TEXT, "RoundTimeValue", "", ""],
+		["round", "RUNDE", CYAN, "RoundNumberValue", "round", "RoundNumberIcon"],
+		["time", "ZEIT", TEXT, "RoundTimeValue", "timer", "RoundTimeIcon"],
 		["apples", "RUNDENÄPFEL", MINT, "RoundApplesValue", "apple", "RoundApplesIcon"],
 		["balance", "APFELGUTHABEN", MINT, "AppleBalanceValue", "currency", "AppleBalanceIcon"],
 	]:
@@ -819,6 +851,8 @@ func pulse_score() -> void:
 
 func set_animations_paused(paused: bool) -> void:
 	_animations_paused = paused
+	if is_instance_valid(_feedback):
+		_feedback.animations_enabled = not paused and bool(_data.get("background_animations", true))
 	if _boss_phase_tween != null and _boss_phase_tween.is_valid():
 		if paused:
 			_boss_phase_tween.pause()
@@ -847,6 +881,7 @@ func _apply_score_feedback() -> void:
 
 func _pause_menu() -> void:
 	_panel(Rect2(104, 154, 528, 436))
+	_icon(_content, "pause", Rect2(348, 177, 24, 24))
 	_label(_content, "SPIELPAUSE", Rect2(140, 178, 456, 20), 11, CYAN, true, HORIZONTAL_ALIGNMENT_CENTER)
 	_label(_content, "Kurz durchatmen.", Rect2(120, 209, 496, 50), 36, TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
 	var summary: String = "Runde %d / %d   ·   Zeit %s" % [int(_data.get("round_number", 1)),
@@ -1217,12 +1252,16 @@ func _settings_menu() -> void:
 	var enabled: bool = bool(_data.get("background_animations", true))
 	var animation_button: Button = _button(animation_row, "background_animations",
 		"Hintergrundanimationen: " + ("Ein" if enabled else "Aus"), 34)
+	animation_button.icon = Comic.texture("ui/controls/toggle_on.png" if enabled else "ui/controls/toggle_off.png")
+	animation_button.add_theme_constant_override("icon_max_width", 28)
 	animation_button.add_theme_font_size_override("font_size", 13)
 	animation_button.tooltip_text = "Nur die dekorative Umgebung wird bewegt. Diese Einstellung wird gespeichert."
 	_selection_style(animation_button, enabled)
 	var skin_effects: bool = bool(_data.get("skin_effects", true))
 	var effects_button: Button = _button(animation_row, "skin_effects",
 		"Skin-Effekte: " + ("Ein" if skin_effects else "Aus"), 34)
+	effects_button.icon = Comic.texture("ui/controls/toggle_on.png" if skin_effects else "ui/controls/toggle_off.png")
+	effects_button.add_theme_constant_override("icon_max_width", 28)
 	effects_button.add_theme_font_size_override("font_size", 13)
 	effects_button.tooltip_text = "Dezente Skin-Akzente. Konturen und Muster bleiben auch ohne Effekte sichtbar."
 	_selection_style(effects_button, skin_effects)
@@ -1297,9 +1336,13 @@ func _graphics_menu() -> void:
 	_place(sync, Rect2(32, 511, 672, 44))
 	for value in [true, false]:
 		var button: Button = _button(sync, "vsync:" + ("on" if value else "off"), "VSync " + ("Ein" if value else "Aus"), 44)
+		button.icon = Comic.texture("ui/controls/toggle_on.png" if value else "ui/controls/toggle_off.png")
+		button.add_theme_constant_override("icon_max_width", 28)
 		_selection_style(button, enabled == value)
 	var rhythm_enabled: bool = bool(_data.get("music_sync_effects", true))
 	var rhythm_button: Button = _button(sync, "music_sync_effects", "Musiksynchronisierte Effekte · " + ("Ein" if rhythm_enabled else "Aus"), 44)
+	rhythm_button.icon = Comic.texture("ui/controls/toggle_on.png" if rhythm_enabled else "ui/controls/toggle_off.png")
+	rhythm_button.add_theme_constant_override("icon_max_width", 28)
 	rhythm_button.size_flags_stretch_ratio = 2.0
 	rhythm_button.add_theme_font_size_override("font_size", 13)
 	rhythm_button.tooltip_text = "Dezente Musikimpulse in Feuer, Licht und Effekten. Beeinflusst weder Spieltempo noch Kollisionen."
@@ -1374,6 +1417,27 @@ func _color_controls() -> void:
 		var item: Dictionary = Catalog.COLOR_PRESETS[identifier]
 		var button: Button = _button(swatches, "color:" + identifier, "", 38)
 		button.tooltip_text = str(item["label"]) + " · #" + Color(item["color"]).to_html(false).to_upper()
+		button.text = ""
+		for state in ["normal", "hover", "pressed"]:
+			button.add_theme_stylebox_override(state, Comic.stylebox("ui/controls/color_swatch_frame.png"))
+		var color_fill := ColorRect.new()
+		color_fill.name = "SwatchColor"
+		color_fill.color = item["color"]
+		color_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(color_fill)
+		_place(color_fill, Rect2(5, 5, 28, 28))
+		var frame := TextureRect.new()
+		frame.name = "SwatchFrame"
+		frame.texture = Comic.texture("ui/controls/color_swatch_frame.png")
+		frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		frame.stretch_mode = TextureRect.STRETCH_SCALE
+		frame.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(frame)
+		_place(frame, Rect2(Vector2.ZERO, Vector2(38, 38)))
+		var check := _label(button, "", Rect2(3, 2, 32, 34), 22, Color.WHITE, true,
+			HORIZONTAL_ALIGNMENT_CENTER)
+		check.name = "SwatchSelected"
 		_color_swatches[identifier] = button
 	color_picker = ColorPickerButton.new()
 	color_picker.name = "FreeColorPicker"
@@ -1391,7 +1455,7 @@ func _color_controls() -> void:
 		15, Color.WHITE, true, HORIZONTAL_ALIGNMENT_CENTER)
 	# An opaque popup separates the native RGB/HSV controls from menu content.
 	var popup_theme := theme.duplicate() as Theme
-	popup_theme.set_stylebox("panel", "PopupPanel", _style(PANEL, 14, BORDER))
+	popup_theme.set_stylebox("panel", "PopupPanel", Comic.stylebox("ui/panels/base.png"))
 	color_picker.get_popup().theme = popup_theme
 	_focus_controls.append(color_picker)
 	color_picker.color_changed.connect(_on_color_changed)
@@ -1425,12 +1489,10 @@ func set_preview_color(color: Color) -> void:
 		var button: Button = _color_swatches[identifier]
 		var swatch: Color = Catalog.COLOR_PRESETS[identifier]["color"]
 		var active: bool = swatch.is_equal_approx(opaque)
-		button.text = "✓" if active else ""
-		for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
-			button.add_theme_color_override(state, NAVY if swatch.get_luminance() > 0.42 else Color.WHITE)
-		button.add_theme_stylebox_override("normal", _style(swatch, 10, Color.WHITE if active else BORDER, 2 if active else 1))
-		button.add_theme_stylebox_override("hover", _style(swatch.lightened(0.1), 10, Color.WHITE, 2))
-		button.add_theme_stylebox_override("pressed", _style(swatch.darkened(0.08), 10, Color.WHITE, 2))
+		(button.get_node("SwatchColor") as ColorRect).color = swatch
+		var check := button.get_node("SwatchSelected") as Label
+		check.text = "✓" if active else ""
+		check.add_theme_color_override("font_color", NAVY if swatch.get_luminance() > 0.42 else Color.WHITE)
 	for preview in _preview_controls:
 		if is_instance_valid(preview):
 			preview.snake_color = opaque
@@ -1454,15 +1516,16 @@ func _on_color_committed() -> void:
 
 func _settings_heading(title: String, selected: String, y: float) -> void:
 	_label(_content, title, Rect2(34, y, 330, 20), 11, MUTED, true)
+	if title.contains("HINTERGRUND"):
+		_icon(_content, "worlds", Rect2(340, y + 1, 18, 18))
+	elif title.contains("SKIN"):
+		_icon(_content, "skins", Rect2(340, y + 1, 18, 18))
 	_label(_content, "Aktuell: " + selected, Rect2(364, y, 338, 20), 13, MINT, false, HORIZONTAL_ALIGNMENT_RIGHT)
 
 
 func _selection_style(button: Button, active: bool) -> void:
 	if button.has_method("set_selected"):
 		button.set_selected(active)
-	if active:
-		button.add_theme_stylebox_override("normal", _style(Color("18303a"), 12, MINT, 2))
-		button.add_theme_stylebox_override("hover", _style(Color("21404a"), 12, Color("b9ffe1"), 2))
 
 
 func _appearance_row(kind: String, identifiers: Array, skin_id: String, background_id: String, y: float) -> void:

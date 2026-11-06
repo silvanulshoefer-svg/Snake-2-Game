@@ -3,6 +3,7 @@ extends RefCounted
 
 const Menus = preload("res://scripts/ui/snake_menus.gd")
 const Card = preload("res://scripts/ui/power_up_shop_card.gd")
+const Design = preload("res://scripts/ui/arcade_theme.gd")
 var _tree: SceneTree
 var _failures: Array[String] = []
 var _case: String = ""
@@ -17,7 +18,7 @@ func run(tree: SceneTree) -> Dictionary:
 		"test_refresh_preserves_controls_and_reveal", "test_snapshot_is_detached", "test_owned_levels_and_charges",
 		"test_five_rarities_have_distinct_visual_styles", "test_responsive_shop_controls_fit_canvas",
 		"test_cards_do_not_overlap_and_descriptions_stay_clear", "test_hover_animation_is_bounded",
-		"test_galactic_particles_do_not_spawn_nodes", "test_close_is_single_and_disables_controls",
+		"test_comic_card_feedback_does_not_spawn_nodes", "test_close_is_single_and_disables_controls",
 		"test_close_before_deferred_default_focus",
 		"test_leaving_shop_removes_overlay", "test_boss_finish_has_hud_without_round_actions"]:
 		_case = name
@@ -77,6 +78,8 @@ func test_empty_pool_has_three_honest_slots() -> void:
 func test_shop_has_only_fixed_actions() -> void:
 	var menus = await _menu(true)
 	_expect(menus.action_buttons.size() == 4, "Exactly three purchase slots and one next-round action.")
+	_expect(menus.shop_view.next_button.get_theme_color("font_color").is_equal_approx(Design.TEXT),
+		"Next-round action retains readable text contrast on its comic selected frame.")
 	for key in menus.action_buttons:
 		_expect(key == "next_round" or key.begins_with("shop_buy:41:"), "No reroll or unrelated game action: " + key)
 	await _dispose(menus)
@@ -132,7 +135,12 @@ func test_refresh_preserves_controls_and_reveal() -> void:
 	_expect(menus.action_buttons["next_round"].get_instance_id() == button_id, "Wallet refresh reuses the next button.")
 	for index in range(3):
 		_expect(menus.shop_view.cards[index].get_instance_id() == card_ids[index], "Wallet refresh keeps every offer card instance.")
-		_expect(is_equal_approx(menus.shop_view.cards[index]._reveal, 1.0), "A purchase cannot replay a rarity appearance animation.")
+		if index == 0:
+			_expect(menus.shop_view.cards[index]._effect == "purchase",
+				"A purchase uses its comic feedback without replaying the rarity glint.")
+		else:
+			_expect(menus.shop_view.cards[index]._effect != "rarity_glint",
+				"A wallet refresh does not replay the comic rarity glint.")
 	_expect(menus.action_buttons["next_round"].has_focus(), "Buying a focused offer moves focus to the available next action.")
 	await _dispose(menus)
 
@@ -211,19 +219,22 @@ func test_hover_animation_is_bounded() -> void:
 		card.mouse_exited.emit()
 	await _tree.create_timer(0.22).timeout
 	_expect(card.get_rect() == rect, "Card hover never shifts the native click geometry.")
-	_expect(is_zero_approx(card._hover), "Rapid hover ends at the latest state without accumulated lag.")
+	_expect(card.self_modulate.is_equal_approx(Color.WHITE),
+		"Rapid hover ends at the latest state without accumulated lag.")
 	_expect(card._hover_tween == null or not card._hover_tween.is_running(), "Only a bounded hover tween remains.")
 	await _dispose(menus)
 
 
-func test_galactic_particles_do_not_spawn_nodes() -> void:
+func test_comic_card_feedback_does_not_spawn_nodes() -> void:
 	var menus = await _menu(true)
 	var card = menus.shop_view.cards[2]
 	var count: int = card.get_child_count()
 	for index in range(2400):
 		card._process(1.0 / 144.0)
-	_expect(card.get_child_count() == count, "Cosmic effects use a fixed draw budget without spawned particle nodes.")
-	_expect(card._clock >= 0.0 and card._clock < 120.0, "Cosmic animation time is bounded.")
+	_expect(card.get_child_count() == count, "Comic feedback uses a bounded draw layer without spawned nodes.")
+	_expect(card._effect_age >= 0.0 and card._effect_age <= 0.5,
+		"One-shot comic effect time stays within its six-frame lifetime.")
+	_expect(card._effect.is_empty(), "Comic card feedback retires after one pass.")
 	await _dispose(menus)
 
 

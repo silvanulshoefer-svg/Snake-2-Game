@@ -1,0 +1,318 @@
+{
+  "tool": "built-in image_gen",
+  "sources": [
+    {
+      "id": "collectibles/apple_gold",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-98e27f29-2fd8-4816-854e-63d565ee273f.png",
+      "prompt": "Use case: stylized-concept. Production 2D COMIC POWER-UP ICON. One standalone cohesive motif occupying a square canvas. Crisp thick midnight-purple exterior ink contour, exactly 2-3 flat cel-shadow groups, restrained white highlight, rich harmonious colors, hand-drawn but clean, readable at54x54. Not detailed illustration, not 3D, not flat stock symbol. Purple/cyan visual identity with subject colors. TRUE TRANSPARENT background. NO CARD FRAME, NO BADGE, NO PLAQUE, NO ORNAMENTAL BORDER, NO DECORATIVE METAL RING, NO LANDSCAPE, NO CAST SHADOW, NO LABEL OR TEXT OR NUMBER. Any ring must be part of actual ability motif only. Keep 6% margin. Use reference only for ink and shading. Do not copy shield shape. One magical golden apple viewed STRICTLY DIRECTLY ABOVE, lobed rounded golden silhouette, central short bronze stem and one small golden-green leaf lying flat. Crisp purple-black outline, three bold gold cel shade areas, upper-left white glint. No sparks extending beyond silhouette, no ground shadow, no perspective, no frame. Readable at28px."
+    },
+    {
+      "id": "collectibles/apple_red",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-7b7c5a6f-296b-42fd-9bf8-f7eea4e81222.png",
+      "prompt": "Use case: stylized-concept. Production 2D COMIC POWER-UP ICON. One standalone cohesive motif occupying a square canvas. Crisp thick midnight-purple exterior ink contour, exactly 2-3 flat cel-shadow groups, restrained white highlight, rich harmonious colors, hand-drawn but clean, readable at54x54. Not detailed illustration, not 3D, not flat stock symbol. Purple/cyan visual identity with subject colors. TRUE TRANSPARENT background. NO CARD FRAME, NO BADGE, NO PLAQUE, NO ORNAMENTAL BORDER, NO DECORATIVE METAL RING, NO LANDSCAPE, NO CAST SHADOW, NO LABEL OR TEXT OR NUMBER. Any ring must be part of actual ability motif only. Keep 6% margin. Use reference only for ink and shading. Do not copy shield shape. One ripe red apple viewed STRICTLY DIRECTLY ABOVE, lobed rounded red silhouette, central short stem and single green leaf lying flat. Crisp purple-black outline, three bold cel shade areas, upper-left white glint. No ground shadow, no perspective, no frame. Readable at28px."
+    },
+    {
+      "id": "effects/rarity_glint",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-72727675-9401-4ce7-a96d-62c47ef113b8.png",
+      "prompt": "Use case: stylized-concept. A clean comic UI feedback ANIMATION spritesheet, TRUE TRANSPARENT background. Exactly SIX centered frames in THREE equal columns and TWO equal rows, 3:2 canvas, no labels/numbers/grid lines. Equal square cells with large transparent gutters. Crisp dark purple ink outlines and 2-3 cel shade levels, cyan/violet/gold palette matching reference ONLY for style. No shield shape or architecture. Actual evolving hand-drawn keyframes. All painted motifs fully contained within each cell. A restrained narrow white-cyan diagonal specular glint stripe with two tiny gold sparkles travels from left to right across an otherwise transparent square. No card outline, no disk or surrounding ring. First frame glint left, frames two to four cross center, frames five and six fade at right. Keep all effects inside each square cell, no clipped tips.",
+      "columns": 3,
+      "rows": 2
+    },
+    {
+      "id": "effects/reroll",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-97b55cdc-8c37-41d4-b09d-7e04f2aa70ce.png",
+      "prompt": "Use case: stylized-concept. A clean comic UI feedback ANIMATION spritesheet, TRUE TRANSPARENT background. Exactly SIX centered frames in THREE equal columns and TWO equal rows, 3:2 canvas, no labels/numbers/grid lines. Equal square cells with large transparent gutters. Crisp dark purple ink outlines and 2-3 cel shade levels, cyan/violet/gold palette matching reference ONLY for style. No shield shape or architecture. Actual evolving hand-drawn keyframes. All painted motifs fully contained within each cell. Two cyan curved reroll arrows sweep clockwise, leaving a short violet energy ribbon. No dice, no letters, no enclosing badge. Sequence develops from two small arrow sparks, forms a clear circular arrow pair, bright peak, then arcs fragment and fade.",
+      "columns": 3,
+      "rows": 2
+    },
+    {
+      "id": "icons/navigation/audio",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-f63417ca-1588-4d30-ab6a-0cbb15806abc.png",
+      "prompt": "Use case: stylized-concept. One production 2D hand-drawn comic UI asset, isolated on true transparent background. Match provided game reference ONLY for violet/navy palette, cyan highlights, dark crisp ink contours and 2-3 cel-shading steps. Restrained thin bevels, clean silhouette, not overdecorated, no architecture or environment copied. Orthographic frontal UI. Ample small safety padding. No text, numerals, letters, watermark, label, mockup or presentation sheet. One small comic speaker with purple casing and two cyan sound-wave strokes, clean bold silhouette, 2-3 shades, no backing badge or ring."
+    },
+    {
+      "id": "icons/navigation/classic",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-e4a1f739-f586-4372-bb85-e9bbbe88a762.png",
+      "prompt": "Use case: stylized-concept. Production 2D COMIC POWER-UP ICON. One standalone cohesive motif occupying a square canvas. Crisp thick midnight-purple exterior ink contour, exactly 2-3 flat cel-shadow groups, restrained white highlight, rich harmonious colors, hand-drawn but clean, readable at54x54. Not detailed illustration, not 3D, not flat stock symbol. Purple/cyan visual identity with subject colors. TRUE TRANSPARENT background. NO CARD FRAME, NO BADGE, NO PLAQUE, NO ORNAMENTAL BORDER, NO DECORATIVE METAL RING, NO LANDSCAPE, NO CAST SHADOW, NO LABEL OR TEXT OR NUMBER. Any ring must be part of actual ability motif only. Keep 6% margin. Use reference only for ink and shading. Do not copy shield shape. One small clean green comic snake curled in simple S shape viewed directly overhead, facing upward, only two small side eyes and clear tapering tail. No board, label or backing plate."
+    },
+    {
+      "id": "icons/navigation/home",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-9e41b3e4-fd6b-439c-a87d-80aa2fb6e95e.png",
+      "prompt": "Use case: stylized-concept. Production 2D COMIC POWER-UP ICON. One standalone cohesive motif occupying a square canvas. Crisp thick midnight-purple exterior ink contour, exactly 2-3 flat cel-shadow groups, restrained white highlight, rich harmonious colors, hand-drawn but clean, readable at54x54. Not detailed illustration, not 3D, not flat stock symbol. Purple/cyan visual identity with subject colors. TRUE TRANSPARENT background. NO CARD FRAME, NO BADGE, NO PLAQUE, NO ORNAMENTAL BORDER, NO DECORATIVE METAL RING, NO LANDSCAPE, NO CAST SHADOW, NO LABEL OR TEXT OR NUMBER. Any ring must be part of actual ability motif only. Keep 6% margin. Use reference only for ink and shading. Do not copy shield shape. One comic home/main-menu emblem: a small violet house silhouette with chunky cyan roof edge and one doorway, hand-inked three cel shades, no surrounding disk or badge."
+    },
+    {
+      "id": "icons/navigation/mute",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-477c63cb-746a-4b04-a105-3973abf7820c.png",
+      "prompt": "Use case: stylized-concept. One production 2D hand-drawn comic UI asset, isolated on true transparent background. Match provided game reference ONLY for violet/navy palette, cyan highlights, dark crisp ink contours and 2-3 cel-shading steps. Restrained thin bevels, clean silhouette, not overdecorated, no architecture or environment copied. Orthographic frontal UI. Ample small safety padding. No text, numerals, letters, watermark, label, mockup or presentation sheet. One small comic speaker with purple casing and vivid magenta diagonal mute slash, clean bold silhouette, 2-3 shades, no backing badge or ring."
+    },
+    {
+      "id": "icons/navigation/roguelike",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-15187934-d0c0-4310-a618-3d0e71016053.png",
+      "prompt": "Use case: stylized-concept. Production 2D COMIC POWER-UP ICON. One standalone cohesive motif occupying a square canvas. Crisp thick midnight-purple exterior ink contour, exactly 2-3 flat cel-shadow groups, restrained white highlight, rich harmonious colors, hand-drawn but clean, readable at54x54. Not detailed illustration, not 3D, not flat stock symbol. Purple/cyan visual identity with subject colors. TRUE TRANSPARENT background. NO CARD FRAME, NO BADGE, NO PLAQUE, NO ORNAMENTAL BORDER, NO DECORATIVE METAL RING, NO LANDSCAPE, NO CAST SHADOW, NO LABEL OR TEXT OR NUMBER. Any ring must be part of actual ability motif only. Keep 6% margin. Use reference only for ink and shading. Do not copy shield shape. One small violet comic compass needle over a golden four-point exploration star, two cyan gleams, no circular backing plate and no skull."
+    },
+    {
+      "id": "icons/navigation/sandbox",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-31f72230-6165-4020-a6af-83a4f41034e1.png",
+      "prompt": "Use case: stylized-concept. Production 2D COMIC POWER-UP ICON. One standalone cohesive motif occupying a square canvas. Crisp thick midnight-purple exterior ink contour, exactly 2-3 flat cel-shadow groups, restrained white highlight, rich harmonious colors, hand-drawn but clean, readable at54x54. Not detailed illustration, not 3D, not flat stock symbol. Purple/cyan visual identity with subject colors. TRUE TRANSPARENT background. NO CARD FRAME, NO BADGE, NO PLAQUE, NO ORNAMENTAL BORDER, NO DECORATIVE METAL RING, NO LANDSCAPE, NO CAST SHADOW, NO LABEL OR TEXT OR NUMBER. Any ring must be part of actual ability motif only. Keep 6% margin. Use reference only for ink and shading. Do not copy shield shape. One small comic editing tool: a short purple stylus crossing two tiny cyan construction tiles, warm gold tip, bold silhouette, no letters or backing plate."
+    },
+    {
+      "id": "icons/navigation/worlds",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-40b1a9d7-e9fa-4daf-8215-f4c6237e9e12.png",
+      "prompt": "Use case: stylized-concept. Production 2D COMIC POWER-UP ICON. One standalone cohesive motif occupying a square canvas. Crisp thick midnight-purple exterior ink contour, exactly 2-3 flat cel-shadow groups, restrained white highlight, rich harmonious colors, hand-drawn but clean, readable at54x54. Not detailed illustration, not 3D, not flat stock symbol. Purple/cyan visual identity with subject colors. TRUE TRANSPARENT background. NO CARD FRAME, NO BADGE, NO PLAQUE, NO ORNAMENTAL BORDER, NO DECORATIVE METAL RING, NO LANDSCAPE, NO CAST SHADOW, NO LABEL OR TEXT OR NUMBER. Any ring must be part of actual ability motif only. Keep 6% margin. Use reference only for ink and shading. Do not copy shield shape. One small comic globe emblem, round violet-blue planet with three bold cyan land shapes and a tiny gold glint, no grid marks, no backing badge."
+    },
+    {
+      "id": "icons/powerups/apple_breeder",
+      "name": "Apfelzüchter",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-7f2f0b5c-d27f-4e73-8cd4-c246309e4938.png",
+      "prompt": "Use case: stylized-concept. Production 2D COMIC POWER-UP ICON. One standalone cohesive motif occupying a square canvas. Crisp thick midnight-purple exterior ink contour, exactly 2-3 flat cel-shadow groups, restrained white highlight, rich harmonious colors, hand-drawn but clean, readable at54x54. Not detailed illustration, not 3D, not flat stock symbol. Purple/cyan visual identity with subject colors. TRUE TRANSPARENT background. NO CARD FRAME, NO BADGE, NO PLAQUE, NO ORNAMENTAL BORDER, NO DECORATIVE METAL RING, NO LANDSCAPE, NO CAST SHADOW, NO LABEL OR TEXT OR NUMBER. Any ring must be part of actual ability motif only. Keep 6% margin. Reference is ink/shading style ONLY; do not copy shield shape or hexagons. NEW subject: A single bright red apple growing from a fresh small green sprout with two leaves, one smaller apple bud beside it, bold simple silhouette, no pot or badge."
+    },
+    {
+      "id": "icons/powerups/apple_magnet",
+      "name": "Apfelmagnet",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-26b03665-0438-41d9-8443-5f2ee08c599e.png",
+      "prompt": "Use case: stylized-concept. Production 2D COMIC POWER-UP ICON. One standalone cohesive motif occupying a square canvas. Crisp thick midnight-purple exterior ink contour, exactly 2-3 flat cel-shadow groups, restrained white highlight, rich harmonious colors, hand-drawn but clean, readable at54x54. Not detailed illustration, not 3D, not flat stock symbol. Purple/cyan visual identity with subject colors. TRUE TRANSPARENT background. NO CARD FRAME, NO BADGE, NO PLAQUE, NO ORNAMENTAL BORDER, NO DECORATIVE METAL RING, NO LANDSCAPE, NO CAST SHADOW, NO LABEL OR TEXT OR NUMBER. Any ring must be part of actual ability motif only. Keep 6% margin. Reference image is ink/shading style ONLY. Do not copy its shield silhouette or hexagon texture. NEW subject: A bold purple horseshoe magnet pulling one small red apple with two cyan attraction arcs. No badge."
+    },
+    {
+      "id": "icons/powerups/black_hole",
+      "name": "Schwarzes Loch",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-508aff63-0a1a-4527-923b-c6c41ecb7a5a.png",
+      "prompt": "Use case: stylized-concept. Production 2D COMIC POWER-UP ICON. One standalone cohesive motif occupying a square canvas. Crisp thick midnight-purple exterior ink contour, exactly 2-3 flat cel-shadow groups, restrained white highlight, rich harmonious colors, hand-drawn but clean, readable at54x54. Not detailed illustration, not 3D, not flat stock symbol. Purple/cyan visual identity with subject colors. TRUE TRANSPARENT background. NO CARD FRAME, NO BADGE, NO PLAQUE, NO ORNAMENTAL BORDER, NO DECORATIVE METAL RING, NO LANDSCAPE, NO CAST SHADOW, NO LABEL OR TEXT OR NUMBER. Any ring must be part of actual ability motif only. Keep 6% margin. Reference is ink/shading style ONLY; do not copy shield shape or hexagons. NEW subject: One dark black hole with thick luminous golden-cyan accretion disk and two violet gravitational swirl arms. A few small cosmic gleams, clear dark central hole, no mechanical casing or border."
+    },
+    {
+      "id": "icons/powerups/burrow",
+      "name": "Graben",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-e9913155-e6a6-4d0f-9c6d-d0d51a93d4b1.png",
+      "prompt": "Use case: stylized-concept. Production 2D COMIC POWER-UP ICON. One standalone cohesive motif occupying a square canvas. Crisp thick midnight-purple exterior ink contour, exactly 2-3 flat cel-shadow groups, restrained white highlight, rich harmonious colors, hand-drawn but clean, readable at54x54. Not detailed illustration, not 3D, not flat stock symbol. Purple/cyan visual identity with subject colors. TRUE TRANSPARENT background. NO CARD FRAME, NO BADGE, NO PLAQUE, NO ORNAMENTAL BORDER, NO DECORATIVE METAL RING, NO LANDSCAPE, NO CAST SHADOW, NO LABEL OR TEXT OR NUMBER. Any ring must be part of actual ability motif only. Keep 6% margin. Reference image is ink/shading style ONLY. Do not copy its shield silhouette or hexagon texture. NEW subject: A curved tunnel cut through a small brown soil clod, with cyan drilling streak emerging and two loose pebbles. Symbolic overhead burrow trail, no giant claw or robot."
+    },
+    {
+      "id": "icons/powerups/cosmic_suction",
+      "name": "Kosmischer Sog",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-b137802c-5cbd-42cf-ac5f-306481812174.png",
+      "prompt": "Use case: stylized-concept. Production 2D COMIC POWER-UP ICON. One standalone cohesive motif occupying a square canvas. Crisp thick midnight-purple exterior ink contour, exactly 2-3 flat cel-shadow groups, restrained white highlight, rich harmonious colors, hand-drawn but clean, readable at54x54. Not detailed illustration, not 3D, not flat stock symbol. Purple/cyan visual identity with subject colors. TRUE TRANSPARENT background. NO CARD FRAME, NO BADGE, NO PLAQUE, NO ORNAMENTAL BORDER, NO DECORATIVE METAL RING, NO LANDSCAPE, NO CAST SHADOW, NO LABEL OR TEXT OR NUMBER. Any ring must be part of actual ability motif only. Keep 6% margin. Reference is ink/shading style ONLY; do not copy shield shape or hexagons. NEW subject: A spectacular yet very readable violet-cyan spiral vortex drawing in three small golden/cyan fragments. Bright core with two thick curved spiral arms, a few cosmic stars, no metal border."
+    },
+    {
+      "id": "icons/powerups/doppelganger",
+      "name": "Doppelgänger",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-52aae3d2-e6c4-4d6d-8c01-bcdce366267c.png",
+      "prompt": "Use case: stylized-concept. Production 2D COMIC POWER-UP ICON. One standalone cohesive motif occupying a square canvas. Crisp thick midnight-purple exterior ink contour, exactly 2-3 flat cel-shadow groups, restrained white highlight, rich harmonious colors, hand-drawn but clean, readable at54x54. Not detailed illustration, not 3D, not flat stock symbol. Purple/cyan visual identity with subject colors. TRUE TRANSPARENT background. NO CARD FRAME, NO BADGE, NO PLAQUE, NO ORNAMENTAL BORDER, NO DECORATIVE METAL RING, NO LANDSCAPE, NO CAST SHADOW, NO LABEL OR TEXT OR NUMBER. Any ring must be part of actual ability motif only. Keep 6% margin. Reference is ink/shading style ONLY; do not copy shield shape or hexagons. NEW subject: Two IDENTICAL simple green comic snake heads seen strictly from above, side by side and slightly overlapping, same shape and size, small cyan echo accent between them. Both face upward, two eyes symmetrical at sides, no body segments, no badge."
+    },
+    {
+      "id": "icons/powerups/fate_dice",
+      "name": "Schicksalswürfel",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-cc651d3a-50a6-4ca0-99da-109fe98e4635.png",
+      "prompt": "Use case: stylized-concept. Production 2D COMIC POWER-UP ICON. One standalone cohesive motif occupying a square canvas. Crisp thick midnight-purple exterior ink contour, exactly 2-3 flat cel-shadow groups, restrained white highlight, rich harmonious colors, hand-drawn but clean, readable at54x54. Not detailed illustration, not 3D, not flat stock symbol. Purple/cyan visual identity with subject colors. TRUE TRANSPARENT background. NO CARD FRAME, NO BADGE, NO PLAQUE, NO ORNAMENTAL BORDER, NO DECORATIVE METAL RING, NO LANDSCAPE, NO CAST SHADOW, NO LABEL OR TEXT OR NUMBER. Any ring must be part of actual ability motif only. Keep 6% margin. Reference is ink/shading style ONLY; do not copy shield shape or hexagons. NEW subject: One chunky violet magical die with glowing gold pips and two tiny cyan sparks, clearly cube-shaped drawn in comic cel shading, no mechanical ring."
+    },
+    {
+      "id": "icons/powerups/fire_tail",
+      "name": "Feuerschweif",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-29886702-123f-4626-83cc-e71b1ef8a19f.png",
+      "prompt": "Use case: stylized-concept. Production 2D COMIC POWER-UP ICON. One standalone cohesive motif occupying a square canvas. Crisp thick midnight-purple exterior ink contour, exactly 2-3 flat cel-shadow groups, restrained white highlight, rich harmonious colors, hand-drawn but clean, readable at54x54. Not detailed illustration, not 3D, not flat stock symbol. Purple/cyan visual identity with subject colors. TRUE TRANSPARENT background. NO CARD FRAME, NO BADGE, NO PLAQUE, NO ORNAMENTAL BORDER, NO DECORATIVE METAL RING, NO LANDSCAPE, NO CAST SHADOW, NO LABEL OR TEXT OR NUMBER. Any ring must be part of actual ability motif only. Keep 6% margin. Reference is ink/shading style ONLY; do not copy shield shape or hexagons. NEW subject: One tapering curved green snake tail seen from directly overhead trailing a bold orange-yellow flame plume behind it, no head or body segments, no badge."
+    },
+    {
+      "id": "icons/powerups/frost_wave",
+      "name": "Frostwelle",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-ba385d2d-61dd-497c-bf5f-cc97c60fa337.png",
+      "prompt": "Use case: stylized-concept. Production 2D COMIC POWER-UP ICON. One standalone cohesive motif occupying a square canvas. Crisp thick midnight-purple exterior ink contour, exactly 2-3 flat cel-shadow groups, restrained white highlight, rich harmonious colors, hand-drawn but clean, readable at54x54. Not detailed illustration, not 3D, not flat stock symbol. Purple/cyan visual identity with subject colors. TRUE TRANSPARENT background. NO CARD FRAME, NO BADGE, NO PLAQUE, NO ORNAMENTAL BORDER, NO DECORATIVE METAL RING, NO LANDSCAPE, NO CAST SHADOW, NO LABEL OR TEXT OR NUMBER. Any ring must be part of actual ability motif only. Keep 6% margin. Reference image is ink/shading style ONLY. Do not copy its shield silhouette or hexagon texture. NEW subject: An icy cyan circular shockwave formed by three thick ice arcs and a small central crystalline snowflake. Transparent holes between ice arcs, no pedestal or metal socket."
+    },
+    {
+      "id": "icons/powerups/luck",
+      "name": "Glück",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-70d1c7ea-4d26-413c-8da9-046d969307a4.png",
+      "prompt": "Use case: stylized-concept. Production 2D COMIC POWER-UP ICON. One standalone cohesive motif occupying a square canvas. Crisp thick midnight-purple exterior ink contour, exactly 2-3 flat cel-shadow groups, restrained white highlight, rich harmonious colors, hand-drawn but clean, readable at54x54. Not detailed illustration, not 3D, not flat stock symbol. Purple/cyan visual identity with subject colors. TRUE TRANSPARENT background. NO CARD FRAME, NO BADGE, NO PLAQUE, NO ORNAMENTAL BORDER, NO DECORATIVE METAL RING, NO LANDSCAPE, NO CAST SHADOW, NO LABEL OR TEXT OR NUMBER. Any ring must be part of actual ability motif only. Keep 6% margin. Reference image is ink/shading style ONLY. Do not copy its shield silhouette or hexagon texture. NEW subject: A single fresh green four-leaf clover with one small golden sparkle. No badge, no backing plate."
+    },
+    {
+      "id": "icons/powerups/phoenix",
+      "name": "Phönix",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-faca7335-97f8-411f-ac3f-93326b0326f5.png",
+      "prompt": "Use case: stylized-concept. Production 2D COMIC POWER-UP ICON. One standalone cohesive motif occupying a square canvas. Crisp thick midnight-purple exterior ink contour, exactly 2-3 flat cel-shadow groups, restrained white highlight, rich harmonious colors, hand-drawn but clean, readable at54x54. Not detailed illustration, not 3D, not flat stock symbol. Purple/cyan visual identity with subject colors. TRUE TRANSPARENT background. NO CARD FRAME, NO BADGE, NO PLAQUE, NO ORNAMENTAL BORDER, NO DECORATIVE METAL RING, NO LANDSCAPE, NO CAST SHADOW, NO LABEL OR TEXT OR NUMBER. Any ring must be part of actual ability motif only. Keep 6% margin. Reference is ink/shading style ONLY; do not copy shield shape or hexagons. NEW subject: One stylized blazing orange and golden phoenix with wings spread upward, bold clear bird silhouette, two or three flame-shaped feather groups per wing, dark purple shadow planes, no pedestal or badge."
+    },
+    {
+      "id": "icons/powerups/predator",
+      "name": "Raubtier",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-32857fb4-da08-4532-8b78-2289079c361a.png",
+      "prompt": "Use case: stylized-concept. Production 2D COMIC POWER-UP ICON. One standalone cohesive motif occupying a square canvas. Crisp thick midnight-purple exterior ink contour, exactly 2-3 flat cel-shadow groups, restrained white highlight, rich harmonious colors, hand-drawn but clean, readable at54x54. Not detailed illustration, not 3D, not flat stock symbol. Purple/cyan visual identity with subject colors. TRUE TRANSPARENT background. NO CARD FRAME, NO BADGE, NO PLAQUE, NO ORNAMENTAL BORDER, NO DECORATIVE METAL RING, NO LANDSCAPE, NO CAST SHADOW, NO LABEL OR TEXT OR NUMBER. Any ring must be part of actual ability motif only. Keep 6% margin. Reference is ink/shading style ONLY; do not copy shield shape or hexagons. NEW subject: Two dangerous ivory snake fangs curving downward from one short dark purple upper jaw arc, red-orange small highlight, clear fang silhouette, no full character or badge."
+    },
+    {
+      "id": "icons/powerups/rewind",
+      "name": "Rückspulung",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-2595cd45-0a81-45de-84d0-1b41536d8266.png",
+      "prompt": "Use case: stylized-concept. Production 2D COMIC POWER-UP ICON. One standalone cohesive motif occupying a square canvas. Crisp thick midnight-purple exterior ink contour, exactly 2-3 flat cel-shadow groups, restrained white highlight, rich harmonious colors, hand-drawn but clean, readable at54x54. Not detailed illustration, not 3D, not flat stock symbol. Purple/cyan visual identity with subject colors. TRUE TRANSPARENT background. NO CARD FRAME, NO BADGE, NO PLAQUE, NO ORNAMENTAL BORDER, NO DECORATIVE METAL RING, NO LANDSCAPE, NO CAST SHADOW, NO LABEL OR TEXT OR NUMBER. Any ring must be part of actual ability motif only. Keep 6% margin. Reference is ink/shading style ONLY; do not copy shield shape or hexagons. NEW subject: A small purple clock dial with two gold hands and one bold cyan counterclockwise arrow curled around it. No numerals or outer badge."
+    },
+    {
+      "id": "icons/powerups/shield",
+      "name": "Schutzschild",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-c6087537-9e51-4715-bf02-9e8ded6666fc.png",
+      "prompt": "Use case: stylized-concept. Production 2D COMIC POWER-UP ICON. One standalone cohesive motif occupying a square canvas. Crisp thick midnight-purple exterior ink contour, exactly 2-3 flat cel-shadow groups, restrained white highlight, rich harmonious colors, hand-drawn but clean, readable at54x54. Not detailed illustration, not 3D, not flat stock symbol. Purple/cyan visual identity with subject colors. TRUE TRANSPARENT background. NO CARD FRAME, NO BADGE, NO PLAQUE, NO ORNAMENTAL BORDER, NO DECORATIVE METAL RING, NO LANDSCAPE, NO CAST SHADOW, NO LABEL OR TEXT OR NUMBER. Any ring must be part of actual ability motif only. Keep 6% margin. A single luminous cyan energy shield, pointed teardrop shield silhouette with two cel-shaded planes and one white impact gleam. ONLY shield, no outer support frame. Palette and ink style from supplied game background only; do not copy its metal architecture or UI borders."
+    },
+    {
+      "id": "icons/powerups/shock_wave",
+      "name": "Schockwelle",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-eb6b6a81-a4d0-44af-8e11-0c25d98236cc.png",
+      "prompt": "Use case: stylized-concept. Production 2D COMIC POWER-UP ICON. One standalone cohesive motif occupying a square canvas. Crisp thick midnight-purple exterior ink contour, exactly 2-3 flat cel-shadow groups, restrained white highlight, rich harmonious colors, hand-drawn but clean, readable at54x54. Not detailed illustration, not 3D, not flat stock symbol. Purple/cyan visual identity with subject colors. TRUE TRANSPARENT background. NO CARD FRAME, NO BADGE, NO PLAQUE, NO ORNAMENTAL BORDER, NO DECORATIVE METAL RING, NO LANDSCAPE, NO CAST SHADOW, NO LABEL OR TEXT OR NUMBER. Any ring must be part of actual ability motif only. Keep 6% margin. Reference image is ink/shading style ONLY. Do not copy its shield silhouette or hexagon texture. NEW subject: Three bold cyan circular energy wave arcs expanding from a small warm gold impact core, transparent gaps, flat overhead, no mechanical rim or badge."
+    },
+    {
+      "id": "icons/powerups/snake_king",
+      "name": "Schlangenkönig",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-38489f65-f526-45b9-bbca-db8cd0233be4.png",
+      "prompt": "Use case: stylized-concept. Production 2D COMIC POWER-UP ICON. One standalone cohesive motif occupying a square canvas. Crisp thick midnight-purple exterior ink contour, exactly 2-3 flat cel-shadow groups, restrained white highlight, rich harmonious colors, hand-drawn but clean, readable at54x54. Not detailed illustration, not 3D, not flat stock symbol. Purple/cyan visual identity with subject colors. TRUE TRANSPARENT background. NO CARD FRAME, NO BADGE, NO PLAQUE, NO ORNAMENTAL BORDER, NO DECORATIVE METAL RING, NO LANDSCAPE, NO CAST SHADOW, NO LABEL OR TEXT OR NUMBER. Any ring must be part of actual ability motif only. Keep 6% margin. Reference is ink/shading style ONLY; do not copy shield shape or hexagons. NEW subject: One simple green comic snake head strictly from above, facing upward, a small golden crown across its brow, cyan jewel, symmetric side eyes. No body, no backing frame."
+    },
+    {
+      "id": "icons/powerups/sprint",
+      "name": "Sprint",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-ac3ebd1d-4e5d-46db-96de-7627ec53ea68.png",
+      "prompt": "Use case: stylized-concept. Production 2D COMIC POWER-UP ICON. One standalone cohesive motif occupying a square canvas. Crisp thick midnight-purple exterior ink contour, exactly 2-3 flat cel-shadow groups, restrained white highlight, rich harmonious colors, hand-drawn but clean, readable at54x54. Not detailed illustration, not 3D, not flat stock symbol. Purple/cyan visual identity with subject colors. TRUE TRANSPARENT background. NO CARD FRAME, NO BADGE, NO PLAQUE, NO ORNAMENTAL BORDER, NO DECORATIVE METAL RING, NO LANDSCAPE, NO CAST SHADOW, NO LABEL OR TEXT OR NUMBER. Any ring must be part of actual ability motif only. Keep 6% margin. Reference is ink/shading style ONLY; do not copy shield shape or hexagons. NEW subject: One tiny streamlined green comic snake seen strictly from above, nose pointing right, short S-curved body with three cyan speed strokes behind it, simple silhouette, no badge."
+    },
+    {
+      "id": "icons/powerups/static_field",
+      "name": "Statisches Feld",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-b2522d88-122e-4af5-9602-3298a3a08bf8.png",
+      "prompt": "Use case: stylized-concept. Production 2D COMIC POWER-UP ICON. One standalone cohesive motif occupying a square canvas. Crisp thick midnight-purple exterior ink contour, exactly 2-3 flat cel-shadow groups, restrained white highlight, rich harmonious colors, hand-drawn but clean, readable at54x54. Not detailed illustration, not 3D, not flat stock symbol. Purple/cyan visual identity with subject colors. TRUE TRANSPARENT background. NO CARD FRAME, NO BADGE, NO PLAQUE, NO ORNAMENTAL BORDER, NO DECORATIVE METAL RING, NO LANDSCAPE, NO CAST SHADOW, NO LABEL OR TEXT OR NUMBER. Any ring must be part of actual ability motif only. Keep 6% margin. Reference is ink/shading style ONLY; do not copy shield shape or hexagons. NEW subject: One rich violet energy orb crossed by a few thick cyan lightning arcs, three short outward electrical bolts, no metal mount or outer ring."
+    },
+    {
+      "id": "icons/powerups/time_slow",
+      "name": "Zeitlupe",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-10122352-30d2-4689-b853-fe2282d4c569.png",
+      "prompt": "Use case: stylized-concept. Production 2D COMIC POWER-UP ICON. One standalone cohesive motif occupying a square canvas. Crisp thick midnight-purple exterior ink contour, exactly 2-3 flat cel-shadow groups, restrained white highlight, rich harmonious colors, hand-drawn but clean, readable at54x54. Not detailed illustration, not 3D, not flat stock symbol. Purple/cyan visual identity with subject colors. TRUE TRANSPARENT background. NO CARD FRAME, NO BADGE, NO PLAQUE, NO ORNAMENTAL BORDER, NO DECORATIVE METAL RING, NO LANDSCAPE, NO CAST SHADOW, NO LABEL OR TEXT OR NUMBER. Any ring must be part of actual ability motif only. Keep 6% margin. Reference image is ink/shading style ONLY. Do not copy its shield silhouette or hexagon texture. NEW subject: A simple violet stopwatch with cyan dial, two chunky gold clock hands and one short slow-flowing blue motion wisp. No numerals or tick marks. No extra circle outside watch casing."
+    },
+    {
+      "id": "icons/powerups/time_thief",
+      "name": "Zeitdieb",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-2797f457-fd77-4521-8eed-bbd37d66ca89.png",
+      "prompt": "Use case: stylized-concept. Production 2D COMIC POWER-UP ICON. One standalone cohesive motif occupying a square canvas. Crisp thick midnight-purple exterior ink contour, exactly 2-3 flat cel-shadow groups, restrained white highlight, rich harmonious colors, hand-drawn but clean, readable at54x54. Not detailed illustration, not 3D, not flat stock symbol. Purple/cyan visual identity with subject colors. TRUE TRANSPARENT background. NO CARD FRAME, NO BADGE, NO PLAQUE, NO ORNAMENTAL BORDER, NO DECORATIVE METAL RING, NO LANDSCAPE, NO CAST SHADOW, NO LABEL OR TEXT OR NUMBER. Any ring must be part of actual ability motif only. Keep 6% margin. Reference is ink/shading style ONLY; do not copy shield shape or hexagons. NEW subject: One simple magical violet hourglass with thick golden corner caps and glowing cyan sand, one tiny cyan time wisp, no separate outer frame."
+    },
+    {
+      "id": "icons/powerups/unstoppable",
+      "name": "Unaufhaltsam",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-8a1d0b46-9c48-4a2d-8b9f-9029b5b3f49c.png",
+      "prompt": "Use case: stylized-concept. Production 2D COMIC POWER-UP ICON. One standalone cohesive motif occupying a square canvas. Crisp thick midnight-purple exterior ink contour, exactly 2-3 flat cel-shadow groups, restrained white highlight, rich harmonious colors, hand-drawn but clean, readable at54x54. Not detailed illustration, not 3D, not flat stock symbol. Purple/cyan visual identity with subject colors. TRUE TRANSPARENT background. NO CARD FRAME, NO BADGE, NO PLAQUE, NO ORNAMENTAL BORDER, NO DECORATIVE METAL RING, NO LANDSCAPE, NO CAST SHADOW, NO LABEL OR TEXT OR NUMBER. Any ring must be part of actual ability motif only. Keep 6% margin. Reference is ink/shading style ONLY; do not copy shield shape or hexagons. NEW subject: A powerful green comic snake head viewed strictly from above charging rightward through two shattered violet stone blocks, small gold-cyan cosmic streaks. Clear snake silhouette and broken obstacle, no hand/fist, no border."
+    },
+    {
+      "id": "icons/powerups/wall_portal",
+      "name": "Wandportal",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-7d4db734-2e07-4f54-b7e3-7c8460e209ef.png",
+      "prompt": "Use case: stylized-concept. Production 2D COMIC POWER-UP ICON. One standalone cohesive motif occupying a square canvas. Crisp thick midnight-purple exterior ink contour, exactly 2-3 flat cel-shadow groups, restrained white highlight, rich harmonious colors, hand-drawn but clean, readable at54x54. Not detailed illustration, not 3D, not flat stock symbol. Purple/cyan visual identity with subject colors. TRUE TRANSPARENT background. NO CARD FRAME, NO BADGE, NO PLAQUE, NO ORNAMENTAL BORDER, NO DECORATIVE METAL RING, NO LANDSCAPE, NO CAST SHADOW, NO LABEL OR TEXT OR NUMBER. Any ring must be part of actual ability motif only. Keep 6% margin. Reference image is ink/shading style ONLY. Do not copy its shield silhouette or hexagon texture. NEW subject: Two short violet stone wall fragments with a cyan magical passage piercing them, one small cyan arrow visibly passes THROUGH the wall gap. Single compact emblem, no surrounding border."
+    },
+    {
+      "id": "ui/buttons/disabled",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-65322655-87ab-4b86-ad84-6a797fc54e14.png",
+      "prompt": "Use case: stylized-concept. One production 2D hand-drawn comic UI asset, isolated on true transparent background. Match provided game reference ONLY for violet/navy palette, cyan highlights, dark crisp ink contours and 2-3 cel-shading steps. Restrained thin bevels, clean silhouette, not overdecorated, no architecture or environment copied. Orthographic frontal UI. Ample small safety padding. No text, numerals, letters, watermark, label, mockup or presentation sheet. Single wide horizontal empty DISABLED button, width-height5:1. Quiet muted dark grey-violet plate, slim inked desaturated violet bevel, unlit grey-blue thin inner rim, clipped corners. Borders at most15% of height; no center ornaments or symbols. Straight uniform middle rail, nine-slice."
+    },
+    {
+      "id": "ui/buttons/hover",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-5b666a26-1f9d-4a76-81dc-03af2d34e631.png",
+      "prompt": "Use case: stylized-concept. One production 2D hand-drawn comic UI asset, isolated on true transparent background. Match provided game reference ONLY for violet/navy palette, cyan highlights, dark crisp ink contours and 2-3 cel-shading steps. Restrained thin bevels, clean silhouette, not overdecorated, no architecture or environment copied. Orthographic frontal UI. Ample small safety padding. No text, numerals, letters, watermark, label, mockup or presentation sheet. Single wide horizontal empty HOVER button, width-height5:1. Quiet deep violet plate, slim inked violet bevel, brighter narrow cyan inner rim and slight magenta corner gleam, clipped corners. Borders at most15% of height; no center ornaments or symbols. Entire middle rail straight and uniform, nine-slice."
+    },
+    {
+      "id": "ui/buttons/normal",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-15d57a49-724a-4192-a13b-a3a5e22df841.png",
+      "prompt": "Use case: stylized-concept. One production 2D hand-drawn comic UI asset, isolated on true transparent background. Match provided game reference ONLY for violet/navy palette, cyan highlights, dark crisp ink contours and 2-3 cel-shading steps. Restrained thin bevels, clean silhouette, not overdecorated, no architecture or environment copied. Orthographic frontal UI. Ample small safety padding. No text, numerals, letters, watermark, label, mockup or presentation sheet. Single wide horizontal empty NORMAL button, width-height5:1. Quiet deep violet plate, slim inked violet bevel, very narrow cyan inner rim, clipped corners. Borders at most15% of height; no center ornaments or symbols. Entire middle horizontal rail straight and uniform, designed for nine-slice."
+    },
+    {
+      "id": "ui/buttons/pressed",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-a6f48a66-ea05-4dc5-9f28-f917ded22f46.png",
+      "prompt": "Use case: stylized-concept. One production 2D hand-drawn comic UI asset, isolated on true transparent background. Match provided game reference ONLY for violet/navy palette, cyan highlights, dark crisp ink contours and 2-3 cel-shading steps. Restrained thin bevels, clean silhouette, not overdecorated, no architecture or environment copied. Orthographic frontal UI. Ample small safety padding. No text, numerals, letters, watermark, label, mockup or presentation sheet. Single wide horizontal empty PRESSED button, width-height5:1. Quiet darker inset violet plate, slim inked violet bevel with dark upper edge and brighter lower lip, dim narrow cyan inner rim, clipped corners. Borders at most15% of height; no center ornaments or symbols. Straight uniform middle rail, nine-slice."
+    },
+    {
+      "id": "ui/buttons/selected",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-59dff1b9-82ad-457f-9d6b-38e1212c8e1d.png",
+      "prompt": "Use case: stylized-concept. One production 2D hand-drawn comic UI asset, isolated on true transparent background. Match provided game reference ONLY for violet/navy palette, cyan highlights, dark crisp ink contours and 2-3 cel-shading steps. Restrained thin bevels, clean silhouette, not overdecorated, no architecture or environment copied. Orthographic frontal UI. Ample small safety padding. No text, numerals, letters, watermark, label, mockup or presentation sheet. One wide empty selected button, 5:1. Deep violet flat calm label plate, clipped corners, thin dark outline, narrow cyan bevel rail and a gold inner selection line. Thin understated border occupying under 15% of height. Exactly straight horizontal rails across the whole center, no center ornaments, no symbols, no text. Ninepatch-ready."
+    },
+    {
+      "id": "ui/controls/color_swatch_frame",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-2d09bf21-0dbe-48a5-a257-27f8ed342a50.png",
+      "prompt": "Use case: stylized-concept. One production 2D hand-drawn comic UI asset, isolated on true transparent background. Match provided game reference ONLY for violet/navy palette, cyan highlights, dark crisp ink contours and 2-3 cel-shading steps. Restrained thin bevels, clean silhouette, not overdecorated, no architecture or environment copied. Orthographic frontal UI. Ample small safety padding. No text, numerals, letters, watermark, label, mockup or presentation sheet. One compact square color-chip frame with empty transparent center, thin dark inked violet metal rim, small cyan corner accents. No inner color or symbol. Fits around a dynamic Godot color swatch."
+    },
+    {
+      "id": "ui/controls/input",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-6a2e8290-c781-40b1-af94-6e6f2cc96b6f.png",
+      "prompt": "Use case: stylized-concept. One production 2D hand-drawn comic UI asset, isolated on true transparent background. Match provided game reference ONLY for violet/navy palette, cyan highlights, dark crisp ink contours and 2-3 cel-shading steps. Restrained thin bevels, clean silhouette, not overdecorated, no architecture or environment copied. Orthographic frontal UI. Ample small safety padding. No text, numerals, letters, watermark, label, mockup or presentation sheet. One wide empty text-entry field, 6:1. Dark navy recessed uniform quiet inner plate, thin purple cel-shaded bevel, cyan hairline on lower inset edge, slightly clipped corners, uninterrupted straight center rails for ninepatch. No caret, no text or icon."
+    },
+    {
+      "id": "ui/controls/input_focus",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-90747488-efe2-4999-bf5a-ee8159ef1e0d.png",
+      "prompt": "Use case: stylized-concept. One production 2D hand-drawn comic UI asset, isolated on true transparent background. Match provided game reference ONLY for violet/navy palette, cyan highlights, dark crisp ink contours and 2-3 cel-shading steps. Restrained thin bevels, clean silhouette, not overdecorated, no architecture or environment copied. Orthographic frontal UI. Ample small safety padding. No text, numerals, letters, watermark, label, mockup or presentation sheet. One wide empty FOCUSED text-entry field, 6:1. Dark navy recessed uniform quiet inner plate, thin purple bevel, brighter cyan thin inset outline, slightly clipped corners, uninterrupted straight center rails for ninepatch. No caret, no text or icon."
+    },
+    {
+      "id": "ui/controls/tab_normal",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-79c79c1e-9591-478f-8ae2-462bbd6fc6a7.png",
+      "prompt": "Use case: stylized-concept. One production 2D hand-drawn comic UI asset, isolated on true transparent background. Match provided game reference ONLY for violet/navy palette, cyan highlights, dark crisp ink contours and 2-3 cel-shading steps. Restrained thin bevels, clean silhouette, not overdecorated, no architecture or environment copied. Orthographic frontal UI. Ample small safety padding. No text, numerals, letters, watermark, label, mockup or presentation sheet. One single unselected sandbox tab, width-height3:1. Dark muted purple cel-shaded metal plate, calm blank center, clipped upper corners, subdued violet top rim, flat bottom. No symbols or lettering; ninepatch."
+    },
+    {
+      "id": "ui/controls/tab_selected",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-a08238d7-4513-4bb3-ac3f-5bed148812d0.png",
+      "prompt": "Use case: stylized-concept. One production 2D hand-drawn comic UI asset, isolated on true transparent background. Match provided game reference ONLY for violet/navy palette, cyan highlights, dark crisp ink contours and 2-3 cel-shading steps. Restrained thin bevels, clean silhouette, not overdecorated, no architecture or environment copied. Orthographic frontal UI. Ample small safety padding. No text, numerals, letters, watermark, label, mockup or presentation sheet. One single selected sandbox tab, width-height3:1. Purple cel-shaded metal plate, calm blank center, clipped upper corners, bright narrow cyan top rim and thin gold lower selection line. Flat straight bottom, no symbols or lettering; ninepatch."
+    },
+    {
+      "id": "ui/controls/toggle_off",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-aa3aa0a1-aa2c-4fe5-b58e-7ad3cad61d92.png",
+      "prompt": "Use case: stylized-concept. One production 2D hand-drawn comic UI asset, isolated on true transparent background. Match provided game reference ONLY for violet/navy palette, cyan highlights, dark crisp ink contours and 2-3 cel-shading steps. Restrained thin bevels, clean silhouette, not overdecorated, no architecture or environment copied. Orthographic frontal UI. Ample small safety padding. No text, numerals, letters, watermark, label, mockup or presentation sheet. One compact horizontal OFF toggle switch, 2.4:1. Purple thin inked metal rim, quiet dark recessed track, round lilac handle on LEFT. Unlit track. No text, no electrical-symbol or number."
+    },
+    {
+      "id": "ui/controls/toggle_on",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-aa2ee778-afb0-4460-a0a1-74dbd4729f24.png",
+      "prompt": "Use case: stylized-concept. One production 2D hand-drawn comic UI asset, isolated on true transparent background. Match provided game reference ONLY for violet/navy palette, cyan highlights, dark crisp ink contours and 2-3 cel-shading steps. Restrained thin bevels, clean silhouette, not overdecorated, no architecture or environment copied. Orthographic frontal UI. Ample small safety padding. No text, numerals, letters, watermark, label, mockup or presentation sheet. One compact horizontal ON toggle switch, 2.4:1. Purple thin inked metal rim, luminous cyan recessed track, round lilac handle on RIGHT. No text, no number."
+    },
+    {
+      "id": "ui/hud/slot_active",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-71008d08-f877-4967-86fb-5f5dab59c7b1.png",
+      "prompt": "Use case: stylized-concept. One production 2D hand-drawn comic UI asset, isolated on true transparent background. Match provided game reference ONLY for violet/navy palette, cyan highlights, dark crisp ink contours and 2-3 cel-shading steps. Restrained thin bevels, clean silhouette, not overdecorated, no architecture or environment copied. Orthographic frontal UI. Ample small safety padding. No text, numerals, letters, watermark, label, mockup or presentation sheet. One compact square active ability slot, quiet dark navy flat center, thin violet bevel rim and clipped corners, bright restrained cyan inlay, no icon or number. Clean legible at32px."
+    },
+    {
+      "id": "ui/hud/slot_cooldown",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-c336f521-3618-4322-af9e-2d1f8431d945.png",
+      "prompt": "Use case: stylized-concept. One production 2D hand-drawn comic UI asset, isolated on true transparent background. Match provided game reference ONLY for violet/navy palette, cyan highlights, dark crisp ink contours and 2-3 cel-shading steps. Restrained thin bevels, clean silhouette, not overdecorated, no architecture or environment copied. Orthographic frontal UI. Ample small safety padding. No text, numerals, letters, watermark, label, mockup or presentation sheet. One compact square cooldown ability slot, quiet dark navy flat center, thin violet bevel rim and clipped corners, dim blue inner rim and muted violet edge, no fill wedge, icon, timer or number; progress drawn dynamically by Godot. Clean legible at32px."
+    },
+    {
+      "id": "ui/hud/slot_inactive",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-a37a5e04-d897-4e5e-986d-41399358eb0b.png",
+      "prompt": "Use case: stylized-concept. One production 2D hand-drawn comic UI asset, isolated on true transparent background. Match provided game reference ONLY for violet/navy palette, cyan highlights, dark crisp ink contours and 2-3 cel-shading steps. Restrained thin bevels, clean silhouette, not overdecorated, no architecture or environment copied. Orthographic frontal UI. Ample small safety padding. No text, numerals, letters, watermark, label, mockup or presentation sheet. One compact square inactive ability slot, quiet dark navy flat center, thin violet bevel rim and clipped corners, subdued unlit accents, no icon or number. Clean legible at32px."
+    },
+    {
+      "id": "ui/hud/slot_selected",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-2d9e9f15-7cf6-46c8-a914-5312052f2459.png",
+      "prompt": "Use case: stylized-concept. One production 2D hand-drawn comic UI asset, isolated on true transparent background. Match provided game reference ONLY for violet/navy palette, cyan highlights, dark crisp ink contours and 2-3 cel-shading steps. Restrained thin bevels, clean silhouette, not overdecorated, no architecture or environment copied. Orthographic frontal UI. Ample small safety padding. No text, numerals, letters, watermark, label, mockup or presentation sheet. One compact square selected ability slot, quiet dark navy flat center, thin violet bevel rim and clipped corners, cyan inlay plus thin gold outer selection line, no icon or number. Clean legible at32px."
+    },
+    {
+      "id": "ui/panels/base",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-31c55643-19a9-4338-a322-80fa37644ed9.png",
+      "prompt": "Use case: stylized-concept. One production 2D hand-drawn comic UI asset, isolated on true transparent background. Match provided game reference ONLY for violet/navy palette, cyan highlights, dark crisp ink contours and 2-3 cel-shading steps. Restrained thin bevels, clean silhouette, not overdecorated, no architecture or environment copied. Orthographic frontal UI. Ample small safety padding. No text, numerals, letters, watermark, label, mockup or presentation sheet. Single landscape general menu panel, aspect1.7:1. Uniform very dark navy-violet interior for dynamic text, thin cel-shaded violet metal rim, inked clipped corners and a very narrow cyan inset outline. Restrained border under6% of width. No center ornaments, no lights at edge centers, uninterrupted straight rails everywhere except corners; ninepatch-ready."
+    },
+    {
+      "id": "ui/panels/glass",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-ae05b8bc-20bc-4c7e-97e0-cb681aebe37a.png",
+      "prompt": "Use case: stylized-concept. One production 2D hand-drawn comic UI asset, isolated on true transparent background. Match provided game reference ONLY for violet/navy palette, cyan highlights, dark crisp ink contours and 2-3 cel-shading steps. Restrained thin bevels, clean silhouette, not overdecorated, no architecture or environment copied. Orthographic frontal UI. Ample small safety padding. No text, numerals, letters, watermark, label, mockup or presentation sheet. Single landscape translucent dark violet glass panel, aspect2.5:1. Low opacity uniform calm center, slim violet hand-inked beveled rim with tiny cyan corner glints. All middle rails perfectly straight for ninepatch. No symbols or center ornaments."
+    },
+    {
+      "id": "ui/shop/card_common",
+      "name": "Gewöhnlich",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-5f9dfa2d-b9b5-442d-9dcc-38a743aced9e.png",
+      "prompt": "Use case: stylized-concept. One production 2D hand-drawn comic UI asset, isolated on true transparent background. Match provided game reference ONLY for violet/navy palette, cyan highlights, dark crisp ink contours and 2-3 cel-shading steps. Restrained thin bevels, clean silhouette, not overdecorated, no architecture or environment copied. Orthographic frontal UI. Ample small safety padding. No text, numerals, letters, watermark, label, mockup or presentation sheet. One single EMPTY shop offer card frame, aspect ratio726:760 approximately square slightly taller. Transparent empty interior. Thin midnight-purple ink outline, violet metal cel-shaded beveled rim, muted silver-grey violet bevel, unlit silver inner hairline, no jewels or sparkles. Border occupies only5% of width. Exactly straight uniform horizontal and vertical middle rails, special ornaments restricted to corner squares. No inner section dividers, no price field, no button, no central symbol, no writing. Designed for9slice."
+    },
+    {
+      "id": "ui/shop/card_epic",
+      "name": "Episch",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-a82b861b-e21e-4a11-9d2f-bf9a7cea17d3.png",
+      "prompt": "Use case: stylized-concept. One production 2D hand-drawn comic UI asset, isolated on true transparent background. Match provided game reference ONLY for violet/navy palette, cyan highlights, dark crisp ink contours and 2-3 cel-shading steps. Restrained thin bevels, clean silhouette, not overdecorated, no architecture or environment copied. Orthographic frontal UI. Ample small safety padding. No text, numerals, letters, watermark, label, mockup or presentation sheet. One single EMPTY shop offer card frame, aspect ratio726:760 approximately square slightly taller. Transparent empty interior. Thin midnight-purple ink outline, violet metal cel-shaded beveled rim, richer violet-magenta inner light and tiny amethyst corner facets. Border occupies only5% of width. Exactly straight uniform horizontal and vertical middle rails, special ornaments restricted to corner squares. No inner section dividers, no price field, no button, no central symbol, no writing. Designed for9slice."
+    },
+    {
+      "id": "ui/shop/card_galactic",
+      "name": "Galaktisch",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-480dae88-e840-474a-b64c-2b090e9a4b96.png",
+      "prompt": "Use case: stylized-concept. One production 2D hand-drawn comic UI asset, isolated on true transparent background. Match provided game reference ONLY for violet/navy palette, cyan highlights, dark crisp ink contours and 2-3 cel-shading steps. Restrained thin bevels, clean silhouette, not overdecorated, no architecture or environment copied. Orthographic frontal UI. Ample small safety padding. No text, numerals, letters, watermark, label, mockup or presentation sheet. One single EMPTY shop offer card frame, aspect ratio726:760 approximately square slightly taller. Transparent empty interior. Thin midnight-purple ink outline, violet metal cel-shaded beveled rim, violet-cyan cosmic enamel inside narrow border with three tiny gold stars and small cyan corner facets. Border occupies only5% of width. Exactly straight uniform horizontal and vertical middle rails, special ornaments restricted to corner squares. No inner section dividers, no price field, no button, no central symbol, no writing. Designed for9slice."
+    },
+    {
+      "id": "ui/shop/card_legendary",
+      "name": "Legendär",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-f19b8262-2fa1-43b2-954f-394af0316255.png",
+      "prompt": "Use case: stylized-concept. One production 2D hand-drawn comic UI asset, isolated on true transparent background. Match provided game reference ONLY for violet/navy palette, cyan highlights, dark crisp ink contours and 2-3 cel-shading steps. Restrained thin bevels, clean silhouette, not overdecorated, no architecture or environment copied. Orthographic frontal UI. Ample small safety padding. No text, numerals, letters, watermark, label, mockup or presentation sheet. One single EMPTY shop offer card frame, aspect ratio726:760 approximately square slightly taller. Transparent empty interior. Thin midnight-purple ink outline, violet metal cel-shaded beveled rim, warm gold inner bevel and very small amber corner facets. Border occupies only5% of width. Exactly straight uniform horizontal and vertical middle rails, special ornaments restricted to corner squares. No inner section dividers, no price field, no button, no central symbol, no writing. Designed for9slice."
+    },
+    {
+      "id": "ui/shop/card_rare",
+      "name": "Selten",
+      "path": "C:\\Users\\silva\\.codex\\generated_images\\01a1a17a-b88d-7df0-9037-2c83df91f50f\\exec-0f37a1e2-12ae-4587-a6e2-3848242a804a.png",
+      "prompt": "Use case: stylized-concept. One production 2D hand-drawn comic UI asset, isolated on true transparent background. Match provided game reference ONLY for violet/navy palette, cyan highlights, dark crisp ink contours and 2-3 cel-shading steps. Restrained thin bevels, clean silhouette, not overdecorated, no architecture or environment copied. Orthographic frontal UI. Ample small safety padding. No text, numerals, letters, watermark, label, mockup or presentation sheet. One single EMPTY shop offer card frame, aspect ratio726:760 approximately square slightly taller. Transparent empty interior. Thin midnight-purple ink outline, violet metal cel-shaded beveled rim, clean cyan-blue inner light and tiny cyan corner inset. Border occupies only5% of width. Exactly straight uniform horizontal and vertical middle rails, special ornaments restricted to corner squares. No inner section dividers, no price field, no button, no central symbol, no writing. Designed for9slice."
+    }
+  ],
+  "technical_export": "Alpha cleanup, uniform fit, source corner and straight rail extraction, nine-patch export; no Godot files modified",
+  "existing_sources": "Selected navigation/HUD/control/effect artwork reused from snake_comic_expansion, newly sized as documented in manifest"
+}
