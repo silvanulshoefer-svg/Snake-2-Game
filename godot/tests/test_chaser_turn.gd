@@ -327,8 +327,10 @@ func _assert_on_board(pose: Dictionary, region: Dictionary) -> void:
 
 func test_wall_and_corner_turns_keep_the_full_body_on_board() -> void:
 	for world in Catalog.BACKGROUND_IDS:
-		for anchor in [Vector2i(0, 0), Vector2i(20, 0), Vector2i(0, 16), Vector2i(20, 16),
-			Vector2i(0, 8), Vector2i(20, 8), Vector2i(10, 0), Vector2i(10, 16)]:
+		for anchor in [Vector2i(0, 0), Vector2i(Layout.COLUMNS - 4, 0),
+			Vector2i(0, Layout.ROWS - 4), Vector2i(Layout.COLUMNS - 4, Layout.ROWS - 4),
+			Vector2i(0, 5), Vector2i(Layout.COLUMNS - 4, 5), Vector2i(12, 0),
+			Vector2i(12, Layout.ROWS - 4)]:
 			for direction in range(DIRECTIONS.size()):
 				var fixture: Dictionary = _turn(DIRECTIONS[direction], DIRECTIONS[(direction + 1) % DIRECTIONS.size()], world, anchor)
 				for tick in range(33):
@@ -374,7 +376,7 @@ func test_rendering_never_changes_current_collision_cells() -> void:
 
 
 func test_chaser_model_keeps_eight_cells_and_original_step_duration() -> void:
-	var rules = Rules.new(24, 20, 37)
+	var rules = Rules.new(Layout.COLUMNS, Layout.ROWS, 37)
 	rules.start_round()
 	rules.snake.cells.assign([Vector2i(2, 2), Vector2i(1, 2), Vector2i(0, 2)])
 	var actor = Chaser.new(37)
@@ -403,17 +405,17 @@ func test_chaser_model_keeps_eight_cells_and_original_step_duration() -> void:
 
 
 func test_blocked_border_turn_retains_existing_model_rules() -> void:
-	var rules = Rules.new(24, 20, 38)
+	var rules = Rules.new(Layout.COLUMNS, Layout.ROWS, 38)
 	rules.start_round()
 	var actor = Chaser.new(38)
 	actor.start(rules)
-	actor.cell = Vector2i(20, 18)
-	actor.next_cell = Vector2i(20, 19)
+	actor.cell = Vector2i(Layout.COLUMNS - 2, Layout.ROWS - 2)
+	actor.next_cell = Vector2i(Layout.COLUMNS - 2, Layout.ROWS - 1)
 	actor.heading = Vector2i.RIGHT
 	actor.phase = "active"
 	actor.phase_left = 0.001
 	actor.advance_time(0.001, rules)
-	_expect(actor.cell == Vector2i(20, 18) and actor.heading == Vector2i.RIGHT, "out-of-board rotated bodies stay rejected")
+	_expect(actor.cell == Vector2i(Layout.COLUMNS - 2, Layout.ROWS - 2) and actor.heading == Vector2i.RIGHT, "out-of-board rotated bodies stay rejected")
 	_expect(actor.snapshot().body_cells.size() == 4 and _body_on_board(actor.snapshot().body_cells), "blocked body keeps all valid 4x2 cells")
 
 

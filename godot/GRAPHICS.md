@@ -1,5 +1,13 @@
 # Arcade-Darstellung und Grafikoptionen
 
+## Festes Comic-Redesign 16:9 – 04.11.2026
+
+Die Projekt-Referenz ist **1920×1080** (`window/stretch/mode=canvas_items`, `window/stretch/aspect=keep`). Das native Fenster bleibt wie bisher veränderbar; Spiel und Canvas werden proportional skaliert und bei abweichenden physischen Formaten zentriert lettergeboxt. Die gespeicherten Fenster-/Randlos-/Exklusivmodi, VSync und F11 bleiben unverändert. Vorgabefenster weiterhin1280×720.
+
+Die sechs lokalen Weltbilder sind1322×1190 (nahe10:9), ohne eingebranntes Raster. Sie werden vollständig und proportional mittig eingepasst; dunkle Clear-/Themenfarben füllen freie 16:9-Ränder. Das tatsächliche Board bleibt24×20 mit quadratischen Zellen und exakt programmatisch ausgerichtetem Raster. Seine visuelle Grösse wird auf das dokumentierte leere Mittelrechteck der Weltgrafiken begrenzt, damit Rahmen und Dekoration sichtbar bleiben. Das ist nur Darstellung; logische Rasterzellen, Kollisionen und Speicherformat bleiben unberührt.
+
+Die vorhandenen Menüs erhalten die sechs Weltgrafiken als Canvas-Hintergrund. Settings, Moduswahl, Skin-Galerie, Shop, Pause, Game Over und Sandbox behalten ihre Controls und Aktionen; gemeinsame native Theme-StyleBoxes liefern dunkle Konturen, gelbe Primäraktionen und cyanfarbene Weltakzente. Es wurden keine UI-Grafiken erzeugt.
+
 ## Sieben Fähigkeiten und feste HUD-Slots – 31.10.2026
 
 `active_ability_art.gd` ergänzt prozedurale Motive zu den bestehenden Skins und sechs Hintergrundwelten. Es übernimmt keine fremden Assets und erzeugt keine Nodes, Texturen, Shader oder eigenen Gameplaytimer je Effekt. Die Darstellung liest bestätigte Zustände aus Manager, Director und Controller; sie vergibt keine Ladungen, Treffer oder Apfelbelohnungen.
@@ -45,13 +53,13 @@ Stand: **27.10.2026**, ARC-01 bis ARC-05. Alle 24×20 Rasterfelder, 18 Gegnertyp
 | Fenster | Frei vergrösserbares Fenster mit gemerkter Inhaltsauflösung. |
 | Randlos | Godots `MODE_FULLSCREEN` füllt den aktuellen Bildschirm ohne Fensterrand. |
 | Exklusiv | `MODE_EXCLUSIVE_FULLSCREEN`, sofern das native Fenstersystem eine eigene Implementierung bietet. Fehlende Unterstützung deaktiviert die Auswahl; gespeicherte Auswahl fällt auf randlos zurück. |
-| Fensterauflösung | Bis sechs passende Grössen: 640×576, 880×792, 1280×720, 1440×900, 1920×1080, 2560×1080. Nur auf dem aktuellen Bildschirm nutzbare Grössen werden angeboten. |
+| Fensterauflösung | Die bestehenden physischen Fenstergrössen bleiben auswählbar. Die 16:9-Canvas bleibt bei allen Grössen unverzerrt; abweichende Fensterformate zeigen dunkle Letterbox-Balken. |
 | VSync | Synchronisation ein/aus; der tatsächlich übernommene Treiberzustand wird zurückgelesen. |
 | F11 | Aus allen Ansichten ins zuletzt gewählte Vollbild und zurück zur gemerkten Fenstergrösse; Tastaturwiederholung wird ignoriert. |
 
 Im Vollbild ändert eine Auflösungsauswahl die gemerkte **Fenstergrösse** für die Rückkehr; Vollbild verwendet den aktuellen Bildschirm. Freies Fensterziehen merkt die neue Grösse nach 0,4 Sekunden; beim Beenden wird eine ausstehende Änderung gespeichert. Während eines F11-Wechsels wird vorübergehender Fokusverlust bis zu 0,3 Sekunden nachgeprüft; bleibender Fokusverlust pausiert weiterhin.
 
-`user://display.cfg` enthält ausschliesslich `[display] mode`, `window_size` und `vsync`. Appearance/Moduswahl bleiben in `appearance.cfg`, Highscores in SQLite. Die Datei wird über eine temporäre Datei atomisch ersetzt. Unlesbare Dateien bleiben erhalten; Änderungen gelten dann für die Sitzung mit sichtbarer Meldung. Ungültige oder nicht mehr passende Auflösungen verwenden einen passenden Standard. Laden allein schreibt keine Datei. Standard: Fenster 1280×720 mit VSync, soweit verfügbar. Der bisherige benutzerdefinierte Datenordner bleibt unverändert.
+`user://display.cfg` enthält ausschliesslich `[display] mode`, `window_size` und `vsync`. Appearance/Moduswahl bleiben in `appearance.cfg`, Highscores in SQLite. Die Datei wird über eine temporäre Datei atomisch ersetzt. Unlesbare Dateien bleiben erhalten; Änderungen gelten dann für die Sitzung mit sichtbarer Meldung. Ungültige oder nicht mehr passende Auflösungen verwenden einen passenden Standard. Laden allein schreibt keine Datei. Standard: Fenster1280×720 mit VSync, soweit verfügbar. Der bisherige benutzerdefinierte Datenordner bleibt unverändert.
 
 ## Gemeinsames Interface
 
@@ -65,7 +73,7 @@ Das Brett bleibt **24×20**, im Verhältnis 6:5 mit quadratischen Zellen. Lokale
 
 Breite Ansichten verwenden rechts HUD-Karten. Kompakte/Hochformatansichten verwenden eine obere Leiste und einen unteren Bedienhinweis. Werte aktualisieren vorhandene Controls ohne Neuaufbau. Overlays werden im Fenster zentriert; Nichtspielmenüs nutzen ihre eigene proportionale Skalierung mit mindestens 16 Pixeln Aussenabstand. Live-Resize verändert weder Zellen, Richtungsqueue, Schrittfortschritt noch Timerzustand.
 
-`world_environment.gd` erhält tatsächlichen Brett-Ausschnitt und vollständige Fenstergrenzen. Vorhandene Hintergrundbilder werden proportional zugeschnitten. Neonimpulse, Blätter, Sterne, Pixel, Glut und Blasen liegen ausschliesslich in vier Aussenregionen. Ein zurückhaltender äusserer Rahmen ergänzt Tiefe. Dekoration erzeugt keine Spielfelder oder Kollisionen.
+`world_environment.gd` erhält tatsächlichen Brett-Ausschnitt und vollständige Canvasgrenzen. Die sechs Weltbilder werden ganz eingepasst, nicht zugeschnitten; nicht vom Bild bedeckte Letterbox-Ränder bleiben dunkel. Neonimpulse, Blätter, Sterne, Pixel, Glut und Blasen liegen ausschliesslich in vier Aussenregionen. Ein zurückhaltender äusserer Rahmen ergänzt Tiefe. Dekoration erzeugt keine Spielfelder oder Kollisionen.
 
 ## Gegneranimationen
 

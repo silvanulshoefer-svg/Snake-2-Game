@@ -469,7 +469,7 @@ func test_corner_flight_stays_finite_and_inside_the_board() -> void:
 
 func test_portal_turn_keeps_flight_continuous_and_rewards_once() -> void:
 	var app = await _new_app()
-	_pose(app, Vector2i(23, 10))
+	_pose(app, Vector2i(app.rules.board.columns - 1, app.rules.board.rows / 2))
 	_level(app, "apple_magnet", 3)
 	_level(app, "wall_portal", 4)
 	app.elapsed = app.step_seconds() - 0.02

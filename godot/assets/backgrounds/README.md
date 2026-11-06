@@ -8,6 +8,8 @@ Die vom Nutzer bereitgestellten sechs Bilder dienten ausschliesslich als visuell
 
 Alle PNGs haben **1322 × 1190 Pixel**, ein Seitenverhältnis nahe **10:9**, und sind unveränderte Kopien der jeweiligen Werkzeugausgabe. Die eingebauten Generierungen werden zunächst unter `C:\Users\silva\.codex\generated_images\...` gespeichert; nur die nachstehend genannten Projektkopien werden vom Spiel verwendet.
 
+Das Godot-Hauptfenster verwendet die Referenz **1920 × 1080** und stretch mode `canvas_items` mit aspect `keep`. Die Bilder bleiben im Originalverhältnis vollständig sichtbar und zentriert; die übrig bleibenden 16:9-Seitenflächen zeigen die dunkle Theme-Grundfarbe. Bei abweichenden Fensterformaten letterboxt Godot die komplette 16:9-Canvas. Die Weltgrafiken enthalten kein Raster; das quadratische 24×20-Spielraster wird ausschliesslich passend zur echten Spielfeldgeometrie gezeichnet.
+
 | Datei | Thema |
 | --- | --- |
 | [cyber_neon.png](cyber_neon.png) | Cyber Neon |
@@ -19,7 +21,7 @@ Alle PNGs haben **1322 × 1190 Pixel**, ein Seitenverhältnis nahe **10:9**, und
 
 Die Grafik beschreibt ausschliesslich die **dekorative Umgebung**. Die mittlere Fläche ist bewusst leer. Das Spiel zeichnet seine eigene feste, dunkle Gameplay-Fläche samt echtem Raster darüber; Textur und dekorative Effekte dürfen nur ausserhalb dieser Fläche sichtbar sein. Weder die zentrale Leerstelle dieser Bilder noch deren Pixelmasse definieren Raster- oder Kollisionskoordinaten. Die Referenzbilder enthielten bereits eingezeichnete Punkte und Raster; die neuen Grafiken enthalten diese absichtlich nicht.
 
-Für verzerrungsfreie Anzeige das Verhältnis erhalten und bei Bedarf an den äusseren Kanten zuschneiden. `retro_pixel.png` soll mit nächster Nachbarfilterung angezeigt werden; andere Themen können linear gefiltert werden. Die Bilder selbst enthalten keine Animation; begrenzte äussere Effekte werden separat im Godot-Darstellungssystem erzeugt.
+Für die aktuelle 1920×1080-Canvas werden die Bilder vollständig und proportional eingepasst; es erfolgt kein Zuschnitt. Die leeren 16:9-Ränder zeigen die dunkle Theme-Grundfarbe. `retro_pixel.png` soll mit nächster Nachbarfilterung angezeigt werden; andere Themen können linear gefiltert werden. Die Bilder selbst enthalten keine Animation; begrenzte äussere Effekte werden separat im Godot-Darstellungssystem erzeugt.
 
 ## Tatsächliche Prüfung
 

@@ -160,26 +160,6 @@ func _draw() -> void:
 			remaining = maxf(0.0, remaining - weight)
 	for layer in layers:
 		draw_static(self, canvas_rect, playfield_rect, layer["id"], layer["alpha"])
-	# A restrained recessed bezel lives entirely outside the real cell area.
-	for command in frame_geometry(canvas_rect, playfield_rect, design_id):
-		draw_colored_polygon(command["points"], command["color"])
-	if animations_enabled:
-		# During a transition all effects use the same strict exclusion geometry.
-		var remaining_effects: int = MAX_EFFECTS
-		for identifier in Catalog.BACKGROUND_IDS:
-			var opacity: float = float(_weights.get(identifier, 0.0))
-			if opacity > 0.001:
-				var effects: Array[Dictionary] = effect_geometry(canvas_rect, playfield_rect, identifier, _elapsed)
-				var count: int = mini(remaining_effects, mini(effects.size(), ceili(MAX_EFFECTS * opacity)))
-				draw_effects(self, effects.slice(0, count), opacity)
-				remaining_effects -= count
-				if remaining_effects == 0:
-					break
-	if animations_enabled and _rhythm_strength>0.0001:
-		var glow: Color = Catalog.background(design_id).get("accent",Color.WHITE)
-		glow.a = _rhythm_strength
-		# Four exterior rectangles keep every gameplay/grid pixel untouched.
-		for region in environment_regions(canvas_rect,playfield_rect): draw_rect(region,glow)
 
 
 static func blended_weights(previous: Dictionary, identifier: String, amount: float) -> Dictionary:
@@ -251,32 +231,30 @@ static func texture_for(identifier: String) -> Texture2D:
 
 static func texture_regions(canvas: Rect2, playfield: Rect2, dimensions: Vector2) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	if dimensions.x <= 0 or dimensions.y <= 0:
+	if dimensions.x <= 0.0 or dimensions.y <= 0.0:
 		return result
-	var scale: float = maxf(canvas.size.x / dimensions.x, canvas.size.y / dimensions.y)
-	if scale <= 0.0:
-		return result
-	var destination := Rect2(canvas.get_center() - dimensions * scale * 0.5, dimensions * scale)
-	for region in environment_regions(canvas, playfield):
-		result.append({"destination": region,
-			"source": Rect2((region.position - destination.position) / scale, region.size / scale)})
+	var destination: Rect2 = texture_destination(canvas, dimensions)
+	if destination.size.x > 0.0 and destination.size.y > 0.0:
+		result.append({"destination": destination, "source": Rect2(Vector2.ZERO, dimensions)})
 	return result
+
+
+static func texture_destination(canvas: Rect2, dimensions: Vector2) -> Rect2:
+	if canvas.size.x <= 0.0 or canvas.size.y <= 0.0 or dimensions.x <= 0.0 or dimensions.y <= 0.0:
+		return Rect2()
+	var scale: float = minf(canvas.size.x / dimensions.x, canvas.size.y / dimensions.y)
+	var size: Vector2 = dimensions * scale
+	return Rect2(canvas.get_center() - size * 0.5, size)
 
 
 static func draw_static(canvas: CanvasItem, rect: Rect2, playfield: Rect2,
 		identifier: String, opacity: float = 1.0) -> void:
-	var colors: Dictionary = Catalog.background(identifier)
-	var regions: Array[Rect2] = environment_regions(rect, playfield)
 	var texture: Texture2D = texture_for(identifier)
 	if texture == null:
-		# Safe while assets are being prepared; no decoration is put on playable cells.
-		for region in regions:
-			canvas.draw_rect(region, Color(colors["background"], opacity))
-		for command in effect_geometry(rect, playfield, identifier, 0.0):
-			canvas.draw_colored_polygon(command["points"], Color(command["color"], opacity * 0.8))
+		var colors: Dictionary = Catalog.background(identifier)
+		canvas.draw_rect(rect, Color(colors["background"], opacity))
 		return
-	for region in texture_regions(rect, playfield, texture.get_size()):
-		canvas.draw_texture_rect_region(texture, region["destination"], region["source"], Color(1, 1, 1, opacity))
+	canvas.draw_texture_rect(texture, texture_destination(rect, texture.get_size()), false, Color(1, 1, 1, opacity))
 
 
 static func effect_geometry(canvas: Rect2, playfield: Rect2, identifier: String, time: float) -> Array[Dictionary]:

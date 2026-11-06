@@ -25,17 +25,18 @@ func run() -> Dictionary:
 			if Art.radius_at(distance,total,10.5,68.0,0.5,bulges) != minf(width,resting*1.20):identical = false
 		check(identical,"digestion widths exactly equal old formula across "+str(total)+" pixels")
 	var board = Board.new()
-	for count in [0,3,120,400,480]:
+	var capacity: int = board.columns * board.rows
+	for count in [0,3,120,300,capacity]:
 		var occupied: Array[Vector2i] = []
-		for index in range(count):occupied.append(Vector2i(index%24,index/24))
+		for index in range(count):occupied.append(Vector2i(index % board.columns, index / board.columns))
 		occupied.append(Vector2i(-1,-1)); occupied.append_array(occupied.duplicate())
 		var expected: Array[Vector2i] = []
-		for y in range(20):
-			for x in range(24):
+		for y in range(board.rows):
+			for x in range(board.columns):
 				if Vector2i(x,y) not in occupied:expected.append(Vector2i(x,y))
 		check(board.free_cells(occupied) == expected,"free-cell order and duplicate/outside handling "+str(count))
-	for length in [3,120,400,480]:
-		var rules = Rules.new(24,20,666);rules.start_round(length-3)
+	for length in [3,120,300,capacity]:
+		var rules = Rules.new(board.columns, board.rows, 666);rules.start_round(length-3)
 		var view = View.new();view.reset_visuals(rules)
 		for index in range(view._previous.size()):view._previous[index] = view._cells[mini(index+1,view._cells.size()-1)]
 		for alpha in [0.0,0.37,1.0]:
@@ -54,11 +55,11 @@ func run() -> Dictionary:
 			view._drawing_geometry = false
 		view.free()
 	# Large overlapping gravity snapshots retain the exact first-seen union.
-	var rules = Rules.new(24,20,333); rules.start_round()
+	var rules = Rules.new(board.columns, board.rows, 333); rules.start_round()
 	var director = Director.new(222)
 	for index in range(8):
 		var actor = Gravity.new(index+100)
-		actor.cell = Vector2i(2+index*2,7);actor.next_cell = actor.cell
+		actor.cell = Vector2i(2+index*2,mini(7, board.rows - 3));actor.next_cell = actor.cell
 		actor._activate(rules); actor._warn_field(rules)
 		for effect in actor.effects: effect.phase = "active"
 		director.actors.append(actor)

@@ -27,7 +27,8 @@ func _valid(rules) -> bool:
 func test_normal_wall_stays_lethal() -> void:
 	var rules = Rules.new()
 	rules.start_round()
-	rules.snake.cells.assign([Vector2i(23, 4), Vector2i(22, 4), Vector2i(21, 4)])
+	var last_column: int = rules.board.columns - 1
+	rules.snake.cells.assign([Vector2i(last_column, 4), Vector2i(last_column - 1, 4), Vector2i(last_column - 2, 4)])
 	rules.snake.direction = Vector2i.RIGHT
 	rules.step()
 	_expect(rules.phase == Rules.Phase.GAME_OVER, "normal wall collision remains lethal")
@@ -36,7 +37,7 @@ func test_wall_escape_in_four_directions() -> void:
 	for direction in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
 		var rules = Rules.new()
 		rules.start_round()
-		var head := Vector2i(10, 0) if direction == Vector2i.UP else Vector2i(10, 19) if direction == Vector2i.DOWN else Vector2i(23, 10) if direction == Vector2i.RIGHT else Vector2i(0, 10)
+		var head := Vector2i(10, 0) if direction == Vector2i.UP else Vector2i(10, rules.board.rows - 1) if direction == Vector2i.DOWN else Vector2i(rules.board.columns - 1, 10) if direction == Vector2i.RIGHT else Vector2i(0, 10)
 		rules.snake.cells.assign([head, head - direction, head - direction * 2])
 		rules.snake.direction = direction
 		rules.food = Vector2i(-1, -1)
@@ -81,7 +82,8 @@ func test_vacating_tail_keeps_normal_path() -> void:
 func test_forced_turn_discards_stale_queue() -> void:
 	var rules = Rules.new()
 	rules.start_round()
-	rules.snake.cells.assign([Vector2i(23, 3), Vector2i(22, 3), Vector2i(21, 3)])
+	var last_column: int = rules.board.columns - 1
+	rules.snake.cells.assign([Vector2i(last_column, 3), Vector2i(last_column - 1, 3), Vector2i(last_column - 2, 3)])
 	rules.snake.direction = Vector2i.RIGHT
 	rules.request_turn(Vector2i.UP)
 	rules.request_turn(Vector2i.LEFT)
@@ -93,11 +95,13 @@ func test_length_limits_do_not_mutate() -> void:
 	var rules = Rules.new()
 	rules.start_round()
 	var previous: Array = rules.snake.cells.duplicate()
-	for length in [-1, 0, 2, 480, 481]: _expect(not rules.reconfigure_length(length), "invalid length rejected")
+	var capacity: int = rules.board.columns * rules.board.rows
+	for length in [-1, 0, 2, capacity, capacity + 1]: _expect(not rules.reconfigure_length(length), "invalid length rejected")
 	_expect(rules.snake.cells == previous, "invalid length does not edit body")
 
 func test_lengths_are_contiguous_and_controllable() -> void:
-	for length in [3, 4, 24, 25, 239, 478, 479]:
+	var capacity: int = Rules.BoardScript.DEFAULT_COLUMNS * Rules.BoardScript.DEFAULT_ROWS
+	for length in [3, 4, 24, 25, 399, capacity - 2, capacity - 1]:
 		var rules = Rules.new()
 		rules.start_round()
 		rules.food = Vector2i(-1, -1)

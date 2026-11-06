@@ -95,7 +95,6 @@ func _dispose(app) -> void:
 
 func _intro(app) -> void:
 	app.activate("test_round:20")
-	app.rules.food = Vector2i(21, 17)
 
 
 func _fight(app) -> void:

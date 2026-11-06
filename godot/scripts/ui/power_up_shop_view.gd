@@ -294,12 +294,8 @@ func _layout() -> void:
 
 
 func _draw() -> void:
-	# An opaque shop backdrop hides the paused board and every previous hazard.
-	draw_rect(Rect2(Vector2.ZERO, size), Color("080e1c"))
-	for index in range(24):
-		var factor: float = float(index) / 23.0
-		var tint: Color = Color("080e1c").lerp(_accent.darkened(0.86), (1.0 - factor) * 0.65)
-		draw_rect(Rect2(0, factor * size.y, size.x, size.y / 23.0 + 1), tint)
+	# Preserve the selected world art behind the shop while keeping text readable.
+	draw_rect(Rect2(Vector2.ZERO, size), Color(Design.INK, 0.38))
 	var center: Vector2 = Vector2(size.x * 0.82, 115)
 	for index in range(4):
 		draw_arc(center, 90.0 + index * 38.0, 0.2, 4.3, 44, Color(_accent, 0.04 + _rhythm_pulse * 0.016 + _rhythm_downbeat * 0.01), 1.0, true)

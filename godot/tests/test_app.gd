@@ -174,7 +174,8 @@ func _trigger_collision(app, score: int = 3) -> void:
 	if app.screen == "main":
 		app.activate("play")
 	app.rules.clear_turns()
-	app.rules.snake.cells.assign([Vector2i(23, 10), Vector2i(22, 10), Vector2i(21, 10)])
+	var last_column: int = app.rules.board.columns - 1
+	app.rules.snake.cells.assign([Vector2i(last_column, 10), Vector2i(last_column - 1, 10), Vector2i(last_column - 2, 10)])
 	app.rules.snake.direction = Vector2i.RIGHT
 	app.rules.food = Vector2i.ZERO
 	app.rules.score = score
@@ -612,7 +613,7 @@ func test_interpolation_and_particles_do_not_change_rules() -> void:
 	_expect(not app.board_view.particles.is_empty(), "Eating must create presentation particles.")
 	var zero: PackedVector2Array = app.board_view.visual_positions(0.0)
 	var full: PackedVector2Array = app.board_view.visual_positions(1.0)
-	_expect(is_equal_approx(zero[0].distance_to(full[0]), 28.0),
+	_expect(is_equal_approx(zero[0].distance_to(full[0]), app.board_view.CELL_SIZE),
 		"A movement interpolation must span exactly one cell.")
 	_expect(zero[-1] == zero[-2], "A growing tail must start from the old tail, not the head.")
 	var cells: Array = app.rules.snake.cells.duplicate()
@@ -923,19 +924,20 @@ func test_pending_color_commits_on_leaving_settings() -> void:
 
 func test_environment_uses_unchanged_board_coordinates() -> void:
 	var app = await _new_app()
-	_expect(app.board_view.BOARD_RECT == Rect2(32, 106, 672, 560),
-		"Environment layout must preserve the original local board rectangle.")
-	_expect(app.board_view.CELL_SIZE == 28.0 and app.rules.board.columns == 24
-		and app.rules.board.rows == 20, "The board must remain 24 by 20 cells of 28 pixels.")
+	_expect(app.board_view.BOARD_RECT == Rect2(120, 120, 1680, 840),
+		"Environment layout must use the exact source-image raster bounds.")
+	_expect(app.board_view.CELL_SIZE == 42.0 and app.rules.board.columns == 40
+		and app.rules.board.rows == 20, "The board must use 40 by 20 square cells of 42 source pixels.")
 	_expect(app.board_view.get_global_transform_with_canvas().is_equal_approx(app.menus.get_global_transform_with_canvas())
-		and app.menus.size == Vector2(736, 720), "Board and interface must share one physical transform without changing their local layout.")
+		and app.menus.size.x >= 736.0 and app.menus.size.y >= 720.0,
+		"Board and interface must share one physical transform and the menu root must contain centered overlays.")
 	_expect(app.world_environment.get_parent() == app and app.world_environment.z_index < app.board_view.z_index,
 		"Decorative environment must be an independent background layer, unaffected by snake death fading.")
 	var before: Array = app.rules.snake.cells.duplicate()
 	app.activate("settings")
 	for identifier in Catalog.BACKGROUND_IDS:
 		app.activate("background:" + identifier)
-		_expect(app.board_view.BOARD_RECT == Rect2(32, 106, 672, 560) and app.rules.snake.cells == before,
+		_expect(app.board_view.BOARD_RECT == Rect2(120, 120, 1680, 840) and app.rules.snake.cells == before,
 			"Selecting a world must never move or resize gameplay coordinates.")
 	await _dispose(app)
 
@@ -1077,7 +1079,9 @@ func test_skin_gallery_navigation_and_resize() -> void:
 		await _click(app, "skin:coral")
 		_expect(app.screen == "skins" and app.skin_id == "coral", "Gallery mouse coordinates must follow every display transform.")
 		for button in app.menus.action_buttons.values():
-			var rect := Rect2(button.get_global_transform_with_canvas() * Vector2.ZERO, button.size * app.display_transform.x.x)
+			var physical_transform: Transform2D = window.get_final_transform() * button.get_global_transform_with_canvas()
+			var rect := Rect2(physical_transform * Vector2.ZERO,
+				button.size * Vector2(physical_transform.x.length(), physical_transform.y.length()))
 			_expect(Rect2(Vector2.ZERO, Vector2(physical)).encloses(rect), "Every card must remain inside the physical window.")
 		await _key(app, KEY_ESCAPE)
 		_expect(app.screen == "settings", "Escape from gallery returns to Settings.")

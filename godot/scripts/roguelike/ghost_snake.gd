@@ -112,7 +112,7 @@ func _next_cell(rules, danger: Array[Vector2i]) -> Vector2i:
 	var target: Vector2i = Vector2i(-1, -1) if rules.food_in_flight else rules.food
 	for apple in rules.extra_food:
 		if not apple.claimed and (target == Vector2i(-1,-1) or Vector2(apple.cell-cells[0]).length_squared() < Vector2(target-cells[0]).length_squared()): target = apple.cell
-	# BFS is bounded by the existing 480-cell board, never a render-frame task.
+	# BFS is bounded by the 800-cell board, never a render-frame task.
 	searches += 1
 	var frontier: Array[Vector2i] = [cells[0]]
 	var parent: Dictionary = {cells[0]: cells[0]}

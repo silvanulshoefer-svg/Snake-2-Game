@@ -118,7 +118,7 @@ func test_old_hud_and_layout_unchanged() -> void:
 	await _dispose(menus)
 
 func _director(number: int, difficulty: String = "extreme"):
-	var rules = Rules.new(24, 20, 710 + number)
+	var rules = Rules.new(Layout.COLUMNS, Layout.ROWS, 710 + number)
 	rules.start_round()
 	var director = Director.new(710 + number)
 	director.set_difficulty(difficulty)
@@ -149,7 +149,7 @@ func test_actual_enlarged_bodies_match_presentation_in_six_worlds() -> void:
 				_expect(Layout.BOARD_RECT.encloses(region.body_rect), "enlarged body stays on the board")
 				var pose: Dictionary = view.animated_actor_geometry(region)
 				_expect(Layout.BOARD_RECT.grow(0.01).encloses(pose.rect), "full actual artwork remains inside board in " + world)
-				if number != 15: _expect((pose.rect as Rect2).size.x >= (region.body_rect as Rect2).size.x - 8 and (pose.rect as Rect2).size.y >= (region.body_rect as Rect2).size.y - 8, "added carapace visually covers larger real body")
+				if number != 15: _expect((pose.rect as Rect2).size.x >= (region.body_rect as Rect2).size.x - Layout.CELL_SIZE / 3.5 and (pose.rect as Rect2).size.y >= (region.body_rect as Rect2).size.y - Layout.CELL_SIZE / 3.5, "added carapace visually covers larger real body")
 			view.free()
 		_expect(state == before, "rendering never mutates authoritative collisions or clocks")
 
@@ -187,7 +187,7 @@ func test_extreme_boss_geometry_consumes_extra_segment_and_core_column() -> void
 			var actors := _actors(view)
 			if number == 10:
 				_expect(actors.size() == 8, "all eight worm segments are rendered")
-				for region in actors: _expect(region.body_cells.size() == 9 and region.body_rect.size == Vector2(84, 84), "worm plates remain rigid 3x3")
+				for region in actors: _expect(region.body_cells.size() == 9 and region.body_rect.size == Vector2.ONE * Layout.CELL_SIZE * 3.0, "worm plates remain rigid 3x3")
 			else:
 				_expect(actors.size() == 4, "hydra still has one core and three heads")
 				for region in actors: _expect(region.body_cells.size() == (20 if region.role == "core" else 4), "actual 5x4 core and unchanged 2x2 heads")
@@ -207,7 +207,7 @@ func test_large_summons_have_body_art_without_motion_warnings() -> void:
 		_expect(region.kind not in ["warning", "danger"], "ordinary enlarged servant bodies and movement have no colored collision preview")
 		if region.kind == "creature":
 			count += 1
-			_expect(region.rect.size == Vector2(56, 28), "servant actual two-cell body gets matching drawn hull")
+			_expect(region.rect.size == Vector2(Layout.CELL_SIZE * 2.0, Layout.CELL_SIZE), "servant actual two-cell body gets matching drawn hull")
 	_expect(count == 1, "one servant remains visible")
 	view.free()
 

@@ -18,7 +18,7 @@ const BATCH_TYPES := ["body_large", "body_medium", "body_small",
 	"taper_large_to_medium", "taper_medium_to_small"]
 const DRAW_ORDER := ["body_large", "taper_large_to_medium", "body_medium",
 	"taper_medium_to_small", "body_small"]
-const MAX_INSTANCES := 480
+const MAX_INSTANCES := 800
 const CURVE_SAMPLES := 4
 const MAX_CURVE_INSTANCES := MAX_INSTANCES * CURVE_SAMPLES
 const MAX_EFFECTS := 8

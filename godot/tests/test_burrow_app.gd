@@ -367,7 +367,7 @@ func test_self_collision_is_fatal_even_with_charges_and_grace() -> void:
 
 func test_wall_is_fatal_underground_without_portal() -> void:
 	var app = await _new_app()
-	_pose(app, Vector2i(23, 10))
+	_pose(app, Vector2i(app.rules.board.columns - 1, app.rules.board.rows / 2))
 	_level(app, "shield", 3, 1)
 	_activate(app, 3)
 	_step(app)
@@ -378,17 +378,20 @@ func test_wall_is_fatal_underground_without_portal() -> void:
 func test_portal_preserves_depth_history_and_charge_use() -> void:
 	for direction in [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]:
 		var app = await _new_app()
-		var head := Vector2i(23, 10)
-		if direction == Vector2i.LEFT: head = Vector2i(0, 10)
-		elif direction == Vector2i.DOWN: head = Vector2i(10, 19)
-		elif direction == Vector2i.UP: head = Vector2i(10, 0)
+		var middle_column: int = app.rules.board.columns / 2
+		var middle_row: int = app.rules.board.rows / 2
+		var head := Vector2i(app.rules.board.columns - 1, middle_row)
+		if direction == Vector2i.LEFT: head = Vector2i(0, middle_row)
+		elif direction == Vector2i.DOWN: head = Vector2i(middle_column, app.rules.board.rows - 1)
+		elif direction == Vector2i.UP: head = Vector2i(middle_column, 0)
 		app.rules.snake.cells.assign([head, head - direction, head - direction * 2])
 		app.rules.snake.direction = direction
 		app.board_view.reset_visuals(app.rules)
 		_level(app, "wall_portal", 1, 1)
 		_activate(app, 3)
 		_step(app)
-		var expected: Vector2i = Vector2i(posmod(head.x + direction.x, 24), posmod(head.y + direction.y, 20))
+		var expected: Vector2i = Vector2i(posmod(head.x + direction.x, app.rules.board.columns),
+			posmod(head.y + direction.y, app.rules.board.rows))
 		_expect(app.rules.snake.head == expected and app.screen == "playing", "portal still crosses the correct opposite border while underground")
 		_expect(app.burrow.active and app.burrow.depths == [true, true, false] and app.burrow.remaining_cells == 7, "portal preserves individually following underground history and counts one cell")
 		_expect(app.context().abilities.portal_charges == 0 and app.rules.snake.cells.size() == 3, "crossing consumes one existing portal charge without altering body length")
@@ -668,7 +671,9 @@ func test_both_real_bosses_only_hit_surface_segments() -> void:
 		# Keep the two surface segments outside every boss field; only the head
 		# overlaps. The depth filter must not alter the true AI/navigation body.
 		var safe: Array[Vector2i] = []
-		for candidate in [Vector2i(0, 0), Vector2i(23, 0), Vector2i(0, 19), Vector2i(23, 19)]:
+		var last_column: int = app.rules.board.columns - 1
+		var last_row: int = app.rules.board.rows - 1
+		for candidate in [Vector2i(0, 0), Vector2i(last_column, 0), Vector2i(0, last_row), Vector2i(last_column, last_row)]:
 			if not danger.has(candidate): safe.append(candidate)
 		_expect(safe.size() >= 2, "fixture has safe exposed tail cells")
 		if safe.size() < 2:

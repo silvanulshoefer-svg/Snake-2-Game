@@ -123,7 +123,7 @@ func test_level_picker_and_charge_controls() -> void:
 			product.charges = 3
 			product.remaining_cells = 5
 	menus.update_sandbox_context({"sandbox": snapshot})
-	_expect(not controls.activate.disabled and menus.sandbox_view._length.max_value == 479, "Shift-bound Graben can be tested directly and length reserves a free board cell")
+	_expect(not controls.activate.disabled and menus.sandbox_view._length.max_value == 799, "Shift-bound Graben can be tested directly and length reserves a free board cell")
 	_expect(controls.status.text.contains("Aktiv 5 Felder") and not controls.status.text.contains("5.0 s"), "Cell-limited Graben status keeps its own unit")
 	await _dispose(menus)
 

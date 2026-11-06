@@ -1663,3 +1663,15 @@ Featurecommit `3bccc1598f0b0b613caff6c3eafa0ba88fcd6657` mit58 geprüften Projek
 9. **Durchgeführte Tests und Ergebnisse:** Keine neuen Produkttests für den Git-Auftrag. Vorhandene Nachweise übernommen: Comic-Fokus28/0, Power-up-/Regel-Fokus99/0, Comic-App43/0, native Bilder/Interpolationsaufnahmen; vorheriger `git diff --cached --check` erfolgreich. PR mergeable und clean; Status-API hatte keine Commitstatuschecks, Check-Runs0. Lokaler `main` danach per Fast-forward synchron.
 10. **Offene Probleme und nächste Schritte:** Keine offenen Git-Aktionen. SKIN-PNG-02 und fehlende Gesamt-/menschliche Geräteprüfung bleiben wie dokumentiert offen.
 11. **Betroffene Dateien / GitHub:** Freigegebener Comic-PNG-Stand; Featurecommit `bb3d1c6`; [PR #33](https://github.com/silvanulshoefer-svg/Game_Silvan-Robin/pull/33); Mergecommit `084bcf2`. Keine weiteren Issues.
+
+## 06.11.2026 – UI-, HUD- und Grafik-Bestandsaufnahme
+- **Verantwortliche Person:** Nicht zugeordnet.
+- **Ziel/Aufgabe:** Analyse der Menüs, HUD-Elemente, Hintergründe und Grafikdateien; `UI-INV-01`.
+- **Durchgeführte Arbeiten:** Statisch die Projektkonfiguration, dynamischen UI-Builder, Board-/Welt-Renderer, Power-up-Ressourcen, Skinpaket sowie vorhandene Bildmetadaten erfasst. `COMIC_ASSET_SPEC.md` als Vorlage für eine externe Bild-KI erstellt. Vorhandene synthetische Screenshotpfade samt Abdeckung und Grenzen aufgeführt.
+- **KI-Einsatz und menschliche Prüfung:** Codex führte Quelltext-/Dateiprüfung und Dokumentation aus. Keine menschliche Prüfung in diesem Auftrag dokumentiert.
+- **Entscheidungen:** Keine neuen Gestaltungsentscheidungen getroffen. Spezifikation unterscheidet Projektwerte, Berechnungen und unverbindliche Empfehlungen. Die bestehende 40×20-Boardgeometrie wurde aus dem aktuellen Code übernommen; ältere abweichende Dokumentation ist als historische Inkonsistenz markiert.
+- **Probleme und Lösungen:** Screenshotserie ist synthetisch und bildet nicht alle UI-Zustände ab. Fehlende Icons wurden anhand der Power-up-Resources ohne Texturzuordnung identifiziert. Beim Dokumentieren entstand ein Kodierungsfehler in den bereits uncommitteten Änderungen von TODO.md/JOURNAL.md; diese beiden Dateien wurden aus HEAD wiederhergestellt und diese Aufgabe danach neu dokumentiert. Die übrigen Arbeitsdateien wurden nicht restauriert.
+- **Tests:** Keine automatisierten oder manuellen Spieltests ausgeführt. Statische Prüfung der Godot-Konfiguration, UI-/Renderer-Quellen, Resources und PNG-Metadaten; Grenzen siehe `COMIC_ASSET_SPEC.md`.
+- **Offene Probleme/Nächste Schritte:** Nicht fotografierte dynamische Zustände, andere Zielauflösungen/Monitore und reale Schriftmetriken bleiben ungeprüft. Menschliche Review der Bestandsaufnahme bei Bedarf.
+- **Betroffene Dateien/GitHub:** `COMIC_ASSET_SPEC.md`, `TODO.md`, `JOURNAL.md`. Keine Issues oder Commits bekannt.
+- **Git-Freigabe:** Keine Commit-, Push- oder Merge-Aktion beauftragt.

@@ -129,15 +129,22 @@ func test_keep_aspect_window_scaling_preserves_coordinates() -> void:
 	var previous_scale: Vector2i = window.content_scale_size
 	var previous_mode: int = window.content_scale_mode
 	var previous_aspect: int = window.content_scale_aspect
-	window.content_scale_size = Vector2i(960, 864)
-	window.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	window.content_scale_size = Vector2i(1920, 1080)
+	window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
-	for dimensions in [Vector2i(640, 576), Vector2i(960, 864), Vector2i(1280, 720), Vector2i(768, 1024)]:
+	for dimensions in [Vector2i(1920, 1080), Vector2i(1280, 720), Vector2i(1600, 900),
+			Vector2i(3440, 1440), Vector2i(800, 600)]:
 		window.size = dimensions
 		await _tree.process_frame
 		await _tree.process_frame
-		_expect(window.get_final_transform().is_equal_approx(Transform2D.IDENTITY),
-			"The native Window must not add a second stretch transform.")
+		var expected_scale: float = minf(float(dimensions.x) / 1920.0, float(dimensions.y) / 1080.0)
+		var expected_offset: Vector2 = (Vector2(dimensions) - Vector2(1920, 1080) * expected_scale) * 0.5
+		var final_transform: Transform2D = window.get_final_transform()
+		_expect(is_equal_approx(final_transform.x.length(), expected_scale)
+			and is_equal_approx(final_transform.y.length(), expected_scale),
+			"Canvas-item stretch must use one 16:9 scale at " + str(dimensions))
+		_expect(final_transform.origin.distance_to(expected_offset) < 1.0,
+			"Aspect mismatch must produce centered letterbox bars at " + str(dimensions))
 		var transform: Transform2D = Layout.fit_transform(Vector2i(window.get_visible_rect().size))
 		_expect(is_equal_approx(transform.x.length(), transform.y.length())
 			and is_equal_approx(transform.x.length() * Layout.CELL_SIZE, roundf(transform.x.length() * Layout.CELL_SIZE)),
@@ -145,8 +152,10 @@ func test_keep_aspect_window_scaling_preserves_coordinates() -> void:
 		for point in [Vector2(144, 178), Vector2(816, 738), Vector2(494, 472)]:
 			_expect((transform.affine_inverse() * (transform * point)).is_equal_approx(point),
 				"Rendering and inverse input transformation must preserve exact logical board coordinates.")
-		_expect(window.get_visible_rect().size.is_equal_approx(Vector2(dimensions)),
-			"With native stretching disabled the active viewport must expose its physical dimensions.")
+		_expect(window.content_scale_size == Vector2i(1920, 1080)
+			and window.content_scale_mode == Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+			and window.content_scale_aspect == Window.CONTENT_SCALE_ASPECT_KEEP,
+			"The fixed project reference and keep-aspect canvas mode must remain active.")
 	window.size = previous_size
 	window.content_scale_size = previous_scale
 	window.content_scale_mode = previous_mode

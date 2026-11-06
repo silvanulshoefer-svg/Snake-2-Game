@@ -2518,3 +2518,14 @@ Die folgenden früheren Einträge bleiben zur Nachvollziehbarkeit erhalten. Ein 
 - Echte Spielabnahme, F5, zweites Gerät, andere Skalierung/Betriebssysteme sind nicht nachgewiesen; siehe T-03 und TESTING.md.
 - In den am 23.10.2026 ausgeführten 83 Tests wurden keine Fehler festgestellt; das schliesst ungetestete Probleme nicht aus.
 - Roguelike, normale Gegner, Arcade-Redesign und beide Bosse einschliesslich Wurmreparatur sind technisch geprüft und allgemein vom Nutzer freigegeben (GIT-09/BOSS-04/HYDRA-04/WORM-03). Konkrete nicht genannte Langzeit-/Geräte-/Einzelmethoden bleiben ohne eigenen Nachweis. Die Shopgrundlage ist separat unter SHOP-01 bis SHOP-04 beauftragt und technisch umgesetzt. Konkrete Power-up-Definitionen und Wirkungen, zusätzliche Modi, Maps und Sound benötigen weitere Beschlüsse; dafür keine Typen, Effekte, Preise oder Regeln vorausgewählt.
+
+## UI-INV-01 – UI-, HUD- und Grafik-Bestandsaufnahme
+- **Beschreibung:** Ist-Zustand der dynamischen Menüs, des HUD, der Boarddarstellung und der Bilddateien erfassen und eine konkrete Bild-KI-Spezifikation erstellen.
+- **Priorität:** Mittel
+- **Zuständig:** Nicht zugeordnet
+- **Codex-Ausführung:** Analyse und Dokumentation durchgeführt; keine Grafik-/Codeänderung.
+- **Status:** Abgeschlossen
+- **Abschlusskriterien:** `COMIC_ASSET_SPEC.md` listet vorhandene UI-/Weltgrafiken, fehlende Power-up-Icons, relevante Maße, Einbauorte, Skalierung und offene Grenzen nachvollziehbar auf.
+- **Tests/Prüfungen:** Statische Prüfung der Godot-Konfiguration, Builder-/Renderer-Quellen, Ressourcen und PNG-Metadaten. Vorhandene synthetische Screenshotreferenzen dokumentiert. Kein neuer Godot-Lauf, keine neuen Screenshots.
+- **Probleme/offene Punkte:** Screenshotserie deckt nicht alle dynamischen Zustände ab; reale Zielmonitor-/DPI-Darstellung nicht geprüft. Die vorherigen uncommitteten Dokuänderungen konnten nach einem Kodierungsfehler nicht wiederhergestellt werden; die Dateien wurden aus HEAD restauriert. Siehe Spezifikation/JOURNAL.
+- **GitHub Issue:** Nicht bekannt

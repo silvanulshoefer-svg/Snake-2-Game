@@ -37,12 +37,12 @@ func test_ghost_interpolates_and_rejects_board_seam() -> void:
 	_expect(Art.ghost_opacity({"active": false, "fade": 0.5, "remaining": 0.0}) == 0.5, "expired ghost dissolves smoothly after its lifetime has reached zero")
 	var ghost := {"cells": [Vector2i(4, 5), Vector2i(3, 5)], "previous": [Vector2i(3, 5), Vector2i(2, 5)], "progress": 0.5}
 	var points: PackedVector2Array = Art.ghost_positions(ghost)
-	_expect(points[0].is_equal_approx(Layout.cell_center(Vector2i(3, 5)) + Vector2(14, 0)), "ghost movement uses the same smooth previous/current cell midpoint")
-	ghost.cells = [Vector2i(23, 5)]
+	_expect(points[0].is_equal_approx(Layout.cell_center(Vector2i(3, 5)) + Vector2(Layout.CELL_SIZE * 0.5, 0)), "ghost movement uses the same smooth previous/current cell midpoint")
+	ghost.cells = [Vector2i(Layout.COLUMNS - 1, 5)]
 	ghost.previous = [Vector2i(0, 5)]
-	_expect(Art.ghost_positions(ghost)[0] == Layout.cell_center(Vector2i(23, 5)), "discontinuity never draws an interpolated ghost across the board")
+	_expect(Art.ghost_positions(ghost)[0] == Layout.cell_center(Vector2i(Layout.COLUMNS - 1, 5)), "discontinuity never draws an interpolated ghost across the board")
 	ghost.cells = []
-	for index in range(300): ghost.cells.append(Vector2i(index % 24, index / 24))
+	for index in range(300): ghost.cells.append(Vector2i(index % Layout.COLUMNS, index / Layout.COLUMNS))
 	_expect(Art.ghost_positions(ghost).size() == Art.MAX_GHOST_SEGMENTS, "malformed/large ghost snapshot geometry is explicitly bounded")
 
 
@@ -69,18 +69,21 @@ func test_effects_bounded_detached_reset_and_pause() -> void:
 
 
 func test_rewind_interpolation_preserves_food_length_and_portal_seams() -> void:
-	var rules = Rules.new(546)
+	var rules = Rules.new(Layout.COLUMNS, Layout.ROWS, 546)
 	rules.start_round()
-	rules.snake.cells.assign([Vector2i(23, 5), Vector2i(22, 5), Vector2i(21, 5)])
+	var last_column: int = rules.board.columns - 1
+	rules.snake.cells.assign([Vector2i(last_column, 5), Vector2i(last_column - 1, 5), Vector2i(last_column - 2, 5)])
 	var board = Board.new()
 	board.reset_visuals(rules)
 	var food: Vector2i = rules.food
-	var target := {"cells": [Vector2i(0, 5), Vector2i(23, 5), Vector2i(22, 5)], "direction": Vector2i.LEFT}
+	var target := {"cells": [Vector2i(0, 5), Vector2i(last_column, 5), Vector2i(last_column - 1, 5)], "direction": Vector2i.LEFT}
 	board.present_rewind(rules, target, 0.5)
-	_expect(board._cells.size() == 3 and rules.snake.cells[0] == Vector2i(23, 5), "render-only rewind changes no logical body or length")
+	_expect(board._cells.size() == 3 and rules.snake.cells[0] == Vector2i(last_column, 5), "render-only rewind changes no logical body or length")
 	_expect(board._food == food and board.growth_effects.is_empty() and board._apple_collections.is_empty(), "rewind neither restores food nor generates collection/growth effects")
 	for path in board.portal_paths():
-		for index in range(1, path.size()): _expect(path[index].distance_to(path[index - 1]) < 100, "rewind reuses portal split paths without a long cross-board line")
+		for index in range(1, path.size()):
+			_expect(path[index].distance_to(path[index - 1]) <= Layout.CELL_SIZE * (board._cells.size() + 1),
+				"rewind reuses portal split paths without a long cross-board line")
 	board.free()
 
 

@@ -442,7 +442,8 @@ func test_enemy_view_shares_existing_board_transform() -> void:
 	await _start(app, 4)
 	_expect(app.enemy_view.get_parent() == app.board_view, "Enemy rendering must inherit the board's exact physical scale and origin.")
 	_expect(app.enemy_view.transform == Transform2D.IDENTITY, "Enemy nodes cannot add a second grid offset or nonuniform scale.")
-	_expect(app.board_view.BOARD_RECT == Layout.BOARD_RECT and app.rules.board.columns == 24 and app.rules.board.rows == 20, "Adding enemies cannot resize the established 24 by 20 board.")
+	_expect(app.board_view.BOARD_RECT == Layout.BOARD_RECT and app.rules.board.columns == Layout.COLUMNS
+		and app.rules.board.rows == Layout.ROWS, "Enemy systems use the central 28 by 14 source-image grid.")
 	await _dispose(app)
 
 
@@ -599,11 +600,15 @@ func test_scaled_actor_bounds_stay_inside_board_for_all_designs() -> void:
 		for heading: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]:
 			app.enemy_director.enemy.heading = heading
 			var size: Vector2i = app.enemy_director.enemy.footprint_size_for_heading()
-			var positions: Array[Vector2i] = [Vector2i.ZERO, Vector2i(24 - size.x, 0), Vector2i(0, 20 - size.y), Vector2i(24 - size.x, 20 - size.y), Vector2i(12, 10)]
+			var last_x: int = app.rules.board.columns - size.x
+			var last_y: int = app.rules.board.rows - size.y
+			var positions: Array[Vector2i] = [Vector2i.ZERO, Vector2i(last_x, 0), Vector2i(0, last_y),
+				Vector2i(last_x, last_y), Vector2i(app.rules.board.columns / 2, app.rules.board.rows / 2)]
 			for position: Vector2i in positions:
 				_actor_fixture(app, "countdown" if number == 4 else "active", position)
 				var state: Dictionary = app.enemy_director.snapshot()
-				var footprint := Rect2(Layout.cell_center(position) - Vector2.ONE * 14.0, Vector2(size) * 28.0)
+				var footprint := Rect2(Layout.cell_center(position) - Vector2.ONE * Layout.CELL_SIZE * 0.5,
+					Vector2(size) * Layout.CELL_SIZE)
 				for theme_id in Catalog.BACKGROUND_IDS:
 					app.enemy_view.present(state, theme_id)
 					var actor: Dictionary = {}
@@ -617,7 +622,8 @@ func test_scaled_actor_bounds_stay_inside_board_for_all_designs() -> void:
 					_expect(bounds == app.enemy_view.actor_visual_bounds() and bounds.has_area(), "Visual bounds must describe the actual nonempty single actor.")
 					_expect(Layout.BOARD_RECT.grow(0.001).encloses(bounds), "The complete rotated silhouette must remain inside the board.")
 					_expect(actor.body_rect == footprint and actor.body_cells == state.body_cells, "Rendered body geometry must cover precisely its actual grid footprint.")
-					_expect(actor.rect == Rect2(Layout.cell_center(position) - Vector2.ONE * 14.0, Vector2.ONE * 28.0), "The anchor grid cell must preserve its original grid rectangle.")
+					_expect(actor.rect == Rect2(Layout.cell_center(position) - Vector2.ONE * Layout.CELL_SIZE * 0.5,
+						Vector2.ONE * Layout.CELL_SIZE), "The anchor grid cell must preserve its source-raster rectangle.")
 					if size != Vector2i.ONE:
 						_expect(footprint.grow(0.001).encloses(bounds), "Enlarged silhouettes must stay within their visible occupied footprint.")
 						_expect(actor.actor_rect.get_center().is_equal_approx(footprint.get_center()), "Multi-cell visual envelopes must be centered over their actual footprint.")
