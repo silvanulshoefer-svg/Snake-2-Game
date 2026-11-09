@@ -32,13 +32,15 @@ const ShopView = preload("res://scripts/ui/power_up_shop_view.gd")
 const AbilityStatus = preload("res://scripts/ui/ability_status_view.gd")
 const SandboxView = preload("res://scripts/ui/sandbox_menu_view.gd")
 const AudioSettingsView = preload("res://scripts/ui/audio_settings_view.gd")
+const AbilityCatalog = preload("res://scripts/powerups/active_ability_catalog.gd")
 const EnvironmentArt = preload("res://scripts/presentation/world_environment.gd")
 const Layout = preload("res://scripts/presentation/board_layout.gd")
 # ROUND_TEST_TOOLS: temporary helper; remove this preload and the menu hook.
 const RoundTestTools = preload("res://scripts/dev/round_test_tools.gd")
 const MENU_BACKGROUND_FILES := {
 	"main": "01_hauptmenue.png", "highscores": "01_hauptmenue.png",
-	"settings": "02_einstellungen.png", "graphics": "02_einstellungen.png", "audio": "02_einstellungen.png",
+	"settings": "02_einstellungen.png", "ability_keys": "02_einstellungen.png",
+	"graphics": "02_einstellungen.png", "audio": "02_einstellungen.png",
 	"modes": "03_spielmodus_auswahl.png", "sandbox_menu": "03_spielmodus_auswahl.png",
 	"skins": "04_skin_auswahl.png", "shop": "05_shop.png", "round_complete": "05_shop.png",
 	"pause": "06_pause.png", "game_over": "07_game_over.png", "sandbox_death": "07_game_over.png",
@@ -93,6 +95,8 @@ var ability_hud: Control
 var sandbox_view: Control
 var audio_view: Control
 var _feedback: Control
+var _key_capture_id: String = ""
+var _keybind_status: Label
 var score_feedback: float = 0.0:
 	set(value):
 		score_feedback = value
@@ -126,6 +130,7 @@ func show_screen(screen: String, data: Dictionary) -> void:
 				break
 	_screen = screen
 	_data = data.duplicate(true)
+	_key_capture_id = ""
 	if _feedback != null:
 		_feedback.animations_enabled = bool(_data.get("background_animations", true)) and not _animations_paused
 		if previous_screen != screen:
@@ -213,6 +218,9 @@ func show_screen(screen: String, data: Dictionary) -> void:
 		"settings":
 			_build_brand()
 			_settings_menu()
+		"ability_keys":
+			_build_brand()
+			_ability_keys_menu()
 		"graphics":
 			_build_brand()
 			_graphics_menu()
@@ -258,6 +266,8 @@ func show_screen(screen: String, data: Dictionary) -> void:
 			initial = "main"
 		"settings":
 			initial = str(_data.get("difficulty", "normal"))
+		"ability_keys":
+			initial = "bind_select:" + str(AbilityCatalog.BINDABLE_IDS[0])
 		"graphics":
 			initial = "display_mode:" + str(_data.get("display_mode", "windowed"))
 		"audio":
@@ -314,7 +324,7 @@ func set_rhythm_state(state: Dictionary) -> void:
 	_rhythm_downbeat = clampf(float(state.get("downbeat", 0.0)), 0.0, 1.0) if enabled else 0.0
 	if _screen == "shop" and is_instance_valid(shop_view):
 		shop_view.set_rhythm_state(state, enabled)
-	elif _screen in ["main", "highscores", "settings", "graphics", "audio", "skins", "modes"]:
+	elif _screen in ["main", "highscores", "settings", "ability_keys", "graphics", "audio", "skins", "modes"]:
 		queue_redraw()
 
 
@@ -478,7 +488,7 @@ func _build_brand() -> void:
 
 
 func _draw_brand_icon() -> void:
-	if _screen not in ["main", "settings", "graphics", "audio", "skins", "highscores", "modes"]:
+	if _screen not in ["main", "settings", "ability_keys", "graphics", "audio", "skins", "highscores", "modes"]:
 		return
 	var texture := Comic.navigation_icon("classic")
 	if texture != null:
@@ -1269,9 +1279,71 @@ func _settings_menu() -> void:
 	back.add_theme_constant_override("separation", 12)
 	_content.add_child(back)
 	_place(back, Rect2(32, 630, 672, 42))
-	_button(back, "graphics", "Grafik & Anzeige  →", 42)
-	_button(back, "audio", "Audio  →", 42)
-	_button(back, "main", "Hauptmenü", 42)
+	for pair in [["ability_keys", "Tastenbelegung  →"], ["graphics", "Grafik & Anzeige"],
+			["audio", "Audio"], ["main", "Hauptmenü"]]:
+		var button := _button(back, str(pair[0]), str(pair[1]), 42)
+		button.add_theme_font_size_override("font_size", 13)
+
+
+func _ability_keys_menu() -> void:
+	_section_title("TASTENBELEGUNG", "Deine Fähigkeiten. Deine Tasten.",
+		"Wähle eine Fähigkeit und drücke dann die gewünschte Taste. Escape bricht ab.")
+	_panel(Rect2(32, 190, 672, 386))
+	for index in range(AbilityCatalog.BINDABLE_IDS.size()):
+		var id: String = AbilityCatalog.BINDABLE_IDS[index]
+		var y: float = 202.0 + index * 42.0
+		_label(_content, AbilityCatalog.LABELS[id], Rect2(52, y, 300, 34), 15, TEXT, true)
+		var button := _button(_content, "bind_select:" + id, AbilityCatalog.key_label(id), 34)
+		_place(button, Rect2(390, y, 286, 34))
+	_keybind_status = _label(_content, str(_data.get("keybind_message", "")),
+		Rect2(48, 548, 640, 22), 12, MINT)
+	_keybind_status.clip_text = true
+	_keybind_status.tooltip_text = _keybind_status.text
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 12)
+	_content.add_child(actions)
+	_place(actions, Rect2(32, 620, 672, 42))
+	_button(actions, "bind_reset", "Auf Standard zurücksetzen", 42)
+	_button(actions, "settings", "Zurück zu den Einstellungen", 42)
+
+
+func begin_key_capture(id: String) -> void:
+	if id not in AbilityCatalog.BINDABLE_IDS:
+		return
+	_key_capture_id = id
+	var button: Button = action_buttons.get("bind_select:" + id)
+	if button != null:
+		button.text = "Taste drücken …"
+	if is_instance_valid(_keybind_status):
+		_keybind_status.text = "Taste drücken · Escape bricht ab"
+		_keybind_status.tooltip_text = _keybind_status.text
+
+
+func is_capturing_key() -> bool:
+	return not _key_capture_id.is_empty()
+
+
+func _input(event: InputEvent) -> void:
+	if _key_capture_id.is_empty() or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	var id: String = _key_capture_id
+	_key_capture_id = ""
+	get_viewport().set_input_as_handled()
+	var button: Button = action_buttons.get("bind_select:" + id)
+	if event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE:
+		if button != null:
+			button.text = AbilityCatalog.key_label(id)
+		if is_instance_valid(_keybind_status):
+			_keybind_status.text = "Tastenwahl abgebrochen."
+		return
+	if AbilityCatalog.is_protected_key(event.keycode) or AbilityCatalog.is_protected_key(event.physical_keycode):
+		if button != null:
+			button.text = AbilityCatalog.key_label(id)
+		if is_instance_valid(_keybind_status):
+			_keybind_status.text = "Bewegungs-, Pause- und Systemtasten sind geschützt."
+		return
+	var keycode: int = event.keycode if event.keycode != KEY_NONE else event.physical_keycode
+	action_requested.emit.call_deferred("bind_set:%s:%d" % [id, keycode])
 
 
 func _audio_menu() -> void:
@@ -1562,7 +1634,7 @@ func _database_warning() -> void:
 	if _is_roguelike() and _screen in ["playing", "dying", "pause", "game_over", "round_complete", "victory"]:
 		return
 	var message: String = str(_data.get("database_error", ""))
-	if _screen in ["main", "modes", "settings", "graphics", "audio", "skins"]:
+	if _screen in ["main", "modes", "settings", "ability_keys", "graphics", "audio", "skins"]:
 		var preferences_error: String = str(_data.get("preferences_error", ""))
 		if not preferences_error.is_empty():
 			message = preferences_error if message.is_empty() else preferences_error + " " + message
@@ -1574,12 +1646,12 @@ func _database_warning() -> void:
 		# inside the header would cover score cards after a resize.
 		return
 	var rect := Rect2(32, 43, 235, 44) if playing else Rect2(32, 618, 672, 48)
-	if _screen in ["settings", "graphics", "audio", "skins", "modes"]:
+	if _screen in ["settings", "ability_keys", "graphics", "audio", "skins", "modes"]:
 		# Keep the toggle accessible; use the introductory line for warnings.
 		rect = Rect2(32, 171, 672, 31)
 	var panel: Panel = _panel(rect, Color("301f2b"))
 	panel.add_theme_stylebox_override("panel", _style(Color("301f2b"), 9, Color("6b424d")))
-	if _screen in ["settings", "graphics", "audio", "skins", "modes"]:
+	if _screen in ["settings", "ability_keys", "graphics", "audio", "skins", "modes"]:
 		var warning: Label = _label(_content, message,
 			Rect2(rect.position + Vector2(12, 3), rect.size - Vector2(24, 6)), 11, Color("edb9bb"))
 		warning.clip_text = true

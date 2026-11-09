@@ -5,6 +5,7 @@ const Main = preload("res://scenes/main.tscn")
 const DisplayTests = preload("res://tests/test_display.gd")
 const Layout = preload("res://scripts/presentation/board_layout.gd")
 const Catalog = preload("res://scripts/data/appearance_catalog.gd")
+const AbilityCatalog = preload("res://scripts/powerups/active_ability_catalog.gd")
 var _tree: SceneTree
 var _failures: Array[String] = []
 var _case: String = ""
@@ -14,6 +15,7 @@ func run(tree: SceneTree) -> Dictionary:
 	_tree = tree
 	var passed: int = 0
 	for name in ["test_graphics_navigation_and_context", "test_graphics_choices_and_reload",
+		"test_ability_keybind_screen_and_capture",
 		"test_f11_restores_size_and_ignores_echo", "test_display_actions_reject_stale_screens",
 		"test_resize_preserves_game_and_queue", "test_all_worlds_use_exact_responsive_geometry",
 		"test_hud_controls_do_not_overlap_board", "test_pause_resize_preserves_timer",
@@ -74,6 +76,50 @@ func test_graphics_navigation_and_context() -> void:
 		_expect(app.menus.action_buttons.has(action), "Graphics action missing: " + action)
 	app._on_back()
 	_expect(app.screen == "settings", "Escape returns to Settings.")
+	await _dispose(app)
+
+
+func test_ability_keybind_screen_and_capture() -> void:
+	var app = await _new_app()
+	app.activate("settings")
+	_expect(app.menus.action_buttons.has("ability_keys"), "Settings expose ability key bindings.")
+	app.activate("ability_keys")
+	_expect(app.screen == "ability_keys" and app.menus.action_buttons.has("bind_reset"), "Key bindings use a dedicated native settings screen.")
+	_expect(app.menus.action_buttons.size() == 10, "All eight active abilities and two controls are displayed.")
+	app.activate("bind_select:frost_wave")
+	var event := InputEventKey.new()
+	event.keycode = KEY_F
+	event.pressed = true
+	app.menus._input(event)
+	await _settle()
+	_expect(int(app.preferences.ability_keys.frost_wave) == KEY_F, "Selecting a key captures and saves the pressed key.")
+	var routed: Array[String] = [""]
+	app.router.playing = true
+	app.router.ability_requested.connect(func(id: StringName) -> void: routed[0] = String(id))
+	_expect(AbilityCatalog.id_for_event(event) == "frost_wave", "Captured key resolves through InputMap: " + str(InputMap.action_get_events(AbilityCatalog.action_for_id("frost_wave"))))
+	app.router._unhandled_key_input(event)
+	_expect(routed[0] == "frost_wave", "The remapped key reaches the active ability router.")
+	app.activate("bind_select:time_slow")
+	event.keycode = KEY_F
+	event.physical_keycode = KEY_NONE
+	app.menus._input(event)
+	await _settle()
+	_expect(int(app.preferences.ability_keys.time_slow) == KEY_2 and app.keybind_message.contains("bereits"),
+		"Duplicate assignment is rejected with a visible message and unchanged key.")
+	app.activate("bind_select:time_slow")
+	event.keycode = KEY_Z
+	event.physical_keycode = KEY_W
+	app.menus._input(event)
+	await _settle()
+	_expect(int(app.preferences.ability_keys.time_slow) == KEY_2 and app.menus._keybind_status.text.contains("geschützt"),
+		"Protected movement key is rejected with a visible message.")
+	app.activate("bind_select:time_slow")
+	event.keycode = KEY_ESCAPE
+	event.physical_keycode = KEY_ESCAPE
+	app.menus._input(event)
+	_expect(int(app.preferences.ability_keys.time_slow) == KEY_2, "Escape cancels capture without changing the existing key.")
+	app.activate("bind_reset")
+	_expect(app.preferences.ability_keys == AbilityCatalog.default_bindings(), "The reset button restores all standard keys.")
 	await _dispose(app)
 
 func test_graphics_choices_and_reload() -> void:

@@ -3,6 +3,7 @@ extends Control
 const Design = preload("res://scripts/ui/arcade_theme.gd")
 const Comic = preload("res://scripts/ui/comic_ui_assets.gd")
 const Rarities = preload("res://scripts/powerups/power_up_rarities.gd")
+const AbilityCatalog = preload("res://scripts/powerups/active_ability_catalog.gd")
 var state: Dictionary = {}
 var compact: bool = false
 var _shield: Label
@@ -81,8 +82,8 @@ func present(value: Dictionary) -> void:
 	_presented = true
 	var extra: Dictionary = state.get("extended", {})
 	_sprint.visible = float(extra.get("sprint_capacity",0)) > 0
-	_sprint.text = "SPACE · %.1f/%.0f s" % [float(extra.get("stamina",0)),float(extra.get("sprint_capacity",0))]
-	_sprint.tooltip_text = "Sprint: Leertaste halten · 1,5× Tempo · volle Regeneration in 8 s"
+	_sprint.text = "%s · %.1f/%.0f s" % [AbilityCatalog.key_label(AbilityCatalog.SPRINT), float(extra.get("stamina",0)),float(extra.get("sprint_capacity",0))]
+	_sprint.tooltip_text = "Sprint: %s halten · 1,5× Tempo · volle Regeneration in 8 s" % AbilityCatalog.key_label(AbilityCatalog.SPRINT)
 	var recharge: float = float(state.get("shield_recharge", 0.0))
 	var status: String = "bereit" if int(state.get("shield_charges", 0)) > 0 else ("%.1f s" % recharge if recharge > 0 else "verbraucht")
 	_shield.text = "SCHILD %d · %s" % [int(state.get("shield_level", 0)), status] if int(state.get("shield_level", 0)) > 0 else "SCHILD · –"
@@ -96,7 +97,7 @@ func present(value: Dictionary) -> void:
 		status = "%.1f s" % float(state.get("burrow_remaining_seconds", 0.0)) if burrow_level == 4 else "%d Felder" % int(state.get("burrow_remaining_cells", 0))
 	var remaining_uses: int = int(state.get("burrow_remaining_uses", 0))
 	var max_uses: int = int(state.get("burrow_max_uses", 0))
-	_burrow.text = "GRABEN %d · Shift · %d/%d · %s" % [burrow_level, remaining_uses, max_uses, status] if burrow_level > 0 else "GRABEN · –"
+	_burrow.text = "GRABEN %d · %s · %d/%d · %s" % [burrow_level, AbilityCatalog.key_label(AbilityCatalog.BURROW), remaining_uses, max_uses, status] if burrow_level > 0 else "GRABEN · –"
 	_burrow.add_theme_color_override("font_color", Color("c9a5ff") if burrow_active or burrow_ready else Color("788596"))
 	_shield.tooltip_text = _shield.text
 	_portal.tooltip_text = _portal.text
@@ -113,8 +114,9 @@ func present(value: Dictionary) -> void:
 		var slot: Dictionary = _slot(index)
 		var level: int = int(slot.get("level", 0))
 		var reserved: bool = bool(slot.get("reserved", false)) or index == 6
-		_slot_names[index].text = "%d  %s" % [index + 1, _short_name(String(slot.get("id", "")))]
-		if reserved: _slot_names[index].text = "7  FREI"
+		var ability_id: String = String(slot.get("id", ""))
+		_slot_names[index].text = "%s  %s" % [AbilityCatalog.key_label(ability_id), _short_name(ability_id)]
+		if reserved: _slot_names[index].text = "FREI"
 		status = "Gesperrt" if level == 0 else "St.%d · %d/%d" % [level, int(slot.get("charges", 0)), int(slot.get("max_charges", 0))]
 		if reserved: status = "Reserviert"
 		elif bool(slot.get("active", false)): status = "St.%d · %.1f s" % [level, float(slot.get("remaining", 0.0))]

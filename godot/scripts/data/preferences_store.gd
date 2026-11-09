@@ -3,6 +3,7 @@ extends RefCounted
 ## Player preferences only. Highscores remain in their existing SQLite store.
 
 const Catalog = preload("res://scripts/data/appearance_catalog.gd")
+const AbilityCatalog = preload("res://scripts/powerups/active_ability_catalog.gd")
 const DEFAULT_PATH := "user://appearance.cfg"
 const LEGACY_BASE_COLORS := {"classic": Color("46d6a0"), "arctic": Color("79d9f1"), "ember": Color("ff9a62")}
 
@@ -13,6 +14,7 @@ var background_animations: bool = true
 var skin_effects: bool = true
 var music_sync_effects: bool = true
 var game_mode: String = "classic"
+var ability_keys: Dictionary = AbilityCatalog.default_bindings()
 var error_message: String = ""
 var _path: String = DEFAULT_PATH
 var _config: ConfigFile = ConfigFile.new()
@@ -28,6 +30,8 @@ func load_preferences(path: String = DEFAULT_PATH) -> bool:
 	skin_effects = true
 	music_sync_effects = true
 	game_mode = "classic"
+	ability_keys = AbilityCatalog.default_bindings()
+	AbilityCatalog.install_bindings(ability_keys)
 	error_message = ""
 	_may_save = true
 	_config = ConfigFile.new()
@@ -69,7 +73,20 @@ func load_preferences(path: String = DEFAULT_PATH) -> bool:
 	var valid_mode: bool = valid_game_mode(mode_value)
 	if valid_mode:
 		game_mode = mode_value
-	if not valid_skin or not valid_background or not valid_color or not valid_animations or not valid_skin_effects or not valid_rhythm or not valid_mode:
+	var loaded_keys: Dictionary = AbilityCatalog.default_bindings()
+	var valid_keys: bool = true
+	for id in AbilityCatalog.BINDABLE_IDS:
+		var key_value: Variant = _config.get_value("controls", id, loaded_keys[id])
+		if not key_value is int:
+			valid_keys = false
+			break
+		loaded_keys[id] = key_value
+	if valid_keys:
+		valid_keys = AbilityCatalog.bindings_are_valid(loaded_keys)
+	if valid_keys:
+		ability_keys = loaded_keys
+	AbilityCatalog.install_bindings(ability_keys)
+	if not valid_skin or not valid_background or not valid_color or not valid_animations or not valid_skin_effects or not valid_rhythm or not valid_mode or not valid_keys:
 		# Loading is read-only: a future/unknown selection is not silently rewritten.
 		error_message = "Ungültige Einstellung: Standardwert wird verwendet. Erneute Auswahl zum Speichern."
 		return false
@@ -131,6 +148,32 @@ func save_music_sync_effects(enabled: bool) -> bool:
 		error_message = "Die vorhandene Einstellungsdatei ist fehlerhaft und wird nicht überschrieben. Auswahl gilt nur für diese Sitzung."
 		return false
 	_config.set_value("appearance", "music_sync_effects", enabled)
+	return _write_config()
+
+
+func save_ability_key(id: String, keycode: int) -> bool:
+	var problem: String = AbilityCatalog.binding_error(id, keycode, ability_keys)
+	if not problem.is_empty():
+		error_message = problem
+		return false
+	ability_keys[id] = keycode
+	AbilityCatalog.install_bindings(ability_keys)
+	if not _may_save:
+		error_message = "Die vorhandene Einstellungsdatei ist fehlerhaft und wird nicht überschrieben. Auswahl gilt nur für diese Sitzung."
+		return false
+	for ability_id in AbilityCatalog.BINDABLE_IDS:
+		_config.set_value("controls", ability_id, int(ability_keys[ability_id]))
+	return _write_config()
+
+
+func reset_ability_keys() -> bool:
+	ability_keys = AbilityCatalog.default_bindings()
+	AbilityCatalog.install_bindings(ability_keys)
+	if not _may_save:
+		error_message = "Die vorhandene Einstellungsdatei ist fehlerhaft und wird nicht überschrieben. Auswahl gilt nur für diese Sitzung."
+		return false
+	for id in AbilityCatalog.BINDABLE_IDS:
+		_config.set_value("controls", id, int(ability_keys[id]))
 	return _write_config()
 
 

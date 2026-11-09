@@ -20,6 +20,8 @@ Ein verbundener Körperpfad enthält auch die tatsächlichen Rasterecken. Die Da
 
 `scripts/input/input_router.gd` liefert Godots unverbrauchte Tastenereignisse an das Modell. Pfeile und WASD teilen dieselbe Queue; Texteingaben werden zuerst von nativen Controls verarbeitet. Pause löscht vorgemerkte Turns und nimmt keine neuen Spielrichtungen an. Start, Neustart, Rückkehr ins Hauptmenü, Kollision und Sieg leeren die Queue ebenfalls.
 
+Im Roguelike und in der Sandbox lösen die sechs aktiven Fähigkeiten standardmässig über 1–6 (zusätzlich Num 1–6), Graben über Shift und Sprint durch Halten der Leertaste aus. Unter **Einstellungen → Tastenbelegung** lassen sich alle acht Fähigkeiten separat belegen; Escape bricht eine laufende Tastenauswahl ab. Bewegungs-, Pause- und Systemtasten sowie bereits vergebene Fähigkeitstasten werden abgelehnt. Die Zuordnung wird zusammen mit den übrigen Spielereinstellungen gespeichert. Das HUD zeigt bei Fähigkeiten, Graben und Sprint jeweils die aktuelle Belegung.
+
 ## Animationen und Lebenszyklus
 
 - **Fressen:** Die Logik vergibt sofort genau einen Punkt und ein Segment. Rein visuell öffnet sich das Maul, der Kopf wird kurz gestaucht und die Punkteanzeige pulsiert. Der gegessene Apfel schrumpft und verblasst; Schalenstücke und Saftpartikel bewegen sich vom Biss weg. Eine kleine Verdauungswelle läuft über den Körper. Neue Nahrung ist sofort die vom Modell bestimmte freie Zelle.

@@ -119,6 +119,25 @@ func test_sprint_input() -> void:
 		expect(value.rules.snake.direction==Vector2i.DOWN,"queue survives sprint step")
 		key(value,false)
 		expect(is_equal_approx(value.movement_step_seconds(),ordinary),"release ends speed immediately")
+	var center := Vector2i(12,10)
+	for heading in [Vector2i.RIGHT,Vector2i.LEFT,Vector2i.UP,Vector2i.DOWN]:
+		pose(value,[center,center-heading,center-heading*2],heading)
+		key(value,true)
+		var interval:float=value.movement_step_seconds()
+		expect(is_equal_approx(interval,value.step_seconds()/1.5),"sprint multiplier is direction-independent")
+		value.advance(interval)
+		expect(value.rules.snake.head==center+heading,"sprint moves one raster cell in each cardinal direction")
+		key(value,false)
+	pose(value,[center,center-Vector2i.RIGHT,center-Vector2i.RIGHT*2],Vector2i.RIGHT)
+	key(value,true)
+	var turns:Array[Vector2i]=[Vector2i.UP,Vector2i.LEFT,Vector2i.DOWN]
+	for index in range(turns.size()):
+		expect(value.rules.request_turn(turns[index]),"three legal queued turns fit before sprint movement")
+	for index in range(turns.size()):
+		value.advance(value.movement_step_seconds())
+		expect(value.rules.snake.direction==turns[index],"sprint preserves queued direction changes")
+		expect(value.extended.sprinting(),"sprint remains active through queued direction changes")
+	key(value,false)
 	await dispose(value)
 
 func test_sprint_pause_and_shop() -> void:
@@ -139,7 +158,8 @@ func test_sprint_collisions() -> void:
 	var value=await app(1)
 	grant(value,"sprint",3);clear_enemies(value)
 	value.activate("sandbox:open");value.activate("sandbox:immortal");value.activate("sandbox:resume")
-	pose(value,[Vector2i(23,10),Vector2i(22,10),Vector2i(21,10)],Vector2i.RIGHT)
+	var edge := Vector2i(value.rules.board.columns-1,10)
+	pose(value,[edge,edge-Vector2i.RIGHT,edge-Vector2i.RIGHT*2],Vector2i.RIGHT)
 	key(value,true);value.advance(value.movement_step_seconds())
 	expect(value.screen=="dying","sprint does not skip lethal wall")
 	await dispose(value)

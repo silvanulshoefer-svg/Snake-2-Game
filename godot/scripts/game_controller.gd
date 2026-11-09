@@ -18,6 +18,7 @@ const BossBalance = preload("res://scripts/enemies/boss_balance.gd")
 const HydraBalance = preload("res://scripts/enemies/hydra_balance.gd")
 const ControlEffects = preload("res://scripts/roguelike/control_effects.gd")
 const PowerUpManager = preload("res://scripts/powerups/power_up_manager.gd")
+const AbilityCatalog = preload("res://scripts/powerups/active_ability_catalog.gd")
 const AppleFlight = preload("res://scripts/roguelike/apple_flight.gd")
 const BurrowState = preload("res://scripts/roguelike/burrow_state.gd")
 const MovementHistory = preload("res://scripts/roguelike/movement_history.gd")
@@ -74,6 +75,7 @@ var _round_hud_abilities: Dictionary = {}
 var _color_preview_dirty: bool = false
 var _color_refresh_queued: bool = false
 var preferences_error: String = ""
+var keybind_message: String = ""
 var screen: String = "main"
 var difficulty: String = "normal"
 var _ghost_steps_in_frame: int = 2
@@ -202,8 +204,9 @@ func _on_display_changed() -> void:
 		_refresh_ui()
 
 func _input(event: InputEvent) -> void:
-	# Space remains intro-skip/menu confirmation outside active round gameplay.
-	if event is InputEventKey and (event.keycode == KEY_SPACE or event.physical_keycode == KEY_SPACE) and screen == "playing" and _uses_round_gameplay():
+	if event is InputEventKey and menus.is_capturing_key():
+		return
+	if event is InputEventKey and AbilityCatalog.matches_event(AbilityCatalog.SPRINT, event) and screen == "playing" and _uses_round_gameplay():
 		if not event.echo:
 			extended.configure(power_up_manager)
 			_hold_sprint(event.pressed)
@@ -306,6 +309,8 @@ func context(include_details: bool = true) -> Dictionary:
 		"skin_effects": skin_effects,
 		"music_sync_effects": music_sync_effects,
 		"preferences_error": preferences_error,
+		"ability_keys": preferences.ability_keys.duplicate(),
+		"keybind_message": keybind_message,
 		"mode": mode,
 		"selected_mode": selected_mode,
 		"checkpoint_round": int(_checkpoint_preview.get("next_round",0)),
@@ -747,11 +752,32 @@ func activate(action: String) -> void:
 			elif action == "skins":
 				_commit_color(false)
 				_open_screen("skins")
+			elif action == "ability_keys":
+				keybind_message = ""
+				_open_screen("ability_keys")
 			elif action == "graphics":
 				_commit_color(false)
 				_open_screen("graphics")
 			elif action == "main":
 				_main_menu()
+		"ability_keys":
+			if action.begins_with("bind_select:"):
+				var id: String = action.trim_prefix("bind_select:")
+				if id in AbilityCatalog.BINDABLE_IDS:
+					menus.begin_key_capture(id)
+			elif action.begins_with("bind_set:"):
+				var parts: PackedStringArray = action.split(":")
+				if parts.size() == 3 and parts[1] in AbilityCatalog.BINDABLE_IDS and parts[2].is_valid_int():
+					var saved: bool = preferences.save_ability_key(parts[1], int(parts[2]))
+					keybind_message = "Taste gespeichert." if saved else preferences.error_message
+					_refresh_ui()
+			elif action == "bind_reset":
+				var reset_saved: bool = preferences.reset_ability_keys()
+				keybind_message = "Standardbelegung wiederhergestellt." if reset_saved else preferences.error_message
+				_refresh_ui()
+			elif action == "settings":
+				keybind_message = ""
+				_open_screen("settings")
 
 func _select_appearance(next_skin: String, next_background: String) -> void:
 	if not AppearanceCatalog.valid_skin(next_skin) or not AppearanceCatalog.valid_background(next_background):
@@ -915,7 +941,7 @@ func _on_back() -> void:
 		return
 	if screen in ["pause", "boss_intro", "boss_finish", "final_boss_finish"]:
 		_on_pause()
-	elif screen in ["skins", "graphics"]:
+	elif screen in ["skins", "graphics", "ability_keys"]:
 		_open_screen("settings")
 	elif screen in ["modes", "settings", "highscores", "game_over", "round_complete", "shop", "victory"]:
 		_main_menu()

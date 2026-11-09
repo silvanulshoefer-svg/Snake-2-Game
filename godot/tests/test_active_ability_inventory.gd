@@ -132,8 +132,10 @@ func test_exact_fixed_keyboard_mapping() -> void:
 	for number in range(1, 7):
 		_expect(Catalog.for_key(KEY_0 + number) == Catalog.ACTIVE_BINDINGS[number], "normal number binding")
 		_expect(Catalog.ability_for_key(KEY_KP_0 + number) == Catalog.ACTIVE_BINDINGS[number], "numpad optional binding")
-	for keycode in [KEY_0, KEY_7, KEY_KP_7, KEY_SHIFT, KEY_UP, KEY_W]:
-		_expect(Catalog.for_key(keycode).is_empty(), "reserved, movement and burrow keys are not active abilities")
+	for keycode in [KEY_0, KEY_7, KEY_KP_7, KEY_UP, KEY_W]:
+		_expect(Catalog.for_key(keycode).is_empty(), "reserved and movement keys are not active abilities")
+	_expect(Catalog.for_key(KEY_SHIFT) == Catalog.BURROW, "burrow remains an actively triggered ability")
+	_expect(Catalog.for_key(KEY_SPACE) == Catalog.SPRINT, "sprint remains an actively triggered ability")
 
 
 func test_reserved_seventh_slot_and_locked_unbought_slots() -> void:

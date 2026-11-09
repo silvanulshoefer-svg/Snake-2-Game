@@ -32,14 +32,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if playing:
-		var ability: String = Abilities.for_key(key)
-		if ability.is_empty(): ability = Abilities.for_key(event.physical_keycode)
-		if not ability.is_empty():
-			ability_requested.emit(StringName(ability))
+		var ability: String = Abilities.id_for_event(event)
+		if ability == Abilities.BURROW:
+			burrow_requested.emit()
 			get_viewport().set_input_as_handled()
 			return
-		if key == KEY_SHIFT or event.physical_keycode == KEY_SHIFT:
-			burrow_requested.emit()
+		if not ability.is_empty() and ability != Abilities.SPRINT:
+			ability_requested.emit(StringName(ability))
 			get_viewport().set_input_as_handled()
 			return
 		var direction := direction_for_key(key)

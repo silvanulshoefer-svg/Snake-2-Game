@@ -1,5 +1,26 @@
 # Aufgaben und Checklisten – Snake
 
+
+## Sprint-Richtungen und Fähigkeitstasten – 09.11.2026
+
+### INPUT-KEYS-01 – Sprint und bindbare Fähigkeitstasten
+
+- **Beschreibung:** Sprint in allen vier Bewegungsrichtungen und durch Richtungswechsel in der vorhandenen Input-Queue gleich schnell halten. Für jede aktiv auslösbare Fähigkeit eine eigene Taste in den Einstellungen anbieten; Belegung über InputMap ausführen, dauerhaft in der bestehenden Einstellungsdatei speichern und im HUD dynamisch anzeigen. Bewegungstasten, Escape/Pause/Systemtasten und Doppelbelegungen schützen; Zurücksetzen anbieten.
+- **Priorität / zuständige Person:** Hoch / Nicht zugeordnet; technische Umsetzung und automatisierte Prüfung durch Codex.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Sprintbewegung und drei gepufferte Richtungswechsel sind für alle Richtungen automatisiert geprüft; alle aktiven Fähigkeiten (Frostwelle, Zeitlupe, Schockwelle, Rückspulung, Jägerinstinkt, Doppelgänger, Graben und Sprint) besitzen eigene InputMap-Aktionen; bisherige Tasten bleiben Standardwerte; Speicherung, Laden, Konflikt-/Schutztastenablehnung, Abbrechen und Zurücksetzen sind geprüft; HUD zeigt gewählte Belegungen; README beschreibt die bisherigen Tasten als Standards und verweist auf die anpassbare Belegung.
+- **Tests / Probleme:** Fokussierter Godot-Lauf über `tests/run_controls_tests.gd`: 114 bestanden, 0 fehlgeschlagen, Exit 0. Richtungsabhängige Sprintbedingung wurde im geprüften Bewegungs-/Inputcode nicht gefunden und liess sich im App-Modelltest nicht reproduzieren; die zuvor vorhandene Sandbox-Regression hatte nur eine Queue-Richtung abgedeckt. Im Sprint-Kollisionstest wurde die veraltete feste Position 23 durch den tatsächlichen Brettrand ersetzt. README-Tastenbeschreibungen wurden auf die Standardbelegung und die Einstellungen zum Umbelegen abgeglichen; `git diff --check` ist erfolgreich. Native manuelle Eingabe- und Neustartabnahme bleibt INPUT-KEYS-02.
+- **GitHub Issue:** Keiner verknüpft.
+
+### INPUT-KEYS-02 – Tastenbelegung und Sprint nativ abnehmen
+
+- **Beschreibung:** Die neue Eingabe mit echter Tastatur im Sandbox-Modus prüfen: Sprint nach links, rechts, oben und unten sowie beim Richtungswechsel mit bis zu drei Queue-Befehlen; eine aktive Fähigkeit neu belegen und im Spiel auslösen; Neustart und gespeicherte Zuordnung prüfen; Doppeleingabe und geschützte Bewegungs-/Pause-/Escape-Tasten ablehnen lassen; Standardbelegung wiederherstellen und HUD-Tastenanzeige kontrollieren.
+- **Priorität / zuständige Person:** Hoch / Nicht zugeordnet; gemeinsame menschliche Prüfung durch Robin und Silvan gemäss bestehender Vereinbarung.
+- **Status:** Bereit.
+- **Abschlusskriterien:** Tatsächliche manuelle Eingabe und Neustartprüfung auf einem Teamgerät ausführen; Datum, Prüfer, konkrete Resultate und allfällige Reproduktion dokumentieren. Keine menschliche Abnahme vorwegnehmen.
+- **Tests / Probleme:** Automatisierte Sandbox-/App-Tests simulieren Tastaturereignisse und prüfen Persistenz sowie Konfliktregeln. Echte Maus-/Tastaturbedienung und menschliche Sichtprüfung wurden nicht ausgeführt.
+- **GitHub Issue:** Keiner verknüpft.
+
 ## Vollständige Comic-UI-Integration – 06.11.2026
 
 ### GIT-31 – Comic-UI-Integration veröffentlichen

@@ -3,6 +3,7 @@ extends RefCounted
 
 const Store = preload("res://scripts/data/preferences_store.gd")
 const Catalog = preload("res://scripts/data/appearance_catalog.gd")
+const AbilityCatalog = preload("res://scripts/powerups/active_ability_catalog.gd")
 var _paths: Array[String] = []
 var _failures: Array[String] = []
 var _passed: int = 0
@@ -29,6 +30,8 @@ func run() -> Dictionary:
 		test_invalid_animation_values_cannot_change_selection,
 		test_existing_selection_calls_preserve_animation_choice,
 		test_failed_animation_save_retains_session_choice]
+	cases.append_array([test_ability_key_defaults_and_persistence,
+		test_ability_key_conflicts_and_protected_keys, test_ability_key_reset])
 	for method in cases:
 		_current = method.get_method()
 		var before: int = _failures.size()
@@ -38,6 +41,7 @@ func run() -> Dictionary:
 	for path in _paths:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	AbilityCatalog.install_bindings(AbilityCatalog.default_bindings())
 	return {"passed": _passed, "failures": _failures}
 
 
@@ -379,3 +383,41 @@ func test_failed_animation_save_retains_session_choice() -> void:
 	_expect(not store.save_selection("floral", "lagoon", Color("94a5d6"), false), "Missing target directory must report the actual write failure.")
 	_expect(not store.background_animations and store.background_id == "lagoon", "A disk failure must keep the requested session-only animation and world choice usable.")
 	_expect(not store.error_message.is_empty(), "Session-only animation choice needs a visible persistence warning.")
+
+
+func test_ability_key_defaults_and_persistence() -> void:
+	var path := _new_path()
+	var store := Store.new()
+	_expect(store.load_preferences(path), "A new preference file loads.")
+	_expect(store.ability_keys == AbilityCatalog.default_bindings(), "Existing ability keys remain the defaults.")
+	_expect(store.save_ability_key(AbilityCatalog.SPRINT, KEY_F), "Sprint can be rebound.")
+	_expect(AbilityCatalog.keycode_for_id(AbilityCatalog.SPRINT) == KEY_F, "Rebinding updates its InputMap action immediately.")
+	var reloaded := Store.new()
+	_expect(reloaded.load_preferences(path), "Ability key settings reload from the existing ConfigFile.")
+	_expect(int(reloaded.ability_keys[AbilityCatalog.SPRINT]) == KEY_F, "A rebound key survives a fresh store instance.")
+	var event := InputEventKey.new()
+	event.keycode = KEY_F
+	_expect(AbilityCatalog.id_for_event(event) == AbilityCatalog.SPRINT, "The persisted InputMap key resolves to Sprint.")
+
+
+func test_ability_key_conflicts_and_protected_keys() -> void:
+	var store := Store.new()
+	store.load_preferences(_new_path())
+	_expect(store.save_ability_key(AbilityCatalog.FROST, KEY_F), "An unused key is accepted.")
+	for keycode in [KEY_2, KEY_W, KEY_UP, KEY_P, KEY_ESCAPE]:
+		var before: Dictionary = store.ability_keys.duplicate()
+		_expect(not store.save_ability_key(AbilityCatalog.FROST, keycode), "A duplicate or protected key is rejected.")
+		_expect(store.ability_keys == before, "Rejected keys leave the previous binding untouched.")
+		_expect(not store.error_message.is_empty(), "Rejected keys provide a short explanation.")
+
+
+func test_ability_key_reset() -> void:
+	var path := _new_path()
+	var store := Store.new()
+	store.load_preferences(path)
+	store.save_ability_key(AbilityCatalog.SPRINT, KEY_F)
+	_expect(store.reset_ability_keys(), "Reset restores and saves all defaults.")
+	_expect(store.ability_keys == AbilityCatalog.default_bindings(), "Reset restores the original mapping.")
+	var reloaded := Store.new()
+	_expect(reloaded.load_preferences(path) and reloaded.ability_keys == AbilityCatalog.default_bindings(),
+		"Reset defaults persist after reloading.")
