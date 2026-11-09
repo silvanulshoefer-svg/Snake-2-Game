@@ -1,6 +1,5 @@
 # Aufgaben und Checklisten – Snake
 
-
 ## Sprint-Richtungen und Fähigkeitstasten – 09.11.2026
 
 ### INPUT-KEYS-01 – Sprint und bindbare Fähigkeitstasten
@@ -10,6 +9,7 @@
 - **Status:** Abgeschlossen.
 - **Abschlusskriterien:** Sprintbewegung und drei gepufferte Richtungswechsel sind für alle Richtungen automatisiert geprüft; alle aktiven Fähigkeiten (Frostwelle, Zeitlupe, Schockwelle, Rückspulung, Jägerinstinkt, Doppelgänger, Graben und Sprint) besitzen eigene InputMap-Aktionen; bisherige Tasten bleiben Standardwerte; Speicherung, Laden, Konflikt-/Schutztastenablehnung, Abbrechen und Zurücksetzen sind geprüft; HUD zeigt gewählte Belegungen; README beschreibt die bisherigen Tasten als Standards und verweist auf die anpassbare Belegung.
 - **Tests / Probleme:** Fokussierter Godot-Lauf über `tests/run_controls_tests.gd`: 114 bestanden, 0 fehlgeschlagen, Exit 0. Richtungsabhängige Sprintbedingung wurde im geprüften Bewegungs-/Inputcode nicht gefunden und liess sich im App-Modelltest nicht reproduzieren; die zuvor vorhandene Sandbox-Regression hatte nur eine Queue-Richtung abgedeckt. Im Sprint-Kollisionstest wurde die veraltete feste Position 23 durch den tatsächlichen Brettrand ersetzt. README-Tastenbeschreibungen wurden auf die Standardbelegung und die Einstellungen zum Umbelegen abgeglichen; `git diff --check` ist erfolgreich. Native manuelle Eingabe- und Neustartabnahme bleibt INPUT-KEYS-02.
+- **Git-Ergebnis:** Featurecommit `5b56557a87b48ed53ec1ca754a18bd870f60b8d4` wurde auf `feature/input-keybindings` gepusht und per Fast-Forward in `main` zusammengeführt und gepusht.
 - **GitHub Issue:** Keiner verknüpft.
 
 ### INPUT-KEYS-02 – Tastenbelegung und Sprint nativ abnehmen
