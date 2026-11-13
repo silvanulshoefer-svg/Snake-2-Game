@@ -1,0 +1,2858 @@
+{
+  "version": "1.0",
+  "reference_canvas": [
+    1920,
+    1080
+  ],
+  "board": [
+    40,
+    20
+  ],
+  "cell_logical": [
+    42,
+    42
+  ],
+  "source_alpha_verified": true,
+  "status": "complete",
+  "assets": [
+    {
+      "file": "bosses/machine_worm/cyber_neon/head.png",
+      "enemy_id": "machine_worm",
+      "world": "cyber_neon",
+      "asset_type": "head",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "local_right_axis; quarter_turns_for_curve",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        43,
+        174,
+        148
+      ],
+      "sha256": "84c4f5ff366f7c7d44a584949252a3f0ea0294827d60514a1d946239b1775789",
+      "frame_count": 1,
+      "related_effects": [
+        "laser_middle",
+        "laser_start",
+        "laser_end",
+        "block_warning_tile",
+        "block_active_tile",
+        "phase_2_segment",
+        "phase_3_segment"
+      ],
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ]
+      }
+    },
+    {
+      "file": "bosses/machine_worm/cyber_neon/body.png",
+      "enemy_id": "machine_worm",
+      "world": "cyber_neon",
+      "asset_type": "body",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "local_right_axis; quarter_turns_for_curve",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        27,
+        192,
+        164
+      ],
+      "sha256": "36df64865736aa08781be0d55169bc57be3dc951973e581987cce4b25954b717",
+      "frame_count": 1,
+      "related_effects": [
+        "laser_middle",
+        "laser_start",
+        "laser_end",
+        "block_warning_tile",
+        "block_active_tile",
+        "phase_2_segment",
+        "phase_3_segment"
+      ],
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ],
+        "right": [
+          192,
+          96.0
+        ]
+      }
+    },
+    {
+      "file": "bosses/machine_worm/cyber_neon/tail.png",
+      "enemy_id": "machine_worm",
+      "world": "cyber_neon",
+      "asset_type": "tail",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "local_right_axis; quarter_turns_for_curve",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        44,
+        174,
+        148
+      ],
+      "sha256": "b0f83cd52c3c3154edb91c9ab0970eb38b6cbe6dcbe7d3cfe9ada10af5330efb",
+      "frame_count": 1,
+      "related_effects": [
+        "laser_middle",
+        "laser_start",
+        "laser_end",
+        "block_warning_tile",
+        "block_active_tile",
+        "phase_2_segment",
+        "phase_3_segment"
+      ],
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ]
+      }
+    },
+    {
+      "file": "bosses/machine_worm/jungle/head.png",
+      "enemy_id": "machine_worm",
+      "world": "jungle",
+      "asset_type": "head",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "local_right_axis; quarter_turns_for_curve",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        36,
+        174,
+        155
+      ],
+      "sha256": "2a7e290c851f1ad98da926466fb3d414d3138f0c5c3a5c78c380ac7b9779b82d",
+      "frame_count": 1,
+      "related_effects": [
+        "laser_middle",
+        "laser_start",
+        "laser_end",
+        "block_warning_tile",
+        "block_active_tile",
+        "phase_2_segment",
+        "phase_3_segment"
+      ],
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ]
+      }
+    },
+    {
+      "file": "bosses/machine_worm/jungle/body.png",
+      "enemy_id": "machine_worm",
+      "world": "jungle",
+      "asset_type": "body",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "local_right_axis; quarter_turns_for_curve",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        44,
+        192,
+        148
+      ],
+      "sha256": "15b4ee5956cd56324784291d4824d5d2cf520fa603c488c5337e290971c245e8",
+      "frame_count": 1,
+      "related_effects": [
+        "laser_middle",
+        "laser_start",
+        "laser_end",
+        "block_warning_tile",
+        "block_active_tile",
+        "phase_2_segment",
+        "phase_3_segment"
+      ],
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ],
+        "right": [
+          192,
+          96.0
+        ]
+      }
+    },
+    {
+      "file": "bosses/machine_worm/jungle/tail.png",
+      "enemy_id": "machine_worm",
+      "world": "jungle",
+      "asset_type": "tail",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "local_right_axis; quarter_turns_for_curve",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        44,
+        174,
+        148
+      ],
+      "sha256": "66528bf655264be45555bd551f1ff36cf8a28bf78d46d73faf1aaa435f30449c",
+      "frame_count": 1,
+      "related_effects": [
+        "laser_middle",
+        "laser_start",
+        "laser_end",
+        "block_warning_tile",
+        "block_active_tile",
+        "phase_2_segment",
+        "phase_3_segment"
+      ],
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ]
+      }
+    },
+    {
+      "file": "bosses/machine_worm/space/head.png",
+      "enemy_id": "machine_worm",
+      "world": "space",
+      "asset_type": "head",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "local_right_axis; quarter_turns_for_curve",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        35,
+        174,
+        156
+      ],
+      "sha256": "dae434d82d2ebde6c29997596ea32c56c14bfa591eca401a235437a9f94a5d9f",
+      "frame_count": 1,
+      "related_effects": [
+        "laser_middle",
+        "laser_start",
+        "laser_end",
+        "block_warning_tile",
+        "block_active_tile",
+        "phase_2_segment",
+        "phase_3_segment"
+      ],
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ]
+      }
+    },
+    {
+      "file": "bosses/machine_worm/space/body.png",
+      "enemy_id": "machine_worm",
+      "world": "space",
+      "asset_type": "body",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "local_right_axis; quarter_turns_for_curve",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        30,
+        192,
+        162
+      ],
+      "sha256": "9689aced8e15c2c23715ebeeea2e574dcd7ee33670607d8df84461f7bbcdf5bf",
+      "frame_count": 1,
+      "related_effects": [
+        "laser_middle",
+        "laser_start",
+        "laser_end",
+        "block_warning_tile",
+        "block_active_tile",
+        "phase_2_segment",
+        "phase_3_segment"
+      ],
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ],
+        "right": [
+          192,
+          96.0
+        ]
+      }
+    },
+    {
+      "file": "bosses/machine_worm/space/tail.png",
+      "enemy_id": "machine_worm",
+      "world": "space",
+      "asset_type": "tail",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "local_right_axis; quarter_turns_for_curve",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        44,
+        174,
+        148
+      ],
+      "sha256": "1d93ab66110903594193c7d00f7ead18c221129c11beeb82db73f91cb24371e1",
+      "frame_count": 1,
+      "related_effects": [
+        "laser_middle",
+        "laser_start",
+        "laser_end",
+        "block_warning_tile",
+        "block_active_tile",
+        "phase_2_segment",
+        "phase_3_segment"
+      ],
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ]
+      }
+    },
+    {
+      "file": "bosses/machine_worm/retro_pixel/head.png",
+      "enemy_id": "machine_worm",
+      "world": "retro_pixel",
+      "asset_type": "head",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "local_right_axis; quarter_turns_for_curve",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        36,
+        174,
+        155
+      ],
+      "sha256": "0252ba441279ba1f70b872c1d645b922656c93d29efc05dfd4c2a6231ce08a7e",
+      "frame_count": 1,
+      "related_effects": [
+        "laser_middle",
+        "laser_start",
+        "laser_end",
+        "block_warning_tile",
+        "block_active_tile",
+        "phase_2_segment",
+        "phase_3_segment"
+      ],
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ]
+      }
+    },
+    {
+      "file": "bosses/machine_worm/retro_pixel/body.png",
+      "enemy_id": "machine_worm",
+      "world": "retro_pixel",
+      "asset_type": "body",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "local_right_axis; quarter_turns_for_curve",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        36,
+        192,
+        155
+      ],
+      "sha256": "315f0878a6c8261900eb9f606c2165b4652413c7044f6c23b7fbdd3a6c64a2df",
+      "frame_count": 1,
+      "related_effects": [
+        "laser_middle",
+        "laser_start",
+        "laser_end",
+        "block_warning_tile",
+        "block_active_tile",
+        "phase_2_segment",
+        "phase_3_segment"
+      ],
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ],
+        "right": [
+          192,
+          96.0
+        ]
+      }
+    },
+    {
+      "file": "bosses/machine_worm/retro_pixel/tail.png",
+      "enemy_id": "machine_worm",
+      "world": "retro_pixel",
+      "asset_type": "tail",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "local_right_axis; quarter_turns_for_curve",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        44,
+        174,
+        148
+      ],
+      "sha256": "8e196b7af9ea96b5f818baf2f3897fac0bfcc18b78baa3d5e27c494afc7cf177",
+      "frame_count": 1,
+      "related_effects": [
+        "laser_middle",
+        "laser_start",
+        "laser_end",
+        "block_warning_tile",
+        "block_active_tile",
+        "phase_2_segment",
+        "phase_3_segment"
+      ],
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ]
+      }
+    },
+    {
+      "file": "bosses/machine_worm/volcano/head.png",
+      "enemy_id": "machine_worm",
+      "world": "volcano",
+      "asset_type": "head",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "local_right_axis; quarter_turns_for_curve",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        44,
+        174,
+        148
+      ],
+      "sha256": "6de4a4d0973ccfcb9d56cc4249a21d0116264369057a79d075370cf54cd3e53d",
+      "frame_count": 1,
+      "related_effects": [
+        "laser_middle",
+        "laser_start",
+        "laser_end",
+        "block_warning_tile",
+        "block_active_tile",
+        "phase_2_segment",
+        "phase_3_segment"
+      ],
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ]
+      }
+    },
+    {
+      "file": "bosses/machine_worm/volcano/body.png",
+      "enemy_id": "machine_worm",
+      "world": "volcano",
+      "asset_type": "body",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "local_right_axis; quarter_turns_for_curve",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        27,
+        192,
+        165
+      ],
+      "sha256": "3fb2ef386f4d45dad79fdcf85e082bec162790123c7a2200862e7136e8d7adaa",
+      "frame_count": 1,
+      "related_effects": [
+        "laser_middle",
+        "laser_start",
+        "laser_end",
+        "block_warning_tile",
+        "block_active_tile",
+        "phase_2_segment",
+        "phase_3_segment"
+      ],
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ],
+        "right": [
+          192,
+          96.0
+        ]
+      }
+    },
+    {
+      "file": "bosses/machine_worm/volcano/tail.png",
+      "enemy_id": "machine_worm",
+      "world": "volcano",
+      "asset_type": "tail",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "local_right_axis; quarter_turns_for_curve",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        44,
+        174,
+        148
+      ],
+      "sha256": "a52eeae9c19e453b2ccd80eaf69d4f550b5fbfad846b55d8537ccb595e851214",
+      "frame_count": 1,
+      "related_effects": [
+        "laser_middle",
+        "laser_start",
+        "laser_end",
+        "block_warning_tile",
+        "block_active_tile",
+        "phase_2_segment",
+        "phase_3_segment"
+      ],
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ]
+      }
+    },
+    {
+      "file": "bosses/machine_worm/underwater/head.png",
+      "enemy_id": "machine_worm",
+      "world": "underwater",
+      "asset_type": "head",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "local_right_axis; quarter_turns_for_curve",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        41,
+        174,
+        151
+      ],
+      "sha256": "e84b13d319af9da4088d7c6058ec27c7abe36646045d03a0abf9dcf22525ccfd",
+      "frame_count": 1,
+      "related_effects": [
+        "laser_middle",
+        "laser_start",
+        "laser_end",
+        "block_warning_tile",
+        "block_active_tile",
+        "phase_2_segment",
+        "phase_3_segment"
+      ],
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ]
+      }
+    },
+    {
+      "file": "bosses/machine_worm/underwater/body.png",
+      "enemy_id": "machine_worm",
+      "world": "underwater",
+      "asset_type": "body",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "local_right_axis; quarter_turns_for_curve",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        44,
+        192,
+        148
+      ],
+      "sha256": "a08fd200f39879fbefd12580fc758c50719a0905cd559b8bed393c6da15b926d",
+      "frame_count": 1,
+      "related_effects": [
+        "laser_middle",
+        "laser_start",
+        "laser_end",
+        "block_warning_tile",
+        "block_active_tile",
+        "phase_2_segment",
+        "phase_3_segment"
+      ],
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ],
+        "right": [
+          192,
+          96.0
+        ]
+      }
+    },
+    {
+      "file": "bosses/machine_worm/underwater/tail.png",
+      "enemy_id": "machine_worm",
+      "world": "underwater",
+      "asset_type": "tail",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "local_right_axis; quarter_turns_for_curve",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        44,
+        174,
+        148
+      ],
+      "sha256": "d8eada82532496a9bd7e37bab8599686e1dff113005a03bb96a85e6ce4de16c9",
+      "frame_count": 1,
+      "related_effects": [
+        "laser_middle",
+        "laser_start",
+        "laser_end",
+        "block_warning_tile",
+        "block_active_tile",
+        "phase_2_segment",
+        "phase_3_segment"
+      ],
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ]
+      }
+    },
+    {
+      "file": "bosses/chaos_hydra/cyber_neon/core.png",
+      "enemy_id": "chaos_hydra",
+      "world": "cyber_neon",
+      "asset_type": "core",
+      "size": [
+        352,
+        352
+      ],
+      "display": [
+        168,
+        168
+      ],
+      "pivot_px": [
+        176.0,
+        176.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        21,
+        3,
+        331,
+        349
+      ],
+      "sha256": "b35dbd2799b06587e3ba807d6e5ddc82a0e002e73ab86e2864b7668ef553cff5",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ],
+      "extreme_hitbox_logical": [
+        210,
+        168
+      ]
+    },
+    {
+      "file": "bosses/chaos_hydra/cyber_neon/destruction_head.png",
+      "enemy_id": "chaos_hydra",
+      "world": "cyber_neon",
+      "asset_type": "destruction_head",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        15,
+        189,
+        176
+      ],
+      "sha256": "2115f81242911caa2c1874e9a635c9d4056d2ab2f05252350462f0387801111c",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ]
+    },
+    {
+      "file": "bosses/chaos_hydra/cyber_neon/projectile_head.png",
+      "enemy_id": "chaos_hydra",
+      "world": "cyber_neon",
+      "asset_type": "projectile_head",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        28,
+        189,
+        164
+      ],
+      "sha256": "8d0c66e09dc3405c5e7afde3b03163da53ca45d1bae66d02e3465619b151a67e",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ]
+    },
+    {
+      "file": "bosses/chaos_hydra/cyber_neon/summoning_head.png",
+      "enemy_id": "chaos_hydra",
+      "world": "cyber_neon",
+      "asset_type": "summoning_head",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        17,
+        189,
+        174
+      ],
+      "sha256": "e9f5cff0de8f63c9ebde536b14c2c31a3a2c4e8c19141aef96c4aeaaafb70466",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ]
+    },
+    {
+      "file": "bosses/chaos_hydra/cyber_neon/neck.png",
+      "enemy_id": "chaos_hydra",
+      "world": "cyber_neon",
+      "asset_type": "neck",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "local_right_axis; quarter_turns_for_curve",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        44,
+        192,
+        148
+      ],
+      "sha256": "b86bd637478251204f32d7c2f6159b574bde3e5fb7cf4cab9577c75e9e38d244",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ],
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ],
+        "right": [
+          192,
+          96.0
+        ]
+      }
+    },
+    {
+      "file": "bosses/chaos_hydra/jungle/core.png",
+      "enemy_id": "chaos_hydra",
+      "world": "jungle",
+      "asset_type": "core",
+      "size": [
+        352,
+        352
+      ],
+      "display": [
+        168,
+        168
+      ],
+      "pivot_px": [
+        176.0,
+        176.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        3,
+        349,
+        349
+      ],
+      "sha256": "50ea0a277a5f94c911d00c2315645b2ec085d5f61708cb15bdc37c1db823000f",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ],
+      "extreme_hitbox_logical": [
+        210,
+        168
+      ]
+    },
+    {
+      "file": "bosses/chaos_hydra/jungle/destruction_head.png",
+      "enemy_id": "chaos_hydra",
+      "world": "jungle",
+      "asset_type": "destruction_head",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        14,
+        189,
+        178
+      ],
+      "sha256": "5e7bde16c60310d5f8c13e8c87d5438f4dab77b617456e60ad3bfc011528b1a1",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ]
+    },
+    {
+      "file": "bosses/chaos_hydra/jungle/projectile_head.png",
+      "enemy_id": "chaos_hydra",
+      "world": "jungle",
+      "asset_type": "projectile_head",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        41,
+        189,
+        150
+      ],
+      "sha256": "354789265be55df47eaf5ef8ede184b260832847f369b69c6baaf319cba95d67",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ]
+    },
+    {
+      "file": "bosses/chaos_hydra/jungle/summoning_head.png",
+      "enemy_id": "chaos_hydra",
+      "world": "jungle",
+      "asset_type": "summoning_head",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        28,
+        189,
+        163
+      ],
+      "sha256": "8a7338269a7f81f1c0786bd6121710838f7d94f9034da2bac5369a4656600e17",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ]
+    },
+    {
+      "file": "bosses/chaos_hydra/jungle/neck.png",
+      "enemy_id": "chaos_hydra",
+      "world": "jungle",
+      "asset_type": "neck",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "local_right_axis; quarter_turns_for_curve",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        44,
+        192,
+        148
+      ],
+      "sha256": "210c53864055cf6a296ae44a83e1a00dbfa2f007e6e99a822ddb2c5ea47c7b27",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ],
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ],
+        "right": [
+          192,
+          96.0
+        ]
+      }
+    },
+    {
+      "file": "bosses/chaos_hydra/space/core.png",
+      "enemy_id": "chaos_hydra",
+      "world": "space",
+      "asset_type": "core",
+      "size": [
+        352,
+        352
+      ],
+      "display": [
+        168,
+        168
+      ],
+      "pivot_px": [
+        176.0,
+        176.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        14,
+        349,
+        337
+      ],
+      "sha256": "1dfcc3e6bae0343c38f6ee8bfcb6364e3553d5877c6e5584849bc4e13bccd66f",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ],
+      "extreme_hitbox_logical": [
+        210,
+        168
+      ]
+    },
+    {
+      "file": "bosses/chaos_hydra/space/destruction_head.png",
+      "enemy_id": "chaos_hydra",
+      "world": "space",
+      "asset_type": "destruction_head",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        11,
+        189,
+        180
+      ],
+      "sha256": "14d1de5e8ead4672dd1011bc6ee7e289898d79a708aefb951a9f01937b3738fa",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ]
+    },
+    {
+      "file": "bosses/chaos_hydra/space/projectile_head.png",
+      "enemy_id": "chaos_hydra",
+      "world": "space",
+      "asset_type": "projectile_head",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        43,
+        189,
+        149
+      ],
+      "sha256": "08098edec3d75aec96989d80f75bdb0bcccc24536d67a6b727e0c9505aa71888",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ]
+    },
+    {
+      "file": "bosses/chaos_hydra/space/summoning_head.png",
+      "enemy_id": "chaos_hydra",
+      "world": "space",
+      "asset_type": "summoning_head",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        29,
+        189,
+        162
+      ],
+      "sha256": "a907b95a7f37373e77fe0492422aa9a2f490d41f8609d77f0e684e7008af5b8d",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ]
+    },
+    {
+      "file": "bosses/chaos_hydra/space/neck.png",
+      "enemy_id": "chaos_hydra",
+      "world": "space",
+      "asset_type": "neck",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "local_right_axis; quarter_turns_for_curve",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        39,
+        192,
+        152
+      ],
+      "sha256": "88fd836d8e547874a1c952d2bd737067c8c3b8e096277659a03083a5bd5c1eb7",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ],
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ],
+        "right": [
+          192,
+          96.0
+        ]
+      }
+    },
+    {
+      "file": "bosses/chaos_hydra/retro_pixel/core.png",
+      "enemy_id": "chaos_hydra",
+      "world": "retro_pixel",
+      "asset_type": "core",
+      "size": [
+        352,
+        352
+      ],
+      "display": [
+        168,
+        168
+      ],
+      "pivot_px": [
+        176.0,
+        176.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        6,
+        3,
+        345,
+        349
+      ],
+      "sha256": "3f29718a1d7402f939e4efd36fc33beeebc380b97549d2ac15637d57ca190532",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ],
+      "extreme_hitbox_logical": [
+        210,
+        168
+      ]
+    },
+    {
+      "file": "bosses/chaos_hydra/retro_pixel/destruction_head.png",
+      "enemy_id": "chaos_hydra",
+      "world": "retro_pixel",
+      "asset_type": "destruction_head",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        9,
+        189,
+        182
+      ],
+      "sha256": "157d13357475128c735ec7b4ea6c6d96c9b653072c339e5930c90aab73335141",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ]
+    },
+    {
+      "file": "bosses/chaos_hydra/retro_pixel/projectile_head.png",
+      "enemy_id": "chaos_hydra",
+      "world": "retro_pixel",
+      "asset_type": "projectile_head",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        37,
+        189,
+        154
+      ],
+      "sha256": "0e74ab394cea814a5c3d903befcf88d11fa8cee4920261784158fad17782c881",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ]
+    },
+    {
+      "file": "bosses/chaos_hydra/retro_pixel/summoning_head.png",
+      "enemy_id": "chaos_hydra",
+      "world": "retro_pixel",
+      "asset_type": "summoning_head",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        29,
+        189,
+        163
+      ],
+      "sha256": "ab6da4678340dc4c361e90d25f9713cdf3ff520067fc0fa2b56c34a852eaf00d",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ]
+    },
+    {
+      "file": "bosses/chaos_hydra/retro_pixel/neck.png",
+      "enemy_id": "chaos_hydra",
+      "world": "retro_pixel",
+      "asset_type": "neck",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "local_right_axis; quarter_turns_for_curve",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        44,
+        192,
+        148
+      ],
+      "sha256": "11e09da15a86f9ca51cf8cb3ebec082a8ab6e4582bf06778075b362c39f16f75",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ],
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ],
+        "right": [
+          192,
+          96.0
+        ]
+      }
+    },
+    {
+      "file": "bosses/chaos_hydra/volcano/core.png",
+      "enemy_id": "chaos_hydra",
+      "world": "volcano",
+      "asset_type": "core",
+      "size": [
+        352,
+        352
+      ],
+      "display": [
+        168,
+        168
+      ],
+      "pivot_px": [
+        176.0,
+        176.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        3,
+        349,
+        348
+      ],
+      "sha256": "0fbeb19be053ab6248739d6b0937b6c65af0697505ab316284bfbfda1147774e",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ],
+      "extreme_hitbox_logical": [
+        210,
+        168
+      ]
+    },
+    {
+      "file": "bosses/chaos_hydra/volcano/destruction_head.png",
+      "enemy_id": "chaos_hydra",
+      "world": "volcano",
+      "asset_type": "destruction_head",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        9,
+        189,
+        183
+      ],
+      "sha256": "18f767dc168086ee4f18528e5459335e99b65f1caf802955c911178700559f0e",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ]
+    },
+    {
+      "file": "bosses/chaos_hydra/volcano/projectile_head.png",
+      "enemy_id": "chaos_hydra",
+      "world": "volcano",
+      "asset_type": "projectile_head",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        43,
+        189,
+        149
+      ],
+      "sha256": "8bed8adf8a753131f23f72ef43dffb2c7a3511603aae0dfb4e1086e0963a1c4f",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ]
+    },
+    {
+      "file": "bosses/chaos_hydra/volcano/summoning_head.png",
+      "enemy_id": "chaos_hydra",
+      "world": "volcano",
+      "asset_type": "summoning_head",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        22,
+        189,
+        169
+      ],
+      "sha256": "67bc3d60f611e385e04d4b4e0aa614b4868fb908a3a064f747d1fd18b4b1ca48",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ]
+    },
+    {
+      "file": "bosses/chaos_hydra/volcano/neck.png",
+      "enemy_id": "chaos_hydra",
+      "world": "volcano",
+      "asset_type": "neck",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "local_right_axis; quarter_turns_for_curve",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        44,
+        192,
+        148
+      ],
+      "sha256": "1ae937c778504f315ac9793ffd6e5d7ae1564e01a8afe19cf35d41ec94564819",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ],
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ],
+        "right": [
+          192,
+          96.0
+        ]
+      }
+    },
+    {
+      "file": "bosses/chaos_hydra/underwater/core.png",
+      "enemy_id": "chaos_hydra",
+      "world": "underwater",
+      "asset_type": "core",
+      "size": [
+        352,
+        352
+      ],
+      "display": [
+        168,
+        168
+      ],
+      "pivot_px": [
+        176.0,
+        176.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        4,
+        3,
+        348,
+        349
+      ],
+      "sha256": "36c497beee2e1d9ebb6dfa3c9466274af48b198d77ff6996d29418d69f2da7eb",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ],
+      "extreme_hitbox_logical": [
+        210,
+        168
+      ]
+    },
+    {
+      "file": "bosses/chaos_hydra/underwater/destruction_head.png",
+      "enemy_id": "chaos_hydra",
+      "world": "underwater",
+      "asset_type": "destruction_head",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        7,
+        189,
+        184
+      ],
+      "sha256": "12ef41606a404f86b0b0b9cd960da612bf82d2378504ff89d2b6168819b76940",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ]
+    },
+    {
+      "file": "bosses/chaos_hydra/underwater/projectile_head.png",
+      "enemy_id": "chaos_hydra",
+      "world": "underwater",
+      "asset_type": "projectile_head",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        33,
+        189,
+        159
+      ],
+      "sha256": "8cbbdcc079d4add290324a47193f60f61c9833eb22f7e9583775a45700302e2c",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ]
+    },
+    {
+      "file": "bosses/chaos_hydra/underwater/summoning_head.png",
+      "enemy_id": "chaos_hydra",
+      "world": "underwater",
+      "asset_type": "summoning_head",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        16,
+        189,
+        176
+      ],
+      "sha256": "5b944e6dc2de2cfae3b57016c135696340b2f589b1592c43bd5603d62149c7da",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ]
+    },
+    {
+      "file": "bosses/chaos_hydra/underwater/neck.png",
+      "enemy_id": "chaos_hydra",
+      "world": "underwater",
+      "asset_type": "neck",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "local_right_axis; quarter_turns_for_curve",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        44,
+        192,
+        148
+      ],
+      "sha256": "ab80c5149f854060a4168ebf396f7dc6eeeb52a16f66708dea1da3229c83527d",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_area_warning_tile",
+        "hydra_projectile_warning_tile",
+        "hydra_summon_warning_tile",
+        "block_warning_tile",
+        "block_active_tile",
+        "projectile_energy",
+        "projectile_seed",
+        "summoning",
+        "phase_2_segment",
+        "phase_3_segment",
+        "phase_2_core",
+        "phase_3_core"
+      ],
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ],
+        "right": [
+          192,
+          96.0
+        ]
+      }
+    },
+    {
+      "file": "effects/phase_2_segment.png",
+      "enemy_id": "shared",
+      "world": "universal",
+      "asset_type": "phase",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        3,
+        188,
+        189
+      ],
+      "sha256": "24a11a5d717405371b84f41186ba1702ee442302d9ebd33debcd65b5d260b1a8",
+      "frame_count": 1,
+      "related_effects": [],
+      "display_options_logical": [
+        [
+          84,
+          84
+        ],
+        [
+          126,
+          126
+        ]
+      ]
+    },
+    {
+      "file": "effects/phase_3_segment.png",
+      "enemy_id": "shared",
+      "world": "universal",
+      "asset_type": "phase",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        3,
+        189,
+        188
+      ],
+      "sha256": "4bf7f84b79ba422b3333c64da8837fecb64834cecbbc7549f386e0d81a05704d",
+      "frame_count": 1,
+      "related_effects": [],
+      "display_options_logical": [
+        [
+          84,
+          84
+        ],
+        [
+          126,
+          126
+        ]
+      ]
+    },
+    {
+      "file": "effects/phase_2_core.png",
+      "enemy_id": "shared",
+      "world": "universal",
+      "asset_type": "phase",
+      "size": [
+        352,
+        352
+      ],
+      "display": [
+        168,
+        168
+      ],
+      "pivot_px": [
+        176.0,
+        176.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        9,
+        349,
+        342
+      ],
+      "sha256": "337d75f95e5c2fb9690fb879668b53bd87f52de95b726b1458dcf6316b71414c",
+      "frame_count": 1,
+      "related_effects": [],
+      "display_options_logical": [
+        [
+          168,
+          168
+        ]
+      ]
+    },
+    {
+      "file": "effects/phase_3_core.png",
+      "enemy_id": "shared",
+      "world": "universal",
+      "asset_type": "phase",
+      "size": [
+        352,
+        352
+      ],
+      "display": [
+        168,
+        168
+      ],
+      "pivot_px": [
+        176.0,
+        176.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        4,
+        349,
+        347
+      ],
+      "sha256": "af8d1b5060224ad67701e16baf04e0b52acb647bc4fad31807a33807ae244c4b",
+      "frame_count": 1,
+      "related_effects": [],
+      "display_options_logical": [
+        [
+          168,
+          168
+        ]
+      ]
+    },
+    {
+      "file": "bosses/machine_worm/cyber_neon/curve.png",
+      "enemy_id": "machine_worm",
+      "world": "cyber_neon",
+      "asset_type": "curve",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "left_bottom_ports_rotate_by_90_degrees",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        44,
+        148,
+        192
+      ],
+      "sha256": "c79fbca09862cecfae79eea7beac7f9a9f01713e6df37372b7d7e114f678760d",
+      "technical_derivation": "quarter annular warp of identical illustrated body cross-section",
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ],
+        "bottom": [
+          96.0,
+          192
+        ]
+      },
+      "frame_count": 1,
+      "related_effects": [
+        "phase_2_segment",
+        "phase_3_segment"
+      ]
+    },
+    {
+      "file": "bosses/machine_worm/jungle/curve.png",
+      "enemy_id": "machine_worm",
+      "world": "jungle",
+      "asset_type": "curve",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "left_bottom_ports_rotate_by_90_degrees",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        44,
+        148,
+        192
+      ],
+      "sha256": "ed1d94c0fee27d4907c3c216998132f59dee982a44336fb953b8ae1322f57e40",
+      "technical_derivation": "quarter annular warp of identical illustrated body cross-section",
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ],
+        "bottom": [
+          96.0,
+          192
+        ]
+      },
+      "frame_count": 1,
+      "related_effects": [
+        "phase_2_segment",
+        "phase_3_segment"
+      ]
+    },
+    {
+      "file": "bosses/machine_worm/space/curve.png",
+      "enemy_id": "machine_worm",
+      "world": "space",
+      "asset_type": "curve",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "left_bottom_ports_rotate_by_90_degrees",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        44,
+        148,
+        192
+      ],
+      "sha256": "693152bc23011e5f384562eb9545d7541089aef3f3b9ec06c54299cdbf040628",
+      "technical_derivation": "quarter annular warp of identical illustrated body cross-section",
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ],
+        "bottom": [
+          96.0,
+          192
+        ]
+      },
+      "frame_count": 1,
+      "related_effects": [
+        "phase_2_segment",
+        "phase_3_segment"
+      ]
+    },
+    {
+      "file": "bosses/machine_worm/retro_pixel/curve.png",
+      "enemy_id": "machine_worm",
+      "world": "retro_pixel",
+      "asset_type": "curve",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "left_bottom_ports_rotate_by_90_degrees",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        44,
+        148,
+        192
+      ],
+      "sha256": "d41d2c3cfc849060df1ba72da27c85d5bc7b53dd5eaa9a6f4490966cbea64f0a",
+      "technical_derivation": "quarter annular warp of identical illustrated body cross-section",
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ],
+        "bottom": [
+          96.0,
+          192
+        ]
+      },
+      "frame_count": 1,
+      "related_effects": [
+        "phase_2_segment",
+        "phase_3_segment"
+      ]
+    },
+    {
+      "file": "bosses/machine_worm/volcano/curve.png",
+      "enemy_id": "machine_worm",
+      "world": "volcano",
+      "asset_type": "curve",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "left_bottom_ports_rotate_by_90_degrees",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        44,
+        148,
+        192
+      ],
+      "sha256": "70a8bfdf221e031ff0852a746db26942d905e2a8d3f2ff2b13b6d507bbfd232e",
+      "technical_derivation": "quarter annular warp of identical illustrated body cross-section",
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ],
+        "bottom": [
+          96.0,
+          192
+        ]
+      },
+      "frame_count": 1,
+      "related_effects": [
+        "phase_2_segment",
+        "phase_3_segment"
+      ]
+    },
+    {
+      "file": "bosses/machine_worm/underwater/curve.png",
+      "enemy_id": "machine_worm",
+      "world": "underwater",
+      "asset_type": "curve",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        96.0,
+        96.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "left_bottom_ports_rotate_by_90_degrees",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        0,
+        44,
+        148,
+        192
+      ],
+      "sha256": "d9dc13ad81e5296d71d4fb4e47c5a0e571e882a30129a215d758b3836712f4ec",
+      "technical_derivation": "quarter annular warp of identical illustrated body cross-section",
+      "connection_ports_px": {
+        "left": [
+          0,
+          96.0
+        ],
+        "bottom": [
+          96.0,
+          192
+        ]
+      },
+      "frame_count": 1,
+      "related_effects": [
+        "phase_2_segment",
+        "phase_3_segment"
+      ]
+    }
+  ],
+  "missing_files": []
+}

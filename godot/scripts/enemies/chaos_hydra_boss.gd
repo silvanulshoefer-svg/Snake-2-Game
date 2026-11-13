@@ -15,7 +15,7 @@ var core_size: Vector2i = Vector2i(Balance.CORE_SIZE, Balance.CORE_SIZE)
 
 func configure_difficulty(id: String) -> void:
 	extreme = id == "extreme"
-	core_size = Vector2i(5, 4) if extreme else Vector2i(Balance.CORE_SIZE, Balance.CORE_SIZE)
+	core_size = Balance.EXTREME_CORE_SIZE if extreme else Vector2i(Balance.CORE_SIZE, Balance.CORE_SIZE)
 	body_size = core_size
 
 func movement_seconds(seconds: float) -> float:
@@ -271,10 +271,18 @@ func _try_spawn(rules) -> void:
 	for distance in range(1, Balance.SAFE_FORWARD_CELLS + 1):
 		forbidden[rules.snake.head + rules.snake.direction * distance] = true
 	var offsets: Array[Vector2i] = _square(Vector2i.ZERO, core_size)
+	var min_x: int = 0
+	var min_y: int = 0
+	var max_x: int = core_size.x
+	var max_y: int = core_size.y
 	for offset: Vector2i in Balance.HEAD_OFFSETS:
 		_append_cells(offsets, _square(offset, Balance.HEAD_SIZE))
-	for y in range(4, rules.board.rows - core_size.y + 1):
-		for x in range(3, rules.board.columns - 6):
+		min_x = mini(min_x, offset.x)
+		min_y = mini(min_y, offset.y)
+		max_x = maxi(max_x, offset.x + Balance.HEAD_SIZE)
+		max_y = maxi(max_y, offset.y + Balance.HEAD_SIZE)
+	for y in range(-min_y, rules.board.rows - max_y + 1):
+		for x in range(-min_x, rules.board.columns - max_x + 1):
 			var anchor := Vector2i(x, y)
 			var available: bool = true
 			for offset: Vector2i in offsets:
@@ -282,7 +290,10 @@ func _try_spawn(rules) -> void:
 					available = false
 					break
 			if available:
-				candidates.append({"cell": anchor, "score": _manhattan(anchor + Vector2i(2, 2), rules.snake.head)})
+				var core_center_offset := Vector2i(floori(float(core_size.x) * 0.5),
+					floori(float(core_size.y) * 0.5))
+				candidates.append({"cell": anchor,
+					"score": _manhattan(anchor + core_center_offset, rules.snake.head)})
 	candidates.sort_custom(func(a: Dictionary, b: Dictionary): return int(a["score"]) > int(b["score"]))
 	for index in range(mini(candidates.size(), Balance.SPAWN_SEARCH_ATTEMPTS)):
 		var candidate: Dictionary = candidates[index]

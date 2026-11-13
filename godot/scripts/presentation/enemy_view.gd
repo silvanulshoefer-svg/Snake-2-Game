@@ -113,6 +113,7 @@ var _motion = Motion.new()
 var _projectile_visuals: Array[Dictionary] = []
 var _projectile_key_lookup: Dictionary = {}
 var _boss_turns: Dictionary = {}
+var _machine_worm_pipe: Line2D
 var _boss_phase: int = 0
 var _boss_phase_age: float = 60.0
 var _boss_finish: Dictionary = {}
@@ -133,7 +134,37 @@ func _init() -> void:
 	_appearance = Catalog.appearance("", "classic")
 
 
+func _ensure_machine_worm_pipe() -> void:
+	if _machine_worm_pipe != null:
+		return
+	_machine_worm_pipe = Line2D.new()
+	_machine_worm_pipe.name = "MachineWormPipe"
+	_machine_worm_pipe.width = BossArt.PIPE_WIDTH
+	_machine_worm_pipe.texture_mode = Line2D.LINE_TEXTURE_TILE
+	_machine_worm_pipe.joint_mode = Line2D.LINE_JOINT_ROUND
+	_machine_worm_pipe.antialiased = true
+	_machine_worm_pipe.show_behind_parent = true
+	_machine_worm_pipe.visible = false
+	add_child(_machine_worm_pipe)
+
+
+func _update_machine_worm_pipe() -> void:
+	var boss: Dictionary = _boss_state()
+	if boss.is_empty():
+		if _machine_worm_pipe != null:
+			_machine_worm_pipe.visible = false
+		return
+	_ensure_machine_worm_pipe()
+	var actors: Array[Dictionary] = []
+	for region in geometry_snapshot():
+		if String(region.get("kind", "")) == "actor":
+			actors.append(region)
+	BossArt.update_pipe(_machine_worm_pipe, boss, _appearance, actors)
+
+
 func present(snapshot: Dictionary, background_id: String, take_ownership: bool = false) -> void:
+	if _machine_worm_pipe != null:
+		_machine_worm_pipe.visible = false
 	_boss_finish.clear()
 	_hazard_cache.clear()
 	_visible_effect_cache.clear()
@@ -164,6 +195,7 @@ func present(snapshot: Dictionary, background_id: String, take_ownership: bool =
 		_boss_phase = 0
 		_animations.synchronize(_actor_snapshots())
 	_synchronize_motion()
+	_update_machine_worm_pipe()
 	queue_redraw()
 
 
@@ -185,6 +217,8 @@ func clear() -> void:
 	_hydra_phase_age = 60.0
 	_ability_ice.clear()
 	_thaw_events.clear()
+	if _machine_worm_pipe != null:
+		_machine_worm_pipe.visible = false
 	queue_redraw()
 
 
@@ -283,8 +317,6 @@ func _synchronize_boss(state: Dictionary) -> void:
 			_boss_turns[index] = {"from": _boss_angle(index), "to": angle, "age": 0.0}
 	for index in _boss_turns.keys():
 		if not seen.has(index): _boss_turns.erase(index)
-
-
 func _boss_angle(index: int) -> float:
 	var turn: Dictionary = _boss_turns.get(index, {"from": 0.0, "to": 0.0, "age": BossArt.TURN_SECONDS})
 	var amount: float = smoothstep(0.0, 1.0, clampf(float(turn.age) / BossArt.TURN_SECONDS, 0.0, 1.0))
@@ -341,6 +373,7 @@ func _process(delta: float) -> void:
 	delta *= animation_speed
 	_animations.advance(delta)
 	_motion.advance(delta)
+	_update_machine_worm_pipe()
 	for index in range(_thaw_events.size() - 1, -1, -1):
 		_thaw_events[index].age += delta
 		if float(_thaw_events[index].age) >= 0.6: _thaw_events.remove_at(index)
@@ -768,7 +801,9 @@ func _draw() -> void:
 	var boss: Dictionary = _boss_state()
 	if not boss.is_empty():
 		var regions: Array[Dictionary] = geometry_snapshot()
-		BossArt.draw_boss(self, boss, _appearance, float(boss.get("time", seconds)) if boss.has("ability_speed") else seconds, regions, _boss_phase_age, _rhythm_strength)
+		BossArt.draw_boss(self, boss, _appearance,
+			float(boss.get("time", seconds)) if boss.has("ability_speed") else seconds,
+			regions, _boss_phase_age, _rhythm_strength)
 		_draw_boss_ability_status(regions, boss)
 		return
 	var pulse: float = 0.5 + 0.5 * sin(seconds * 7.0)

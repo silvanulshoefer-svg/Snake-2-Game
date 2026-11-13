@@ -4,12 +4,16 @@ extends RefCounted
 ## No particles are spawned as Nodes. Every accent has a fixed bounded budget.
 
 const Layout = preload("res://scripts/presentation/board_layout.gd")
+const ComicAssets = preload("res://scripts/presentation/boss_comic_assets.gd")
 const INK := Color("101826")
 const RIM := Color("f3f4df")
 const WARN := Color("ffdc83")
 const HOT := Color("ff735f")
 const TURN_SECONDS := 0.16
 const FINISH_SECONDS := 1.2
+const CORE_REFERENCE_CELLS: float = 4.0
+const HEAD_ART_SCALE: float = 1.5
+const HEAD_ART_HALF: float = 29.0
 
 
 static func part_cells(part: Dictionary, size: Vector2i) -> Array[Vector2i]:
@@ -25,6 +29,10 @@ static func part_cells(part: Dictionary, size: Vector2i) -> Array[Vector2i]:
 static func part_rect(part: Dictionary, size: Vector2i) -> Rect2:
 	return Rect2(Layout.cell_center(part.get("cell", Vector2i(-99, -99))) - Vector2.ONE * Layout.CELL_SIZE * 0.5,
 		Vector2(size) * Layout.CELL_SIZE)
+
+
+static func core_art_scale(rect: Rect2) -> float:
+	return minf(rect.size.x, rect.size.y) / (Layout.CELL_SIZE * CORE_REFERENCE_CELLS)
 
 
 static func geometry(state: Dictionary) -> Array[Dictionary]:
@@ -98,6 +106,8 @@ static func draw_boss(v, state: Dictionary, a: Dictionary, seconds: float,
 		else: _draw_hazard(v, region, a, seconds)
 	if core.is_empty(): return
 	var core_center: Vector2 = core.get("visual_center", core.actor_center)
+	var core_rect: Rect2 = core.body_rect
+	var core_scale: float = core_art_scale(core_rect)
 	var stage: int = clampi(int(state.get("boss_phase", 1)), 1, 3)
 	var energy: Color = (a.accent as Color).lerp(HOT, [0.0, 0.18, 0.65][stage - 1])
 	energy = energy.lerp(RIM, clampf(rhythm, 0.0, 1.0) * 0.12)
@@ -114,8 +124,9 @@ static func draw_boss(v, state: Dictionary, a: Dictionary, seconds: float,
 		alpha *= 1.0 - smoothstep(float(id - 1) * 0.19, float(id - 1) * 0.19 + 0.30, dissolve) if finish else 1.0
 		if alpha > 0.001: _neck(v, core_center, head.get("visual_center", head.actor_center), id, a, energy, seconds, stage, alpha)
 	if core_alpha > 0.001:
-		v.draw_set_transform(core_center)
-		_core(v, a, energy, seconds, stage, core_alpha, bool(state.get("body_lethal", false)), (core.body_rect as Rect2).size * 0.5)
+		v.draw_set_transform(core_center, 0.0, Vector2.ONE * core_scale)
+		_core(v, a, energy, seconds, stage, core_alpha, bool(state.get("body_lethal", false)),
+			core_rect.size * (0.5 / core_scale) + Vector2.ONE, core_scale)
 		v.draw_set_transform(Vector2.ZERO)
 	for head in heads:
 		var id: int = int(head.part_id)
@@ -123,24 +134,40 @@ static func draw_boss(v, state: Dictionary, a: Dictionary, seconds: float,
 		alpha *= 1.0 - smoothstep(float(id - 1) * 0.19, float(id - 1) * 0.19 + 0.30, dissolve) if finish else 1.0
 		if alpha <= 0.001: continue
 		var head_center: Vector2 = head.get("visual_center", head.actor_center)
-		v.draw_set_transform(head_center)
-		_footprint(v, Vector2.ONE * 28.0, energy, alpha, bool(state.get("body_lethal", false)))
-		# Rotating inner details fit a 25px circle within each fixed 56px hull.
-		v.draw_set_transform(head_center, float(head.get("visual_angle", head.actor_angle)))
+		v.draw_set_transform(head_center, 0.0, Vector2.ONE * HEAD_ART_SCALE)
+		_footprint(v, Vector2.ONE * HEAD_ART_HALF, energy, alpha, bool(state.get("body_lethal", false)))
+		# Uniformly enlarge head details to match the two-cell collision hull.
+		v.draw_set_transform(head_center, float(head.get("visual_angle", head.actor_angle)),
+			Vector2.ONE * HEAD_ART_SCALE)
+		var role: String = String(head.role)
+		var head_part: String = "summoning_head" if role == "summon" else "%s_head" % role
+		var head_texture := ComicAssets.boss_texture("chaos_hydra", world, head_part)
+		if head_texture != null:
+			var display_size: Vector2 = ComicAssets.display_size("chaos_hydra", head_part)
+			var local_size: Vector2 = display_size / HEAD_ART_SCALE
+			v.draw_texture_rect(head_texture, Rect2(-local_size * 0.5, local_size), false,
+				Color(1.0, 1.0, 1.0, alpha))
+			if stage >= 2:
+				var overlay := ComicAssets.phase_texture(stage, "segment")
+				if overlay != null:
+					var overlay_size: Vector2 = ComicAssets.display_size("phase", "segment") / HEAD_ART_SCALE
+					v.draw_texture_rect(overlay, Rect2(-overlay_size * 0.5, overlay_size), false,
+						Color(1.0, 1.0, 1.0, alpha * 0.9))
 		_head(v, head.part, String(head.role), a, energy, seconds, stage, alpha)
 		v.draw_set_transform(Vector2.ZERO)
 	if phase_age < 0.65 and not intro and not finish:
 		var ratio: float = clampf(phase_age / 0.65, 0.0, 1.0)
-		v.draw_set_transform(core_center)
+		v.draw_set_transform(core_center, 0.0, Vector2.ONE * core_scale)
 		v.draw_arc(Vector2.ZERO, 34.0 + ratio * 17.0, -PI, PI, 48, Color(energy, (1.0 - ratio) * 0.7), 2.1, world != "paper")
 		v.draw_set_transform(Vector2.ZERO)
 	if intro or finish:
 		# Bounded scan shards stay within the physical core's footprint.
 		for index in range(10):
 			var amount: float = fmod(seconds * 0.7 + index * 0.137, 1.0)
-			var at: Vector2 = core_center + Vector2.from_angle(index * 2.4) * (12.0 + amount * 35.0)
+			var at: Vector2 = core_center + Vector2.from_angle(index * 2.4) * (12.0 + amount * 35.0) * core_scale
 			var opacity: float = (1.0 - amount) * (1.0 - dissolve if finish else build) * 0.6
-			v.draw_line(at, at + Vector2.from_angle(index * 2.4) * 4.0, Color(energy, opacity), 1.5, world != "paper")
+			v.draw_line(at, at + Vector2.from_angle(index * 2.4) * 4.0 * core_scale,
+				Color(energy, opacity), 1.5 * core_scale, world != "paper")
 
 
 static func _footprint(v, half: Vector2, energy: Color, alpha: float, lethal: bool) -> void:
@@ -168,13 +195,31 @@ static func _neck(v, from: Vector2, to: Vector2, id: int, a: Dictionary, energy:
 		# Decorative curves can approach a border but never spill outside it.
 		at = at.clamp(Layout.BOARD_RECT.position + Vector2.ONE * 9.0, Layout.BOARD_RECT.end - Vector2.ONE * 9.0)
 		points.append(at)
-	# A quiet translucent spine intentionally differs from opaque lethal hulls.
-	v.draw_polyline(points, Color(INK, alpha * 0.65), 17.0, true)
-	v.draw_polyline(points, Color(a.shade, alpha * 0.65), 13.0, true)
+	var neck := ComicAssets.boss_texture("chaos_hydra", String(a.background_id), "neck")
+	if neck != null:
+		var total_length: float = 0.0
+		for index in range(points.size() - 1):
+			total_length += points[index].distance_to(points[index + 1])
+		var display: float = ComicAssets.display_size("chaos_hydra", "neck").x
+		var tile_count: int = maxi(1, ceili(total_length / (display * 0.5)))
+		for tile in range(tile_count):
+			var distance: float = (float(tile) + 0.5) * total_length / tile_count
+			var traversed: float = 0.0
+			for index in range(points.size() - 1):
+				var start: Vector2 = points[index]
+				var end: Vector2 = points[index + 1]
+				var length: float = start.distance_to(end)
+				if traversed + length >= distance and length > 0.001:
+					var fraction: float = (distance - traversed) / length
+					var center: Vector2 = start.lerp(end, fraction)
+					v.draw_set_transform(center, (end - start).angle())
+					v.draw_texture_rect(neck, Rect2(-display * 0.5, -display * 0.5, display, display),
+						false, Color(1.0, 1.0, 1.0, alpha))
+					v.draw_set_transform(Vector2.ZERO)
+					break
+				traversed += length
 	for index in range(2, 15):
 		var normal: Vector2 = (points[index + 1] - points[index - 1]).normalized().orthogonal()
-		var tint: Color = Color((a.body as Color).lerp(energy, 0.2), alpha * 0.65)
-		v.draw_line(points[index] - normal * 6.0, points[index] + normal * 6.0, tint, 1.4, true)
 		if index % 4 == 1:
 			v.draw_circle(points[index], 1.7, Color(energy, alpha * (0.45 + 0.25 * sin(time * 4.0 - index))), true, -1, true)
 		if index in [5, 10]:
@@ -204,7 +249,7 @@ static func neck_leaf_polygon(at: Vector2, normal: Vector2, sign_value: float) -
 
 
 static func _core(v, a: Dictionary, energy: Color, time: float, stage: int, alpha: float, lethal: bool,
-		half: Vector2 = Vector2(56, 56)) -> void:
+		half: Vector2 = Vector2(56, 56), scale: float = 1.0) -> void:
 	_footprint(v, half, energy, alpha, lethal)
 	if half.x > 56.0:
 		# Real additional core plates, not a stretched version of its motifs.
@@ -215,15 +260,18 @@ static func _core(v, a: Dictionary, energy: Color, time: float, stage: int, alph
 			v.draw_polyline(PackedVector2Array([points[0], points[1], points[2], points[3]]), Color(energy, alpha), 1.4, String(a.background_id) != "paper")
 			for y in [-27.0, 0.0, 27.0]:
 				v.draw_circle(Vector2(side * (half.x - 7), y), 2.4, Color(a.detail, alpha), true, -1, true)
-	var p: Dictionary = _faded(a, alpha)
+	var core_texture := ComicAssets.boss_texture("chaos_hydra", String(a.background_id), "core")
+	if core_texture != null:
+		var local_size: Vector2 = ComicAssets.display_size("chaos_hydra", "core") / scale
+		v.draw_texture_rect(core_texture, Rect2(-local_size * 0.5, local_size), false,
+			Color(1.0, 1.0, 1.0, alpha))
+		if stage >= 2:
+			var overlay := ComicAssets.phase_texture(stage, "core")
+			if overlay != null:
+				var overlay_size: Vector2 = ComicAssets.display_size("phase", "core") / scale
+				v.draw_texture_rect(overlay, Rect2(-overlay_size * 0.5, overlay_size), false,
+					Color(1.0, 1.0, 1.0, alpha * 0.9))
 	var e: Color = Color(energy, alpha)
-	match String(a.background_id):
-		"classic": _cyber_core(v, p, e, time, stage)
-		"garden": _jungle_core(v, p, e, time, stage)
-		"starlight": _cosmic_core(v, p, e, time, stage)
-		"paper": _pixel_core(v, p, e, time, stage)
-		"dusk": _lava_core(v, p, e, time, stage)
-		"lagoon": _abyss_core(v, p, e, time, stage)
 	for index in range(stage):
 		var at := Vector2(float(index - (stage - 1) * 0.5) * 8.0, 43.0)
 		v.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -3), at + Vector2(3, 0), at + Vector2(0, 3), at + Vector2(-3, 0)]), e)
@@ -325,53 +373,20 @@ static func _abyss_core(v, p: Dictionary, e: Color, time: float, stage: int) -> 
 
 static func _head(v, head: Dictionary, role: String, a: Dictionary, energy: Color, time: float, stage: int, alpha: float) -> void:
 	var p: Dictionary = _faded(a, alpha)
-	var e: Color = Color(energy, alpha)
 	var world: String = String(a.background_id)
 	var warning: bool = String(head.get("attack_phase", "")) in ["warning", "charging"]
 	var active: bool = String(head.get("attack_phase", "")) in ["active", "firing"]
 	var charge: float = clampf(float(head.get("charge_progress", 0.4)), 0.0, 1.0)
 	var glow: Color = Color(WARN if warning else RIM if active else energy, alpha)
-	# A characteristic world-specific skull, followed by role-specific anatomy.
-	match world:
-		"classic":
-			_poly(v, _points([Vector2(-19, -15), Vector2(-10, -22), Vector2(10, -19), Vector2(23, -9), Vector2(23, 9), Vector2(10, 19), Vector2(-10, 22), Vector2(-19, 15)]), p.body, p.accent, 1.0)
-			for side in [-1.0, 1.0]: v.draw_line(Vector2(-13, side * 10), Vector2(3, side * 14), p.ink, 3, true)
-		"garden":
-			_poly(v, _points([Vector2(-19, -13), Vector2(-7, -22), Vector2(10, -18), Vector2(21, -9), Vector2(23, 0), Vector2(21, 9), Vector2(10, 18), Vector2(-7, 22), Vector2(-19, 13)]), p.body, p.accent, 1.0)
-			for side in [-1.0, 1.0]:
-				_poly(v, _points([Vector2(-14, side * 8), Vector2(-16, side * 16), Vector2(-8, side * 14), Vector2(-2, side * 7)]), p.shade, p.detail, 0.8)
-		"starlight":
-			_poly(v, _points([Vector2(-21, 0), Vector2(-14, -18), Vector2(-2, -23), Vector2(9, -16), Vector2(23, -7), Vector2(19, 0), Vector2(23, 7), Vector2(9, 16), Vector2(-2, 23), Vector2(-14, 18)]), p.shade, p.accent, 1.0)
-			_poly(v, _points([Vector2(-8, -13), Vector2(13, -8), Vector2(17, 0), Vector2(13, 8), Vector2(-8, 13), Vector2(-13, 0)]), p.body, p.detail, 0.9)
-		"paper":
-			_poly(v, _points([Vector2(-20, -12), Vector2(-12, -12), Vector2(-12, -20), Vector2(12, -20), Vector2(12, -12), Vector2(20, -12), Vector2(20, 12), Vector2(12, 12), Vector2(12, 20), Vector2(-12, 20), Vector2(-12, 12), Vector2(-20, 12)]), p.body, p.rim, 1.0)
-			v.draw_rect(Rect2(-12, -12, 24, 24), p.shade)
-		"dusk":
-			_poly(v, _points([Vector2(-21, -11), Vector2(-11, -21), Vector2(4, -17), Vector2(15, -19), Vector2(23, -5), Vector2(21, 7), Vector2(11, 18), Vector2(-4, 20), Vector2(-19, 12)]), p.shade, p.detail, 1.1)
-			v.draw_polyline(PackedVector2Array([Vector2(-12, -4), Vector2(-2, -9), Vector2(5, -4), Vector2(14, -8)]), e, 1.4, true)
-		"lagoon":
-			_poly(v, _points([Vector2(-21, 0), Vector2(-15, -17), Vector2(0, -21), Vector2(17, -13), Vector2(23, 0), Vector2(17, 13), Vector2(0, 21), Vector2(-15, 17)]), p.body, p.accent, 1.0)
-			for side in [-1.0, 1.0]:
-				v.draw_polyline(PackedVector2Array([Vector2(-12, side * 9), Vector2(-21, side * 16), Vector2(-17, side * 20), Vector2(-8, side * 16)]), p.detail, 1.6, true)
 	match role:
 		"destruction":
-			for side in [-1.0, 1.0]:
-				_poly(v, _points([Vector2(-9, side * 9), Vector2(-15, side * 15), Vector2(-8, side * 23), Vector2(5, side * 23), Vector2(-2, side * 17), Vector2(2, side * 10)]), p.shade, glow, 1.0)
-			_poly(v, _points([Vector2(5, -9), Vector2(20, -7), Vector2(24, 0), Vector2(20, 7), Vector2(5, 9), Vector2(9, 0)]), p.ink, p.detail, 1.0)
-			for side in [-1.0, 1.0]: v.draw_line(Vector2(14, side * 4), Vector2(18, side * 1.5), p.rim, 1.7, true)
 			if warning or stage == 3: v.draw_arc(Vector2(1, 0), 18, time * 2, time * 2 + PI * 1.45, 18, Color(glow, alpha * 0.6), 1.2, true)
 		"projectile":
-			_poly(v, _points([Vector2(2, -11), Vector2(20, -9), Vector2(24, -5), Vector2(24, 5), Vector2(20, 9), Vector2(2, 11)]), p.shade, p.rim, 1.0)
-			v.draw_line(Vector2(6, -6), Vector2(21, -5), e, 1.4, true)
-			v.draw_line(Vector2(6, 6), Vector2(21, 5), e, 1.4, true)
 			v.draw_circle(Vector2(18, 0), 5.0, p.ink, true, -1, true)
 			v.draw_circle(Vector2(19, 0), 2.6 + (charge * 1.4 if warning else 0.0), glow, true, -1, true)
 			if warning: v.draw_arc(Vector2(14, 0), 10, -PI * 0.5, PI * 0.5, 18, glow, 1.4, true)
 			if active: v.draw_line(Vector2(17, 0), Vector2(24, 0), p.rim, 3.0, true)
 		"summon":
-			for index in range(3):
-				var y: float = -13 + index * 13
-				_poly(v, _points([Vector2(-10, y - 4), Vector2(-20, y - 4), Vector2(-23, y), Vector2(-19, y + 4), Vector2(-10, y + 4)]), p.shade, p.detail, 0.9)
 			var rune_center := Vector2(4, 0)
 			v.draw_arc(rune_center, 12.0, -time * 1.6, -time * 1.6 + TAU * 0.85, 22, glow, 1.4, world != "paper")
 			for index in range(3):

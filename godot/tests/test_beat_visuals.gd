@@ -17,6 +17,7 @@ class Recorder extends RefCounted:
 	var _extended_flame_mesh: ArrayMesh
 	var geometry: Array = []
 	var light: float = 0.0
+	var textured_draws: int = 0
 	func tint(color: Color) -> void: light += (color.r+color.g+color.b)*color.a
 	func draw_circle(at, radius, color, filled=true, sides=-1, antialiased=false):
 		geometry.append(["circle",at,radius,filled,sides,antialiased]);tint(color)
@@ -30,6 +31,11 @@ class Recorder extends RefCounted:
 		geometry.append(["polygon",points.duplicate()]);tint(color)
 	func draw_rect(rect,color,filled=true,width=-1.0,antialiased=false):
 		geometry.append(["rect",rect,filled,width,antialiased]);tint(color)
+	func draw_texture_rect(texture: Texture2D, rect: Rect2, tile: bool = false,
+			modulate: Color = Color(1, 1, 1, 1), transpose: bool = false) -> void:
+		geometry.append(["texture", texture, rect, tile, transpose])
+		textured_draws += 1
+		tint(modulate)
 	func draw_set_transform(at,angle=0.0,scale=Vector2.ONE):
 		geometry.append(["transform",at,angle,scale])
 	func draw_mesh(_mesh,_texture): pass
@@ -134,6 +140,8 @@ func test_boss_poses_and_hazards_unchanged() -> void:
 			art.draw_boss(a,state,appearance,.2,regions,60.0,0.0)
 			art.draw_boss(b,state,appearance,.2,regions,60.0,1.0)
 			check(a.geometry==b.geometry and b.light>a.light,"only luminous boss colours react, not silhouette or warnings: "+id+"/"+world)
+			check(a.textured_draws > 0 and a.textured_draws == b.textured_draws,
+				"comic boss textures are recorded consistently: "+id+"/"+world)
 			var strength: float = view._rhythm_strength
 			view.set_animations_paused(true)
 			view.set_rhythm_state({"active":true,"pulse":0.0,"downbeat":0.0})

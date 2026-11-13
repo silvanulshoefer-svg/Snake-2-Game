@@ -323,6 +323,8 @@ func test_both_bosses_keep_interpolated_bodies_without_grid_cues() -> void:
 		var before: Array[Dictionary] = _regions(view, "actor")
 		if boss.enemy_id == "machine_worm":
 			for part in boss.segments: part.cell += Vector2i.RIGHT
+			for index in range(boss.head_path.size()):
+				boss.head_path[index] += Vector2i.RIGHT
 		else:
 			boss.core.cell += Vector2i.RIGHT
 			for head in boss.heads:

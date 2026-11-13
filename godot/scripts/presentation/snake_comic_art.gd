@@ -329,7 +329,7 @@ func draw_preview(canvas: CanvasItem, raw_path: PackedVector2Array,
 	_draw_texture(canvas, entries["head_idle"], head_center, head_angle, head_scale, Color.WHITE)
 	var tail: Dictionary = entries["tail_tip"]
 	var tail_scale: float = body_scale * float(body_connectors.rear.body_width_px) / maxf(1.0, float(tail.connectors.front.body_width_px))
-	var tail_angle: float = _rotation_for(tail, (path[-1] - path[-2]).normalized())
+	var tail_angle: float = _rotation_for(tail, _tail_front_direction(path))
 	var tail_front: Dictionary = tail.connectors.front
 	var tail_pivot := Vector2(float(tail.pivot_px[0]), float(tail.pivot_px[1]))
 	var tail_point := Vector2(float(tail_front.position_px[0]), float(tail_front.position_px[1]))
@@ -431,6 +431,12 @@ func _rotation_for(entry: Dictionary, desired_front: Vector2) -> float:
 		return 0.0
 	var normal := Vector2(float(front.outward_normal[0]), float(front.outward_normal[1])).normalized()
 	return desired_front.angle() - normal.angle()
+
+
+func _tail_front_direction(positions: PackedVector2Array) -> Vector2:
+	if positions.size() < 2:
+		return Vector2.ZERO
+	return (positions[-2] - positions[-1]).normalized()
 
 
 func _part_scale(entry: Dictionary, type: String, cell_size: float) -> float:

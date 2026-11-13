@@ -14,7 +14,7 @@ Vor dem Kampf läuft ein **3-s-Intro**: Abdunklung, Warnsymbol, **FINAL BOSS / C
 
 ## Körper, Köpfe und drei Phasen
 
-Der zentrale Körper belegt **4×4 Zellen**, jeder der drei unabhängig beweglichen Köpfe **2×2**. Zusammen sind das **28 echte Kollisionsfelder**, vollständig innerhalb der bestehenden24×20 Zellen. Ganze Rasterbewegungen werden vorher markiert. Die sichtbaren festen Hüllen stimmen sofort mit den aktuellen Feldern überein; nur innere Details drehen sich weich. Die transparent gerippten Hälse verbinden die Köpfe mit dem Körper und sind **dekorativ und ungefährlich**.
+Der zentrale Körper belegt jetzt **6×6 Zellen** (im Extremmodus **7×6**), jeder der drei unabhängig beweglichen Köpfe weiterhin **2×2**. Das sind **48 beziehungsweise 54 echte Kollisionsfelder**, vollständig innerhalb der bestehenden 24×20 Zellen. Ganze Rasterbewegungen werden vorher markiert. Kern und Kopfdetails werden gleichmässig um **1,5×** vergrössert; ihre sichtbaren Aussenflächen folgen den tatsächlichen Rasterfeldern. Ganze Spawn-Silhouetten werden vor der Platzierung gegen Brett, Schlange und sichere Distanz geprüft. Die transparent gerippten Hälse verbinden die Köpfe mit dem Körper und sind **dekorativ und ungefährlich**. Angriffsmuster und Timings bleiben unverändert.
 
 | Kopf | Erkennungsmerkmal | Angriff |
 |---|---|---|

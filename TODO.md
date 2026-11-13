@@ -1,5 +1,51 @@
 # Aufgaben und Checklisten – Snake
 
+## Comic-Bossgrafiken – 11.11.2026
+
+### BOSS-COMIC-01 – Neue Bossgrafiken integrieren
+
+- **Beschreibung:** Die Comic-Grafiken für Maschinenwurm (Runde 10) und Chaos-Hydra (Runde 20) samt Varianten für alle sechs Welten in die vorhandene Darstellung integrieren. Seitenverhältnis, aktuelle Raster-/Kollisionsgrösse, Ausrichtung, Bewegungsanimationen sowie Hydra-Angriffsanker erhalten; Bosswerte und Spielablauf unverändert lassen.
+- **Priorität / zuständige Person:** Hoch / Nicht zugeordnet; technische Umsetzung und automatisierte Prüfung durch Codex.
+- **Status:** In Bearbeitung.
+- **Abschlusskriterien:** Eindeutige Maschinenwurm- und Hydra-Grafiken für alle sechs Welten samt Herkunft liegen vor; Wurmsegmente schliessen ohne Lücken aneinander an und Hydra-Köpfe/Effekte sitzen passend; sichtbare Bossgrössen, Raster und Kollision stimmen überein; geeignete Regressionen bestehen; Runde 10 und 20 sowie Bewegung in alle Richtungen sind visuell geprüft.
+- **Tests / Probleme:** Die früher geprüften Comic-Ergänzungs- und UI-Archive waren nicht die gesuchte Quelle; der damalige Befund «keine Bosskörpergrafiken» ist durch das später bereitgestellte richtige `Snake_Roguelike_Comic_Enemies.zip` korrigiert. Das vollständige Archiv enthält 220 Einträge, darunter 213 PNGs, ohne verschachtelte Archive. Darin wurden 54 einzelne Boss-PNGs (Maschinenwurm/Hydra, sechs Welten) und vier gemeinsame Phasen-Overlays eindeutig identifiziert; keine Boss-Spritesheets. Alle 58 Dateien samt gefilterten Manifestdaten importiert; SHA-256-Abgleich gegen das Quellmanifest: 0 Abweichungen. Weltzuordnung: classic/cyber_neon, garden/jungle, starlight/space, paper/retro_pixel, dusk/volcano, lagoon/underwater. Godot 4.7.2 importierte die Bilder; fokussierte Maschinenwurm-/Hydra-Art-Regression: zunächst 31, danach 33 Testszenarien bestanden, jeweils 0 fehlgeschlagen; zusätzlich 12 Renderer-Frames über EnemyView ausgeführt. Die frühere Implementierung drehte die Kurven-PNG anhand der Rasterverbindungen; sie wurde später durch die expliziten Folgeaufträge BOSS-COMIC-03 und BOSS-COMIC-04 ersetzt. Alle importierten Weltbilder bleiben vorhanden. Bossmodell, Kollision, Raster, Phasen und Angriffe blieben unverändert. Nachtests am 13.11.2026: Boss-Art **34/0** mit 12 Renderer-Frames; Beat-Visuals plus Gegnerwarnungen **115/0** nach eng gekoppelten Korrekturen am Test-Recorder und Maschinenwurm-Testfixture. Der vollständige `run_tests.gd`-Lauf wurde manuell bei `test_sandbox_ui.gd` beendet, nachdem der Prozess rund 2,2 GB Speicher belegte; kein Gesamtergebnis. Runde 10/20 und menschliche Sichtprüfung bleiben offen. Quell-README und gefiltertes Manifest sind im Assetordner erhalten; maschinenspezifische absolute Quellpfade wurden aus der Manifestkopie entfernt. Die Quell-README erhebt keinen Exklusivitätsanspruch; eine separate Lizenzangabe liegt im Paket nicht vor.
+- **GitHub Issue:** Keiner verknüpft.
+
+### BOSS-COMIC-02 – Maschinenwurm-Kurven an Rasterzellen binden
+
+- **Beschreibung:** Die vorhandenen Maschinenwurm-Grafiken entlang der `head_path`-Zellen fest zeichnen, Kurven an ihrer Eckzelle halten und nur Kopf/Schwanz über die vorhandene Bewegungszeit interpolieren. Bossmodell, Raster, Hitboxen, Angriffe, Phasen und Hydra unverändert lassen.
+- **Priorität / zuständige Person:** Hoch / Nicht zugeordnet; technische Umsetzung und automatisierte Prüfung durch Codex.
+- **Status:** Blockiert.
+- **Abschlusskriterien:** Jeder Pfad-Zellschritt erhält ein gleich grosses, unverzerrtes Kopf-, Gerade- oder Kurvenbild mit korrekter Ausrichtung. Kurven bleiben zellfest, bis der interpolierte Schwanz die Zelle verlassen hat. Kopf-/Schwanzinterpolation und bestehende Modell-/Kollisionsgeometrie sind regressionsgeprüft. Runde 10 sowie enge und aufeinanderfolgende Kurven sind visuell geprüft; menschliche Abnahme bleibt separat dokumentiert.
+- **Tests / Probleme:** Diese Zwischenlösung wurde auf ausdrücklichen Nutzerauftrag am 11.11.2026 durch BOSS-COMIC-03 zurückgesetzt und ist nicht mehr der aktuelle Rendererstand. Der historische Testlauf vor dem Zurücksetzen bestand mit 34/0; keine native Runde 10 oder menschliche Sichtprüfung.
+- **GitHub Issue:** Keiner verknüpft.
+
+### BOSS-COMIC-03 – Bossdarstellung auf den ersten Grafikimport zurücksetzen
+
+- **Beschreibung:** Nur spätere Kurvenänderungen am Maschinenwurm-Renderer rückgängig machen und die beim ersten Comic-Bossgrafikimport dokumentierte Darstellung mit sieben Segmentplatten und 126×126 px Zielgrösse wiederherstellen. Hydra und sonstige Funktionen unverändert lassen.
+- **Priorität / zuständige Person:** Hoch / Nicht zugeordnet; technische Umsetzung und automatisierte Prüfung durch Codex.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Der Maschinenwurm nutzt wieder sieben vorhandene Kopf-/Körper-/Kurven-/Schwanzgrafiken in seiner ursprünglichen 3×3-Darstellung und Importgrösse; keine zusätzlichen Kurven-/Pfadzellenlösungen oder Endpunkt-Tracks. Hydra, Bossmechanik, Raster/Kollision und andere Features unverändert. Fokussierte Regression besteht; manuelle Runde 10/20 wird separat als ausstehend dokumentiert.
+- **Tests / Probleme:** Git enthält keinen Commit der Comic-Erstintegration; die Zuordnung und Grösse wurden über die Einträge BOSS-COMIC-01 in JOURNAL.md, TODO.md und godot/TESTING.md abgeglichen. Godot 4.7.2 Fokuslauf: **33 bestanden, 0 fehlgeschlagen, Exit 0**, einschliesslich 12 Renderer-Frames. Runde 10/20 nicht nativ ausgeführt.
+- **GitHub Issue:** Keiner verknüpft.
+
+### BOSS-COMIC-04 – Maschinenwurm-Röhre entlang des Bewegungspfads verbinden
+
+- **Beschreibung:** Die inneren Maschinenwurm-Segmente als ein wiederholtes, texturiertes Rohr mit runden Gelenken entlang des vorhandenen `head_path` darstellen. Kopf- und Schwanzgrafik, 126-px-Grösse sowie sämtliche Raster-/Kollisions- und Bossmechaniken beibehalten; separate starre Kurven-PNG im Körper nicht mehr zeichnen.
+- **Priorität / zuständige Person:** Hoch / Nicht zugeordnet; technische Umsetzung und automatisierte Prüfung durch Codex.
+- **Status:** In Bearbeitung.
+- **Abschlusskriterien:** Eine wiederverwendete Line2D folgt den gerasterten Pfadpunkten mit gekachelter vorhandener Körpertextur, runden Übergängen und gleichmässig auf den Modellankern liegenden Gelenken. Kopf/Schwanz, visuelle Interpolation, 126-px-Zielgrösse, Kollisionen, Laserphase und Hydra bleiben erhalten. Fokussierte Regression besteht; manuelle Runde-10-Sichtprüfung wird separat als offen geführt.
+- **Tests / Probleme:** Fokussierter Godot-Lauf `tests/run_boss_art_tests.gd`: **34 bestanden, 0 fehlgeschlagen, Exit 0**, darunter 12 Renderer-Frames. Native Runde 10, enge Wendungen und visuelle Beurteilung noch nicht ausgeführt.
+- **GitHub Issue:** Keiner verknüpft.
+
+### BOSS-COMIC-05 – Maschinenwurm-Rohrenden und Gelenke verfeinern
+
+- **Beschreibung:** Die vorhandene Maschinenwurm-Röhre an Kopf und Schwanz bündig anschliessen, die Gelenke sichtbar über dem Rohr zeichnen und die Rasterkurven weich runden. Bossgrösse, Position, Spielmechanik, Raster und Kollision unverändert lassen.
+- **Priorität / zuständige Person:** Hoch / Nicht zugeordnet; technische Umsetzung und automatisierte Prüfung durch Codex.
+- **Status:** Blockiert.
+- **Abschlusskriterien:** Kopf-/Schwanzgrafik endet am Rohranschluss und folgt dem Endwinkel; Gelenkmitten aus bestehender Grafik sichtbar; Kurven ohne Knick bei gleichbleibender Rohrbreite; beide Rohrenden ohne abgeschnittene Fortsetzung; fokusierte Renderer-Regression besteht. Native Runde 10 mit Kurven in mehreren Richtungen und Sichtprüfung von Kollision/Laserphase separat dokumentiert.
+- **Tests / Probleme:** Der Feinschliff wurde auf Nutzerauftrag zurückgesetzt, da das visuelle Ergebnis schlecht war. Der frühere BOSS-COMIC-05-Lauf mit **35/0** ist historisch; der wiederhergestellte BOSS-COMIC-04-Stand wurde erneut mit `tests/run_boss_art_tests.gd` geprüft: **34 bestanden, 0 fehlgeschlagen, Exit 0**, inklusive 12 Renderer-Frames. Native Runde 10 und Sichtprüfung von Kollision/Laserphase bleiben offen. Weitere Darstellungsänderungen benötigen einen neuen Teamauftrag.
+- **GitHub Issue:** Keiner verknüpft.
 
 ## Sprint-Richtungen und Fähigkeitstasten – 09.11.2026
 
@@ -19,6 +65,35 @@
 - **Status:** Bereit.
 - **Abschlusskriterien:** Tatsächliche manuelle Eingabe und Neustartprüfung auf einem Teamgerät ausführen; Datum, Prüfer, konkrete Resultate und allfällige Reproduktion dokumentieren. Keine menschliche Abnahme vorwegnehmen.
 - **Tests / Probleme:** Automatisierte Sandbox-/App-Tests simulieren Tastaturereignisse und prüfen Persistenz sowie Konfliktregeln. Echte Maus-/Tastaturbedienung und menschliche Sichtprüfung wurden nicht ausgeführt.
+- **GitHub Issue:** Keiner verknüpft.
+
+## Bossgrössen und Comic-Schwanzvorschau – 06.11.2026
+
+### BOSS-VIS-01 – Bossraster und Darstellung vergrössern
+
+- **Beschreibung:** Die Maschinenwurm-Hüllen auf ihr vorhandenes 3×3-Raster skalieren und die Chaos-Hydra mit dazu passendem Raster/Art vergrössern. Hydra-Spawns müssen die vollständige neue Silhouette berücksichtigen; Boss-HP, Angriffsmuster und Timings bleiben unverändert.
+- **Priorität / zuständige Person:** Hoch / Nicht zugeordnet; technische Umsetzung und Prüfung durch Codex.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Maschinenwurm-Rendering deckt exakt die 3×3-Zellen ab; Hydra-Hüllen und Raster stimmen überein; Normal-/Extrem-Spawns bleiben vollständig im Feld und frei von Schlange/Überlappungen; Bossangriffe und bestehende Modellwerte bestehen ihre Regressionen.
+- **Tests / Probleme:** Godot-4.7.2-Fokuslauf: Maschinenwurm-Modell 27/0, Boss-App 17/0, Maschinenwurm-Art 13/0, Hydra-Modell 34/0, Hydra-App 24/0 und Hydra-Art 15/0. Hydra-Core neu 6×6 (Extrem 7×6), Köpfe weiterhin 2×2; vollständige Spawnbegrenzung dynamisch aus allen Teilflächen berechnet. Native manuelle Spielrunde bleibt BOSS-VIS-02.
+- **GitHub Issue:** Keiner verknüpft.
+
+### BOSS-VIS-02 – Runde 10 und 20 nativ prüfen
+
+- **Beschreibung:** Maschinenwurm und Chaos-Hydra in einer laufenden Spielansicht starten. Sichtgrösse, Angriffe, Feldränder, Kollision, Spawnwarnungen sowie normales Schlangenwachstum beurteilen.
+- **Priorität / zuständige Person:** Hoch / Nicht zugeordnet; gemeinsame menschliche Prüfung durch Robin und Silvan gemäss bestehender Vereinbarung.
+- **Status:** Bereit.
+- **Abschlusskriterien:** Beide Runden tatsächlich im Spiel starten und die genannten Punkte prüfen; konkrete Befunde, Datum und allfällige Reproduktion dokumentieren.
+- **Tests / Probleme:** Automatisierte Modell-, App- und Art-Regressionen bestanden. Keine interaktive Runde oder native Sichtprüfung in diesem Auftrag ausgeführt.
+- **GitHub Issue:** Keiner verknüpft.
+
+### SKIN-PNG-04 – Comic-Schwanz in der Vorschau ausrichten
+
+- **Beschreibung:** Die Schwanzspitze der sechs gelieferten Comic-Skins in der Skinvorschau zum Körper ausrichten. Prüfen, ob derselbe Richtungsfehler im Spiel vorkommt; Kopf, Körpersegmente und Kollisionsregeln unverändert lassen.
+- **Priorität / zuständige Person:** Hoch / Nicht zugeordnet; technische Umsetzung und Prüfung durch Codex.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Vorschau verwendet die Richtung vom Schwanz zum Körper; Connectorrotation für alle sechs Comic-Manifeste geprüft; Spielrichtung separat geprüft; keine Änderung an Kopf, geraden Segmenten oder Kollision.
+- **Tests / Probleme:** Der neue Manifest-/Richtungscheck für alle sechs Comic-Skins und der Vergleich mit der In-Game-Richtung bestanden. Im umfassenderen Skinlauf blieben sieben andere Assertions zu Full-Board-Motiven und unveränderter Boardgrösse fehlgeschlagen; diese Bereiche wurden hier nicht geändert.
 - **GitHub Issue:** Keiner verknüpft.
 
 ## Vollständige Comic-UI-Integration – 06.11.2026

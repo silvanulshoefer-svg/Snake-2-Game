@@ -8,10 +8,11 @@ const INTRO_SECONDS: float = 3.0
 const FINISH_SECONDS: float = 1.2
 const PHASE_TWO_ELAPSED_SECONDS: float = 20.0
 const PHASE_THREE_ELAPSED_SECONDS: float = 40.0
-const CORE_SIZE: int = 4
+const CORE_SIZE: int = 6
+const EXTREME_CORE_SIZE: Vector2i = Vector2i(7, 6)
 const HEAD_SIZE: int = 2
 const HEAD_COUNT: int = 3
-const HEAD_OFFSETS: Array[Vector2i] = [Vector2i(-3, -1), Vector2i(1, -4), Vector2i(5, -1)]
+const HEAD_OFFSETS: Array[Vector2i] = [Vector2i(-2, -1), Vector2i(1, -4), Vector2i(8, -1)]
 const HEAD_WANDER_RADIUS: int = 2
 const CORE_STEP_SECONDS: Array[float] = [2.8, 2.2, 1.7]
 const HEAD_STEP_SECONDS: Array[float] = [1.6, 1.3, 1.05]
@@ -56,7 +57,8 @@ static func parameters() -> Dictionary:
 		"intro_seconds": INTRO_SECONDS, "finish_seconds": FINISH_SECONDS,
 		"phase_two_elapsed_seconds": PHASE_TWO_ELAPSED_SECONDS,
 		"phase_three_elapsed_seconds": PHASE_THREE_ELAPSED_SECONDS,
-		"core_size": CORE_SIZE, "head_size": HEAD_SIZE, "head_count": HEAD_COUNT,
+		"core_size": CORE_SIZE, "extreme_core_size": EXTREME_CORE_SIZE,
+		"head_size": HEAD_SIZE, "head_count": HEAD_COUNT,
 		"core_step_seconds": CORE_STEP_SECONDS.duplicate(), "head_step_seconds": HEAD_STEP_SECONDS.duplicate(),
 		"major_attack_limits": MAJOR_ATTACK_LIMITS.duplicate(),
 		"attack_interval_seconds": ATTACK_INTERVAL_SECONDS.duplicate(),

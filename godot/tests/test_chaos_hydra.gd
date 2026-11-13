@@ -15,8 +15,9 @@ var _case_name: String = ""
 func run() -> Dictionary:
 	for case_name in [
 		"test_only_round_twenty_creates_the_final_boss",
-		"test_intro_reserves_all_twenty_eight_cells_without_lethal_contact",
+		"test_intro_reserves_all_forty_eight_cells_without_lethal_contact",
 		"test_core_and_three_heads_have_exact_separate_collision_hulls",
+		"test_extreme_spawn_uses_the_complete_enlarged_footprint",
 		"test_each_collision_cell_can_kill_a_trailing_player_segment",
 		"test_spawn_revalidation_covers_a_head_outer_corner",
 		"test_no_safe_spawn_waits_without_forcing_contact",
@@ -164,11 +165,11 @@ func test_only_round_twenty_creates_the_final_boss() -> void:
 		_expect(director.actors.is_empty(), "Invalid rounds cannot spawn a final boss or round twenty-one.")
 
 
-func test_intro_reserves_all_twenty_eight_cells_without_lethal_contact() -> void:
+func test_intro_reserves_all_forty_eight_cells_without_lethal_contact() -> void:
 	var rules = _rules()
 	var actor = _actor(rules, 2720, false)
 	var state: Dictionary = actor.snapshot()
-	_expect(state.phase == "intro" and state.body_cells.size() == 28 and state.heads.size() == 3, "The complete creature exists during its harmless introduction.")
+	_expect(state.phase == "intro" and state.body_cells.size() == 48 and state.heads.size() == 3, "The complete creature exists during its harmless introduction.")
 	for spot: Vector2i in state.body_cells:
 		_expect(actor.warning_cells().has(spot) and actor.reserved_cells().has(spot) and not _hits(actor, [spot]), "Every materializing hull cell is visible/reserved but harmless.")
 	var before: Dictionary = actor.snapshot()
@@ -179,15 +180,16 @@ func test_intro_reserves_all_twenty_eight_cells_without_lethal_contact() -> void
 func test_core_and_three_heads_have_exact_separate_collision_hulls() -> void:
 	var actor = _actor(_rules())
 	var state: Dictionary = actor.snapshot()
-	var union: Array[Vector2i] = _square(state.core.cell, 4)
-	_expect(state.core.size == Vector2i(4, 4) and state.heads.size() == 3, "The central hull is four by four with exactly three heads.")
+	var union: Array[Vector2i] = _square(state.core.cell, Balance.CORE_SIZE)
+	_expect(state.core.size == Vector2i(Balance.CORE_SIZE, Balance.CORE_SIZE) and state.heads.size() == 3,
+		"The central hull is six by six with exactly three heads.")
 	var roles: Array[String] = []
 	for part: Dictionary in state.heads:
-		_expect(part.size == Vector2i(2, 2), "Each independent head keeps its true two by two hull.")
+		_expect(part.size == Vector2i(Balance.HEAD_SIZE, Balance.HEAD_SIZE), "Each independent head keeps its true two by two hull.")
 		roles.append(part.role)
-		union.append_array(_square(part.cell, 2))
-	_expect(roles == ["destruction", "projectile", "summon"] and _unique(union) and state.body_cells.size() == 28,
-		"Three different roles and their disjoint hulls contribute exactly twenty-eight cells.")
+		union.append_array(_square(part.cell, Balance.HEAD_SIZE))
+	_expect(roles == ["destruction", "projectile", "summon"] and _unique(union) and state.body_cells.size() == 48,
+		"Three different roles and their disjoint hulls contribute exactly forty-eight cells.")
 	for spot: Vector2i in union:
 		_expect(state.body_cells.has(spot), "The complete core/head raster union is represented.")
 	var harmless_gaps: int = 0
@@ -197,7 +199,23 @@ func test_core_and_three_heads_have_exact_separate_collision_hulls() -> void:
 			if not union.has(spot):
 				_expect(not _hits(actor, [spot]), "Decorative necks and enclosing rectangle add no hidden collision cells.")
 				harmless_gaps += 1
-	_expect(harmless_gaps == 452 and state.decorative_necks.size() == 3, "The remaining board and three decorative necks remain traversable.")
+	_expect(harmless_gaps == 432 and state.decorative_necks.size() == 3, "The remaining board and three decorative necks remain traversable.")
+
+func test_extreme_spawn_uses_the_complete_enlarged_footprint() -> void:
+	var rules = _rules()
+	var actor = Hydra.new(2720)
+	actor.configure_difficulty("extreme")
+	actor.start(rules)
+	var state: Dictionary = actor.snapshot()
+	var expected_cells: int = (Balance.EXTREME_CORE_SIZE.x * Balance.EXTREME_CORE_SIZE.y
+		+ Balance.HEAD_COUNT * Balance.HEAD_SIZE * Balance.HEAD_SIZE)
+	_expect(state.phase == "intro" and state.core.size == Balance.EXTREME_CORE_SIZE
+		and state.body_cells.size() == expected_cells and _unique(state.body_cells),
+		"Extreme difficulty spawns its enlarged, non-overlapping core and heads.")
+	for spot: Vector2i in state.body_cells:
+		_expect(spot.x >= 0 and spot.y >= 0 and spot.x < rules.board.columns
+			and spot.y < rules.board.rows and not rules.snake.cells.has(spot),
+			"Every extreme spawn cell stays in the board and clear of the snake.")
 
 
 func test_each_collision_cell_can_kill_a_trailing_player_segment() -> void:
@@ -246,7 +264,7 @@ func test_independent_cardinal_movements_remain_announced_and_bounded() -> void:
 			if difference != Vector2i.ZERO:
 				moved_heads[index] = true
 				_expect(after.heads[index].cell == before.next_heads[index].cell, "A head arrives at its own visible promised cell.")
-		_expect(after.body_cells.size() == 28 and _unique(after.body_cells), "Moving parts remain distinct complete hulls.")
+		_expect(after.body_cells.size() == 48 and _unique(after.body_cells), "Moving parts remain distinct complete hulls.")
 		for key in ["body_cells", "next_body_cells", "warning_cells", "danger_cells"]:
 			_expect(_unique(after[key]), "A raster snapshot contains no duplicate " + key)
 			for spot: Vector2i in after[key]:
@@ -262,7 +280,7 @@ func test_an_announced_head_arrival_catches_a_newly_entered_segment() -> void:
 	var target := Vector2i(-1, -1)
 	var head_index: int = -1
 	for index in range(3):
-		for spot: Vector2i in _square(state.next_heads[index].cell, 2):
+		for spot: Vector2i in _square(state.next_heads[index].cell, Balance.HEAD_SIZE):
 			if not state.body_cells.has(spot):
 				target = spot
 				head_index = index

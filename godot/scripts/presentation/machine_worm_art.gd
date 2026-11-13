@@ -1,17 +1,18 @@
 extends RefCounted
 ## Authored boss artwork. Only the snapshot supplies cells and hazard phases.
-## Rotating details use a uniform inner fit within each fixed 84px hull.
-## Articulated joints join adjacent interpolated segment centres. Their model
-## footprints remain separate and authoritative for warning and collision.
+## Seven authored 3x3 plates follow the existing interpolated segment tracks.
 
 const Layout = preload("res://scripts/presentation/board_layout.gd")
+const ComicAssets = preload("res://scripts/presentation/boss_comic_assets.gd")
 const INK := Color("111923")
 const RIM := Color("f2f4e8")
 const WARNING := Color("ffda86")
 const HOT := Color("ff886f")
 const TURN_SECONDS := 0.18
 const FINISH_SECONDS := 0.8
-const HALF := 42.0
+const PIPE_WIDTH := 126.0
+const SEGMENT_ART_HALF := 40.5
+const SEGMENT_ART_SCALE: float = Layout.CELL_SIZE * 3.0 / (SEGMENT_ART_HALF * 2.0)
 
 
 static func segment_cells(segment: Dictionary) -> Array[Vector2i]:
@@ -29,6 +30,53 @@ static func segment_rect(segment: Dictionary) -> Rect2:
 	var cell: Vector2i = segment.get("cell", Vector2i(-9, -9))
 	return Rect2(Layout.cell_center(cell) - Vector2.ONE * Layout.CELL_SIZE * 0.5,
 		Vector2.ONE * Layout.CELL_SIZE * 3.0)
+
+
+static func segment_pose(index: int, segments: Array[Dictionary], fallback_angle: float) -> Dictionary:
+	var count: int = segments.size()
+	var part: String = "head" if index == 0 else "tail" if index == count - 1 else "body"
+	var angle: float = fallback_angle
+	if index == count - 1:
+		angle = wrapf(fallback_angle + PI, -PI, PI)
+	elif index > 0 and index < count - 1:
+		var current: Dictionary = segments[index]
+		var to_head: Vector2i = _neighbor_axis(
+			segments[index - 1].cell - current.cell,
+			Vector2i(current.get("heading", Vector2i.RIGHT)))
+		var to_tail: Vector2i = _neighbor_axis(
+			segments[index + 1].cell - current.cell,
+			-Vector2i(segments[index + 1].get("heading", Vector2i.RIGHT)))
+		if to_head.x * to_tail.x + to_head.y * to_tail.y == 0:
+			part = "curve"
+			angle = _curve_angle(to_head, to_tail)
+	return {"part": part, "angle": angle, "scale": Vector2.ONE * SEGMENT_ART_SCALE}
+
+
+static func _neighbor_axis(delta: Vector2i, fallback: Vector2i) -> Vector2i:
+	if absi(delta.x) > absi(delta.y):
+		return Vector2i(signi(delta.x), 0)
+	if absi(delta.y) > absi(delta.x):
+		return Vector2i(0, signi(delta.y))
+	if fallback.x != 0:
+		return Vector2i(signi(fallback.x), 0)
+	if fallback.y != 0:
+		return Vector2i(0, signi(fallback.y))
+	return Vector2i.RIGHT
+
+
+static func _curve_angle(to_head: Vector2i, to_tail: Vector2i) -> float:
+	for quarter_turn in range(4):
+		var angle: float = quarter_turn * PI * 0.5
+		var left: Vector2i = _rotate_cardinal(Vector2i.LEFT, angle)
+		var down: Vector2i = _rotate_cardinal(Vector2i.DOWN, angle)
+		if (left == to_head and down == to_tail) or (left == to_tail and down == to_head):
+			return angle
+	return 0.0
+
+
+static func _rotate_cardinal(direction: Vector2i, angle: float) -> Vector2i:
+	var rotated: Vector2 = Vector2(direction).rotated(angle)
+	return Vector2i(roundi(rotated.x), roundi(rotated.y))
 
 
 static func geometry(state: Dictionary) -> Array[Dictionary]:
@@ -61,11 +109,67 @@ static func geometry(state: Dictionary) -> Array[Dictionary]:
 			"cell": segment.cell, "rect": rect, "body_rect": rect, "body_cells": cells,
 			"actor_rect": rect.grow(-0.5), "actor_center": rect.get_center(),
 			"actor_angle": Vector2(heading).angle(), "actor_scale": 1.0,
-			"local_body_bounds": Rect2(-Vector2.ONE * 41.5, Vector2.ONE * 83.0),
+			"local_body_bounds": Rect2(-rect.size * 0.5, rect.size),
 			"long_chaser": false, "state": state, "segment": segment,
 			"visual_key": "machine_worm/segment/%d" % index})
 		index += 1
 	return regions
+
+
+static func update_pipe(pipe: Line2D, state: Dictionary, appearance: Dictionary,
+		actors: Array[Dictionary]) -> void:
+	if actors.size() < 2:
+		pipe.visible = false
+		return
+	var head_path: Array = state.get("head_path", [])
+	var anchor_indices: Array[int] = []
+	for actor in actors:
+		var anchor_index: int = head_path.find(actor.segment.cell)
+		if anchor_index < 0 or (not anchor_indices.is_empty() and anchor_index <= anchor_indices.back()):
+			push_error("Machine worm pipe requires ordered segment anchors in head_path.")
+			pipe.visible = false
+			return
+		anchor_indices.append(anchor_index)
+	if anchor_indices.back() >= head_path.size():
+		push_error("Machine worm pipe path does not reach its tail anchor.")
+		pipe.visible = false
+		return
+
+	var centers := PackedVector2Array()
+	var actor_index: int = 0
+	for path_index in range(anchor_indices.back() + 1):
+		while actor_index + 1 < anchor_indices.size() and path_index > anchor_indices[actor_index + 1]:
+			actor_index += 1
+		var next_actor_index: int = mini(actor_index + 1, actors.size() - 1)
+		var interval: int = anchor_indices[next_actor_index] - anchor_indices[actor_index]
+		var amount: float = float(path_index - anchor_indices[actor_index]) / float(interval) if interval > 0 else 0.0
+		var cell: Vector2i = head_path[path_index]
+		var center: Vector2 = Layout.cell_center(cell) + Vector2.ONE * Layout.CELL_SIZE
+		var from_segment: Dictionary = actors[actor_index].segment
+		var from_center: Vector2 = segment_rect(from_segment).get_center()
+		var from_offset: Vector2 = Vector2(actors[actor_index].get("visual_center", from_center)) - from_center
+		var to_segment: Dictionary = actors[next_actor_index].segment
+		var to_center: Vector2 = segment_rect(to_segment).get_center()
+		var to_offset: Vector2 = Vector2(actors[next_actor_index].get("visual_center", to_center)) - to_center
+		centers.append(center + from_offset.lerp(to_offset, amount))
+
+	if centers.size() < 2:
+		pipe.visible = false
+		return
+	var points: PackedVector2Array = centers
+
+	var texture := ComicAssets.boss_texture("machine_worm", String(appearance.background_id), "body")
+	if texture == null:
+		pipe.visible = false
+		return
+	if pipe.texture != texture:
+		pipe.texture = texture
+	if pipe.points != points:
+		pipe.points = points
+	pipe.modulate = Color(1.0, 1.0, 1.0,
+		1.0 - clampf(float(state.get("finish_progress", 0.0)), 0.0, 1.0) * 0.92
+		if String(state.get("phase", "")) == "finished" else 1.0)
+	pipe.visible = true
 
 
 static func draw_boss(v, state: Dictionary, appearance: Dictionary, seconds: float,
@@ -86,81 +190,63 @@ static func draw_boss(v, state: Dictionary, appearance: Dictionary, seconds: flo
 	var intro: bool = String(state.get("phase", "")) == "intro"
 	var amount: float = clampf(float(state.get("finish_progress", 0.0)), 0.0, 1.0) if finishing else 0.0
 	var build: float = clampf(float(state.get("intro_progress", 1.0)), 0.0, 1.0) if intro else 1.0
-	# Lay down every hull before its articulation. Otherwise an opaque rear
-	# plate would hide the joint and make the creature look like loose tiles.
+	var centers: Array[Vector2] = []
+	var segments: Array[Dictionary] = []
+	for region in actors:
+		centers.append(region.get("visual_center", region.actor_center))
+		segments.append(region.segment)
+	var fade: float = 1.0 - amount * 0.92 if finishing else 1.0
 	for index in range(actors.size() - 1, -1, -1):
 		var region: Dictionary = actors[index]
+		var pose: Dictionary = segment_pose(index, segments,
+			float(region.get("visual_angle", region.actor_angle)))
+		var part: String = String(pose.part)
+		if index == 0 or index == actors.size() - 1:
+			var texture := ComicAssets.boss_texture("machine_worm", String(appearance.background_id), part)
+			if texture != null:
+				var local_size: Vector2 = ComicAssets.display_size("machine_worm", part) / SEGMENT_ART_SCALE
+				var rect := Rect2(-local_size * 0.5, local_size)
+				v.draw_set_transform(centers[index], float(pose.angle), pose.scale)
+				v.draw_texture_rect(texture, rect, false, Color(1.0, 1.0, 1.0, fade))
+				v.draw_set_transform(Vector2.ZERO)
+		if stage >= 2:
+			var overlay := ComicAssets.phase_texture(stage, "segment")
+			if overlay != null:
+				var overlay_size: Vector2 = ComicAssets.display_size("phase", "segment") / SEGMENT_ART_SCALE
+				v.draw_set_transform(centers[index], float(pose.angle), pose.scale)
+				v.draw_texture_rect(overlay, Rect2(-overlay_size * 0.5, overlay_size), false,
+					Color(1.0, 1.0, 1.0, fade * 0.9))
+				v.draw_set_transform(Vector2.ZERO)
 		var delayed_build: float = clampf(build * 1.5 - float(index) * 0.075, 0.0, 1.0)
-		v.draw_set_transform(region.get("visual_center", region.actor_center))
-		_hull(v, appearance, energy, stage, seconds, index, delayed_build, finishing, amount,
+		v.draw_set_transform(centers[index], float(pose.angle), pose.scale * 0.9)
+		_hull(v, energy, stage, seconds, index, delayed_build, finishing, amount,
 			bool(state.get("body_lethal", false)))
 		v.draw_set_transform(Vector2.ZERO)
-	# Three nested hoses and travelling bolts give each articulation structure.
-	# Both endpoints use the same sampled movement as their attached hulls.
-	for index in range(actors.size() - 1):
-		var start: Vector2 = actors[index].get("visual_center", actors[index].actor_center)
-		var end: Vector2 = actors[index + 1].get("visual_center", actors[index + 1].actor_center)
-		var along: Vector2 = (end - start).normalized()
-		var side: Vector2 = along.orthogonal()
-		v.draw_line(start, end, INK, 29.0, true)
-		v.draw_line(start, end, (appearance.body as Color).darkened(0.15), 23.0, true)
-		for sign_value in [-1.0, 1.0]:
-			v.draw_line(start + side * sign_value * 8, end + side * sign_value * 8, energy.darkened(0.2), 2.2, true)
-		for rib in range(1, 8):
-			var fraction: float = float(rib) / 8.0
-			var at: Vector2 = start.lerp(end, fraction)
-			v.draw_line(at - side * 9, at + side * 9, INK, 2.2, true)
-			v.draw_line(at - side * 8, at + side * 8, Color(RIM, 0.25), 0.7, true)
-		var midpoint: Vector2 = start.lerp(end, 0.5)
-		v.draw_circle(midpoint, 11, INK, true, -1, true)
-		v.draw_arc(midpoint, 8.5, seconds * 2.0 + index, seconds * 2.0 + index + PI * 1.4, 14, energy, 2.0, true)
-	# Back-to-front plates keep the large head, eyes and forward emitters clear.
-	for index in range(actors.size() - 1, -1, -1):
-		var region: Dictionary = actors[index]
-		var tail: bool = index == actors.size() - 1
-		var head: bool = index == 0
-		var delayed_build: float = clampf(build * 1.5 - float(index) * 0.075, 0.0, 1.0)
-		# Interiors and their square hull share one sampled translation; only
-		# inner details rotate. Collision still uses all nine model fields.
-		v.draw_set_transform(region.get("visual_center", region.actor_center), float(region.get("visual_angle", region.actor_angle)), Vector2.ONE * 0.9)
-		match String(appearance.background_id):
-			"classic": _robot(v, appearance, energy, seconds, index, head, tail, stage)
-			"garden": _centipede(v, appearance, energy, seconds, index, head, tail, stage)
-			"starlight": _alien(v, appearance, energy, seconds, index, head, tail, stage)
-			"paper": _pixel(v, appearance, energy, seconds, index, head, tail, stage)
-			"dusk": _lava(v, appearance, energy, seconds, index, head, tail, stage)
-			"lagoon": _eel(v, appearance, energy, seconds, index, head, tail, stage)
-		if head:
+		v.draw_set_transform(centers[index], float(pose.angle),
+			Vector2.ONE * 0.9 * SEGMENT_ART_SCALE)
+		if index == 0:
 			_charge(v, state, energy, seconds)
 		if intro or finishing:
 			var radius: float = 28.0 + sin((delayed_build if intro else amount) * PI) * 10.0
-			v.draw_arc(Vector2.ZERO, radius, seconds * 2.0 + index, seconds * 2.0 + index + PI * 1.5, 26,
+			v.draw_arc(Vector2.ZERO, radius, seconds * 2.0 + index,
+				seconds * 2.0 + index + PI * 1.5, 26,
 				Color(RIM, 0.9 if intro else 1.0 - amount), 1.7, true)
 		if stage == 3 and not finishing:
 			_overheat(v, energy, seconds, index, String(appearance.background_id))
 		v.draw_set_transform(Vector2.ZERO)
-	# The phase pulse follows its visual hull; it never changes model cells.
 	if phase_age < 0.55 and not intro and not finishing:
 		for region in actors:
-			var fade: float = (1.0 - phase_age / 0.55) * 0.7
-			var offset: Vector2 = Vector2(region.get("visual_center", region.actor_center)) - Vector2(region.actor_center)
-			var pulse_rect := Rect2((region.body_rect as Rect2).position + offset, (region.body_rect as Rect2).size)
-			v.draw_rect(pulse_rect.grow(-5.0), Color(energy, fade), false, 2.0, true)
+			var pulse_fade: float = (1.0 - phase_age / 0.55) * 0.7
+			var offset: Vector2 = centers[int(region.segment_index)] - Vector2(region.actor_center)
+			var pulse_rect := Rect2((region.body_rect as Rect2).position + offset,
+				(region.body_rect as Rect2).size)
+			v.draw_rect(pulse_rect.grow(-5.0), Color(energy, pulse_fade), false, 2.0, true)
 	_draw_emitters(v, state, energy, seconds)
 
 
-static func _hull(v, a: Dictionary, energy: Color, stage: int, seconds: float, index: int,
+static func _hull(v, energy: Color, stage: int, seconds: float, index: int,
 		build: float, finishing: bool, amount: float, lethal: bool) -> void:
-	var outside: PackedVector2Array
-	match String(a.background_id):
-		"garden": outside = _cut_square(40.0, 18.0)
-		"starlight": outside = _cut_square(40.0, 24.0)
-		"paper": outside = _pixel_hull()
-		"dusk": outside = PackedVector2Array([Vector2(-40, -24), Vector2(-27, -40), Vector2(23, -39), Vector2(40, -27), Vector2(39, 26), Vector2(25, 40), Vector2(-26, 39), Vector2(-40, 24)])
-		"lagoon": outside = _cut_square(40.0, 25.0)
-		_: outside = _cut_square(40.0, 17.0)
 	var fade: float = 1.0 - amount * 0.92 if finishing else 1.0
-	_poly(v, outside, Color((a.shade as Color).darkened(0.2), fade), Color((a.body as Color).lightened(0.15), fade * 0.8), 1.1)
 	# Deliberately fixed corners complete the square danger footprint even when
 	# the authored plate has chamfers. Intro/finish corners use harmless teal.
 	var border: Color = Color("8de2cd") if not lethal or finishing else HOT.darkened(0.12)

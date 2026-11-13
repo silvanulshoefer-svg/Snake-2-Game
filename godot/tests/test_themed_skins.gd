@@ -31,6 +31,7 @@ func run(tree: SceneTree) -> Dictionary:
 		"test_comic_batch_limits_long_bodies_and_effects",
 		"test_comic_backbone_is_continuous_and_bounded",
 		"test_comic_preview_mesh_stays_on_shifted_paths",
+		"test_comic_selection_tail_faces_body_for_all_six_skins",
 		"test_comic_tail_connector_and_portal_break",
 		"test_comic_curves_use_only_dynamic_connectors",
 		"test_comic_selections_are_background_independent",
@@ -240,6 +241,27 @@ func test_comic_preview_mesh_stays_on_shifted_paths() -> void:
 		_expect(art._backbone_batch.visible_instance_count == expected_connectors,
 			"Only actual preview turns receive curve connectors: " + str(demo.label))
 	preview.free()
+
+
+func test_comic_selection_tail_faces_body_for_all_six_skins() -> void:
+	var cells: Array[Vector2i] = [Vector2i(10, 10), Vector2i(10, 11), Vector2i(9, 11)]
+	var positions := PackedVector2Array()
+	for cell in cells:
+		positions.append(Layout.cell_center(cell))
+	for id in COMIC_IDS:
+		var art = ComicArt.new()
+		_expect(art.configure(id), "The skin preview loads " + id)
+		var tail: Dictionary = art.entries["tail_tip"]
+		var preview_front: Vector2 = art._tail_front_direction(positions)
+		var angle: float = art._rotation_for(tail, preview_front)
+		var normal: Vector2 = Vector2(float(tail.connectors.front.outward_normal[0]),
+			float(tail.connectors.front.outward_normal[1])).normalized()
+		_expect(normal.rotated(angle).dot(preview_front) > 0.999,
+			"The preview aligns the tail's front connector toward the body for " + id)
+		var game_front: Vector2 = art._direction_from_positions(positions, cells,
+			positions.size() - 1, -1, Layout.CELL_SIZE)
+		_expect(game_front.is_equal_approx(preview_front),
+			"In-game tail orientation already faces the same body direction for " + id)
 
 
 func test_comic_tail_connector_and_portal_break() -> void:

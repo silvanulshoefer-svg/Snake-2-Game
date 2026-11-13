@@ -5,13 +5,17 @@ const View = preload("res://scripts/presentation/enemy_view.gd")
 const Catalog = preload("res://scripts/data/enemy_appearance_catalog.gd")
 const Layout = preload("res://scripts/presentation/board_layout.gd")
 const Art = preload("res://scripts/presentation/chaos_hydra_art.gd")
+const ComicAssets = preload("res://scripts/presentation/boss_comic_assets.gd")
+const Balance = preload("res://scripts/enemies/hydra_balance.gd")
 var _passed: int = 0
 var _failures: Array[String] = []
 var _case: String = ""
 
 
 func run(_tree: SceneTree) -> Dictionary:
-	for method in ["test_six_authored_final_boss_identities", "test_four_parts_have_twenty_eight_actual_cells",
+	for method in ["test_six_authored_final_boss_identities", "test_comic_parts_cover_all_six_worlds",
+		"test_four_parts_have_forty_eight_actual_cells",
+		"test_enlarged_art_is_uniform_and_cell_aligned",
 		"test_decorative_necks_do_not_fill_empty_collision_space", "test_hazards_and_units_match_supplied_cells",
 		"test_view_cannot_activate_or_extend_attack_lifetimes", "test_head_turns_inside_fixed_current_footprint",
 		"test_intro_has_no_invented_collision", "test_pause_freezes_all_hydra_clocks",
@@ -30,13 +34,17 @@ func _expect(value: bool, detail: String) -> void:
 
 
 func fixture(stage: int = 1, phase: String = "active") -> Dictionary:
-	var core: Dictionary = {"cell": Vector2i(10, 9), "size": Vector2i(4, 4), "heading": Vector2i.UP}
-	var heads: Array[Dictionary] = [
-		{"id": 1, "role": "destruction", "cell": Vector2i(7, 8), "size": Vector2i(2, 2), "heading": Vector2i.UP, "attack_phase": "warning", "charge_progress": 0.5},
-		{"id": 2, "role": "projectile", "cell": Vector2i(11, 5), "size": Vector2i(2, 2), "heading": Vector2i.UP, "attack_phase": "warning", "charge_progress": 0.6},
-		{"id": 3, "role": "summon", "cell": Vector2i(15, 8), "size": Vector2i(2, 2), "heading": Vector2i.UP, "attack_phase": "active", "charge_progress": 0.0}]
-	var cells: Array[Vector2i] = Art.part_cells(core, Vector2i(4, 4))
-	for head in heads: cells.append_array(Art.part_cells(head, Vector2i(2, 2)))
+	var anchor := Vector2i(10, 9)
+	var core: Dictionary = {"cell": anchor, "size": Vector2i(Balance.CORE_SIZE, Balance.CORE_SIZE), "heading": Vector2i.UP}
+	var roles: Array[String] = ["destruction", "projectile", "summon"]
+	var heads: Array[Dictionary] = []
+	for index in range(Balance.HEAD_COUNT):
+		heads.append({"id": index + 1, "role": roles[index],
+			"cell": anchor + Balance.HEAD_OFFSETS[index],
+			"size": Vector2i(Balance.HEAD_SIZE, Balance.HEAD_SIZE), "heading": Vector2i.UP,
+			"attack_phase": "warning", "charge_progress": 0.5})
+	var cells: Array[Vector2i] = Art.part_cells(core, core.size)
+	for head in heads: cells.append_array(Art.part_cells(head, head.size))
 	return {"enemy_id": "chaos_hydra", "phase": phase, "boss_phase": stage, "cell": core.cell,
 		"core": core, "heads": heads, "body_cells": cells, "body_cells_union": cells.duplicate(),
 		"body_lethal": phase == "active", "intro_progress": 0.6, "finish_progress": 0.0,
@@ -61,7 +69,28 @@ func test_six_authored_final_boss_identities() -> void:
 	_expect(Catalog.ENEMY_IDS.size() == 18 and Catalog.BOSS_IDS == ["machine_worm", "chaos_hydra"], "normal roster unchanged")
 
 
-func test_four_parts_have_twenty_eight_actual_cells() -> void:
+func test_comic_parts_cover_all_six_worlds() -> void:
+	for world in Catalog.BACKGROUND_IDS:
+		var core := ComicAssets.boss_texture("chaos_hydra", world, "core")
+		_expect(core != null and core.get_size() == Vector2(352, 352), "%s core source loads" % world)
+		_expect(ComicAssets.display_size("chaos_hydra", "core") == Vector2.ONE * 168.0,
+			"%s core keeps its documented display size" % world)
+		for part in ["destruction_head", "projectile_head", "summoning_head", "neck"]:
+			var texture := ComicAssets.boss_texture("chaos_hydra", world, part)
+			_expect(texture != null and texture.get_size() == Vector2(192, 192),
+				"%s/%s source loads" % [world, part])
+			_expect(ComicAssets.display_size("chaos_hydra", part) == Vector2.ONE * 84.0,
+				"%s/%s keeps its documented display size" % [world, part])
+	for stage in [2, 3]:
+		var core_overlay := ComicAssets.phase_texture(stage, "core")
+		var segment_overlay := ComicAssets.phase_texture(stage, "segment")
+		_expect(core_overlay != null and core_overlay.get_size() == Vector2(352, 352),
+			"phase %d core overlay loads" % stage)
+		_expect(segment_overlay != null and segment_overlay.get_size() == Vector2(192, 192),
+			"phase %d segment overlay loads" % stage)
+
+
+func test_four_parts_have_forty_eight_actual_cells() -> void:
 	var view = View.new()
 	var state: Dictionary = fixture()
 	view.present(state, "classic")
@@ -69,18 +98,32 @@ func test_four_parts_have_twenty_eight_actual_cells() -> void:
 	_expect(parts.size() == 4, "one core and three heads")
 	var union: Dictionary = {}
 	for part in parts:
-		var size: int = 16 if part.role == "core" else 4
+		var size: int = Balance.CORE_SIZE * Balance.CORE_SIZE if part.role == "core" else Balance.HEAD_SIZE * Balance.HEAD_SIZE
 		_expect(part.body_cells.size() == size, "complete part footprint")
 		_expect(Layout.BOARD_RECT.encloses(part.body_rect), "part stays in board")
 		for cell in part.body_cells: union[cell] = true
-	_expect(union.size() == 28 and union.size() == state.body_cells_union.size(), "exact union")
+	_expect(union.size() == 48 and union.size() == state.body_cells_union.size(), "exact union")
+	view.free()
+
+
+func test_enlarged_art_is_uniform_and_cell_aligned() -> void:
+	var view = View.new()
+	view.present(fixture(), "classic")
+	for part in actors(view):
+		if part.role == "core":
+			_expect(is_equal_approx(Art.core_art_scale(part.body_rect), 1.5),
+				"The six-cell core uses a uniform 1.5x detail scale.")
+		else:
+			var visual_size: Vector2 = Vector2.ONE * (Art.HEAD_ART_HALF * 2.0 - 2.0) * Art.HEAD_ART_SCALE
+			_expect(visual_size == part.body_rect.size,
+				"Each head's scaled outer footprint matches its two-cell collision hull.")
 	view.free()
 
 
 func test_decorative_necks_do_not_fill_empty_collision_space() -> void:
 	var view = View.new()
 	view.present(fixture(), "garden")
-	var between: Vector2 = Layout.cell_center(Vector2i(9, 8))
+	var between: Vector2 = Layout.cell_center(Vector2i(12, 8))
 	_expect(view.actor_visual_bounds().has_point(between), "large overall bounding box")
 	for part in actors(view): _expect(not (part.body_rect as Rect2).has_point(between), "neck space has no collision rectangle")
 	view.free()
