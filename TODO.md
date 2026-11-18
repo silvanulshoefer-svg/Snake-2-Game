@@ -2668,3 +2668,21 @@ Die folgenden früheren Einträge bleiben zur Nachvollziehbarkeit erhalten. Ein 
 - **Abschlusskriterien:** `main` ist per Fast-Forward mit `origin/main` synchronisiert; die vom Nutzer ausdrücklich freigegebene GitHub-Fassung von `godot/project.godot` ist übernommen; alle übrigen lokalen Änderungen bleiben erhalten; keine unaufgelösten Konflikte.
 - **Tests / Probleme:** `git fetch origin main` und `git merge --ff-only origin/main` erfolgreich. `HEAD` und `origin/main` stimmen überein (0 Commits voraus, 0 zurück); 128 bereits vorhandene lokale Änderungen sind erhalten, `godot/project.godot` wurde nach Rückfrage durch die GitHub-Fassung ersetzt. Keine unaufgelösten Konflikte. Keine Spieltests für die reine Synchronisierung ausgeführt.
 - **GitHub Issue:** Keiner verknüpft; die eingehenden Änderungen stammen aus PR #34.
+
+## Repository-Synchronisierung – 16.11.2026
+
+### REPO-SYNC-02 – Neue GitHub-Änderungen lokal übernehmen
+- **Beschreibung:** `origin/main` abrufen und die vier fehlenden Commits in die lokale `main`-Arbeitskopie übernehmen, ohne GitHub zu verändern und ohne vorhandene lokale Dokumente zu verlieren.
+- **Priorität / zuständige Person:** Mittel / Nicht zugeordnet; Synchronisierung durch Codex.
+- **Status:** Abgeschlossen
+- **Abschlusskriterien:** Lokales `main` steht bei `dacc92d` und ist mit `origin/main` synchron; lokale `JOURNAL.md`-Einträge bleiben neben den Remote-Einträgen erhalten; `TODO 2.md` und `JOURNAL 2.md` bleiben erhalten; keine Änderungen nach GitHub übertragen.
+- **Tests / Probleme:** `git fetch origin` und `git merge --ff-only origin/main` erfolgreich; `HEAD` und `origin/main` stimmen überein (0 voraus, 0 zurück). Beim Wiederherstellen der lokalen Dokumente wurde der Journalanhang manuell chronologisch zusammengeführt; `TODO.md` blieb auf dem Remote-Stand. Godot-Import und gezielter Boss-Art-Test: 34 bestanden, 0 fehlgeschlagen, 12 Renderframes. `git diff --check` erfolgreich. Gesamttestsuite und manuelle Sichtprüfung nicht ausgeführt.
+- **GitHub Issue:** Keiner; keine GitHub-Schreiboperation ausgeführt.
+### WORM-HYBRID-01 – Hybridgrafik für den Maschinenwurm
+
+- **Beschreibung:** Neue Kopf-, Panzer-, Gelenk- und Schwanzgrafiken für alle sechs Welten in Runde 10 integrieren. Der Energiekörper folgt der interpolierten Spur.
+- **Priorität / Zuständigkeit:** Hoch / Nicht zugeordnet. Paketierung und Integration durch Codex.
+- **Status:** Abgeschlossen
+- **Abschlusskriterien:** Alle 24 Texturen laden, gerade und gebogene Spuren bleiben zusammenhängend, Kollisionsgeometrie bleibt unverändert und die alten Körper- und Kurvengrafiken entfallen.
+- **Prüfungen:** 24 PNGs anhand der SHA-256 und Abmessungen validiert. Godot-Editorimport und fokussierter OpenGL-Lauf mit 14 bestandenen Fällen sowie Renderaufrufen für alle sechs Welten. Die manuelle Sichtprüfung während einer Spielrunde bleibt offen.
+- **GitHub Issue:** Keiner bekannt.

@@ -9,7 +9,7 @@ const WORLD_ASSETS := {
 	"dusk": "volcano",
 	"lagoon": "underwater",
 }
-const WORM_PARTS := ["head", "body", "tail", "curve"]
+const WORM_PARTS := ["head", "armor", "joint", "tail"]
 const HYDRA_PARTS := ["core", "destruction_head", "projectile_head", "summoning_head", "neck"]
 static var _texture_cache: Dictionary = {}
 
@@ -34,7 +34,7 @@ static func phase_texture(stage: int, part: String) -> Texture2D:
 
 static func display_size(boss_id: String, part: String) -> Vector2:
 	if boss_id == "machine_worm" and part in WORM_PARTS:
-		return Vector2.ONE * 126.0
+		return Vector2.ONE * (100.0 if part == "armor" else 90.0 if part == "joint" else 126.0)
 	if boss_id == "chaos_hydra":
 		if part == "core":
 			return Vector2.ONE * 168.0

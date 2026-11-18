@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dmxeqn0p7ky30"
-path="res://.godot/imported/curve.png-9a3cce6dee62f4eed31f7f230ad50d15.ctex"
+uid="uid://qonjil1gjx2k"
+path="res://.godot/imported/joint.png-4451e238cc5f19a2907ae57b76dc10c5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bosses/comic/Snake_Comic_Enemies/bosses/machine_worm/volcano/curve.png"
-dest_files=["res://.godot/imported/curve.png-9a3cce6dee62f4eed31f7f230ad50d15.ctex"]
+source_file="res://assets/bosses/comic/Snake_Comic_Enemies/bosses/machine_worm/volcano/joint.png"
+dest_files=["res://.godot/imported/joint.png-4451e238cc5f19a2907ae57b76dc10c5.ctex"]
 
 [params]
 
