@@ -1,5 +1,18 @@
 # Arcade-Darstellung und Grafikoptionen
 
+## Comic-PNGs für Gegner – 18.11.2026
+
+Die 17 normalen Gegner `mine`, `beetle`, `chaser`, `bomb`, `thief`, `frost`, `laser`,
+`teleport`, `spider`, `poison`, `rammer`, `illusionist`, `summoner`,
+`projectile_hunter`, `arsonist`, `electric_beetle` und `gravity_core` verwenden ihre
+sechs transparenten Welt-PNGs aus `assets/bosses/comic/Snake_Comic_Enemies/enemies/`.
+`enemy_comic_assets.gd` ordnet die Spielwelten zu und lädt jede Textur einmal gemeinsam;
+`EnemyView` stellt die Figuren als zentrierte, linear gefilterte `Sprite2D` dar. Die
+Manifest-Zielgrössen und das Seitenverhältnis bleiben massgeblich. Warnungen,
+Skriptanimationen, Status-/Countdown-Overlays, Explosionen und die vorhandene
+Kollisionsgeometrie bleiben getrennt von der Figurendarstellung. Schatten-Schlange,
+Maschinenwurm und Chaos-Hydra wurden nicht umgestellt.
+
 ## Festes Comic-Redesign 16:9 – 04.11.2026
 
 Die Projekt-Referenz ist **1920×1080** (`window/stretch/mode=canvas_items`, `window/stretch/aspect=keep`). Das native Fenster bleibt wie bisher veränderbar; Spiel und Canvas werden proportional skaliert und bei abweichenden physischen Formaten zentriert lettergeboxt. Die gespeicherten Fenster-/Randlos-/Exklusivmodi, VSync und F11 bleiben unverändert. Vorgabefenster weiterhin1280×720.

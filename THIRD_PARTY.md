@@ -16,6 +16,15 @@ Enthaltene Plattformbibliotheken, Schnittstelle und Verteilungsgrenzen stehen in
 
 Schlange, Raster, Buttons und Äpfel werden im Spiel gezeichnet. Die lokalen Umgebungsgrafiken und Böden stammen aus dem eingebauten Bildgenerator; Herkunft und Prompts stehen in der [Umgebungsdokumentation](godot/assets/backgrounds/README.md) und [Bodendokumentation](godot/assets/backgrounds/floors/README.md). Es sind keine externen Musik- oder Schriftdateien eingebunden.
 
+## Comic-Gegner- und Bossgrafiken – 18.11.2026
+
+Das vom Nutzer bereitgestellte `Snake_Roguelike_Comic_Enemies.zip` liefert die in
+`godot/assets/bosses/comic/Snake_Comic_Enemies/` importierten Einzelgrafiken. Die
+beigefügte `README_DE.md` beschreibt einen integrierten Bildgenerator und erhebt keinen
+Anspruch auf Exklusivrechte. Das Archiv enthält keine separate Lizenzangabe; eine
+Weitergabe ausserhalb dieses Projekts benötigt daher eine vorgängige Klärung der
+Nutzungsrechte.
+
 ## Historische Komponenten des abgelösten Python/Pygame-Prototyps
 
 Die folgenden Hinweise dokumentieren die Herkunft der früheren Version und bleiben als Nachweis erhalten. Der Python-Spielcode, seine ausschliesslichen Prototyptests und `requirements.txt` wurden auf Nutzerauftrag entfernt; der alte Stand ist weiterhin in der Git-Historie enthalten. Diese Komponenten sind keine Abhängigkeiten des aktuellen Godot-Spiels.

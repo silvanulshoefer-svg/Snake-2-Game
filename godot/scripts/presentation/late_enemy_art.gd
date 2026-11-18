@@ -23,21 +23,26 @@ static func draw_actor(v, enemy_id: String, a: Dictionary, seconds: float, state
 	match enemy_id:
 		"electric_beetle":
 			_electric(v, design, body, shade, accent, detail, step)
-			if String(state.get("phase", "")) in ["attack_warning", "attack_active"]:
-				var charge_color: Color = WARNING if String(state.get("phase", "")) == "attack_warning" else accent
-				# Steady perimeter plus breathing bright coils makes charging
-				# readable without moving the body or obscuring its silhouette.
-				v.draw_arc(Vector2.ZERO, 23.0, -0.9, 0.9, 16, INK, 3.5, true)
-				v.draw_arc(Vector2.ZERO, 23.0, -0.9, 0.9, 16, Color(charge_color, 0.7 + 0.3 * absf(step)), 1.8, true)
-				v.draw_arc(Vector2.ZERO, 23.0, PI - 0.9, PI + 0.9, 16, charge_color, 1.8, true)
 		"projectile_hunter":
 			_hunter(v, design, body, shade, accent, detail)
-			if String(state.get("phase", "")) == "attack_warning":
-				v._disc(Vector2(20, 0), 2.4 + absf(step) * 0.6, WARNING)
 		"rammer":
 			_rammer(v, design, body, shade, accent, detail, step)
 		"illusionist":
 			_illusionist(v, design, body, shade, accent, detail, step)
+	draw_actor_overlay(v, enemy_id, a, seconds, state)
+
+
+static func draw_actor_overlay(v, enemy_id: String, a: Dictionary, seconds: float, state: Dictionary) -> void:
+	var visual: Dictionary = state.get("_visual", {})
+	var step: float = float(visual.get("gait", sin(seconds * 6.0)))
+	if enemy_id == "electric_beetle" and String(state.get("phase", "")) in ["attack_warning", "attack_active"]:
+		var charge_color: Color = WARNING if String(state.get("phase", "")) == "attack_warning" else a.accent
+		# Keep the charge telegraph independent from the replaceable body art.
+		v.draw_arc(Vector2.ZERO, 23.0, -0.9, 0.9, 16, INK, 3.5, true)
+		v.draw_arc(Vector2.ZERO, 23.0, -0.9, 0.9, 16, Color(charge_color, 0.7 + 0.3 * absf(step)), 1.8, true)
+		v.draw_arc(Vector2.ZERO, 23.0, PI - 0.9, PI + 0.9, 16, charge_color, 1.8, true)
+	elif enemy_id == "projectile_hunter" and String(state.get("phase", "")) == "attack_warning":
+		v._disc(Vector2(20, 0), 2.4 + absf(step) * 0.6, WARNING)
 
 
 static func _electric(v, design: String, body: Color, shade: Color, accent: Color, detail: Color, step: float) -> void:

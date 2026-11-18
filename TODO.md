@@ -1,5 +1,25 @@
 # Aufgaben und Checklisten – Snake
 
+## Comic-Gegner-PNGs – 18.11.2026
+
+### ENEMY-COMIC-01 – Comic-PNGs für 17 Gegner integrieren und technisch prüfen
+
+- **Beschreibung:** Die vorhandenen transparenten Comic-PNGs für `mine`, `beetle`, `chaser`, `bomb`, `thief`, `frost`, `laser`, `teleport`, `spider`, `poison`, `rammer`, `illusionist`, `summoner`, `projectile_hunter`, `arsonist`, `electric_beetle` und `gravity_core` in allen sechs vorhandenen Welten verwenden. Proportionale Anzeigegrössen, Zentrierung, bisherige Richtungsrotationen, Laser-Schussachse und Skripteffekte erhalten. Keine Änderung an Gameplay, Hitboxen, Bossen, Shadow Snake oder unabhängigen Effektgrafiken.
+- **Priorität / zuständige Person:** Hoch / Nicht zugeordnet; technische Umsetzung und automatisierte Prüfung durch Codex.
+- **Status:** Abgeschlossen.
+- **Abschlusskriterien:** Alle 102 PNGs aus dem Paket sind unverändert importiert und im Projektmanifest enthalten; je Welt die passende Textur, manifestgerechte proportionale Grösse, zentrierter Sprite-Pivot, Alpha und Linear-Filter sind geprüft. Bewegungsausrichtung und Laserachse sowie unveränderte normale/extreme Kollisionszellen sind regressionsgeprüft. Sandbox-Main-Routing, Overlay-Cleanup und Mehrgegner-/Explosionsdarstellung bestehen den fokussierten Godot-Testlauf. Die menschliche Sichtprüfung ist separat in ENEMY-COMIC-02 geführt.
+- **Tests / Probleme:** Quellmanifest und Hashes der 102 neuen PNGs stimmen überein; Godot 4.7.2 hat die verlustfreien Alpha-Texturen ohne Grössenlimit importiert. Fokussierter Befehl `& .\.tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path .\godot --script res://tests/run_enemy_comic_art_tests.gd`: **108 bestanden, 0 fehlgeschlagen, Exit 0** (Comic-PNGs 5, Animation 19, Warnvisuals 20, Advanced-App 30, Late-App 15, Endgame-App 19). Enthalten sind alle 17 IDs im echten Main-/Sandbox-Einstieg, alle sechs Weltvarianten, Richtungs-/Hitboxchecks und 20 Headless-Rendererframes mit 17 Gegnern samt Bombenexplosion: zuletzt 6,897 ms Durchschnitt und 6,947 ms Maximum einschliesslich `process_frame`-Wartezeit; das ist kein FPS- oder Hardwarebenchmark. `test_enemy_app.gd` bestand 33 Tests, meldete aber zwei Fehler in `test_enemy_blocked_food_waits_without_false_full_board_win`; das betrifft Nahrungssuche statt Darstellung, wurde in diesem Auftrag nicht verändert und nicht gegen einen sauberen Basisstand verglichen. Ein früher vollständiger `run_tests.gd`-Versuch wurde vor Abschluss abgebrochen, nachdem die noch nicht korrigierte typisierte Leere-Array-Übergabe an `clear()` Laufzeitdiagnosen erzeugte; `clear()` ist korrigiert und im finalen Fokuslauf mitgeprüft. Ein vollständiger Gesamtlauf nach dieser Korrektur liegt nicht vor. Keine ID fehlt oder weicht im Projektcode ab.
+- **GitHub Issue:** Keiner verknüpft.
+
+### ENEMY-COMIC-02 – Comic-Gegner im Sandboxmodus visuell abnehmen
+
+- **Beschreibung:** Die in ENEMY-COMIC-01 integrierten Gegner in einer interaktiven Sandboxrunde sichtbar beurteilen: jeden Gegner mindestens in einer Welt, zusätzlich stichprobenartig alle sechs Welten. Grösse, Zentrierung, Rotation/Schussachse, Kollisionspassung, Warn-/Fress-/Countdown-/Explosionsdarstellung sowie Mehrgegner-Performance prüfen.
+- **Priorität / zuständige Person:** Hoch / Robin und Silvan gemäss vereinbarter gemeinsamer Prüfung.
+- **Status:** Bereit.
+- **Abschlusskriterien:** Tatsächliche Sandboxansicht und stichprobenartige Weltwechsel prüfen; Datum, Prüfer und konkrete Befunde/Reproduktionen dokumentieren. Keine menschliche Abnahme vorwegnehmen.
+- **Tests / Probleme:** Headless-Tests prüfen die Einbindung in die echte Main-Sandbox und die Renderer-Geometrie. Eine interaktive Sichtprüfung und menschliche Beurteilung wurden nicht ausgeführt.
+- **GitHub Issue:** Keiner verknüpft.
+
 ## Comic-Bossgrafiken – 11.11.2026
 
 ### BOSS-COMIC-01 – Neue Bossgrafiken integrieren

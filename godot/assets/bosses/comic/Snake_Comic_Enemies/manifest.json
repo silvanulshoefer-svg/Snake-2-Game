@@ -2852,6 +2852,3762 @@
         "phase_2_segment",
         "phase_3_segment"
       ]
+    },
+    {
+      "file": "enemies/mine/cyber_neon.png",
+      "enemy_id": "mine",
+      "world": "cyber_neon",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        3,
+        156,
+        157
+      ],
+      "sha256": "b2849ce2a8adabc7c6b9ad386cbfde705a5329715a21a5f97d153414c122f15e",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "electric_tile"
+      ]
+    },
+    {
+      "file": "enemies/mine/jungle.png",
+      "enemy_id": "mine",
+      "world": "jungle",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        4,
+        3,
+        156,
+        157
+      ],
+      "sha256": "9f5604840b8079f3df0ba7131dc96bdcce16568e6d57259cae9b5601afd4eab4",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "electric_tile"
+      ]
+    },
+    {
+      "file": "enemies/mine/space.png",
+      "enemy_id": "mine",
+      "world": "space",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        4,
+        3,
+        156,
+        157
+      ],
+      "sha256": "da4f1ccb0eb8bba6ed18df3a16c6eaebdeafb3b5e9acd6370b74af90157c60dd",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "electric_tile"
+      ]
+    },
+    {
+      "file": "enemies/mine/retro_pixel.png",
+      "enemy_id": "mine",
+      "world": "retro_pixel",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        5,
+        3,
+        154,
+        157
+      ],
+      "sha256": "dd0ec62da9823ac62f99477f9bf065598f6c0aaf0bc6d9be21aa43042a397ebc",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "electric_tile"
+      ]
+    },
+    {
+      "file": "enemies/mine/volcano.png",
+      "enemy_id": "mine",
+      "world": "volcano",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        5,
+        3,
+        154,
+        157
+      ],
+      "sha256": "02206954c8926969814078d319ca99c7ab12b71f873f3d2811a8f948b7c3a945",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "electric_tile"
+      ]
+    },
+    {
+      "file": "enemies/mine/underwater.png",
+      "enemy_id": "mine",
+      "world": "underwater",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        3,
+        156,
+        157
+      ],
+      "sha256": "df0e81ff4e9380c51b4c6e96e55ed00ff80d1825d71090d043fb0c8cd20c9117",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "electric_tile"
+      ]
+    },
+    {
+      "file": "enemies/beetle/cyber_neon.png",
+      "enemy_id": "beetle",
+      "world": "cyber_neon",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        3,
+        157,
+        157
+      ],
+      "sha256": "3072832547eec2e458e762994a010e29988884997d6afdbb50167d5b93428ea3",
+      "frame_count": 1,
+      "related_effects": []
+    },
+    {
+      "file": "enemies/beetle/jungle.png",
+      "enemy_id": "beetle",
+      "world": "jungle",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        7,
+        157,
+        153
+      ],
+      "sha256": "5f13ada675def706aa2b62242a5647b463f45e40d460842535d022bd603ac7ad",
+      "frame_count": 1,
+      "related_effects": []
+    },
+    {
+      "file": "enemies/beetle/space.png",
+      "enemy_id": "beetle",
+      "world": "space",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        9,
+        157,
+        150
+      ],
+      "sha256": "289e6943a611ed245c964d38a6fdef9bff3a33e1c7d576dff045cd0e63920be6",
+      "frame_count": 1,
+      "related_effects": []
+    },
+    {
+      "file": "enemies/beetle/retro_pixel.png",
+      "enemy_id": "beetle",
+      "world": "retro_pixel",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        26,
+        157,
+        134
+      ],
+      "sha256": "f7de6927c078152cce88e23a44c6334794e0805f2eb2bdac23bcd3f2b75479da",
+      "frame_count": 1,
+      "related_effects": []
+    },
+    {
+      "file": "enemies/beetle/volcano.png",
+      "enemy_id": "beetle",
+      "world": "volcano",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        6,
+        157,
+        154
+      ],
+      "sha256": "6a3e3d769f3e3e3dd719ccc15a291e5990b93373f11955501a861e7fc2394b1a",
+      "frame_count": 1,
+      "related_effects": []
+    },
+    {
+      "file": "enemies/beetle/underwater.png",
+      "enemy_id": "beetle",
+      "world": "underwater",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        20,
+        157,
+        140
+      ],
+      "sha256": "635723186fffc87b99d8e820bbb386a098f4d36a7607e4631b3c09d1d3cd47de",
+      "frame_count": 1,
+      "related_effects": []
+    },
+    {
+      "file": "enemies/chaser/cyber_neon.png",
+      "enemy_id": "chaser",
+      "world": "cyber_neon",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        16,
+        157,
+        143
+      ],
+      "sha256": "209d40cd62f7f32d223fff3b3e092c90e5ae1b6a23ceb32f68ed61b7189341f5",
+      "frame_count": 1,
+      "related_effects": [],
+      "extreme_hitbox_logical": [
+        126,
+        126
+      ]
+    },
+    {
+      "file": "enemies/chaser/jungle.png",
+      "enemy_id": "chaser",
+      "world": "jungle",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        50,
+        157,
+        110
+      ],
+      "sha256": "eeca54fc652e262bfaefaed65c5401a62f63d597c68605c744852dd4836ba5d8",
+      "frame_count": 1,
+      "related_effects": [],
+      "extreme_hitbox_logical": [
+        126,
+        126
+      ]
+    },
+    {
+      "file": "enemies/chaser/space.png",
+      "enemy_id": "chaser",
+      "world": "space",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        7,
+        157,
+        152
+      ],
+      "sha256": "16b60274cbf8c091db7692cffeb46d50a3bc9ce3392a92c276ba67df9c1d9fd1",
+      "frame_count": 1,
+      "related_effects": [],
+      "extreme_hitbox_logical": [
+        126,
+        126
+      ]
+    },
+    {
+      "file": "enemies/chaser/retro_pixel.png",
+      "enemy_id": "chaser",
+      "world": "retro_pixel",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        40,
+        157,
+        119
+      ],
+      "sha256": "ea9aa15630f9c4f4afaf0ba2fe787bc40990ad0718a22b428f66ccb576dbc368",
+      "frame_count": 1,
+      "related_effects": [],
+      "extreme_hitbox_logical": [
+        126,
+        126
+      ]
+    },
+    {
+      "file": "enemies/chaser/volcano.png",
+      "enemy_id": "chaser",
+      "world": "volcano",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        38,
+        157,
+        121
+      ],
+      "sha256": "c55eaf617a261da92af582a1709b6e843f7367605614974d6a370df1f70f23d0",
+      "frame_count": 1,
+      "related_effects": [],
+      "extreme_hitbox_logical": [
+        126,
+        126
+      ]
+    },
+    {
+      "file": "enemies/chaser/underwater.png",
+      "enemy_id": "chaser",
+      "world": "underwater",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        41,
+        157,
+        119
+      ],
+      "sha256": "728589ed3c703547232bf90143636a486ba2863f6ca1584960a640a51be26075",
+      "frame_count": 1,
+      "related_effects": [],
+      "extreme_hitbox_logical": [
+        126,
+        126
+      ]
+    },
+    {
+      "file": "enemies/bomb/cyber_neon.png",
+      "enemy_id": "bomb",
+      "world": "cyber_neon",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        3,
+        156,
+        157
+      ],
+      "sha256": "e80212dbbab53541b6847162251e35df8016274b5a2148e081cc57d31953e711",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "bomb_explosion"
+      ]
+    },
+    {
+      "file": "enemies/bomb/jungle.png",
+      "enemy_id": "bomb",
+      "world": "jungle",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        3,
+        156,
+        157
+      ],
+      "sha256": "b6f1bfbfbcdfdee7a7398a570f5a25de88013cfab83485cd0568d5256518731d",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "bomb_explosion"
+      ]
+    },
+    {
+      "file": "enemies/bomb/space.png",
+      "enemy_id": "bomb",
+      "world": "space",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        3,
+        156,
+        157
+      ],
+      "sha256": "ceb24064d7da9a8c97d83b3945bf3634805d302834e2fd8ed4fba4835e8f6edb",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "bomb_explosion"
+      ]
+    },
+    {
+      "file": "enemies/bomb/retro_pixel.png",
+      "enemy_id": "bomb",
+      "world": "retro_pixel",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        12,
+        157,
+        147
+      ],
+      "sha256": "2685891dd0c9b4f2127e48a04319de2c0838cfa5d00797f4a2d2cf290582dd3b",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "bomb_explosion"
+      ]
+    },
+    {
+      "file": "enemies/bomb/volcano.png",
+      "enemy_id": "bomb",
+      "world": "volcano",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        3,
+        156,
+        157
+      ],
+      "sha256": "76fe1dc4a12df1a5875c74611eda7e7cc9e343be9dd857dd2d28f053547b693c",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "bomb_explosion"
+      ]
+    },
+    {
+      "file": "enemies/bomb/underwater.png",
+      "enemy_id": "bomb",
+      "world": "underwater",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        21,
+        157,
+        138
+      ],
+      "sha256": "ff1f908f4a17987b8e531aa6c58f59b93745e905fd88a70879bf9fcfb635b05f",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "bomb_explosion"
+      ]
+    },
+    {
+      "file": "enemies/thief/cyber_neon.png",
+      "enemy_id": "thief",
+      "world": "cyber_neon",
+      "asset_type": "figure",
+      "size": [
+        96,
+        96
+      ],
+      "display": [
+        42,
+        42
+      ],
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        6,
+        93,
+        90
+      ],
+      "sha256": "9e49896284f8baa46af031c94f3cb328ff1a24b2d64339c68ffcb0ce3d5e1941",
+      "frame_count": 1,
+      "related_effects": []
+    },
+    {
+      "file": "enemies/thief/jungle.png",
+      "enemy_id": "thief",
+      "world": "jungle",
+      "asset_type": "figure",
+      "size": [
+        96,
+        96
+      ],
+      "display": [
+        42,
+        42
+      ],
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        16,
+        93,
+        80
+      ],
+      "sha256": "07fed66ebf37ba15f6fff2ef786e765d3e562996351bf28c3b904d8badac00c2",
+      "frame_count": 1,
+      "related_effects": []
+    },
+    {
+      "file": "enemies/thief/space.png",
+      "enemy_id": "thief",
+      "world": "space",
+      "asset_type": "figure",
+      "size": [
+        96,
+        96
+      ],
+      "display": [
+        42,
+        42
+      ],
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        12,
+        93,
+        84
+      ],
+      "sha256": "9f738c05c3e5d2cc8fe0e0ca619bb4589614007cbf454e99dee4f990dca4f2ac",
+      "frame_count": 1,
+      "related_effects": []
+    },
+    {
+      "file": "enemies/thief/retro_pixel.png",
+      "enemy_id": "thief",
+      "world": "retro_pixel",
+      "asset_type": "figure",
+      "size": [
+        96,
+        96
+      ],
+      "display": [
+        42,
+        42
+      ],
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        16,
+        93,
+        79
+      ],
+      "sha256": "8006a2146e465eb4b377c1979dc39b097bd7c6be69bb661c477e4eaeacc33633",
+      "frame_count": 1,
+      "related_effects": []
+    },
+    {
+      "file": "enemies/thief/volcano.png",
+      "enemy_id": "thief",
+      "world": "volcano",
+      "asset_type": "figure",
+      "size": [
+        96,
+        96
+      ],
+      "display": [
+        42,
+        42
+      ],
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        10,
+        93,
+        86
+      ],
+      "sha256": "181f8d2e3872f32a2644f402b4222e2beed5f17946bbc83f175eb92b064eaa28",
+      "frame_count": 1,
+      "related_effects": []
+    },
+    {
+      "file": "enemies/thief/underwater.png",
+      "enemy_id": "thief",
+      "world": "underwater",
+      "asset_type": "figure",
+      "size": [
+        96,
+        96
+      ],
+      "display": [
+        42,
+        42
+      ],
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        14,
+        93,
+        81
+      ],
+      "sha256": "6a99046cbc4364c9e82e1cb0953fbfa8cee9adf0b6a6ab9503f15fe481e46bb3",
+      "frame_count": 1,
+      "related_effects": []
+    },
+    {
+      "file": "enemies/frost/cyber_neon.png",
+      "enemy_id": "frost",
+      "world": "cyber_neon",
+      "asset_type": "figure",
+      "size": [
+        96,
+        96
+      ],
+      "display": [
+        42,
+        42
+      ],
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        9,
+        3,
+        86,
+        93
+      ],
+      "sha256": "4894c74eed446a278224447f7d6e50bf3e18e67e055fb0bf554ee75bb47bfab4",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "frost_tile"
+      ]
+    },
+    {
+      "file": "enemies/frost/jungle.png",
+      "enemy_id": "frost",
+      "world": "jungle",
+      "asset_type": "figure",
+      "size": [
+        96,
+        96
+      ],
+      "display": [
+        42,
+        42
+      ],
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        8,
+        93,
+        87
+      ],
+      "sha256": "bfef41d0896e95f920fd501892757b40f8f3e53af99a20da0968fee4dab48366",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "frost_tile"
+      ]
+    },
+    {
+      "file": "enemies/frost/space.png",
+      "enemy_id": "frost",
+      "world": "space",
+      "asset_type": "figure",
+      "size": [
+        96,
+        96
+      ],
+      "display": [
+        42,
+        42
+      ],
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        4,
+        3,
+        92,
+        93
+      ],
+      "sha256": "2ec15369f976c51d8df43b3ae2517f56adefcdb893eeaf2b8750c0ea6f47a881",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "frost_tile"
+      ]
+    },
+    {
+      "file": "enemies/frost/retro_pixel.png",
+      "enemy_id": "frost",
+      "world": "retro_pixel",
+      "asset_type": "figure",
+      "size": [
+        96,
+        96
+      ],
+      "display": [
+        42,
+        42
+      ],
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        4,
+        3,
+        91,
+        93
+      ],
+      "sha256": "51156ce946137a7519f202035c35773a2ca421ee2b61f59e236de426fddcf09e",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "frost_tile"
+      ]
+    },
+    {
+      "file": "enemies/frost/volcano.png",
+      "enemy_id": "frost",
+      "world": "volcano",
+      "asset_type": "figure",
+      "size": [
+        96,
+        96
+      ],
+      "display": [
+        42,
+        42
+      ],
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        11,
+        93,
+        84
+      ],
+      "sha256": "806d703a673c8c9425428f07c36a94b7fdad54f8fc13c9d200646cc6d290bdca",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "frost_tile"
+      ]
+    },
+    {
+      "file": "enemies/frost/underwater.png",
+      "enemy_id": "frost",
+      "world": "underwater",
+      "asset_type": "figure",
+      "size": [
+        96,
+        96
+      ],
+      "display": [
+        42,
+        42
+      ],
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        14,
+        93,
+        81
+      ],
+      "sha256": "ce1c66d49e6bc97cbdc9868cff9419e416e40c0db90723375a0b7439b893f91e",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "frost_tile"
+      ]
+    },
+    {
+      "file": "enemies/laser/cyber_neon.png",
+      "enemy_id": "laser",
+      "world": "cyber_neon",
+      "asset_type": "figure",
+      "size": [
+        96,
+        96
+      ],
+      "display": [
+        42,
+        42
+      ],
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        10,
+        93,
+        85
+      ],
+      "sha256": "7cdc84e22ff1f2fd9bd49176f714892cfb02740eab3e7951c42c6d40f1befd0f",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "laser_middle",
+        "laser_start",
+        "laser_end",
+        "muzzle_flash"
+      ]
+    },
+    {
+      "file": "enemies/laser/jungle.png",
+      "enemy_id": "laser",
+      "world": "jungle",
+      "asset_type": "figure",
+      "size": [
+        96,
+        96
+      ],
+      "display": [
+        42,
+        42
+      ],
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        4,
+        3,
+        92,
+        93
+      ],
+      "sha256": "538e259c252a00114b91587935685ca8918a441b8c01586ca7cdf58dedb7e124",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "laser_middle",
+        "laser_start",
+        "laser_end",
+        "muzzle_flash"
+      ]
+    },
+    {
+      "file": "enemies/laser/space.png",
+      "enemy_id": "laser",
+      "world": "space",
+      "asset_type": "figure",
+      "size": [
+        96,
+        96
+      ],
+      "display": [
+        42,
+        42
+      ],
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        6,
+        93,
+        89
+      ],
+      "sha256": "e5f61593c7b5c1b2ef55fe1c8b7583644d501e6c93b921516845e7a6a60c09c6",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "laser_middle",
+        "laser_start",
+        "laser_end",
+        "muzzle_flash"
+      ]
+    },
+    {
+      "file": "enemies/laser/retro_pixel.png",
+      "enemy_id": "laser",
+      "world": "retro_pixel",
+      "asset_type": "figure",
+      "size": [
+        96,
+        96
+      ],
+      "display": [
+        42,
+        42
+      ],
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        8,
+        93,
+        87
+      ],
+      "sha256": "fd08d567dfaaccc9d51527944f92f1e64882c2a1ed1e44690b080ba96facf8bd",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "laser_middle",
+        "laser_start",
+        "laser_end",
+        "muzzle_flash"
+      ]
+    },
+    {
+      "file": "enemies/laser/volcano.png",
+      "enemy_id": "laser",
+      "world": "volcano",
+      "asset_type": "figure",
+      "size": [
+        96,
+        96
+      ],
+      "display": [
+        42,
+        42
+      ],
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        13,
+        93,
+        82
+      ],
+      "sha256": "f17b774d443347d165d1ba4275e9c298c92fd89dab4bc7909d79806ed64ef8fb",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "laser_middle",
+        "laser_start",
+        "laser_end",
+        "muzzle_flash"
+      ]
+    },
+    {
+      "file": "enemies/laser/underwater.png",
+      "enemy_id": "laser",
+      "world": "underwater",
+      "asset_type": "figure",
+      "size": [
+        96,
+        96
+      ],
+      "display": [
+        42,
+        42
+      ],
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        7,
+        93,
+        88
+      ],
+      "sha256": "7cd051b811cbf9098238148527656389ab5d20a04101f9e37c44b7614233fe94",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "laser_middle",
+        "laser_start",
+        "laser_end",
+        "muzzle_flash"
+      ]
+    },
+    {
+      "file": "enemies/teleport/cyber_neon.png",
+      "enemy_id": "teleport",
+      "world": "cyber_neon",
+      "asset_type": "figure",
+      "size": [
+        256,
+        256
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        128.0,
+        128.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        11,
+        253,
+        245
+      ],
+      "sha256": "9f7e2726d9c6e19ce580da9569b51be7f754dad0cbf077be50deb63026085472",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "teleport_ring"
+      ]
+    },
+    {
+      "file": "enemies/teleport/jungle.png",
+      "enemy_id": "teleport",
+      "world": "jungle",
+      "asset_type": "figure",
+      "size": [
+        256,
+        256
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        128.0,
+        128.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        15,
+        3,
+        240,
+        253
+      ],
+      "sha256": "ef39a1474015b972ef56b5da7a27d206569745cfc65be6ed454186705a107010",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "teleport_ring"
+      ]
+    },
+    {
+      "file": "enemies/teleport/space.png",
+      "enemy_id": "teleport",
+      "world": "space",
+      "asset_type": "figure",
+      "size": [
+        256,
+        256
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        128.0,
+        128.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        10,
+        3,
+        245,
+        253
+      ],
+      "sha256": "000c100be4c9a3c65c12ca5ee65eac48242e0ed6a3242e243e87942e0d29d03a",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "teleport_ring"
+      ]
+    },
+    {
+      "file": "enemies/teleport/retro_pixel.png",
+      "enemy_id": "teleport",
+      "world": "retro_pixel",
+      "asset_type": "figure",
+      "size": [
+        256,
+        256
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        128.0,
+        128.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        31,
+        253,
+        225
+      ],
+      "sha256": "e7d241c1a0dbfa0c7ad7eef05d377012675e277185bfa9415cc96186cc9aa745",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "teleport_ring"
+      ]
+    },
+    {
+      "file": "enemies/teleport/volcano.png",
+      "enemy_id": "teleport",
+      "world": "volcano",
+      "asset_type": "figure",
+      "size": [
+        256,
+        256
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        128.0,
+        128.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        24,
+        253,
+        232
+      ],
+      "sha256": "9396353d58b51f0bdd83ebbe1d1ad9481e425700539efd43c0135009953dd117",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "teleport_ring"
+      ]
+    },
+    {
+      "file": "enemies/teleport/underwater.png",
+      "enemy_id": "teleport",
+      "world": "underwater",
+      "asset_type": "figure",
+      "size": [
+        256,
+        256
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        128.0,
+        128.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        16,
+        253,
+        240
+      ],
+      "sha256": "f83517ad92a0ad529dbb2d8b9589d49d9663e9187abcbdeac797835a5969ef95",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "teleport_ring"
+      ]
+    },
+    {
+      "file": "enemies/spider/cyber_neon.png",
+      "enemy_id": "spider",
+      "world": "cyber_neon",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        7,
+        157,
+        152
+      ],
+      "sha256": "ef8acf8bd4e2698933c7868da1c6875e82ef35496e5ad5d33f52c345daea8d91",
+      "frame_count": 1,
+      "related_effects": [
+        "web_tile"
+      ]
+    },
+    {
+      "file": "enemies/spider/jungle.png",
+      "enemy_id": "spider",
+      "world": "jungle",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        3,
+        157,
+        156
+      ],
+      "sha256": "9964deefaf04c84a22382ed45b4f476abd2f212f522f5853ca85c5d0626c04ba",
+      "frame_count": 1,
+      "related_effects": [
+        "web_tile"
+      ]
+    },
+    {
+      "file": "enemies/spider/space.png",
+      "enemy_id": "spider",
+      "world": "space",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        8,
+        3,
+        151,
+        157
+      ],
+      "sha256": "de9b7f534ed4b07c9c9f5a060518e90d9340516f86701370208ba69581b9cc78",
+      "frame_count": 1,
+      "related_effects": [
+        "web_tile"
+      ]
+    },
+    {
+      "file": "enemies/spider/retro_pixel.png",
+      "enemy_id": "spider",
+      "world": "retro_pixel",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        6,
+        157,
+        154
+      ],
+      "sha256": "c90a5d9cec57b83d2ea5031e8c84bff2018532d823e7c85ceaea5b5f06756f1b",
+      "frame_count": 1,
+      "related_effects": [
+        "web_tile"
+      ]
+    },
+    {
+      "file": "enemies/spider/volcano.png",
+      "enemy_id": "spider",
+      "world": "volcano",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        4,
+        3,
+        156,
+        157
+      ],
+      "sha256": "d0200533675a1f221d81d21fa78c881d23783bd442b7caad6c16ddc54f6a413b",
+      "frame_count": 1,
+      "related_effects": [
+        "web_tile"
+      ]
+    },
+    {
+      "file": "enemies/spider/underwater.png",
+      "enemy_id": "spider",
+      "world": "underwater",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        8,
+        3,
+        152,
+        157
+      ],
+      "sha256": "04ae0904aaebaa5141ab5b6dc99eba28c9e5243f56ce8e0528df5bcfd07ad6da",
+      "frame_count": 1,
+      "related_effects": [
+        "web_tile"
+      ]
+    },
+    {
+      "file": "enemies/poison/cyber_neon.png",
+      "enemy_id": "poison",
+      "world": "cyber_neon",
+      "asset_type": "figure",
+      "size": [
+        96,
+        96
+      ],
+      "display": [
+        42,
+        42
+      ],
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        6,
+        93,
+        89
+      ],
+      "sha256": "2d2f8f759970967d6fb839d945f31da825ef180a222a3d1a25638ebf2c8f9138",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "poison_tile"
+      ]
+    },
+    {
+      "file": "enemies/poison/jungle.png",
+      "enemy_id": "poison",
+      "world": "jungle",
+      "asset_type": "figure",
+      "size": [
+        96,
+        96
+      ],
+      "display": [
+        42,
+        42
+      ],
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        4,
+        3,
+        92,
+        93
+      ],
+      "sha256": "ea587658c60d044a2fdfd3ce049d79ee83096077f9ec903645c4541e0188682c",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "poison_tile"
+      ]
+    },
+    {
+      "file": "enemies/poison/space.png",
+      "enemy_id": "poison",
+      "world": "space",
+      "asset_type": "figure",
+      "size": [
+        96,
+        96
+      ],
+      "display": [
+        42,
+        42
+      ],
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        6,
+        3,
+        89,
+        93
+      ],
+      "sha256": "bc65d6588a33f051d72d1c0473378a1ad5bb173a2a6fe75bfbe1e1fb91f4c3d9",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "poison_tile"
+      ]
+    },
+    {
+      "file": "enemies/poison/retro_pixel.png",
+      "enemy_id": "poison",
+      "world": "retro_pixel",
+      "asset_type": "figure",
+      "size": [
+        96,
+        96
+      ],
+      "display": [
+        42,
+        42
+      ],
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        3,
+        93,
+        93
+      ],
+      "sha256": "25a509e22ea1ec45fea65400af910c2b907317ecfa1ada1388ca78a3b7f5dac4",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "poison_tile"
+      ]
+    },
+    {
+      "file": "enemies/poison/volcano.png",
+      "enemy_id": "poison",
+      "world": "volcano",
+      "asset_type": "figure",
+      "size": [
+        96,
+        96
+      ],
+      "display": [
+        42,
+        42
+      ],
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        3,
+        93,
+        92
+      ],
+      "sha256": "e11162380ac4f4d56416658374889eaf6cb9e6582505a62fa2f252aba3743385",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "poison_tile"
+      ]
+    },
+    {
+      "file": "enemies/poison/underwater.png",
+      "enemy_id": "poison",
+      "world": "underwater",
+      "asset_type": "figure",
+      "size": [
+        96,
+        96
+      ],
+      "display": [
+        42,
+        42
+      ],
+      "pivot_px": [
+        48.0,
+        48.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        4,
+        3,
+        92,
+        93
+      ],
+      "sha256": "d7fda3019b2cdba68008003ff1cc062e84d426357fa17076c2a23563e13ffad7",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "poison_tile"
+      ]
+    },
+    {
+      "file": "enemies/electric_beetle/cyber_neon.png",
+      "enemy_id": "electric_beetle",
+      "world": "cyber_neon",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        4,
+        157,
+        156
+      ],
+      "sha256": "dbd7c0a47a4cadac99bec9c79a7b83994b1af21be56ed3872e577b31cb64f08c",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "electric_tile"
+      ]
+    },
+    {
+      "file": "enemies/electric_beetle/jungle.png",
+      "enemy_id": "electric_beetle",
+      "world": "jungle",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        29,
+        157,
+        130
+      ],
+      "sha256": "9fda6963fe857d7d4f20cd3fc7785320a468739efb78001c10e19dad9f1008cb",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "electric_tile"
+      ]
+    },
+    {
+      "file": "enemies/electric_beetle/space.png",
+      "enemy_id": "electric_beetle",
+      "world": "space",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        8,
+        157,
+        152
+      ],
+      "sha256": "2c2c32c96eac01a6ec8299cb2836127b04589febc2fa568031823f1672bedbe9",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "electric_tile"
+      ]
+    },
+    {
+      "file": "enemies/electric_beetle/retro_pixel.png",
+      "enemy_id": "electric_beetle",
+      "world": "retro_pixel",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        20,
+        157,
+        139
+      ],
+      "sha256": "e5f404dbba306cac649c294e93fce2fa5438cb99c95ef802c7122b64904df30c",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "electric_tile"
+      ]
+    },
+    {
+      "file": "enemies/electric_beetle/volcano.png",
+      "enemy_id": "electric_beetle",
+      "world": "volcano",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        13,
+        157,
+        146
+      ],
+      "sha256": "5142af3234033e0f55de5da76ce5edfe2508222dd3f7f580e380d7982ee69d5e",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "electric_tile"
+      ]
+    },
+    {
+      "file": "enemies/electric_beetle/underwater.png",
+      "enemy_id": "electric_beetle",
+      "world": "underwater",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        10,
+        157,
+        150
+      ],
+      "sha256": "23a60b6261da7f31249bc9802bc0d92734ff7535d007ffe3fa21ae76ff78f582",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "electric_tile"
+      ]
+    },
+    {
+      "file": "enemies/projectile_hunter/cyber_neon.png",
+      "enemy_id": "projectile_hunter",
+      "world": "cyber_neon",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        17,
+        157,
+        143
+      ],
+      "sha256": "4a93fe4a1c2de66c5d3815f8b7757ae73973ebca590da1a18d6e9c3ee343c284",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_projectile_warning_tile",
+        "muzzle_flash",
+        "projectile_energy",
+        "projectile_seed"
+      ]
+    },
+    {
+      "file": "enemies/projectile_hunter/jungle.png",
+      "enemy_id": "projectile_hunter",
+      "world": "jungle",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        9,
+        157,
+        150
+      ],
+      "sha256": "0a190c69a9006c58997ae803270d9b6be9376b9cfd1a1e84eff973e75fd2e3c9",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_projectile_warning_tile",
+        "muzzle_flash",
+        "projectile_energy",
+        "projectile_seed"
+      ]
+    },
+    {
+      "file": "enemies/projectile_hunter/space.png",
+      "enemy_id": "projectile_hunter",
+      "world": "space",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        8,
+        157,
+        151
+      ],
+      "sha256": "78367c290d6a514666380defd0f6d20c123a3bb0f9e1d19b49f36c288238819d",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_projectile_warning_tile",
+        "muzzle_flash",
+        "projectile_energy",
+        "projectile_seed"
+      ]
+    },
+    {
+      "file": "enemies/projectile_hunter/retro_pixel.png",
+      "enemy_id": "projectile_hunter",
+      "world": "retro_pixel",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        15,
+        157,
+        145
+      ],
+      "sha256": "f4eebb68e82a9be7687259ddd6fd2c1226012b3eb2d24432ef58f8b801eeac2d",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_projectile_warning_tile",
+        "muzzle_flash",
+        "projectile_energy",
+        "projectile_seed"
+      ]
+    },
+    {
+      "file": "enemies/projectile_hunter/volcano.png",
+      "enemy_id": "projectile_hunter",
+      "world": "volcano",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        38,
+        157,
+        121
+      ],
+      "sha256": "3b49fed1ace64a1408d959241c39409fa4bd324155b4daad37b1e6c0c7c5797f",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_projectile_warning_tile",
+        "muzzle_flash",
+        "projectile_energy",
+        "projectile_seed"
+      ]
+    },
+    {
+      "file": "enemies/projectile_hunter/underwater.png",
+      "enemy_id": "projectile_hunter",
+      "world": "underwater",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        9,
+        157,
+        150
+      ],
+      "sha256": "4375e508a239e33121848c4f426be4938a300b25c588fa12f186509cfd55704a",
+      "frame_count": 1,
+      "related_effects": [
+        "hydra_projectile_warning_tile",
+        "muzzle_flash",
+        "projectile_energy",
+        "projectile_seed"
+      ]
+    },
+    {
+      "file": "enemies/rammer/cyber_neon.png",
+      "enemy_id": "rammer",
+      "world": "cyber_neon",
+      "asset_type": "figure",
+      "size": [
+        256,
+        160
+      ],
+      "display": [
+        126,
+        84
+      ],
+      "pivot_px": [
+        128.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        8,
+        253,
+        152
+      ],
+      "sha256": "0c246d161826fc91970d520c797ff0d87667ec5654e0002729fea2aed866c2a8",
+      "frame_count": 1,
+      "related_effects": [
+        "rammer_warning_tile"
+      ]
+    },
+    {
+      "file": "enemies/rammer/jungle.png",
+      "enemy_id": "rammer",
+      "world": "jungle",
+      "asset_type": "figure",
+      "size": [
+        256,
+        160
+      ],
+      "display": [
+        126,
+        84
+      ],
+      "pivot_px": [
+        128.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        14,
+        253,
+        145
+      ],
+      "sha256": "6308d8e91a95af64edf9d53297157e364eccce13103d454f67141ebf1b03b613",
+      "frame_count": 1,
+      "related_effects": [
+        "rammer_warning_tile"
+      ]
+    },
+    {
+      "file": "enemies/rammer/space.png",
+      "enemy_id": "rammer",
+      "world": "space",
+      "asset_type": "figure",
+      "size": [
+        256,
+        160
+      ],
+      "display": [
+        126,
+        84
+      ],
+      "pivot_px": [
+        128.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        11,
+        3,
+        245,
+        157
+      ],
+      "sha256": "081000751f842572b6937865ad4729e971ff4dab6c6b240f48bc62dba6ac42eb",
+      "frame_count": 1,
+      "related_effects": [
+        "rammer_warning_tile"
+      ]
+    },
+    {
+      "file": "enemies/rammer/retro_pixel.png",
+      "enemy_id": "rammer",
+      "world": "retro_pixel",
+      "asset_type": "figure",
+      "size": [
+        256,
+        160
+      ],
+      "display": [
+        126,
+        84
+      ],
+      "pivot_px": [
+        128.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        7,
+        3,
+        249,
+        157
+      ],
+      "sha256": "7d905cb88970432ccaca20994423a80f1bf22f1f9c929b7d114e30edf5d9c240",
+      "frame_count": 1,
+      "related_effects": [
+        "rammer_warning_tile"
+      ]
+    },
+    {
+      "file": "enemies/rammer/volcano.png",
+      "enemy_id": "rammer",
+      "world": "volcano",
+      "asset_type": "figure",
+      "size": [
+        256,
+        160
+      ],
+      "display": [
+        126,
+        84
+      ],
+      "pivot_px": [
+        128.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        21,
+        3,
+        235,
+        157
+      ],
+      "sha256": "32c069ac297673029a05ed60063206bf1e15b9057bcee5644b97a78a06b84115",
+      "frame_count": 1,
+      "related_effects": [
+        "rammer_warning_tile"
+      ]
+    },
+    {
+      "file": "enemies/rammer/underwater.png",
+      "enemy_id": "rammer",
+      "world": "underwater",
+      "asset_type": "figure",
+      "size": [
+        256,
+        160
+      ],
+      "display": [
+        126,
+        84
+      ],
+      "pivot_px": [
+        128.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        13,
+        3,
+        243,
+        157
+      ],
+      "sha256": "f2e566754f4caab2b7fdc56171c31d81265fd3fce806a6bddad7b778fecee173",
+      "frame_count": 1,
+      "related_effects": [
+        "rammer_warning_tile"
+      ]
+    },
+    {
+      "file": "enemies/illusionist/cyber_neon.png",
+      "enemy_id": "illusionist",
+      "world": "cyber_neon",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        10,
+        3,
+        149,
+        157
+      ],
+      "sha256": "f58589cee34551ad9339935f0de7808ac30940ec274aa984cedcb3a9734c75e1",
+      "frame_count": 1,
+      "related_effects": [
+        "fake_apple"
+      ]
+    },
+    {
+      "file": "enemies/illusionist/jungle.png",
+      "enemy_id": "illusionist",
+      "world": "jungle",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        12,
+        157,
+        148
+      ],
+      "sha256": "161ccee558721607f0675f2c8a4ae9c7e4a853760a334bed47c4511a7301a0f9",
+      "frame_count": 1,
+      "related_effects": [
+        "fake_apple"
+      ]
+    },
+    {
+      "file": "enemies/illusionist/space.png",
+      "enemy_id": "illusionist",
+      "world": "space",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        16,
+        157,
+        144
+      ],
+      "sha256": "7b6829adcc87b5f43f58568a04c81c6e7d56f4d8efe22b859c1700a70a0f313d",
+      "frame_count": 1,
+      "related_effects": [
+        "fake_apple"
+      ]
+    },
+    {
+      "file": "enemies/illusionist/retro_pixel.png",
+      "enemy_id": "illusionist",
+      "world": "retro_pixel",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        8,
+        157,
+        152
+      ],
+      "sha256": "c25e9841ef03a5a8845e8ac1576a84f57d28f73c25fe6ff670941761ef48150b",
+      "frame_count": 1,
+      "related_effects": [
+        "fake_apple"
+      ]
+    },
+    {
+      "file": "enemies/illusionist/volcano.png",
+      "enemy_id": "illusionist",
+      "world": "volcano",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        9,
+        3,
+        150,
+        157
+      ],
+      "sha256": "b5f81df1afc30a8b8f4fb7977dfa0813018c8d9415648f0126d977bb3504d86e",
+      "frame_count": 1,
+      "related_effects": [
+        "fake_apple"
+      ]
+    },
+    {
+      "file": "enemies/illusionist/underwater.png",
+      "enemy_id": "illusionist",
+      "world": "underwater",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        21,
+        157,
+        138
+      ],
+      "sha256": "6a1560d8345dbdb5bd67f1f6b9644ae570a6e411be1030f5d13d091f8b9e0b8e",
+      "frame_count": 1,
+      "related_effects": [
+        "fake_apple"
+      ]
+    },
+    {
+      "file": "enemies/arsonist/cyber_neon.png",
+      "enemy_id": "arsonist",
+      "world": "cyber_neon",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        26,
+        157,
+        133
+      ],
+      "sha256": "67f3b01a3cd2d893ede500f6d6de8c0310820005b3e951bbe46e784e4e467976",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "fire_tile"
+      ]
+    },
+    {
+      "file": "enemies/arsonist/jungle.png",
+      "enemy_id": "arsonist",
+      "world": "jungle",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        32,
+        157,
+        128
+      ],
+      "sha256": "d9f3d9e9d4da8fd1d82232c1af71dd05554bd5cd6b483c5b291f319f151519fb",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "fire_tile"
+      ]
+    },
+    {
+      "file": "enemies/arsonist/space.png",
+      "enemy_id": "arsonist",
+      "world": "space",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        33,
+        157,
+        126
+      ],
+      "sha256": "66db6c7e189a3a4e98aefd5607b7871dcf5d7efc84033ef061fa9806bf437931",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "fire_tile"
+      ]
+    },
+    {
+      "file": "enemies/arsonist/retro_pixel.png",
+      "enemy_id": "arsonist",
+      "world": "retro_pixel",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        30,
+        157,
+        129
+      ],
+      "sha256": "ade6f5bd4aa761c47feee8121bca7aa5352df2db23b430c77e1ae7cfd56fc40d",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "fire_tile"
+      ]
+    },
+    {
+      "file": "enemies/arsonist/volcano.png",
+      "enemy_id": "arsonist",
+      "world": "volcano",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        20,
+        3,
+        139,
+        157
+      ],
+      "sha256": "bbe70694bfc6627d2b50e02a0a87c8ab4149cb755df90721c59c410c6731a05e",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "fire_tile"
+      ]
+    },
+    {
+      "file": "enemies/arsonist/underwater.png",
+      "enemy_id": "arsonist",
+      "world": "underwater",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        31,
+        157,
+        129
+      ],
+      "sha256": "c479acf293a5e8a06d694c796f082da551427a6457de6d831065782838860b74",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "fire_tile"
+      ]
+    },
+    {
+      "file": "enemies/gravity_core/cyber_neon.png",
+      "enemy_id": "gravity_core",
+      "world": "cyber_neon",
+      "asset_type": "figure",
+      "size": [
+        256,
+        256
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        128.0,
+        128.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        4,
+        3,
+        252,
+        253
+      ],
+      "sha256": "79ea448371a631a913acf0d74d43521b5e2729c6403615d871f6cc104a687fbe",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "gravity_vortex"
+      ]
+    },
+    {
+      "file": "enemies/gravity_core/jungle.png",
+      "enemy_id": "gravity_core",
+      "world": "jungle",
+      "asset_type": "figure",
+      "size": [
+        256,
+        256
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        128.0,
+        128.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        6,
+        3,
+        249,
+        253
+      ],
+      "sha256": "ef9e9b619a3bc08e6617c5226f94f232979fa1f2f4c538c67080779b8b8f288a",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "gravity_vortex"
+      ]
+    },
+    {
+      "file": "enemies/gravity_core/space.png",
+      "enemy_id": "gravity_core",
+      "world": "space",
+      "asset_type": "figure",
+      "size": [
+        256,
+        256
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        128.0,
+        128.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        5,
+        253,
+        250
+      ],
+      "sha256": "2c84aa59451b94e71bb1974c16e91bae59e3115d8b7973905a3d54edbc231b2d",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "gravity_vortex"
+      ]
+    },
+    {
+      "file": "enemies/gravity_core/retro_pixel.png",
+      "enemy_id": "gravity_core",
+      "world": "retro_pixel",
+      "asset_type": "figure",
+      "size": [
+        256,
+        256
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        128.0,
+        128.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        4,
+        3,
+        251,
+        253
+      ],
+      "sha256": "a884f808990036ef1492c8958de30bd094d64106382a19c8cd326254dfd343c1",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "gravity_vortex"
+      ]
+    },
+    {
+      "file": "enemies/gravity_core/volcano.png",
+      "enemy_id": "gravity_core",
+      "world": "volcano",
+      "asset_type": "figure",
+      "size": [
+        256,
+        256
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        128.0,
+        128.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        5,
+        3,
+        250,
+        253
+      ],
+      "sha256": "bab16e868cb757f4494170e510f13026601a6e0f02463c9d11ec45609532eafa",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "gravity_vortex"
+      ]
+    },
+    {
+      "file": "enemies/gravity_core/underwater.png",
+      "enemy_id": "gravity_core",
+      "world": "underwater",
+      "asset_type": "figure",
+      "size": [
+        256,
+        256
+      ],
+      "display": [
+        126,
+        126
+      ],
+      "pivot_px": [
+        128.0,
+        128.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "centered_stationary_or_effect",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        4,
+        3,
+        252,
+        253
+      ],
+      "sha256": "802fd7e038d7fc6cf9ae8fe77ebe1aa2afe986be2ab80b4cc39eb54ad92ab794",
+      "frame_count": 1,
+      "related_effects": [
+        "hazard_warning_tile",
+        "gravity_vortex"
+      ]
+    },
+    {
+      "file": "enemies/summoner/cyber_neon.png",
+      "enemy_id": "summoner",
+      "world": "cyber_neon",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        9,
+        157,
+        150
+      ],
+      "sha256": "963511c4b6ee0235fbb7fe2b2ff4a3a3bab6e6c466e35ce565d6f7c7e9d2bc27",
+      "frame_count": 1,
+      "related_effects": [
+        "summoning",
+        "hydra_summon_warning_tile"
+      ]
+    },
+    {
+      "file": "enemies/summoner/jungle.png",
+      "enemy_id": "summoner",
+      "world": "jungle",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        15,
+        157,
+        145
+      ],
+      "sha256": "22c519f35fac7526de525477ca7560dfde5b09b5b592cfe89d4ba6053cda5371",
+      "frame_count": 1,
+      "related_effects": [
+        "summoning",
+        "hydra_summon_warning_tile"
+      ]
+    },
+    {
+      "file": "enemies/summoner/space.png",
+      "enemy_id": "summoner",
+      "world": "space",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        24,
+        157,
+        136
+      ],
+      "sha256": "ba93b2bafea6b2072e8efc8ae703512314a25177f0407682d4ec9f29a2a72125",
+      "frame_count": 1,
+      "related_effects": [
+        "summoning",
+        "hydra_summon_warning_tile"
+      ]
+    },
+    {
+      "file": "enemies/summoner/retro_pixel.png",
+      "enemy_id": "summoner",
+      "world": "retro_pixel",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        17,
+        157,
+        143
+      ],
+      "sha256": "dc5a5903e4231beebfafec4c30f4ee4ac306d24174aad57498b56263101c2ee9",
+      "frame_count": 1,
+      "related_effects": [
+        "summoning",
+        "hydra_summon_warning_tile"
+      ]
+    },
+    {
+      "file": "enemies/summoner/volcano.png",
+      "enemy_id": "summoner",
+      "world": "volcano",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        15,
+        157,
+        145
+      ],
+      "sha256": "beacbff8299e38e4a2c7dfcd0403466a9f23a73ce42fb44ac563d2610c9efc76",
+      "frame_count": 1,
+      "related_effects": [
+        "summoning",
+        "hydra_summon_warning_tile"
+      ]
+    },
+    {
+      "file": "enemies/summoner/underwater.png",
+      "enemy_id": "summoner",
+      "world": "underwater",
+      "asset_type": "figure",
+      "size": [
+        160,
+        160
+      ],
+      "display": [
+        84,
+        84
+      ],
+      "pivot_px": [
+        80.0,
+        80.0
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "rotation": "right_facing_rotate_about_center",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "content_bbox": [
+        3,
+        24,
+        157,
+        135
+      ],
+      "sha256": "cc578492cf40c5d858ae215c071b23949f159e759698a20aad84ed47fd3b4e5c",
+      "frame_count": 1,
+      "related_effects": [
+        "summoning",
+        "hydra_summon_warning_tile"
+      ]
     }
   ],
   "missing_files": []

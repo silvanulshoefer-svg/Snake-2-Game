@@ -6,6 +6,8 @@ extends Node2D
 const Catalog = preload("res://scripts/data/enemy_appearance_catalog.gd")
 const Layout = preload("res://scripts/presentation/board_layout.gd")
 const Balance = preload("res://scripts/enemies/enemy_balance.gd")
+const ComicAssets = preload("res://scripts/presentation/enemy_comic_assets.gd")
+const ComicOverlayScript = preload("res://scripts/presentation/enemy_comic_overlay.gd")
 const LateArt = preload("res://scripts/presentation/late_enemy_art.gd")
 const EndgameArt = preload("res://scripts/presentation/endgame_enemy_art.gd")
 const Timeline = preload("res://scripts/presentation/enemy_animation_timeline.gd")
@@ -20,10 +22,6 @@ const DANGER := Color("ff8c91")
 const FRIENDLY := Color("8de2cd")
 const INK := Color("101923")
 const RIM := Color("f0ece3")
-const DIGIT_SEGMENTS := [
-	"abcedf", "bc", "abged", "abgcd", "fgbc", "afgcd",
-	"afgecd", "abc", "abcdefg", "abfgcd",
-]
 ## Conservative local artwork bounds before VISUAL_SCALE. Each box unions the
 ## analytic shape envelope with native alpha bounds at all four cardinal angles
 ## and both sin(time * 6) animation extrema. Sharp polyline joins project beyond
@@ -102,6 +100,7 @@ const DESIGN_BOUNDS := {
 
 var animation_speed: float = 1.0
 var _snapshot: Dictionary = {}
+var _render_regions: Array[Dictionary] = []
 var _hazard_cache: Dictionary = {}
 var _visible_effect_cache: Array[Dictionary] = []
 var _visible_effect_cache_valid: bool = false
@@ -114,6 +113,8 @@ var _projectile_visuals: Array[Dictionary] = []
 var _projectile_key_lookup: Dictionary = {}
 var _boss_turns: Dictionary = {}
 var _machine_worm_pipe: Line2D
+var _comic_sprites: Dictionary = {}
+var _comic_overlay: Node2D
 var _boss_phase: int = 0
 var _boss_phase_age: float = 60.0
 var _boss_finish: Dictionary = {}
@@ -162,6 +163,82 @@ func _update_machine_worm_pipe() -> void:
 	BossArt.update_pipe(_machine_worm_pipe, boss, _appearance, actors)
 
 
+func _refresh_comic_layers() -> void:
+	_render_regions = geometry_snapshot()
+	var active_sprites: Dictionary = {}
+	var comic_actors: Array[Dictionary] = []
+	for region in _render_regions:
+		if String(region.get("kind", "")) != "actor":
+			continue
+		var state: Dictionary = region.state
+		var enemy_id: String = String(state.get("enemy_id", ""))
+		if enemy_id not in ComicAssets.IDS:
+			continue
+		var key: String = String(region.visual_key)
+		var sprite: Sprite2D = _comic_sprites.get(key) as Sprite2D
+		if sprite == null:
+			sprite = Sprite2D.new()
+			sprite.name = "ComicEnemySprite%d" % _comic_sprites.size()
+			sprite.centered = true
+			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			sprite.z_index = 1
+			add_child(sprite)
+			_comic_sprites[key] = sprite
+		var texture: Texture2D = ComicAssets.texture(enemy_id, _background_id)
+		if texture == null:
+			sprite.visible = false
+			continue
+		var source_size := Vector2(texture.get_size())
+		var display_size: Vector2 = ComicAssets.display_size(enemy_id)
+		var fit_scale: float = minf(display_size.x / source_size.x, display_size.y / source_size.y)
+		var pose: Dictionary = animated_actor_geometry(region)
+		var actor_scale: float = float(region.actor_scale)
+		var animation_scale: float = float(pose.scale) / actor_scale if actor_scale > 0.0 else 1.0
+		var sprite_size: Vector2 = source_size * fit_scale * animation_scale
+		var local_rect := Rect2(-sprite_size * 0.5, sprite_size)
+		var rotated_bounds: Rect2 = Transform2D(float(pose.angle), Vector2.ZERO) * local_rect
+		var center: Vector2 = pose.center
+		center.x = clampf(center.x, Layout.BOARD_RECT.position.x - rotated_bounds.position.x,
+			Layout.BOARD_RECT.end.x - rotated_bounds.end.x)
+		center.y = clampf(center.y, Layout.BOARD_RECT.position.y - rotated_bounds.position.y,
+			Layout.BOARD_RECT.end.y - rotated_bounds.end.y)
+		pose["center"] = center
+		sprite.texture = texture
+		sprite.position = center
+		sprite.rotation = float(pose.angle)
+		sprite.scale = Vector2.ONE * fit_scale * animation_scale
+		sprite.visible = true
+		active_sprites[key] = true
+
+		var visual_state: Dictionary = state.duplicate(false)
+		visual_state["_visual"] = pose.motion
+		comic_actors.append({
+			"enemy_id": enemy_id,
+			"state": visual_state,
+			"pose": pose,
+			"appearance": ComicAssets.appearance(enemy_id, _background_id),
+			"visual_rect": region.get("visual_rect", region.body_rect),
+			"visual_center": region.get("visual_center", region.actor_center),
+			"actor_center": region.actor_center,
+			"actor_scale": actor_scale,
+			"body_center": (region.body_rect as Rect2).get_center(),
+		})
+	for key in _comic_sprites:
+		if not active_sprites.has(key):
+			(_comic_sprites[key] as Sprite2D).visible = false
+
+	if _comic_overlay == null and (not comic_actors.is_empty()
+			or not _animations.events.is_empty() or not _thaw_events.is_empty()):
+		_comic_overlay = ComicOverlayScript.new()
+		_comic_overlay.name = "ComicEnemyOverlays"
+		_comic_overlay.z_index = 2
+		add_child(_comic_overlay)
+	if _comic_overlay != null:
+		var draw_global_effects: bool = _hydra_state().is_empty() and _boss_state().is_empty()
+		_comic_overlay.set_frame(comic_actors, _animations.events, _thaw_events,
+			_animations.seconds, _appearance, draw_global_effects)
+
+
 func present(snapshot: Dictionary, background_id: String, take_ownership: bool = false) -> void:
 	if _machine_worm_pipe != null:
 		_machine_worm_pipe.visible = false
@@ -182,6 +259,7 @@ func present(snapshot: Dictionary, background_id: String, take_ownership: bool =
 		_synchronize_hydra(hydra)
 		_animations.synchronize([])
 		_synchronize_motion()
+		_refresh_comic_layers()
 		queue_redraw()
 		return
 	_hydra_turns.clear()
@@ -196,6 +274,7 @@ func present(snapshot: Dictionary, background_id: String, take_ownership: bool =
 		_animations.synchronize(_actor_snapshots())
 	_synchronize_motion()
 	_update_machine_worm_pipe()
+	_refresh_comic_layers()
 	queue_redraw()
 
 
@@ -206,6 +285,7 @@ func clear() -> void:
 	_visible_effect_cache_valid = false
 	_animations.clear()
 	_motion.clear()
+	_render_regions.clear()
 	_projectile_visuals.clear()
 	_projectile_key_lookup.clear()
 	_boss_turns.clear()
@@ -219,6 +299,14 @@ func clear() -> void:
 	_thaw_events.clear()
 	if _machine_worm_pipe != null:
 		_machine_worm_pipe.visible = false
+	for sprite in _comic_sprites.values():
+		sprite.visible = false
+	if _comic_overlay != null:
+		var no_actors: Array[Dictionary] = []
+		var no_events: Array[Dictionary] = []
+		var no_thaw_events: Array[Dictionary] = []
+		_comic_overlay.set_frame(no_actors, no_events, no_thaw_events,
+			0.0, _appearance, false)
 	queue_redraw()
 
 
@@ -342,11 +430,13 @@ func set_rhythm_state(state: Dictionary) -> void:
 
 func play_collision_feedback(cells: Array[Vector2i]) -> void:
 	_animations.collision(_valid_cells(cells))
+	_refresh_comic_layers()
 	queue_redraw()
 
 
 func play_food_feedback(cell: Vector2i) -> void:
 	_animations.food(cell)
+	_refresh_comic_layers()
 	queue_redraw()
 
 
@@ -392,6 +482,7 @@ func _process(delta: float) -> void:
 		if float(_boss_finish.age) >= float(_boss_finish.duration):
 			clear()
 			return
+	_refresh_comic_layers()
 	queue_redraw()
 
 
@@ -794,13 +885,13 @@ func _draw() -> void:
 	var seconds: float = _animations.seconds
 	var hydra: Dictionary = _hydra_state()
 	if not hydra.is_empty():
-		var regions: Array[Dictionary] = geometry_snapshot()
+		var regions: Array[Dictionary] = _render_regions
 		HydraArt.draw_boss(self, hydra, _appearance, float(hydra.get("time", seconds)) if hydra.has("ability_speed") else seconds, regions, _hydra_phase_age, _rhythm_strength)
 		_draw_boss_ability_status(regions, hydra)
 		return
 	var boss: Dictionary = _boss_state()
 	if not boss.is_empty():
-		var regions: Array[Dictionary] = geometry_snapshot()
+		var regions: Array[Dictionary] = _render_regions
 		BossArt.draw_boss(self, boss, _appearance,
 			float(boss.get("time", seconds)) if boss.has("ability_speed") else seconds,
 			regions, _boss_phase_age, _rhythm_strength)
@@ -808,7 +899,7 @@ func _draw() -> void:
 		return
 	var pulse: float = 0.5 + 0.5 * sin(seconds * 7.0)
 	var states: Array[Dictionary] = _actor_snapshots()
-	for region in geometry_snapshot():
+	for region in _render_regions:
 		var rect: Rect2 = region["rect"]
 		match String(region["kind"]):
 			"warning":
@@ -840,26 +931,33 @@ func _draw() -> void:
 				var state: Dictionary = region["state"]
 				var phase: String = String(state.get("phase", "waiting"))
 				var enemy_id: String = String(state.get("enemy_id", ""))
+				var comic_actor: bool = enemy_id in ComicAssets.IDS
 				var urgent: bool = phase == "countdown" and bool(state.get("urgent", false))
-				_draw_animated_actor(region)
+				if comic_actor:
+					if bool(state.get("extreme", false)) and not bool(region.long_chaser):
+						_draw_extreme_hull_world(region.get("visual_rect", region.body_rect))
+				else:
+					_draw_animated_actor(region)
 				if enemy_id == "shadow_snake":
 					for cell in state.get("segments", []): AbilityArt.draw_enemy_status(self, _cell_rect(cell), state, seconds)
-				else: AbilityArt.draw_enemy_status(self, region.get("visual_rect", region.body_rect), state, seconds)
+				elif not comic_actor:
+					AbilityArt.draw_enemy_status(self, region.get("visual_rect", region.body_rect), state, seconds)
 				if enemy_id == "shadow_snake":
 					continue
-				if enemy_id == "thief":
+				if enemy_id == "thief" and not comic_actor:
 					# The harmless competitor's apple badge follows its sprite,
 					# without a separate marker at the newly committed raster cell.
 					draw_set_transform(Vector2(region.get("visual_center", region.actor_center)) + Vector2(7, 7))
 					_draw_apple_badge()
 					draw_set_transform(Vector2.ZERO)
-				elif enemy_id == "bomb" and phase == "countdown":
+				elif enemy_id == "bomb" and phase == "countdown" and not comic_actor:
 					draw_set_transform(region["actor_center"], 0.0, Vector2.ONE * minf(2.2, float(region["actor_scale"])))
 					_draw_countdown(float(state.get("phase_left", 0.0)), urgent)
 					draw_set_transform(Vector2.ZERO)
-	for event in _animations.events:
-		AnimationArt.draw_event(self, event, _appearance)
-	AbilityArt.draw(self, Layout.BOARD_RECT.get_center(), 0.0, {}, _thaw_events, seconds)
+	if _comic_overlay == null:
+		for event in _animations.events:
+			AnimationArt.draw_event(self, event, _appearance)
+		AbilityArt.draw(self, Layout.BOARD_RECT.get_center(), 0.0, {}, _thaw_events, seconds)
 
 
 func animated_actor_geometry(region: Dictionary) -> Dictionary:
@@ -1919,33 +2017,16 @@ func _pixel_cross(fill: Color, extent: float = 10.0) -> void:
 
 
 func _draw_apple_badge() -> void:
-	draw_circle(Vector2.ZERO, 4.5, INK, true, -1.0, true)
-	draw_circle(Vector2(-1.1, 0.5), 2.4, Color("f88888"), true, -1.0, true)
-	draw_circle(Vector2(1.1, 0.5), 2.4, Color("e75e72"), true, -1.0, true)
-	draw_line(Vector2.ZERO, Vector2(0.5, -2.8), RIM, 1.1, true)
-	draw_line(Vector2(0.6, -2.1), Vector2(2.9, -2.8), FRIENDLY, 1.3, true)
+	ComicOverlayScript.draw_apple_badge(self)
 
 
 func _draw_countdown(seconds: float, _urgent: bool) -> void:
-	var number: int = clampi(ceili(maxf(0.0, seconds)), 0, 9)
-	draw_circle(Vector2.ZERO, 5.6, INK, true, -1.0, true)
-	var segments: String = DIGIT_SEGMENTS[number]
-	var endpoints := {
-		"a": [Vector2(-2, -4), Vector2(2, -4)],
-		"b": [Vector2(2.2, -3.6), Vector2(2.2, -0.5)],
-		"c": [Vector2(2.2, 0.5), Vector2(2.2, 3.6)],
-		"d": [Vector2(-2, 4), Vector2(2, 4)],
-		"e": [Vector2(-2.2, 0.5), Vector2(-2.2, 3.6)],
-		"f": [Vector2(-2.2, -3.6), Vector2(-2.2, -0.5)],
-		"g": [Vector2(-2, 0), Vector2(2, 0)],
-	}
-	for key in segments:
-		var line: Array = endpoints[key]
-		draw_line(line[0], line[1], WARNING, 1.25, true)
+	ComicOverlayScript.draw_countdown(self, seconds)
 
 
 func _draw_extended_status() -> void:
 	for actor in _actor_snapshots():
+		if String(actor.get("enemy_id", "")) in ComicAssets.IDS: continue
 		if actor.phase in ["waiting", "warning", "spawn_warning", "defeated", "galactic_respawn"]: continue
 		var center: Vector2 = _body_rect(actor).get_center()
 		if bool(actor.get("static_slow", false)):

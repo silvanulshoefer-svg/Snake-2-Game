@@ -156,6 +156,12 @@ static func draw_actor(v, enemy_id: String, a: Dictionary, seconds: float, state
 		"arsonist": _arsonist(v, a, step)
 		"gravity_core": _gravity_core(v, a, seconds)
 		"summoner": _summoner(v, a, step)
+	draw_actor_overlay(v, enemy_id, state)
+
+
+static func draw_actor_overlay(v, enemy_id: String, state: Dictionary) -> void:
+	if enemy_id not in IDS:
+		return
 	if String(state.get("phase", "")) in ["attack_warning", "summon_warning"]:
 		# A small charging crest leaves the enemy silhouette readable.
 		v.draw_arc(Vector2.ZERO, 25.5, -2.8, -0.35, 20, INK, 3.4, true)
