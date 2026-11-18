@@ -16,894 +16,6 @@
   "status": "complete",
   "assets": [
     {
-      "file": "bosses/machine_worm/cyber_neon/head.png",
-      "enemy_id": "machine_worm",
-      "world": "cyber_neon",
-      "asset_type": "head",
-      "size": [
-        192,
-        192
-      ],
-      "display": [
-        126,
-        126
-      ],
-      "pivot_px": [
-        96.0,
-        96.0
-      ],
-      "pivot_normalized": [
-        0.5,
-        0.5
-      ],
-      "rotation": "local_right_axis; quarter_turns_for_curve",
-      "alpha_min": 0,
-      "alpha_max": 255,
-      "content_bbox": [
-        0,
-        43,
-        174,
-        148
-      ],
-      "sha256": "84c4f5ff366f7c7d44a584949252a3f0ea0294827d60514a1d946239b1775789",
-      "frame_count": 1,
-      "related_effects": [
-        "laser_middle",
-        "laser_start",
-        "laser_end",
-        "block_warning_tile",
-        "block_active_tile",
-        "phase_2_segment",
-        "phase_3_segment"
-      ],
-      "connection_ports_px": {
-        "left": [
-          0,
-          96.0
-        ]
-      }
-    },
-    {
-      "file": "bosses/machine_worm/cyber_neon/body.png",
-      "enemy_id": "machine_worm",
-      "world": "cyber_neon",
-      "asset_type": "body",
-      "size": [
-        192,
-        192
-      ],
-      "display": [
-        126,
-        126
-      ],
-      "pivot_px": [
-        96.0,
-        96.0
-      ],
-      "pivot_normalized": [
-        0.5,
-        0.5
-      ],
-      "rotation": "local_right_axis; quarter_turns_for_curve",
-      "alpha_min": 0,
-      "alpha_max": 255,
-      "content_bbox": [
-        0,
-        27,
-        192,
-        164
-      ],
-      "sha256": "36df64865736aa08781be0d55169bc57be3dc951973e581987cce4b25954b717",
-      "frame_count": 1,
-      "related_effects": [
-        "laser_middle",
-        "laser_start",
-        "laser_end",
-        "block_warning_tile",
-        "block_active_tile",
-        "phase_2_segment",
-        "phase_3_segment"
-      ],
-      "connection_ports_px": {
-        "left": [
-          0,
-          96.0
-        ],
-        "right": [
-          192,
-          96.0
-        ]
-      }
-    },
-    {
-      "file": "bosses/machine_worm/cyber_neon/tail.png",
-      "enemy_id": "machine_worm",
-      "world": "cyber_neon",
-      "asset_type": "tail",
-      "size": [
-        192,
-        192
-      ],
-      "display": [
-        126,
-        126
-      ],
-      "pivot_px": [
-        96.0,
-        96.0
-      ],
-      "pivot_normalized": [
-        0.5,
-        0.5
-      ],
-      "rotation": "local_right_axis; quarter_turns_for_curve",
-      "alpha_min": 0,
-      "alpha_max": 255,
-      "content_bbox": [
-        0,
-        44,
-        174,
-        148
-      ],
-      "sha256": "b0f83cd52c3c3154edb91c9ab0970eb38b6cbe6dcbe7d3cfe9ada10af5330efb",
-      "frame_count": 1,
-      "related_effects": [
-        "laser_middle",
-        "laser_start",
-        "laser_end",
-        "block_warning_tile",
-        "block_active_tile",
-        "phase_2_segment",
-        "phase_3_segment"
-      ],
-      "connection_ports_px": {
-        "left": [
-          0,
-          96.0
-        ]
-      }
-    },
-    {
-      "file": "bosses/machine_worm/jungle/head.png",
-      "enemy_id": "machine_worm",
-      "world": "jungle",
-      "asset_type": "head",
-      "size": [
-        192,
-        192
-      ],
-      "display": [
-        126,
-        126
-      ],
-      "pivot_px": [
-        96.0,
-        96.0
-      ],
-      "pivot_normalized": [
-        0.5,
-        0.5
-      ],
-      "rotation": "local_right_axis; quarter_turns_for_curve",
-      "alpha_min": 0,
-      "alpha_max": 255,
-      "content_bbox": [
-        0,
-        36,
-        174,
-        155
-      ],
-      "sha256": "2a7e290c851f1ad98da926466fb3d414d3138f0c5c3a5c78c380ac7b9779b82d",
-      "frame_count": 1,
-      "related_effects": [
-        "laser_middle",
-        "laser_start",
-        "laser_end",
-        "block_warning_tile",
-        "block_active_tile",
-        "phase_2_segment",
-        "phase_3_segment"
-      ],
-      "connection_ports_px": {
-        "left": [
-          0,
-          96.0
-        ]
-      }
-    },
-    {
-      "file": "bosses/machine_worm/jungle/body.png",
-      "enemy_id": "machine_worm",
-      "world": "jungle",
-      "asset_type": "body",
-      "size": [
-        192,
-        192
-      ],
-      "display": [
-        126,
-        126
-      ],
-      "pivot_px": [
-        96.0,
-        96.0
-      ],
-      "pivot_normalized": [
-        0.5,
-        0.5
-      ],
-      "rotation": "local_right_axis; quarter_turns_for_curve",
-      "alpha_min": 0,
-      "alpha_max": 255,
-      "content_bbox": [
-        0,
-        44,
-        192,
-        148
-      ],
-      "sha256": "15b4ee5956cd56324784291d4824d5d2cf520fa603c488c5337e290971c245e8",
-      "frame_count": 1,
-      "related_effects": [
-        "laser_middle",
-        "laser_start",
-        "laser_end",
-        "block_warning_tile",
-        "block_active_tile",
-        "phase_2_segment",
-        "phase_3_segment"
-      ],
-      "connection_ports_px": {
-        "left": [
-          0,
-          96.0
-        ],
-        "right": [
-          192,
-          96.0
-        ]
-      }
-    },
-    {
-      "file": "bosses/machine_worm/jungle/tail.png",
-      "enemy_id": "machine_worm",
-      "world": "jungle",
-      "asset_type": "tail",
-      "size": [
-        192,
-        192
-      ],
-      "display": [
-        126,
-        126
-      ],
-      "pivot_px": [
-        96.0,
-        96.0
-      ],
-      "pivot_normalized": [
-        0.5,
-        0.5
-      ],
-      "rotation": "local_right_axis; quarter_turns_for_curve",
-      "alpha_min": 0,
-      "alpha_max": 255,
-      "content_bbox": [
-        0,
-        44,
-        174,
-        148
-      ],
-      "sha256": "66528bf655264be45555bd551f1ff36cf8a28bf78d46d73faf1aaa435f30449c",
-      "frame_count": 1,
-      "related_effects": [
-        "laser_middle",
-        "laser_start",
-        "laser_end",
-        "block_warning_tile",
-        "block_active_tile",
-        "phase_2_segment",
-        "phase_3_segment"
-      ],
-      "connection_ports_px": {
-        "left": [
-          0,
-          96.0
-        ]
-      }
-    },
-    {
-      "file": "bosses/machine_worm/space/head.png",
-      "enemy_id": "machine_worm",
-      "world": "space",
-      "asset_type": "head",
-      "size": [
-        192,
-        192
-      ],
-      "display": [
-        126,
-        126
-      ],
-      "pivot_px": [
-        96.0,
-        96.0
-      ],
-      "pivot_normalized": [
-        0.5,
-        0.5
-      ],
-      "rotation": "local_right_axis; quarter_turns_for_curve",
-      "alpha_min": 0,
-      "alpha_max": 255,
-      "content_bbox": [
-        0,
-        35,
-        174,
-        156
-      ],
-      "sha256": "dae434d82d2ebde6c29997596ea32c56c14bfa591eca401a235437a9f94a5d9f",
-      "frame_count": 1,
-      "related_effects": [
-        "laser_middle",
-        "laser_start",
-        "laser_end",
-        "block_warning_tile",
-        "block_active_tile",
-        "phase_2_segment",
-        "phase_3_segment"
-      ],
-      "connection_ports_px": {
-        "left": [
-          0,
-          96.0
-        ]
-      }
-    },
-    {
-      "file": "bosses/machine_worm/space/body.png",
-      "enemy_id": "machine_worm",
-      "world": "space",
-      "asset_type": "body",
-      "size": [
-        192,
-        192
-      ],
-      "display": [
-        126,
-        126
-      ],
-      "pivot_px": [
-        96.0,
-        96.0
-      ],
-      "pivot_normalized": [
-        0.5,
-        0.5
-      ],
-      "rotation": "local_right_axis; quarter_turns_for_curve",
-      "alpha_min": 0,
-      "alpha_max": 255,
-      "content_bbox": [
-        0,
-        30,
-        192,
-        162
-      ],
-      "sha256": "9689aced8e15c2c23715ebeeea2e574dcd7ee33670607d8df84461f7bbcdf5bf",
-      "frame_count": 1,
-      "related_effects": [
-        "laser_middle",
-        "laser_start",
-        "laser_end",
-        "block_warning_tile",
-        "block_active_tile",
-        "phase_2_segment",
-        "phase_3_segment"
-      ],
-      "connection_ports_px": {
-        "left": [
-          0,
-          96.0
-        ],
-        "right": [
-          192,
-          96.0
-        ]
-      }
-    },
-    {
-      "file": "bosses/machine_worm/space/tail.png",
-      "enemy_id": "machine_worm",
-      "world": "space",
-      "asset_type": "tail",
-      "size": [
-        192,
-        192
-      ],
-      "display": [
-        126,
-        126
-      ],
-      "pivot_px": [
-        96.0,
-        96.0
-      ],
-      "pivot_normalized": [
-        0.5,
-        0.5
-      ],
-      "rotation": "local_right_axis; quarter_turns_for_curve",
-      "alpha_min": 0,
-      "alpha_max": 255,
-      "content_bbox": [
-        0,
-        44,
-        174,
-        148
-      ],
-      "sha256": "1d93ab66110903594193c7d00f7ead18c221129c11beeb82db73f91cb24371e1",
-      "frame_count": 1,
-      "related_effects": [
-        "laser_middle",
-        "laser_start",
-        "laser_end",
-        "block_warning_tile",
-        "block_active_tile",
-        "phase_2_segment",
-        "phase_3_segment"
-      ],
-      "connection_ports_px": {
-        "left": [
-          0,
-          96.0
-        ]
-      }
-    },
-    {
-      "file": "bosses/machine_worm/retro_pixel/head.png",
-      "enemy_id": "machine_worm",
-      "world": "retro_pixel",
-      "asset_type": "head",
-      "size": [
-        192,
-        192
-      ],
-      "display": [
-        126,
-        126
-      ],
-      "pivot_px": [
-        96.0,
-        96.0
-      ],
-      "pivot_normalized": [
-        0.5,
-        0.5
-      ],
-      "rotation": "local_right_axis; quarter_turns_for_curve",
-      "alpha_min": 0,
-      "alpha_max": 255,
-      "content_bbox": [
-        0,
-        36,
-        174,
-        155
-      ],
-      "sha256": "0252ba441279ba1f70b872c1d645b922656c93d29efc05dfd4c2a6231ce08a7e",
-      "frame_count": 1,
-      "related_effects": [
-        "laser_middle",
-        "laser_start",
-        "laser_end",
-        "block_warning_tile",
-        "block_active_tile",
-        "phase_2_segment",
-        "phase_3_segment"
-      ],
-      "connection_ports_px": {
-        "left": [
-          0,
-          96.0
-        ]
-      }
-    },
-    {
-      "file": "bosses/machine_worm/retro_pixel/body.png",
-      "enemy_id": "machine_worm",
-      "world": "retro_pixel",
-      "asset_type": "body",
-      "size": [
-        192,
-        192
-      ],
-      "display": [
-        126,
-        126
-      ],
-      "pivot_px": [
-        96.0,
-        96.0
-      ],
-      "pivot_normalized": [
-        0.5,
-        0.5
-      ],
-      "rotation": "local_right_axis; quarter_turns_for_curve",
-      "alpha_min": 0,
-      "alpha_max": 255,
-      "content_bbox": [
-        0,
-        36,
-        192,
-        155
-      ],
-      "sha256": "315f0878a6c8261900eb9f606c2165b4652413c7044f6c23b7fbdd3a6c64a2df",
-      "frame_count": 1,
-      "related_effects": [
-        "laser_middle",
-        "laser_start",
-        "laser_end",
-        "block_warning_tile",
-        "block_active_tile",
-        "phase_2_segment",
-        "phase_3_segment"
-      ],
-      "connection_ports_px": {
-        "left": [
-          0,
-          96.0
-        ],
-        "right": [
-          192,
-          96.0
-        ]
-      }
-    },
-    {
-      "file": "bosses/machine_worm/retro_pixel/tail.png",
-      "enemy_id": "machine_worm",
-      "world": "retro_pixel",
-      "asset_type": "tail",
-      "size": [
-        192,
-        192
-      ],
-      "display": [
-        126,
-        126
-      ],
-      "pivot_px": [
-        96.0,
-        96.0
-      ],
-      "pivot_normalized": [
-        0.5,
-        0.5
-      ],
-      "rotation": "local_right_axis; quarter_turns_for_curve",
-      "alpha_min": 0,
-      "alpha_max": 255,
-      "content_bbox": [
-        0,
-        44,
-        174,
-        148
-      ],
-      "sha256": "8e196b7af9ea96b5f818baf2f3897fac0bfcc18b78baa3d5e27c494afc7cf177",
-      "frame_count": 1,
-      "related_effects": [
-        "laser_middle",
-        "laser_start",
-        "laser_end",
-        "block_warning_tile",
-        "block_active_tile",
-        "phase_2_segment",
-        "phase_3_segment"
-      ],
-      "connection_ports_px": {
-        "left": [
-          0,
-          96.0
-        ]
-      }
-    },
-    {
-      "file": "bosses/machine_worm/volcano/head.png",
-      "enemy_id": "machine_worm",
-      "world": "volcano",
-      "asset_type": "head",
-      "size": [
-        192,
-        192
-      ],
-      "display": [
-        126,
-        126
-      ],
-      "pivot_px": [
-        96.0,
-        96.0
-      ],
-      "pivot_normalized": [
-        0.5,
-        0.5
-      ],
-      "rotation": "local_right_axis; quarter_turns_for_curve",
-      "alpha_min": 0,
-      "alpha_max": 255,
-      "content_bbox": [
-        0,
-        44,
-        174,
-        148
-      ],
-      "sha256": "6de4a4d0973ccfcb9d56cc4249a21d0116264369057a79d075370cf54cd3e53d",
-      "frame_count": 1,
-      "related_effects": [
-        "laser_middle",
-        "laser_start",
-        "laser_end",
-        "block_warning_tile",
-        "block_active_tile",
-        "phase_2_segment",
-        "phase_3_segment"
-      ],
-      "connection_ports_px": {
-        "left": [
-          0,
-          96.0
-        ]
-      }
-    },
-    {
-      "file": "bosses/machine_worm/volcano/body.png",
-      "enemy_id": "machine_worm",
-      "world": "volcano",
-      "asset_type": "body",
-      "size": [
-        192,
-        192
-      ],
-      "display": [
-        126,
-        126
-      ],
-      "pivot_px": [
-        96.0,
-        96.0
-      ],
-      "pivot_normalized": [
-        0.5,
-        0.5
-      ],
-      "rotation": "local_right_axis; quarter_turns_for_curve",
-      "alpha_min": 0,
-      "alpha_max": 255,
-      "content_bbox": [
-        0,
-        27,
-        192,
-        165
-      ],
-      "sha256": "3fb2ef386f4d45dad79fdcf85e082bec162790123c7a2200862e7136e8d7adaa",
-      "frame_count": 1,
-      "related_effects": [
-        "laser_middle",
-        "laser_start",
-        "laser_end",
-        "block_warning_tile",
-        "block_active_tile",
-        "phase_2_segment",
-        "phase_3_segment"
-      ],
-      "connection_ports_px": {
-        "left": [
-          0,
-          96.0
-        ],
-        "right": [
-          192,
-          96.0
-        ]
-      }
-    },
-    {
-      "file": "bosses/machine_worm/volcano/tail.png",
-      "enemy_id": "machine_worm",
-      "world": "volcano",
-      "asset_type": "tail",
-      "size": [
-        192,
-        192
-      ],
-      "display": [
-        126,
-        126
-      ],
-      "pivot_px": [
-        96.0,
-        96.0
-      ],
-      "pivot_normalized": [
-        0.5,
-        0.5
-      ],
-      "rotation": "local_right_axis; quarter_turns_for_curve",
-      "alpha_min": 0,
-      "alpha_max": 255,
-      "content_bbox": [
-        0,
-        44,
-        174,
-        148
-      ],
-      "sha256": "a52eeae9c19e453b2ccd80eaf69d4f550b5fbfad846b55d8537ccb595e851214",
-      "frame_count": 1,
-      "related_effects": [
-        "laser_middle",
-        "laser_start",
-        "laser_end",
-        "block_warning_tile",
-        "block_active_tile",
-        "phase_2_segment",
-        "phase_3_segment"
-      ],
-      "connection_ports_px": {
-        "left": [
-          0,
-          96.0
-        ]
-      }
-    },
-    {
-      "file": "bosses/machine_worm/underwater/head.png",
-      "enemy_id": "machine_worm",
-      "world": "underwater",
-      "asset_type": "head",
-      "size": [
-        192,
-        192
-      ],
-      "display": [
-        126,
-        126
-      ],
-      "pivot_px": [
-        96.0,
-        96.0
-      ],
-      "pivot_normalized": [
-        0.5,
-        0.5
-      ],
-      "rotation": "local_right_axis; quarter_turns_for_curve",
-      "alpha_min": 0,
-      "alpha_max": 255,
-      "content_bbox": [
-        0,
-        41,
-        174,
-        151
-      ],
-      "sha256": "e84b13d319af9da4088d7c6058ec27c7abe36646045d03a0abf9dcf22525ccfd",
-      "frame_count": 1,
-      "related_effects": [
-        "laser_middle",
-        "laser_start",
-        "laser_end",
-        "block_warning_tile",
-        "block_active_tile",
-        "phase_2_segment",
-        "phase_3_segment"
-      ],
-      "connection_ports_px": {
-        "left": [
-          0,
-          96.0
-        ]
-      }
-    },
-    {
-      "file": "bosses/machine_worm/underwater/body.png",
-      "enemy_id": "machine_worm",
-      "world": "underwater",
-      "asset_type": "body",
-      "size": [
-        192,
-        192
-      ],
-      "display": [
-        126,
-        126
-      ],
-      "pivot_px": [
-        96.0,
-        96.0
-      ],
-      "pivot_normalized": [
-        0.5,
-        0.5
-      ],
-      "rotation": "local_right_axis; quarter_turns_for_curve",
-      "alpha_min": 0,
-      "alpha_max": 255,
-      "content_bbox": [
-        0,
-        44,
-        192,
-        148
-      ],
-      "sha256": "a08fd200f39879fbefd12580fc758c50719a0905cd559b8bed393c6da15b926d",
-      "frame_count": 1,
-      "related_effects": [
-        "laser_middle",
-        "laser_start",
-        "laser_end",
-        "block_warning_tile",
-        "block_active_tile",
-        "phase_2_segment",
-        "phase_3_segment"
-      ],
-      "connection_ports_px": {
-        "left": [
-          0,
-          96.0
-        ],
-        "right": [
-          192,
-          96.0
-        ]
-      }
-    },
-    {
-      "file": "bosses/machine_worm/underwater/tail.png",
-      "enemy_id": "machine_worm",
-      "world": "underwater",
-      "asset_type": "tail",
-      "size": [
-        192,
-        192
-      ],
-      "display": [
-        126,
-        126
-      ],
-      "pivot_px": [
-        96.0,
-        96.0
-      ],
-      "pivot_normalized": [
-        0.5,
-        0.5
-      ],
-      "rotation": "local_right_axis; quarter_turns_for_curve",
-      "alpha_min": 0,
-      "alpha_max": 255,
-      "content_bbox": [
-        0,
-        44,
-        174,
-        148
-      ],
-      "sha256": "d8eada82532496a9bd7e37bab8599686e1dff113005a03bb96a85e6ce4de16c9",
-      "frame_count": 1,
-      "related_effects": [
-        "laser_middle",
-        "laser_start",
-        "laser_end",
-        "block_warning_tile",
-        "block_active_tile",
-        "phase_2_segment",
-        "phase_3_segment"
-      ],
-      "connection_ports_px": {
-        "left": [
-          0,
-          96.0
-        ]
-      }
-    },
-    {
       "file": "bosses/chaos_hydra/cyber_neon/core.png",
       "enemy_id": "chaos_hydra",
       "world": "cyber_neon",
@@ -2566,10 +1678,46 @@
       ]
     },
     {
-      "file": "bosses/machine_worm/cyber_neon/curve.png",
-      "enemy_id": "machine_worm",
+      "file": "bosses/machine_worm/cyber_neon/head.png",
       "world": "cyber_neon",
-      "asset_type": "curve",
+      "part": "head",
+      "png_pixels": [
+        192,
+        192
+      ],
+      "pivot_px": [
+        96,
+        96
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "forward": "up",
+      "connection_anchor_px": [
+        96,
+        173
+      ],
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 24776,
+      "sha256": "cd58fd42827ac7283d0863eaa1411ffbff37dcbf5c95619e64ed2388be8223a1",
+      "content_bbox": [
+        44,
+        14,
+        148,
+        178
+      ],
+      "rotation_radius_px": 81.942,
+      "opaque_inradius_px": 44.722,
+      "silhouette_mirror_iou": 0.9952,
+      "bbox_center_px": [
+        96.0,
+        96.0
+      ],
+      "rotation_test_min_margin_px": 13,
+      "enemy_id": "machine_worm",
+      "asset_type": "head",
       "size": [
         192,
         192
@@ -2577,47 +1725,199 @@
       "display": [
         126,
         126
+      ]
+    },
+    {
+      "file": "bosses/machine_worm/cyber_neon/armor.png",
+      "world": "cyber_neon",
+      "part": "armor",
+      "png_pixels": [
+        192,
+        192
       ],
       "pivot_px": [
-        96.0,
-        96.0
+        96,
+        96
       ],
       "pivot_normalized": [
         0.5,
         0.5
       ],
-      "rotation": "left_bottom_ports_rotate_by_90_degrees",
+      "forward": "up",
+      "connection_anchor_px": [
+        96,
+        96
+      ],
       "alpha_min": 0,
       "alpha_max": 255,
+      "transparent_pixels": 23023,
+      "sha256": "a22e0f94b9821727865f085194d3e519fba7abc51dd8903eb2dbdd63cdf8c1ee",
       "content_bbox": [
-        0,
-        44,
-        148,
+        42,
+        14,
+        150,
+        178
+      ],
+      "rotation_radius_px": 81.759,
+      "opaque_inradius_px": 50.619,
+      "silhouette_mirror_iou": 0.9958,
+      "bbox_center_px": [
+        96.0,
+        96.0
+      ],
+      "rotation_test_min_margin_px": 13,
+      "enemy_id": "machine_worm",
+      "asset_type": "armor",
+      "size": [
+        192,
         192
       ],
-      "sha256": "c79fbca09862cecfae79eea7beac7f9a9f01713e6df37372b7d7e114f678760d",
-      "technical_derivation": "quarter annular warp of identical illustrated body cross-section",
-      "connection_ports_px": {
-        "left": [
-          0,
-          96.0
-        ],
-        "bottom": [
-          96.0,
-          192
-        ]
-      },
-      "frame_count": 1,
-      "related_effects": [
-        "phase_2_segment",
-        "phase_3_segment"
+      "display": [
+        100,
+        100
       ]
     },
     {
-      "file": "bosses/machine_worm/jungle/curve.png",
+      "file": "bosses/machine_worm/cyber_neon/joint.png",
+      "world": "cyber_neon",
+      "part": "joint",
+      "png_pixels": [
+        192,
+        192
+      ],
+      "pivot_px": [
+        96,
+        96
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "forward": "none_radial",
+      "connection_anchor_px": [
+        96,
+        96
+      ],
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 28923,
+      "sha256": "c024574074d57246fbfeb5a67a9a94494441da0e761edac3a492ec83bac165eb",
+      "content_bbox": [
+        46,
+        46,
+        146,
+        146
+      ],
+      "rotation_radius_px": 50.403,
+      "opaque_inradius_px": 46.566,
+      "silhouette_mirror_iou": 0.9925,
+      "bbox_center_px": [
+        96.0,
+        96.0
+      ],
+      "rotation_test_min_margin_px": 43,
       "enemy_id": "machine_worm",
+      "asset_type": "joint",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        90,
+        90
+      ]
+    },
+    {
+      "file": "bosses/machine_worm/cyber_neon/tail.png",
+      "world": "cyber_neon",
+      "part": "tail",
+      "png_pixels": [
+        192,
+        192
+      ],
+      "pivot_px": [
+        96,
+        96
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "forward": "down",
+      "connection_anchor_px": [
+        96,
+        18
+      ],
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 27485,
+      "sha256": "cfa8f27b765c7f81c0e1c5915b40528c8a471b58a77c5c93339ebdb51caa05ee",
+      "content_bbox": [
+        49,
+        14,
+        143,
+        178
+      ],
+      "rotation_radius_px": 83.153,
+      "opaque_inradius_px": 25.618,
+      "silhouette_mirror_iou": 0.9913,
+      "bbox_center_px": [
+        96.0,
+        96.0
+      ],
+      "rotation_test_min_margin_px": 11,
+      "enemy_id": "machine_worm",
+      "asset_type": "tail",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        126,
+        126
+      ]
+    },
+    {
+      "file": "bosses/machine_worm/jungle/head.png",
       "world": "jungle",
-      "asset_type": "curve",
+      "part": "head",
+      "png_pixels": [
+        192,
+        192
+      ],
+      "pivot_px": [
+        96,
+        96
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "forward": "up",
+      "connection_anchor_px": [
+        96,
+        173
+      ],
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 22695,
+      "sha256": "08902c22ed33403d21aa3a55d5db898f376d6c027a8373bca5e433a765ede173",
+      "content_bbox": [
+        35,
+        14,
+        156,
+        178
+      ],
+      "rotation_radius_px": 81.844,
+      "opaque_inradius_px": 42.96,
+      "silhouette_mirror_iou": 0.9614,
+      "bbox_center_px": [
+        95.5,
+        96.0
+      ],
+      "rotation_test_min_margin_px": 13,
+      "enemy_id": "machine_worm",
+      "asset_type": "head",
       "size": [
         192,
         192
@@ -2625,47 +1925,199 @@
       "display": [
         126,
         126
+      ]
+    },
+    {
+      "file": "bosses/machine_worm/jungle/armor.png",
+      "world": "jungle",
+      "part": "armor",
+      "png_pixels": [
+        192,
+        192
       ],
       "pivot_px": [
-        96.0,
-        96.0
+        96,
+        96
       ],
       "pivot_normalized": [
         0.5,
         0.5
       ],
-      "rotation": "left_bottom_ports_rotate_by_90_degrees",
+      "forward": "up",
+      "connection_anchor_px": [
+        96,
+        96
+      ],
       "alpha_min": 0,
       "alpha_max": 255,
+      "transparent_pixels": 24747,
+      "sha256": "9e616ed013bc8c21be041b43a6c7867079d252e8d9f7e046d6343c0e14f94c07",
       "content_bbox": [
-        0,
-        44,
-        148,
+        46,
+        14,
+        145,
+        178
+      ],
+      "rotation_radius_px": 81.538,
+      "opaque_inradius_px": 43.525,
+      "silhouette_mirror_iou": 0.9638,
+      "bbox_center_px": [
+        95.5,
+        96.0
+      ],
+      "rotation_test_min_margin_px": 14,
+      "enemy_id": "machine_worm",
+      "asset_type": "armor",
+      "size": [
+        192,
         192
       ],
-      "sha256": "ed1d94c0fee27d4907c3c216998132f59dee982a44336fb953b8ae1322f57e40",
-      "technical_derivation": "quarter annular warp of identical illustrated body cross-section",
-      "connection_ports_px": {
-        "left": [
-          0,
-          96.0
-        ],
-        "bottom": [
-          96.0,
-          192
-        ]
-      },
-      "frame_count": 1,
-      "related_effects": [
-        "phase_2_segment",
-        "phase_3_segment"
+      "display": [
+        100,
+        100
       ]
     },
     {
-      "file": "bosses/machine_worm/space/curve.png",
+      "file": "bosses/machine_worm/jungle/joint.png",
+      "world": "jungle",
+      "part": "joint",
+      "png_pixels": [
+        192,
+        192
+      ],
+      "pivot_px": [
+        96,
+        96
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "forward": "none_radial",
+      "connection_anchor_px": [
+        96,
+        96
+      ],
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 29081,
+      "sha256": "064c7ba0e1eff23820432c50b2e0b0a82db411db23eafc4113b349bd729d8f9a",
+      "content_bbox": [
+        46,
+        47,
+        145,
+        145
+      ],
+      "rotation_radius_px": 50.601,
+      "opaque_inradius_px": 45.049,
+      "silhouette_mirror_iou": 0.9662,
+      "bbox_center_px": [
+        95.5,
+        96.0
+      ],
+      "rotation_test_min_margin_px": 43,
       "enemy_id": "machine_worm",
+      "asset_type": "joint",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        90,
+        90
+      ]
+    },
+    {
+      "file": "bosses/machine_worm/jungle/tail.png",
+      "world": "jungle",
+      "part": "tail",
+      "png_pixels": [
+        192,
+        192
+      ],
+      "pivot_px": [
+        96,
+        96
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "forward": "down",
+      "connection_anchor_px": [
+        96,
+        27
+      ],
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 27703,
+      "sha256": "922e5f905d87b03f641d282a6956ffacbe41d343fe7d7226f29764941456f18d",
+      "content_bbox": [
+        49,
+        18,
+        142,
+        174
+      ],
+      "rotation_radius_px": 83.286,
+      "opaque_inradius_px": 25.73,
+      "silhouette_mirror_iou": 0.9657,
+      "bbox_center_px": [
+        95.5,
+        96.0
+      ],
+      "rotation_test_min_margin_px": 10,
+      "enemy_id": "machine_worm",
+      "asset_type": "tail",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        126,
+        126
+      ]
+    },
+    {
+      "file": "bosses/machine_worm/space/head.png",
       "world": "space",
-      "asset_type": "curve",
+      "part": "head",
+      "png_pixels": [
+        192,
+        192
+      ],
+      "pivot_px": [
+        96,
+        96
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "forward": "up",
+      "connection_anchor_px": [
+        96,
+        173
+      ],
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 24391,
+      "sha256": "d8eb192202f51814346ec6c2b864db1e08f7655926e809b16fec13d2a04f4958",
+      "content_bbox": [
+        41,
+        14,
+        150,
+        178
+      ],
+      "rotation_radius_px": 82.174,
+      "opaque_inradius_px": 45.524,
+      "silhouette_mirror_iou": 0.9661,
+      "bbox_center_px": [
+        95.5,
+        96.0
+      ],
+      "rotation_test_min_margin_px": 12,
+      "enemy_id": "machine_worm",
+      "asset_type": "head",
       "size": [
         192,
         192
@@ -2673,47 +2125,199 @@
       "display": [
         126,
         126
+      ]
+    },
+    {
+      "file": "bosses/machine_worm/space/armor.png",
+      "world": "space",
+      "part": "armor",
+      "png_pixels": [
+        192,
+        192
       ],
       "pivot_px": [
-        96.0,
-        96.0
+        96,
+        96
       ],
       "pivot_normalized": [
         0.5,
         0.5
       ],
-      "rotation": "left_bottom_ports_rotate_by_90_degrees",
+      "forward": "up",
+      "connection_anchor_px": [
+        96,
+        96
+      ],
       "alpha_min": 0,
       "alpha_max": 255,
+      "transparent_pixels": 23736,
+      "sha256": "cc08fc58e0de38402fe74bae3b60316a23f3ac1061cb4a71c7961243a2199a22",
       "content_bbox": [
-        0,
-        44,
+        43,
+        14,
         148,
+        178
+      ],
+      "rotation_radius_px": 81.575,
+      "opaque_inradius_px": 49.502,
+      "silhouette_mirror_iou": 0.9702,
+      "bbox_center_px": [
+        95.5,
+        96.0
+      ],
+      "rotation_test_min_margin_px": 13,
+      "enemy_id": "machine_worm",
+      "asset_type": "armor",
+      "size": [
+        192,
         192
       ],
-      "sha256": "693152bc23011e5f384562eb9545d7541089aef3f3b9ec06c54299cdbf040628",
-      "technical_derivation": "quarter annular warp of identical illustrated body cross-section",
-      "connection_ports_px": {
-        "left": [
-          0,
-          96.0
-        ],
-        "bottom": [
-          96.0,
-          192
-        ]
-      },
-      "frame_count": 1,
-      "related_effects": [
-        "phase_2_segment",
-        "phase_3_segment"
+      "display": [
+        100,
+        100
       ]
     },
     {
-      "file": "bosses/machine_worm/retro_pixel/curve.png",
+      "file": "bosses/machine_worm/space/joint.png",
+      "world": "space",
+      "part": "joint",
+      "png_pixels": [
+        192,
+        192
+      ],
+      "pivot_px": [
+        96,
+        96
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "forward": "none_radial",
+      "connection_anchor_px": [
+        96,
+        96
+      ],
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 29260,
+      "sha256": "d87d577923b6fbc7ab91096e2af9f65dcf105a1e76ded3f50864ef8d2ad7ba23",
+      "content_bbox": [
+        46,
+        46,
+        146,
+        146
+      ],
+      "rotation_radius_px": 49.925,
+      "opaque_inradius_px": 45.049,
+      "silhouette_mirror_iou": 0.9968,
+      "bbox_center_px": [
+        96.0,
+        96.0
+      ],
+      "rotation_test_min_margin_px": 44,
       "enemy_id": "machine_worm",
+      "asset_type": "joint",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        90,
+        90
+      ]
+    },
+    {
+      "file": "bosses/machine_worm/space/tail.png",
+      "world": "space",
+      "part": "tail",
+      "png_pixels": [
+        192,
+        192
+      ],
+      "pivot_px": [
+        96,
+        96
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "forward": "down",
+      "connection_anchor_px": [
+        96,
+        18
+      ],
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 27960,
+      "sha256": "65ebd585ed3bcc6cbc21024fa84a4328d61b1f6b9b427e5929dd6402381e4a2b",
+      "content_bbox": [
+        50,
+        14,
+        141,
+        178
+      ],
+      "rotation_radius_px": 82.052,
+      "opaque_inradius_px": 21.192,
+      "silhouette_mirror_iou": 0.9535,
+      "bbox_center_px": [
+        95.5,
+        96.0
+      ],
+      "rotation_test_min_margin_px": 12,
+      "enemy_id": "machine_worm",
+      "asset_type": "tail",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        126,
+        126
+      ]
+    },
+    {
+      "file": "bosses/machine_worm/retro_pixel/head.png",
       "world": "retro_pixel",
-      "asset_type": "curve",
+      "part": "head",
+      "png_pixels": [
+        192,
+        192
+      ],
+      "pivot_px": [
+        96,
+        96
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "forward": "up",
+      "connection_anchor_px": [
+        96,
+        173
+      ],
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 25515,
+      "sha256": "0420590588a83c00aa303211bd00b665be79e128860e472cd380e0ed600a160b",
+      "content_bbox": [
+        42,
+        14,
+        149,
+        178
+      ],
+      "rotation_radius_px": 82.174,
+      "opaque_inradius_px": 38.503,
+      "silhouette_mirror_iou": 0.9691,
+      "bbox_center_px": [
+        95.5,
+        96.0
+      ],
+      "rotation_test_min_margin_px": 12,
+      "enemy_id": "machine_worm",
+      "asset_type": "head",
       "size": [
         192,
         192
@@ -2721,47 +2325,199 @@
       "display": [
         126,
         126
+      ]
+    },
+    {
+      "file": "bosses/machine_worm/retro_pixel/armor.png",
+      "world": "retro_pixel",
+      "part": "armor",
+      "png_pixels": [
+        192,
+        192
       ],
       "pivot_px": [
-        96.0,
-        96.0
+        96,
+        96
       ],
       "pivot_normalized": [
         0.5,
         0.5
       ],
-      "rotation": "left_bottom_ports_rotate_by_90_degrees",
+      "forward": "up",
+      "connection_anchor_px": [
+        96,
+        96
+      ],
       "alpha_min": 0,
       "alpha_max": 255,
+      "transparent_pixels": 22695,
+      "sha256": "e7187e9b8fc4222b1e3603ce2ec7d52e2418fef8d1b1d396ebfbfdd97892e1f9",
       "content_bbox": [
-        0,
-        44,
-        148,
+        42,
+        14,
+        149,
+        178
+      ],
+      "rotation_radius_px": 82.611,
+      "opaque_inradius_px": 51.024,
+      "silhouette_mirror_iou": 0.9752,
+      "bbox_center_px": [
+        95.5,
+        96.0
+      ],
+      "rotation_test_min_margin_px": 12,
+      "enemy_id": "machine_worm",
+      "asset_type": "armor",
+      "size": [
+        192,
         192
       ],
-      "sha256": "d41d2c3cfc849060df1ba72da27c85d5bc7b53dd5eaa9a6f4490966cbea64f0a",
-      "technical_derivation": "quarter annular warp of identical illustrated body cross-section",
-      "connection_ports_px": {
-        "left": [
-          0,
-          96.0
-        ],
-        "bottom": [
-          96.0,
-          192
-        ]
-      },
-      "frame_count": 1,
-      "related_effects": [
-        "phase_2_segment",
-        "phase_3_segment"
+      "display": [
+        100,
+        100
       ]
     },
     {
-      "file": "bosses/machine_worm/volcano/curve.png",
+      "file": "bosses/machine_worm/retro_pixel/joint.png",
+      "world": "retro_pixel",
+      "part": "joint",
+      "png_pixels": [
+        192,
+        192
+      ],
+      "pivot_px": [
+        96,
+        96
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "forward": "none_radial",
+      "connection_anchor_px": [
+        96,
+        96
+      ],
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 29405,
+      "sha256": "61dda45ed809f0fb459623bb14f33dee0a92d29f2d50923550f07a8331c93df9",
+      "content_bbox": [
+        47,
+        47,
+        145,
+        145
+      ],
+      "rotation_radius_px": 49.624,
+      "opaque_inradius_px": 44.105,
+      "silhouette_mirror_iou": 0.9954,
+      "bbox_center_px": [
+        96.0,
+        96.0
+      ],
+      "rotation_test_min_margin_px": 45,
       "enemy_id": "machine_worm",
+      "asset_type": "joint",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        90,
+        90
+      ]
+    },
+    {
+      "file": "bosses/machine_worm/retro_pixel/tail.png",
+      "world": "retro_pixel",
+      "part": "tail",
+      "png_pixels": [
+        192,
+        192
+      ],
+      "pivot_px": [
+        96,
+        96
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "forward": "down",
+      "connection_anchor_px": [
+        96,
+        18
+      ],
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 27506,
+      "sha256": "97b8d213f3ab1812195e2e81627ea44c42fcde798783f6c560ef60a0181360a4",
+      "content_bbox": [
+        47,
+        14,
+        145,
+        178
+      ],
+      "rotation_radius_px": 82.731,
+      "opaque_inradius_px": 23.829,
+      "silhouette_mirror_iou": 0.9932,
+      "bbox_center_px": [
+        96.0,
+        96.0
+      ],
+      "rotation_test_min_margin_px": 11,
+      "enemy_id": "machine_worm",
+      "asset_type": "tail",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        126,
+        126
+      ]
+    },
+    {
+      "file": "bosses/machine_worm/volcano/head.png",
       "world": "volcano",
-      "asset_type": "curve",
+      "part": "head",
+      "png_pixels": [
+        192,
+        192
+      ],
+      "pivot_px": [
+        96,
+        96
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "forward": "up",
+      "connection_anchor_px": [
+        96,
+        172
+      ],
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 24539,
+      "sha256": "ebec155c04ec0aa4328876029743ed0d46e7db92f956a9546ae2624b54aced81",
+      "content_bbox": [
+        40,
+        14,
+        152,
+        178
+      ],
+      "rotation_radius_px": 81.514,
+      "opaque_inradius_px": 42.641,
+      "silhouette_mirror_iou": 0.9931,
+      "bbox_center_px": [
+        96.0,
+        96.0
+      ],
+      "rotation_test_min_margin_px": 13,
+      "enemy_id": "machine_worm",
+      "asset_type": "head",
       "size": [
         192,
         192
@@ -2769,47 +2525,149 @@
       "display": [
         126,
         126
-      ],
-      "pivot_px": [
-        96.0,
-        96.0
-      ],
-      "pivot_normalized": [
-        0.5,
-        0.5
-      ],
-      "rotation": "left_bottom_ports_rotate_by_90_degrees",
-      "alpha_min": 0,
-      "alpha_max": 255,
-      "content_bbox": [
-        0,
-        44,
-        148,
-        192
-      ],
-      "sha256": "70a8bfdf221e031ff0852a746db26942d905e2a8d3f2ff2b13b6d507bbfd232e",
-      "technical_derivation": "quarter annular warp of identical illustrated body cross-section",
-      "connection_ports_px": {
-        "left": [
-          0,
-          96.0
-        ],
-        "bottom": [
-          96.0,
-          192
-        ]
-      },
-      "frame_count": 1,
-      "related_effects": [
-        "phase_2_segment",
-        "phase_3_segment"
       ]
     },
     {
-      "file": "bosses/machine_worm/underwater/curve.png",
+      "file": "bosses/machine_worm/volcano/armor.png",
+      "world": "volcano",
+      "part": "armor",
+      "png_pixels": [
+        192,
+        192
+      ],
+      "pivot_px": [
+        96,
+        96
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "forward": "up",
+      "connection_anchor_px": [
+        96,
+        96
+      ],
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 24493,
+      "sha256": "7182163b6f4b3bf2e959db1b2aab60cb4a83b3991251f8a7834e9e032102c914",
+      "content_bbox": [
+        45,
+        14,
+        147,
+        178
+      ],
+      "rotation_radius_px": 81.514,
+      "opaque_inradius_px": 47.934,
+      "silhouette_mirror_iou": 0.9882,
+      "bbox_center_px": [
+        96.0,
+        96.0
+      ],
+      "rotation_test_min_margin_px": 13,
       "enemy_id": "machine_worm",
-      "world": "underwater",
-      "asset_type": "curve",
+      "asset_type": "armor",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        100,
+        100
+      ]
+    },
+    {
+      "file": "bosses/machine_worm/volcano/joint.png",
+      "world": "volcano",
+      "part": "joint",
+      "png_pixels": [
+        192,
+        192
+      ],
+      "pivot_px": [
+        96,
+        96
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "forward": "none_radial",
+      "connection_anchor_px": [
+        96,
+        96
+      ],
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 29071,
+      "sha256": "ac40867b2a666a30abc7c59df0ff6aed8e36e62a272753ae52a98d83d4de0088",
+      "content_bbox": [
+        46,
+        46,
+        146,
+        146
+      ],
+      "rotation_radius_px": 50.224,
+      "opaque_inradius_px": 45.931,
+      "silhouette_mirror_iou": 0.9956,
+      "bbox_center_px": [
+        96.0,
+        96.0
+      ],
+      "rotation_test_min_margin_px": 44,
+      "enemy_id": "machine_worm",
+      "asset_type": "joint",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        90,
+        90
+      ]
+    },
+    {
+      "file": "bosses/machine_worm/volcano/tail.png",
+      "world": "volcano",
+      "part": "tail",
+      "png_pixels": [
+        192,
+        192
+      ],
+      "pivot_px": [
+        96,
+        96
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "forward": "down",
+      "connection_anchor_px": [
+        96,
+        18
+      ],
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 25890,
+      "sha256": "5c31b7aa0e6053fdc98c0146420432bde8903194adc28ca8638669271d667598",
+      "content_bbox": [
+        41,
+        14,
+        150,
+        178
+      ],
+      "rotation_radius_px": 81.538,
+      "opaque_inradius_px": 32.354,
+      "silhouette_mirror_iou": 0.9645,
+      "bbox_center_px": [
+        95.5,
+        96.0
+      ],
+      "rotation_test_min_margin_px": 13,
+      "enemy_id": "machine_worm",
+      "asset_type": "tail",
       "size": [
         192,
         192
@@ -2817,40 +2675,206 @@
       "display": [
         126,
         126
+      ]
+    },
+    {
+      "file": "bosses/machine_worm/underwater/head.png",
+      "world": "underwater",
+      "part": "head",
+      "png_pixels": [
+        192,
+        192
       ],
       "pivot_px": [
-        96.0,
-        96.0
+        96,
+        96
       ],
       "pivot_normalized": [
         0.5,
         0.5
       ],
-      "rotation": "left_bottom_ports_rotate_by_90_degrees",
+      "forward": "up",
+      "connection_anchor_px": [
+        96,
+        173
+      ],
       "alpha_min": 0,
       "alpha_max": 255,
+      "transparent_pixels": 26007,
+      "sha256": "58dbe22a172bef48d104f0647fe70a7b7b2897791b74c2a99aa3d133549e6f99",
       "content_bbox": [
-        0,
         44,
+        14,
         148,
+        178
+      ],
+      "rotation_radius_px": 82.052,
+      "opaque_inradius_px": 37.685,
+      "silhouette_mirror_iou": 0.9949,
+      "bbox_center_px": [
+        96.0,
+        96.0
+      ],
+      "rotation_test_min_margin_px": 12,
+      "enemy_id": "machine_worm",
+      "asset_type": "head",
+      "size": [
+        192,
         192
       ],
-      "sha256": "d9dc13ad81e5296d71d4fb4e47c5a0e571e882a30129a215d758b3836712f4ec",
-      "technical_derivation": "quarter annular warp of identical illustrated body cross-section",
-      "connection_ports_px": {
-        "left": [
-          0,
-          96.0
-        ],
-        "bottom": [
-          96.0,
-          192
-        ]
-      },
-      "frame_count": 1,
-      "related_effects": [
-        "phase_2_segment",
-        "phase_3_segment"
+      "display": [
+        126,
+        126
+      ]
+    },
+    {
+      "file": "bosses/machine_worm/underwater/armor.png",
+      "world": "underwater",
+      "part": "armor",
+      "png_pixels": [
+        192,
+        192
+      ],
+      "pivot_px": [
+        96,
+        96
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "forward": "up",
+      "connection_anchor_px": [
+        96,
+        96
+      ],
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 25361,
+      "sha256": "5aa06cc8d36a9a8a8f3d0d8fd7c4aa03b211283f3afa755377d77cd673b918ae",
+      "content_bbox": [
+        48,
+        14,
+        144,
+        178
+      ],
+      "rotation_radius_px": 81.538,
+      "opaque_inradius_px": 42.342,
+      "silhouette_mirror_iou": 0.9922,
+      "bbox_center_px": [
+        96.0,
+        96.0
+      ],
+      "rotation_test_min_margin_px": 14,
+      "enemy_id": "machine_worm",
+      "asset_type": "armor",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        100,
+        100
+      ]
+    },
+    {
+      "file": "bosses/machine_worm/underwater/joint.png",
+      "world": "underwater",
+      "part": "joint",
+      "png_pixels": [
+        192,
+        192
+      ],
+      "pivot_px": [
+        96,
+        96
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "forward": "none_radial",
+      "connection_anchor_px": [
+        96,
+        96
+      ],
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 29335,
+      "sha256": "bdfad6821d3f283418c821e025ed0344106d5ecc349368f5ca0923ed87478edb",
+      "content_bbox": [
+        47,
+        46,
+        145,
+        146
+      ],
+      "rotation_radius_px": 50.065,
+      "opaque_inradius_px": 44.853,
+      "silhouette_mirror_iou": 0.9953,
+      "bbox_center_px": [
+        96.0,
+        96.0
+      ],
+      "rotation_test_min_margin_px": 44,
+      "enemy_id": "machine_worm",
+      "asset_type": "joint",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        90,
+        90
+      ]
+    },
+    {
+      "file": "bosses/machine_worm/underwater/tail.png",
+      "world": "underwater",
+      "part": "tail",
+      "png_pixels": [
+        192,
+        192
+      ],
+      "pivot_px": [
+        96,
+        96
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "forward": "down",
+      "connection_anchor_px": [
+        96,
+        18
+      ],
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 27618,
+      "sha256": "79d5fa45ded2d5e650ce551dc66e6ab2ae8eef647fafd373fdf9f4847f571a3d",
+      "content_bbox": [
+        51,
+        14,
+        140,
+        178
+      ],
+      "rotation_radius_px": 82.174,
+      "opaque_inradius_px": 27.151,
+      "silhouette_mirror_iou": 0.9627,
+      "bbox_center_px": [
+        95.5,
+        96.0
+      ],
+      "rotation_test_min_margin_px": 12,
+      "enemy_id": "machine_worm",
+      "asset_type": "tail",
+      "size": [
+        192,
+        192
+      ],
+      "display": [
+        126,
+        126
       ]
     },
     {

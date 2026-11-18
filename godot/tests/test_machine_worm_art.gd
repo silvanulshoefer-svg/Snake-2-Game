@@ -16,12 +16,9 @@ var _case: String = ""
 func run(_tree: SceneTree) -> Dictionary:
 	for method in ["test_boss_has_six_own_world_identities",
 		"test_comic_parts_cover_all_six_worlds",
-		"test_segments_choose_all_curve_rotations_from_neighbors",
-		"test_body_texture_ports_repeat_across_worlds",
-		"test_body_pipe_follows_grid_path_with_tiled_body_art",
-		"test_turning_body_tracks_interpolated_neighbors",
+		"test_spine_follows_straight_and_bent_trails",
+		"test_spine_keeps_body_positions_when_a_turn_commits",
 		"test_each_segment_retains_its_nine_cell_geometry",
-		"test_art_hull_scales_to_the_exact_raster_footprint",
 		"test_bent_body_does_not_fill_empty_bounding_box_cells",
 		"test_hazard_geometry_matches_authoritative_cells_and_phase",
 		"test_intro_is_visible_without_making_it_lethal",
@@ -88,157 +85,66 @@ func test_boss_has_six_own_world_identities() -> void:
 
 
 func test_comic_parts_cover_all_six_worlds() -> void:
-	for world in Catalog.BACKGROUND_IDS:
-		for part in ["head", "body", "tail", "curve"]:
+	for world in ComicAssets.WORLD_ASSETS:
+		for part in ComicAssets.WORM_PARTS:
 			var texture := ComicAssets.boss_texture("machine_worm", world, part)
-			_expect(texture != null and texture.get_size() == Vector2(192, 192),
-				"%s/%s is a loaded 192px source image" % [world, part])
-			_expect(ComicAssets.display_size("machine_worm", part) == Vector2.ONE * 126.0,
-				"%s/%s targets the existing 3x3 footprint" % [world, part])
-	for stage in [2, 3]:
-		var overlay := ComicAssets.phase_texture(stage, "segment")
-		_expect(overlay != null and overlay.get_size() == Vector2(192, 192),
-			"phase %d segment overlay loads" % stage)
+			_expect(texture != null and texture.get_size() == Vector2(192, 192), "%s/%s loads at 192x192" % [world, part])
 
 
-func test_segments_choose_all_curve_rotations_from_neighbors() -> void:
-	var cases: Array[Dictionary] = [
-		{"head": Vector2i.LEFT, "tail": Vector2i.DOWN, "angle": 0.0},
-		{"head": Vector2i.UP, "tail": Vector2i.LEFT, "angle": PI * 0.5},
-		{"head": Vector2i.RIGHT, "tail": Vector2i.UP, "angle": PI},
-		{"head": Vector2i.DOWN, "tail": Vector2i.RIGHT, "angle": PI * 1.5},
-	]
-	for test_case in cases:
-		var current := Vector2i(12, 12)
-		var segments: Array[Dictionary] = [
-			{"cell": current + test_case.head * 3, "heading": test_case.head},
-			{"cell": current, "heading": test_case.head},
-			{"cell": current + test_case.tail * 3, "heading": -test_case.tail},
-		]
-		var pose: Dictionary = Art.segment_pose(1, segments, 0.37)
-		_expect(pose.part == "curve", "%s/%s neighbor directions select the authored corner" % [test_case.head, test_case.tail])
-		_expect(is_equal_approx(float(pose.angle), float(test_case.angle)),
-			"%s/%s ports align with the appropriate quarter-turn" % [test_case.head, test_case.tail])
-		var half_size: float = Layout.CELL_SIZE * 3.0 * 0.5
-		var left_port: Vector2 = (Vector2.LEFT * half_size).rotated(float(pose.angle))
-		var bottom_port: Vector2 = (Vector2.DOWN * half_size).rotated(float(pose.angle))
-		_expect((left_port - Vector2(test_case.head) * half_size).length() < 0.001 or
-			(left_port - Vector2(test_case.tail) * half_size).length() < 0.001,
-			"one rotated curve port meets the corresponding neighbor's cell edge")
-		_expect((bottom_port - Vector2(test_case.head) * half_size).length() < 0.001 or
-			(bottom_port - Vector2(test_case.tail) * half_size).length() < 0.001,
-			"the other rotated curve port meets the remaining neighbor's cell edge")
-		_expect(pose.scale == Vector2.ONE * Art.SEGMENT_ART_SCALE,
-			"corner texture keeps the uniform segment scale")
-
-	var straight: Array[Dictionary] = [
-		{"cell": Vector2i(15, 12), "heading": Vector2i.RIGHT},
-		{"cell": Vector2i(12, 12), "heading": Vector2i.RIGHT},
-		{"cell": Vector2i(9, 12), "heading": Vector2i.RIGHT},
-	]
-	var straight_pose: Dictionary = Art.segment_pose(1, straight, 0.37)
-	_expect(straight_pose.part == "body" and is_equal_approx(float(straight_pose.angle), 0.37),
-		"straight body art retains its interpolated direction")
-	var head_pose: Dictionary = Art.segment_pose(0, straight, 0.37)
-	var tail_pose: Dictionary = Art.segment_pose(2, straight, 0.37)
-	_expect(head_pose.part == "head" and is_equal_approx(float(head_pose.angle), 0.37),
-		"head art faces along the interpolated forward direction")
-	_expect(tail_pose.part == "tail" and is_equal_approx(float(tail_pose.angle), wrapf(0.37 + PI, -PI, PI)),
-		"tail tip faces away from its headward neighbor")
-
-
-func test_body_texture_ports_repeat_across_worlds() -> void:
-	for world in Catalog.BACKGROUND_IDS:
-		var body: Image = ComicAssets.boss_texture("machine_worm", world, "body").get_image()
-		_expect(body.get_pixel(0, 96).a > 0.5 and body.get_pixel(191, 96).a > 0.5,
-			"%s straight body reaches both opposite connection edges" % world)
-		_expect(ComicAssets.display_size("machine_worm", "body") == Vector2.ONE * Art.PIPE_WIDTH,
-			"%s tube keeps the authored display scale when tiled" % world)
-
-
-func test_body_pipe_follows_grid_path_with_tiled_body_art() -> void:
+func test_spine_follows_straight_and_bent_trails() -> void:
 	var view = View.new()
-	var state: Dictionary = fixture()
+	var state := fixture()
 	view.present(state, "classic")
 	var pipe: Line2D = view.get_node("MachineWormPipe")
-	var rendered: Array[Dictionary] = actors(view)
-	_expect(pipe.visible, "the connected body pipe is active for a valid worm path")
-	_expect(pipe.texture == ComicAssets.boss_texture("machine_worm", "classic", "body"),
-		"the existing world-specific straight body art is tiled along the pipe")
-	_expect(pipe.texture_mode == Line2D.LINE_TEXTURE_TILE and
-		pipe.joint_mode == Line2D.LINE_JOINT_ROUND and pipe.width == Art.PIPE_WIDTH,
-		"the pipe tiles at the authored scale and rounds each grid turn")
-	_expect(pipe.points.size() == state.head_path.size(),
-		"the pipe has one point for each cell on the grid route")
-	_expect(pipe.points.size() == rendered.size() * 3 - 2,
-		"the pipe keeps the existing three-cell spacing between segment anchors")
-	view.free()
-
-
-func test_turning_body_tracks_interpolated_neighbors() -> void:
+	var points := pipe.points
+	_expect(pipe.visible and pipe.texture == null and points.size() > 3, "continuous untextured spine is visible")
+	var regions := actors(view)
+	_expect(points[0].is_equal_approx(regions[0].actor_center)
+		and points[-1].is_equal_approx(regions[-1].actor_center), "spine reaches head and tail")
+	var has_turn := false
+	for i in range(1, points.size() - 1):
+		if absf((points[i] - points[i - 1]).cross(points[i + 1] - points[i])) > 0.01:
+			has_turn = true
+	_expect(has_turn, "bent path has a curved transition")
 	var path: Array[Vector2i] = []
-	var head := Vector2i(25, 8)
-	for index in range(20):
-		path.append(head - Vector2i.RIGHT * index)
-	var state: Dictionary = _state_for_path(path)
-	var view = View.new()
+	for x in range(22, 2, -1):
+		path.append(Vector2i(x, 8))
+	for i in range(7):
+		state.segments[i].cell = path[i * 3]
+		state.segments[i].heading = Vector2i.RIGHT
+	state.head_path = path
+	view.clear()
 	view.present(state, "classic")
-	var directions: Array[Vector2i] = [Vector2i.DOWN, Vector2i.DOWN, Vector2i.DOWN,
-		Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.RIGHT,
-		Vector2i.UP, Vector2i.UP, Vector2i.UP, Vector2i.UP, Vector2i.UP, Vector2i.UP,
-		Vector2i.LEFT, Vector2i.LEFT, Vector2i.LEFT, Vector2i.LEFT, Vector2i.LEFT, Vector2i.LEFT]
-	var curves_seen: int = 0
-	for direction in directions:
-		path.push_front(path[0] + direction)
-		path.pop_back()
-		state = _state_for_path(path)
-		view.present(state, "classic")
-		var previous: Array[Dictionary] = actors(view)
-		var previous_centers: Array[Vector2] = []
-		for region in previous:
-			previous_centers.append(region.get("visual_center", region.actor_center))
-		var segments: Array[Dictionary] = []
-		for region in previous:
-			segments.append(region.segment)
-		var poses: Array[Dictionary] = []
-		for index in range(segments.size()):
-			var fallback: float = float(previous[index].get("visual_angle", previous[index].actor_angle))
-			var pose: Dictionary = Art.segment_pose(index, segments, fallback)
-			poses.append(pose)
-			if pose.part == "curve": curves_seen += 1
-		for frame in range(8):
-			view._process(float(state["move_seconds"]) / 8.0)
-			var current: Array[Dictionary] = actors(view)
-			var centers: Array[Vector2] = []
-			for region in current:
-				centers.append(region.get("visual_center", region.actor_center))
-			for index in range(centers.size()):
-				_expect(previous_centers[index].distance_to(centers[index]) <=
-					Layout.CELL_SIZE / 8.0 + 0.002, "segment %d glides through a turn without a positional jump" % index)
-				var current_pose: Dictionary = Art.segment_pose(index, segments,
-					float(current[index].get("visual_angle", current[index].actor_angle)))
-				_expect(current_pose.part == poses[index].part,
-					"segment %d keeps its chosen art role during the interpolated step" % index)
-				if current_pose.part == "curve":
-					_expect(is_equal_approx(float(current_pose.angle), float(poses[index].angle)),
-						"segment %d keeps its corner orientation during interpolation" % index)
-			previous_centers = centers
-	_expect(curves_seen > 0, "the multi-direction worm path exercises runtime curve roles")
+	_expect(pipe.visible and pipe.points.size() > 3, "straight path remains continuous")
+	for point in pipe.points:
+		_expect(is_equal_approx(point.y, pipe.points[0].y), "straight trail has no sideways drift")
 	view.free()
 
 
-func _state_for_path(path: Array[Vector2i]) -> Dictionary:
-	var state: Dictionary = fixture()
-	var segments: Array[Dictionary] = []
-	for index in range(7):
-		var path_index: int = index * 3
-		var direction: Vector2i = path[path_index] - path[path_index + 1]
-		segments.append({"cell": path[path_index], "heading": direction})
-	state["segments"] = segments
-	state["head_path"] = path.duplicate()
-	state["cell"] = segments[0].cell
-	state["move_seconds"] = 0.24
-	return state
+func test_spine_keeps_body_positions_when_a_turn_commits() -> void:
+	var state := fixture()
+	var pipe := Line2D.new()
+	var appearance := Catalog.appearance("machine_worm", "classic")
+	Art.update_pipe(pipe, state, appearance, Art.geometry(state))
+	var before := pipe.points
+	state.previous_segments = state.segments.duplicate(true)
+	state.head_path.push_front(Vector2i(17, 2))
+	state.head_path.pop_back()
+	for i in range(state.segments.size()):
+		state.segments[i].cell = state.head_path[i * 3]
+	var regions := Art.geometry(state)
+	regions[0]["visual_progress"] = 0.0
+	Art.update_pipe(pipe, state, appearance, regions)
+	var after := pipe.points
+	_expect(after.size() == before.size() and after[0].is_equal_approx(before[0])
+		and after[-1].is_equal_approx(before[-1]), "commit keeps both visible endpoints")
+	for i in range(16, before.size() - 16):
+		_expect(before[i].is_equal_approx(after[i]), "commit keeps the interior trail in place")
+	regions[0]["visual_progress"] = 0.5
+	Art.update_pipe(pipe, state, appearance, regions)
+	_expect(pipe.points[0].distance_to(before[0]) > 0.0
+		and pipe.points[0].distance_to(before[0]) < Layout.CELL_SIZE, "head advances within the step")
+	pipe.free()
 
 
 func test_each_segment_retains_its_nine_cell_geometry() -> void:
@@ -254,12 +160,6 @@ func test_each_segment_retains_its_nine_cell_geometry() -> void:
 		for cell in region.body_cells: union[cell] = true
 	_expect(union.size() == state.body_cells_union.size(), "rendered union equals model footprint")
 	view.free()
-
-
-func test_art_hull_scales_to_the_exact_raster_footprint() -> void:
-	var visual_size: float = ComicAssets.display_size("machine_worm", "body").x
-	_expect(is_equal_approx(visual_size, Layout.CELL_SIZE * 3.0),
-		"The original comic plate keeps its authored 126px display size and 3x3 footprint.")
 
 
 func test_bent_body_does_not_fill_empty_bounding_box_cells() -> void:

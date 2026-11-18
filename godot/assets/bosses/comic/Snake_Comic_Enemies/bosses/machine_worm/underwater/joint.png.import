@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cywi7yh6f8ruc"
-path="res://.godot/imported/curve.png-b221f9d2b4db9f2160d0796ebe22aca0.ctex"
+uid="uid://cxetpao8xli3o"
+path="res://.godot/imported/joint.png-01b2bdabb3ce4142c312ac5eedaf9c06.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bosses/comic/Snake_Comic_Enemies/bosses/machine_worm/retro_pixel/curve.png"
-dest_files=["res://.godot/imported/curve.png-b221f9d2b4db9f2160d0796ebe22aca0.ctex"]
+source_file="res://assets/bosses/comic/Snake_Comic_Enemies/bosses/machine_worm/underwater/joint.png"
+dest_files=["res://.godot/imported/joint.png-01b2bdabb3ce4142c312ac5eedaf9c06.ctex"]
 
 [params]
 
