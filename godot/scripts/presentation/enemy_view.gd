@@ -140,7 +140,8 @@ func _ensure_machine_worm_pipe() -> void:
 	_machine_worm_pipe = Line2D.new()
 	_machine_worm_pipe.name = "MachineWormPipe"
 	_machine_worm_pipe.width = BossArt.PIPE_WIDTH
-	_machine_worm_pipe.texture_mode = Line2D.LINE_TEXTURE_TILE
+	_machine_worm_pipe.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	_machine_worm_pipe.end_cap_mode = Line2D.LINE_CAP_ROUND
 	_machine_worm_pipe.joint_mode = Line2D.LINE_JOINT_ROUND
 	_machine_worm_pipe.antialiased = true
 	_machine_worm_pipe.show_behind_parent = true
@@ -373,7 +374,6 @@ func _process(delta: float) -> void:
 	delta *= animation_speed
 	_animations.advance(delta)
 	_motion.advance(delta)
-	_update_machine_worm_pipe()
 	for index in range(_thaw_events.size() - 1, -1, -1):
 		_thaw_events[index].age += delta
 		if float(_thaw_events[index].age) >= 0.6: _thaw_events.remove_at(index)
@@ -392,6 +392,7 @@ func _process(delta: float) -> void:
 		if float(_boss_finish.age) >= float(_boss_finish.duration):
 			clear()
 			return
+	_update_machine_worm_pipe()
 	queue_redraw()
 
 
@@ -404,6 +405,8 @@ func geometry_snapshot() -> Array[Dictionary]:
 		if pose.is_empty():
 			continue
 		region["visual_center"] = pose.center
+		if bool(region.get("boss_segment", false)):
+			region["visual_progress"] = pose.progress
 		region["visual_rect"] = pose.rect
 		region["visual_angle"] = pose.angle
 	return regions
@@ -803,7 +806,8 @@ func _draw() -> void:
 		var regions: Array[Dictionary] = geometry_snapshot()
 		BossArt.draw_boss(self, boss, _appearance,
 			float(boss.get("time", seconds)) if boss.has("ability_speed") else seconds,
-			regions, _boss_phase_age, _rhythm_strength)
+			regions, _boss_phase_age, _rhythm_strength,
+			_machine_worm_pipe.points if is_instance_valid(_machine_worm_pipe) and _machine_worm_pipe.visible else PackedVector2Array())
 		_draw_boss_ability_status(regions, boss)
 		return
 	var pulse: float = 0.5 + 0.5 * sin(seconds * 7.0)

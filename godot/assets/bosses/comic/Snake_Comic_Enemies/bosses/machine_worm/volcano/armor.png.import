@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b5eilf483ul28"
-path="res://.godot/imported/body.png-21227ab5970dfe45f44a8280db4a9996.ctex"
+uid="uid://hgeqxwpau5hw"
+path="res://.godot/imported/armor.png-11cd63ad615c7cd7c6c416ee31bed5ef.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bosses/comic/Snake_Comic_Enemies/bosses/machine_worm/retro_pixel/body.png"
-dest_files=["res://.godot/imported/body.png-21227ab5970dfe45f44a8280db4a9996.ctex"]
+source_file="res://assets/bosses/comic/Snake_Comic_Enemies/bosses/machine_worm/volcano/armor.png"
+dest_files=["res://.godot/imported/armor.png-11cd63ad615c7cd7c6c416ee31bed5ef.ctex"]
 
 [params]
 
