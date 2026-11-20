@@ -75,6 +75,8 @@ var _round_hud_abilities: Dictionary = {}
 var _color_preview_dirty: bool = false
 var _color_refresh_queued: bool = false
 var preferences_error: String = ""
+const AutoAbilities = preload("res://scripts/roguelike/auto_abilities.gd")
+var _auto_elapsed: float = 0.0
 var keybind_message: String = ""
 var screen: String = "main"
 var difficulty: String = "normal"
@@ -311,6 +313,7 @@ func context(include_details: bool = true) -> Dictionary:
 		"preferences_error": preferences_error,
 		"ability_keys": preferences.ability_keys.duplicate(),
 		"keybind_message": keybind_message,
+		"auto_abilities": preferences.auto_abilities.duplicate(),
 		"mode": mode,
 		"selected_mode": selected_mode,
 		"checkpoint_round": int(_checkpoint_preview.get("next_round",0)),
@@ -393,6 +396,7 @@ func _open_screen(next: String, preserve_motion: bool = false) -> void:
 	if next not in ["playing", "pause", "sandbox_menu", "audio"]:
 		_cancel_apple_flight()
 	screen = next
+	if next == "playing" and not preserve_motion: _auto_elapsed = 0.0
 	if not preserve_motion:
 		elapsed = 0.0
 	_ignore_frame_time = true
@@ -771,6 +775,12 @@ func activate(action: String) -> void:
 					var saved: bool = preferences.save_ability_key(parts[1], int(parts[2]))
 					keybind_message = "Taste gespeichert." if saved else preferences.error_message
 					_refresh_ui()
+			elif action.begins_with("auto_toggle:"):
+				var id: String = action.trim_prefix("auto_toggle:")
+				if id in AbilityCatalog.AUTO_IDS:
+					var persisted: bool = preferences.toggle_auto(id)
+					keybind_message = "" if persisted else preferences.error_message
+					_refresh_ui()
 			elif action == "bind_reset":
 				var reset_saved: bool = preferences.reset_ability_keys()
 				keybind_message = "Standardbelegung wiederhergestellt." if reset_saved else preferences.error_message
@@ -839,7 +849,7 @@ func _save_score() -> void:
 func _on_direction(direction: Vector2i) -> void:
 	if screen == "playing" and not movement_history.rewinding:
 		if _uses_round_gameplay():
-			control_effects.request_turn(rules, direction)
+			if control_effects.request_turn(rules, direction): _auto_elapsed = 0.0
 		else:
 			rules.request_turn(direction)
 
@@ -861,21 +871,25 @@ func _on_burrow() -> void:
 
 
 func _on_ability(requested: StringName) -> void:
+	_activate_ability(String(requested))
+
+
+func _activate_ability(id: String, automatic: bool = false) -> bool:
 	if not _uses_round_gameplay() or screen != "playing" or rules.phase != RulesScript.Phase.RUNNING or round_manager.state != RoundManagerScript.State.RUNNING or movement_history.rewinding:
-		return
-	var id: String = String(requested)
-	if not power_up_manager.can_activate_ability(id): return
+		return false
+	if not power_up_manager.can_activate_ability(id): return false
 	var config: Dictionary = power_up_manager.ability_config(id)
 	var path: Array[Dictionary] = []
 	var spawn: Array[Vector2i] = []
 	if id == PowerUpManager.REWIND:
 		movement_history.record(rules, burrow)
-		path = movement_history.plan(int(config.distance), rules.snake.cells.size(), _rewind_pose_is_safe)
-		if path.is_empty(): return
+		var safe: Callable = _auto_rewind_pose_is_safe if automatic else _rewind_pose_is_safe
+		path = movement_history.plan(int(config.distance), rules.snake.cells.size(), safe)
+		if path.is_empty(): return false
 	elif id == PowerUpManager.DOUBLE:
 		spawn = ghost_snake.find_spawn(rules, enemy_director.danger_cells())
-		if spawn.is_empty(): return
-	if not power_up_manager.activate_ability(id): return
+		if spawn.is_empty(): return false
+	if not power_up_manager.activate_ability(id, automatic): return false
 	match id:
 		PowerUpManager.FROST:
 			enemy_director.apply_frost(rules.snake.head, float(config.radius), float(config.duration))
@@ -904,6 +918,7 @@ func _on_ability(requested: StringName) -> void:
 	_present_power_ups()
 	_present_enemies()
 	_update_round_hud()
+	return true
 
 func _on_pause() -> void:
 	if sandbox.active and screen == "sandbox_menu":
@@ -1030,6 +1045,8 @@ func _advance_roguelike(seconds: float) -> void:
 	_resolve_predator_contact()
 	if enemy_director.hits_snake(rules.enemy_contact_cells()):
 		if _fail_from_enemy(): return
+	else:
+		_update_auto_abilities(seconds)
 	_apply_enemy_pickups()
 	_try_claim_magnet_food()
 	while consumed < simulation:
@@ -1098,7 +1115,9 @@ func _advance_roguelike(seconds: float) -> void:
 				"self_protection": power_up_manager.can_absorb("self"),
 				"revival_protection": power_up_manager.phoenix_protected(),
 				"wall_protection": power_up_manager.phoenix_protected(),
-				"underground": burrow.active, "safe_collision_movement": _sandbox_immortal()})
+				"underground": burrow.active, "safe_collision_movement": _sandbox_immortal(),
+				"before_lethal": _try_auto_rewind})
+			if bool(step_result.get("rewind_started", false)): return
 			var emerged: bool = false
 			var blocked_step: bool = bool(step_result.get("self_blocked", false)) or bool(step_result.get("wall_blocked", false))
 			if bool(step_result.get("safe_repositioned", false)):
@@ -1199,6 +1218,56 @@ func _advance_power_up_time(seconds: float) -> bool:
 		if not movement_history.rewinding: movement_history.record(rules, burrow)
 	_advance_rewind(seconds)
 	return emerged
+
+
+func _auto_ready(id: String) -> bool:
+	return preferences.auto_enabled(id) and power_up_manager.can_activate_ability(id)
+
+
+func _try_auto_rewind() -> bool:
+	return not power_up_manager.auto_rewind_used and not _sandbox_immortal() and not power_up_manager.phoenix_protected() \
+		and _auto_ready(PowerUpManager.REWIND) and _activate_ability(PowerUpManager.REWIND, true)
+
+
+func _auto_rewind_pose_is_safe(pose: Dictionary) -> bool:
+	if not _rewind_pose_is_safe(pose): return false
+	var next: Vector2i = pose.cells[0] + pose.direction
+	if not rules.board.contains(next):
+		if not _unstoppable() and not power_up_manager.portal_available(): return false
+		next = Vector2i(posmod(next.x, rules.board.columns), posmod(next.y, rules.board.rows))
+	var body: Array = pose.cells
+	var grows: bool = rules.pending_growth_count() > 0 or (next == rules.food and not rules.food_in_flight) or rules.extra_at(next) >= 0
+	var index: int = body.find(next)
+	if index >= 0 and (grows or index != body.size() - 1): return false
+	var contact: Array[Vector2i] = [next]
+	return not enemy_director.hits_snake(contact)
+
+
+func _update_auto_abilities(seconds: float) -> void:
+	if movement_history.rewinding or rules.phase != RulesScript.Phase.RUNNING: return
+	_auto_elapsed -= seconds
+	if _auto_elapsed > 0.0: return
+	var step := movement_step_seconds()
+	_auto_elapsed = clampf(step * 0.75, 0.04, 0.12)
+	if not _unstoppable() and not _sandbox_immortal() and not (sandbox.active and sandbox.enemies_paused):
+		var available: Dictionary = {}
+		for id in [PowerUpManager.FROST, PowerUpManager.SHOCK, PowerUpManager.SLOW, PowerUpManager.PREDATOR]:
+			if _auto_ready(id): available[id] = power_up_manager.ability_config(id)
+		if not available.is_empty():
+			var first_step := maxf(0.0, step - elapsed) + web_remaining
+			var path := AutoAbilities.player_path(rules, step, first_step, control_effects.forecast_turn_delays(),
+				burrow.active, power_up_manager.portal_available())
+			var decision: String = AutoAbilities.choose(enemy_director.snapshot(true), path, rules.snake.head,
+				available, burrow.active, power_up_manager.ability_effect_remaining(PowerUpManager.PREDATOR),
+				power_up_manager.ability_active(PowerUpManager.SLOW))
+			if not decision.is_empty() and _activate_ability(decision, true): return
+	if _auto_ready(PowerUpManager.DOUBLE) and not ghost_snake.active:
+		var has_food: bool = rules.board.contains(rules.food) and not rules.food_in_flight
+		for apple in rules.extra_food:
+			if not bool(apple.get("claimed", false)): has_food = true
+		var duration: float = float(power_up_manager.ability_config(PowerUpManager.DOUBLE).duration)
+		if has_food and (round_manager.remaining_seconds >= duration * 0.5 or (sandbox.active and (sandbox.timer_paused or sandbox.timer_disabled))):
+			_activate_ability(PowerUpManager.DOUBLE, true)
 
 
 func _rewind_pose_is_safe(pose: Dictionary) -> bool:
@@ -1513,6 +1582,7 @@ func _fail_from_enemy(ignore_shield: bool = false) -> bool:
 	if screen != "playing" or not _uses_round_gameplay():
 		return false
 	if _sandbox_immortal() or movement_history.rewinding or power_up_manager.phoenix_protected(): return false
+	if _try_auto_rewind(): return true
 	var shield_hit: Dictionary = {"blocked": false} if ignore_shield else power_up_manager.absorb_collision("enemy")
 	if bool(shield_hit.get("blocked", false)):
 		if bool(shield_hit.get("consumed", false)): board_view.play_shield_effect("hit")
@@ -1959,6 +2029,7 @@ func _hold_sprint(pressed: bool) -> void:
 	extended.hold(pressed)
 	if not was_sprinting and extended.sprinting(): _sfx("sprint")
 	if old_interval > 0: elapsed *= movement_step_seconds() / old_interval
+	if was_sprinting != extended.sprinting(): _auto_elapsed = 0.0
 
 
 func _sfx(id: String) -> void:

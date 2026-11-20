@@ -15,7 +15,7 @@ var _paths: Array[String] = []
 
 func run(tree: SceneTree) -> Dictionary:
 	_tree = tree
-	for method in ["test_only_owned_digits_and_shift_activate", "test_menu_pause_echo_and_reserved_seven",
+	for method in ["test_timed_forecast", "test_auto_abilities", "test_auto_rewind_before_wall", "test_auto_rewind_before_shield", "test_only_owned_digits_and_shift_activate", "test_menu_pause_echo_and_reserved_seven",
 		"test_frost_all_levels_and_exact_expiry", "test_frost_keeps_body_lethal_and_projectiles_live",
 		"test_slow_half_enemy_clock_normal_player_and_round", "test_slow_duration_cooldown_and_pause",
 		"test_frost_slow_combination_does_not_stack_twice", "test_shock_is_immediate_and_preserves_active_fields",
@@ -68,6 +68,7 @@ func _app(number: int = 17):
 	if app.screen == "boss_intro": app.activate("skip_boss_intro")
 	app.enemy_director.clear()
 	_pose(app)
+	for id in Manager.Abilities.AUTO_IDS: app.preferences.auto_abilities[id] = false
 	return app
 
 
@@ -135,6 +136,107 @@ func _key(app, key: int, echo: bool = false) -> void:
 	event.pressed = true
 	event.echo = echo
 	app.router._unhandled_key_input(event)
+
+
+func test_timed_forecast() -> void:
+	var app = await _app()
+	var forecast = app.AutoAbilities
+	var ready := {Manager.SLOW: {"duration": 3.0}}
+	var normal: Array[Dictionary] = forecast.player_path(app.rules, 0.12, 0.12, [], false, false)
+	var sprint: Array[Dictionary] = forecast.player_path(app.rules, 0.08, 0.08, [], false, false)
+	var target := Vector2i(22, 10)
+	var boss := {"enemy_id": "machine_worm", "cell": Vector2i(30, 4),
+		"effect_cells": [{"kind": "boss_laser", "phase": "warning", "cell": target, "remaining": 0.9, "duration": 0.3}]}
+	var state := {"actors": [boss]}
+	_expect(forecast.choose(state, normal, app.rules.snake.head, ready, false, 0.0, false).is_empty(), "normal movement cannot reach warned cell within horizon")
+	_expect(forecast.choose(state, sprint, app.rules.snake.head, ready, false, 0.0, false) == Manager.SLOW, "sprint reaches laser at about one second")
+	_expect(forecast.choose(state, sprint, app.rules.snake.head, ready, false, 0.0, true).is_empty(), "active slow is not duplicated")
+	var frost_ready := {Manager.FROST: {"radius": 8.0, "duration": 4.0}}
+	var enemy := {"enemy_id": "beetle", "cell": Vector2i(17, 10), "next_cell": Vector2i(16, 10),
+		"body_lethal": true, "body_cells": [Vector2i(17, 10)], "next_body_cells": [Vector2i(16, 10)],
+		"body_phase_left": 0.65, "forecast_step_seconds": 0.22}
+	var enemy_state := {"actors": [enemy]}
+	_expect(forecast.choose(enemy_state, normal, app.rules.snake.head, frost_ready, false, 0.0, false) == Manager.FROST,
+		"an approaching enemy triggers frost over half a second early")
+	enemy.ability_frozen = true
+	_expect(forecast.choose(enemy_state, normal, app.rules.snake.head, frost_ready, false, 0.0, false).is_empty(),
+		"an already frozen opponent does not consume another charge")
+	app.rules.request_turn(Vector2i.UP)
+	var turning: Array[Dictionary] = forecast.player_path(app.rules, 0.08, 0.08, [], false, false)
+	_expect(forecast.choose(state, turning, app.rules.snake.head, ready, false, 0.0, false).is_empty(), "queued turn removes obsolete laser prediction")
+	boss.effect_cells = []
+	boss.projectiles = [{"cell": Vector2i(6, 10), "direction": Vector2i.RIGHT, "duration": 0.08, "remaining": 0.08}]
+	# A fast shot from behind catches a slower snake after several grid moves.
+	var slow_path: Array[Dictionary] = forecast.player_path(app.rules, 0.21, 0.21, [2.0], false, false)
+	_expect(forecast.choose(state, slow_path, app.rules.snake.head, ready, false, 0.0, false) == Manager.SLOW, "projectile is predicted beyond the next two cells")
+	await _dispose(app)
+
+
+func test_auto_abilities() -> void:
+	for id: String in [Manager.FROST, Manager.SHOCK, Manager.SLOW, Manager.PREDATOR, Manager.DOUBLE]:
+		var app = await _app()
+		_grant(app, id, 1)
+		if id in [Manager.FROST, Manager.SHOCK, Manager.PREDATOR]:
+			var actor = _hunter(app, Vector2i(13, 10))
+			actor.next_cell = Vector2i(12, 10)
+			actor.phase_left = 0.12
+		elif id == Manager.SLOW:
+			var actor = _hunter(app, Vector2i(17, 16), Vector2i(10, 8))
+			actor.projectiles[0].direction = Vector2i.DOWN
+		app.advance(0.01)
+		_expect(not app.power_up_manager.ability_active(id), "%s stays off" % id)
+		_expect(app.preferences.toggle_auto(id), "%s setting saves" % id)
+		var reloaded = app.preferences.get_script().new()
+		reloaded.load_preferences(app.preferences_path)
+		_expect(reloaded.auto_enabled(id), "%s persists" % id)
+		app._auto_elapsed = 0.0
+		app.advance(0.01)
+		_expect(app.power_up_manager.ability_active(id), "%s activates automatically" % id)
+		await _dispose(app)
+
+
+func test_auto_rewind_before_wall() -> void:
+	var app = await _app()
+	_pose(app, Vector2i(app.rules.board.columns - 3, 10))
+	_grant(app, Manager.REWIND, 1)
+	_grant(app, Manager.PHOENIX, 1)
+	app.preferences.auto_abilities[Manager.REWIND] = true
+	_move(app, 3)
+	_expect(app.movement_history.rewinding, "wall impact starts a rewind before death")
+	_expect(app.power_up_manager.can_activate_ability(Manager.PHOENIX) == false
+		and int(app.power_up_manager._owned[Manager.PHOENIX].charges) == 1, "Phönix stays unused")
+	app.advance(0.21)
+	_expect(not app.movement_history.rewinding and app.screen == "playing", "rewind completes")
+	_expect(not app.power_up_manager.can_activate_ability(Manager.REWIND), "single round charge prevents a loop")
+	var manager = app.power_up_manager
+	manager._owned[Manager.REWIND].charges = 1
+	_expect(not manager.activate_ability(Manager.REWIND, true), "even a refilled charge cannot auto-rewind twice")
+	_expect(manager.activate_ability(Manager.REWIND), "the same charge can still be used manually")
+	manager.on_round_ended(app.round_manager.round_number)
+	manager.open_shop(app.round_manager.round_number, app.round_manager.wallet)
+	var saved_state: Dictionary = JSON.parse_string(JSON.stringify(manager.checkpoint_state()))
+	var restored := Manager.new()
+	restored.register_run_power_ups()
+	_expect(restored.restore_checkpoint(saved_state, Manager.Wallet.new()) and restored.auto_rewind_used,
+		"checkpoint round-trip preserves spent auto rescue marker")
+	restored.close_shop(restored._session_id)
+	restored.on_round_started(app.round_manager.round_number + 1)
+	_expect(not restored.auto_rewind_used, "a new round resets the auto limit")
+
+	await _dispose(app)
+
+
+func test_auto_rewind_before_shield() -> void:
+	var app = await _app()
+	_grant(app, Manager.REWIND, 1)
+	_grant(app, Manager.SHIELD, 1)
+	app.preferences.auto_abilities[Manager.REWIND] = true
+	_move(app, 3)
+	_mine(app, app.rules.snake.head)
+	app.advance(0.01)
+	_expect(app.movement_history.rewinding, "enemy contact starts an automatic rewind")
+	_expect(app.power_up_manager.can_absorb("enemy"), "enemy impact leaves shield available")
+	await _dispose(app)
 
 
 func test_only_owned_digits_and_shift_activate() -> void:

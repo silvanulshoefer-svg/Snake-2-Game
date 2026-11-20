@@ -166,22 +166,26 @@ func begin_boss_fight(rules) -> bool:
 	_configure_actor(enemy)
 	return enemy.begin_fight(rules)
 
-func _other_cells(actor, danger_only: bool = false) -> Array[Vector2i]:
+func _other_cells(actor, danger_only: bool = false, occupancy: Dictionary = {}) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	var seen: Dictionary = {}
 	for other in actors:
 		if other == actor:
 			continue
-		var cells: Array[Vector2i] = other.danger_cells() if danger_only else other.reserved_cells()
+		var cells: Array[Vector2i]
+		if occupancy.has(other):
+			cells = occupancy[other][1 if danger_only else 0]
+		else:
+			cells = other.danger_cells() if danger_only else other.reserved_cells()
 		for spot in cells:
 			if not seen.has(spot):
 				seen[spot] = true
 				result.append(spot)
 	return result
 
-func _set_other_occupancy(actor) -> void:
-	actor.external_reserved = _other_cells(actor)
-	actor.external_danger = _other_cells(actor, true)
+func _set_other_occupancy(actor, occupancy: Dictionary = {}) -> void:
+	actor.external_reserved = _other_cells(actor, false, occupancy)
+	actor.external_danger = _other_cells(actor, true, occupancy)
 	for field: Dictionary in _detached_fields:
 		if not actor.external_reserved.has(field["cell"]): actor.external_reserved.append(field["cell"])
 		if not actor.external_danger.has(field["cell"]): actor.external_danger.append(field["cell"])
@@ -218,11 +222,18 @@ func advance_time(delta: float, rules, round_elapsed_seconds: float = -1.0,
 		result["lethal"] = true
 		if not protected_contact: return result
 	_advancing = true
+	# Cache only for the ordinary tick. Contact abilities can change several
+	# actors during one tick, so those paths keep their live queries.
+	var cache_occupancy := actors.size() > 2 and not predator_active and not black_hole and not unstoppable_active
+	var occupancy: Dictionary = {}
+	if cache_occupancy:
+		for actor in actors:
+			occupancy[actor] = [actor.reserved_cells(), actor.danger_cells()]
 	for actor in actors:
 		if _galactic_respawns.has(actor.get_instance_id()):
 			continue
 		rules.enemy_lure = _lure_for(actor.cell)
-		_set_other_occupancy(actor)
+		_set_other_occupancy(actor, occupancy)
 		_configure_actor(actor)
 		if actor.has_method("set_round_elapsed_seconds"):
 			var slice_start: float = round_elapsed_seconds - delta if round_elapsed_seconds >= 0.0 else _round_elapsed
@@ -243,6 +254,9 @@ func advance_time(delta: float, rules, round_elapsed_seconds: float = -1.0,
 				protected_contact, delta) if is_boss else actor.advance_ability_time(delta * actor_factor, delta * independent_factor, rules)
 		else:
 			events = actor.advance_time(delta, rules, true) if protected_contact and is_boss else actor.advance_time(delta, rules)
+		if cache_occupancy:
+			# Later actors must see the earlier actor's committed move.
+			occupancy[actor] = [actor.reserved_cells(), actor.danger_cells()]
 		_projectile_times[actor.get_instance_id()] = float(_projectile_times.get(actor.get_instance_id(), 0.0)) + delta * independent_factor
 		if predator_active:
 			result["defeated"].append_array(resolve_predator_contact(rules.enemy_contact_cells()))
@@ -495,7 +509,7 @@ func reserved_cells() -> Array[Vector2i]:
 			result.append(field["cell"])
 	return result
 
-func snapshot() -> Dictionary:
+func snapshot(for_forecast: bool = false) -> Dictionary:
 	var snapshots: Array[Dictionary] = []
 	for actor in actors:
 		var state: Dictionary = actor.snapshot()
@@ -504,15 +518,21 @@ func snapshot() -> Dictionary:
 		state["pull_target"] = pull_target
 		state["projectile_time"] = float(_projectile_times.get(actor.get_instance_id(), actor.time))
 		state["body_phase_left"] = actor.phase_left
+		if for_forecast:
+			var base: float = float(Balance.parameters_for(actor.enemy_id).get("step_seconds", INF))
+			state["forecast_step_seconds"] = float(state.get("move_seconds", actor.movement_seconds(base) if is_finite(base) else INF))
 		for key in ["creatures", "summons"]:
 			for unit: Dictionary in state.get(key, []):
 				unit.merge(ability_status.flags(actor, false, int(unit["id"])), true)
-		if snapshots.is_empty():
+		if not for_forecast and snapshots.is_empty():
 			state["effect_cells"] = state.get("effect_cells", []).duplicate(true)
 			state["effect_cells"].append_array(_detached_fields.duplicate(true))
 			for field: Dictionary in _detached_fields:
 				if not state["danger_cells"].has(field["cell"]): state["danger_cells"].append(field["cell"])
 		snapshots.append(state)
+	# The forecast reads per-actor motion and attack data. Detached fields
+	# are already active and cannot be delayed by the forecast abilities.
+	if for_forecast: return {"actors": snapshots}
 	var empty_cells: Array[Vector2i] = []
 	var result: Dictionary = {"enemy_id": "", "phase": "waiting", "cell": Vector2i(-1,-1),
 		"next_cell": Vector2i(-1,-1), "heading": Vector2i.ZERO, "phase_left": 0.0,

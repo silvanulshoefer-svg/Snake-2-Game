@@ -15,6 +15,7 @@ var skin_effects: bool = true
 var music_sync_effects: bool = true
 var game_mode: String = "classic"
 var ability_keys: Dictionary = AbilityCatalog.default_bindings()
+var auto_abilities: Dictionary = {}
 var error_message: String = ""
 var _path: String = DEFAULT_PATH
 var _config: ConfigFile = ConfigFile.new()
@@ -22,6 +23,7 @@ var _may_save: bool = true
 
 
 func load_preferences(path: String = DEFAULT_PATH) -> bool:
+	auto_abilities.clear()
 	_path = path
 	skin_id = "classic"
 	background_id = "classic"
@@ -42,6 +44,9 @@ func load_preferences(path: String = DEFAULT_PATH) -> bool:
 		_may_save = false
 		error_message = "Einstellungsdatei kann nicht gelesen werden (%s). Sie bleibt unverändert." % error_string(result)
 		return false
+	for id in AbilityCatalog.AUTO_IDS:
+		var setting: Variant = _config.get_value("auto_abilities", id, true)
+		if setting is bool: auto_abilities[id] = setting
 	var skin_value: Variant = _config.get_value("appearance", "skin_id", "classic")
 	var background_value: Variant = _config.get_value("appearance", "background_id", "classic")
 	var valid_skin: bool = skin_value is String and Catalog.valid_skin(skin_value)
@@ -174,6 +179,20 @@ func reset_ability_keys() -> bool:
 		return false
 	for id in AbilityCatalog.BINDABLE_IDS:
 		_config.set_value("controls", id, int(ability_keys[id]))
+	return _write_config()
+
+
+func auto_enabled(id: String) -> bool:
+	return id in AbilityCatalog.AUTO_IDS and bool(auto_abilities.get(id, true))
+
+
+func toggle_auto(id: String) -> bool:
+	if id not in AbilityCatalog.AUTO_IDS: return false
+	auto_abilities[id] = not auto_enabled(id)
+	if not _may_save:
+		error_message = "Einstellungen gelten nur für diese Sitzung."
+		return false
+	_config.set_value("auto_abilities", id, auto_abilities[id])
 	return _write_config()
 
 
