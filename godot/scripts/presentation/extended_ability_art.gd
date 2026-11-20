@@ -6,7 +6,12 @@ const GOLD := Color("ffd36b")
 static var _apple_template_vertices := PackedVector2Array()
 static var _apple_template_colors := PackedColorArray()
 
-static func draw(v, state: Dictionary, head: Vector2, path: PackedVector2Array, seconds: float, events: Array[Dictionary], rhythm: Vector2 = Vector2.ZERO) -> void:
+static func sprint_streak(head: Vector2, angle: float, seconds: float, index: int) -> PackedVector2Array:
+	var start := head + Vector2(-38 - index * 7, sin(seconds * 14 + index) * 24).rotated(angle)
+	return PackedVector2Array([start, start + Vector2(18, 0).rotated(angle)])
+
+
+static func draw(v, state: Dictionary, head: Vector2, path: PackedVector2Array, seconds: float, events: Array[Dictionary], rhythm: Vector2 = Vector2.ZERO, heading_angle: float = 0.0) -> void:
 	if state.is_empty(): return
 	var accent: float = clampf(rhythm.x * 0.72 + rhythm.y * 0.28, 0.0, 1.0)
 	var flames: Array = state.get("flames", [])
@@ -24,8 +29,9 @@ static func draw(v, state: Dictionary, head: Vector2, path: PackedVector2Array, 
 		else: flame_vertices.append_array(_ribbon(path))
 		for index in range(flame_vertices.size()): flame_colors.append(Color(CYAN, 0.23))
 		for index in range(5):
-			var at: Vector2 = head + Vector2(-38 - index * 7, sin(seconds * 14 + index) * 24)
-			if Layout.BOARD_RECT.has_point(at): v.draw_line(at, at + Vector2(18, 0), Color(CYAN, 0.6), 1.5, true)
+			var segment := sprint_streak(head, heading_angle, seconds, index)
+			if Layout.BOARD_RECT.has_point(segment[0]):
+				v.draw_line(segment[0], segment[1], Color(CYAN, 0.6), 1.5, true)
 	# The same three flame tips sway together. Calculate their trigonometry
 	# and tint once, preserving the original triangles and per-flame fading.
 	var tips: Array[Vector2] = []

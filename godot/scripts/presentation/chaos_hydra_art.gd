@@ -12,8 +12,8 @@ const HOT := Color("ff735f")
 const TURN_SECONDS := 0.16
 const FINISH_SECONDS := 1.2
 const CORE_REFERENCE_CELLS: float = 4.0
-const HEAD_ART_SCALE: float = 1.5
 const HEAD_ART_HALF: float = 29.0
+const HEAD_ART_SCALE: float = 1.5
 
 
 static func part_cells(part: Dictionary, size: Vector2i) -> Array[Vector2i]:
@@ -118,6 +118,10 @@ static func draw_boss(v, state: Dictionary, a: Dictionary, seconds: float,
 	var dissolve: float = clampf(float(state.get("finish_progress", 0.0)), 0.0, 1.0) if finish else 0.0
 	# Heads materialise one after another, then the central silhouette appears.
 	var core_alpha: float = smoothstep(0.40, 0.78, build) * (1.0 - smoothstep(0.58, 1.0, dissolve))
+	if bool(state.get("body_lethal", false)):
+		_ground_danger(v, core_rect, HOT, true)
+		for head in heads:
+			_ground_danger(v, head.body_rect, HOT.lerp(energy, 0.25), false)
 	for head in heads:
 		var id: int = int(head.part_id)
 		var alpha: float = smoothstep(float(id - 1) * 0.14, float(id - 1) * 0.14 + 0.20, build)
@@ -125,7 +129,7 @@ static func draw_boss(v, state: Dictionary, a: Dictionary, seconds: float,
 		if alpha > 0.001: _neck(v, core_center, head.get("visual_center", head.actor_center), id, a, energy, seconds, stage, alpha)
 	if core_alpha > 0.001:
 		v.draw_set_transform(core_center, 0.0, Vector2.ONE * core_scale)
-		_core(v, a, energy, seconds, stage, core_alpha, bool(state.get("body_lethal", false)),
+		_core(v, a, energy, seconds, stage, core_alpha,
 			core_rect.size * (0.5 / core_scale) + Vector2.ONE, core_scale)
 		v.draw_set_transform(Vector2.ZERO)
 	for head in heads:
@@ -134,8 +138,6 @@ static func draw_boss(v, state: Dictionary, a: Dictionary, seconds: float,
 		alpha *= 1.0 - smoothstep(float(id - 1) * 0.19, float(id - 1) * 0.19 + 0.30, dissolve) if finish else 1.0
 		if alpha <= 0.001: continue
 		var head_center: Vector2 = head.get("visual_center", head.actor_center)
-		v.draw_set_transform(head_center, 0.0, Vector2.ONE * HEAD_ART_SCALE)
-		_footprint(v, Vector2.ONE * HEAD_ART_HALF, energy, alpha, bool(state.get("body_lethal", false)))
 		# Uniformly enlarge head details to match the two-cell collision hull.
 		v.draw_set_transform(head_center, float(head.get("visual_angle", head.actor_angle)),
 			Vector2.ONE * HEAD_ART_SCALE)
@@ -170,16 +172,17 @@ static func draw_boss(v, state: Dictionary, a: Dictionary, seconds: float,
 				Color(energy, opacity), 1.5 * core_scale, world != "paper")
 
 
-static func _footprint(v, half: Vector2, energy: Color, alpha: float, lethal: bool) -> void:
-	# A soft solid footprint plus four bright corners makes even the tapered
-	# decorative silhouettes' full rectangular collision area readable.
-	var rect := Rect2(-half + Vector2.ONE, half * 2.0 - Vector2.ONE * 2.0)
-	v.draw_rect(rect, Color(INK, alpha * 0.78))
-	v.draw_rect(rect.grow(-0.5), Color(energy, alpha * (0.5 if lethal else 0.26)), false, 0.8, true)
-	for x in [-1.0, 1.0]:
-		for y in [-1.0, 1.0]:
-			var at: Vector2 = (half - Vector2.ONE * 2.4) * Vector2(x, y)
-			v.draw_polyline(PackedVector2Array([at - Vector2(x * 7.0, 0), at, at - Vector2(0, y * 7.0)]), Color(RIM, alpha * 0.72), 1.2, true)
+static func _ground_danger(v, rect: Rect2, tint: Color, core: bool) -> void:
+	# A translucent floor wash marks the committed collision cells while the
+	# sprites interpolate. Feather into the interior without a hard outline.
+	var inner := rect.grow(-15.0 if core else -9.0)
+	var outer_points := PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)])
+	var inner_points := PackedVector2Array([inner.position, Vector2(inner.end.x, inner.position.y), inner.end, Vector2(inner.position.x, inner.end.y)])
+	v.draw_rect(rect, Color(tint, 0.13 if core else 0.10))
+	for i in range(4):
+		var j := (i + 1) % 4
+		v.draw_polygon(PackedVector2Array([outer_points[i], outer_points[j], inner_points[j], inner_points[i]]),
+			PackedColorArray([Color(tint, 0.28), Color(tint, 0.28), Color(tint, 0.0), Color(tint, 0.0)]))
 
 
 static func _neck(v, from: Vector2, to: Vector2, id: int, a: Dictionary, energy: Color,
@@ -248,9 +251,8 @@ static func neck_leaf_polygon(at: Vector2, normal: Vector2, sign_value: float) -
 	return PackedVector2Array([at,leaf-tangent*4.0,leaf+direction*3.0,leaf+tangent*3.0])
 
 
-static func _core(v, a: Dictionary, energy: Color, time: float, stage: int, alpha: float, lethal: bool,
+static func _core(v, a: Dictionary, energy: Color, time: float, stage: int, alpha: float,
 		half: Vector2 = Vector2(56, 56), scale: float = 1.0) -> void:
-	_footprint(v, half, energy, alpha, lethal)
 	if half.x > 56.0:
 		# Real additional core plates, not a stretched version of its motifs.
 		for side in [-1.0, 1.0]:

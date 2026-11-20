@@ -23,6 +23,7 @@ var buy_button: Button
 var _slot_label: Label
 var _rarity_label: Label
 var _name_label: Label
+var _description_scroll: ScrollContainer
 var _description_label: Label
 var _price_label: Label
 var _price_icon: Control
@@ -47,11 +48,21 @@ func _ready() -> void:
 	_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_name_label.max_lines_visible = 2
-	_description_label = _label("", 14, Design.MUTED)
+	_description_scroll = ScrollContainer.new()
+	_description_scroll.name = "OfferDescriptionScroll"
+	_description_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_description_scroll.focus_mode = Control.FOCUS_ALL
+	add_child(_description_scroll)
+	_description_label = _label("", 14, Design.TEXT)
+	remove_child(_description_label)
+	_description_scroll.add_child(_description_label)
+	_description_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_description_label.clip_text = false
+	_description_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	_description_label.custom_minimum_size.x = 1.0
 	_description_label.name = "OfferDescription"
 	_description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_description_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	_description_label.max_lines_visible = 4
 	_price_label = _label("", 19, Color("ffdb91"), true)
 	_price_label.name = "OfferPrice"
 	_price_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -112,7 +123,11 @@ func update_offer(data: Dictionary, index: int) -> void:
 	_name_label.text = "Kein Angebot" if empty else str(offer.get("name", ""))
 	_name_label.tooltip_text = _name_label.text
 	_name_label.mouse_filter = Control.MOUSE_FILTER_PASS
-	_description_label.text = "Hier ist derzeit nichts verfügbar." if empty else str(offer.get("description", ""))
+	var description := "Hier ist derzeit nichts verfügbar." if empty else str(offer.get("description", ""))
+	if _description_label.text != description:
+		_description_label.text = description
+		_description_scroll.scroll_vertical = 0
+	_description_scroll.focus_mode = Control.FOCUS_NONE if empty else Control.FOCUS_ALL
 	_description_label.tooltip_text = _description_label.text
 	_description_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	_icon.texture = offer.get("icon") as Texture2D
@@ -196,8 +211,8 @@ func _layout() -> void:
 	_name_label.position = Vector2(16, 144)
 	_name_label.size = Vector2(size.x - 32, 52)
 	_name_label.add_theme_font_size_override("font_size", 20 if compact else 23)
-	_description_label.position = Vector2(18, 205)
-	_description_label.size = Vector2(size.x - 36, maxf(26.0, size.y - 297.0))
+	_description_scroll.position = Vector2(18, 205)
+	_description_scroll.size = Vector2(size.x - 36, maxf(26.0, size.y - 297.0))
 	_description_label.add_theme_font_size_override("font_size", 13 if compact else 14)
 	_price_icon.position = Vector2(size.x * 0.5 - 40.0, size.y - 88.0)
 	_price_icon.size = Vector2(22, 22)

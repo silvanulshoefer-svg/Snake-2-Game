@@ -12,11 +12,13 @@ var _burrow: Label
 var _progress: ProgressBar
 var _sprint: Label
 var _phoenix: Label
+var _slot_keys: Array[Label] = []
 var _slot_names: Array[Label] = []
 var _slot_status: Array[Label] = []
 var _slot_rects: Array[Rect2] = []
 var _presented: bool = false
 var _layout_signature: Array = []
+var _card_styles: Dictionary = {}
 var _panel_style: StyleBoxTexture = Comic.stylebox("ui/panels/glass.png")
 
 func _ready() -> void:
@@ -40,8 +42,8 @@ func _ready() -> void:
 	_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_progress.max_value = 1.0
 	_progress.show_percentage = false
-	_progress.add_theme_stylebox_override("background", Comic.stylebox("ui/controls/progress_track.png"))
-	_progress.add_theme_stylebox_override("fill", Comic.stylebox("ui/controls/progress_fill.png"))
+	_progress.add_theme_stylebox_override("background", _thin_bar(Color("21334b")))
+	_progress.add_theme_stylebox_override("fill", _thin_bar(Color("65fff4")))
 	add_child(_progress)
 	_sprint = Label.new()
 	_sprint.name = "SprintStamina"
@@ -62,12 +64,15 @@ func _ready() -> void:
 		title.name = "Ability%dName" % (index + 1)
 		var status_label := Label.new()
 		status_label.name = "Ability%dStatus" % (index + 1)
-		for label in [title, status_label]:
+		var key := Label.new()
+		key.name = "Ability%dKey" % (index + 1)
+		for label in [key, title, status_label]:
 			label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			label.add_theme_font_override("font", Design.font(true))
 			label.add_theme_font_size_override("font_size", 10)
 			label.clip_text = true
 			add_child(label)
+		_slot_keys.append(key)
 		_slot_names.append(title)
 		_slot_status.append(status_label)
 	resized.connect(_layout)
@@ -108,6 +113,7 @@ func present(value: Dictionary) -> void:
 	_phoenix.visible = state.has("slots") and int(phoenix.get("level", 0)) > 0
 	_phoenix.text = "PHÖNIX %d · %d/%d" % [int(phoenix.get("level", 0)), int(phoenix.get("charges", 0)), int(phoenix.get("max_charges", 0))]
 	for index in range(7):
+		_slot_keys[index].visible = state.has("slots")
 		_slot_names[index].visible = state.has("slots")
 		_slot_status[index].visible = state.has("slots")
 		if not state.has("slots"): continue
@@ -115,12 +121,14 @@ func present(value: Dictionary) -> void:
 		var level: int = int(slot.get("level", 0))
 		var reserved: bool = bool(slot.get("reserved", false)) or index == 6
 		var ability_id: String = String(slot.get("id", ""))
-		_slot_names[index].text = "%s  %s" % [AbilityCatalog.key_label(ability_id), _short_name(ability_id)]
-		if reserved: _slot_names[index].text = "FREI"
+		var auto: bool = bool(state.get("auto_abilities", {}).get(ability_id, true))
+		_slot_keys[index].text = "—" if reserved else AbilityCatalog.key_label(ability_id) + (" · AUTO" if level > 0 and auto else "")
+		_slot_keys[index].add_theme_color_override("font_color", Color("c5ecff") if level > 0 else Color("8392a7"))
+		_slot_names[index].text = "Freier Slot" if reserved else String(slot.get("name", AbilityCatalog.LABELS.get(ability_id, "Fähigkeit")))
 		status = "Gesperrt" if level == 0 else "St.%d · %d/%d" % [level, int(slot.get("charges", 0)), int(slot.get("max_charges", 0))]
 		if reserved: status = "Reserviert"
-		elif bool(slot.get("active", false)): status = "St.%d · %.1f s" % [level, float(slot.get("remaining", 0.0))]
-		elif float(slot.get("cooldown", 0.0)) > 0.0: status = "St.%d · %.1f s" % [level, float(slot.cooldown)]
+		elif bool(slot.get("active", false)): status = "S%d · Aktiv %.1f s" % [level, float(slot.get("remaining", 0.0))]
+		elif float(slot.get("cooldown", 0.0)) > 0.0: status = "S%d · Lädt %.1f s" % [level, float(slot.cooldown)]
 		elif String(slot.get("id", "")) == "time_slow" and level > 0: status = "St.%d · Bereit" % level
 		_slot_status[index].text = status
 		var tint: Color = Rarities.COLORS.get(String(slot.get("rarity", "")), Color("788596"))
@@ -197,11 +205,15 @@ func _layout_slots() -> void:
 		var at := Vector2(6 + (index % columns) * (width + gap), 5 + (index / columns) * (row_height + gap))
 		var rect := Rect2(at, Vector2(width, row_height))
 		_slot_rects.append(rect)
-		var text_left: float = 5.0 if width < 52.0 else minf(row_height - 2.0, 42.0)
-		_slot_names[index].position = at + Vector2(text_left, 2)
-		_slot_names[index].size = Vector2(maxf(0.0, width - text_left - (30.0 if width >= 52.0 else 28.0)), 15)
-		_slot_status[index].position = at + Vector2(text_left, row_height - 17)
-		_slot_status[index].size = Vector2(maxf(0.0, width - text_left - (30.0 if width >= 52.0 else 28.0)), 15)
+		_slot_keys[index].position = at + Vector2(7, 0)
+		_slot_keys[index].size = Vector2(maxf(1.0, width - 27.0), 14)
+		_slot_names[index].position = at + Vector2(7, 14)
+		_slot_names[index].size = Vector2(maxf(1.0, width - 11.0), 16)
+		_slot_names[index].add_theme_font_size_override("font_size", 12 if compact else 10)
+		_slot_keys[index].add_theme_font_size_override("font_size", 12 if compact else 10)
+		_slot_status[index].add_theme_font_size_override("font_size", 12 if compact else 10)
+		_slot_status[index].position = at + Vector2(7, row_height - 16)
+		_slot_status[index].size = Vector2(maxf(1.0, width - 11.0), 15)
 	var top: float = 65.0 if compact else 207.0
 	if compact:
 		_shield.position = Vector2(9, top)
@@ -242,26 +254,32 @@ func _draw_slots() -> void:
 		var owned: bool = int(slot.get("level", 0)) > 0
 		var active: bool = bool(slot.get("active", false))
 		var cooling_down: bool = float(slot.get("cooldown", 0.0)) > 0.0
-		draw_style_box(Comic.stylebox("ui/panels/base.png"), rect)
-		var state_image := "slot_active" if active else ("slot_cooldown" if cooling_down else ("slot_selected" if owned else "slot_inactive"))
-		var slot_texture := Comic.texture("ui/hud/" + state_image + ".png")
-		var tile_size := minf(36.0 if not compact else 22.0, rect.size.y - 6.0)
-		if rect.size.x < 52.0:
-			tile_size = minf(tile_size, rect.size.x - 4.0)
-		if slot_texture != null and tile_size > 0.0:
-			var tile := Rect2(rect.position + Vector2(2.0, (rect.size.y - tile_size) * 0.5),
-				Vector2.ONE * tile_size)
-			draw_texture_rect(slot_texture, tile, false)
-		var icon_dimension := minf(18.0, rect.size.y - 8.0)
-		if rect.size.x < 52.0:
-			icon_dimension = minf(icon_dimension, rect.size.x - 5.0)
-		var icon_texture := Comic.powerup_icon(String(slot.get("id", ""))) if owned else null
-		if icon_texture != null and icon_dimension > 0.0:
-			var icon_center := rect.position + Vector2(rect.size.x - icon_dimension * 0.5 - 3.0,
-				rect.size.y * 0.5)
-			draw_texture_rect(icon_texture, Rect2(icon_center - Vector2.ONE * icon_dimension * 0.5,
-				Vector2.ONE * icon_dimension), false)
+		var tint: Color = Rarities.COLORS.get(String(slot.get("rarity", "")), Color("788596"))
+		var fill := Color("1a2d40") if owned else Color("111c29")
+		if active: fill = fill.lerp(tint, 0.30)
+		elif cooling_down: fill = fill.darkened(0.2)
+		draw_style_box(_card_style(fill, tint if owned else Color("39495c"), active), rect)
+		var icon := Comic.powerup_icon(String(slot.get("id", ""))) if owned else null
+		if icon != null:
+			draw_texture_rect(icon, Rect2(rect.end.x - 21, rect.position.y + 3, 15, 15), false)
 
 
-func _short_name(id: String) -> String:
-	return {"frost_wave": "FROST", "time_slow": "ZEIT", "shock_wave": "SCHOCK", "rewind": "RÜCKSPUL", "predator": "RAUBTIER", "doppelganger": "GEIST"}.get(id, "FREI")
+func _thin_bar(tint: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = tint
+	style.set_corner_radius_all(2)
+	return style
+
+
+func _card_style(fill: Color, tint: Color, active: bool) -> StyleBoxFlat:
+	var key := [fill, tint, active]
+	if not _card_styles.has(key):
+		var style := StyleBoxFlat.new()
+		style.bg_color = fill
+		style.border_color = tint
+		style.set_border_width_all(1)
+		style.border_width_left = 3
+		style.border_width_bottom = 3 if active else 1
+		style.set_corner_radius_all(6)
+		_card_styles[key] = style
+	return _card_styles[key]

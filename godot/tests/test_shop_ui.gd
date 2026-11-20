@@ -15,7 +15,7 @@ func run(tree: SceneTree) -> Dictionary:
 	var passed: int = 0
 	for name in ["test_empty_pool_has_three_honest_slots", "test_shop_has_only_fixed_actions",
 		"test_native_purchase_action_carries_session_and_slot", "test_unaffordable_and_purchased_cards_disable_input",
-		"test_refresh_preserves_controls_and_reveal", "test_snapshot_is_detached", "test_owned_levels_and_charges",
+		"test_modern_shop_description_scroll", "test_refresh_preserves_controls_and_reveal", "test_snapshot_is_detached", "test_owned_levels_and_charges",
 		"test_five_rarities_have_distinct_visual_styles", "test_responsive_shop_controls_fit_canvas",
 		"test_cards_do_not_overlap_and_descriptions_stay_clear", "test_hover_animation_is_bounded",
 		"test_comic_card_feedback_does_not_spawn_nodes", "test_close_is_single_and_disables_controls",
@@ -159,17 +159,41 @@ func test_snapshot_is_detached() -> void:
 func test_owned_levels_and_charges() -> void:
 	var menus = await _menu()
 	var data: Dictionary = _context()
-	data.shop.owned = [{"id": "test_inventory", "name": "Inventarprüfung", "rarity": "epic", "level": 3, "charges": 2}]
+	data.shop.owned = [{"id": "test_inventory", "name": "Inventarprüfung", "rarity": "epic", "level": 3, "charges": 2, "level_details": PackedStringArray(["Erste Wirkung", "Zweite Wirkung", "Aktuelle Wirkung"])}]
 	menus.update_shop_context(data)
 	await _tree.process_frame
 	await _tree.process_frame
 	_expect(not menus.shop_view._owned_empty.visible and menus.shop_view._owned_scroll.visible, "Owned rows replace the empty inventory text.")
-	var label: Label = menus.shop_view._owned_items.get_child(0).get_child(0)
+	var label: Button = menus.shop_view._owned_items.get_child(0)
 	_expect(label.text.contains("Stufe 3") and label.text.contains("2 Ladungen"), "Owned entries show both levels and optional charges.")
 	_expect(label.size.x > 120.0, "Inventory text has actual readable width inside its scrolling badge.")
 	var id: int = label.get_instance_id()
 	menus.update_shop_context(data)
-	_expect(menus.shop_view._owned_items.get_child(0).get_child(0).get_instance_id() == id, "Unchanged inventory is not rebuilt.")
+	_expect(menus.shop_view._owned_items.get_child(0).get_instance_id() == id, "Unchanged inventory is not rebuilt.")
+	label.pressed.emit()
+	await _tree.process_frame
+	_expect(menus.shop_view._owned_details.visible and menus.shop_view._owned_details_text.text.contains("Aktuelle Wirkung"),
+		"Owned button opens the current and previous stage descriptions.")
+	menus.shop_view._owned_details.hide()
+	await _dispose(menus)
+
+
+func test_modern_shop_description_scroll() -> void:
+	var menus = await _menu(true)
+	var data := _context(true)
+	var description := "Vollständige Beschreibung mit einem langen Text. ".repeat(24)
+	data.shop.offers[0].description = description
+	menus.update_shop_context(data)
+	await _tree.process_frame
+	await _tree.process_frame
+	var card = menus.shop_view.cards[0]
+	var scroll: ScrollContainer = card._description_scroll
+	_expect(card._description_label.text == description and card._description_label.max_lines_visible == -1,
+		"Description keeps every line.")
+	var bar := scroll.get_v_scroll_bar()
+	_expect(bar.max_value > bar.page, "Long offer can scroll vertically.")
+	scroll.scroll_vertical = 48
+	_expect(scroll.scroll_vertical > 0, "The visible description can move.")
 	await _dispose(menus)
 
 
@@ -203,7 +227,7 @@ func test_cards_do_not_overlap_and_descriptions_stay_clear() -> void:
 		var card = cards[index]
 		for other in range(index + 1, 3):
 			_expect(not card.get_rect().intersects(cards[other].get_rect()), "Cards never overlap.")
-		_expect(not card._description_label.get_rect().intersects(card.buy_button.get_rect()), "Descriptions cannot cover purchase targets.")
+		_expect(not card._description_scroll.get_rect().intersects(card.buy_button.get_rect()), "Descriptions cannot cover purchase targets.")
 		_expect(card._icon.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Decorative icon does not swallow clicks.")
 		_expect(card._description_label.tooltip_text == card._description_label.text, "Long description remains available through its native tooltip.")
 	_expect(not menus.shop_view._owned_rect.intersects(menus.shop_view.next_button.get_rect()), "Inventory and next-round action remain separate.")
