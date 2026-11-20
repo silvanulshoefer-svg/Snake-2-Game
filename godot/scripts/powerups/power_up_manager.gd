@@ -38,6 +38,7 @@ const SHIELD_GRACE_SECONDS: float = 0.85
 const TIME_EPSILON: float = 0.000000001
 
 var _definitions: Dictionary = {}
+var auto_rewind_used: bool = false
 var _owned: Dictionary = {}
 var _offers: Array[Dictionary] = []
 var _visited_rounds: Dictionary = {}
@@ -301,7 +302,7 @@ func checkpoint_state() -> Dictionary:
 	if not _active or _sandbox_enabled or _busy or _checking_requirement: return {}
 	return {"shop_version": 2, "owned": _owned.duplicate(true), "offers": _offers.duplicate(true),
 		"completed_round": _completed_round, "rerolls_used": _rerolls_used,
-		"random_state": str(_random.state)}
+		"random_state": str(_random.state), "auto_rewind_used": auto_rewind_used}
 
 
 func restore_checkpoint(data: Dictionary, wallet) -> bool:
@@ -310,6 +311,7 @@ func restore_checkpoint(data: Dictionary, wallet) -> bool:
 	if data.is_empty(): return false
 	if not Checkpoint.integer(data.get("completed_round"),1,19) or not Checkpoint.integer(data.get("rerolls_used"),0,1000000000) or not Checkpoint.rng_text(data.get("random_state")): return false
 	if not data.get("owned") is Dictionary or not data.get("offers") is Array or data.offers.size() != OFFER_COUNT: return false
+	if not data.get("auto_rewind_used", false) is bool: return false
 	var owned: Dictionary = {}
 	for id in data.owned:
 		if not _definitions.has(id) or not data.owned[id] is Dictionary: return false
@@ -352,6 +354,7 @@ func restore_checkpoint(data: Dictionary, wallet) -> bool:
 		offers.append(restored)
 	# Commit only after the entire candidate has validated.
 	reset_run()
+	auto_rewind_used = bool(data.get("auto_rewind_used", false))
 	_owned = owned; _offers = offers; _wallet = wallet
 	_completed_round = int(data.completed_round)
 	_started_round = _completed_round; _ended_round = _completed_round
@@ -425,6 +428,7 @@ func on_round_started(round_number: int, context: Dictionary = {}) -> void:
 		return
 	_busy = true
 	_started_round = round_number
+	auto_rewind_used = false
 	_shield_grace = 0.0
 	for id in _owned:
 		_owned[id].active = true
@@ -451,6 +455,7 @@ func on_round_ended(round_number: int, context: Dictionary = {}) -> void:
 func reset_run() -> void:
 	if _busy or _checking_requirement:
 		return
+	auto_rewind_used = false
 	_owned.clear()
 	_offers.clear()
 	_visited_rounds.clear()
@@ -720,13 +725,14 @@ func can_activate_ability(id: String) -> bool:
 	return _definitions[id].charge_scope == "cooldown" or int(state.get("charges", 0)) > 0
 
 
-func activate_ability(id: String) -> bool:
+func activate_ability(id: String, automatic: bool = false) -> bool:
 	# World-dependent guards (safe rewind destination / ghost spawn) run first
 	# in the controller. This is the single atomic charge/cooldown commit point.
-	if not can_activate_ability(id): return false
+	if not can_activate_ability(id) or (automatic and id == REWIND and auto_rewind_used): return false
 	if _definitions[id].charge_scope != "cooldown" and not consume_charge(id):
 		return false
 	_owned[id].effect_remaining = float(ability_config(id).get("duration", 0.0))
+	if automatic and id == REWIND: auto_rewind_used = true
 	return true
 
 

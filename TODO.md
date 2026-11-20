@@ -2707,3 +2707,36 @@ Die folgenden früheren Einträge bleiben zur Nachvollziehbarkeit erhalten. Ein 
 - **Abschlusskriterien:** Alle 24 Texturen laden, gerade und gebogene Spuren bleiben zusammenhängend, Kollisionsgeometrie bleibt unverändert und die alten Körper- und Kurvengrafiken entfallen.
 - **Prüfungen:** 24 PNGs anhand der SHA-256 und Abmessungen validiert. Godot-Editorimport und fokussierter OpenGL-Lauf mit 14 bestandenen Fällen sowie Renderaufrufen für alle sechs Welten. Die manuelle Sichtprüfung während einer Spielrunde bleibt offen.
 - **GitHub Issue:** Keiner bekannt.
+
+### AUTO-ABILITIES-01 – Automatische Aktivierung der sechs Fähigkeiten
+
+- **Beschreibung:** Roguelike und Sandbox prüfen konkrete Gefahren und verfügbare Äpfel. Die sechs Schalter unter Tastenbelegung verwenden die gespeicherten Spielerpräferenzen.
+- **Priorität / Zuständigkeit:** Hoch / Nicht zugeordnet. Umsetzung durch Codex.
+- **Status:** Abgeschlossen
+- **Abschlusskriterien:** Alle sechs Fähigkeiten automatisch auslösbar, individuell abschaltbar und weiterhin manuell bedienbar. Sichere Rückspulung fängt passende Kollisionen vor Schild oder Phönix ab.
+- **Prüfungen:** Godot-Import und gezielter Main-Szenenlauf der Fähigkeitentests mit 39 bestandenen Fällen und 0 Fehlern. Manuelle Prüfung des Spielgefühls bleibt offen.
+- **GitHub Issue:** Keiner bekannt.
+
+### START-RECOVERY-02 – Fehlende Skriptpfade wiederherstellen
+
+- **Beschreibung:** Lokalen Godot-Start nach erneut aufgetauchten Dateikopien reparieren.
+- **Priorität / Zuständigkeit:** Hoch / Nicht zugeordnet. Wiederherstellung durch Codex.
+- **Status:** Abgeschlossen
+- **Abschlusskriterien und Prüfungen:** Fehlende Pfade wiederhergestellt, Godot-Import und 30 Frames der Hauptszene ohne Fehler. Fünf gezielte Fähigkeitsprüfungen bestanden. Ressourcenmeldungen erschienen erst beim Beenden dieses Testlaufs.
+- **GitHub Issue:** Keiner bekannt.
+
+### AUTO-FORECAST-01 – Gefahren früher erkennen
+
+- **Beschreibung:** Zeitlich abgestimmte Prognose für Schlange, Gegner, Projektile und Bosswarnungen. Automatische Rückspulung höchstens einmal pro Runde.
+- **Priorität / Zuständigkeit:** Hoch / Nicht zugeordnet. Umsetzung durch Codex.
+- **Status:** Abgeschlossen
+- **Abschlusskriterien und Prüfungen:** Sieben gezielte Godot-Szenenfälle bestanden. Frühe Auslösung, Sprint, Richtungswechsel, Projektil, Bosslaser, Kontrollstatus, Rückspulgrenze und Checkpoint geprüft. Manuelle Prüfung bleibt offen.
+- **GitHub Issue:** Keiner bekannt.
+
+### PERF-LOAD-01 – CPU-Arbeit unter Gegner- und Bosslast reduzieren
+
+- **Beschreibung:** Gegnergeometrie pro Snapshot wiederverwenden, Belegungsabfragen innerhalb eines Gegner-Ticks bündeln, Prognose-Snapshots verkürzen und unveränderte Wurmgeometrie behalten.
+- **Priorität / Zuständigkeit:** Hoch / Nicht zugeordnet. Umsetzung durch Codex.
+- **Status:** Abgeschlossen
+- **Prüfungen und Grenzen:** Drei native Vergleichsszenen, je 90 Frames, jeweils fünf Prüfungen bestanden. Protokollierte Zustände und Draw Calls identisch. Projektilfall 23,73 → 21,09 ms im Mittel, Spitze 30,90 → 27,96 ms. 103 fokussierte Prüfungen bestanden. Eine Hydra-Hitbox-Assertion schlägt auch mit dem Renderer aus HEAD fehl. Keine Geräte- oder 60-FPS-Garantie.
+- **GitHub Issue:** Keiner bekannt.

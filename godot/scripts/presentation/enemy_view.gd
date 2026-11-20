@@ -158,14 +158,17 @@ func _update_machine_worm_pipe() -> void:
 		return
 	_ensure_machine_worm_pipe()
 	var actors: Array[Dictionary] = []
-	for region in geometry_snapshot():
+	for region in _render_regions:
 		if String(region.get("kind", "")) == "actor":
 			actors.append(region)
 	BossArt.update_pipe(_machine_worm_pipe, boss, _appearance, actors)
 
 
 func _refresh_comic_layers() -> void:
-	_render_regions = geometry_snapshot()
+	# The grid data only changes when a snapshot arrives. Between snapshots
+	# only visual poses advance, so reuse the renderer's private regions.
+	_apply_visual_poses(_render_regions)
+	_update_machine_worm_pipe()
 	var active_sprites: Dictionary = {}
 	var comic_actors: Array[Dictionary] = []
 	for region in _render_regions:
@@ -274,7 +277,6 @@ func present(snapshot: Dictionary, background_id: String, take_ownership: bool =
 		_boss_phase = 0
 		_animations.synchronize(_actor_snapshots())
 	_synchronize_motion()
-	_update_machine_worm_pipe()
 	_refresh_comic_layers()
 	queue_redraw()
 
@@ -383,7 +385,7 @@ func _worm_presentation_state(state: Dictionary) -> Dictionary:
 		return state
 	# Reuse the existing materialisation for a clearly harmless new arrival.
 	# The authoritative actor stays in spawn_warning for its entire interval.
-	var warning: Dictionary = state.duplicate(true)
+	var warning: Dictionary = state.duplicate()
 	warning["phase"] = "intro"
 	warning["intro_progress"] = clampf(1.0 - float(state.get("phase_left", WormBalance.SPAWN_WARNING_SECONDS)) / WormBalance.SPAWN_WARNING_SECONDS, 0.0, 1.0)
 	return warning
@@ -482,7 +484,6 @@ func _process(delta: float) -> void:
 		if float(_boss_finish.age) >= float(_boss_finish.duration):
 			clear()
 			return
-	_update_machine_worm_pipe()
 	_refresh_comic_layers()
 	queue_redraw()
 
@@ -491,7 +492,16 @@ func geometry_snapshot() -> Array[Dictionary]:
 	## Grid geometry stays authoritative. The separate visual_* fields are used
 	## only by artwork; special-attack fields keep their exact grid rectangles.
 	var regions: Array[Dictionary] = _grid_geometry_snapshot()
+	_apply_visual_poses(regions)
+	return regions
+
+
+func _apply_visual_poses(regions: Array[Dictionary]) -> void:
 	for region in regions:
+		if bool(region.get("boss_segment", false)):
+			region["visual_angle"] = _boss_angle(int(region.segment_index))
+		elif bool(region.get("hydra_part", false)) and String(region.role) != "core":
+			region["visual_angle"] = _hydra_angle(int(region.part_id))
 		var pose: Dictionary = _motion.sample(String(region.get("visual_key", "")))
 		if pose.is_empty():
 			continue
@@ -500,7 +510,6 @@ func geometry_snapshot() -> Array[Dictionary]:
 			region["visual_progress"] = pose.progress
 		region["visual_rect"] = pose.rect
 		region["visual_angle"] = pose.angle
-	return regions
 
 
 func _grid_geometry_snapshot() -> Array[Dictionary]:
@@ -642,7 +651,8 @@ func _synchronize_motion() -> void:
 			var lookup_key := Vector4i(cell.x,cell.y,direction.x,direction.y)
 			# Keep the existing first-match rule for overlapping identical shots.
 			if not _projectile_key_lookup.has(lookup_key): _projectile_key_lookup[lookup_key]=keys[shot_index]
-	for region in _grid_geometry_snapshot():
+	_render_regions = _grid_geometry_snapshot()
+	for region in _render_regions:
 		var kind: String = String(region.kind)
 		if kind == "actor":
 			var state: Dictionary = region.state
@@ -927,7 +937,7 @@ func _draw() -> void:
 			"creature":
 				if Vector2i(region.state.get("size", Vector2i.ONE)) != Vector2i.ONE:
 					_draw_extreme_hull_world(region.get("visual_rect", rect))
-				var creature_region: Dictionary = region.duplicate(true)
+				var creature_region: Dictionary = region.duplicate()
 				creature_region["animation"] = _animations.sample(region.state, String(region.visual_key))
 				EndgameArt.draw_creature(self, creature_region, _appearance, float(region.state.get("time", seconds)) if region.state.has("ability_speed") else seconds)
 				AbilityArt.draw_enemy_status(self, region.get("visual_rect", rect), region.state, seconds)

@@ -92,16 +92,28 @@ static func update_pipe(pipe: Line2D, state: Dictionary, appearance: Dictionary,
 			centers.append(Layout.cell_center(old_tail) + Vector2.ONE * Layout.CELL_SIZE)
 		if tail_index + 1 < centers.size():
 			start = 1.0 - float(actors[0].get("visual_progress", 1.0))
+	# Submitting identical points also rebuilds the Line2D render mesh.
+	# Compare the small input trail and fractional step before sampling it.
+	var geometry_key := [centers, start, tail_index]
+	if pipe.get_meta("trail_geometry", []) != geometry_key:
+		pipe.set_meta("trail_geometry", geometry_key)
+		_update_pipe_points(pipe, centers, start, tail_index)
+	var stage := clampi(int(state.get("boss_phase", 1)), 1, 3)
+	var tint := INK.lerp(appearance.accent, 0.46).lerp(HOT, (stage - 1) * 0.24)
+	if pipe.default_color != tint: pipe.default_color = tint
+	var fade: float = 1.0 - clampf(float(state.get("finish_progress", 0.0)), 0.0, 1.0) * 0.92 \
+		if String(state.get("phase", "")) == "finished" else 1.0
+	if pipe.modulate.a != fade: pipe.modulate.a = fade
+	pipe.visible = true
+
+
+static func _update_pipe_points(pipe: Line2D, centers: PackedVector2Array, start: float, tail_index: int) -> void:
 	var points := PackedVector2Array()
 	const SAMPLES_PER_CELL := 16
-	for i in range(tail_index * SAMPLES_PER_CELL + 1):
-		points.append(_trail_point(centers, start + float(i) / SAMPLES_PER_CELL))
+	points.resize(tail_index * SAMPLES_PER_CELL + 1)
+	for i in range(points.size()):
+		points[i] = _trail_point(centers, start + float(i) / SAMPLES_PER_CELL)
 	pipe.points = points
-	var stage := clampi(int(state.get("boss_phase", 1)), 1, 3)
-	pipe.default_color = INK.lerp(appearance.accent, 0.46).lerp(HOT, (stage - 1) * 0.24)
-	pipe.modulate.a = 1.0 - clampf(float(state.get("finish_progress", 0.0)), 0.0, 1.0) * 0.92 \
-		if String(state.get("phase", "")) == "finished" else 1.0
-	pipe.visible = true
 
 
 static func _trail_point(points: PackedVector2Array, position: float) -> Vector2:

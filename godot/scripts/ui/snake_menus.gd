@@ -1287,14 +1287,20 @@ func _settings_menu() -> void:
 
 func _ability_keys_menu() -> void:
 	_section_title("TASTENBELEGUNG", "Deine Fähigkeiten. Deine Tasten.",
-		"Wähle eine Fähigkeit und drücke dann die gewünschte Taste. Escape bricht ab.")
+		"Taste ändern oder Automatik pro Fähigkeit ein- und ausschalten.")
 	_panel(Rect2(32, 190, 672, 386))
 	for index in range(AbilityCatalog.BINDABLE_IDS.size()):
 		var id: String = AbilityCatalog.BINDABLE_IDS[index]
 		var y: float = 202.0 + index * 42.0
 		_label(_content, AbilityCatalog.LABELS[id], Rect2(52, y, 300, 34), 15, TEXT, true)
 		var button := _button(_content, "bind_select:" + id, AbilityCatalog.key_label(id), 34)
-		_place(button, Rect2(390, y, 286, 34))
+		var has_auto: bool = id in AbilityCatalog.AUTO_IDS
+		_place(button, Rect2(390, y, 150 if has_auto else 286, 34))
+		if has_auto:
+			var enabled: bool = bool(_data.get("auto_abilities", {}).get(id, true))
+			var toggle := _button(_content, "auto_toggle:" + id, "AUTO AN" if enabled else "AUTO AUS", 34)
+			_place(toggle, Rect2(550, y, 126, 34))
+			_selection_style(toggle, enabled)
 	_keybind_status = _label(_content, str(_data.get("keybind_message", "")),
 		Rect2(48, 548, 640, 22), 12, MINT)
 	_keybind_status.clip_text = true

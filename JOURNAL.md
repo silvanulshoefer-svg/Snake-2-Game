@@ -1989,3 +1989,39 @@ Der Nutzer hat den aktuellen Stand mit «commit push and merge» zur Veröffentl
 9. **Tatsächliche Tests und Ergebnisse:** `& .\.tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --editor --path .\godot --import --quit`: Exit 0. Danach `& .\.tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path .\godot --script res://tests/run_enemy_comic_art_tests.gd`: **108 bestanden, 0 fehlgeschlagen, Exit 0**, inklusive 20 Mehrgegner-/Explosionsframes, zuletzt 6,897 ms Durchschnitt und 6,934 ms Maximum einschliesslich Frame-Wartezeit. `& .\.tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path .\godot --script res://tests/run_boss_art_tests.gd`: **31 bestanden, 0 fehlgeschlagen, Exit 0**, einschliesslich 12 Boss-Renderer-Frames. `git diff --check` und `git diff --cached --check` waren vor dem Merge-Commit erfolgreich. Keine vollständige `run_tests.gd`-Suite und keine interaktive Sandbox-/Bildschirmprüfung ausgeführt.
 10. **Offene Probleme und nächste Schritte:** ENEMY-COMIC-02 bleibt bereit: menschliche Sichtprüfung in Sandbox und stichprobenartige Weltwechsel stehen aus. Der vollständige Gesamttestlauf wurde nicht ausgeführt. Die Testende-Warnungen zu ObjectDB/Ressourcen sind nicht analysiert; kein Testfall schlug fehl.
 11. **Betroffene Dateien / GitHub:** Featurecommit `88befcae80fa8debde99c1fdb8fc773ffa5901c6`; Mergecommit `332a073856dfe95119f55e969443f075da1564d0` mit Eltern `88befca` und `0013c2b`. `feature/enemy-comic-art` und `main` wurden gepusht; `git ls-remote` bestätigte beide Ref-SHAs als `332a073856dfe95119f55e969443f075da1564d0`. Betroffene Dokumentation: `TODO.md`, `JOURNAL.md`. Kein Issue und kein Pull Request.
+
+### 2026-11-20 – Automatische Fähigkeiten / AUTO-ABILITIES-01
+
+- **Datum und Beiträge:** 2026-11-20 (Europe/Zurich). Nicht zugeordnet. Codex integrierte Auslöser, gespeicherte Schalter und gezielte Szenentests. Keine menschliche Abnahme erfasst.
+- **Umsetzung:** Taktische Prüfung alle rund 0,2 Spielsekunden. Automatik und Tasten verwenden dieselbe Aktivierung. Rückspulung prüft eine sichere frühere Pose samt Folgeschritt vor dem Verbrauch der Ladung.
+- **Probleme und Lösungen:** Lokale Skriptkopien mit Namenszusatz in einen ignorierten Sicherungsordner verschoben. Bei der ersten Prüfung fehlte bei älteren Gegner-Snapshots die Kennzeichnung für tödliche Körper. Für diese Gegner wird sie aus den vorhandenen Gefahrenzellen abgeleitet. Die Projektilfixture wurde auf einen bevorstehenden Kontakt korrigiert.
+- **Prüfungen:** Godot 4.7.2 Editorimport ohne Parserfehler. Headless-Szenenlauf mit .artifacts/auto-check.gd und test_seven_abilities_app.gd bestand 39 Fälle, Exit 0. Enthält Automatik für alle sechs Fähigkeiten, gespeicherte Schalter, manuelle Aktivierung, Abklingzeit und Rückspulung vor Schild beziehungsweise Phönix. Kein vollständiger Spieldurchlauf.
+- **Dateien und offene Punkte:** Auto-Entscheidung, Controller, Rasterregeln, Präferenzspeicher, Fähigkeitskatalog, Tastenmenü und Szenentests. Manuelle Prüfung des Spielgefühls offen. Kein Commit oder Issue.
+
+### Lokale Wiederherstellung des Spielstarts / START-RECOVERY-02
+
+- **Datum und Beiträge:** 2026-11-20 (Europe/Zurich). Nicht zugeordnet. Codex untersuchte die Startmeldungen und reparierte die lokale Arbeitskopie.
+- **Befund und Lösung:** Der Menüaufruf traf einen nackten Control-Knoten. Die Shop-Ansicht und weitere Dateien fehlten an ihren Originalpfaden. Sie wurden aus lokalen Kopien wiederhergestellt. Die überzähligen GDScript-Dateien und UIDs wurden unter .artifacts gesichert. 1’366 im Index vorgemerkte Löschungen wurden aus der Vormerkung genommen.
+- **Prüfungen:** Godot-Editorimport und Hauptszenenstart mit --headless --quit-after 30, Exit 0 ohne Startfehler. Fünf gezielte Fälle mit auto-focus.gd, Exit 0. Der Testlauf meldete beim Beenden noch belegte Ressourcen. Keine manuelle Spielrunde.
+- **Offen und Dateien:** Lokale Dateipfade sowie TODO und JOURNAL. Die Ursache des erneuten Auftauchens der Kopien wurde nicht abschliessend nachgewiesen. Kein GitHub Issue oder Commit.
+
+### Auto-Prognose und Rückspulgrenze / AUTO-FORECAST-01
+
+- **Datum und Beiträge:** 2026-11-20 (Europe/Zurich). Nicht zugeordnet. Codex implementierte die zeitlich abgestimmte Prognose und den Rundenzustand.
+- **Umsetzung:** Gemeinsamer Horizont bis 1,2 s. Folgepositionen nutzen Schrittdauer, Eingabepuffer und Oberflächenkontakt. Der automatische Rückspulverbrauch wird im bestehenden Shop-Checkpoint gespeichert und am echten Rundenstart zurückgesetzt.
+- **Probleme und Lösung:** Erneut aufgetauchte GDScript-Kopien gesichert. Der erste Verschiebeversuch ausserhalb des Cloud-Ordners lief in ein Zeitlimit. Die übrigen Kopien wurden unter .artifacts gesichert.
+- **Prüfungen:** Godot-Import und Hauptszene mit --headless --quit-after 30, Exit 0. Der Import meldete eine Ressourcenabhängigkeitsdiagnose. .artifacts/auto-focus.gd bestand sieben Gruppen ohne fehlgeschlagene Assertions, darunter gespeicherter Rückspulmarker, Sprint und Bosslaser. Beim Beenden meldete Godot noch belegte Ressourcen.
+- **Offen und Dateien:** Darstellung im echten Spiel und Verhalten bei unvorhergesehenen Richtungswechseln beobachten. Betroffen sind Auto-Prognose, Controller, Gegner-Snapshot, Steuereffekte, Power-up-Manager und gezielte Szenentests. Kein Commit oder Issue.
+
+### 2026-11-20 – Performance unter Gegnerlast / PERF-LOAD-01
+
+- **Datum und Zuständigkeit:** 2026-11-20 (Europe/Zurich). Nicht zugeordnet. Codex untersuchte und optimierte die CPU-Arbeit.
+- **Umsetzung:** EnemyView verwendet vorbereitete Rasterregionen für Interpolation und Zeichnen. Unveränderte Wurmspuren werden nicht erneut an Line2D übertragen. Die Gegnerbelegung wird innerhalb des normalen Ticks wiederverwendet und nach jedem Actor aktualisiert. Die Fähigkeitsprognose überspringt die Darstellungsaggregation.
+- **Entscheidung und Befund:** Gegnerdarstellung und Logik waren im schweren Vergleich die auffälligen CPU-Posten. Grafikdichte und Updatefrequenzen wurden beibehalten.
+- **Prüfungen:** Godot 4.7.2 Native OpenGL, benchmark_comprehensive.gd mit case=normal, case=projectiles und case=boss10, jeweils frames=90 profile_draw. Je fünf Checks bestanden. Gleiche Modellzustände, Traces und Draw Calls. Normal 16,66 ms auf beiden Ständen. Projektilfall 23,73 → 21,09 ms im Mittel und 30,90 → 27,96 ms Spitze. Wurm 16,70 → 16,66 ms im Mittel und 20,50 → 16,84 ms Spitze. Einzelne kurze Läufe, keine statistische Absicherung.
+- **Problem und Nachprüfung:** Headless perf-focus.gd und auto-focus.gd zusammen 103 bestanden. Eine Hydra-Hitbox-Assertion blieb rot. perf-baseline-check.gd reproduzierte dieselbe Assertion mit dem Renderer aus HEAD. Keine Änderung an der Hydra für diese Aufgabe.
+- **Dateien / offen:** EnemyView, Maschinenwurm-Renderer, EnemyDirector und Auto-Prognose. Native Vergleichsläufe ohne neue Lade- oder Skriptfehler. Projektil-Stressfall bleibt unter 60 FPS. Keine Gesamtsuite oder manuelle Spielrunde. Kein Commit oder Issue.
+
+### Freigabe der Fähigkeitenautomatik und Performanceoptimierung
+
+- Der Nutzer hat den aktuellen Stand mit «commit push and merge» allgemein freigegeben. Die vorhandenen Prüfungen und ihre Grenzen stehen in den zugehörigen Einträgen. Die Hydra-Assertion wurde auch mit dem bisherigen Renderer reproduziert.

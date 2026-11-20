@@ -55,6 +55,10 @@ func advance_time(seconds: float, rules) -> void:
 	for index in range(_ready_in.size()):
 		_ready_in[index] = maxf(0.0, _ready_in[index] - seconds) if frost_remaining > 0.0 else 0.0
 
+func forecast_turn_delays() -> Array[float]:
+	return _ready_in.duplicate()
+
+
 func movement_stopped() -> bool:
 	return web_remaining > EPSILON
 

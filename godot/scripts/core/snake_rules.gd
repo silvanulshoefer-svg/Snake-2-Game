@@ -157,6 +157,13 @@ func step(allow_turn: bool = true, abilities: Dictionary = {}) -> Dictionary:
 	var growing: bool = eating or _pending_growth > 0
 	var self_collision: bool = _body_contains(next,growing)
 	var protected_self: bool = (bool(abilities.get("self_protection", false)) and not underground) or bool(abilities.get("revival_protection", false))
+	var rescue: Callable = abilities.get("before_lethal", Callable())
+	if (not board.contains(next) or self_collision) and rescue.is_valid():
+		var impact_direction: Vector2i = snake.direction
+		snake.direction = previous_direction
+		if rescue.call():
+			return {"rewind_started": true, "portal_used": false}
+		snake.direction = impact_direction
 	if board.contains(next) and self_collision and protected_self:
 		# Reject the invalid step, never overlap body segments or shrink the snake.
 		# Restore a controllable pose and discard the now-invalid queued chain.
