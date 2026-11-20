@@ -1460,6 +1460,7 @@ func _present_power_ups() -> void:
 
 func _ability_snapshot(hud_only: bool = false) -> Dictionary:
 	var result: Dictionary = power_up_manager.ability_snapshot()
+	result["auto_abilities"] = preferences.auto_abilities.duplicate()
 	result["extended"] = extended.hud_snapshot(power_up_manager) if hud_only else extended.snapshot(power_up_manager, rules)
 	result.merge(burrow.hud_snapshot(), true)
 	return result

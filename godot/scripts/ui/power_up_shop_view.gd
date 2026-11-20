@@ -31,6 +31,9 @@ var _owned_caption: Label
 var _owned_empty: Label
 var _owned_scroll: ScrollContainer
 var _owned_items: HBoxContainer
+var _owned_details: AcceptDialog
+var _owned_details_text: Label
+var _owned_details_scroll: ScrollContainer
 var _owned_signature: Array = []
 var _retained_hint: Label
 var _footer: Label
@@ -76,6 +79,7 @@ func _ready() -> void:
 	_owned_scroll = ScrollContainer.new()
 	_owned_scroll.name = "ShopOwnedScroll"
 	_owned_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+	_owned_scroll.follow_focus = true
 	_owned_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	_owned_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(_owned_scroll)
@@ -182,8 +186,11 @@ func update_shop(context: Dictionary) -> void:
 		action_buttons[identifier] = cards[index].buy_button
 		if not cards[index].buy_button.disabled:
 			focus_controls.append(cards[index].buy_button)
+		if offer.has("id") and not closing: focus_controls.append(cards[index]._description_scroll)
 	var owned: Array = snapshot.get("owned", [])
 	_update_owned(owned)
+	if not closing:
+		for child in _owned_items.get_children(): focus_controls.append(child)
 	_owned_caption.text = "DEINE POWER-UPS  ·  %d" % owned.size()
 	_owned_empty.visible = owned.is_empty()
 	_owned_scroll.visible = not owned.is_empty()
@@ -227,21 +234,43 @@ func _update_owned(owned: Array) -> void:
 		if int(item.get("charges", -1)) >= 0:
 			detail += "  ·  %d Ladungen" % int(item.get("charges", 0))
 		var tint: Color = Card.STYLES.get(str(item.get("rarity", "common")), Card.STYLES.common).color
-		var panel := PanelContainer.new()
-		panel.mouse_filter = Control.MOUSE_FILTER_PASS
-		panel.add_theme_stylebox_override("panel", Comic.stylebox("ui/shop/owned_strip.png"))
-		panel.tooltip_text = name_text + " · " + detail
-		var text := Label.new()
-		text.text = name_text + "  ·  " + detail
-		text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		text.add_theme_font_size_override("font_size", 12)
-		text.add_theme_color_override("font_color", tint)
-		text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		text.custom_maximum_size.x = 440.0
-		var text_width: float = Design.font().get_string_size(text.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-		panel.custom_minimum_size = Vector2(clampf(text_width + 32.0, 160.0, 440.0), 32)
-		panel.add_child(text)
-		_owned_items.add_child(panel)
+		var button := AnimatedButton.new()
+		button.text = name_text + "  ·  " + detail
+		button.add_theme_color_override("font_color", tint)
+		button.add_theme_font_size_override("font_size", 12)
+		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		button.tooltip_text = "Stufenwirkungen ansehen"
+		button.custom_minimum_size.y = 32
+		button.pressed.connect(_show_owned_details.bind(item))
+		_owned_items.add_child(button)
+
+
+func _show_owned_details(item: Dictionary) -> void:
+	if closing: return
+	if _owned_details == null:
+		_owned_details = AcceptDialog.new()
+		_owned_details.name = "OwnedAbilityDetails"
+		_owned_details.ok_button_text = "Schliessen"
+		_owned_details.exclusive = true
+		_owned_details.min_size = Vector2i(440, 260)
+		add_child(_owned_details)
+		_owned_details_scroll = ScrollContainer.new()
+		_owned_details_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		_owned_details_scroll.focus_mode = Control.FOCUS_ALL
+		_owned_details.add_child(_owned_details_scroll)
+		_owned_details_text = Label.new()
+		_owned_details_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_owned_details_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_owned_details_scroll.add_child(_owned_details_text)
+	var lines := PackedStringArray()
+	var details: PackedStringArray = item.get("level_details", PackedStringArray([str(item.get("description", ""))]))
+	for i in range(details.size()):
+		lines.append("Stufe %d%s\n%s" % [i + 1, " · gekauft" if i + 1 == int(item.level) else "", details[i]])
+	_owned_details.title = str(item.name)
+	_owned_details_text.text = "\n\n".join(lines)
+	_owned_details_scroll.scroll_vertical = 0
+	_owned_details.popup_centered(Vector2i(520, 340))
+	_owned_details_scroll.grab_focus()
 
 
 func _request_purchase(slot: int) -> void:

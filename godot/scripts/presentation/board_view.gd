@@ -470,7 +470,7 @@ func _draw() -> void:
 	var extended_state: Dictionary = _ability_state.get("extended", {})
 	var points: PackedVector2Array = visual_positions()
 	if not points.is_empty():
-		preload("res://scripts/presentation/extended_ability_art.gd").draw(self, extended_state, points[0], visual_path(), _ability_seconds, _new_ability_events, rhythm)
+		preload("res://scripts/presentation/extended_ability_art.gd").draw(self, extended_state, points[0], visual_path(), _ability_seconds, _new_ability_events, rhythm, head_angle())
 	var head_positions: PackedVector2Array = visual_positions()
 	if not head_positions.is_empty():
 		if not _burrow_depths.is_empty():

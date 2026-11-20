@@ -2025,3 +2025,7 @@ Der Nutzer hat den aktuellen Stand mit «commit push and merge» zur Veröffentl
 ### Freigabe der Fähigkeitenautomatik und Performanceoptimierung
 
 - Der Nutzer hat den aktuellen Stand mit «commit push and merge» allgemein freigegeben. Die vorhandenen Prüfungen und ihre Grenzen stehen in den zugehörigen Einträgen. Die Hydra-Assertion wurde auch mit dem bisherigen Renderer reproduziert.
+
+### Freigabe für Sprintdarstellung, Hydra und Fähigkeiten-UI
+
+- Der Nutzer hat die Änderungen mit «commit push and merge» allgemein freigegeben. 23 gezielte Prüfungen waren erfolgreich. Codex hat die Hydra, das HUD und den Shop in gerenderten Godot-Aufnahmen begutachtet. Eine vollständige Spielrunde wurde nicht durchgeführt.

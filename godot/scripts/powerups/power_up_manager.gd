@@ -401,7 +401,12 @@ func owned_snapshot() -> Array[Dictionary]:
 	var ids: Array = _owned.keys()
 	ids.sort()
 	for id in ids:
-		result.append(_definition_snapshot(String(id)))
+		var item := _definition_snapshot(String(id))
+		var descriptions := PackedStringArray()
+		for level in range(1, int(item.max_level) + 1):
+			descriptions.append(_definitions[id].description_for_level(level))
+		item["level_details"] = descriptions
+		result.append(item)
 	return result
 
 
