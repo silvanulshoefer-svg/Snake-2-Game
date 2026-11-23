@@ -246,7 +246,7 @@ func show_screen(screen: String, data: Dictionary) -> void:
 	_database_warning()
 	_footer()
 	if screen != "sandbox_menu": _wire_focus()
-	if screen == "skins":
+	if screen == "skins" and str(_data.get("skin_page", "gallery")) == "gallery":
 		_wire_skin_focus()
 	var initial: String = "play"
 	match screen:
@@ -273,7 +273,10 @@ func show_screen(screen: String, data: Dictionary) -> void:
 		"audio":
 			initial = "audio_master"
 		"skins":
-			initial = "skin:" + str(_data.get("skin_id", "classic"))
+			match str(_data.get("skin_page", "gallery")):
+				"worlds": initial = "background:" + str(_data.get("background_id", "classic"))
+				"color": initial = "skins:color"
+				_: initial = "skin:" + str(_data.get("skin_id", "classic"))
 		"modes":
 			initial = "mode:" + _selected_mode()
 		"sandbox_menu":
@@ -526,9 +529,10 @@ func _main_menu() -> void:
 	var pair := HBoxContainer.new()
 	pair.add_theme_constant_override("separation", 16)
 	actions.add_child(pair)
-	_button(pair, "scores", "Highscores")
-	_button(pair, "settings", "Einstellungen")
-	_button(pair, "sandbox:open", "Sandbox")
+	for item in [["scores", "Highscores"], ["skins", "Skins"], ["settings", "Einstellungen"], ["sandbox:open", "Sandbox"]]:
+		var shortcut := _button(pair, item[0], item[1])
+		shortcut.add_theme_font_size_override("font_size", 13)
+		shortcut.add_theme_constant_override("icon_max_width", 22)
 	# The full existing hero remains visible behind an empty native button.
 	# Insert it here so keyboard traversal keeps the familiar menu order.
 	var banner: Button = _button(_content, "modes", "", 244)
@@ -1206,20 +1210,19 @@ func _row_label(parent: Node, text: String, width: float, font_size: int, color:
 
 
 func _settings_menu() -> void:
-	_section_title("EINSTELLUNGEN", "Dein Stil. Dein Tempo.",
-		"Wähle deinen Look und sieh die Vorschau sofort.")
+	_section_title("EINSTELLUNGEN", "Dein Spiel. Dein Tempo.",
+		"Passe Schwierigkeit, Effekte, Anzeige und Steuerung an.")
 	var choices: Array = [
 		["easy", "Einfach", "180 ms / Feld"],
 		["normal", "Normal", "120 ms / Feld"],
 		["hard", "Schwer", "75 ms / Feld"],
 		["extreme", "Extrem", "75 ms / Feld"],
 	]
-	_color_controls()
-	_settings_heading("SCHWIERIGKEIT", _difficulty_label(), 278)
+	_settings_heading("SCHWIERIGKEIT", _difficulty_label(), 226)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	_content.add_child(row)
-	_place(row, Rect2(32, 302, 672, 48))
+	_place(row, Rect2(32, 250, 672, 48))
 	for choice in choices:
 		var identifier: String = str(choice[0])
 		var active: bool = str(_data.get("difficulty", "normal")) == identifier
@@ -1230,35 +1233,10 @@ func _settings_menu() -> void:
 		_label(button, str(choice[1]) + ("  ●" if active else ""), Rect2(8, 4, content_width, 23),
 			15, MINT if active else TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
 		_label(button, str(choice[2]), Rect2(8, 26, content_width, 17), 11, MUTED, false, HORIZONTAL_ALIGNMENT_CENTER)
-	var skin_id: String = str(_data.get("skin_id", "classic"))
-	var background_id: String = str(_data.get("background_id", "classic"))
-	_settings_heading("SCHLANGEN-SKIN", str(Catalog.skin(skin_id)["label"]), 362)
-	var skin_row: HBoxContainer = HBoxContainer.new()
-	skin_row.add_theme_constant_override("separation", 12)
-	_content.add_child(skin_row)
-	_place(skin_row, Rect2(32, 386, 672, 76))
-	var skin_button: Button = _button(skin_row, "skins", "", 76)
-	var selected_preview = Preview.new()
-	selected_preview.name = "SelectedSkinPreview"
-	selected_preview.skin_id = skin_id
-	selected_preview.background_id = background_id
-	selected_preview.snake_color = _current_snake_color()
-	selected_preview.skin_effects_enabled = bool(_data.get("skin_effects", true))
-	selected_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	skin_button.add_child(selected_preview)
-	_preview_controls.append(selected_preview)
-	_place(selected_preview, Rect2(10, 7, 164, 62))
-	_label(skin_button, "Skin auswählen  →", Rect2(190, 6, 450, 31), 18, TEXT, true)
-	_label(skin_button, "Eigene Themenpalette · klassische Farbe bleibt gespeichert"
-		if skin_id in Catalog.THEMED_SKIN_IDS else "12 Themen-Skins und 5 klassische Muster",
-		Rect2(190, 37, 450, 25), 13, MUTED)
-	skin_button.tooltip_text = "Alle Schlangen mit einer Vorschau auf dem aktuellen Hintergrund ansehen."
-	_settings_heading("HINTERGRUND", str(Catalog.background(background_id)["label"]), 477)
-	_appearance_row("background", Catalog.BACKGROUND_IDS, skin_id, background_id, 501)
 	var animation_row := HBoxContainer.new()
 	animation_row.add_theme_constant_override("separation", 12)
 	_content.add_child(animation_row)
-	_place(animation_row, Rect2(32, 587, 672, 34))
+	_place(animation_row, Rect2(32, 342, 672, 34))
 	var enabled: bool = bool(_data.get("background_animations", true))
 	var animation_button: Button = _button(animation_row, "background_animations",
 		"Hintergrundanimationen: " + ("Ein" if enabled else "Aus"), 34)
@@ -1278,7 +1256,7 @@ func _settings_menu() -> void:
 	var back := HBoxContainer.new()
 	back.add_theme_constant_override("separation", 12)
 	_content.add_child(back)
-	_place(back, Rect2(32, 630, 672, 42))
+	_place(back, Rect2(32, 404, 672, 42))
 	for pair in [["ability_keys", "Tastenbelegung  →"], ["graphics", "Grafik & Anzeige"],
 			["audio", "Audio"], ["main", "Hauptmenü"]]:
 		var button := _button(back, str(pair[0]), str(pair[1]), 42)
@@ -1444,53 +1422,73 @@ func _display_mode_label(identifier: String) -> String:
 func _skins_menu() -> void:
 	var skin_id: String = str(_data.get("skin_id", "classic"))
 	var background_id: String = str(_data.get("background_id", "classic"))
-	_section_title("SCHLANGEN-SKINS", "Deine Schlange. Dein Stil.",
-		"Vorschau auf " + str(Catalog.background(background_id)["label"]) + " · Auswahl wird sofort gespeichert.")
-	var card_width: float = (672.0 - 36.0) / 4.0
-	for index in range(Catalog.THEMED_SKIN_IDS.size()):
-		var identifier: String = str(Catalog.THEMED_SKIN_IDS[index])
-		_skin_card(identifier, skin_id, background_id,
-			Rect2(32 + (index % 4) * (card_width + 12), 214 + (index / 4) * 91, card_width, 83))
-	_settings_heading("KLASSISCHE MUSTER · EIGENE FARBE", str(Catalog.skin(skin_id)["label"]), 492)
-	_appearance_row("skin", Catalog.LEGACY_SKIN_IDS, skin_id, background_id, 519)
-	var themed: bool = skin_id in Catalog.THEMED_SKIN_IDS
-	_label(_content, "Themen-Skins nutzen ihre eigene Palette. Deine klassische Wunschfarbe bleibt gespeichert."
-		if themed else "Klassische Muster nutzen deine Wunschfarbe aus den Einstellungen.",
-		Rect2(34, 601, 668, 22), 12, MUTED)
-	var back: VBoxContainer = _vbox(Rect2(32, 632, 672, 40), 0)
-	_button(back, "settings", "Zurück zu den Einstellungen", 40)
+	var page: String = str(_data.get("skin_page", "gallery"))
+	_section_title("DESIGN", "Skins", "Aktiv: %s  ·  %s" % [Catalog.skin(skin_id).label, Catalog.background(background_id).label])
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 8)
+	_content.add_child(tabs)
+	_place(tabs, Rect2(32, 205, 672, 32))
+	for entry in [["gallery", "Schlangen"], ["worlds", "Welten"], ["color", "Klassische Farbe"]]:
+		_selection_style(_button(tabs, "skins:" + entry[0], entry[1], 32), page == entry[0])
+	match page:
+		"worlds":
+			for i in range(Catalog.BACKGROUND_IDS.size()):
+				var id: String = Catalog.BACKGROUND_IDS[i]
+				_look_card("background:" + id, str(Catalog.background(id).label), id == background_id,
+					skin_id, id, Rect2(32 + (i % 3) * 228, 250 + (i / 3) * 178, 216, 166), false)
+		"color":
+			_color_controls(52.0)
+			var preview = Preview.new()
+			preview.skin_id = skin_id if skin_id in Catalog.LEGACY_SKIN_IDS else "classic"
+			preview.background_id = background_id
+			preview.snake_color = _current_snake_color()
+			preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_content.add_child(preview)
+			_preview_controls.append(preview)
+			_place(preview, Rect2(32, 342, 672, 262))
+		_:
+			for i in range(Catalog.THEMED_SKIN_IDS.size()):
+				var id: String = Catalog.THEMED_SKIN_IDS[i]
+				_look_card("skin:" + id, str(Catalog.skin(id).label), id == skin_id, id, background_id,
+					Rect2(32 + (i % 4) * 171, 248 + (i / 4) * 94, 159, 87))
+			_label(_content, "KLASSISCHE MUSTER", Rect2(34, 530, 668, 20), 11, MUTED, true)
+			for i in range(Catalog.LEGACY_SKIN_IDS.size()):
+				var id: String = Catalog.LEGACY_SKIN_IDS[i]
+				_look_card("skin:" + id, str(Catalog.skin(id).label), id == skin_id, id, background_id,
+					Rect2(32 + i * 136, 553, 128, 76))
+	_button(_vbox(Rect2(32, 642, 672, 38), 0), "main", "Zurück ins Hauptmenü", 38)
 
 
-func _skin_card(identifier: String, skin_id: String, background_id: String, rect: Rect2) -> void:
-	var skin: Dictionary = Catalog.skin(identifier, _current_snake_color())
-	var active: bool = identifier == skin_id
-	var column: VBoxContainer = _vbox(rect, 0)
-	var button: Button = _button(column, "skin:" + identifier, "", rect.size.y)
-	button.tooltip_text = str(skin["label"]) + (" · ausgewählt" if active else " · auswählen")
+func _look_card(action: String, title: String, active: bool, skin: String, world: String,
+		rect: Rect2, show_snake: bool = true) -> void:
+	var button := _button(_content, action, "", rect.size.y)
+	_place(button, rect)
+	button.tooltip_text = title + (" · ausgewählt" if active else " · auswählen")
 	_selection_style(button, active)
 	var preview = Preview.new()
-	preview.name = "SkinPreview"
-	preview.skin_id = identifier
-	preview.background_id = background_id
+	preview.name = "SkinPreview" if show_snake else "ThemePreview"
+	preview.skin_id = skin
+	preview.background_id = world
+	preview.show_snake = show_snake
 	preview.snake_color = _current_snake_color()
 	preview.skin_effects_enabled = bool(_data.get("skin_effects", true))
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	button.add_child(preview)
 	_preview_controls.append(preview)
-	var label_top: float = rect.size.y - 23.0
-	_place(preview, Rect2(7, 5, rect.size.x - 14, label_top - 7.0))
-	_label(button, ("✓  " if active else "") + str(skin["label"]),
-		Rect2(5, label_top, rect.size.x - 10, 21), 13, MINT if active else TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
+	var title_y := rect.size.y - 23.0
+	_place(preview, Rect2(3, 3, rect.size.x - 6, title_y - 4))
+	_label(button, ("✓  " if active else "") + title, Rect2(3, title_y, rect.size.x - 6, 21),
+		13, MINT if active else TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
 
 
-func _color_controls() -> void:
+func _color_controls(offset_y: float) -> void:
 	var themed: bool = str(_data.get("skin_id", "classic")) in Catalog.THEMED_SKIN_IDS
-	_label(_content, "KLASSISCHE FARBE" if themed else "SCHLANGENFARBE", Rect2(34, 204, 330, 20), 11, MUTED, true)
-	_color_label = _label(_content, "", Rect2(364, 204, 338, 20), 13, MINT, false, HORIZONTAL_ALIGNMENT_RIGHT)
+	_label(_content, "KLASSISCHE FARBE" if themed else "SCHLANGENFARBE", Rect2(34, 204 + offset_y, 330, 20), 11, MUTED, true)
+	_color_label = _label(_content, "", Rect2(364, 204 + offset_y, 338, 20), 13, MINT, false, HORIZONTAL_ALIGNMENT_RIGHT)
 	var swatches := HBoxContainer.new()
 	swatches.add_theme_constant_override("separation", 8)
 	_content.add_child(swatches)
-	_place(swatches, Rect2(32, 228, 304, 38))
+	_place(swatches, Rect2(32, 228 + offset_y, 304, 38))
 	for identifier in Catalog.COLOR_PRESET_IDS:
 		var item: Dictionary = Catalog.COLOR_PRESETS[identifier]
 		var button: Button = _button(swatches, "color:" + identifier, "", 38)
@@ -1528,7 +1526,7 @@ func _color_controls() -> void:
 	color_picker.add_theme_font_size_override("font_size", 15)
 	color_picker.tooltip_text = "Farbe der klassischen Muster wählen. Themen-Skins behalten ihre eigene Palette; deine Wunschfarbe bleibt gespeichert."
 	_content.add_child(color_picker)
-	_place(color_picker, Rect2(348, 228, 356, 38))
+	_place(color_picker, Rect2(348, 228 + offset_y, 356, 38))
 	_custom_color_text = _label(color_picker, "Eigene Farbe wählen …", Rect2(12, 0, 332, 38),
 		15, Color.WHITE, true, HORIZONTAL_ALIGNMENT_CENTER)
 	# An opaque popup separates the native RGB/HSV controls from menu content.
@@ -1604,34 +1602,6 @@ func _settings_heading(title: String, selected: String, y: float) -> void:
 func _selection_style(button: Button, active: bool) -> void:
 	if button.has_method("set_selected"):
 		button.set_selected(active)
-
-
-func _appearance_row(kind: String, identifiers: Array, skin_id: String, background_id: String, y: float) -> void:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	_content.add_child(row)
-	_place(row, Rect2(32, y, 672, 76))
-	var width: float = (672.0 - (identifiers.size() - 1) * 8.0) / identifiers.size()
-	for identifier in identifiers:
-		var is_skin: bool = kind == "skin"
-		var palette: Dictionary = Catalog.skin(identifier) if is_skin else Catalog.background(identifier)
-		var active: bool = identifier == (skin_id if is_skin else background_id)
-		var button: Button = _button(row, kind + ":" + identifier, "", 76)
-		button.tooltip_text = str(palette["label"]) + (" · ausgewählt" if active else " · auswählen")
-		_selection_style(button, active)
-		var preview = Preview.new()
-		preview.name = "ThemePreview" if not is_skin else "SkinPreview"
-		preview.skin_id = identifier if is_skin else skin_id
-		preview.background_id = background_id if is_skin else identifier
-		preview.snake_color = _current_snake_color()
-		preview.show_snake = is_skin
-		preview.skin_effects_enabled = bool(_data.get("skin_effects", true))
-		preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		button.add_child(preview)
-		_preview_controls.append(preview)
-		_place(preview, Rect2(8, 7, width - 16, 36))
-		_label(button, str(palette["label"]) + (" ●" if active else ""), Rect2(3, 49, width - 6, 21),
-			12 if is_skin else 11, MINT if active else TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _database_warning() -> void:
@@ -1751,7 +1721,7 @@ func _wire_skin_focus() -> void:
 		var column: int = index - row_start
 		var left: Control = action_buttons["skin:" + str(themed[row_start + posmod(column - 1, row_size)])]
 		var right: Control = action_buttons["skin:" + str(themed[row_start + (column + 1) % row_size])]
-		var top: Control = action_buttons["settings"] if index < columns else action_buttons["skin:" + str(themed[index - columns])]
+		var top: Control = action_buttons["skins:gallery"] if index < columns else action_buttons["skin:" + str(themed[index - columns])]
 		var bottom: Control
 		if index + columns < themed.size():
 			bottom = action_buttons["skin:" + str(themed[index + columns])]
@@ -1772,8 +1742,8 @@ func _wire_skin_focus() -> void:
 		current.focus_neighbor_left = current.get_path_to(left)
 		current.focus_neighbor_right = current.get_path_to(right)
 		current.focus_neighbor_top = current.get_path_to(top)
-		current.focus_neighbor_bottom = current.get_path_to(action_buttons["settings"])
-	var back: Control = action_buttons["settings"]
+		current.focus_neighbor_bottom = current.get_path_to(action_buttons["main"])
+	var back: Control = action_buttons["main"]
 	back.focus_neighbor_top = back.get_path_to(action_buttons["skin:" + str(legacy.back())])
 	back.focus_neighbor_bottom = back.get_path_to(action_buttons["skin:" + str(themed.front())])
 

@@ -2740,3 +2740,36 @@ Die folgenden früheren Einträge bleiben zur Nachvollziehbarkeit erhalten. Ein 
 - **Status:** Abgeschlossen
 - **Prüfungen und Grenzen:** Drei native Vergleichsszenen, je 90 Frames, jeweils fünf Prüfungen bestanden. Protokollierte Zustände und Draw Calls identisch. Projektilfall 23,73 → 21,09 ms im Mittel, Spitze 30,90 → 27,96 ms. 103 fokussierte Prüfungen bestanden. Eine Hydra-Hitbox-Assertion schlägt auch mit dem Renderer aus HEAD fehl. Keine Geräte- oder 60-FPS-Garantie.
 - **GitHub Issue:** Keiner bekannt.
+
+### START-RECOVERY-03 – Godot-Dateipfade nach lokalen Konfliktkopien reparieren
+
+- **Beschreibung und Abschluss:** Acht Originalpfade wiederhergestellt. Neue Skins-Navigation erhalten. Ältere Shop-Kopie gesichert und aktuelle Shop-Ansicht aus dem Git-Index wiederhergestellt.
+- **Priorität / Zuständigkeit:** Hoch / Nicht zugeordnet. Wiederherstellung durch Codex.
+- **Status:** Abgeschlossen
+- **Prüfungen:** Godot-Editorimport ohne Fehler und OpenGL-Hauptszenenlauf mit Skins-Auswahl, Weltwechsel und Präferenzprüfung erfolgreich.
+- **GitHub Issue:** Keiner bekannt.
+
+### START-RECOVERY-04 – Verschobenes Hauptmenü beim Start beheben
+
+- **Beschreibung:** Fehlendes Gegneranimationsskript stellte den Controllerstart vor dem Menülayout ein. Originalpfad und fehlenden Maschinenwurm-Test aus hashgeprüften lokalen Kopien wiederhergestellt.
+- **Priorität / Zuständigkeit:** Hoch / Nicht zugeordnet. Wiederherstellung durch Codex.
+- **Status:** Abgeschlossen
+- **Abschlusskriterien und Prüfungen:** Regulärer Godot-Headless-Start über 20 Frames ohne Skriptfehler. Nativer OpenGL-Test mit 1280 × 720 und 1024 × 768: Menü mittig, Spielfeld im Hauptmenü ausgeblendet, Mausklick auf «Spielen» startet Bewegung.
+- **Offen:** Die Ursache der wiederholt fehlenden Originalpfade im synchronisierten Arbeitsordner ist ungeklärt.
+- **GitHub Issue:** Keiner bekannt.
+
+### UI-SKINS-GRID – Raster in Skin- und Weltvorschauen entfernen
+
+- **Beschreibung:** Die Vorschaukarten überdecken den gerasterten Innenbereich der Weltbilder mit vorhandenen thematischen Bodentexturen. Die Rahmen bleiben sichtbar.
+- **Priorität / Zuständigkeit:** Normal / Nicht zugeordnet. Umsetzung durch Codex.
+- **Status:** Abgeschlossen
+- **Abschlusskriterien und Prüfungen:** Skin-Vorschauen und alle sechs Weltkarten im nativen Godot-Fenster visuell ohne Raster geprüft. Der Auswahl- und Speichertest war erfolgreich.
+- **GitHub Issue:** Keiner bekannt.
+
+### UI-SHOP-FRAME – Textabstand in Angebotskarten korrigieren
+
+- **Beschreibung:** Angebotszeile, Beschreibung, Scrollleiste und Kaufbutton mit Abstand zur gezeichneten Kartenkante platzieren. Preis und Beschreibung erhalten getrennte Bereiche.
+- **Priorität / Zuständigkeit:** Normal / Nicht zugeordnet. Umsetzung durch Codex.
+- **Status:** Abgeschlossen
+- **Abschlusskriterien und Prüfungen:** 17 Shop-UI-Tests bestanden, darunter Rahmenabstand und Scrollbarkeit. «Glück»-Karten in drei Breiten visuell in Godot geprüft.
+- **GitHub Issue:** Keiner bekannt.

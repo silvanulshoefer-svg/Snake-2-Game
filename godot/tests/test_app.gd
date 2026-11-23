@@ -720,7 +720,6 @@ func test_restart_cancels_old_death_callback_and_feedback() -> void:
 
 func test_native_appearance_selection_and_keyboard_focus() -> void:
 	var app = await _new_app()
-	await _click(app, "settings")
 	await _click(app, "skins")
 	await _click(app, "skin:arctic")
 	_expect(app.skin_id == "arctic", "Native mouse selection must change the skin immediately.")
@@ -729,7 +728,7 @@ func test_native_appearance_selection_and_keyboard_focus() -> void:
 	app.menus.action_buttons["skin:ember"].grab_focus()
 	await _key(app, KEY_ENTER)
 	_expect(app.skin_id == "ember", "Native Enter must select the focused skin.")
-	await _click(app, "settings")
+	await _click(app, "skins:worlds")
 	await _click(app, "background:starlight")
 	_expect(app.background_id == "starlight", "Native mouse selection must change the background.")
 	app.menus.action_buttons["background:dusk"].grab_focus()
@@ -745,7 +744,7 @@ func test_appearance_survives_new_scene() -> void:
 	var database_path: String = _new_path()
 	var appearance_path: String = _new_path("cfg")
 	var first = await _new_app(database_path, appearance_path)
-	first.activate("settings")
+	first.activate("skins")
 	first.activate("skin:ember")
 	first.activate("background:starlight")
 	_expect(FileAccess.file_exists(appearance_path), "Selections must create an actual ConfigFile.")
@@ -760,7 +759,7 @@ func test_appearance_survives_new_scene() -> void:
 
 func test_unknown_appearance_actions_are_ignored() -> void:
 	var app = await _new_app()
-	app.activate("settings")
+	app.activate("skins")
 	app.activate("skin:arctic")
 	app.activate("background:dusk")
 	for action in ["skin:missing", "background:missing", "skin:", "background:"]:
@@ -771,7 +770,7 @@ func test_unknown_appearance_actions_are_ignored() -> void:
 	app.activate("skin:ember")
 	app.activate("background:classic")
 	_expect(app.skin_id == "arctic" and app.background_id == "dusk",
-		"Stale Settings actions must be rejected outside Settings.")
+		"Stale Settings actions must be rejected outside Skins.")
 	await _dispose(app)
 
 
@@ -788,7 +787,7 @@ func test_preferences_error_keeps_preview_and_game_playable() -> void:
 	var app = await _new_app("", appearance_path)
 	_expect(not app.preferences_error.is_empty(), "A malformed selection file must report a readable error.")
 	_expect(app.skin_id == "classic" and app.background_id == "classic", "Malformed preferences must fall back safely.")
-	app.activate("settings")
+	app.activate("skins")
 	app.activate("skin:ember")
 	app.activate("background:dusk")
 	_expect(app.skin_id == "ember" and app.background_id == "dusk",
@@ -810,7 +809,7 @@ func test_all_appearance_combinations_preserve_rules() -> void:
 	for skin in Catalog.SKIN_IDS:
 		for background in Catalog.BACKGROUND_IDS:
 			app._main_menu()
-			app.activate("settings")
+			app.activate("skins")
 			app.activate("skin:" + skin)
 			app.activate("background:" + background)
 			app.activate("main")
@@ -849,7 +848,8 @@ func test_score_feedback_pauses_and_resumes() -> void:
 func test_color_presets_and_custom_color_survive_reload() -> void:
 	var appearance_path: String = _new_path("cfg")
 	var app = await _new_app("", appearance_path)
-	app.activate("settings")
+	app.activate("skins")
+	app.activate("skins:color")
 	for identifier in Catalog.COLOR_PRESET_IDS:
 		app.activate("color:" + identifier)
 		var expected: Color = Catalog.COLOR_PRESETS[identifier]["color"]
@@ -869,7 +869,8 @@ func test_color_presets_and_custom_color_survive_reload() -> void:
 
 func test_color_picker_preview_keeps_popup_control_alive() -> void:
 	var app = await _new_app()
-	app.activate("settings")
+	app.activate("skins")
+	app.activate("skins:color")
 	await _settle()
 	var picker: ColorPickerButton = app.menus.color_picker
 	var identity: int = picker.get_instance_id()
@@ -900,8 +901,9 @@ func test_invalid_colors_and_stale_color_events_are_ignored() -> void:
 	var original: Color = app.snake_color
 	app.menus.snake_color_changed.emit(Color("ff0000"))
 	app.activate("color:red")
-	_expect(app.snake_color == original, "Color events outside Settings must be ignored.")
-	app.activate("settings")
+	_expect(app.snake_color == original, "Color events outside Skins must be ignored.")
+	app.activate("skins")
+	app.activate("skins:color")
 	app.activate("color:missing")
 	app.menus.snake_color_changed.emit(Color(INF, 0, 0))
 	_expect(app.snake_color == original, "Invalid values and unknown preset IDs cannot change appearance.")
@@ -911,14 +913,15 @@ func test_invalid_colors_and_stale_color_events_are_ignored() -> void:
 func test_pending_color_commits_on_leaving_settings() -> void:
 	var appearance_path: String = _new_path("cfg")
 	var app = await _new_app("", appearance_path)
-	app.activate("settings")
+	app.activate("skins")
+	app.activate("skins:color")
 	var chosen := Color("5a2b8e")
 	app.menus.snake_color_changed.emit(chosen)
 	app.activate("main")
-	_expect(not app._color_preview_dirty and app.screen == "main", "Leaving Settings must flush pending selection.")
+	_expect(not app._color_preview_dirty and app.screen == "main", "Leaving Skins must flush pending selection.")
 	await _dispose(app)
 	var restored = await _new_app("", appearance_path)
-	_expect(restored.snake_color.is_equal_approx(chosen), "Unclosed picker selection must survive leaving Settings.")
+	_expect(restored.snake_color.is_equal_approx(chosen), "Unclosed picker selection must survive leaving Skins.")
 	await _dispose(restored)
 
 
@@ -934,7 +937,7 @@ func test_environment_uses_unchanged_board_coordinates() -> void:
 	_expect(app.world_environment.get_parent() == app and app.world_environment.z_index < app.board_view.z_index,
 		"Decorative environment must be an independent background layer, unaffected by snake death fading.")
 	var before: Array = app.rules.snake.cells.duplicate()
-	app.activate("settings")
+	app.activate("skins")
 	for identifier in Catalog.BACKGROUND_IDS:
 		app.activate("background:" + identifier)
 		_expect(app.board_view.BOARD_RECT == Rect2(120, 120, 1680, 840) and app.rules.snake.cells == before,
@@ -952,8 +955,11 @@ func test_background_animation_toggle_persists_and_preserves_game() -> void:
 	await _click(app, "background_animations")
 	_expect(not app.background_animations and not app.preferences.background_animations,
 		"A real native button click must disable and save decorative animations.")
+	app.activate("main")
+	app.activate("skins")
 	app.activate("background:lagoon")
 	app.activate("skin:floral")
+	app.activate("skins:color")
 	app.menus.snake_color_changed.emit(Color("dc284c"))
 	app.menus.snake_color_committed.emit()
 	await _settle()
@@ -1018,7 +1024,8 @@ func test_mouse_actions_follow_cell_aligned_resize() -> void:
 
 func test_floor_and_environment_share_interrupted_transition() -> void:
 	var app = await _new_app()
-	app.activate("settings")
+	app.activate("skins")
+	app.activate("skins:color")
 	for identifier in ["garden", "dusk", "lagoon"]:
 		app.activate("background:" + identifier)
 		await _tree.create_timer(0.08).timeout
@@ -1039,10 +1046,9 @@ func test_floor_and_environment_share_interrupted_transition() -> void:
 
 func test_skin_gallery_all_cards_mouse_and_keyboard() -> void:
 	var app = await _new_app()
-	await _click(app, "settings")
 	await _click(app, "skins")
-	_expect(app.screen == "skins", "Settings must open the dedicated gallery.")
-	var actions: Array = ["settings"]
+	_expect(app.screen == "skins", "Main must open the dedicated gallery.")
+	var actions: Array = ["main", "skins:gallery", "skins:worlds", "skins:color"]
 	for identifier in Catalog.SKIN_IDS:
 		actions.append("skin:" + identifier)
 	_check_buttons(app, actions)
@@ -1074,7 +1080,7 @@ func test_skin_gallery_navigation_and_resize() -> void:
 	for physical in [Vector2i(640, 576), Vector2i(880, 792), Vector2i(1280, 720), Vector2i(768, 1024)]:
 		window.size = physical
 		await _settle()
-		app._open_screen("settings")
+		app._open_screen("main")
 		await _click(app, "skins")
 		await _click(app, "skin:coral")
 		_expect(app.screen == "skins" and app.skin_id == "coral", "Gallery mouse coordinates must follow every display transform.")
@@ -1084,9 +1090,7 @@ func test_skin_gallery_navigation_and_resize() -> void:
 				button.size * Vector2(physical_transform.x.length(), physical_transform.y.length()))
 			_expect(Rect2(Vector2.ZERO, Vector2(physical)).encloses(rect), "Every card must remain inside the physical window.")
 		await _key(app, KEY_ESCAPE)
-		_expect(app.screen == "settings", "Escape from gallery returns to Settings.")
-		await _key(app, KEY_ESCAPE)
-		_expect(app.screen == "main", "A second Escape returns to Main.")
+		_expect(app.screen == "main", "Escape returns to Main.")
 	window.size = previous
 	await _settle()
 	await _dispose(app)
@@ -1104,7 +1108,10 @@ func test_skin_effects_persist_independently() -> void:
 		"Skin toggle must affect only skin effects, not environment animations.")
 	app.activate("background_animations")
 	app.activate("skin:lava")
+	app.activate("main")
+	app.activate("skins")
 	app.activate("background:dusk")
+	app.activate("skins:color")
 	app.activate("color:violet")
 	await _settle()
 	_expect(not app.skin_effects and not app.preferences.skin_effects, "Other cosmetic changes cannot reset disabled skin effects.")
@@ -1128,13 +1135,13 @@ func test_skin_effects_stale_actions_and_error_recovery() -> void:
 	_expect(app.skin_effects, "Stale skin toggle cannot run outside Settings.")
 	app.activate("settings")
 	await _click(app, "skin_effects")
+	app.activate("main")
 	app.activate("skins")
 	await _click(app, "skin:cyber")
 	app.activate("skin_effects")
 	_expect(not app.skin_effects, "Gallery cannot process a stale Settings-only toggle.")
 	_expect(app.skin_id == "cyber" and not app.preferences_error.is_empty() and FileAccess.get_sha256(appearance_path) == original,
 		"An unreadable preference file must remain intact while session-only gallery selection works.")
-	app.activate("settings")
 	app.activate("main")
 	app.activate("play")
 	app.rules.food = app.rules.snake.head + Vector2i.RIGHT
@@ -1157,10 +1164,11 @@ func test_themed_selection_retains_custom_color_and_scores() -> void:
 	var appearance_path: String = _new_path("cfg")
 	var app = await _new_app(database_path, appearance_path)
 	_expect(app.store.save_score("Skin QA", 17), "An isolated highscore must save normally.")
-	app.activate("settings")
+	app.activate("skins")
+	app.activate("skins:color")
 	var chosen := Color("cd3165")
 	app.menus.snake_color_changed.emit(chosen)
-	app.activate("skins")
+	app.activate("skins:gallery")
 	for identifier in Catalog.THEMED_SKIN_IDS:
 		app.activate("skin:" + identifier)
 		_expect(app.snake_color.is_equal_approx(chosen), "Intrinsic skin palettes must not erase the user's custom color.")

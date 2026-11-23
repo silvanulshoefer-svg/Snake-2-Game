@@ -77,6 +77,7 @@ var _color_refresh_queued: bool = false
 var preferences_error: String = ""
 const AutoAbilities = preload("res://scripts/roguelike/auto_abilities.gd")
 var _auto_elapsed: float = 0.0
+var skin_page: String = "gallery"
 var keybind_message: String = ""
 var screen: String = "main"
 var difficulty: String = "normal"
@@ -313,6 +314,7 @@ func context(include_details: bool = true) -> Dictionary:
 		"preferences_error": preferences_error,
 		"ability_keys": preferences.ability_keys.duplicate(),
 		"keybind_message": keybind_message,
+		"skin_page": skin_page,
 		"auto_abilities": preferences.auto_abilities.duplicate(),
 		"mode": mode,
 		"selected_mode": selected_mode,
@@ -663,6 +665,9 @@ func activate(action: String) -> void:
 				"scores":
 					_refresh_scores()
 					_open_screen("highscores")
+				"skins":
+					skin_page = "gallery"
+					_open_screen("skins")
 				"settings": _open_screen("settings")
 				"quit": get_tree().quit()
 		"modes":
@@ -707,8 +712,20 @@ func activate(action: String) -> void:
 		"skins":
 			if action.begins_with("skin:"):
 				_select_appearance(action.trim_prefix("skin:"), background_id)
-			elif action == "settings":
-				_open_screen("settings")
+			elif action.begins_with("background:"):
+				_select_appearance(skin_id, action.trim_prefix("background:"))
+			elif action.begins_with("color:"):
+				var id := action.trim_prefix("color:")
+				if AppearanceCatalog.COLOR_PRESETS.has(id):
+					_on_color_preview(AppearanceCatalog.COLOR_PRESETS[id]["color"])
+					_commit_color()
+			elif action in ["skins:gallery", "skins:worlds", "skins:color"]:
+				_commit_color(false)
+				skin_page = action.trim_prefix("skins:")
+				_refresh_ui()
+			elif action == "main":
+				_commit_color(false)
+				_main_menu()
 		"graphics":
 			if action == "settings":
 				_open_screen("settings")
@@ -730,15 +747,6 @@ func activate(action: String) -> void:
 			if action in ["easy", "normal", "hard", "extreme"]:
 				difficulty = action
 				_refresh_ui()
-			elif action.begins_with("skin:"):
-				_select_appearance(action.trim_prefix("skin:"), background_id)
-			elif action.begins_with("background:"):
-				_select_appearance(skin_id, action.trim_prefix("background:"))
-			elif action.begins_with("color:"):
-				var identifier: String = action.trim_prefix("color:")
-				if AppearanceCatalog.COLOR_PRESETS.has(identifier):
-					_on_color_preview(AppearanceCatalog.COLOR_PRESETS[identifier]["color"])
-					_commit_color()
 			elif action == "background_animations":
 				background_animations = not background_animations
 				world_environment.set_animations_enabled(background_animations)
@@ -753,9 +761,6 @@ func activate(action: String) -> void:
 				_color_preview_dirty = false
 				preferences_error = preferences.error_message
 				_refresh_ui()
-			elif action == "skins":
-				_commit_color(false)
-				_open_screen("skins")
 			elif action == "ability_keys":
 				keybind_message = ""
 				_open_screen("ability_keys")
@@ -803,7 +808,7 @@ func _select_appearance(next_skin: String, next_background: String) -> void:
 	_refresh_ui()
 
 func _on_color_preview(color: Color) -> void:
-	if screen != "settings" or not PreferencesScript.valid_snake_color(color):
+	if screen != "skins" or skin_page != "color" or not PreferencesScript.valid_snake_color(color):
 		return
 	snake_color = Color(color, 1.0)
 	_color_preview_dirty = true
@@ -817,7 +822,7 @@ func _commit_color(refresh_ui: bool = true) -> void:
 	preferences.save_selection(skin_id, background_id, snake_color, background_animations, skin_effects)
 	preferences_error = preferences.error_message
 	_color_preview_dirty = false
-	if refresh_ui and screen == "settings" and not _color_refresh_queued:
+	if refresh_ui and screen == "skins" and not _color_refresh_queued:
 		# ColorPickerButton is still inside its native close callback. Removing
 		# it from the scene synchronously can invalidate the popup's tree access.
 		_color_refresh_queued = true
@@ -825,7 +830,7 @@ func _commit_color(refresh_ui: bool = true) -> void:
 
 func _refresh_after_color_commit() -> void:
 	_color_refresh_queued = false
-	if is_inside_tree() and screen == "settings":
+	if is_inside_tree() and screen == "skins":
 		_refresh_ui()
 
 func _save_score() -> void:
@@ -956,7 +961,10 @@ func _on_back() -> void:
 		return
 	if screen in ["pause", "boss_intro", "boss_finish", "final_boss_finish"]:
 		_on_pause()
-	elif screen in ["skins", "graphics", "ability_keys"]:
+	elif screen == "skins":
+		_commit_color(false)
+		_main_menu()
+	elif screen in ["graphics", "ability_keys"]:
 		_open_screen("settings")
 	elif screen in ["modes", "settings", "highscores", "game_over", "round_complete", "shop", "victory"]:
 		_main_menu()

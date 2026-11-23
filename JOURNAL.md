@@ -2029,3 +2029,33 @@ Der Nutzer hat den aktuellen Stand mit «commit push and merge» zur Veröffentl
 ### Freigabe für Sprintdarstellung, Hydra und Fähigkeiten-UI
 
 - Der Nutzer hat die Änderungen mit «commit push and merge» allgemein freigegeben. 23 gezielte Prüfungen waren erfolgreich. Codex hat die Hydra, das HUD und den Shop in gerenderten Godot-Aufnahmen begutachtet. Eine vollständige Spielrunde wurde nicht durchgeführt.
+
+### 2026-11-23 – Lokalen Spielstart wiederherstellen / START-RECOVERY-03
+
+- **Datum und Beiträge:** 2026-11-23 (Europe/Zurich). Zuständigkeit nicht zugeordnet. Codex stellte fehlende Skriptpfade aus lokalen Kopien wieder her und sicherte doppelte Dateien unter .artifacts.
+- **Befund und Entscheidung:** Acht Originalpfade fehlten. Die Kopie von snake_menus.gd enthielt das neue Skins-Menü. Die ältere Kopie der Shop-Ansicht hätte Stufendetails entfernt, darum wurde die versionierte Shop-Ansicht wiederhergestellt. Die Ursache der wiederkehrenden Dateikopien ist offen.
+- **Prüfungen:** Godot 4.7.2 Editorimport und nativer OpenGL-Lauf mit skins-menu-check.gd jeweils Exit 0. Hauptszene, Skins-Navigation und gespeicherte Auswahl geprüft. Keine vollständige Spielrunde, kein Commit oder Issue.
+
+### 2026-11-23 – Hauptmenü nach erneut fehlendem Skript wiederherstellen / START-RECOVERY-04
+
+- **Datum und Zuständigkeit:** 2026-11-23 (Europe/Zurich). Nicht zugeordnet. Diagnose, Wiederherstellung und Tests durch Codex. Menschlicher Nachtest offen.
+- **Aufgabe und Fehler:** Das Hauptmenü erschien links oben, während das Spielfeld sichtbar blieb. `--headless --path .\godot --quit-after 15` reproduzierte den fehlenden Preload in EnemyView und den Abbruch in `SnakeGameController._ready()`. Die Initialisierung erreichte das Layout und den Sichtbarkeitswechsel nicht.
+- **Lösung und Grundlage:** `godot/scripts/presentation/enemy_animation_art.gd` und `godot/tests/test_machine_worm_art.gd` aus den lokalen Dateien wiederhergestellt, deren Git-Blobs mit dem Index übereinstimmten. Die Menülayout-Logik blieb unverändert.
+- **Prüfungen:** Godot 4.7.2 `--headless --path .\godot --quit-after 20` lief ohne Skriptfehler. `--path .\godot --script ../.artifacts/startup-layout-check.gd` prüfte im nativen OpenGL-Fenster mittigen Spielbutton, ausgeblendetes Spielfeld im Hauptmenü, Mausereignisse und aktive Spielticks für zwei Fenstergrössen. Beide Läufe Exit 0. Keine vollständige Spielrunde.
+- **Offen:** Ursache für erneut fehlende Dateien unbekannt. Kein Commit oder GitHub Issue.
+
+### 2026-11-23 – Raster in Skin- und Weltvorschauen entfernt / UI-SKINS-GRID
+
+- **Zuständigkeit und KI-Einsatz:** Nicht zugeordnet. Codex hat Vorschau-Code und Dokumentation angepasst. Menschliche Abnahme offen.
+- **Auftrag und Befund:** Die Linien sind Teil der World-PNGs. In `godot/scripts/ui/appearance_preview.gd` ersetzt die Vorschau den gerasterten Innenbereich durch die zum Thema gehörende vorhandene Bodentextur. Der Rahmen bleibt erhalten. Die Produktionsgrafiken und die Darstellung im Spiel wurden nicht bearbeitet.
+- **Prüfung:** Godot 4.7.2 nativ mit `--path .\godot --script ../.artifacts/skins-menu-check.gd`, Exit 0. Skin- und Weltaufnahmen visuell geprüft. Wechsel und gespeicherte Auswahl wurden im Test geprüft. Keine vollständige Spielrunde. Keine weiteren Probleme beobachtet. Kein Commit oder GitHub Issue.
+
+### 2026-11-23 – Text und Scrollleiste im Shoprahmen platziert / UI-SHOP-FRAME
+
+- **Zuständigkeit und KI-Einsatz:** Nicht zugeordnet. Codex hat Layout, Test und Dokumentation angepasst. Menschliche Abnahme offen.
+- **Auftrag, Befund und Lösung:** Der gezeichnete Rahmen reicht weiter nach innen als die bisherigen Layoutabstände. In `godot/scripts/ui/power_up_shop_card.gd` nutzen die Angebote einen grösseren gemeinsamen Innenabstand. Die Beschreibung bleibt scrollbar und liegt oberhalb des Preises. In `godot/tests/test_shop_ui.gd` prüfen zusätzliche Assertions Rahmenabstand und Abstand zum Preis.
+- **Prüfung:** Godot 4.7.2 nativ mit `--path .\godot --script ../.artifacts/shop_ui_runner.gd`, 17 Prüfungen bestanden. `--script ../.artifacts/shop-frame-check.gd` renderte «Glück» in drei Kartengrössen. Rahmenabstand anhand der Aufnahme visuell geprüft. Keine vollständige Spielrunde, kein Commit und kein GitHub Issue.
+
+### 2026-11-23 – Freigabe zur Veröffentlichung der Skins- und Shopänderungen
+
+- Der Nutzer hat den aktuellen Stand mit «commit push and merge» freigegeben. Die konkreten Prüfungen sind in den vorherigen Einträgen festgehalten. Nummerierte lokale Dateikopien gehören nicht zum Commit.

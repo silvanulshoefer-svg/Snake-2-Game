@@ -9,6 +9,8 @@ const Comic = preload("res://scripts/ui/comic_ui_assets.gd")
 const AnimatedButton = preload("res://scripts/ui/arcade_button.gd")
 const AppleIcon = preload("res://scripts/ui/apple_counter_icon.gd")
 const Rarities = preload("res://scripts/powerups/power_up_rarities.gd")
+# The painted frame extends beyond the generic stylebox's content margins.
+const FRAME_INSET := 26.0
 const STYLES := {
 	"common": {"label": "GEWÖHNLICH", "color": Rarities.COLORS.common, "secondary": Color("758498"), "rank": 1},
 	"rare": {"label": "SELTEN", "color": Rarities.COLORS.rare, "secondary": Color("3d6fd6"), "rank": 2},
@@ -204,24 +206,25 @@ func _layout() -> void:
 	if buy_button == null:
 		return
 	var compact: bool = size.x < 236.0
-	_slot_label.position = Vector2(16, 13)
-	_slot_label.size = Vector2(size.x - 32, 20)
-	_rarity_label.position = Vector2(12, 118)
-	_rarity_label.size = Vector2(size.x - 24, 20)
-	_name_label.position = Vector2(16, 144)
-	_name_label.size = Vector2(size.x - 32, 52)
+	var content_width: float = size.x - 2.0 * FRAME_INSET
+	_slot_label.position = Vector2(FRAME_INSET, FRAME_INSET)
+	_slot_label.size = Vector2(content_width, 20)
+	_rarity_label.position = Vector2(FRAME_INSET, 114)
+	_rarity_label.size = Vector2(content_width, 20)
+	_name_label.position = Vector2(FRAME_INSET, 138)
+	_name_label.size = Vector2(content_width, 52)
 	_name_label.add_theme_font_size_override("font_size", 20 if compact else 23)
-	_description_scroll.position = Vector2(18, 205)
-	_description_scroll.size = Vector2(size.x - 36, maxf(26.0, size.y - 297.0))
+	_description_scroll.position = Vector2(FRAME_INSET, 194)
+	_description_scroll.size = Vector2(content_width, maxf(26.0, size.y - 296.0))
 	_description_label.add_theme_font_size_override("font_size", 13 if compact else 14)
-	_price_icon.position = Vector2(size.x * 0.5 - 40.0, size.y - 88.0)
+	_price_icon.position = Vector2(size.x * 0.5 - 40.0, size.y - 94.0)
 	_price_icon.size = Vector2(22, 22)
-	_price_label.position = Vector2(size.x * 0.5 - 13.0, size.y - 92.0)
+	_price_label.position = Vector2(size.x * 0.5 - 13.0, size.y - 98.0)
 	_price_label.size = Vector2(62, 30)
 	_icon.position = Vector2(size.x * 0.5 - 27, 52)
 	_icon.size = Vector2(54, 54)
-	buy_button.position = Vector2(14, size.y - 54)
-	buy_button.size = Vector2(size.x - 28, 40)
+	buy_button.position = Vector2(FRAME_INSET, size.y - 40.0 - FRAME_INSET)
+	buy_button.size = Vector2(content_width, 40)
 	queue_redraw()
 
 

@@ -227,6 +227,10 @@ func test_cards_do_not_overlap_and_descriptions_stay_clear() -> void:
 		var card = cards[index]
 		for other in range(index + 1, 3):
 			_expect(not card.get_rect().intersects(cards[other].get_rect()), "Cards never overlap.")
+		var content_rect := Rect2(Vector2.ZERO, card.size).grow(-24.0)
+		for control in [card._slot_label, card._description_scroll, card.buy_button]:
+			_expect(content_rect.encloses(control.get_rect()), "Offer content stays clear of the painted frame.")
+		_expect(not card._description_scroll.get_rect().intersects(card._price_label.get_rect()), "Descriptions cannot cover the price.")
 		_expect(not card._description_scroll.get_rect().intersects(card.buy_button.get_rect()), "Descriptions cannot cover purchase targets.")
 		_expect(card._icon.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Decorative icon does not swallow clicks.")
 		_expect(card._description_label.tooltip_text == card._description_label.text, "Long description remains available through its native tooltip.")
