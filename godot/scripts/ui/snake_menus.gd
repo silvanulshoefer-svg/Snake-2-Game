@@ -927,18 +927,20 @@ func update_round_hud(data: Dictionary) -> void:
 			label.text = values[identifier]
 	var time_label: Label = _round_hud_labels["time"]
 	var urgent: bool = float(_data.get("remaining_seconds", 0.0)) <= 10.0
-	time_label.add_theme_color_override("font_color", CORAL if urgent else TEXT)
+	var time_color := CORAL if urgent else TEXT
+	if time_label.get_theme_color("font_color") != time_color:
+		time_label.add_theme_color_override("font_color", time_color)
 	var caption: Label = _hud_metrics[1].get_meta("heading") as Label
-	caption.text = "ZEIT"
-	caption.add_theme_font_size_override("font_size", 10)
+	if caption.text != "ZEIT": caption.text = "ZEIT"
+	if caption.get_theme_font_size("font_size") != 10:
+		caption.add_theme_font_size_override("font_size", 10)
 	if _boss_progress != null and is_instance_valid(_boss_progress):
-		_boss_survival_caption.text = "ÜBERLEBEN"
 		_boss_progress.value = float(_data.get("boss_progress", 1.0))
 		var phase: int = clampi(int(_data.get("boss_phase", 1)), 1, 3)
-		var phase_labels: Array = _data.get("boss_phase_labels", ["JÄGER", "LASER", "ÜBERLASTUNG"])
-		_boss_phase_label.text = "PHASE %d · %s" % [phase, phase_labels[phase - 1]]
-		_boss_phase_label.add_theme_color_override("font_color", [CYAN, Color("ffd278"), CORAL][phase - 1])
 		if phase != _boss_phase_number:
+			var phase_labels: Array = _data.get("boss_phase_labels", ["JÄGER", "LASER", "ÜBERLASTUNG"])
+			_boss_phase_label.text = "PHASE %d · %s" % [phase, phase_labels[phase - 1]]
+			_boss_phase_label.add_theme_color_override("font_color", [CYAN, Color("ffd278"), CORAL][phase - 1])
 			if _boss_phase_number > 0:
 				if _boss_phase_tween != null and _boss_phase_tween.is_valid():
 					_boss_phase_tween.kill()
