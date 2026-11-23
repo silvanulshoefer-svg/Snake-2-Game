@@ -2081,3 +2081,7 @@ Der Nutzer hat den aktuellen Stand mit «commit push and merge» zur Veröffentl
 ### 2026-11-23 – Freigabe für Run-Statistiken und Achievements
 
 - Der Nutzer hat den aktuellen Stand mit «commit push and merge» freigegeben. Die ausgeführten Prüfungen und bekannten Grenzen stehen bei RUN-STATS-01 und RUN-ACH-01.
+
+### 2026-11-23 – Freigabe der Performanceänderungen
+
+- Der Nutzer hat den aktuellen Stand mit «commit push and merge» freigegeben. Die native Kurzprüfung zeigte bei der Hydra eine Frame-Zeit am 95. Perzentil von 21,08 auf 19,08 ms. 30 Hintergrund- und 9 Bewegungstests bestanden. Ein bestehender Boss-Grafiktest brach wegen des veralteten draw_boss-Aufrufs ab.

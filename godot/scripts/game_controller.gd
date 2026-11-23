@@ -379,18 +379,22 @@ func context(include_details: bool = true) -> Dictionary:
 		data["shop_entry_locked"] = _shop_entry_locked()
 		data["abilities"] = _ability_snapshot(not include_details)
 	if _is_boss_round():
-		var boss_phase: int = 1 if round_manager.remaining_seconds > 40.0 else (2 if round_manager.remaining_seconds > 20.0 else 3)
-		if (sandbox.active or difficulty == "extreme") and enemy_director.enemy != null:
-			boss_phase = clampi(int(enemy_director.enemy.boss_phase), 1, 3)
-		data.merge({"boss_name": "CHAOS-HYDRA" if _is_hydra_round() else "MASCHINENWURM", "boss_phase": boss_phase,
-			"boss_title": "FINAL BOSS" if _is_hydra_round() else "BOSS",
-			"boss_phase_labels": ["ERWACHEN", "CHAOS", "TOTALES CHAOS"] if _is_hydra_round() else ["JÄGER", "LASER", "ÜBERLASTUNG"],
-			"boss_progress": clampf(round_manager.remaining_seconds / _boss_duration_seconds(), 0.0, 1.0),
-			"boss_intro_progress": 1.0 - boss_intro_remaining / _boss_intro_seconds(),
-			"final_boss_victory": _is_hydra_round() and round_manager.state == RoundManagerScript.State.VICTORY})
+		data.merge(_boss_hud_context())
 	if is_instance_valid(display_manager):
 		data.merge(display_manager.snapshot())
 	return data
+
+func _boss_hud_context() -> Dictionary:
+	var hydra: bool = _is_hydra_round()
+	var boss_phase: int = 1 if round_manager.remaining_seconds > 40.0 else (2 if round_manager.remaining_seconds > 20.0 else 3)
+	if (sandbox.active or difficulty == "extreme") and enemy_director.enemy != null:
+		boss_phase = clampi(int(enemy_director.enemy.boss_phase), 1, 3)
+	return {"boss_name": "CHAOS-HYDRA" if hydra else "MASCHINENWURM", "boss_phase": boss_phase,
+		"boss_title": "FINAL BOSS" if hydra else "BOSS",
+		"boss_phase_labels": ["ERWACHEN", "CHAOS", "TOTALES CHAOS"] if hydra else ["JÄGER", "LASER", "ÜBERLASTUNG"],
+		"boss_progress": clampf(round_manager.remaining_seconds / _boss_duration_seconds(), 0.0, 1.0),
+		"boss_intro_progress": 1.0 - boss_intro_remaining / _boss_intro_seconds(),
+		"final_boss_victory": hydra and round_manager.state == RoundManagerScript.State.VICTORY}
 
 func _is_machine_worm_round() -> bool:
 	return _uses_round_gameplay() and round_manager.round_number == BossBalance.ROUND_NUMBER
@@ -1633,7 +1637,7 @@ func _apply_enemy_pickups() -> void:
 func _ensure_enemy_safe_food() -> void:
 	if rules.phase == RulesScript.Phase.WON or rules.food_in_flight:
 		return
-	if rules.food == Vector2i(-1, -1) or enemy_director.reserved_cells().has(rules.food):
+	if rules.food == Vector2i(-1, -1) or enemy_director.is_cell_reserved(rules.food):
 		_relocate_enemy_food()
 
 func _relocate_enemy_food(new_apple: bool = false) -> void:
@@ -1762,8 +1766,10 @@ func _finish_timed_round() -> bool:
 func _update_round_hud() -> void:
 	if not _uses_round_gameplay():
 		return
-	var data: Dictionary = context(false)
+	var data: Dictionary = round_manager.snapshot()
+	data["abilities"] = _ability_snapshot(true)
 	if _is_boss_round():
+		data.merge(_boss_hud_context())
 		menus.update_round_hud(data)
 		return
 	var signature: String = "%s/%s/%s/%s" % [data["round_number"], data["time_text"], data["round_apples"], data["balance"]]

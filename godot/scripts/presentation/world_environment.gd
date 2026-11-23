@@ -103,7 +103,6 @@ func _update_processing() -> void:
 
 func _process(delta: float) -> void:
 	_elapsed = fmod(_elapsed + maxf(delta, 0.0) * animation_speed, 4096.0)
-	queue_redraw()
 
 
 func _blend_to_selected(amount: float) -> void:
@@ -146,10 +145,10 @@ func set_rhythm_state(state: Dictionary) -> void:
 			"lagoon": strength = .025*(.5+.5*cos(TAU*float(state.get("beat_phase",0.0))))
 	if not is_equal_approx(strength,_rhythm_strength):
 		_rhythm_strength = strength
-		queue_redraw()
 
 
 func _draw() -> void:
+	# The world texture depends on geometry and theme weights, not the effect clock.
 	# Recompose opacity so normal source-over blending exactly represents the weights.
 	var remaining: float = 1.0
 	var layers: Array[Dictionary] = []

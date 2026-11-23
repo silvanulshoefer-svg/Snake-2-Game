@@ -512,6 +512,14 @@ func resolve_head_contact(rules) -> Dictionary:
 			result["apple_penalty"] += actor.consume_head_contact(rules.snake.head)
 	return result
 
+func is_cell_reserved(cell: Vector2i) -> bool:
+	for actor in actors:
+		if actor.reserved_cells().has(cell): return true
+	for field: Dictionary in _detached_fields:
+		if field["cell"] == cell: return true
+	return false
+
+
 func reserved_cells() -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	var seen: Dictionary = {}
