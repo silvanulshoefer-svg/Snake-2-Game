@@ -1,4 +1,6 @@
 extends RefCounted
+
+const RoundFixture = preload("res://tests/round_fixture.gd")
 const Main = preload("res://scenes/main.tscn")
 var passed: int = 0
 var failures: Array[String] = []
@@ -38,10 +40,11 @@ func run(scene_tree: SceneTree) -> Dictionary:
 	var fixture: String = "user://tests/dice_%d_%d" % [OS.get_process_id(),Time.get_ticks_usec()]
 	app.database_path = fixture+".sqlite3"; app.preferences_path = fixture+".cfg"; app.display_preferences_path = fixture+".display.cfg"
 	viewport.add_child(app); await settle(); app.set_process(false)
+	app.activate("profile:unlocked")
 	check(app.screen == "main" and app.database_error.is_empty(), "actual Main initializes")
 	app.power_up_manager._definitions.clear()
 	app.power_up_manager.register_definition(load("res://resources/powerups/fate_dice.tres"))
-	app.activate("test_round:1"); app.round_manager.wallet.balance = 300
+	RoundFixture.start(app, 1); app.round_manager.wallet.balance = 300
 	app.advance(20); await settle()
 	check(app.screen == "shop" and app.menus.shop_view.reroll_button.visible, "initial shop standard free button")
 	await capture("dice_offer")

@@ -2790,3 +2790,27 @@ Die folgenden früheren Einträge bleiben zur Nachvollziehbarkeit erhalten. Ein 
 - **Status:** Abgeschlossen
 - **Abschlusskriterien und Prüfungen:** Nativer Achievements-Integrationstest sowie Run-Statistik-Prüfung bestanden. Start, kumulative Schwelle, Geheimhaltung, gleiche Checkpoint-Wiederholung, SQLite-Neuladen, Menü, Popup-Reihenfolge, Gegnerquellen und Sandbox-Abgrenzung geprüft. Kein vollständiger Durchlauf. Menschliche Abnahme offen.
 - **GitHub Issue:** Keiner bekannt.
+
+### RUN-CHAR-01 – 13 spielbare Roguelike-Charaktere
+
+- **Beschreibung:** Zentrale Definitionen, Achievement-Freischaltung, Charaktermenü, dauerhafte Auswahl und charaktertreue Run-Fortsetzung umgesetzt.
+- **Priorität / Zuständigkeit:** Hoch / Nicht zugeordnet. Umsetzung durch Codex.
+- **Status:** Abgeschlossen
+- **Abschlusskriterien und Prüfungen:** Nativer Charaktertest erfolgreich. 28 Regel- und 34 Shop-Tests bestanden. Menü und Winzling mit Unterwasser-Comic-Skin visuell geprüft. Kein vollständiger Durchlauf. Menschliche Abnahme offen.
+- **GitHub Issue:** Keiner bekannt.
+
+### RUN-PROFILE-01 – Zwei Spielprofile mit getrenntem Fortschritt
+
+- **Beschreibung:** Bestehende Speicher dem Fortschrittsprofil zugeordnet, zweites Profil und Sandbox-Berechtigung ergänzt sowie bestätigten Reset mit Schutz vor alten Run-Dateien umgesetzt.
+- **Priorität / Zuständigkeit:** Hoch / Nicht zugeordnet. Umsetzung durch Codex.
+- **Status:** Abgeschlossen
+- **Abschlusskriterien und Prüfungen:** Nativer Profiltest für Wechsel, Neustart, Altstand, Abbruch und Reset mit isolierten Daten erfolgreich. Sechs gezielte Sandbox-Fälle sowie Charakter-, Run-Statistik- und Achievement-Assertions bestanden. Menschliche Abnahme offen.
+- **GitHub Issue:** Keiner bekannt.
+
+### DEV-REMOVE-ROUND – Separaten Teststart entfernen
+
+- **Beschreibung:** Hauptmenü-Schaltfläche, Dialog und Runtime-Aktion entfernt. Automatisierte Prüfungen starten ausgewählte Runden über eine Test-Fixture. Die Sandbox-Rundenauswahl bleibt verfügbar.
+- **Priorität / Zuständigkeit:** Normal / Nicht zugeordnet. Umsetzung durch Codex.
+- **Status:** Abgeschlossen
+- **Abschlusskriterien und Prüfungen:** Profiltest, Beenden per Tastatur und neun Gegnerbewegungstests bestanden. Migrierte Tests auf Ladefähigkeit geprüft.
+- **GitHub Issue:** Keiner bekannt.

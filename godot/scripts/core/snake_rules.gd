@@ -21,6 +21,7 @@ var extra_food: Array[Dictionary] = []
 var _extra_generation: int = 0
 var enemy_lure: Vector2i = Vector2i(-1, -1)
 var golden_chance: float = 0.0
+var apple_growth: int = 1
 var segment_underground: Array[bool] = []
 var _pending_growth: int = 0
 var _turn_queue: Array[Vector2i] = []
@@ -34,9 +35,11 @@ func _init(columns: int = BoardScript.DEFAULT_COLUMNS, rows: int = BoardScript.D
 		_random.randomize()
 	_reset()
 
-func _reset(extra_segments: int = 0) -> void:
+func _reset(extra_segments: int = 0, base_length: int = INITIAL_LENGTH) -> void:
 	var center := Vector2i(board.columns / 2, board.rows / 2)
-	var initial: Array[Vector2i] = [center, center + Vector2i.LEFT, center + Vector2i.LEFT * 2]
+	var initial: Array[Vector2i] = []
+	for index in range(mini(base_length, center.x + 1)):
+		initial.append(center + Vector2i.LEFT * index)
 	snake = BodyScript.new(initial, Vector2i.RIGHT)
 	score = 0
 	extra_food.clear()
@@ -45,16 +48,16 @@ func _reset(extra_segments: int = 0) -> void:
 	segment_underground.clear()
 	_pending_growth = 0
 	clear_turns()
-	if extra_segments > 0:
-		_start_extended_body(extra_segments)
+	if extra_segments > 0 or initial.size() < base_length:
+		_start_extended_body(base_length + extra_segments)
 	_spawn_food()
 
-func start_round(extra_segments: int = 0) -> void:
-	_reset(extra_segments)
+func start_round(extra_segments: int = 0, base_length: int = INITIAL_LENGTH) -> void:
+	_reset(extra_segments, maxi(1, base_length))
 	phase = Phase.RUNNING
 
 
-func _start_extended_body(extra_segments: int) -> void:
+func _start_extended_body(requested_length: int) -> void:
 	# The rectangular board has a Hamiltonian cycle. A consecutive section
 	# supplies a connected body and a legal next step even at full capacity,
 	# where the next head cell is the tail being released by that same step.
@@ -68,7 +71,7 @@ func _start_extended_body(extra_segments: int) -> void:
 			route.append(Vector2i(at.y, at.x) if transpose else at)
 	for y in range(height - 1, -1, -1):
 		route.append(Vector2i(y, 0) if transpose else Vector2i(0, y))
-	var length: int = INITIAL_LENGTH + mini(extra_segments, route.size() - INITIAL_LENGTH)
+	var length: int = mini(requested_length, route.size())
 	var cells: Array[Vector2i] = []
 	for index in range(length - 1, -1, -1): cells.append(route[index])
 	snake.cells.assign(cells)
@@ -179,6 +182,7 @@ func step(allow_turn: bool = true, abilities: Dictionary = {}) -> Dictionary:
 		if eating:
 			result["apple_value"] = (5 if extra_food[extra_index].golden else 1) if extra_index >= 0 else (5 if food_golden else 1)
 			score += 1
+			if apple_growth > 1: _queue_apple_growth(board.columns * board.rows, apple_growth - 1)
 			if extra_index >= 0: extra_food.remove_at(extra_index)
 			else: _spawn_food()
 		else:
@@ -336,11 +340,13 @@ func collect_extra(id: int, growth: bool = true, maximum_length: int = 0) -> int
 		return value
 	return 0
 
-func _queue_apple_growth(maximum_length: int) -> void:
+func _queue_apple_growth(maximum_length: int, amount: int = -1) -> void:
 	# Include already reserved growth so simultaneous arrivals cannot overshoot.
 	# Never remove body cells or growth owed by another mechanic.
-	if maximum_length <= 0 or snake.cells.size() + _pending_growth < maximum_length:
-		_pending_growth += 1
+	if amount < 0: amount = apple_growth
+	if maximum_length > 0:
+		amount = mini(amount, maxi(0, maximum_length - snake.cells.size() - _pending_growth))
+	_pending_growth += amount
 
 func enemy_target() -> Vector2i:
 	return snake.head if enemy_lure == Vector2i(-1, -1) else enemy_lure

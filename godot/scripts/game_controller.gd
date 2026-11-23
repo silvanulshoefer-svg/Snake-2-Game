@@ -7,6 +7,15 @@ const AudioManagerScript = preload("res://scripts/audio/audio_manager.gd")
 const RunCheckpoint = preload("res://scripts/data/run_checkpoint_store.gd")
 const RunStatistics = preload("res://scripts/roguelike/run_statistics.gd")
 const Achievements = preload("res://scripts/roguelike/achievements.gd")
+const Characters = preload("res://scripts/roguelike/character_catalog.gd")
+const Profiles = preload("res://scripts/data/player_profiles.gd")
+var active_profile: String = Profiles.PROGRESS
+var _profile_generation: int = 0
+var _profile_error: String = ""
+var _profile_reset_pending: bool = false
+var _checkpoint_base_path: String = ""
+var selected_character_id: String = Characters.DEFAULT
+var run_character_id: String = Characters.DEFAULT
 var achievements = Achievements.new()
 var _achievement_save_timer: Timer
 var run_statistics = RunStatistics.new()
@@ -29,8 +38,6 @@ const AppleFlight = preload("res://scripts/roguelike/apple_flight.gd")
 const BurrowState = preload("res://scripts/roguelike/burrow_state.gd")
 const MovementHistory = preload("res://scripts/roguelike/movement_history.gd")
 const GhostSnake = preload("res://scripts/roguelike/ghost_snake.gd")
-# ROUND_TEST_TOOLS: temporary helper; remove this preload and the action hook.
-const RoundTestTools = preload("res://scripts/dev/round_test_tools.gd")
 const SandboxState = preload("res://scripts/dev/sandbox_state.gd")
 const STEP_SECONDS := {"easy": 0.18, "normal": 0.12, "hard": 0.075}
 
@@ -185,7 +192,6 @@ func _ready() -> void:
 	board_view.set_appearance(skin_id, background_id, snake_color)
 	board_view.skin_effects_enabled = skin_effects
 	board_view.reset_visuals(rules)
-	_refresh_scores()
 	_achievement_save_timer = Timer.new()
 	_achievement_save_timer.one_shot = true
 	_achievement_save_timer.wait_time = 2.0
@@ -194,9 +200,10 @@ func _ready() -> void:
 	achievements.save_requested.connect(_schedule_achievement_save)
 	achievements.unlocked.connect(menus.queue_achievement)
 	run_statistics.event_recorded.connect(achievements.observe)
-	achievements.load_profile(store)
-	var checkpoint_file: String = run_checkpoint_path if not run_checkpoint_path.is_empty() else ("user://roguelike_run.json" if automatic_ticks else database_path + ".run.json")
-	run_checkpoint = RunCheckpoint.new(checkpoint_file)
+	_checkpoint_base_path = run_checkpoint_path if not run_checkpoint_path.is_empty() else ("user://roguelike_run.json" if automatic_ticks else database_path + ".run.json")
+	active_profile = preferences.active_profile
+	_refresh_scores()
+	_load_profile_progress()
 	enemy_director.enemy_defeated.connect(_record_enemy_defeat)
 	enemy_director.achievement_contact.connect(_run_event)
 	_refresh_checkpoint()
@@ -261,7 +268,8 @@ func _sandbox_immortal() -> bool:
 func step_seconds() -> float:
 	# Extrem deliberately aliases the existing hard interval instead of defining
 	# a second value that could accidentally drift from the requested speed.
-	return float(STEP_SECONDS.get("hard" if difficulty == "extreme" else difficulty, 0.12))
+	var interval: float = STEP_SECONDS.get("hard" if difficulty == "extreme" else difficulty, 0.12)
+	return interval / float(power_up_manager.character.get("speed", 1.0)) if mode == "roguelike" else interval
 
 func movement_step_seconds() -> float:
 	# A contact-derived multiplier has one owner and cannot accumulate. The
@@ -289,9 +297,86 @@ func _legacy_source() -> String:
 	var root := ProjectSettings.globalize_path("res://").trim_suffix("/").get_base_dir()
 	return root.path_join("data/highscores.sqlite3")
 
+
+func can_access_sandbox() -> bool:
+	return Profiles.allows_sandbox(active_profile)
+
+
+func _open_active_store() -> bool:
+	return store.open(Profiles.path_for(database_path, active_profile), _legacy_source() if active_profile == Profiles.PROGRESS else "")
+
+
+func _load_profile_progress() -> void:
+	_achievement_save_timer.stop()
+	menus.clear_achievement_notifications()
+	run_statistics.active = false
+	run_statistics.data = {}
+	achievements.unlock_all = can_access_sandbox()
+	achievements.load_profile(store)
+	var settings: Dictionary = store.profile_settings(preferences.character_id if active_profile == Profiles.PROGRESS else Characters.DEFAULT)
+	_profile_generation = int(settings.get("generation", -1))
+	var choice := str(settings.get("character_id", Characters.DEFAULT))
+	selected_character_id = choice if Characters.available(choice, achievements) else Characters.DEFAULT
+	run_checkpoint = RunCheckpoint.new(Profiles.path_for(_checkpoint_base_path, active_profile))
+	_profile_reset_pending = false
+	_new_run_confirmation_pending = false
+
+
+func _switch_profile(id: String) -> void:
+	if screen not in ["main", "profiles"] or id not in Profiles.IDS or id == active_profile: return
+	if _profile_reset_pending or _new_run_confirmation_pending: return
+	achievements.flush()
+	if not achievements.save_error.is_empty() and achievements._dirty:
+		_profile_error = achievements.save_error
+		_refresh_ui()
+		return
+	var next_store := StoreScript.new()
+	var existing_character: String = preferences.character_id if id == Profiles.PROGRESS else Characters.DEFAULT
+	var opened: bool = next_store.open(Profiles.path_for(database_path, id), _legacy_source() if id == Profiles.PROGRESS else "")
+	if not opened or next_store.profile_settings(existing_character).is_empty():
+		next_store.close()
+		_profile_error = "Das Profil konnte nicht geladen werden."
+		_refresh_ui()
+		return
+	if not preferences.save_active_profile(id):
+		next_store.close()
+		_profile_error = preferences.error_message
+		_refresh_ui()
+		return
+	_reset_power_up_run()
+	round_manager.reset()
+	store.close()
+	store = next_store
+	_store_ready = true
+	active_profile = id
+	_profile_error = ""
+	_refresh_scores()
+	_load_profile_progress()
+	_refresh_checkpoint()
+	_refresh_ui()
+
+
+func _confirm_profile_reset() -> void:
+	if not _profile_reset_pending or screen != "profiles" or active_profile != Profiles.PROGRESS: return
+	_profile_reset_pending = false
+	_achievement_save_timer.stop()
+	if not store.reset_profile():
+		_profile_error = "Der Fortschritt konnte nicht zurückgesetzt werden."
+		_refresh_ui()
+		return
+	_reset_power_up_run()
+	_profile_error = ""
+	_refresh_scores()
+	_load_profile_progress()
+	# A generation stored in the database invalidates stale saves even if file removal fails.
+	if not run_checkpoint.clear(): _profile_error = "Der Fortschritt ist zurückgesetzt. Eine alte Run-Datei wird ignoriert."
+	_refresh_checkpoint()
+	_refresh_ui()
+
+
 func _refresh_scores() -> void:
 	if not _store_ready:
-		_store_ready = store.open(database_path, _legacy_source())
+		_store_ready = _open_active_store()
 	if not _store_ready:
 		_database_failed()
 		return
@@ -313,6 +398,9 @@ func _database_failed() -> void:
 
 func context(include_details: bool = true) -> Dictionary:
 	var data: Dictionary = {
+		"active_profile": active_profile,
+		"profile_error": _profile_error,
+		"can_access_sandbox": can_access_sandbox(),
 		"score": rules.score,
 		"record": record if database_error.is_empty() else -1,
 		"difficulty": difficulty,
@@ -343,6 +431,24 @@ func context(include_details: bool = true) -> Dictionary:
 		data["audio"] = audio_manager.settings_snapshot()
 		data["audio"]["error"] = audio_manager.last_error
 	data.merge(round_manager.snapshot())
+	if include_details and screen == "profiles":
+		var progress_achievements = achievements
+		if active_profile != Profiles.PROGRESS:
+			var progress_store := StoreScript.new()
+			progress_achievements = Achievements.new()
+			if progress_store.open(database_path, _legacy_source()):
+				progress_achievements.load_profile(progress_store)
+				progress_store.close()
+		var unlocked_characters := 0
+		for id in Characters.DEFINITIONS:
+			if Characters.available(id, progress_achievements): unlocked_characters += 1
+		data["profile_achievements"] = progress_achievements.earned.size()
+		data["profile_characters"] = unlocked_characters
+		data["achievement_count"] = Achievements.RULES.size()
+		data["character_count"] = Characters.DEFINITIONS.size()
+	if include_details and screen == "characters":
+		data["character_choices"] = _character_choices()
+		data["selected_character_id"] = selected_character_id
 	if include_details and screen == "achievements":
 		var saved_progress: Variant = _checkpoint_preview.get("achievement_run", {})
 		data["achievements"] = achievements.entries(saved_progress if saved_progress is Dictionary else {})
@@ -473,10 +579,13 @@ func _start_roguelike_run() -> void:
 	_checkpoint_preview.clear()
 	mode = "roguelike"
 	_reset_power_up_run()
+	run_character_id = selected_character_id if Characters.available(selected_character_id, achievements) else Characters.DEFAULT
+	power_up_manager.start_character(run_character_id)
+	_apply_character_rules()
 	_checkpoint_enabled_run = true
 	round_manager.start_run()
 	_statistics_error = ""
-	run_statistics.begin(difficulty, background_id)
+	run_statistics.begin(difficulty, background_id, {}, {}, run_character_id)
 	achievements.begin(run_statistics.data.id, difficulty)
 	_start_roguelike_round()
 
@@ -489,7 +598,7 @@ func _start_roguelike_round() -> void:
 	_cancel_apple_flight()
 	rules.golden_chance = power_up_manager.golden_apple_chance()
 	_round_initial_extra = _extreme_extra_segments()
-	rules.start_round(_round_initial_extra)
+	rules.start_round(_round_initial_extra, _character_base_length())
 	_report_achievement_length()
 	extended.begin_round()
 	extended.configure(power_up_manager)
@@ -584,6 +693,35 @@ func _reset_power_up_run() -> void:
 	_shop_closing = false
 	_shop_exit_session = -1
 	power_up_manager.reset_run()
+	run_character_id = Characters.DEFAULT
+	_apply_character_rules()
+
+
+func _apply_character_rules() -> void:
+	var modifiers: Dictionary = power_up_manager.character
+	rules.apple_growth = int(modifiers.get("growth", 1))
+	burrow.bonus_uses = int(modifiers.get("burrow_extra", 0))
+	burrow.distance_multiplier = float(modifiers.get("burrow_distance", 1.0))
+
+
+func _character_base_length(character_id: String = "") -> int:
+	var modifiers: Dictionary = power_up_manager.character if character_id.is_empty() else Characters.get_character(character_id)
+	return RulesScript.INITIAL_LENGTH + int(modifiers.get("length_delta", 0))
+
+
+func _character_choices() -> Array[Dictionary]:
+	var conditions: Dictionary = {}
+	for entry in achievements.entries(): conditions[entry.id] = entry
+	var choices: Array[Dictionary] = []
+	for id in Characters.DEFINITIONS:
+		var definition: Dictionary = Characters.DEFINITIONS[id]
+		var achievement: Dictionary = conditions.get(definition.get("achievement", ""), {})
+		var requirement := ""
+		if not achievement.is_empty():
+			requirement = "Ein geheimes Achievement freischalten." if achievement.hidden else "%s · %s" % [achievement.name, achievement.description]
+		choices.append({"id": id, "name": definition.name, "text": definition.text, "color": definition.color,
+			"portrait": definition.get("portrait", null), "unlocked": Characters.available(id, achievements), "requirement": requirement})
+	return choices
 
 func _open_shop() -> void:
 	if mode != "roguelike" or round_manager.state != RoundManagerScript.State.ROUND_COMPLETE:
@@ -609,7 +747,7 @@ func _buy_shop_offer(session_id: int, slot: int) -> void:
 		var definition = power_up_manager._definitions.get(id)
 		if definition != null:
 			_run_event(&"upgrade_purchased", {"rarity": definition.rarity,
-				"active": definition.activation_key > 0 or id in ["burrow", "sprint"],
+				"active": Characters.active_ability(id, definition),
 				"owned": power_up_manager.owned_snapshot().size(), "luck_maxed": id == "luck" and power_up_manager.ability_level(id) == 3})
 		_sfx("upgrade" if int(offer.get("upgrade_level", 1)) > 1 else "purchase")
 		_sfx(_audio_power_up(String(offer.get("id", ""))))
@@ -679,11 +817,17 @@ func activate(action: String) -> void:
 		_new_run_confirmation_pending = false
 		if action == "confirm_new_run": _start_roguelike_run()
 		return
+	if action.begins_with("profile:"):
+		_switch_profile(action.trim_prefix("profile:"))
+		return
+	if action == "confirm_profile_reset":
+		_confirm_profile_reset()
+		return
+	if action == "cancel_profile_reset":
+		_profile_reset_pending = false
+		return
 	if action.begins_with("sandbox:"):
 		_handle_sandbox_action(action)
-		return
-	# ROUND_TEST_TOOLS
-	if RoundTestTools.handle_action(self, action):
 		return
 	# Native buttons emit identifiers; screen checks also reject stale events.
 	match screen:
@@ -711,10 +855,25 @@ func activate(action: String) -> void:
 					skin_page = "gallery"
 					_open_screen("skins")
 				"achievements": _open_screen("achievements")
+				"characters": _open_screen("characters")
+				"profiles": _open_screen("profiles")
 				"settings": _open_screen("settings")
 				"quit": get_tree().quit()
 		"achievements":
 			if action == "main": _main_menu()
+		"profiles":
+			if action == "main" and not _profile_reset_pending: _main_menu()
+			if action == "reset_progress" and active_profile == Profiles.PROGRESS and not _profile_reset_pending:
+				_profile_reset_pending = true
+				menus.confirm_profile_reset()
+		"characters":
+			if action == "main": _main_menu()
+			elif action.begins_with("character:"):
+				var id: String = action.trim_prefix("character:")
+				if Characters.available(id, achievements):
+					selected_character_id = id
+					preferences_error = "" if _profile_generation >= 0 and store.save_profile_character(id) else "Die Charakterwahl konnte nicht gespeichert werden."
+					menus.update_character_selection(id, preferences_error)
 		"modes":
 			if action.begins_with("mode:"):
 				var next_mode: String = action.trim_prefix("mode:")
@@ -884,7 +1043,7 @@ func _save_score() -> void:
 	if saved:
 		return
 	if not _store_ready:
-		_store_ready = store.open(database_path, _legacy_source())
+		_store_ready = _open_active_store()
 	if not _store_ready or not store.save_score(player_name, rules.score):
 		message = store.error_message
 		message_error = true
@@ -1016,7 +1175,9 @@ func _on_back() -> void:
 		_main_menu()
 	elif screen in ["graphics", "ability_keys"]:
 		_open_screen("settings")
-	elif screen in ["modes", "settings", "highscores", "achievements", "game_over", "round_complete", "shop", "victory"]:
+	elif screen == "profiles" and not _profile_reset_pending:
+		_main_menu()
+	elif screen in ["modes", "settings", "highscores", "achievements", "characters", "game_over", "round_complete", "shop", "victory"]:
 		_main_menu()
 
 func _on_focus_exited() -> void:
@@ -1821,6 +1982,7 @@ func _update_music_visuals() -> void:
 
 
 func _start_sandbox() -> void:
+	if not can_access_sandbox() or screen not in ["main", "modes"]: return
 	var previous_difficulty: String = difficulty
 	_clear_enemies()
 	_reset_power_up_run()
@@ -1836,7 +1998,7 @@ func _start_sandbox() -> void:
 
 
 func _start_sandbox_round(number: int) -> void:
-	if not sandbox.active or not sandbox.set_round_number(number): return
+	if not can_access_sandbox() or not sandbox.active or not sandbox.set_round_number(number): return
 	if not round_manager.start_test_round(number): return
 	power_up_manager.sandbox_begin_round(number)
 	_sandbox_in_session = true
@@ -1845,14 +2007,14 @@ func _start_sandbox_round(number: int) -> void:
 
 
 func _on_sandbox_toggle() -> void:
-	if not sandbox.active: return
+	if not can_access_sandbox() or not sandbox.active: return
 	if screen == "sandbox_menu": _resume_sandbox()
 	elif screen in ["playing", "boss_intro", "pause", "dying", "sandbox_death", "sandbox_complete"]:
 		_open_sandbox_panel()
 
 
 func _open_sandbox_panel() -> void:
-	if not sandbox.active: return
+	if not can_access_sandbox() or not sandbox.active: return
 	if screen != "sandbox_menu":
 		_sandbox_return_screen = screen
 		if screen in ["playing", "boss_intro"]:
@@ -1865,7 +2027,7 @@ func _open_sandbox_panel() -> void:
 
 
 func _resume_sandbox() -> void:
-	if not sandbox.active or screen != "sandbox_menu" or not _sandbox_in_session: return
+	if not can_access_sandbox() or not sandbox.active or screen != "sandbox_menu" or not _sandbox_in_session: return
 	if _sandbox_return_screen not in ["playing", "boss_intro", "pause", "dying", "sandbox_death", "sandbox_complete"]: return
 	if _sandbox_return_screen in ["playing", "boss_intro"]:
 		round_manager.resume()
@@ -1883,6 +2045,7 @@ func _sync_sandbox_presentation() -> void:
 
 
 func _handle_sandbox_action(action: String) -> void:
+	if not can_access_sandbox(): return
 	var parts: PackedStringArray = action.split(":")
 	if parts.size() < 2: return
 	var command: String = parts[1]
@@ -2064,7 +2227,7 @@ func _extreme_saved_apples() -> int:
 
 
 func _extreme_extra_segments() -> int:
-	return mini(_extreme_saved_apples(), maxi(0, rules.board.columns * rules.board.rows - RulesScript.INITIAL_LENGTH))
+	return mini(_extreme_saved_apples(), maxi(0, rules.board.columns * rules.board.rows - _character_base_length()))
 
 
 func _cosmic() -> bool:
@@ -2171,25 +2334,35 @@ func _request_new_run() -> void:
 
 
 func _valid_checkpoint(data: Dictionary) -> bool:
+	if not _checkpoint_matches_profile(data): return false
 	if not data.get("difficulty") in ["easy", "normal", "hard", "extreme"]: return false
+	var character: Variant = data.get("character_id", Characters.DEFAULT)
+	if not Characters.valid(character): return false
+	var base_length := _character_base_length(character)
 	for key in ["balance", "total_apples", "round_apples", "score", "king_apples"]:
 		if not RunCheckpoint.integer(data.get(key),0,1000000000): return false
-	if not RunCheckpoint.integer(data.get("next_round"),2,20) or not RunCheckpoint.integer(data.get("snake_length"),rules.INITIAL_LENGTH,rules.board.columns*rules.board.rows): return false
-	if not RunCheckpoint.integer(data.get("initial_extra"),0,rules.board.columns*rules.board.rows-rules.INITIAL_LENGTH): return false
+	if not RunCheckpoint.integer(data.get("next_round"),2,20) or not RunCheckpoint.integer(data.get("snake_length"),base_length,rules.board.columns*rules.board.rows): return false
+	if not RunCheckpoint.integer(data.get("initial_extra"),0,rules.board.columns*rules.board.rows-base_length): return false
 	if not RunCheckpoint.integer(data.get("pending_growth"),0,rules.board.columns*rules.board.rows): return false
 	if not RunCheckpoint.rng_text(data.get("rules_random")) or not RunCheckpoint.rng_text(data.get("extended_random")): return false
 	if not data.get("shop") is Dictionary or data.shop.get("completed_round") != data.next_round-1: return false
 	var candidate = PowerUpManager.new(0)
 	candidate._definitions = power_up_manager._definitions
-	if not candidate.restore_checkpoint(data.shop,RoundManagerScript.Wallet.new()): return false
+	if not candidate.restore_checkpoint(data.shop,RoundManagerScript.Wallet.new(),character): return false
 	var capacity: float = float(candidate.more_config("sprint").get("duration",0))
 	if not (data.get("stamina") is int or data.get("stamina") is float) or not is_finite(float(data.stamina)) or data.stamina < 0 or data.stamina > capacity: return false
 	return true
 
 
+func _checkpoint_matches_profile(data: Dictionary) -> bool:
+	return (_profile_generation >= 0 and data.get("profile_generation", 0) == _profile_generation
+		and data.get("profile_id", Profiles.PROGRESS) == active_profile)
+
+
 func _refresh_checkpoint() -> void:
 	if run_checkpoint == null: return
 	var data: Dictionary = run_checkpoint.load_checkpoint()
+	if not _checkpoint_matches_profile(data): data = {}
 	_checkpoint_preview = data if _valid_checkpoint(data) else {}
 	_checkpoint_error = run_checkpoint.error_message
 	if not _checkpoint_preview.is_empty() and _store_ready and store.has_run_statistics(RunStatistics.checkpoint_id(data)):
@@ -2213,6 +2386,9 @@ func _save_shop_checkpoint() -> void:
 		"stamina": extended.stamina, "shop": shop,
 		"rules_random": str(rules._random.state), "extended_random": str(extended._random.state)}
 	data["statistics"] = run_statistics.data.duplicate(true)
+	data["character_id"] = run_character_id
+	data["profile_generation"] = _profile_generation
+	data["profile_id"] = active_profile
 	data["achievement_run"] = achievements.run.duplicate(true)
 	achievements.flush()
 	if not _valid_checkpoint(data):
@@ -2240,15 +2416,18 @@ func _continue_saved_run() -> void:
 	round_manager.wallet.balance = int(data.balance)
 	round_manager.wallet.total_collected = int(data.total_apples)
 	round_manager.round_apples = int(data.round_apples)
-	if not power_up_manager.restore_checkpoint(data.shop,round_manager.wallet): return
+	run_character_id = str(data.get("character_id", Characters.DEFAULT))
+	if not power_up_manager.restore_checkpoint(data.shop,round_manager.wallet,run_character_id): return
+	_apply_character_rules()
 	var stats: Variant = data.get("statistics", {})
-	run_statistics.begin(difficulty, background_id, stats if stats is Dictionary else {}, data)
+	run_statistics.begin(difficulty, background_id, stats if stats is Dictionary else {}, data, run_character_id)
 	run_statistics.data.round = round_manager.round_number
 	var achievement_save: Variant = data.get("achievement_run")
 	achievements.begin(run_statistics.data.id, difficulty,
 		achievement_save if achievement_save is Dictionary else {}, achievement_save is Dictionary)
 	_statistics_error = ""
-	rules.start_round(int(data.snake_length)-rules.INITIAL_LENGTH)
+	var base_length := _character_base_length()
+	rules.start_round(int(data.snake_length) - base_length, base_length)
 	rules._pending_growth = int(data.pending_growth)
 	rules.score = int(data.score); rules.phase = RulesScript.Phase.PAUSED
 	rules._random.state = data.rules_random.to_int()

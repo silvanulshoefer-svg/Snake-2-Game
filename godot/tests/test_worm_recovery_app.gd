@@ -1,4 +1,6 @@
 extends RefCounted
+
+const RoundFixture = preload("res://tests/round_fixture.gd")
 ## Recovery is forced as a fixture here; the navigation suite tests detection.
 ## Main then owns real pause, Snake steps, round clock, rendering and cleanup.
 
@@ -63,9 +65,10 @@ func _new_app():
 	app.automatic_ticks = false
 	app.death_duration = 0.05
 	_tree.root.add_child(app)
+	app.activate("profile:unlocked")
 	await _settle()
 	_expect(app.database_error.is_empty(), "Only a dedicated isolated temporary SQLite store is opened.")
-	app.activate("test_round:10")
+	RoundFixture.start(app, 10)
 	_expect(app.screen == "boss_intro", "The first boss still begins with its real intro.")
 	app.activate("skip_boss_intro")
 	return app

@@ -1,4 +1,6 @@
 extends RefCounted
+
+const RoundFixture = preload("res://tests/round_fixture.gd")
 ## Final-boss integration through the real Main scene and isolated stores.
 ## Synthetic time and keys test transitions; they do not claim a human playthrough.
 
@@ -78,6 +80,7 @@ func _new_app():
 	app.automatic_ticks = false
 	app.death_duration = 0.05
 	_tree.root.add_child(app)
+	app.activate("profile:unlocked")
 	await _settle()
 	_expect(app.database_error.is_empty(), "Only a temporary isolated SQLite file is opened.")
 	return app
@@ -94,7 +97,7 @@ func _dispose(app) -> void:
 
 
 func _intro(app) -> void:
-	app.activate("test_round:20")
+	RoundFixture.start(app, 20)
 
 
 func _fight(app) -> void:
@@ -166,7 +169,7 @@ func test_only_twentieth_round_enters_the_final_intro() -> void:
 		and app.round_manager.wallet.balance == 0 and app.round_manager.remaining_seconds == 60.0,
 		"A test start has ordinary initial Snake length, zero currency and sixty future active seconds.")
 	app._main_menu()
-	app.activate("test_round:19")
+	RoundFixture.start(app, 19)
 	_expect(app.screen == "playing" and app.enemy_director.snapshot().enemy_id == "summoner",
 		"The existing nineteenth opponent receives no Hydra intro.")
 	await _dispose(app)
@@ -255,7 +258,7 @@ func test_native_intro_directions_leave_no_delayed_turns() -> void:
 
 func test_nineteenth_round_transition_resets_length_but_preserves_apples() -> void:
 	var app = await _new_app()
-	app.activate("test_round:19")
+	RoundFixture.start(app, 19)
 	app.round_manager.collect_apple()
 	app.rules.snake.cells.append(Vector2i(8, 10))
 	app.advance(app.round_manager.remaining_seconds)
@@ -538,7 +541,7 @@ func test_all_six_worlds_leave_collision_and_actor_state_unchanged() -> void:
 
 func test_machine_worm_intro_and_normal_eleventh_round_are_retained() -> void:
 	var app = await _new_app()
-	app.activate("test_round:10")
+	RoundFixture.start(app, 10)
 	_expect(app.screen == "boss_intro" and is_equal_approx(app.boss_intro_remaining, 2.4)
 		and app.enemy_director.snapshot().enemy_id == "machine_worm" and app.enemy_director.snapshot().segments.size() == 7,
 		"The first boss retains its own intro duration and seven-part body.")

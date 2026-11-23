@@ -34,9 +34,15 @@ In **Sandbox → Runden → Extrem-Startlänge testen** einen endlichen Testwert
 
 Gegnerwerte und Schwierigkeitsauswahl bleiben erhalten: [ENEMIES.md](godot/ENEMIES.md#extrem--02112026). Aktuelle Tests und offene menschliche Prüfung: [TESTING.md](godot/TESTING.md#extrem-startlänge-statt-bonuszeit--02112026--xlg-01-bis-xlg-03).
 
+## Spielprofile
+
+Der Profilbutton im Hauptmenü zeigt das aktive Profil. **Mein Fortschritt** übernimmt den bisherigen Spielstand. **Alles freigeschaltet** bietet alle Charaktere und Achievements und schaltet die Sandbox frei. Run-Spielstände, Statistiken, Highscores und die Charakterauswahl werden getrennt gespeichert. Skins, Grafik, Ton und Tastenbelegung gelten für beide Profile.
+
+**Fortschritt zurücksetzen** ist in **Mein Fortschritt** verfügbar und verlangt eine Bestätigung.
+
 ## Sandbox: Runden und Fähigkeiten direkt testen
 
-Im Hauptmenü **Sandbox** wählen; derselbe Einstieg steht in der Modusauswahl. Unter **Runden** eine der 20 Kacheln anklicken. Namen, Dauern und Gegner stammen aus dem regulären Spiel: Runde 10 startet den Maschinenwurm, Runde 20 die Chaos-Hydra einschliesslich ihrer normalen Intros. Enter/Leertaste überspringt wie bisher das Intro. Die temporäre bisherige Rundenauswahl bleibt zusätzlich erhalten und startet weiterhin einen gewöhnlichen Roguelike-Test.
+Im Profil **Alles freigeschaltet** im Hauptmenü oder in der Modusauswahl **Sandbox** wählen. Unter **Runden** eine der 20 Kacheln anklicken. Namen, Dauern und Gegner stammen aus dem regulären Spiel. Runde 10 startet den Maschinenwurm, Runde 20 die Chaos-Hydra einschliesslich ihrer normalen Intros. Enter und Leertaste überspringen das Intro.
 
 **F1** öffnet und schliesst während einer Sandbox-Sitzung das Testmenü. Spieler, Gegner, Projektile, Rundenuhr, Fähigkeiten und Spielanimationen pausieren im offenen Menü. Tabs und Scrollposition bleiben bei Käufen erhalten. Die vier Bereiche bieten:
 
@@ -63,7 +69,7 @@ Anpassung vom **30.10.2026**: Gewöhnliche Gegner- und Bossbewegungen zeigen kei
 
 ## Roguelike später fortsetzen und weiter einkaufen
 
-Normale Roguelike-Runs speichern den zuletzt erreichten Shop automatisch in `user://roguelike_run.json`. Im Roguelike-Hauptmenü öffnet **Run fortsetzen – Runde N** genau diesen Shop mit Guthaben, Besitz und Angeboten. Unterbrochene laufende Runde erneut spielen; **Neuer Run** fragt vor dem Ersetzen nach. Endgültiger Tod/Sieg beendet den Speicherstand, freiwilliges Hauptmenü/Schliessen nicht. Sandbox/Classic, Highscores und Einstellungen bleiben getrennt. Details: [Run-Checkpoints](godot/RUN_CHECKPOINTS.md).
+Normale Roguelike-Runs speichern den zuletzt erreichten Shop automatisch. **Mein Fortschritt** verwendet `user://roguelike_run.json`, **Alles freigeschaltet** verwendet `user://roguelike_run.unlocked.json`. Im Roguelike-Hauptmenü öffnet **Run fortsetzen – Runde N** den Shop des aktiven Profils mit Guthaben, Besitz und Angeboten. Unterbrochene laufende Runden beginnen nach dem Fortsetzen erneut. **Neuer Run** fragt vor dem Ersetzen nach. Endgültiger Tod oder Sieg beendet den Speicherstand. Details stehen in den [Run-Checkpoints](godot/RUN_CHECKPOINTS.md).
 
 Sind alle aktuell vorhandenen Karten gekauft, erscheint kostenlos ein neues Angebotsset. Das benötigt keinen Schicksalswürfel und verbraucht keinen Gratis-Reroll. Maximierte Produkte bleiben ausgeschlossen; ist alles ausgebaut, erscheint **Alle Power-ups vollständig aufgewertet!**. Teilweise gekaufte Sets bleiben bis zum Abschluss beziehungsweise manuellen Reroll erhalten.
 
@@ -136,13 +142,13 @@ Zusätzliche Äpfel verwenden dieselbe Währung und normale/goldene Belohnungen1
 
 Die **Chaos-Hydra** besitzt einen4×4-Körper und drei unabhängig bewegliche2×2-Köpfe: Zerstörung mit Gefahrenflächen, gezielte Projektile mit fester Flugbahn und Beschwörung endlicher kleiner Verfolger/Blockfelder. Nach einem überspringbaren3-s-Intro beginnen volle60s. Die Phasen **Erwachen**, **Chaos** und **Totales Chaos** erlauben bis zu einem, zwei und drei gleichzeitig angreifende Köpfe. Eine gemeinsame Steuerung begrenzt Gefahren und prüft Fluchtwege; sechs eigene Weltformen behalten dieselben Regeln.
 
-**Teststart: Runde wählen → Runde20** startet direkt das Finale. Bei00:00 enden alle Gefahren sofort, die Köpfe lösen sich nacheinander auf und **ROGUELIKE ABGESCHLOSSEN / ALLE20 RUNDEN ÜBERLEBT!** erscheint mit Apfelsumme/Guthaben und Replay/Hauptmenü. Es gibt keine Runde21. Intro mit Enter/Leertaste überspringen, P/Esc pausiert auch die Auflösung. Aufbau/Parameter und manuelle Spielcheckliste: [godot/HYDRA.md](godot/HYDRA.md); tatsächliche Nachweise/Grenzen: [godot/TESTING.md](godot/TESTING.md). Allgemeine Nutzerfreigabe und gesonderter Veröffentlichungsauftrag siehe oben; nicht genannte Detailprüfungen bleiben ohne Nachweis.
+**Sandbox → Runden → Runde 20** startet direkt das Finale. Bei00:00 enden alle Gefahren sofort, die Köpfe lösen sich nacheinander auf und **ROGUELIKE ABGESCHLOSSEN / ALLE20 RUNDEN ÜBERLEBT!** erscheint mit Apfelsumme/Guthaben und Replay/Hauptmenü. Es gibt keine Runde21. Intro mit Enter/Leertaste überspringen, P/Esc pausiert auch die Auflösung. Aufbau/Parameter und manuelle Spielcheckliste: [godot/HYDRA.md](godot/HYDRA.md); tatsächliche Nachweise/Grenzen: [godot/TESTING.md](godot/TESTING.md). Allgemeine Nutzerfreigabe und gesonderter Veröffentlichungsauftrag siehe oben; nicht genannte Detailprüfungen bleiben ohne Nachweis.
 
 ## Godot: Maschinenwurm in Runde 10
 
 Neu vom **27.10.2026**: Der erste Boss besteht aus sieben verbundenen **3×3-Segmenten** mit vollständigen Körperkollisionen und sechs eigenen Weltformen. Nach einem überspringbaren **2,4-s-Intro** gilt es, genau **60 Sekunden** zu überleben: Verfolgung, ab 40 s Rest zusätzlich angekündigte Laser, ab 20 s höheres Tempo und temporäre Gefahrenflächen. Die Anzeige **ÜBERLEBEN** leert sich mit der Zeit; der Boss hat keine Lebenspunkte. Äpfel, Guthaben, Pause, Todesanimation und der normale Übergang zu Runde 11 bleiben erhalten.
 
-Direkt ausprobieren: **Hauptmenü → Teststart: Runde wählen → Runde 10**. Intro mit **Enter/Leertaste** überspringen, mit **P/Esc** pausieren. Aufbau, sechs Designs und zentrale Werte: [godot/BOSS.md](godot/BOSS.md). Technische Nachweise: [godot/TESTING.md](godot/TESTING.md). Die Umsetzung erfolgte auf `feature/chaos-hydra-boss`; Veröffentlichung und allgemeine Nutzerfreigabe vom28.10.2026 stehen unter GIT-09.
+Direkt ausprobieren: **Sandbox → Runden → Runde 10**. Intro mit **Enter/Leertaste** überspringen, mit **P/Esc** pausieren. Aufbau, sechs Designs und zentrale Werte: [godot/BOSS.md](godot/BOSS.md). Technische Nachweise: [godot/TESTING.md](godot/TESTING.md). Die Umsetzung erfolgte auf `feature/chaos-hydra-boss`; Veröffentlichung und allgemeine Nutzerfreigabe vom28.10.2026 stehen unter GIT-09.
 
 **Gezielte Reparatur:** Der Wurm plant jetzt mehrere vollständige Körperzustände voraus, erkennt Stillstand und prüft erreichbaren Fluchtraum auch direkt vor der Bewegung erneut. Unsichere Kombinationen aus Körper/Laser/Feldern werden verworfen. Bei fehlender Route blendet er ungefährlich aus und erscheint erst nach neuer vollständiger Spawnwarnung sicher wieder. Design, Phasen und60s bleiben erhalten; allgemeine Nutzerfreigabe siehe oben.
 
@@ -198,8 +204,6 @@ Neue Gegner spawnen mit Abstand zum Kopf auf freien Feldern; ein inzwischen bele
 
 ### Neue Gegner in Runde 6–9 und 11 – 27.10.2026
 
-**Temporäre Testhilfe:** Im Hauptmenü **Teststart: Runde wählen** anklicken, Runde 1–20 wählen und **Testrunde starten** drücken. Startet Roguelike mit frischer Schlange, vollem Rundentimer und Guthaben null direkt in der gewählten Runde. Normale nächste Runden funktionieren weiter; **Neuer Durchlauf** startet wieder bei 1. Auswahl und normal gewählter Spielmodus werden dadurch nicht gespeichert/verändert. Abschalten: `ENABLED = false` in `godot/scripts/dev/round_test_tools.gd`. Vollständige Entfernung: [Anleitung in ROGUELIKE.md](godot/ROGUELIKE.md#temporäre-startrundenauswahl).
-
 | Runde | Gegner | Verhalten |
 |---|---|---|
 | 6 | Frostgeist | Hinterlässt verblassende Eisfelder. Frost verzögert Richtungswechsel zunächst um 0,3 s, für 1,6 s Statusdauer. Das Bewegungstempo bleibt unverändert. |
@@ -222,7 +226,7 @@ Alle Werte stehen in [enemy_balance.gd](godot/scripts/enemies/enemy_balance.gd).
 | 15 | Schatten-Schlange | Eigene fünf Startsegmente, erkennbarer Kopf und Schwanz. Sucht Äpfel ungefähr im Spielertempo, wächst beim Fressen und erzeugt neue Nahrung. Ihr gesamter Körper ist tödlich; ihre Äpfel zählen nicht für euch. |
 | 16 | Illusionist | Langsamer 2×2-Körper erzeugt bis zu sechs falsche Äpfel mit violetter Aura. Kopfkontakt entfernt den Fake und zieht einmalig einen Guthabenapfel ab, minimal0; Länge und Punkte bleiben erhalten. Unberührte Fakes verschwinden nach6,5 s. |
 
-Alle fünf erhalten je sechs eigene Weltformen und passende Angriffszeichen. Die vorhandene **Teststart: Runde wählen**-Hilfe startet direkt die gewünschte Runde. Parameter, genaue Rasterregeln und Prüfanleitung: [godot/ENEMIES.md](godot/ENEMIES.md). Technische Ergebnisse: [godot/TESTING.md](godot/TESTING.md). Mit «commit push and merge» hat der Nutzer am 27.10.2026 den aktuellen Stand allgemein freigegeben (LATE-03/GIT-06). Konkrete Geräte, Dauer und Einzelmethoden wurden nicht mitgeteilt; die vorgeschlagenen Einzelprüfungen gelten dadurch nicht als nachgewiesen.
+Alle fünf erhalten je sechs eigene Weltformen und passende Angriffszeichen. In der Sandbox lässt sich die gewünschte Runde direkt starten. Parameter, genaue Rasterregeln und Prüfanleitung: [godot/ENEMIES.md](godot/ENEMIES.md). Technische Ergebnisse: [godot/TESTING.md](godot/TESTING.md). Mit «commit push and merge» hat der Nutzer am 27.10.2026 den aktuellen Stand allgemein freigegeben (LATE-03/GIT-06). Konkrete Geräte, Dauer und Einzelmethoden wurden nicht mitgeteilt; die vorgeschlagenen Einzelprüfungen gelten dadurch nicht als nachgewiesen.
 
 ### Letzte normale Gegner in Runde 17–19 – 27.10.2026
 
@@ -232,7 +236,7 @@ Alle fünf erhalten je sechs eigene Weltformen und passende Angriffszeichen. Die
 | 18 | Gravitationskern | Tödlicher 3×3-Körper mit angekündigten Positionswechseln. Sein vorgewarntes Feld beschleunigt die Schlange bei aktivem Kopfkontakt auf das 1,45-Fache; beim Verlassen oder Ablauf gilt sofort wieder das normale Tempo. |
 | 19 | Beschwörer | Langsamer 2×2-Körper erzeugt vorgewarnte, eigenständig verfolgende Kreaturen. Sie verschwinden nach acht aktiven Sekunden; die Häufigkeit und erlaubte Anzahl steigen bis Sekunde 32 auf maximal sechs. |
 
-Jeder neue Typ besitzt sechs eigene Weltformen und passende Effekte. Gravitationsfelder sind violett markiert; nur der Kern selbst ist eine tödliche Körperfläche. Die bestehende Richtungsqueue bleibt erhalten, Tempoeffekte stapeln sich nicht. Über **Teststart: Runde wählen** könnt ihr jede neue Runde direkt testen. Werte und manuelle Checkliste: [godot/ENEMIES.md](godot/ENEMIES.md). Tatsächliche technische Prüfungen: [godot/TESTING.md](godot/TESTING.md). Mit «commit push and merge» hat der Nutzer am 27.10.2026 den aktuellen Stand allgemein freigegeben (END-03/GIT-07); konkrete Personen, Geräte, Dauer oder Einzelmethoden wurden nicht mitgeteilt. Runde 20 enthält weiterhin keinen implementierten Endboss.
+Jeder neue Typ besitzt sechs eigene Weltformen und passende Effekte. Gravitationsfelder sind violett markiert; nur der Kern selbst ist eine tödliche Körperfläche. Die bestehende Richtungsqueue bleibt erhalten, Tempoeffekte stapeln sich nicht. In der Sandbox könnt ihr jede neue Runde direkt testen. Werte und manuelle Checkliste: [godot/ENEMIES.md](godot/ENEMIES.md). Tatsächliche technische Prüfungen: [godot/TESTING.md](godot/TESTING.md). Mit «commit push and merge» hat der Nutzer am 27.10.2026 den aktuellen Stand allgemein freigegeben (END-03/GIT-07); konkrete Personen, Geräte, Dauer oder Einzelmethoden wurden nicht mitgeteilt. Runde 20 enthält weiterhin keinen implementierten Endboss.
 
 ## Godot: Themenskins, Themenwelten und freie Farben
 

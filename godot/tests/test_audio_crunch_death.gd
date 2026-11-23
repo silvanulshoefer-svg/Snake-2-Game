@@ -1,4 +1,6 @@
 extends RefCounted
+
+const RoundFixture = preload("res://tests/round_fixture.gd")
 const Main = preload("res://scenes/main.tscn")
 const Audio = preload("res://scripts/audio/audio_manager.gd")
 const Manager = preload("res://scripts/powerups/power_up_manager.gd")
@@ -39,10 +41,11 @@ func app(mode: String):
 	value.run_checkpoint_path = stem+".run.json"
 	_paths.append_array([value.database_path,value.preferences_path,value.display_preferences_path,value.audio_preferences_path,value.run_checkpoint_path])
 	_tree.root.add_child(value)
+	value.activate("profile:unlocked")
 	await settle()
 	value.set_process(false)
 	if mode == "classic": value._start_round()
-	elif mode == "roguelike": value.activate("test_round:2")
+	elif mode == "roguelike": RoundFixture.start(value, 2)
 	else:
 		value.activate("sandbox:open")
 		value.activate("sandbox:round:2")

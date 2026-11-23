@@ -36,6 +36,7 @@ func _run() -> void:
 	app.preferences_path=fixture+".cfg"
 	app.display_preferences_path=fixture+".display.cfg"
 	viewport.add_child(app)
+	app.activate("profile:unlocked")
 	await settle()
 	app.set_process(false)
 	if app.get_window().focus_exited.is_connected(app._on_focus_exited):app.get_window().focus_exited.disconnect(app._on_focus_exited)

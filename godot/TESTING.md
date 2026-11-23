@@ -1117,7 +1117,7 @@ Noch manuell: REWORK-04 mit echten Runden, längeren Schlangen, allen sechs Welt
 
 ## Temporäre Startrundenauswahl – 27.10.2026 / DEV-01
 
-Eigene Hilfsdatei `scripts/dev/round_test_tools.gd`, Hauptmenübutton und nativer Dialog für Runden 1–20. Keine Änderung an RoundManager/Wallet/Rundenplan oder Speicherschema. Bedienung, Abschaltung mit `ENABLED = false` und vollständige Entfernung: [ROGUELIKE.md](ROGUELIKE.md#temporäre-startrundenauswahl).
+Eigene Hilfsdatei `scripts/dev/round_test_tools.gd`, Hauptmenübutton und nativer Dialog für Runden 1–20. Keine Änderung an RoundManager/Wallet/Rundenplan oder Speicherschema. Historischer Nachweis. Die separate Testhilfe wurde am 23.11.2026 entfernt.
 
 - **Abschlussregression:** `.tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path godot --script res://tests/run_tests.gd`: **425 bestanden, 0 fehlgeschlagen, Exit 0**, `.artifacts/round_tools_suite_final.log`. Vorhandene SQL-/ConfigFile-Negativfälle erzeugen erwartete Diagnosen; keine unerwarteten Skriptfehler im Abschlusslog.
 - **Fünf neue Integrationsfälle:** Sichtbarer Dialog mit allen 20 Einträgen, Abbrechen und bestätigter Runde-11-Start über native Buttonsignale; alle 20 Startzustände mit richtiger Zeit/Gegner, drei Segmenten, leerer Queue/Status und null Guthaben ohne übersprungene Belohnungen; ungültige/veraltete Aktionen während Spiel/Pause; normaler klassischer Start, Übergang 11→12, regulärer Neustart ab 1, Sieg nach 20; bytegleiche Einstellungsdatei und unveränderte isolierte Highscores. Eigene SQLite-/ConfigFile-Fixtures; keine persönlichen Daten als Tests.

@@ -202,13 +202,15 @@ func update_shop(context: Dictionary) -> void:
 	reroll_button.visible = bool(reroll.get("visible", false))
 	reroll_button.disabled = closing or not bool(reroll.get("can_reroll", false))
 	var cost: int = int(reroll.get("cost", 0))
+	var first_cost: int = int(reroll.get("first_cost", 0))
+	reroll_button.tooltip_text = "Einmal pro Shop gratis; Schicksalswürfel ermöglicht weitere Rerolls" if first_cost == 0 else "Erste Neuladung für 2 Äpfel. Schicksalswürfel ermöglicht weitere Neuladungen."
 	reroll_button.text = "Gratis neu laden" if cost == 0 else "Neu laden – %d %s" % [cost, "Apfel" if cost == 1 else "Äpfel"]
 	if reroll_button.visible:
 		action_buttons["shop_reroll:%d" % int(snapshot.get("session_id", 0))] = reroll_button
 		if not reroll_button.disabled: focus_controls.append(reroll_button)
-		_offers_hint.text = "SCHICKSALSWÜRFEL · ANGEBOTE NEU LADEN" if bool(reroll.get("paid_unlocked", false)) else "EIN GRATIS-REROLL PRO SHOP"
+		_offers_hint.text = "SCHICKSALSWÜRFEL · ANGEBOTE NEU LADEN" if bool(reroll.get("paid_unlocked", false)) else ("EIN GRATIS-REROLL PRO SHOP" if first_cost == 0 else "EINE NEULADUNG PRO SHOP")
 		if int(reroll.get("used", 0)) > 0 and not bool(reroll.get("paid_unlocked", false)):
-			reroll_button.text = "Gratis-Reroll verbraucht"
+			reroll_button.text = "Gratis-Reroll verbraucht" if first_cost == 0 else "Neuladung verbraucht"
 	next_button.text = "Zurück zur Sandbox" if bool(snapshot.get("sandbox_shop", false)) else "Nächste Runde  →"
 	var generation: int = int(snapshot.get("session_id", 0))
 	if _offer_generation >= 0 and generation != _offer_generation: play_entry()

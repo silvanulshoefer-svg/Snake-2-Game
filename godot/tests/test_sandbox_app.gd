@@ -69,6 +69,7 @@ func _app():
 	app.import_legacy_scores = false
 	app.death_duration = 0.03
 	_tree.root.add_child(app)
+	app.activate("profile:unlocked")
 	await _settle()
 	app.set_process(false)
 	_expect(app.database_error.is_empty(), "isolated SQLite store opens")

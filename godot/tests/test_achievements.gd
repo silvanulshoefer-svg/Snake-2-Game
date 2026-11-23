@@ -112,10 +112,13 @@ func run() -> void:
 	await create_timer(2.8).timeout
 	check(is_instance_valid(app.menus._achievement_toast) and app.menus._achievement_toast.get_instance_id() != toast_id, "next toast animates")
 	app._main_menu()
+	app.activate("profile:unlocked")
 	app.activate("sandbox:open")
 	app._start_sandbox_round(20)
 	app._credit_real_apple(5)
-	check(not achievements.is_unlocked("untouchable") and achievements.progress.gold == 10, "sandbox excluded")
+	check(app.sandbox.active and achievements.progress.get("gold", 0) == 0 and achievements.earned.is_empty(), "sandbox excluded")
+	app._main_menu()
+	app.activate("profile:progress")
 	app.queue_free()
 	await process_frame
 	await instance()

@@ -41,6 +41,7 @@ func app(number: int = 2):
 	value.import_legacy_scores = false
 	value.death_duration = 0.02
 	_tree.root.add_child(value)
+	value.activate("profile:unlocked")
 	await settle()
 	value.set_process(false)
 	expect(value.screen == "main" and value.database_error.is_empty(), "actual Main and isolated storage initialize")

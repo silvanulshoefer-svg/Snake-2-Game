@@ -1,4 +1,4 @@
-﻿class_name SnakeMenus
+class_name SnakeMenus
 extends Control
 ## Native Godot menus and skin gallery. Emits intentions, never game rules.
 
@@ -35,11 +35,11 @@ const AudioSettingsView = preload("res://scripts/ui/audio_settings_view.gd")
 const AbilityCatalog = preload("res://scripts/powerups/active_ability_catalog.gd")
 const EnvironmentArt = preload("res://scripts/presentation/world_environment.gd")
 const Layout = preload("res://scripts/presentation/board_layout.gd")
-# ROUND_TEST_TOOLS: temporary helper; remove this preload and the menu hook.
-const RoundTestTools = preload("res://scripts/dev/round_test_tools.gd")
 const MENU_BACKGROUND_FILES := {
 	"main": "01_hauptmenue.png", "highscores": "01_hauptmenue.png",
 	"achievements": "01_hauptmenue.png",
+	"characters": "01_hauptmenue.png",
+	"profiles": "01_hauptmenue.png",
 	"settings": "02_einstellungen.png", "ability_keys": "02_einstellungen.png",
 	"graphics": "02_einstellungen.png", "audio": "02_einstellungen.png",
 	"modes": "03_spielmodus_auswahl.png", "sandbox_menu": "03_spielmodus_auswahl.png",
@@ -98,6 +98,11 @@ var audio_view: Control
 var _feedback: Control
 var _achievement_queue: Array[Dictionary] = []
 var _achievement_toast: Panel
+var _achievement_toast_tween: Tween
+var _character_detail: Callable
+var _character_cards: Dictionary = {}
+var _character_selection_label: Label
+var _character_error: Label
 var _key_capture_id: String = ""
 var _keybind_status: Label
 var score_feedback: float = 0.0:
@@ -171,6 +176,10 @@ func show_screen(screen: String, data: Dictionary) -> void:
 	_hud_metrics.clear()
 	_hud_backings.clear()
 	_footer_label = null
+	_character_detail = Callable()
+	_character_cards.clear()
+	_character_selection_label = null
+	_character_error = null
 	_overlay_nodes.clear()
 	shop_view = null
 	ability_hud = null
@@ -194,6 +203,12 @@ func show_screen(screen: String, data: Dictionary) -> void:
 		"achievements":
 			_build_brand()
 			_achievements_menu()
+		"characters":
+			_build_brand()
+			_characters_menu()
+		"profiles":
+			_build_brand()
+			_profiles_menu()
 		"playing", "dying":
 			_hud()
 		"boss_intro":
@@ -270,6 +285,10 @@ func show_screen(screen: String, data: Dictionary) -> void:
 			initial = "restart"
 		"highscores":
 			initial = "main"
+		"characters":
+			initial = "character_card:" + str(_data.get("selected_character_id", "classic"))
+		"profiles":
+			initial = "profile:" + str(_data.get("active_profile", "progress"))
 		"settings":
 			initial = str(_data.get("difficulty", "normal"))
 		"ability_keys":
@@ -539,8 +558,10 @@ func _main_menu() -> void:
 	var pair := HBoxContainer.new()
 	pair.add_theme_constant_override("separation", 16)
 	actions.add_child(pair)
-	for item in [["scores", "Highscores"], ["skins", "Skins"], ["achievements", "Achievements"],
-			["settings", "Einstellungen"], ["sandbox:open", "Sandbox"]]:
+	var shortcuts := [["scores", "Highscores"], ["skins", "Skins"], ["achievements", "Achievements"],
+		["settings", "Einstellungen"]]
+	if bool(_data.get("can_access_sandbox", false)): shortcuts.append(["sandbox:open", "Sandbox"])
+	for item in shortcuts:
 		var shortcut := _button(pair, item[0], item[1])
 		shortcut.add_theme_font_size_override("font_size", 13)
 		shortcut.add_theme_constant_override("icon_max_width", 22)
@@ -555,13 +576,133 @@ func _main_menu() -> void:
 	var banner_focus: StyleBoxFlat = _style(Color.TRANSPARENT, 18, MINT, 2)
 	banner_focus.draw_center = false
 	banner.add_theme_stylebox_override("focus", banner_focus)
-	# ROUND_TEST_TOOLS
-	RoundTestTools.add_menu_entry(self)
-	_button(actions, "quit", "Beenden")
+	var last_row := HBoxContainer.new()
+	last_row.add_theme_constant_override("separation", 16)
+	actions.add_child(last_row)
+	_button(last_row, "characters", "Charaktere")
+	var profile_button := _button(last_row, "profiles", "Alles freigeschaltet" if _data.get("active_profile") == "unlocked" else "Mein Fortschritt")
+	profile_button.tooltip_text = "Aktives Profil · Profile wechseln"
+	_button(last_row, "quit", "Beenden")
 
 
 func _selected_mode() -> String:
 	return "roguelike" if str(_data.get("selected_mode", "classic")) == "roguelike" else "classic"
+
+
+func _profiles_menu() -> void:
+	var current: String = str(_data.get("active_profile", "progress"))
+	_label(_content, "Spielprofile", Rect2(36, 108, 664, 58), 42, TEXT, true)
+	for index in range(2):
+		var progress: bool = index == 0
+		var id: String = "progress" if progress else "unlocked"
+		var x := 36.0 + index * 338.0
+		_panel(Rect2(x, 190, 324, 302))
+		_label(_content, "MEIN FORTSCHRITT" if progress else "ALLES FREIGESCHALTET",
+			Rect2(x + 24, 210, 276, 39), 20, MINT if current == id else TEXT, true)
+		_label(_content, "Normaler Spielfortschritt" if progress else "Freies Spielen und Testen",
+			Rect2(x + 24, 253, 276, 26), 15, MUTED)
+		var achievement_count: int = int(_data.get("achievement_count", 41))
+		var character_count: int = int(_data.get("character_count", 13))
+		_label(_content, "Achievements   %d / %d" % [int(_data.get("profile_achievements", 0)) if progress else achievement_count, achievement_count],
+			Rect2(x + 24, 298, 276, 24), 16, TEXT, true)
+		_label(_content, "Charaktere   %d / %d" % [int(_data.get("profile_characters", 1)) if progress else character_count, character_count],
+			Rect2(x + 24, 335, 276, 24), 16, TEXT, true)
+		_label(_content, "Classic · Roguelike" if progress else "Classic · Roguelike · Sandbox",
+			Rect2(x + 24, 382, 276, 26), 15, CYAN)
+		var button := _button(_content, "profile:" + id, "Aktives Profil" if current == id else "Profil wählen", 46, current == id)
+		_place(button, Rect2(x + 24, 422, 276, 46))
+	var actions := _vbox(Rect2(36, 546, 662, 98), 6)
+	if current == "progress": _button(actions, "reset_progress", "Fortschritt zurücksetzen", 44)
+	_button(actions, "main", "Zurück zum Hauptmenü", 44)
+	var error := str(_data.get("profile_error", ""))
+	if not error.is_empty(): _wrapped(error, Rect2(38, 503, 660, 40), CORAL, 13)
+
+
+func _characters_menu() -> void:
+	_character_cards.clear()
+	_panel(Rect2(24, 92, 688, 556))
+	_label(_content, "Charaktere", Rect2(47, 108, 340, 57), 38, TEXT, true)
+	_character_selection_label = _label(_content, "", Rect2(407, 125, 277, 26), 15, MINT, true, HORIZONTAL_ALIGNMENT_RIGHT)
+	var scroll := ScrollContainer.new()
+	scroll.name = "CharacterList"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_content.add_child(scroll)
+	_place(scroll, Rect2(47, 172, 280, 405))
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 7)
+	scroll.add_child(list)
+	_panel(Rect2(345, 172, 342, 407))
+	var preview = Preview.new()
+	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_content.add_child(preview)
+	_place(preview, Rect2(362, 190, 306, 104))
+	var portrait := TextureRect.new()
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_content.add_child(portrait)
+	_place(portrait, Rect2(362, 190, 306, 104))
+	var title := _label(_content, "", Rect2(362, 305, 306, 36), 22, TEXT, true)
+	var description := _wrapped("", Rect2(362, 349, 306, 99), TEXT, 15)
+	var requirement := _wrapped("", Rect2(362, 449, 306, 52), CYAN, 13)
+	description.max_lines_visible = 5
+	requirement.max_lines_visible = 3
+	_character_error = _wrapped("", Rect2(362, 555, 306, 21), CORAL, 11)
+	var select := _button(_content, "select_character", "Auswählen", 40)
+	_place(select, Rect2(362, 507, 306, 42))
+	var viewed := {"id": ""}
+	select.pressed.connect(func() -> void:
+		action_requested.emit("character:" + str(viewed.id))
+		if select.disabled and _character_cards.has(viewed.id):
+			var card: Button = _character_cards[viewed.id].button
+			var restore_focus := func() -> void:
+				if is_instance_valid(card) and card.is_inside_tree(): card.grab_focus()
+			restore_focus.call_deferred())
+	_character_detail = func(entry: Dictionary) -> void:
+		viewed.id = entry.id
+		title.text = entry.name
+		description.text = entry.text
+		requirement.text = entry.requirement if not entry.unlocked else "Für neue Roguelike-Runs verfügbar"
+		portrait.texture = entry.portrait as Texture2D
+		portrait.visible = portrait.texture != null
+		preview.visible = not portrait.visible
+		preview.snake_color = entry.color
+		preview.queue_redraw()
+		var active: bool = entry.id == _data.get("selected_character_id")
+		select.disabled = active or not entry.unlocked
+		select.text = "Ausgewählt" if active else ("Auswählen" if entry.unlocked else "Gesperrt")
+	var selected: String = str(_data.get("selected_character_id", "classic"))
+	var initial: Dictionary = {}
+	for entry: Dictionary in _data.get("character_choices", []):
+		var card := _button(list, "character_card:" + str(entry.id), "", 43)
+		card.add_theme_font_size_override("font_size", 14)
+		_character_cards[entry.id] = {"button": card, "entry": entry}
+		card.pressed.connect(_character_detail.bind(entry))
+		card.focus_entered.connect(func() -> void:
+			_character_detail.call(entry)
+			scroll.ensure_control_visible(card))
+		if entry.id == selected: initial = entry
+	_focus_controls.erase(select)
+	_focus_controls.append(select)
+	update_character_selection(selected, "")
+	if not initial.is_empty(): _character_detail.call(initial)
+	_button(_vbox(Rect2(47, 590, 640, 40), 0), "main", "Zurück zum Hauptmenü", 40)
+
+
+func update_character_selection(id: String, error: String) -> void:
+	_data["selected_character_id"] = id
+	for key in _character_cards:
+		var card: Dictionary = _character_cards[key]
+		var button: Button = card.button
+		var entry: Dictionary = card.entry
+		button.text = ("✓  " if key == id else ("◇  " if not entry.unlocked else "")) + str(entry.name)
+		button.add_theme_stylebox_override("normal", Comic.button_style("selected" if key == id else "normal", true))
+	if not _character_cards.has(id): return
+	var selected: Dictionary = _character_cards[id].entry
+	_character_selection_label.text = str(selected.name)
+	_character_error.text = error
+	_character_detail.call(selected)
 
 
 func _achievements_menu() -> void:
@@ -637,13 +778,23 @@ func _show_next_achievement() -> void:
 	_label(toast, entry.name, Rect2(19, 28, 292, 30), 18, TEXT, true)
 	toast.modulate.a = 0.0
 	var tween := toast.create_tween()
+	_achievement_toast_tween = tween
 	tween.tween_property(toast, "modulate:a", 1.0, 0.20)
 	tween.tween_interval(2.3)
 	tween.tween_property(toast, "modulate:a", 0.0, 0.22)
 	tween.finished.connect(func() -> void:
 		toast.queue_free()
 		_achievement_toast = null
+		_achievement_toast_tween = null
 		_show_next_achievement())
+
+
+func clear_achievement_notifications() -> void:
+	_achievement_queue.clear()
+	if _achievement_toast_tween != null and _achievement_toast_tween.is_valid(): _achievement_toast_tween.kill()
+	_achievement_toast_tween = null
+	if is_instance_valid(_achievement_toast): _achievement_toast.queue_free()
+	_achievement_toast = null
 
 
 func _position_achievement_toast() -> void:
@@ -674,8 +825,9 @@ func _modes_menu() -> void:
 			_label(button, "AUSGEWÄHLT", Rect2(478, 19, 170, 28), 11, MINT, true, HORIZONTAL_ALIGNMENT_RIGHT)
 		_label(button, str(entry[2]), Rect2(23, 62, 626, 26), 16, TEXT)
 		_label(button, str(entry[3]), Rect2(23, 96, 626, 24), 13, MUTED)
-	var sandbox: Button = _button(_content, "sandbox:open", "Sandbox · Alle Runden, Gegner und Power-ups testen", 54)
-	_place(sandbox, Rect2(32, 548, 672, 54))
+	if bool(_data.get("can_access_sandbox", false)):
+		var sandbox: Button = _button(_content, "sandbox:open", "Sandbox · Alle Runden, Gegner und Power-ups testen", 54)
+		_place(sandbox, Rect2(32, 548, 672, 54))
 	var back: VBoxContainer = _vbox(Rect2(32, 618, 672, 54), 0)
 	_button(back, "main", "Zurück zum Hauptmenü", 54)
 
@@ -1987,3 +2139,24 @@ func confirm_new_run() -> void:
 		action_requested.emit.call_deferred("cancel_new_run")
 		dialog.queue_free())
 	dialog.popup_centered(Vector2i(620,180))
+
+
+func confirm_profile_reset() -> void:
+	if has_node("ConfirmProfileReset"): return
+	var dialog := ConfirmationDialog.new()
+	dialog.name = "ConfirmProfileReset"
+	dialog.title = "Fortschritt zurücksetzen?"
+	dialog.dialog_text = "Möchtest du deinen gesamten Spielfortschritt wirklich zurücksetzen? Alle Achievements, Charakterfreischaltungen, Statistiken und gespeicherten Runs dieses Profils werden gelöscht. Diese Aktion kann nicht rückgängig gemacht werden."
+	dialog.get_label().autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dialog.get_label().custom_minimum_size = Vector2(430, 105)
+	dialog.ok_button_text = "Endgültig zurücksetzen"
+	dialog.cancel_button_text = "Abbrechen"
+	add_child(dialog)
+	dialog.confirmed.connect(func() -> void:
+		action_requested.emit.call_deferred("confirm_profile_reset")
+		dialog.queue_free())
+	dialog.canceled.connect(func() -> void:
+		action_requested.emit.call_deferred("cancel_profile_reset")
+		dialog.queue_free())
+	dialog.popup_centered(Vector2i(620, 205))
+	dialog.get_cancel_button().grab_focus()

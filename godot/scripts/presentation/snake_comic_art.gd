@@ -91,7 +91,7 @@ func draw(canvas: CanvasItem, positions: PackedVector2Array, cells: Array[Vector
 		head_angle: float, cell_size: float, phase: float, effects_enabled: bool,
 		rhythm: Vector2 = Vector2.ZERO, tint: Color = Color.WHITE,
 		depths: PackedFloat32Array = PackedFloat32Array(), offset: Vector2 = Vector2.ZERO) -> void:
-	if entries.is_empty() or positions.size() < 2 or positions.size() != cells.size():
+	if entries.is_empty() or positions.is_empty() or positions.size() != cells.size():
 		return
 	var part_layout: Array[String] = _layout_for_length(positions.size())
 	if _part_transforms.size() != positions.size():

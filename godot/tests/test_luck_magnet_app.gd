@@ -1,4 +1,6 @@
 extends RefCounted
+
+const RoundFixture = preload("res://tests/round_fixture.gd")
 ## Real controller integration. Level fixtures are explicit; shop purchase and
 ## probability boundaries are covered by the separate domain suite.
 
@@ -69,9 +71,10 @@ func _new_app():
 	app.automatic_ticks = false
 	app.death_duration = 0.02
 	_tree.root.add_child(app)
+	app.activate("profile:unlocked")
 	await _tree.process_frame
 	app.set_process(false)
-	app.activate("test_round:1")
+	RoundFixture.start(app, 1)
 	app.enemy_director.clear()
 	app._present_enemies()
 	_expect(app.database_error.is_empty(), "isolated native SQLite opens")
