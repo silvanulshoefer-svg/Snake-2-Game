@@ -39,6 +39,7 @@ const Layout = preload("res://scripts/presentation/board_layout.gd")
 const RoundTestTools = preload("res://scripts/dev/round_test_tools.gd")
 const MENU_BACKGROUND_FILES := {
 	"main": "01_hauptmenue.png", "highscores": "01_hauptmenue.png",
+	"achievements": "01_hauptmenue.png",
 	"settings": "02_einstellungen.png", "ability_keys": "02_einstellungen.png",
 	"graphics": "02_einstellungen.png", "audio": "02_einstellungen.png",
 	"modes": "03_spielmodus_auswahl.png", "sandbox_menu": "03_spielmodus_auswahl.png",
@@ -95,6 +96,8 @@ var ability_hud: Control
 var sandbox_view: Control
 var audio_view: Control
 var _feedback: Control
+var _achievement_queue: Array[Dictionary] = []
+var _achievement_toast: Panel
 var _key_capture_id: String = ""
 var _keybind_status: Label
 var score_feedback: float = 0.0:
@@ -188,6 +191,9 @@ func show_screen(screen: String, data: Dictionary) -> void:
 		"main":
 			_build_brand()
 			_main_menu()
+		"achievements":
+			_build_brand()
+			_achievements_menu()
 		"playing", "dying":
 			_hud()
 		"boss_intro":
@@ -307,7 +313,11 @@ func _play_screen_feedback(screen: String) -> void:
 		"game_over":
 			effect = "game_over"
 	if not effect.is_empty():
-		_feedback.play(effect, _canvas_rect.position + _canvas_rect.size * 0.5, Vector2(260, 260))
+		var center := _canvas_rect.get_center()
+		if screen in ["game_over", "victory"] and not _data.get("run_statistics", {}).is_empty():
+			_feedback.play(effect, center - Vector2(380, 0), Vector2(140, 140))
+		else:
+			_feedback.play(effect, center, Vector2(260, 260))
 
 
 func _process(delta: float) -> void:
@@ -529,7 +539,8 @@ func _main_menu() -> void:
 	var pair := HBoxContainer.new()
 	pair.add_theme_constant_override("separation", 16)
 	actions.add_child(pair)
-	for item in [["scores", "Highscores"], ["skins", "Skins"], ["settings", "Einstellungen"], ["sandbox:open", "Sandbox"]]:
+	for item in [["scores", "Highscores"], ["skins", "Skins"], ["achievements", "Achievements"],
+			["settings", "Einstellungen"], ["sandbox:open", "Sandbox"]]:
 		var shortcut := _button(pair, item[0], item[1])
 		shortcut.add_theme_font_size_override("font_size", 13)
 		shortcut.add_theme_constant_override("icon_max_width", 22)
@@ -551,6 +562,93 @@ func _main_menu() -> void:
 
 func _selected_mode() -> String:
 	return "roguelike" if str(_data.get("selected_mode", "classic")) == "roguelike" else "classic"
+
+
+func _achievements_menu() -> void:
+	var entries: Array = _data.get("achievements", [])
+	var unlocked_count := 0
+	for entry in entries:
+		if entry.unlocked: unlocked_count += 1
+	_panel(Rect2(24, 98, 688, 544))
+	_label(_content, "Achievements", Rect2(46, 111, 403, 56), 39, TEXT, true)
+	_label(_content, "%d / %d freigeschaltet" % [unlocked_count, entries.size()],
+		Rect2(440, 125, 246, 28), 16, MINT, true, HORIZONTAL_ALIGNMENT_RIGHT)
+	var scroll := ScrollContainer.new()
+	scroll.name = "AchievementList"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_content.add_child(scroll)
+	_place(scroll, Rect2(48, 178, 368, 396))
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 5)
+	scroll.add_child(list)
+	var name_label := _label(_content, "", Rect2(443, 190, 231, 66), 20, TEXT, true)
+	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var description := _wrapped("", Rect2(443, 271, 231, 107), TEXT, 16)
+	var status := _label(_content, "", Rect2(443, 383, 231, 27), 15, MINT, true)
+	var meter := ProgressBar.new()
+	meter.show_percentage = false
+	_content.add_child(meter)
+	_place(meter, Rect2(443, 423, 218, 8))
+	var detail := func(entry: Dictionary) -> void:
+		name_label.text = entry.name
+		description.text = entry.description
+		status.text = "???" if entry.hidden else ("Freigeschaltet" if entry.unlocked else (
+			"%d / %d" % [int(entry.progress), int(entry.goal)] if int(entry.goal) > 1 else "Gesperrt"))
+		meter.visible = not entry.hidden and int(entry.goal) > 1
+		meter.max_value = maxi(1, int(entry.goal))
+		meter.value = int(entry.progress)
+	var category := ""
+	for entry: Dictionary in entries:
+		if category != entry.category:
+			category = entry.category
+			var heading := _label(list, category.to_upper(), Rect2(), 13, CYAN, true)
+			heading.custom_minimum_size.y = 28
+		var prefix := "✓  " if entry.unlocked else ""
+		var button := _button(list, "achievement:" + entry.id, prefix + entry.name, 39, entry.unlocked)
+		button.add_theme_font_size_override("font_size", 14)
+		button.pressed.connect(detail.bind(entry))
+		button.focus_entered.connect(func() -> void:
+			detail.call(entry)
+			scroll.ensure_control_visible(button))
+	if not entries.is_empty(): detail.call(entries[0])
+	var error := str(_data.get("achievement_error", ""))
+	if not error.is_empty(): _wrapped(error, Rect2(443, 456, 231, 84), CORAL, 13)
+	_button(_vbox(Rect2(48, 586, 640, 40), 0), "main", "Zurück zum Hauptmenü", 40)
+
+
+func queue_achievement(_id: String, entry: Dictionary) -> void:
+	_achievement_queue.append(entry)
+	if not is_instance_valid(_achievement_toast): _show_next_achievement()
+
+
+func _show_next_achievement() -> void:
+	if _achievement_queue.is_empty() or not is_inside_tree(): return
+	var entry: Dictionary = _achievement_queue.pop_front()
+	var toast := Panel.new()
+	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	toast.z_index = 90
+	toast.add_theme_stylebox_override("panel", Comic.stylebox("ui/panels/base.png"))
+	add_child(toast)
+	_achievement_toast = toast
+	toast.size = Vector2(330, 68)
+	_position_achievement_toast()
+	_label(toast, "ACHIEVEMENT FREIGESCHALTET", Rect2(19, 9, 292, 19), 11, CYAN, true)
+	_label(toast, entry.name, Rect2(19, 28, 292, 30), 18, TEXT, true)
+	toast.modulate.a = 0.0
+	var tween := toast.create_tween()
+	tween.tween_property(toast, "modulate:a", 1.0, 0.20)
+	tween.tween_interval(2.3)
+	tween.tween_property(toast, "modulate:a", 0.0, 0.22)
+	tween.finished.connect(func() -> void:
+		toast.queue_free()
+		_achievement_toast = null
+		_show_next_achievement())
+
+
+func _position_achievement_toast() -> void:
+	if not is_instance_valid(_achievement_toast): return
+	_achievement_toast.position = _canvas_rect.end - _achievement_toast.size - Vector2(20, 12)
 
 
 func _mode_label(identifier: String) -> String:
@@ -722,6 +820,7 @@ func set_viewport_layout(canvas_rect: Rect2, board_rect: Rect2) -> void:
 	# Resize never rebuilds the HUD or its focused controls and score animation.
 	_canvas_rect = canvas_rect
 	_board_rect = board_rect
+	_position_achievement_toast()
 	var root_extent := Vector2(canvas_rect.end.x - Layout.CONTENT_ORIGIN.x,
 		canvas_rect.end.y - Layout.CONTENT_ORIGIN.y)
 	size = Vector2(maxf(WINDOW_SIZE.x, root_extent.x), maxf(WINDOW_SIZE.y, root_extent.y))
@@ -996,6 +1095,9 @@ func close_shop(callback: Callable) -> bool:
 
 
 func _roguelike_game_over_menu() -> void:
+	if not _data.get("run_statistics", {}).is_empty():
+		_run_summary(false)
+		return
 	_panel(Rect2(88, 132, 560, 462))
 	_label(_content, "DER DURCHLAUF IST BEENDET", Rect2(120, 149, 496, 22),
 		11, CORAL, true, HORIZONTAL_ALIGNMENT_CENTER)
@@ -1014,6 +1116,9 @@ func _roguelike_game_over_menu() -> void:
 
 
 func _victory_menu() -> void:
+	if not _data.get("run_statistics", {}).is_empty():
+		_run_summary(true)
+		return
 	if bool(_data.get("final_boss_victory", false)):
 		_final_boss_victory_menu()
 		return
@@ -1052,6 +1157,41 @@ func _final_boss_victory_menu() -> void:
 		"currency", "VictoryBalanceIcon")
 	var actions: VBoxContainer = _vbox(Rect2(104, 462, 528, 112), 12)
 	_button(actions, "restart", "Erneut spielen", 52, true)
+	_button(actions, "main", "Hauptmenü", 48)
+
+
+func _run_summary(won: bool) -> void:
+	var stats: Dictionary = _data["run_statistics"]
+	var accent: Color = MINT if won else CORAL
+	_panel(Rect2(72, 96, 592, 550), Color("102c2b") if won else Color("18172e"))
+	_label(_content, "ROGUELIKE · RUN-ZUSAMMENFASSUNG", Rect2(104, 115, 528, 22),
+		12, accent, true, HORIZONTAL_ALIGNMENT_CENTER)
+	_label(_content, "Sieg!" if won else "Game Over", Rect2(104, 145, 528, 64),
+		46, TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
+	var seconds := int(stats.get("seconds", 0))
+	_stat_card(Rect2(104, 224, 256, 78), "ERREICHTE RUNDE", "%d / 20" % int(stats.round), accent)
+	_stat_card(Rect2(376, 224, 256, 78), "ÜBERLEBENSZEIT", "%d:%02d" % [floori(seconds / 60.0), seconds % 60], CYAN)
+	_stat_card(Rect2(104, 314, 256, 78), "NORMALE ÄPFEL / GOLDÄPFEL",
+		"%d / %d" % [int(stats.normal_apples), int(stats.gold_apples)], MINT, "apple", "SummaryApplesIcon")
+	_stat_card(Rect2(376, 314, 256, 78), "GEGNER / BOSSE BESIEGT",
+		"%d / %d" % [int(stats.enemies), int(stats.bosses)], CYAN)
+	_label(_content, "Fähigkeiten: %d manuell · %d automatisch    |    Treffer: %d" %
+		[int(stats.manual), int(stats.automatic), int(stats.hits)], Rect2(104, 401, 528, 26),
+		15, TEXT, false, HORIZONTAL_ALIGNMENT_CENTER)
+	var difficulty_label: String = {"easy": "Leicht", "normal": "Normal", "hard": "Schwer", "extreme": "Extrem"}.get(stats.difficulty, "")
+	_label(_content, "%s · %s    |    %d Äpfel verdient" %
+		[difficulty_label, Catalog.background(str(stats.world)).label, int(stats.earned)], Rect2(104, 430, 528, 24),
+		14, MUTED, false, HORIZONTAL_ALIGNMENT_CENTER)
+	var cause: String = {"wall": "Wand", "self": "Selbstkollision", "enemy_hazard": "Gegnerangriff",
+		"enemy": "Gegner"}.get(stats.cause, str(stats.cause).replace("_", " ").capitalize())
+	var status: String = str(_data.get("statistics_error", ""))
+	if status.is_empty(): status = "Alle 20 Runden überlebt" if won else "Todesursache: " + cause
+	_label(_content, status, Rect2(104, 460, 528, 26), 15, accent, true, HORIZONTAL_ALIGNMENT_CENTER)
+	if bool(stats.get("partial", false)):
+		_label(_content, "Statistik ab Fortsetzung des älteren Spielstands", Rect2(104, 612, 528, 22),
+			11, MUTED, false, HORIZONTAL_ALIGNMENT_CENTER)
+	var actions: VBoxContainer = _vbox(Rect2(104, 501, 528, 112), 12)
+	_button(actions, "restart", "Erneut spielen" if won else "Neuer Durchlauf", 52, true)
 	_button(actions, "main", "Hauptmenü", 48)
 
 
