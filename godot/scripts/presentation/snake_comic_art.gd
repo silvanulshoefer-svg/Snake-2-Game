@@ -308,17 +308,29 @@ func draw_preview(canvas: CanvasItem, raw_path: PackedVector2Array,
 	var body_front := Vector2(float(body_connectors.front.position_px[0]), float(body_connectors.front.position_px[1]))
 	var body_rear := Vector2(float(body_connectors.rear.position_px[0]), float(body_connectors.rear.position_px[1]))
 	var body_scale: float = half_width * 2.0 / maxf(1.0, float(body_entry.get("body_width_px", 46.0)))
+	# Subdivide the full path and align each plate between consecutive
+	# connector points. The front faces the head on every bend.
 	var spacing: float = maxf(2.0, body_front.distance_to(body_rear) * body_scale)
-	var position: float = spacing * 0.5
+	var count: int = maxi(1, roundi(distances[-1] / spacing))
 	var cursor: int = 0
-	while position < distances[-1] - spacing:
-		while cursor + 1 < distances.size() - 1 and distances[cursor + 1] < position:
+	var join: Vector2 = path[0]
+	var tail_direction: Vector2 = _tail_front_direction(path)
+	var rear_width: float = body_scale * float(body_connectors.rear.body_width_px)
+	for index in range(1, count + 1):
+		var distance: float = distances[-1] * float(index) / count
+		while cursor + 1 < distances.size() - 1 and distances[cursor + 1] < distance:
 			cursor += 1
-		var amount: float = inverse_lerp(distances[cursor], distances[cursor + 1], position)
-		var center: Vector2 = path[cursor].lerp(path[cursor + 1], amount)
-		var tangent: Vector2 = (path[cursor + 1] - path[cursor]).normalized()
-		_draw_texture(canvas, body_entry, center, _rotation_for(body_entry, tangent), body_scale, Color.WHITE)
-		position += spacing
+		var amount: float = inverse_lerp(distances[cursor], distances[cursor + 1], distance)
+		var rear: Vector2 = path[cursor].lerp(path[cursor + 1], amount)
+		if join.is_equal_approx(rear): continue
+		var facing: Vector2 = (join - rear).normalized()
+		var scale: float = join.distance_to(rear) / maxf(1.0, body_front.distance_to(body_rear))
+		var angle: float = _rotation_for(body_entry, facing)
+		var center: Vector2 = join - (body_front - Vector2(body_entry.pivot_px[0], body_entry.pivot_px[1])).rotated(angle) * scale
+		_draw_texture(canvas, body_entry, center, angle, scale, Color.WHITE)
+		join = rear
+		tail_direction = facing
+		rear_width = scale * float(body_connectors.rear.body_width_px)
 	var head_direction: Vector2 = (path[0] - path[1]).normalized()
 	var head_scale: float = _head_scale(body_scale)
 	var head_angle: float = _rotation_for(entries["head_idle"], head_direction)
@@ -328,12 +340,12 @@ func draw_preview(canvas: CanvasItem, raw_path: PackedVector2Array,
 	var head_center: Vector2 = path[0] - (head_point - head_pivot).rotated(head_angle) * head_scale
 	_draw_texture(canvas, entries["head_idle"], head_center, head_angle, head_scale, Color.WHITE)
 	var tail: Dictionary = entries["tail_tip"]
-	var tail_scale: float = body_scale * float(body_connectors.rear.body_width_px) / maxf(1.0, float(tail.connectors.front.body_width_px))
-	var tail_angle: float = _rotation_for(tail, _tail_front_direction(path))
+	var tail_scale: float = rear_width / maxf(1.0, float(tail.connectors.front.body_width_px))
+	var tail_angle: float = _rotation_for(tail, tail_direction)
 	var tail_front: Dictionary = tail.connectors.front
 	var tail_pivot := Vector2(float(tail.pivot_px[0]), float(tail.pivot_px[1]))
 	var tail_point := Vector2(float(tail_front.position_px[0]), float(tail_front.position_px[1]))
-	var tail_center: Vector2 = path[-1] - (tail_point - tail_pivot).rotated(tail_angle) * tail_scale
+	var tail_center: Vector2 = join - (tail_point - tail_pivot).rotated(tail_angle) * tail_scale
 	_draw_texture(canvas, tail, tail_center, tail_angle, tail_scale, Color.WHITE)
 	if effects_enabled and skin_id == "cyber_comic":
 		_draw_one_effect(canvas, path[0].lerp(path[1], 0.55), 0.0, phase, 0.45)

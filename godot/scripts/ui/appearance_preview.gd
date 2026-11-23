@@ -4,7 +4,9 @@ extends Control
 const Catalog = preload("res://scripts/data/appearance_catalog.gd")
 const SnakeArt = preload("res://scripts/presentation/snake_art.gd")
 const ComicArtScript = preload("res://scripts/presentation/snake_comic_art.gd")
+const World = preload("res://scripts/presentation/world_environment.gd")
 const Background = preload("res://scripts/presentation/board_background.gd")
+const Layout = preload("res://scripts/presentation/board_layout.gd")
 
 class PreviewSurface extends Control:
 	func _draw() -> void:
@@ -37,20 +39,45 @@ func _draw() -> void:
 
 func _draw_preview(canvas: CanvasItem) -> void:
 	canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if background_id == "paper" or skin_id in ["retro", "retro_comic"] else CanvasItem.TEXTURE_FILTER_LINEAR
-	# Skin cards show a closer crop of the selected world. Their drawing stays
-	# inside the card, while wider bodies make the small surface details legible.
-	var height: float = maxf(size.y, size.x * 0.72) if show_snake else size.y
-	var design_rect := Rect2(Vector2(0, (size.y - height) * 0.5), Vector2(size.x, height))
-	Background.draw_design(canvas, design_rect, background_id)
-	if not show_snake:
-		return
-	var field: Rect2 = Background.preview_playfield(design_rect)
+	var bounds := Rect2(Vector2.ZERO, size)
+	_draw_preview_background(canvas, bounds)
+	if not show_snake: return
+	canvas.draw_rect(bounds, Color(0.02, 0.04, 0.08, 0.42))
+	_draw_preview_snake(canvas, bounds.grow(-5.0))
+
+
+func _draw_preview_background(canvas: CanvasItem, bounds: Rect2) -> void:
+	canvas.draw_rect(bounds, Color("101a2a"))
+	var world := World.texture_for(background_id)
+	var field := bounds
+	if world != null:
+		var dimensions: Vector2 = world.get_size()
+		var art := World.texture_destination(bounds, dimensions)
+		if show_snake:
+			var scale := maxf(bounds.size.x / dimensions.x, bounds.size.y / dimensions.y)
+			var fitted := dimensions * scale
+			art = Rect2(bounds.get_center() - fitted * 0.5, fitted)
+		canvas.draw_texture_rect(world, art, false)
+		# Cover the grid baked into the world art, including its outer line.
+		var safe_zone := Layout.WORLD_ART_SAFE_ZONE
+		field = Rect2(art.position + art.size * safe_zone.position, art.size * safe_zone.size)
+		field = field.grow(art.size.x * 0.003)
+	var colors: Dictionary = Catalog.background(background_id)
+	canvas.draw_rect(field, colors["floor_color"])
+	var floor_texture := Background.floor_texture_for(background_id)
+	if floor_texture != null:
+		canvas.draw_texture_rect_region(floor_texture, field,
+			Background.floor_source_region(field, floor_texture.get_size()),
+			Color(colors["floor_tint"], colors["floor_opacity"]))
+
+
+func _draw_preview_snake(canvas: CanvasItem, field: Rect2) -> void:
 	var points := PackedVector2Array([
 		field.position + field.size * Vector2(0.72, 0.36), field.position + field.size * Vector2(0.54, 0.36),
 		field.position + field.size * Vector2(0.54, 0.72), field.position + field.size * Vector2(0.26, 0.72),
-		field.position + field.size * Vector2(0.18, 0.49), field.position + field.size * Vector2(0.1, 0.49),
+		field.position + field.size * Vector2(0.24, 0.49), field.position + field.size * Vector2(0.19, 0.49),
 	])
-	var width: float = minf(5.5, field.size.y * 0.11)
+	var width: float = minf(11.0, minf(field.size.y * 0.12, field.size.x * 0.052))
 	var skin: Dictionary = Catalog.skin(skin_id, snake_color)
 	var path: PackedVector2Array = SnakeArt.skin_path(points, skin, 5.0)
 	if not str(skin.get("comic_source", "")).is_empty():
