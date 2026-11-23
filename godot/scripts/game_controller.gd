@@ -1434,8 +1434,9 @@ func _advance_roguelike(seconds: float) -> void:
 
 func _advance_power_up_time(seconds: float) -> bool:
 	var interval_before: float = movement_step_seconds()
-	if seconds > 0.0 and extended.sprinting() and not achievements.run.get("sprinted", false):
-		_run_event(&"sprint_used")
+	if run_statistics.active and not sandbox.active and not control_effects.movement_stopped() and not movement_history.rewinding:
+		var sprint_seconds: float = extended.active_sprint_seconds(seconds)
+		if sprint_seconds > 0.0: _run_event(&"sprint_time", {"seconds": sprint_seconds})
 	for event in extended.advance(seconds, power_up_manager, rules, enemy_director):
 		board_view.play_ability_effect(event.kind, event.cell)
 	if interval_before > 0: elapsed *= movement_step_seconds() / interval_before

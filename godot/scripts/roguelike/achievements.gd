@@ -32,7 +32,7 @@ const RULES := [
 	["untouchable", "Unberührbar", "Erreiche Runde 20, ohne Wandportal zu verwenden.", 3, "round_started", "run.round", 20, {"portal": 0, "complete_history": true}],
 	["purist", "Purist", "Gewinne einen Run, ohne aktive Fähigkeiten zu kaufen.", 3, "run_completed", "", 1, {"won": true, "active_purchases": 0, "complete_history": true}],
 	["minimalist", "Minimalist", "Besiege den Maschinenwurm, ohne vorher ein Upgrade zu kaufen.", 3, "boss_defeated", "", 1, {"boss": "machine_worm", "purchases": 0, "complete_history": true}],
-	["speed_is_everything", "Geschwindigkeit ist alles", "Schliesse 5 Runden ab, in denen du Sprint eingesetzt hast.", 3, "round_completed", "total.sprint_rounds", 5],
+	["full_throttle", "Vollgas!", "Sprinte insgesamt 120 Sekunden über mehrere Roguelike-Runs hinweg.", 3, "sprint_time", "total.sprint_ms", 120000],
 	["apple_diet", "Apfeldiät", "Gewinne einen Run, ohne einen Apfel einzusammeln.", 3, "run_completed", "", 1, {"won": true, "apples": 0, "complete_history": true}],
 	["perfect_run", "Perfekter Durchlauf", "Gewinne auf Extrem, ohne Schutzschild, Phönix oder Rückspulung einzusetzen.", 3, "run_completed", "", 1, {"won": true, "difficulty": "extreme", "protected_uses": 0, "complete_history": true}],
 	["exterminator", "Kammerjäger", "Besiege insgesamt 50 normale Gegner.", 4, "enemy_defeated", "total.enemies", 50],
@@ -50,7 +50,7 @@ const RULES := [
 signal unlocked(id: String, details: Dictionary)
 signal save_requested
 
-const LIFETIME := ["runs", "apples", "gold", "frozen", "slow", "rewind_saves", "burrow", "ghost", "sprint_rounds", "enemies", "hydras"]
+const LIFETIME := ["runs", "apples", "gold", "frozen", "slow", "rewind_saves", "burrow", "ghost", "sprint_ms", "enemies", "hydras"]
 var progress: Dictionary = {}
 var earned: Dictionary = {}
 var run: Dictionary = {}
@@ -89,6 +89,7 @@ func load_profile(store) -> void:
 		return
 	progress = profile.get("progress", {})
 	earned = profile.get("earned", {})
+	earned.erase("speed_is_everything")
 	_watermark = profile.get("watermark", {})
 	_notified = earned.duplicate()
 	if not profile.is_empty(): return
@@ -151,7 +152,6 @@ func observe(event: StringName, details: Dictionary) -> void:
 	match event:
 		&"round_started":
 			run.round = int(details.round)
-			run["sprinted"] = false
 		&"apple_collected":
 			_count("apples")
 			if details.value == 5: _count("gold")
@@ -180,10 +180,10 @@ func observe(event: StringName, details: Dictionary) -> void:
 			if details.get("protection") == "rewind": _count("rewind_saves")
 		&"rewind_moved": _count("rewind_cells", int(details.cells))
 		&"length_changed": run["length"] = int(details.length)
-		&"sprint_used": run["sprinted"] = true
-		&"round_completed":
-			if run.get("sprinted", false): _count("sprint_rounds")
-			run["sprinted"] = false
+		&"sprint_time":
+			var seconds: float = float(run.get("sprint_seconds", 0.0)) + float(details.seconds)
+			run["sprint_seconds"] = seconds
+			_count("sprint_ms", floori(seconds * 1000.0 + 0.000001) - int(run.get("sprint_ms", 0)))
 		&"player_died": run["early_death"] = float(details.get("round_seconds", INF)) <= 5.0
 		&"run_completed":
 			run["won"] = details.won
@@ -237,10 +237,13 @@ func _entry(rule: Array, current_run: Variant = null) -> Dictionary:
 	var open := is_unlocked(rule[0])
 	var hidden: bool = int(rule[3]) == 5 and not open
 	var target := int(rule[6])
+	var progress_value := target if open else (0 if str(rule[5]).is_empty() else mini(target, _value(rule, current_run)))
+	var divisor := 1000 if rule[0] == "full_throttle" else 1
 	return {"id": rule[0], "name": "???" if hidden else rule[1],
 		"description": "???" if hidden else rule[2], "category": CATEGORIES[rule[3]],
 		"secret": int(rule[3]) == 5, "hidden": hidden, "unlocked": open,
-		"goal": 0 if hidden else target, "progress": 0 if hidden else (target if open else (0 if str(rule[5]).is_empty() else mini(target, _value(rule, current_run)))),
+		"goal": 0 if hidden else target / float(divisor), "progress": 0 if hidden else progress_value / float(divisor),
+		"unit": " s" if divisor == 1000 else "",
 		"date": earned.get(rule[0], "")}
 
 
