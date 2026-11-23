@@ -192,14 +192,31 @@ func _slot(index: int) -> Dictionary:
 
 func preferred_height() -> float:
 	if state.has("slots"):
-		var extra: bool = not state.get("extended", {}).get("products", []).is_empty()
-		return (148.0 if compact else 326.0) if extra else (112.0 if compact else 290.0)
+		var products: Array = state.get("extended", {}).get("products", [])
+		return (148.0 if compact else 326.0) + _product_extra_height(products) if not products.is_empty() else (112.0 if compact else 290.0)
 	return 75.0 if int(state.get("burrow_level", 0)) > 0 else 52.0
 
 
+func _product_columns() -> int:
+	return maxi(1, floori((maxf(208.0, size.x) - 14.0) / 27.0))
+
+
+func _product_extra_height(products: Array) -> float:
+	if _products_inline(): return 0.0
+	var rows := maxi(0, ceili(float(products.size()) / _product_columns()) - 1)
+	for product in products:
+		if not str(product.get("status", "")).is_empty(): return rows * 29.0 + 12.0
+	return rows * 29.0
+
+
+func _products_inline() -> bool:
+	return compact and size.x >= 1250.0
+
+
 func _layout_slots() -> void:
-	_sprint.position = Vector2(7, 128 if compact else 306)
-	_sprint.size = Vector2(size.x-60,20)
+	var products: Array = state.get("extended", {}).get("products", [])
+	_sprint.position = Vector2(size.x * 0.75, 65) if _products_inline() else Vector2(7, (128 if compact else 306) + _product_extra_height(products))
+	_sprint.size = Vector2(size.x * 0.25 - 55.0 if _products_inline() else size.x - 60.0, 20)
 	_slot_rects.clear()
 	var gap: float = 4.0
 	var columns: int = 7 if compact else 2
@@ -242,17 +259,24 @@ func _draw_slots() -> void:
 	var extra: Dictionary = state.get("extended", {})
 	var products: Array = extra.get("products", [])
 	if not products.is_empty():
-		var top: float = 112.0 if compact else 290.0
+		var inline := _products_inline()
+		var top: float = 61.0 if inline else (112.0 if compact else 290.0)
+		var columns: int = products.size() if inline else _product_columns()
+		var left: float = 190.0 if inline else 7.0
 		for index in range(products.size()):
 			var product: Dictionary = products[index]
-			var at := Vector2(7 + index * 23, top)
-			if product.icon != null: draw_texture_rect(product.icon, Rect2(at, Vector2(18,18)), false)
+			var at := Vector2(left + (index % columns) * 27, top + floori(float(index) / columns) * 29)
+			if product.icon != null: draw_texture_rect(product.icon, Rect2(at, Vector2(23,23) if inline else Vector2(18,18)), false)
+			var status := str(product.get("status", ""))
+			if not status.is_empty():
+				draw_string(Design.font(true), at + Vector2(0, 32 if inline else 25), status, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Design.TEXT)
 		var unlimited: bool = bool(extra.get("sprint_unlimited", false))
 		if unlimited or float(extra.get("sprint_capacity", 0)) > 0:
 			# Native Label owns the persistent font and accessible stamina text.
 			var fraction: float = 1.0 if unlimited else clampf(float(extra.stamina)/float(extra.sprint_capacity),0,1)
-			draw_rect(Rect2(Vector2(size.x-49,top+24),Vector2(40,4)),Color("21334b"))
-			draw_rect(Rect2(Vector2(size.x-49,top+24),Vector2(40*fraction,4)),Color("65fff4"))
+			var bar := Vector2(size.x - 49, top + 24 + _product_extra_height(products))
+			draw_rect(Rect2(bar, Vector2(40,4)),Color("21334b"))
+			draw_rect(Rect2(bar, Vector2(40*fraction,4)),Color("65fff4"))
 	for index in range(_slot_rects.size()):
 		var slot: Dictionary = _slot(index)
 		var rect: Rect2 = _slot_rects[index]

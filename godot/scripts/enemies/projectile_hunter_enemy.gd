@@ -96,6 +96,8 @@ func _fire_projectile(rules) -> void:
 	var direction: Vector2i = _shot_direction(rules.enemy_target())
 	var origin: Vector2i = _muzzle(direction)
 	if rules.board.contains(origin):
+		if rules.projectile_intercept.is_valid() and rules.enemy_contact_cells().has(origin) and rules.intercept_projectile(origin):
+			return
 		projectiles.append({"cell": origin, "direction": direction,
 			"remaining": projectile_seconds(Balance.PROJECTILE_STEP_SECONDS)})
 
@@ -108,6 +110,9 @@ func _tick_projectiles(delta: float, rules) -> bool:
 	for index in range(projectiles.size() - 1, -1, -1):
 		var projectile: Dictionary = projectiles[index]
 		if contact.has(projectile["cell"]):
+			if rules.intercept_projectile(projectile["cell"]):
+				projectiles.remove_at(index)
+				continue
 			lethal = true
 		projectile["remaining"] = maxf(0.0, float(projectile["remaining"]) - delta)
 		if float(projectile["remaining"]) > TIME_EPSILON_SECONDS:
@@ -121,7 +126,8 @@ func _tick_projectiles(delta: float, rules) -> bool:
 		projectile["cell"] = target
 		projectile["remaining"] = projectile_seconds(Balance.PROJECTILE_STEP_SECONDS)
 		if contact.has(target):
-			lethal = true
+			if rules.intercept_projectile(target): projectiles.remove_at(index)
+			else: lethal = true
 	return lethal
 
 

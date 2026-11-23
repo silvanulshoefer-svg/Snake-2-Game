@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SnakePowerUpDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/powerups/pack8/discount_hunter_icon.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"discount_hunter"
+display_name = "Rabattjäger"
+rarity = "rare"
+price = 8
+max_level = 3
+permanent = true
+consumable = false
+icon = ExtResource("2")
+description = "10 % Rabatt auf Power-up-Käufe."
+level_prices = Array[int]([8, 12, 16])
+level_descriptions = PackedStringArray("10 % Rabatt auf Power-up-Käufe.", "20 % Rabatt auf Power-up-Käufe.", "25 % Rabatt auf Power-up-Käufe.")

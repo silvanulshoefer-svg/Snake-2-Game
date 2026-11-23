@@ -734,7 +734,8 @@ func _tick_projectiles(delta: float, rules) -> bool:
 		shot["remaining"] = float(shot["duration"])
 		shot["move_left"] = shot["remaining"]
 		if rules.enemy_contact_cells().has(target):
-			lethal = true
+			if rules.intercept_projectile(target): projectiles.remove_at(index)
+			else: lethal = true
 	return lethal
 
 

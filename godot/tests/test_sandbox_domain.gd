@@ -210,7 +210,7 @@ func test_mode_boundary_clears_inventory_and_wallet_reference() -> void:
 func test_all_definitions_and_rarities_are_listed() -> void:
 	var manager = _manager()
 	var rows: Array[Dictionary] = manager.sandbox_catalog(1)
-	_expect(rows.size() == manager.registered_ids().size() and rows.size() == 22, "all twenty_two real products displayed simultaneously")
+	_expect(rows.size() == manager.registered_ids().size() and rows.size() == 30, "all thirty real products displayed simultaneously")
 	var previous: int = -1
 	for row in rows:
 		var index: int = Rarities.ORDER.find(row.rarity)
@@ -228,7 +228,7 @@ func test_later_registered_definition_appears_automatically() -> void:
 	definition.rarity = "galactic"
 	definition.price = 17
 	_expect(manager.register_definition(definition), "test definition registers through existing API")
-	_expect(_row(manager, String(definition.id)).name == definition.display_name and manager.sandbox_catalog(1).size() == 23, "catalog needs no duplicate product list")
+	_expect(_row(manager, String(definition.id)).name == definition.display_name and manager.sandbox_catalog(1).size() == 31, "catalog needs no duplicate product list")
 
 
 func test_catalog_quotes_use_existing_dynamic_prices() -> void:

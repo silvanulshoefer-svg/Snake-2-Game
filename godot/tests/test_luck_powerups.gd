@@ -11,7 +11,7 @@ var _case: String
 
 
 func run() -> Dictionary:
-	for method in ["test_exact_twenty_two_approved_definitions", "test_prices_rarities_and_next_descriptions",
+	for method in ["test_exact_thirty_approved_definitions", "test_prices_rarities_and_next_descriptions",
 		"test_exact_wallet_costs_and_no_second_purchase", "test_all_gold_chance_combinations",
 		"test_magnet_levels_replace_instead_of_accumulate", "test_exact_full_ticket_profiles",
 		"test_each_luck_level_improves_shop_profile",
@@ -19,7 +19,7 @@ func run() -> Dictionary:
 		"test_base_seeded_roll_is_unchanged", "test_missing_tier_fallback_uses_luck_weights",
 		"test_shop_generation_uses_owned_luck", "test_purchase_does_not_reroll_current_shop",
 		"test_levels_persist_across_rounds", "test_new_run_resets_luck_magnet_and_sessions",
-		"test_max_levels_are_excluded_from_offers", "test_three_unique_slots_from_twenty_two_products",
+		"test_max_levels_are_excluded_from_offers", "test_three_unique_slots_from_thirty_products",
 		"test_invalid_purchase_cannot_change_effects", "test_all_available_tier_subsets", "test_galactic_reachable_in_each_slot", "test_sandbox_profiles_and_descriptions"]:
 		_case = method
 		var before: int = _failures.size()
@@ -56,10 +56,10 @@ func _buy(manager, wallet, id: String) -> Dictionary:
 	return result
 
 
-func test_exact_twenty_two_approved_definitions() -> void:
+func test_exact_thirty_approved_definitions() -> void:
 	var manager = Manager.new(43)
 	manager.register_run_power_ups()
-	_expect(manager.registered_ids() == PackedStringArray(["apple_breeder", "apple_magnet", "black_hole", "burrow", "cosmic_suction", "doppelganger", "fate_dice", "fire_tail", "frost_wave", "luck", "phoenix", "predator", "rewind", "shield", "shock_wave", "snake_king", "sprint", "static_field", "time_slow", "time_thief", "unstoppable", "wall_portal"]), "exactly twenty_two explicitly approved products, no additional product")
+	_expect(manager.registered_ids() == PackedStringArray(["apple_breeder", "apple_duplicator", "apple_magnet", "black_hole", "bomb_tail", "burrow", "chain_lightning", "cosmic_suction", "discount_hunter", "doppelganger", "fate_dice", "fire_tail", "frost_wave", "golden_harvest", "luck", "phoenix", "predator", "rewind", "shedding", "shield", "shield_drone", "shock_wave", "snake_king", "sprint", "static_field", "time_slow", "time_thief", "unstoppable", "wall_portal", "wormhole"]), "exactly thirty explicitly approved products, no additional product")
 	_expect(Manager.new().registered_ids().is_empty(), "generic fixture managers still start empty")
 	for id in manager.registered_ids():
 		_expect(manager._definitions[id].validation_error().is_empty(), "resource is valid")
@@ -293,14 +293,14 @@ func test_max_levels_are_excluded_from_offers() -> void:
 		_expect(data.level == data.max_level and data.level == (4 if data.id in ["burrow", "wall_portal"] else 3), "each product reaches its own maximum level")
 
 
-func test_three_unique_slots_from_twenty_two_products() -> void:
+func test_three_unique_slots_from_thirty_products() -> void:
 	for seed_value in range(80):
 		var manager = Manager.new(seed_value)
 		manager.register_run_power_ups()
 		var shop: Dictionary = manager.open_shop(1, _wallet())
 		var ids: Array[String] = []
 		for offer in shop.offers:
-			_expect(offer.has("id") and offer.id not in ids, "three unique offers from twenty_two eligible definitions")
+			_expect(offer.has("id") and offer.id not in ids, "three unique offers from thirty eligible definitions")
 			ids.append(offer.id)
 		_expect(ids.size() == 3 and manager.open_shop(1, manager._wallet) == shop, "fixed three slots without reroll")
 

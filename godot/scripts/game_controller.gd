@@ -143,8 +143,12 @@ const RHYTHM_OFF := {"active": false}
 const AUDIO_EFFECTS := {"frost_wave": "frost", "time_slow": "slow", "shock_wave": "shock", "rewind": "rewind", "predator": "predator", "ghost_summon": "double", "phoenix": "phoenix", "shield": "shield", "portal": "portal", "apple_grow": "apple_breeder", "black_implode": "black_hole", "enemy_destroyed": "enemy_destroyed", "galactic_enemy": "enemy_destroyed", "galactic_boss": "boss_destroyed", "cosmic_collect": "cosmic"}
 
 var extended = preload("res://scripts/roguelike/extended_run_effects.gd").new()
+var ability_pack = preload("res://scripts/roguelike/ability_pack_state.gd").new()
 
 func _ready() -> void:
+	ability_pack.rng.randomize()
+	board_view.ability_pack = ability_pack
+	ability_pack.activated.connect(_on_pack_activated)
 	audio_manager = AudioManagerScript.new()
 	audio_manager.name = "AudioManager"
 	audio_manager.automatic_processing = automatic_ticks
@@ -525,6 +529,8 @@ func _refresh_ui() -> void:
 	_round_hud_signature = ""
 
 func _open_screen(next: String, preserve_motion: bool = false) -> void:
+	if next in ["dying", "shop", "victory", "sandbox_complete", "boss_finish", "final_boss_finish"]:
+		ability_pack.clear_transients()
 	var previous_screen: String = screen
 	if next == "shop" and previous_screen != "shop":
 		_shop_unlock_at_usec = Time.get_ticks_usec() + int(SHOP_ENTRY_LOCK_SECONDS * 1000000.0)
@@ -590,6 +596,8 @@ func _start_roguelike_run() -> void:
 	_start_roguelike_round()
 
 func _start_roguelike_round() -> void:
+	ability_pack.clear_transients()
+	_sync_ability_pack()
 	_run_event(&"round_started", {"round": round_manager.round_number})
 	_reset_death_audio()
 	# Each fresh board starts from the existing base length, never last round's body.
@@ -673,6 +681,9 @@ func _main_menu() -> void:
 	_open_screen("main")
 
 func _reset_power_up_run() -> void:
+	ability_pack.reset()
+	rules.apple_promotion = Callable()
+	rules.projectile_intercept = Callable()
 	run_statistics.active = false
 	_checkpoint_enabled_run = false
 	extended.reset()
@@ -743,6 +754,7 @@ func _buy_shop_offer(session_id: int, slot: int) -> void:
 	var offer: Dictionary = offers[slot] if slot >= 0 and slot < offers.size() else {}
 	var result: Dictionary = power_up_manager.purchase(session_id, slot)
 	if result.ok:
+		_sync_ability_pack()
 		var id := str(offer.get("id", ""))
 		var definition = power_up_manager._definitions.get(id)
 		if definition != null:
@@ -1243,6 +1255,7 @@ func advance(seconds: float) -> void:
 			menus.pulse_score()
 
 func _advance_roguelike(seconds: float) -> void:
+	ability_pack.chain_checked = false
 	if screen != "playing" or round_manager.state != RoundManagerScript.State.RUNNING:
 		return
 	if not is_finite(seconds) or seconds <= 0.0:
@@ -1262,7 +1275,7 @@ func _advance_roguelike(seconds: float) -> void:
 	enemy_director.set_time_slow(power_up_manager.ability_active(PowerUpManager.SLOW))
 	enemy_director.set_predator(power_up_manager.ability_active(PowerUpManager.PREDATOR))
 	_resolve_predator_contact()
-	if enemy_director.hits_snake(rules.enemy_contact_cells()):
+	if _actual_enemy_contact():
 		if _fail_from_enemy(): return
 	else:
 		_update_auto_abilities(seconds)
@@ -1282,6 +1295,7 @@ func _advance_roguelike(seconds: float) -> void:
 			slice = minf(slice, web_remaining)
 		slice = minf(slice, power_up_manager.next_effect_boundary())
 		slice = minf(slice, extended.boundary(power_up_manager))
+		if not ability_pack.levels.is_empty(): slice = minf(slice, ability_pack.next_boundary())
 		slice = minf(slice, burrow.next_boundary())
 		slice = minf(slice, movement_history.next_boundary())
 		if slice > 0.0:
@@ -1318,7 +1332,7 @@ func _advance_roguelike(seconds: float) -> void:
 			_ensure_enemy_safe_food()
 			_resolve_predator_contact()
 			_check_ghost_contact()
-			if bool(events.get("lethal", false)) or enemy_director.hits_snake(rules.enemy_contact_cells()):
+			if bool(events.get("lethal", false)) or _actual_enemy_contact():
 				if _fail_from_enemy(): return
 			_apply_enemy_pickups()
 			_apply_enemy_status()
@@ -1336,6 +1350,8 @@ func _advance_roguelike(seconds: float) -> void:
 				"revival_protection": power_up_manager.phoenix_protected(),
 				"wall_protection": power_up_manager.phoenix_protected(),
 				"underground": burrow.active, "safe_collision_movement": _sandbox_immortal(),
+				"shed": _shedding_size(),
+				"wormhole": _wormhole_exit if not ability_pack.gates.is_empty() else Callable(),
 				"before_lethal": _try_auto_rewind})
 			if bool(step_result.get("rewind_started", false)):
 				_run_event(&"hit_received", {"protection": "rewind"})
@@ -1369,12 +1385,21 @@ func _advance_roguelike(seconds: float) -> void:
 				board_view.hold_grid_pose(rules)
 			else:
 				board_view.advance_step(previous, rules, int(step_result.get("apple_value", 0)))
+				if step_result.has("wormhole_entry"):
+					var aperture: String = "wormhole_portal_a" if ability_pack.gates[0] == rules.snake.head else "wormhole_portal_b"
+					ability_pack.effect(aperture, rules.snake.head, 60.0)
+					_record_ability("wormhole", true)
+				if step_result.has("shed_cells"):
+					for cell in step_result.shed_cells: ability_pack.effect("shedding_fragment", cell, 34.0)
+					_record_ability("shedding", true)
+				if ability_pack.ready("bomb_tail") and not rules.snake.cells.has(previous[-1]):
+					ability_pack.leave_tail(previous[-1])
 				if rules.snake.cells.size() != previous.size(): _report_achievement_length()
 				if rules.snake.head != previous[0]:
 					extended.leave_cell(previous[0], power_up_manager)
 					if power_up_manager.ability_level("fire_tail") > 0: _sfx("fire_tail")
 			if rules.score == old_score + 1:
-				_credit_real_apple(int(step_result.get("apple_value", 1)))
+				_credit_real_apple(int(step_result.get("apple_value", 1)), false, bool(step_result.get("apple_duplicate", false)))
 				if screen != "playing": return
 				menus.pulse_score()
 			if sandbox.active and rules.phase == RulesScript.Phase.WON:
@@ -1398,7 +1423,7 @@ func _advance_roguelike(seconds: float) -> void:
 					return
 			if emerged and _check_burrow_emergence(): return
 			_resolve_predator_contact()
-			if enemy_director.hits_snake(rules.enemy_contact_cells()):
+			if _actual_enemy_contact():
 				if _fail_from_enemy(): return
 			_apply_enemy_pickups()
 			_apply_enemy_status()
@@ -1416,7 +1441,7 @@ func _advance_roguelike(seconds: float) -> void:
 	if not sandbox.active or (not sandbox.timer_paused and not sandbox.timer_disabled): round_manager.advance_time(maxf(0.0, seconds - consumed))
 	if _finish_timed_round(): return
 	if timed_emergence and _check_burrow_emergence(): return
-	if not movement_history.rewinding and enemy_director.hits_snake(rules.enemy_contact_cells()):
+	if not movement_history.rewinding and _actual_enemy_contact():
 		if _fail_from_enemy(): return
 	_advance_ghost(remainder)
 	if difficulty == "extreme": _advance_frame_magnet(remainder)
@@ -1433,6 +1458,8 @@ func _advance_roguelike(seconds: float) -> void:
 
 
 func _advance_power_up_time(seconds: float) -> bool:
+	if not ability_pack.levels.is_empty():
+		ability_pack.advance(seconds, rules, enemy_director)
 	var interval_before: float = movement_step_seconds()
 	if run_statistics.active and not sandbox.active and not control_effects.movement_stopped() and not movement_history.rewinding:
 		var sprint_seconds: float = extended.active_sprint_seconds(seconds)
@@ -1568,7 +1595,7 @@ func _advance_ghost(seconds: float) -> void:
 	for pickup in ghost_snake.advance(seconds, rules, enemy_director.danger_cells(), _ghost_steps_in_frame if difficulty == "extreme" else 2):
 		if pickup.has("extra_id"):
 			var value: int = rules.collect_extra(int(pickup.extra_id), false)
-			if value > 0: _credit_real_apple(value, true)
+			if value > 0: _credit_real_apple(value, true, rules.last_apple_duplicate)
 		else: _collect_ghost_food(pickup.cell, int(pickup.generation))
 		if screen != "playing": return
 	if difficulty == "extreme": _ghost_steps_in_frame = maxi(0, _ghost_steps_in_frame - (ghost_snake.searches - searches_before))
@@ -1592,12 +1619,11 @@ func _check_ghost_contact() -> void:
 
 
 func _collect_ghost_food(cell: Vector2i, generation: int) -> void:
-	var golden: bool = rules.food_golden
 	var value: int = rules.collect_ghost_food(cell, generation)
 	if value <= 0: return
 	_credit_real_apple(value, true)
 	if screen != "playing": return
-	board_view.play_apple_collection(golden, Layout.cell_center(cell))
+	board_view.play_apple_collection(value == 5, Layout.cell_center(cell))
 	menus.pulse_score()
 	_ensure_enemy_safe_food()
 	_update_round_hud()
@@ -1698,6 +1724,12 @@ func _ability_snapshot(hud_only: bool = false) -> Dictionary:
 	var result: Dictionary = power_up_manager.ability_snapshot()
 	result["auto_abilities"] = preferences.auto_abilities.duplicate()
 	result["extended"] = extended.hud_snapshot(power_up_manager) if hud_only else extended.snapshot(power_up_manager, rules)
+	if not ability_pack.levels.is_empty():
+		var status: Dictionary = ability_pack.hud_state()
+		for id in ability_pack.levels:
+			var definition = power_up_manager._definitions[id]
+			result.extended.products.append({"id": id, "icon": definition.icon, "name": definition.display_name,
+				"level": ability_pack.levels[id], "rarity": definition.rarity, "status": status.get(id, "")})
 	result.merge(burrow.hud_snapshot(), true)
 	return result
 
@@ -1708,6 +1740,7 @@ func _sync_burrow_rules() -> void:
 
 
 func _check_burrow_emergence() -> bool:
+	enemy_director.intercept_projectiles(rules)
 	var head_only: Array[Vector2i] = [rules.snake.head]
 	if enemy_director.hits_snake(head_only):
 		return _fail_from_enemy(true)
@@ -1729,7 +1762,7 @@ func _try_claim_magnet_food() -> void:
 func _advance_magnet(seconds: float) -> void:
 	if screen == "playing" and rules.phase == RulesScript.Phase.RUNNING and (not rules.extra_food.is_empty() or not extended.flights.is_empty()):
 		for apple in extended.advance_extra_apples(seconds, power_up_manager, rules, board_view.visual_head_position(), burrow.active or movement_history.rewinding):
-			_credit_real_apple(int(apple.value))
+			_credit_real_apple(int(apple.value), false, bool(apple.duplicate))
 			if screen != "playing": return
 			board_view.play_apple_collection(bool(apple.golden))
 			if _cosmic(): board_view.play_ability_effect("cosmic_collect", rules.snake.head)
@@ -1739,13 +1772,12 @@ func _advance_magnet(seconds: float) -> void:
 	if not apple_flight.active: return
 	apple_flight.cosmic = _cosmic()
 	var head: Vector2 = board_view.visual_head_position()
-	var golden: bool = apple_flight.golden
 	if apple_flight.advance(seconds, head, Layout.CELL_SIZE, movement_step_seconds()):
 		var value: int = rules.collect_claimed_food(power_up_manager.COSMIC_MAX_LENGTH if _cosmic() else 0)
 		if value > 0:
 			_credit_real_apple(value)
 			if screen != "playing": return
-			board_view.play_apple_collection(golden)
+			board_view.play_apple_collection(value == 5)
 			if _cosmic(): board_view.play_ability_effect("cosmic_collect", rules.snake.head)
 			menus.pulse_score()
 			_ensure_enemy_safe_food()
@@ -2128,11 +2160,13 @@ func _handle_sandbox_action(action: String) -> void:
 				_sandbox_set_level(String(item.id), int(item.max_level))
 		"reset_all":
 			_sandbox_end_runtime()
+			ability_pack.reset()
 			for id in power_up_manager.registered_ids(): power_up_manager.sandbox_set_level(String(id), 0)
 			burrow.reset(0, rules.snake.cells.size())
 		"refill_all":
 			power_up_manager.sandbox_refill()
 			burrow.reset(power_up_manager.burrow_level(), rules.snake.cells.size())
+			_refill_drone()
 		"cooldown_all": power_up_manager.sandbox_reset_cooldown()
 		"end_all": _sandbox_end_runtime()
 		"level", "buy", "max", "reset", "refill", "cooldown", "end", "activate":
@@ -2149,11 +2183,13 @@ func _handle_sandbox_action(action: String) -> void:
 					"refill":
 						power_up_manager.sandbox_refill(id)
 						if id == PowerUpManager.BURROW: burrow.reset(power_up_manager.burrow_level(), rules.snake.cells.size())
+						if id == "shield_drone": _refill_drone()
 					"cooldown": power_up_manager.sandbox_reset_cooldown(id)
 					"end": _sandbox_end_runtime(id)
 					"activate": _sandbox_activate(id)
 	_sync_burrow_rules()
 	rules.golden_chance = power_up_manager.golden_apple_chance()
+	_sync_ability_pack()
 	_sync_sandbox_presentation()
 	_present_power_ups()
 	_present_enemies()
@@ -2244,8 +2280,10 @@ func _play_galactic_destruction(events: Array) -> void:
 		board_view.play_ability_effect("galactic_boss" if bool(event.get("boss", false)) else "galactic_enemy", event.cell)
 
 
-func _credit_real_apple(value: int, ghost: bool = false) -> void:
+func _credit_real_apple(value: int, ghost: bool = false, duplicate: bool = false) -> void:
 	if not round_manager.collect_apple(value): return
+	if not duplicate and ability_pack.levels.has("apple_duplicator"):
+		ability_pack.duplicate_apple(rules, enemy_director)
 	_run_event(&"apple_collected", {"value": value, "ghost": ghost})
 	_sfx("apple_gold" if value == 5 else "apple")
 	var helper_count: int = extended.decoys.size()
@@ -2387,6 +2425,7 @@ func _save_shop_checkpoint() -> void:
 		"stamina": extended.stamina, "shop": shop,
 		"rules_random": str(rules._random.state), "extended_random": str(extended._random.state)}
 	data["statistics"] = run_statistics.data.duplicate(true)
+	data["ability_pack"] = ability_pack.checkpoint()
 	data["character_id"] = run_character_id
 	data["profile_generation"] = _profile_generation
 	data["profile_id"] = active_profile
@@ -2419,6 +2458,8 @@ func _continue_saved_run() -> void:
 	round_manager.round_apples = int(data.round_apples)
 	run_character_id = str(data.get("character_id", Characters.DEFAULT))
 	if not power_up_manager.restore_checkpoint(data.shop,round_manager.wallet,run_character_id): return
+	_sync_ability_pack()
+	if data.get("ability_pack") is Dictionary: ability_pack.restore(data.ability_pack)
 	_apply_character_rules()
 	var stats: Variant = data.get("statistics", {})
 	run_statistics.begin(difficulty, background_id, stats if stats is Dictionary else {}, data, run_character_id)
@@ -2444,6 +2485,43 @@ func _continue_saved_run() -> void:
 func _run_event(event: StringName, details: Dictionary = {}) -> void:
 	if mode == "roguelike" and not sandbox.active:
 		run_statistics.record(event, details)
+
+
+func _sync_ability_pack() -> void:
+	ability_pack.configure(power_up_manager)
+	rules.apple_promotion = ability_pack.promote if ability_pack.levels.has("golden_harvest") else Callable()
+	rules.projectile_intercept = _intercept_hostile_projectile if ability_pack.levels.has("shield_drone") else Callable()
+
+
+func _refill_drone() -> void:
+	if ability_pack.levels.has("shield_drone"):
+		ability_pack.drone_charges = ability_pack.levels.shield_drone
+		ability_pack.clocks.erase("shield_drone")
+
+
+func _on_pack_activated(id: String) -> void:
+	_record_ability(id, true)
+
+
+func _intercept_hostile_projectile(cell: Vector2i) -> bool:
+	if _unstoppable() or _sandbox_immortal() or not ability_pack.intercept(cell): return false
+	_record_ability("shield_drone", true)
+	_run_event(&"hit_received", {"protection": "shield_drone"})
+	return true
+
+
+func _actual_enemy_contact() -> bool:
+	enemy_director.intercept_projectiles(rules)
+	return enemy_director.hits_snake(rules.enemy_contact_cells())
+
+
+func _shedding_size() -> int:
+	var level: int = ability_pack.levels.get("shedding", 0)
+	return 10 - level if level > 0 else 0
+
+
+func _wormhole_exit(entry: Vector2i, heading: Vector2i) -> Vector2i:
+	return ability_pack.exit_for(entry, heading, rules, enemy_director)
 
 
 func _schedule_achievement_save() -> void:

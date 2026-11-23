@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SnakePowerUpDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/powerups/pack8/apple_duplicator_icon.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"apple_duplicator"
+display_name = "Apfelduplikator"
+rarity = "legendary"
+price = 18
+max_level = 3
+permanent = true
+consumable = false
+icon = ExtResource("2")
+description = "75 % Chance auf einen zusätzlichen Apfel pro Original."
+level_prices = Array[int]([18, 23, 29])
+level_descriptions = PackedStringArray("75 % Chance auf einen zusätzlichen Apfel pro Original.", "80 % Chance auf einen zusätzlichen Apfel pro Original.", "85 % Chance auf einen zusätzlichen Apfel pro Original.")

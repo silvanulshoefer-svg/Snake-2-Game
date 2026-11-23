@@ -74,7 +74,7 @@ func _level(id: String, level: int = 1):
 func test_seven_valid_resources_and_existing_five() -> void:
 	var manager = Manager.new()
 	manager.register_run_power_ups()
-	_expect(manager.registered_ids().size() == 22, "exactly twenty_two approved products")
+	_expect(manager.registered_ids().size() == 30, "exactly thirty approved products")
 	for id in Catalog.ALL_IDS:
 		var definition = load("res://resources/powerups/%s.tres" % id)
 		_expect(definition.validation_error().is_empty() and definition.max_level == 3, "valid three-level Resource")
