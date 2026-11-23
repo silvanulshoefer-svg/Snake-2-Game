@@ -9,6 +9,8 @@ const SCHEMA := """CREATE TABLE IF NOT EXISTS highscores (
     score INTEGER NOT NULL CHECK(score >= 0),
     created_at TEXT NOT NULL
 )"""
+const RUN_SCHEMA := "CREATE TABLE IF NOT EXISTS roguelike_runs (run_id TEXT PRIMARY KEY, statistics TEXT NOT NULL)"
+const ACHIEVEMENT_SCHEMA := "CREATE TABLE IF NOT EXISTS achievement_profile (id INTEGER PRIMARY KEY CHECK(id = 1), data TEXT NOT NULL)"
 
 var error_message: String = ""
 var _database: Object = null
@@ -113,6 +115,48 @@ func best_score() -> int:
 		_fail("Die Datenbank lieferte kein gültiges Rekordergebnis.")
 		return -1
 	return 0 if rows[0]["best"] == null else int(rows[0]["best"])
+
+
+func save_run_statistics(statistics: Dictionary) -> bool:
+	error_message = ""
+	return _ensure_open() and _query(RUN_SCHEMA) and _query(
+		"INSERT INTO roguelike_runs (run_id, statistics) VALUES (?, ?) ON CONFLICT(run_id) DO NOTHING",
+		[statistics.id, JSON.stringify(statistics)])
+
+
+func run_statistics_history() -> Array[Dictionary]:
+	error_message = ""
+	var runs: Array[Dictionary] = []
+	if _ensure_open() and _query(RUN_SCHEMA) and _query("SELECT statistics FROM roguelike_runs"):
+		for row: Dictionary in _database.get("query_result"):
+			var stats: Variant = JSON.parse_string(row.statistics)
+			if stats is Dictionary: runs.append(stats)
+	return runs
+
+
+func has_run_statistics(id: String) -> bool:
+	return _ensure_open() and _query(RUN_SCHEMA) and _query(
+		"SELECT 1 FROM roguelike_runs WHERE run_id = ?", [id]) and not _database.get("query_result").is_empty()
+
+
+func load_achievement_profile() -> Dictionary:
+	error_message = ""
+	if not _ensure_open() or not _query(ACHIEVEMENT_SCHEMA) or not _query("SELECT data FROM achievement_profile WHERE id = 1"):
+		return {}
+	var rows: Array = _database.get("query_result")
+	if rows.is_empty(): return {}
+	var data: Variant = JSON.parse_string(rows[0].data)
+	if data is Dictionary and data.get("progress") is Dictionary and data.get("earned") is Dictionary and data.get("watermark") is Dictionary:
+		return data
+	error_message = "Achievement-Profil ist ungültig."
+	return {}
+
+
+func save_achievement_profile(profile: Dictionary) -> bool:
+	error_message = ""
+	return _ensure_open() and _query(ACHIEVEMENT_SCHEMA) and _query(
+		"INSERT INTO achievement_profile (id, data) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data",
+		[JSON.stringify(profile)])
 
 
 func close() -> void:

@@ -2773,3 +2773,20 @@ Die folgenden früheren Einträge bleiben zur Nachvollziehbarkeit erhalten. Ein 
 - **Status:** Abgeschlossen
 - **Abschlusskriterien und Prüfungen:** 17 Shop-UI-Tests bestanden, darunter Rahmenabstand und Scrollbarkeit. «Glück»-Karten in drei Breiten visuell in Godot geprüft.
 - **GitHub Issue:** Keiner bekannt.
+
+### RUN-STATS-01 – Roguelike-Statistiken und Achievement-Ereignisse
+
+- **Beschreibung:** Run-Zähler, Sieg-/Niederlage-Zusammenfassung und dauerhafte SQLite-Statistiken mit eindeutiger Run-ID umgesetzt. Zentrale Ereignisse stehen für spätere Achievement-Regeln bereit.
+- **Priorität / Zuständigkeit:** Normal / Nicht zugeordnet. Umsetzung durch Codex.
+- **Status:** Abgeschlossen
+- **Abschlusskriterien und Prüfungen:** Nativer Godot-Integrationstest für Zähler, Shop-Save, Fortsetzung, älteren Save, einmalige Ablage, Phönix, Boss-Respawn, Sieg und Niederlage sowie Ausschluss von Classic und Sandbox erfolgreich. Menschliche Abnahme offen.
+- **Offen:** Ein separater Headless-Kurzstart lädt das Spiel, meldet beim Prozessende jedoch verbleibende Objekte und Ressourcen. Der aufgeräumte Szenentest meldet keine Fehler.
+- **GitHub Issue:** Keiner bekannt.
+
+### RUN-ACH-01 – 41 Roguelike-Achievements implementieren
+
+- **Beschreibung:** Alle 41 definierten Erfolge mit zentralen Ereignisregeln, SQLite-Profil, Checkpoint-Zählern, scrollbarer Übersicht und animierter Freischaltwarteschlange umgesetzt. Dauerhafte Freischaltungen melden ihre stabile ID für künftige Belohnungen.
+- **Priorität / Zuständigkeit:** Hoch / Nicht zugeordnet. Umsetzung durch Codex.
+- **Status:** Abgeschlossen
+- **Abschlusskriterien und Prüfungen:** Nativer Achievements-Integrationstest sowie Run-Statistik-Prüfung bestanden. Start, kumulative Schwelle, Geheimhaltung, gleiche Checkpoint-Wiederholung, SQLite-Neuladen, Menü, Popup-Reihenfolge, Gegnerquellen und Sandbox-Abgrenzung geprüft. Kein vollständiger Durchlauf. Menschliche Abnahme offen.
+- **GitHub Issue:** Keiner bekannt.

@@ -1,6 +1,9 @@
 class_name SnakeEnemyDirector
 extends RefCounted
 ## Round actors and real-time reinforcement scheduling. No Snake mutations.
+signal enemy_defeated(id: String, source: String)
+signal achievement_contact(event: StringName)
+
 const Balance = preload("res://scripts/enemies/enemy_balance.gd")
 const Mine = preload("res://scripts/enemies/mine_enemy.gd")
 const Beetle = preload("res://scripts/enemies/beetle_enemy.gd")
@@ -318,10 +321,12 @@ func apply_frost(center: Vector2i, radius: float, duration: float) -> int:
 	for actor in actors:
 		if AbilityStatus.in_radius(_target_body(actor), center, radius):
 			ability_status.apply(actor, "frost", duration)
+			if not actor.has_method("begin_fight"): _report_achievement_contact(actor, &"enemy_frozen")
 			affected += 1
 		for unit: Dictionary in _children(actor):
 			if unit.get("phase", "") == "active" and AbilityStatus.in_radius(actor.unit_cells(unit), center, radius):
 				ability_status.apply(actor, "frost", duration, int(unit["id"]))
+				_report_achievement_contact(actor, &"enemy_frozen", int(unit["id"]))
 				affected += 1
 	return affected
 
@@ -332,11 +337,13 @@ func apply_shockwave(center: Vector2i, radius: float, duration: float) -> Dictio
 	for actor in actors:
 		if not actor.has_method("begin_fight") and AbilityStatus.in_radius(_target_body(actor), center, radius):
 			ability_status.apply(actor, "stun", duration)
+			_report_achievement_contact(actor, &"enemy_shocked")
 			_cancel_pending_attack(actor)
 			result["stunned"] += 1
 		for unit: Dictionary in _children(actor):
 			if unit.get("phase", "") == "active" and AbilityStatus.in_radius(actor.unit_cells(unit), center, radius):
 				ability_status.apply(actor, "stun", duration, int(unit["id"]))
+				_report_achievement_contact(actor, &"enemy_shocked", int(unit["id"]))
 				result["stunned"] += 1
 		if "projectiles" in actor:
 			for index in range(actor.projectiles.size() - 1, -1, -1):
@@ -390,7 +397,7 @@ func _cancel_pending_attack(actor) -> void:
 		actor._activate(null)
 
 
-func resolve_predator_contact(surface_cells: Array[Vector2i]) -> Array[Dictionary]:
+func resolve_predator_contact(surface_cells: Array[Vector2i], source: String = "predator") -> Array[Dictionary]:
 	var defeated: Array[Dictionary] = []
 	if surface_cells.is_empty(): return defeated
 	for actor in actors:
@@ -403,6 +410,7 @@ func resolve_predator_contact(surface_cells: Array[Vector2i]) -> Array[Dictionar
 			if unit.get("phase", "") == "active" and touching_unit:
 				defeated.append({"cell": unit["cell"], "enemy_id": "summon"})
 				units.remove_at(index)
+				enemy_defeated.emit("summon", source)
 		if actor.has_method("begin_fight") or actor.ability_defeated: continue
 		var body: Array[Vector2i] = _target_body(actor)
 		var touching: bool = false
@@ -420,6 +428,7 @@ func resolve_predator_contact(surface_cells: Array[Vector2i]) -> Array[Dictionar
 		actor.next_cell = actor.cell
 		actor.phase = "defeated"
 		actor.phase_left = 0.0
+		enemy_defeated.emit(actor.enemy_id, source)
 	if not _advancing: _retire_empty_defeated()
 	return defeated
 
@@ -473,6 +482,14 @@ func hits_snake(cells: Array[Vector2i]) -> bool:
 	for field: Dictionary in _detached_fields:
 		if cells.has(Vector2i(field["cell"])): return true
 	return false
+
+
+func collision_source(cells: Array[Vector2i]) -> String:
+	for actor in actors:
+		if actor.hits_snake(cells): return str(actor.enemy_id)
+	for field: Dictionary in _detached_fields:
+		if cells.has(Vector2i(field["cell"])): return "enemy_hazard"
+	return "enemy"
 
 func status_at(head: Vector2i) -> Dictionary:
 	if unstoppable_active: return {"frost": false, "web": false, "gravity": false}
@@ -653,6 +670,7 @@ func resolve_unstoppable_contact(cells: Array[Vector2i]) -> Array[Dictionary]:
 				var units: Array = actor.creatures if "creatures" in actor else actor.summons
 				units.remove_at(index)
 				destroyed.append({"cell": unit.cell, "boss": false})
+				enemy_defeated.emit("summon", "unstoppable")
 		if "projectiles" in actor:
 			for index in range(actor.projectiles.size() - 1, -1, -1):
 				if occupied.has(Vector2i(actor.projectiles[index].cell)):
@@ -682,6 +700,7 @@ func resolve_unstoppable_contact(cells: Array[Vector2i]) -> Array[Dictionary]:
 			actor.next_cell = actor.cell
 			actor.phase = "defeated"
 			actor.phase_left = 0.0
+			enemy_defeated.emit(actor.enemy_id, "unstoppable")
 			if _round in [7, 11]: _reinforced = true
 		destroyed.append({"cell": at, "boss": boss})
 	if not _advancing: _retire_empty_defeated()
@@ -723,7 +742,9 @@ func configure_extended(rules, radius: float, slow: float, flames: Array[Diction
 		for at in body:
 			if fire_cells.has(at):
 				ability_status.apply(actor, "heat" if boss else "stun", stun)
-				if not boss: _cancel_pending_attack(actor)
+				if not boss:
+					_report_fire_and_ice(actor)
+					_cancel_pending_attack(actor)
 				break
 		for unit in _children(actor):
 			var cells: Array[Vector2i] = actor.unit_cells(unit)
@@ -731,7 +752,23 @@ func configure_extended(rules, radius: float, slow: float, flames: Array[Diction
 			for at in cells:
 				if fire_cells.has(at):
 					ability_status.apply(actor, "stun", stun, int(unit.id))
+					_report_fire_and_ice(actor, int(unit.id))
 					break
+
+
+func _report_achievement_contact(actor, event: StringName, unit_id: int = -1) -> void:
+	var contacts: Dictionary = actor.get_meta("achievement_contacts", {})
+	var key := "%s/%d" % [event, unit_id]
+	if contacts.has(key): return
+	contacts[key] = true
+	actor.set_meta("achievement_contacts", contacts)
+	achievement_contact.emit(event)
+
+
+func _report_fire_and_ice(actor, unit_id: int = -1) -> void:
+	if not actor.has_meta("achievement_contacts"): return
+	if actor.get_meta("achievement_contacts").has("enemy_frozen/%d" % unit_id):
+		_report_achievement_contact(actor, &"fire_and_ice", unit_id)
 
 func _lure_for(at: Vector2i) -> Vector2i:
 	var result := Vector2i(-1, -1)
@@ -745,7 +782,7 @@ func _lure_for(at: Vector2i) -> Vector2i:
 
 func resolve_black_hole_contact(cells: Array[Vector2i]) -> Array[Dictionary]:
 	if not black_hole: return []
-	var defeated: Array[Dictionary] = resolve_predator_contact(cells)
+	var defeated: Array[Dictionary] = resolve_predator_contact(cells, "black_hole")
 	if not defeated.is_empty() and _round in [7, 11]: _reinforced = true
 	return defeated
 

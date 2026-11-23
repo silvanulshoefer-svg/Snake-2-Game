@@ -2059,3 +2059,25 @@ Der Nutzer hat den aktuellen Stand mit «commit push and merge» zur Veröffentl
 ### 2026-11-23 – Freigabe zur Veröffentlichung der Skins- und Shopänderungen
 
 - Der Nutzer hat den aktuellen Stand mit «commit push and merge» freigegeben. Die konkreten Prüfungen sind in den vorherigen Einträgen festgehalten. Nummerierte lokale Dateikopien gehören nicht zum Commit.
+
+### 2026-11-23 – Run-Statistiken und Achievement-Grundlage / RUN-STATS-01
+
+- **Zuständigkeit und KI-Einsatz:** Nicht zugeordnet. Codex hat Run-Erfassung, Speicherung, UI und Integrationstest umgesetzt. Keine menschliche Abnahme bekannt.
+- **Aufgabe und Entscheidungen:** `run_statistics.gd` erfasst bestätigte Spielereignisse. Überlebenszeit misst laufende Rundensimulation ohne Shop, Pause und Boss-Inszenierungen. Kurzzeitige Bosszerstörung zählt erst beim regulären Abschluss als Bossbesieg. Ein älterer Checkpoint behält seine Spielfortschrittsdaten. Seine nicht erhobenen Statistikwerte beginnen bei null und die Zusammenfassung kennzeichnet die Teilstatistik.
+- **Speicherung:** `game_controller.gd` legt laufende Zähler im bestehenden Shop-Checkpoint ab. `score_store.gd` schreibt abgeschlossene Runs einmal pro ID in die neue SQLite-Tabelle. `enemy_director.gd` meldet bestätigte Gegnerniederlagen. `snake_menus.gd` zeigt die Zusammenfassung.
+- **Probleme und Lösungen:** Der Testaufbau musste Zeitlupe mit dem tatsächlichen Kennwert für unbegrenzte Ladungen ausstatten. JSON-Zahlen wurden im Test vor dem Vergleich normalisiert. Der UI-Übergangseffekt wurde neben die Statistik verschoben, damit die Zahlen sichtbar bleiben.
+- **Prüfungen:** Godot 4.7.2 nativ mit `--path .\godot --script res://tests/test_run_statistics.gd -- --capture`, Exit 0. Getestet wurden Gold- und normale Äpfel, Aktivierungszählung, Gegnerniederlage, Phönix, Respawn, Checkpoint-Fortsetzung, SQLite-Deduplikation, Abschlussaktionen und Ausschluss von Classic und Sandbox. Sieg- und Niederlage-Ansicht gerendert. `--headless --path .\godot --quit-after 20` lud ohne Skriptfehler, meldete beim Beenden vier verbliebene Objekte und zwei Ressourcen. Kein vollständiger Durchlauf und keine Gesamtsuite.
+- **Offen:** Menschliche Abnahme und Analyse der separaten Beendigungsmeldung. Kein Commit oder GitHub Issue.
+
+### 2026-11-23 – Roguelike-Achievements und Freischaltschnittstelle / RUN-ACH-01
+
+- **Datum, Zuständigkeit und KI-Einsatz:** 2026-11-23 (Europe/Zurich). Nicht zugeordnet. Codex hat Implementierung, Integration, Tests und Dokumentation übernommen. Menschliche Abnahme offen.
+- **Arbeiten und Entscheidungen:** 41 Definitionen in `achievements.gd`. Ereignisse stammen aus dem Run-Statistik-System sowie aus bestätigten Käufen, Fähigkeitseffekten und Rundenübergängen. Das Achievement-Profil liegt in der bestehenden SQLite-Datenbank. Der Shop-Checkpoint speichert die Run-Zähler. Der kumulative Höchststand pro Zähler der fortsetzbaren Run-ID verhindert doppelte Fortschritte beim Wiederholen eines Shop-Checkpoints. Neue Freischaltungen werden sofort gespeichert, laufende Zähler gesammelt. Bestehende Run-Statistiken liefern belegbare historische Fortschritte. Die Belohnungsschnittstelle meldet die stabile ID nach dem Speichern.
+- **Entscheidung zu Apfeldiät:** Die Runden werden durch Zeitablauf gewonnen, und das Verlassen des Shops setzt keinen Kauf voraus. Der Null-Apfel-Sieg wird regulär gewertet. Die Bedingung wurde an einem direkt gestarteten Finale geprüft.
+- **Probleme und Lösung:** JSON-Zahlen werden bei Bedingungen numerisch verglichen, damit Schwellen nach dem Laden gleich funktionieren. Im Test mussten die Arrays der Gegner-Effekte typisiert werden. Lücken in übernommenen Run-Daten werden bei Herausforderungen mit Negativbedingungen nicht als belegte Abwesenheit von Aktionen gewertet.
+- **Prüfungen:** Godot 4.7.2 nativ mit `--path .\godot --script res://tests/test_achievements.gd -- --capture`, Exit 0. Menü und Popup visuell geprüft. `--headless --path .\godot --script res://tests/test_run_statistics.gd` meldete keine fehlgeschlagenen Assertions und beim Prozessende erneut eine Meldung über verbleibende Objekte und Ressourcen. Keine Gesamtsuite oder vollständige Spielrunde.
+- **Dateien und offene Punkte:** `achievements.gd`, `game_controller.gd`, `enemy_director.gd`, `score_store.gd`, `snake_menus.gd`, `test_achievements.gd`. Keine Charaktere oder Belohnungen definiert. Kein Issue oder Commit.
+
+### 2026-11-23 – Freigabe für Run-Statistiken und Achievements
+
+- Der Nutzer hat den aktuellen Stand mit «commit push and merge» freigegeben. Die ausgeführten Prüfungen und bekannten Grenzen stehen bei RUN-STATS-01 und RUN-ACH-01.
