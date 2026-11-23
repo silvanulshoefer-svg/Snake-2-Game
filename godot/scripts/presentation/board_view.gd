@@ -84,6 +84,7 @@ var _extended_flame_mesh: ArrayMesh
 var _ability_events: Array[Dictionary] = []
 var _ability_seconds: float = 0.0
 var _portal_ribbon_meshes: Array[ArrayMesh] = []
+var ability_pack
 var _burrow_state: Dictionary = {}
 var _burrow_depths := PackedFloat32Array()
 var _burrow_profile := PackedVector2Array()
@@ -507,6 +508,8 @@ func _draw() -> void:
 			draw_circle(Vector2(particle["position"]), radius, color, true, -1.0, true)
 	if _dying and _death_progress < 0.3:
 		draw_rect(BOARD_RECT, Color(1.0, 0.35, 0.42, 0.11 * (1.0 - _death_progress / 0.3)))
+	if ability_pack != null and not ability_pack.levels.is_empty():
+		preload("res://scripts/presentation/ability_pack_art.gd").draw(self, ability_pack, visual_head_position(), _ability_seconds)
 	_drawing_geometry = false
 
 
@@ -527,7 +530,7 @@ func visual_positions(alpha: float = -1.0) -> PackedVector2Array:
 				point.y = BOARD_RECT.position.y + fposmod(point.y - BOARD_RECT.position.y, BOARD_RECT.size.y)
 				positions.append(point)
 			else:
-				positions.append(old.lerp(target, amount))
+				positions.append(target if _is_wormhole_gap(_previous[mini(index, _previous.size() - 1)], _cells[index]) else old.lerp(target, amount))
 		else:
 			positions.append(target)
 	return positions
@@ -541,7 +544,7 @@ func visual_head_position() -> Vector2:
 	if _current != _cells or _previous.is_empty(): return target
 	var old: Vector2 = _center(_previous[0])
 	var wrap: Vector2i = _wrap_direction(_previous[0],_cells[0])
-	if wrap == Vector2i.ZERO: return old.lerp(target,_alpha)
+	if wrap == Vector2i.ZERO: return target if _is_wormhole_gap(_previous[0], _cells[0]) else old.lerp(target,_alpha)
 	var point: Vector2 = old+Vector2(wrap)*CELL_SIZE*_alpha
 	point.x=BOARD_RECT.position.x+fposmod(point.x-BOARD_RECT.position.x,BOARD_RECT.size.x)
 	point.y=BOARD_RECT.position.y+fposmod(point.y-BOARD_RECT.position.y,BOARD_RECT.size.y)
@@ -751,6 +754,17 @@ func _wrap_direction(from: Vector2i, to: Vector2i) -> Vector2i:
 
 
 func portal_paths(alpha: float = -1.0) -> Array[PackedVector2Array]:
+	for index in range(1, _cells.size()):
+		if _is_wormhole_gap(_cells[index - 1], _cells[index]):
+			var positions := visual_positions(alpha)
+			var chunks: Array[PackedVector2Array] = []
+			var start := 0
+			for end in range(1, _cells.size()):
+				if _is_wormhole_gap(_cells[end - 1], _cells[end]):
+					chunks.append(Art.skin_path(positions.slice(start, end), skin, 9.0))
+					start = end
+			chunks.append(Art.skin_path(positions.slice(start), skin, 9.0))
+			return chunks
 	# Separate each screen-edge crossing before rounding or ribbon construction.
 	var raw: PackedVector2Array = visual_path(alpha)
 	var result: Array[PackedVector2Array] = []
@@ -779,8 +793,13 @@ func portal_paths(alpha: float = -1.0) -> Array[PackedVector2Array]:
 func _has_portal_history() -> bool:
 	for i in range(_cells.size()):
 		if i + 1 < _cells.size() and _wrap_direction(_cells[i], _cells[i + 1]) != Vector2i.ZERO: return true
+		if i + 1 < _cells.size() and _is_wormhole_gap(_cells[i], _cells[i + 1]): return true
 		if i < _previous.size() and _wrap_direction(_previous[i], _cells[i]) != Vector2i.ZERO: return true
 	return false
+
+
+func _is_wormhole_gap(from: Vector2i, to: Vector2i) -> bool:
+	return (to - from).length_squared() > 1 and _wrap_direction(from, to) == Vector2i.ZERO
 
 
 func _draw_portal_body(paths: Array[PackedVector2Array], contraction: float,

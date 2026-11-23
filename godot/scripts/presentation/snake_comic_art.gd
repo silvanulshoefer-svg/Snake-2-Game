@@ -269,7 +269,7 @@ func _is_turn(cells: Array[Vector2i], index: int) -> bool:
 
 
 func _is_portal_edge(first: Vector2i, second: Vector2i) -> bool:
-	return absi(first.x - second.x) > Layout.COLUMNS / 2 or absi(first.y - second.y) > Layout.ROWS / 2
+	return (second - first).length_squared() > 1
 
 
 func _tail_connector_target(positions: PackedVector2Array, cells: Array[Vector2i],

@@ -9,6 +9,8 @@ const Definition = preload("res://scripts/powerups/power_up_definition.gd")
 const Rarities = preload("res://scripts/powerups/power_up_rarities.gd")
 const Prices = preload("res://scripts/powerups/power_up_prices.gd")
 const Characters = preload("res://scripts/roguelike/character_catalog.gd")
+const Pack = preload("res://scripts/roguelike/ability_pack_state.gd")
+const DISCOUNTS := [0, 10, 20, 25]
 var character: Dictionary = Characters.DEFINITIONS[Characters.DEFAULT]
 const Wallet = preload("res://scripts/roguelike/apple_wallet.gd")
 const Abilities = preload("res://scripts/powerups/active_ability_catalog.gd")
@@ -98,6 +100,8 @@ func register_run_power_ups() -> void:
 		"res://resources/powerups/predator.tres", "res://resources/powerups/doppelganger.tres",
 		"res://resources/powerups/cosmic_suction.tres", "res://resources/powerups/unstoppable.tres", "res://resources/powerups/sprint.tres", "res://resources/powerups/static_field.tres", "res://resources/powerups/apple_breeder.tres", "res://resources/powerups/fire_tail.tres", "res://resources/powerups/snake_king.tres", "res://resources/powerups/time_thief.tres", "res://resources/powerups/black_hole.tres", "res://resources/powerups/fate_dice.tres"]:
 		register_definition(load(path))
+	for id in Pack.IDS:
+		register_definition(load("res://resources/powerups/%s.tres" % id))
 
 
 func open_shop(completed_round: int, wallet) -> Dictionary:
@@ -147,8 +151,9 @@ func _generate_offers() -> void:
 		var upcoming_round: int = _completed_round + 1
 		# Freeze the quoted upgrade and its charge for this offer set,
 		# including the purchased card. Ownership may advance, the quote may not.
-		_offers.append({"slot": slot, "id": selected, "purchased": false,
-			"base_price": base_price, "price": _character_price(definition, base_price, upcoming_round, character),
+		var discount: int = DISCOUNTS[ability_level("discount_hunter")]
+		_offers.append({"slot": slot, "id": selected, "purchased": false, "discount": discount,
+			"base_price": base_price, "price": _character_price(definition, base_price, upcoming_round, character, discount),
 			"upgrade_level": upgrade_level, "upcoming_round": upcoming_round,
 			"description": definition.description_for_level(upgrade_level)})
 		candidates.erase(selected)
@@ -257,6 +262,11 @@ func purchase(session_id: int, slot: int) -> Dictionary:
 		state.recharge_remaining = 0.0
 	_owned[id] = state
 	_offers[slot].purchased = true
+	if id == "discount_hunter":
+		for quote in _offers:
+			if not quote.has("id") or quote.purchased: continue
+			quote.discount = DISCOUNTS[int(state.level)]
+			quote.price = _character_price(_definitions[quote.id], quote.base_price, quote.upcoming_round, character, quote.discount)
 	var all_bought: bool = true
 	for offer in _offers:
 		if offer.has("id") and not bool(offer.get("purchased", false)): all_bought = false
@@ -355,7 +365,11 @@ func restore_checkpoint(data: Dictionary, wallet, character_id: String = Charact
 		var expected_level: int = int(owned.get(id,{}).get("level",0)) + (0 if offer.purchased else 1)
 		if target != expected_level: return false
 		var base: int = definition.price_for_level(target)
-		var quote: int = _character_price(definition, base, int(data.completed_round) + 1, modifiers)
+		var discount: Variant = offer.get("discount", 0)
+		var owned_discount: int = DISCOUNTS[int(owned.get("discount_hunter", {}).get("level", 0))]
+		if not Checkpoint.integer(discount, 0, owned_discount) or int(discount) not in DISCOUNTS: return false
+		if not offer.purchased and int(discount) != owned_discount: return false
+		var quote: int = _character_price(definition, base, int(data.completed_round) + 1, modifiers, int(discount))
 		if not Checkpoint.integer(offer.get("base_price"), base, base) or not Checkpoint.integer(offer.get("price"), quote, quote): return false
 		if not Checkpoint.integer(offer.get("upcoming_round"),int(data.completed_round)+1,int(data.completed_round)+1): return false
 		var restored: Dictionary = offer.duplicate(true)
@@ -849,9 +863,9 @@ func _cooldown_duration(id: String) -> float:
 	return float(definition.cooldown_seconds) * (float(character.get("cooldown", 1.0)) if Characters.active_ability(id, definition) else 1.0)
 
 
-static func _character_price(definition, base: int, round_number: int, modifiers: Dictionary) -> int:
+static func _character_price(definition, base: int, round_number: int, modifiers: Dictionary, discount: int = 0) -> int:
 	var markup: int = int(modifiers.get("active_price_percent", 100)) if Characters.active_ability(String(definition.id), definition) else 100
-	return Prices.for_round(base, round_number, markup)
+	return Prices.for_round(base, round_number, markup, discount)
 
 
 static func _level_limit(definition, modifiers: Dictionary) -> int:

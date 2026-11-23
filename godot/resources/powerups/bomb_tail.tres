@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SnakePowerUpDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/powerups/pack8/bomb_tail_icon.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"bomb_tail"
+display_name = "Bombenschweif"
+rarity = "epic"
+price = 11
+max_level = 3
+permanent = true
+consumable = false
+icon = ExtResource("2")
+description = "Alle 15 s eine Bombe auf einem verlassenen Feld. Explosionsradius 2."
+level_prices = Array[int]([11, 15, 20])
+level_descriptions = PackedStringArray("Alle 15 s eine Bombe auf einem verlassenen Feld. Explosionsradius 2.", "Alle 12 s eine Bombe. Explosionsradius 3.", "Alle 9 s eine Bombe. Radius 3, überlebende normale Gegner werden 2 s betäubt.")

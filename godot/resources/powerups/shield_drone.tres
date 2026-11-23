@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SnakePowerUpDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/powerups/pack8/shield_drone_icon.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"shield_drone"
+display_name = "Schutzdrohne"
+rarity = "epic"
+price = 11
+max_level = 3
+permanent = true
+consumable = false
+icon = ExtResource("2")
+description = "Fängt 1 Projektil ab. Regeneriert nach 15 s."
+level_prices = Array[int]([11, 15, 20])
+level_descriptions = PackedStringArray("Fängt 1 Projektil ab. Regeneriert nach 15 s.", "Fängt 2 Projektile ab. Regeneriert nach 12 s.", "Fängt 3 Projektile ab. Regeneriert nach 10 s.")

@@ -2814,3 +2814,11 @@ Die folgenden früheren Einträge bleiben zur Nachvollziehbarkeit erhalten. Ein 
 - **Status:** Abgeschlossen
 - **Abschlusskriterien und Prüfungen:** Profiltest, Beenden per Tastatur und neun Gegnerbewegungstests bestanden. Migrierte Tests auf Ladefähigkeit geprüft.
 - **GitHub Issue:** Keiner bekannt.
+
+### RUN-POWER-08 – Acht automatische Fähigkeiten und Grafikpaket integrieren
+
+- **Beschreibung:** Kettenblitz, Bombenschweif, Häutung, Schutzdrohne, Goldene Ernte, Rabattjäger, Apfelduplikator und Wurmloch mit je drei Stufen. Paketgrafiken im Shop, HUD und Spielfeld eingebunden.
+- **Priorität / Zuständigkeit:** Hoch / Nicht zugeordnet. Umsetzung durch Codex.
+- **Status:** Abgeschlossen
+- **Abschlusskriterien und Prüfungen:** Nativer Fähigkeitentest für Laden, alle Shopstufen, Effekte, Fortsetzung und Sandbox bestanden. 116 bestehende Logikprüfungen für Regeln, Preise, Shop und Sandbox bestanden. Kein vollständiger Spieldurchlauf.
+- **GitHub Issue:** Keiner bekannt.

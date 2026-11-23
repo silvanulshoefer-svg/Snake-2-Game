@@ -93,7 +93,7 @@ func test_catalog_and_independent_switches() -> void:
 	var value = await app()
 	value.activate("sandbox:open")
 	var catalog: Array = value.context().sandbox.powerups
-	expect(catalog.size() == 22, "sandbox exposes all twenty_two actual products")
+	expect(catalog.size() == 30, "sandbox exposes all thirty actual products")
 	for id in Manager.GALACTIC_IDS:
 		value.activate("sandbox:level:" + id + ":1")
 		expect(value.power_up_manager.passive_owned(id), "each passive independently enabled without activation key")

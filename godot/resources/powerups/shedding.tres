@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SnakePowerUpDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/powerups/pack8/shedding_icon.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"shedding"
+display_name = "Häutung"
+rarity = "epic"
+price = 10
+max_level = 3
+permanent = true
+consumable = false
+icon = ExtResource("2")
+description = "Wirft bei vermeidbarer tödlicher Selbstkollision 9 Schwanzsegmente ab."
+level_prices = Array[int]([10, 14, 19])
+level_descriptions = PackedStringArray("Wirft bei vermeidbarer tödlicher Selbstkollision 9 Schwanzsegmente ab.", "Wirft bei vermeidbarer tödlicher Selbstkollision 8 Schwanzsegmente ab.", "Wirft bei vermeidbarer tödlicher Selbstkollision 7 Schwanzsegmente ab.")

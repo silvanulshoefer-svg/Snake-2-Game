@@ -2115,3 +2115,16 @@ Der Nutzer hat den aktuellen Stand mit «commit push and merge» zur Veröffentl
 ### 2026-11-23 – Freigabe für Vollgas! und Blitzschlange
 
 - Der Nutzer hat den aktuellen Stand mit «commit push and merge» freigegeben. Der gezielte native Godot-Test für Sprintzeit, Freischaltung, Fortsetzen, Shop-Limits und HUD bestand.
+
+### 2026-11-23 – Acht automatische Fähigkeiten und PNG-Paket / RUN-POWER-08
+
+- **Zuständigkeit und KI-Einsatz:** Nicht zugeordnet. Codex übernahm Implementierung, Integration und Tests. Menschliche Abnahme offen.
+- **Grafik und Herkunft:** Die Nutzerdatei Snake_Roguelike_8_New_Abilities.zip lieferte alle 19 PNGs (acht Icons, elf Ingame-Grafiken). SHA-256 aller importierten PNGs mit dem gelieferten Manifest abgeglichen. 128×128 und 256×256 Pixel mit Alpha laut Manifest und sichtbarer Godot-Darstellung. Bestehende PNGs wurden nicht ersetzt.
+- **Arbeit und Entscheidungen:** Acht Ressourcen unter `godot/resources/powerups/`. `ability_pack_state.gd` verwaltet Timer, Kapazitäten und Rundenobjekte. `ability_pack_art.gd` zeichnet die gelieferten Grafiken. Der Shop berücksichtigt Rabatt und Charakteraufschlag gemeinsam vor dem Aufrunden. Da keine Preise oder Zeiten für Zündphase und Portallebensdauer vorgegeben waren, wurden Preise nach bestehender Seltenheitsstruktur, 0,9 Sekunden Zündphase und 6 Sekunden Portaldauer gewählt. Maximal acht Duplikate gleichzeitig.
+- **Probleme und Lösungen:** Fehlende versionierte Pfade vor der Integration aus dem Index wiederhergestellt. Lokale nummerierte Skript-Kopien kollidierten beim Godot-Import mit globalen Klassennamen. Die Kopien wurden unter `.artifacts` gesichert. Der anschliessende Import und native Szenenlauf waren erfolgreich.
+- **Prüfungen:** Godot 4.7.2 nativ mit `--path .\godot --script res://tests/test_ability_pack.gd -- --capture` für alle drei Kaufstufen je Fähigkeit, Abschirmung vor Projektiltreffern, Kettenblitz ohne Leerlauf-Cooldown, Bombenbesiegung, Häutung, Gold inklusive Magnetpfad, Duplikatgrenze, Wurmloch und gespeicherte Zähler. Alle Effekt-PNGs in BoardView gezeichnet und Aufnahme geprüft. Headless-Regel-, Preis-, Shop- und Sandbox-Domänenprüfungen mit 28, 17, 34 und 37 erfolgreichen Fällen.
+- **Grenzen und offene Punkte:** Kein vollständiger Run, keine Gesamtsuite. Keine externen Änderungen, kein Commit oder Issue.
+
+### 2026-11-23 – Freigabe für acht Fähigkeiten und Grafikpaket
+
+- Der Nutzer hat den aktuellen Stand mit «commit push and merge» freigegeben. Die Prüfnachweise stehen bei RUN-POWER-08.

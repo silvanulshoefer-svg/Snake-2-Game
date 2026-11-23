@@ -29,7 +29,7 @@ func run() -> Dictionary:
 	return {"passed":passed,"failures":failures}
 func definitions() -> void:
 	var m = manager()
-	expect(m.registered_ids().size()==22,"exact approved expanded pool")
+	expect(m.registered_ids().size()==30,"exact approved expanded pool")
 	var prices := {"sprint":[4,6,9],"static_field":[7,10,14],"apple_breeder":[7,10,15],"fire_tail":[11,15,20],"snake_king":[19,27,36],"time_thief":[20,28,38],"black_hole":[15]}
 	var rarities := ["common","rare","rare","epic","legendary","legendary","galactic"]
 	for index in range(m.MORE_IDS.size()):

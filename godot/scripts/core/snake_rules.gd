@@ -22,6 +22,9 @@ var _extra_generation: int = 0
 var enemy_lure: Vector2i = Vector2i(-1, -1)
 var golden_chance: float = 0.0
 var apple_growth: int = 1
+var apple_promotion: Callable
+var projectile_intercept: Callable
+var last_apple_duplicate: bool = false
 var segment_underground: Array[bool] = []
 var _pending_growth: int = 0
 var _turn_queue: Array[Vector2i] = []
@@ -155,6 +158,13 @@ func step(allow_turn: bool = true, abilities: Dictionary = {}) -> Dictionary:
 		clear_turns()
 		return {"wall_blocked": true, "portal_used": false}
 	var underground: bool = bool(abilities.get("underground", false))
+	var wormhole: Callable = abilities.get("wormhole", Callable())
+	if not underground and not portal and board.contains(next) and wormhole.is_valid():
+		var exit: Vector2i = wormhole.call(next, snake.direction)
+		if exit != next:
+			result["wormhole_entry"] = next
+			next = exit
+			result["to"] = next
 	var extra_index: int = extra_at(next) if not underground else -1
 	var eating: bool = (next == food and not food_in_flight or extra_index >= 0) and not underground
 	var growing: bool = eating or _pending_growth > 0
@@ -167,6 +177,14 @@ func step(allow_turn: bool = true, abilities: Dictionary = {}) -> Dictionary:
 		if rescue.call():
 			return {"rewind_started": true, "portal_used": false}
 		snake.direction = impact_direction
+	var shed: int = int(abilities.get("shed", 0))
+	if self_collision and not protected_self and shed > 0 and snake.cells.size() > shed:
+		var remaining: int = snake.cells.size() - shed
+		var hit: int = snake.cells.find(next)
+		if hit >= remaining - (0 if growing else 1):
+			result["shed_cells"] = snake.cells.slice(remaining)
+			snake.cells.resize(remaining)
+			self_collision = false
 	if board.contains(next) and self_collision and protected_self:
 		# Reject the invalid step, never overlap body segments or shrink the snake.
 		# Restore a controllable pose and discard the now-invalid queued chain.
@@ -180,7 +198,9 @@ func step(allow_turn: bool = true, abilities: Dictionary = {}) -> Dictionary:
 	snake.cells.push_front(next)
 	if growing:
 		if eating:
-			result["apple_value"] = (5 if extra_food[extra_index].golden else 1) if extra_index >= 0 else (5 if food_golden else 1)
+			var apple: Dictionary = extra_food[extra_index] if extra_index >= 0 else {"golden": food_golden}
+			result["apple_value"] = _collected_value(apple, next)
+			result["apple_duplicate"] = last_apple_duplicate
 			score += 1
 			if apple_growth > 1: _queue_apple_growth(board.columns * board.rows, apple_growth - 1)
 			if extra_index >= 0: extra_food.remove_at(extra_index)
@@ -276,7 +296,7 @@ func claim_food() -> Dictionary:
 
 func collect_claimed_food(maximum_length: int = 0) -> int:
 	if phase != Phase.RUNNING or not food_in_flight: return 0
-	var value: int = 5 if food_golden else 1
+	var value: int = _collected_value({"golden": food_golden}, snake.head)
 	food_in_flight = false
 	score += 1
 	# Growth retains the tail on the next legal grid step. Appending a duplicate
@@ -294,7 +314,7 @@ func collect_ghost_food(cell: Vector2i, generation: int) -> int:
 	# The existing food/reservation is the single owner. The helper grants the
 	# normal currency/count reward, without player or helper growth.
 	if phase != Phase.RUNNING or food_in_flight or food != cell or not board.contains(cell) or generation != food_generation: return 0
-	var value: int = 5 if food_golden else 1
+	var value: int = _collected_value({"golden": food_golden}, cell)
 	score += 1
 	food = Vector2i(-1, -1)
 	var occupied: Array[Vector2i] = snake.cells.duplicate()
@@ -317,7 +337,7 @@ func extra_at(at: Vector2i) -> int:
 		if extra_food[index].cell == at and not extra_food[index].claimed: return index
 	return -1
 
-func spawn_extra(occupied: Array[Vector2i]) -> Dictionary:
+func spawn_extra(occupied: Array[Vector2i], duplicate: bool = false) -> Dictionary:
 	var blocked: Array[Vector2i] = occupied.duplicate()
 	blocked.append_array(snake.cells)
 	blocked.append(food)
@@ -327,18 +347,29 @@ func spawn_extra(occupied: Array[Vector2i]) -> Dictionary:
 	_extra_generation += 1
 	var apple := {"id": _extra_generation, "cell": free[_random.randi_range(0, free.size()-1)], "golden": _random.randf() < golden_chance, "claimed": false}
 	extra_food.append(apple)
+	if duplicate: apple["duplicate"] = true
 	return apple.duplicate()
 
 func collect_extra(id: int, growth: bool = true, maximum_length: int = 0) -> int:
 	if phase != Phase.RUNNING: return 0
 	for index in range(extra_food.size()):
 		if int(extra_food[index].id) != id: continue
-		var value: int = 5 if extra_food[index].golden else 1
+		var value: int = _collected_value(extra_food[index], snake.head)
 		extra_food.remove_at(index)
 		score += 1
 		if growth: _queue_apple_growth(maximum_length)
 		return value
 	return 0
+
+
+func _collected_value(apple: Dictionary, at: Vector2i) -> int:
+	last_apple_duplicate = bool(apple.get("duplicate", false))
+	var value: int = 5 if apple.golden else 1
+	return int(apple_promotion.call(value, at)) if apple_promotion.is_valid() else value
+
+
+func intercept_projectile(at: Vector2i) -> bool:
+	return projectile_intercept.is_valid() and bool(projectile_intercept.call(at))
 
 func _queue_apple_growth(maximum_length: int, amount: int = -1) -> void:
 	# Include already reserved growth so simultaneous arrivals cannot overshoot.

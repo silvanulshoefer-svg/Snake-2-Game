@@ -221,6 +221,7 @@ func advance_time(delta: float, rules, round_elapsed_seconds: float = -1.0,
 	if unstoppable_active: result["galactic_destroyed"] = resolve_unstoppable_contact(rules.snake.cells)
 	if predator_active:
 		result["defeated"] = resolve_predator_contact(rules.enemy_contact_cells())
+	intercept_projectiles(rules)
 	if hits_snake(rules.enemy_contact_cells()):
 		result["lethal"] = true
 		if not protected_contact: return result
@@ -329,6 +330,55 @@ func apply_frost(center: Vector2i, radius: float, duration: float) -> int:
 				_report_achievement_contact(actor, &"enemy_frozen", int(unit["id"]))
 				affected += 1
 	return affected
+
+
+func chain_stun(center: Vector2i, count: int, radius: float, duration: float) -> Array[Vector2i]:
+	var candidates: Array[Dictionary] = []
+	for actor in actors:
+		if not actor.has_method("begin_fight"):
+			_add_chain_target(candidates, actor, -1, _target_body(actor), center, radius)
+		for unit in _children(actor):
+			if unit.get("phase") == "active":
+				_add_chain_target(candidates, actor, int(unit.id), actor.unit_cells(unit), center, radius)
+	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.distance < b.distance)
+	var hits: Array[Vector2i] = []
+	for index in range(mini(count, candidates.size())):
+		var hit := candidates[index]
+		ability_status.apply(hit.actor, "stun", duration, hit.unit)
+		if hit.unit == -1: _cancel_pending_attack(hit.actor)
+		hits.append(hit.cell)
+	return hits
+
+
+func _add_chain_target(candidates: Array[Dictionary], actor, unit: int, cells: Array[Vector2i], center: Vector2i, radius: float) -> void:
+	var distance: float = INF
+	var closest := Vector2i.ZERO
+	for cell in cells:
+		var squared := center.distance_squared_to(cell)
+		if squared < distance:
+			distance = squared
+			closest = cell
+	if distance <= radius * radius:
+		candidates.append({"actor": actor, "unit": unit, "cell": closest, "distance": distance})
+
+
+func stun_survivors(area: Array[Vector2i], duration: float) -> void:
+	for actor in actors:
+		if actor.has_method("begin_fight"): continue
+		for cell in _target_body(actor):
+			if area.has(cell):
+				ability_status.apply(actor, "stun", duration)
+				break
+
+
+func intercept_projectiles(rules) -> void:
+	if not rules.projectile_intercept.is_valid(): return
+	var cells: Array[Vector2i] = rules.enemy_contact_cells()
+	for actor in actors:
+		if not "projectiles" in actor: continue
+		for index in range(actor.projectiles.size() - 1, -1, -1):
+			var cell: Vector2i = actor.projectiles[index].cell
+			if cells.has(cell) and rules.intercept_projectile(cell): actor.projectiles.remove_at(index)
 
 
 func apply_shockwave(center: Vector2i, radius: float, duration: float) -> Dictionary:
