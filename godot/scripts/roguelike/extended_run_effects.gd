@@ -4,6 +4,7 @@ const Flight = preload("res://scripts/roguelike/apple_flight.gd")
 const Layout = preload("res://scripts/presentation/board_layout.gd")
 var stamina: float = 0.0
 var sprint_capacity: float = 0.0
+var sprint_unlimited: bool = false
 var sprint_held: bool = false
 var exhausted: bool = false
 var breed_elapsed: float = 0.0
@@ -15,7 +16,9 @@ var _serial: int = 0
 var _random := RandomNumberGenerator.new()
 
 func configure(manager) -> void:
-	var capacity: float = float(manager.more_config("sprint").get("duration", 0.0))
+	var sprint: Dictionary = manager.more_config("sprint")
+	sprint_unlimited = bool(sprint.get("unlimited", false))
+	var capacity: float = float(sprint.get("duration", 0.0))
 	if capacity != sprint_capacity:
 		stamina = capacity if sprint_capacity <= 0 else minf(capacity, stamina + maxf(0, capacity - sprint_capacity))
 		sprint_capacity = capacity
@@ -28,6 +31,7 @@ func configure(manager) -> void:
 func reset() -> void:
 	stamina = 0
 	sprint_capacity = 0
+	sprint_unlimited = false
 	sprint_held = false
 	exhausted = false
 	breed_elapsed = 0
@@ -46,7 +50,12 @@ func begin_round() -> void:
 	flights.clear()
 
 func sprinting() -> bool:
-	return sprint_held and stamina > 0.000000001 and not exhausted
+	return sprint_held and (sprint_unlimited or (stamina > 0.000000001 and not exhausted))
+
+
+func active_sprint_seconds(seconds: float) -> float:
+	if not sprinting(): return 0.0
+	return seconds if sprint_unlimited else minf(seconds, stamina)
 
 func hold(pressed: bool) -> void:
 	sprint_held = pressed
@@ -54,7 +63,7 @@ func hold(pressed: bool) -> void:
 
 func boundary(manager) -> float:
 	configure(manager)
-	var result: float = stamina if sprinting() else INF
+	var result: float = stamina if sprinting() and not sprint_unlimited else INF
 	var interval: float = float(manager.more_config("apple_breeder").get("interval", 0.0))
 	if interval > 0: result = minf(result, maxf(0.000000001, interval - breed_elapsed))
 	return result
@@ -97,7 +106,7 @@ func advance(seconds: float, manager, rules, director) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	if not is_finite(seconds) or seconds <= 0: return events
 	configure(manager)
-	if sprinting():
+	if sprinting() and not sprint_unlimited:
 		stamina = maxf(0, stamina - seconds)
 		if stamina <= 0.000000001: exhausted = true
 	else:
@@ -170,7 +179,7 @@ func advance_extra_apples(seconds: float, manager, rules, head: Vector2, disable
 
 func hud_snapshot(manager) -> Dictionary:
 	configure(manager)
-	return {"stamina": stamina, "sprint_capacity": sprint_capacity, "sprinting": sprinting(), "products": _products(manager)}
+	return {"stamina": stamina, "sprint_capacity": sprint_capacity, "sprint_unlimited": sprint_unlimited, "sprinting": sprinting(), "products": _products(manager)}
 
 func _products(manager) -> Array:
 	var products: Array = []
@@ -182,7 +191,7 @@ func _products(manager) -> Array:
 
 func snapshot(manager, rules) -> Dictionary:
 	configure(manager)
-	var result := {"stamina": stamina, "sprint_capacity": sprint_capacity, "sprinting": sprinting(), "extra_food": rules.extra_food.duplicate(true), "flames": flames.duplicate(true), "decoys": decoys.duplicate(true), "static_radius": float(manager.more_config("static_field").get("radius", 0)), "black_hole": manager.passive_owned("black_hole"), "extra_flights": [], "products": []}
+	var result := {"stamina": stamina, "sprint_capacity": sprint_capacity, "sprint_unlimited": sprint_unlimited, "sprinting": sprinting(), "extra_food": rules.extra_food.duplicate(true), "flames": flames.duplicate(true), "decoys": decoys.duplicate(true), "static_radius": float(manager.more_config("static_field").get("radius", 0)), "black_hole": manager.passive_owned("black_hole"), "extra_flights": [], "products": []}
 	for flight in flights.values(): result.extra_flights.append(flight.snapshot())
 	result.products = _products(manager)
 	return result

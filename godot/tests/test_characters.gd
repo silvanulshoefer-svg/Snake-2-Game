@@ -40,10 +40,10 @@ func capture(name: String) -> void:
 
 func run() -> void:
 	await instance()
-	check(Catalog.DEFINITIONS.size() == 13 and app.selected_character_id == "classic", "all characters and default selection")
+	check(Catalog.DEFINITIONS.size() == 14 and app.selected_character_id == "classic", "all characters and default selection")
 	app.menus.action_buttons["characters"].pressed.emit()
 	await process_frame
-	check(app.screen == "characters" and app.menus._character_cards.size() == 13, "character menu")
+	check(app.screen == "characters" and app.menus._character_cards.size() == 14, "character menu")
 	app.menus.action_buttons["character_card:legend"].pressed.emit()
 	check(app.menus.action_buttons["select_character"].disabled, "locked cannot be selected")
 	app.activate("character:legend")

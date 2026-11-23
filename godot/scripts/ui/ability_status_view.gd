@@ -86,9 +86,13 @@ func present(value: Dictionary) -> void:
 	if not is_node_ready(): return
 	_presented = true
 	var extra: Dictionary = state.get("extended", {})
-	_sprint.visible = float(extra.get("sprint_capacity",0)) > 0
+	var unlimited: bool = bool(extra.get("sprint_unlimited", false))
+	_sprint.visible = unlimited or float(extra.get("sprint_capacity",0)) > 0
 	_sprint.text = "%s · %.1f/%.0f s" % [AbilityCatalog.key_label(AbilityCatalog.SPRINT), float(extra.get("stamina",0)),float(extra.get("sprint_capacity",0))]
 	_sprint.tooltip_text = "Sprint: %s halten · 1,5× Tempo · volle Regeneration in 8 s" % AbilityCatalog.key_label(AbilityCatalog.SPRINT)
+	if unlimited:
+		_sprint.text = "Sprint IV · %s · ∞" % AbilityCatalog.key_label(AbilityCatalog.SPRINT)
+		_sprint.tooltip_text = "Unbegrenzte Sprint-Ausdauer"
 	var recharge: float = float(state.get("shield_recharge", 0.0))
 	var status: String = "bereit" if int(state.get("shield_charges", 0)) > 0 else ("%.1f s" % recharge if recharge > 0 else "verbraucht")
 	_shield.text = "SCHILD %d · %s" % [int(state.get("shield_level", 0)), status] if int(state.get("shield_level", 0)) > 0 else "SCHILD · –"
@@ -243,9 +247,10 @@ func _draw_slots() -> void:
 			var product: Dictionary = products[index]
 			var at := Vector2(7 + index * 23, top)
 			if product.icon != null: draw_texture_rect(product.icon, Rect2(at, Vector2(18,18)), false)
-		if float(extra.get("sprint_capacity", 0)) > 0:
+		var unlimited: bool = bool(extra.get("sprint_unlimited", false))
+		if unlimited or float(extra.get("sprint_capacity", 0)) > 0:
 			# Native Label owns the persistent font and accessible stamina text.
-			var fraction: float = clampf(float(extra.stamina)/float(extra.sprint_capacity),0,1)
+			var fraction: float = 1.0 if unlimited else clampf(float(extra.stamina)/float(extra.sprint_capacity),0,1)
 			draw_rect(Rect2(Vector2(size.x-49,top+24),Vector2(40,4)),Color("21334b"))
 			draw_rect(Rect2(Vector2(size.x-49,top+24),Vector2(40*fraction,4)),Color("65fff4"))
 	for index in range(_slot_rects.size()):

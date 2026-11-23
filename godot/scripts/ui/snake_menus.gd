@@ -735,7 +735,7 @@ func _achievements_menu() -> void:
 		name_label.text = entry.name
 		description.text = entry.description
 		status.text = "???" if entry.hidden else ("Freigeschaltet" if entry.unlocked else (
-			"%d / %d" % [int(entry.progress), int(entry.goal)] if int(entry.goal) > 1 else "Gesperrt"))
+			"%d / %d%s" % [int(entry.progress), int(entry.goal), str(entry.get("unit", ""))] if int(entry.goal) > 1 else "Gesperrt"))
 		meter.visible = not entry.hidden and int(entry.goal) > 1
 		meter.max_value = maxi(1, int(entry.goal))
 		meter.value = int(entry.progress)

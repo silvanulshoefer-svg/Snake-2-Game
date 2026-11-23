@@ -2111,3 +2111,7 @@ Der Nutzer hat den aktuellen Stand mit «commit push and merge» zur Veröffentl
 ### 2026-11-23 – Freigabe für Charaktere, Profile und Entfernung des Teststarts
 
 - Der Nutzer hat den aktuellen Stand mit «commit push and merge» freigegeben. Die Prüfnachweise stehen bei RUN-CHAR-01, RUN-PROFILE-01 und DEV-REMOVE-ROUND.
+
+### 2026-11-23 – Freigabe für Vollgas! und Blitzschlange
+
+- Der Nutzer hat den aktuellen Stand mit «commit push and merge» freigegeben. Der gezielte native Godot-Test für Sprintzeit, Freischaltung, Fortsetzen, Shop-Limits und HUD bestand.

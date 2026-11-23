@@ -142,7 +142,7 @@ func _generate_offers() -> void:
 					tier.append(id)
 		var selected: String = tier[_random.randi_range(0, tier.size() - 1)]
 		var definition = _definitions[selected]
-		var upgrade_level: int = mini(int(_owned.get(selected, {}).get("level", 0)) + 1, int(definition.max_level))
+		var upgrade_level: int = mini(int(_owned.get(selected, {}).get("level", 0)) + 1, _level_limit(definition, character))
 		var base_price: int = definition.price_for_level(upgrade_level)
 		var upcoming_round: int = _completed_round + 1
 		# Freeze the quoted upgrade and its charge for this offer set,
@@ -240,7 +240,7 @@ func purchase(session_id: int, slot: int) -> Dictionary:
 		_busy = false
 		return _purchase_result(false, reason)
 	var definition = _definitions[id]
-	var next_level: int = mini(int(_owned.get(id, {}).get("level", 0)) + 1, int(definition.max_level))
+	var next_level: int = mini(int(_owned.get(id, {}).get("level", 0)) + 1, _level_limit(definition, character))
 	if next_level != int(_offers[slot].upgrade_level):
 		_busy = false
 		return _purchase_result(false, "stale_upgrade")
@@ -248,7 +248,7 @@ func purchase(session_id: int, slot: int) -> Dictionary:
 		_busy = false
 		return _purchase_result(false, "insufficient_balance")
 	var state: Dictionary = _owned.get(id, {"level": 0, "charges": -1, "active": false})
-	state.level = mini(int(state.level) + 1, int(definition.max_level))
+	state.level = mini(int(state.level) + 1, _level_limit(definition, character))
 	state.charges = _character_charges(definition, int(state.level), int(state.charges), character)
 	if definition.charge_scope == "run":
 		# Upgrades increase the lifetime maximum; they never refund spent lives.
@@ -300,7 +300,7 @@ func shop_snapshot() -> Dictionary:
 func _empty_shop_message() -> String:
 	if _definitions.is_empty(): return "Noch keine Power-ups verfügbar"
 	for id in _definitions:
-		if ability_level(id) < int(_definitions[id].max_level): return "Keine kaufbaren Power-ups verfügbar"
+		if ability_level(id) < _level_limit(_definitions[id], character): return "Keine kaufbaren Power-ups verfügbar"
 	return "Alle Power-ups vollständig aufgewertet!"
 
 
@@ -324,7 +324,7 @@ func restore_checkpoint(data: Dictionary, wallet, character_id: String = Charact
 		if not _definitions.has(id) or not data.owned[id] is Dictionary: return false
 		var source: Dictionary = data.owned[id]
 		var definition = _definitions[id]
-		if not Checkpoint.integer(source.get("level"),1,int(definition.max_level)) or not Checkpoint.integer(source.get("charges"),-1,1000000): return false
+		if not Checkpoint.integer(source.get("level"),1,_level_limit(definition, modifiers)) or not Checkpoint.integer(source.get("charges"),-1,1000000): return false
 		var state: Dictionary = {"level": int(source.level), "charges": int(source.charges), "active": false}
 		for key in ["spent", "effect_remaining", "cooldown_remaining", "recharge_remaining"]:
 			var value: Variant = source.get(key,0)
@@ -350,7 +350,7 @@ func restore_checkpoint(data: Dictionary, wallet, character_id: String = Charact
 		if id in modifiers.get("blocked", []): return false
 		ids[id] = true
 		var definition = _definitions[id]
-		if not Checkpoint.integer(offer.get("upgrade_level"),1,int(definition.max_level)): return false
+		if not Checkpoint.integer(offer.get("upgrade_level"),1,_level_limit(definition, modifiers)): return false
 		var target: int = int(offer.upgrade_level)
 		var expected_level: int = int(owned.get(id,{}).get("level",0)) + (0 if offer.purchased else 1)
 		if target != expected_level: return false
@@ -390,7 +390,7 @@ func _migrate_shop_checkpoint(source: Dictionary) -> Dictionary:
 	for offer in migrated.offers:
 		if not offer is Dictionary: return {}
 		if not offer.has("id"): continue
-		if not _definitions.has(offer.id) or not Checkpoint.integer(offer.get("upgrade_level"), 1, 3 if offer.id == PORTAL else int(_definitions[offer.id].max_level)): return {}
+		if not _definitions.has(offer.id) or not Checkpoint.integer(offer.get("upgrade_level"), 1, 3 if offer.id == PORTAL else _level_limit(_definitions[offer.id], Characters.get_character(Characters.DEFAULT))): return {}
 		var target: int = int(offer.upgrade_level)
 		var base: int = [5, 6, 11][target-1] if offer.id == PORTAL else _definitions[offer.id].price_for_level(target)
 		@warning_ignore("integer_division")
@@ -508,7 +508,7 @@ func sandbox_catalog(round_number: int) -> Array[Dictionary]:
 			var data: Dictionary = _definition_snapshot(id)
 			var state: Dictionary = _owned.get(id, {})
 			var current: int = int(data.level)
-			var next: int = mini(current + 1, int(definition.max_level))
+			var next: int = mini(current + 1, _level_limit(definition, character))
 			var base_price: int = definition.price_for_level(next)
 			data.merge({"current_description": definition.description_for_level(current) if current > 0 else "Nicht gekauft.",
 				"next_description": definition.description_for_level(next), "next_level": next,
@@ -518,7 +518,7 @@ func sandbox_catalog(round_number: int) -> Array[Dictionary]:
 				"active_remaining": float(state.get("effect_remaining", 0.0)),
 				"cooldown_remaining": float(state.get("cooldown_remaining", 0.0)),
 				"recharge_remaining": float(state.get("recharge_remaining", 0.0)),
-				"effect_active": ability_active(id), "can_buy": current < int(definition.max_level),
+				"effect_active": ability_active(id), "can_buy": current < _level_limit(definition, character),
 				"unlimited_balance": true, "charge_scope": definition.charge_scope}, true)
 			result.append(data)
 	return result
@@ -527,7 +527,7 @@ func sandbox_catalog(round_number: int) -> Array[Dictionary]:
 func sandbox_set_level(id: String, level: int) -> bool:
 	if not _sandbox_enabled or _busy or _checking_requirement or not _definitions.has(id): return false
 	var definition = _definitions[id]
-	if level < 0 or level > int(definition.max_level) or level == ability_level(id): return false
+	if level < 0 or level > _level_limit(definition, character) or level == ability_level(id): return false
 	_busy = true
 	_end_ability_effect(id)
 	if level == 0:
@@ -611,7 +611,7 @@ func _eligibility(id: String) -> String:
 		return "character_restriction"
 	var definition = _definitions[id]
 	var state: Dictionary = _owned.get(id, {})
-	if int(state.get("level", 0)) >= int(definition.max_level) and not definition.allow_at_max_level:
+	if int(state.get("level", 0)) >= _level_limit(definition, character) and not definition.allow_at_max_level:
 		return "maximum_level"
 	for required_id in definition.prerequisites:
 		if int(_owned.get(String(required_id), {}).get("level", 0)) < int(definition.prerequisites[required_id]):
@@ -627,10 +627,10 @@ func _eligibility(id: String) -> String:
 func _definition_snapshot(id: String) -> Dictionary:
 	var definition = _definitions[id]
 	var state: Dictionary = _owned.get(id, {})
-	var next_level: int = mini(int(state.get("level", 0)) + 1, int(definition.max_level))
+	var next_level: int = mini(int(state.get("level", 0)) + 1, _level_limit(definition, character))
 	return {"id": id, "name": definition.display_name, "description": definition.description_for_level(next_level),
 		"icon": definition.icon, "rarity": definition.rarity, "price": definition.price_for_level(next_level),
-		"level": int(state.get("level", 0)), "max_level": definition.max_level,
+		"level": int(state.get("level", 0)), "max_level": _level_limit(definition, character),
 		"charges": int(state.get("charges", -1)), "permanent": definition.permanent,
 		"consumable": definition.consumable, "active": passive_owned(id) if (id in GALACTIC_IDS or id in PASSIVE_MORE) else bool(state.get("active", false))}
 
@@ -723,7 +723,7 @@ func ability_config(id: String) -> Dictionary:
 	if id == PREDATOR: result["duration"] = float(result.get("duration", 0.0)) * float(character.get("predator_duration", 1.0))
 	result.merge({"id": id, "name": definition.display_name, "rarity": definition.rarity,
 		"icon": definition.icon, "icon_glyph": definition.icon_glyph,
-		"key": definition.activation_key, "level": level, "max_level": definition.max_level,
+		"key": definition.activation_key, "level": level, "max_level": _level_limit(definition, character),
 		"max_charges": definition.charges_after_purchase(maxi(1, level), 0),
 		"cooldown_duration": _cooldown_duration(id), "charge_scope": definition.charge_scope}, true)
 	return result
@@ -852,6 +852,10 @@ func _cooldown_duration(id: String) -> float:
 static func _character_price(definition, base: int, round_number: int, modifiers: Dictionary) -> int:
 	var markup: int = int(modifiers.get("active_price_percent", 100)) if Characters.active_ability(String(definition.id), definition) else 100
 	return Prices.for_round(base, round_number, markup)
+
+
+static func _level_limit(definition, modifiers: Dictionary) -> int:
+	return int(modifiers.get("sprint_max", 3)) if String(definition.id) == "sprint" else int(definition.max_level)
 
 
 static func _character_charges(definition, level: int, previous: int, modifiers: Dictionary) -> int:
