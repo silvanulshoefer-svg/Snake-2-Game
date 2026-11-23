@@ -1,4 +1,6 @@
 extends RefCounted
+
+const RoundFixture = preload("res://tests/round_fixture.gd")
 ## Real Main scene, synthetic native keys and isolated writable test databases.
 ## Boss intro is observed explicitly before any test chooses to skip it.
 
@@ -71,6 +73,7 @@ func _new_app():
 	app.automatic_ticks = false
 	app.death_duration = 0.05
 	_tree.root.add_child(app)
+	app.activate("profile:unlocked")
 	await _settle()
 	_expect(app.database_error.is_empty(), "Only a dedicated temporary SQLite database is opened.")
 	return app
@@ -87,7 +90,7 @@ func _dispose(app) -> void:
 
 
 func _intro(app) -> void:
-	app.activate("test_round:10")
+	RoundFixture.start(app, 10)
 	app.rules.food = Vector2i(21, 17)
 
 
@@ -137,7 +140,7 @@ func test_tenth_round_enters_its_own_fresh_intro() -> void:
 		and app.round_manager.wallet.balance == 0 and app.round_manager.remaining_seconds == 60.0,
 		"A test start keeps normal initial length, empty queue, no rewards and the full deadline.")
 	app._main_menu()
-	app.activate("test_round:20")
+	RoundFixture.start(app, 20)
 	_expect(app.screen == "boss_intro" and app.round_manager.remaining_seconds == 60.0
 		and app.enemy_director.snapshot().enemy_id == "chaos_hydra", "The separate final boss gets its own harmless intro and complete duration.")
 	await _dispose(app)

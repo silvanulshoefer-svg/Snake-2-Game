@@ -8,6 +8,8 @@ const Checkpoint = preload("res://scripts/data/run_checkpoint_store.gd")
 const Definition = preload("res://scripts/powerups/power_up_definition.gd")
 const Rarities = preload("res://scripts/powerups/power_up_rarities.gd")
 const Prices = preload("res://scripts/powerups/power_up_prices.gd")
+const Characters = preload("res://scripts/roguelike/character_catalog.gd")
+var character: Dictionary = Characters.DEFINITIONS[Characters.DEFAULT]
 const Wallet = preload("res://scripts/roguelike/apple_wallet.gd")
 const Abilities = preload("res://scripts/powerups/active_ability_catalog.gd")
 const Schedule = preload("res://scripts/roguelike/round_schedule.gd")
@@ -133,9 +135,11 @@ func _generate_offers() -> void:
 			_offers.append({"slot": slot})
 			continue
 		var tier: Array[String] = []
+		var weights: Dictionary = character.get("weights", {})
 		for id in candidates:
 			if _definitions[id].rarity == rolled:
-				tier.append(id)
+				for weight in range(int(weights.get(id, 1))):
+					tier.append(id)
 		var selected: String = tier[_random.randi_range(0, tier.size() - 1)]
 		var definition = _definitions[selected]
 		var upgrade_level: int = mini(int(_owned.get(selected, {}).get("level", 0)) + 1, int(definition.max_level))
@@ -144,7 +148,7 @@ func _generate_offers() -> void:
 		# Freeze the quoted upgrade and its charge for this offer set,
 		# including the purchased card. Ownership may advance, the quote may not.
 		_offers.append({"slot": slot, "id": selected, "purchased": false,
-			"base_price": base_price, "price": Prices.for_round(base_price, upcoming_round),
+			"base_price": base_price, "price": _character_price(definition, base_price, upcoming_round, character),
 			"upgrade_level": upgrade_level, "upcoming_round": upcoming_round,
 			"description": definition.description_for_level(upgrade_level)})
 		candidates.erase(selected)
@@ -178,6 +182,7 @@ func _spend_shop(amount: int) -> bool:
 func reroll_state() -> Dictionary:
 	var level: int = ability_level(FATE_DICE)
 	var cost: int = 0 if _rerolls_used == 0 else REROLL_COSTS[clampi(level, 1, 3) - 1]
+	cost += int(character.get("reroll_extra", 0))
 	var available: bool = false
 	if _active and not _busy and not _checking_requirement:
 		for id in registered_ids():
@@ -185,6 +190,7 @@ func reroll_state() -> Dictionary:
 				available = true
 				break
 	return {"visible": true, "cost": cost, "used": _rerolls_used, "paid_unlocked": level > 0,
+		"first_cost": int(character.get("reroll_extra", 0)),
 		"can_reroll": _active and (_rerolls_used == 0 or level > 0) and available and _shop_balance() >= cost and not _busy and not _checking_requirement}
 
 
@@ -243,7 +249,7 @@ func purchase(session_id: int, slot: int) -> Dictionary:
 		return _purchase_result(false, "insufficient_balance")
 	var state: Dictionary = _owned.get(id, {"level": 0, "charges": -1, "active": false})
 	state.level = mini(int(state.level) + 1, int(definition.max_level))
-	state.charges = definition.charges_after_purchase(int(state.level), int(state.charges))
+	state.charges = _character_charges(definition, int(state.level), int(state.charges), character)
 	if definition.charge_scope == "run":
 		# Upgrades increase the lifetime maximum; they never refund spent lives.
 		state.charges = maxi(0, int(state.charges) - int(state.get("spent", 0)))
@@ -305,9 +311,10 @@ func checkpoint_state() -> Dictionary:
 		"random_state": str(_random.state), "auto_rewind_used": auto_rewind_used}
 
 
-func restore_checkpoint(data: Dictionary, wallet) -> bool:
+func restore_checkpoint(data: Dictionary, wallet, character_id: String = Characters.DEFAULT) -> bool:
 	if _busy or _checking_requirement or _sandbox_enabled or not wallet is Wallet: return false
 	data = _migrate_shop_checkpoint(data)
+	var modifiers: Dictionary = Characters.get_character(character_id)
 	if data.is_empty(): return false
 	if not Checkpoint.integer(data.get("completed_round"),1,19) or not Checkpoint.integer(data.get("rerolls_used"),0,1000000000) or not Checkpoint.rng_text(data.get("random_state")): return false
 	if not data.get("owned") is Dictionary or not data.get("offers") is Array or data.offers.size() != OFFER_COUNT: return false
@@ -325,6 +332,7 @@ func restore_checkpoint(data: Dictionary, wallet) -> bool:
 			state[key] = int(value) if key == "spent" else float(value)
 		if int(source.get("spent",0)) != float(source.get("spent",0)): return false
 		var maximum: int = _sandbox_max_charges(definition,int(state.level))
+		if id == PORTAL and maximum >= 0: maximum += int(modifiers.get("portal_extra", 0))
 		if state.charges > maximum or state.charges < (-1 if maximum == -1 else 0): return false
 		if definition.charge_scope == "run" and (state.spent > maximum or state.charges != maximum-state.spent): return false
 		# A shop is a round boundary: active effects cannot be resumed mid-cast.
@@ -339,6 +347,7 @@ func restore_checkpoint(data: Dictionary, wallet) -> bool:
 			offers.append({"slot": slot}); continue
 		var id: Variant = offer.id
 		if not id is String or not _definitions.has(id) or ids.has(id) or not offer.get("purchased") is bool: return false
+		if id in modifiers.get("blocked", []): return false
 		ids[id] = true
 		var definition = _definitions[id]
 		if not Checkpoint.integer(offer.get("upgrade_level"),1,int(definition.max_level)): return false
@@ -346,7 +355,8 @@ func restore_checkpoint(data: Dictionary, wallet) -> bool:
 		var expected_level: int = int(owned.get(id,{}).get("level",0)) + (0 if offer.purchased else 1)
 		if target != expected_level: return false
 		var base: int = definition.price_for_level(target)
-		if not Checkpoint.integer(offer.get("base_price"),base,base) or not Checkpoint.integer(offer.get("price"),Prices.for_round(base,int(data.completed_round)+1),Prices.for_round(base,int(data.completed_round)+1)): return false
+		var quote: int = _character_price(definition, base, int(data.completed_round) + 1, modifiers)
+		if not Checkpoint.integer(offer.get("base_price"), base, base) or not Checkpoint.integer(offer.get("price"), quote, quote): return false
 		if not Checkpoint.integer(offer.get("upcoming_round"),int(data.completed_round)+1,int(data.completed_round)+1): return false
 		var restored: Dictionary = offer.duplicate(true)
 		restored.description = definition.description_for_level(target)
@@ -354,6 +364,7 @@ func restore_checkpoint(data: Dictionary, wallet) -> bool:
 		offers.append(restored)
 	# Commit only after the entire candidate has validated.
 	reset_run()
+	character = modifiers
 	auto_rewind_used = bool(data.get("auto_rewind_used", false))
 	_owned = owned; _offers = offers; _wallet = wallet
 	_completed_round = int(data.completed_round)
@@ -461,6 +472,7 @@ func reset_run() -> void:
 	if _busy or _checking_requirement:
 		return
 	auto_rewind_used = false
+	character = Characters.DEFINITIONS[Characters.DEFAULT]
 	_owned.clear()
 	_offers.clear()
 	_visited_rounds.clear()
@@ -595,6 +607,8 @@ func _sandbox_max_charges(definition, level: int) -> int:
 func _eligibility(id: String) -> String:
 	if not _definitions.has(id):
 		return "unknown_definition"
+	if id in character.get("blocked", []):
+		return "character_restriction"
 	var definition = _definitions[id]
 	var state: Dictionary = _owned.get(id, {})
 	if int(state.get("level", 0)) >= int(definition.max_level) and not definition.allow_at_max_level:
@@ -705,11 +719,13 @@ func ability_config(id: String) -> Dictionary:
 	var definition = _definitions[id]
 	var level: int = ability_level(id)
 	var result: Dictionary = definition.effect_for_level(maxi(1, level))
+	if id == FROST: result["duration"] = float(result.get("duration", 0.0)) + float(character.get("frost_extra", 0.0))
+	if id == PREDATOR: result["duration"] = float(result.get("duration", 0.0)) * float(character.get("predator_duration", 1.0))
 	result.merge({"id": id, "name": definition.display_name, "rarity": definition.rarity,
 		"icon": definition.icon, "icon_glyph": definition.icon_glyph,
 		"key": definition.activation_key, "level": level, "max_level": definition.max_level,
 		"max_charges": definition.charges_after_purchase(maxi(1, level), 0),
-		"cooldown_duration": definition.cooldown_seconds, "charge_scope": definition.charge_scope}, true)
+		"cooldown_duration": _cooldown_duration(id), "charge_scope": definition.charge_scope}, true)
 	return result
 
 
@@ -750,7 +766,7 @@ func _end_ability_effect(id: String) -> void:
 	if not _owned.has(id): return
 	var state: Dictionary = _owned[id]
 	if id == SLOW and float(state.get("effect_remaining", 0.0)) > TIME_EPSILON:
-		state.cooldown_remaining = float(_definitions[id].cooldown_seconds)
+		state.cooldown_remaining = _cooldown_duration(id)
 	state.effect_remaining = 0.0
 
 
@@ -768,7 +784,7 @@ func _advance_abilities(seconds: float) -> bool:
 				_end_ability_effect(String(id))
 				# _end_ability_effect sees the pre-expiry value when ending early;
 				# natural expiry starts the same cooldown explicitly here.
-				if id == SLOW: state.cooldown_remaining = float(_definitions[id].cooldown_seconds)
+				if id == SLOW: state.cooldown_remaining = _cooldown_duration(id)
 				changed = true
 		var cooldown: float = float(state.get("cooldown_remaining", 0.0))
 		if cooldown > TIME_EPSILON and cooldown_delta > 0.0:
@@ -808,11 +824,41 @@ func golden_apple_chance() -> float:
 	var chance: float = 0.20 if luck_level >= 3 else (0.10 if luck_level >= 1 else 0.0)
 	if int(_owned.get(MAGNET, {}).get("level", 0)) >= 3:
 		chance += 0.02
-	return chance
+	return minf(1.0, chance + float(character.get("gold", 0.0)))
 
 
 func magnet_radius() -> float:
-	return float(clampi(int(_owned.get(MAGNET, {}).get("level", 0)), 0, 3))
+	var level: int = clampi(int(_owned.get(MAGNET, {}).get("level", 0)), 0, 3)
+	return level + float(character.get("magnet_extra", 0.0)) if level > 0 else 0.0
+
+
+func start_character(character_id: String) -> void:
+	if _started_round != 0 or _active or not _owned.is_empty(): return
+	character = Characters.get_character(character_id)
+	var starting: Dictionary = character.get("start", {})
+	for id in starting:
+		if not _definitions.has(id): continue
+		var level: int = starting[id]
+		var definition = _definitions[id]
+		_owned[id] = {"level": level, "charges": _character_charges(definition, level, -1, character),
+			"active": false, "spent": 0}
+
+
+func _cooldown_duration(id: String) -> float:
+	var definition = _definitions[id]
+	return float(definition.cooldown_seconds) * (float(character.get("cooldown", 1.0)) if Characters.active_ability(id, definition) else 1.0)
+
+
+static func _character_price(definition, base: int, round_number: int, modifiers: Dictionary) -> int:
+	var markup: int = int(modifiers.get("active_price_percent", 100)) if Characters.active_ability(String(definition.id), definition) else 100
+	return Prices.for_round(base, round_number, markup)
+
+
+static func _character_charges(definition, level: int, previous: int, modifiers: Dictionary) -> int:
+	var charges: int = definition.charges_after_purchase(level, previous)
+	if String(definition.id) == PORTAL and charges >= 0:
+		charges += int(modifiers.get("portal_extra", 0))
+	return charges
 
 
 func burrow_level() -> int:

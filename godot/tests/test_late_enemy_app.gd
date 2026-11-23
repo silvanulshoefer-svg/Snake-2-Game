@@ -1,4 +1,6 @@
 extends RefCounted
+
+const RoundFixture = preload("res://tests/round_fixture.gd")
 ## Real controller integration with isolated temporary SQLite/config files.
 ## Key events are synthetic; this suite does not claim human balancing review.
 
@@ -72,6 +74,7 @@ func _new_app():
 	app.automatic_ticks = false
 	app.death_duration = 0.05
 	_tree.root.add_child(app)
+	app.activate("profile:unlocked")
 	await _settle()
 	_expect(app.database_error.is_empty(), "A dedicated temporary SQLite database must open.")
 	return app
@@ -88,7 +91,7 @@ func _dispose(app) -> void:
 
 
 func _start(app, number: int) -> void:
-	app.activate("test_round:%d" % number)
+	RoundFixture.start(app, number)
 	app.rules.food = Vector2i(21, 17)
 
 

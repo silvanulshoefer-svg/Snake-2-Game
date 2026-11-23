@@ -1,4 +1,6 @@
 extends RefCounted
+
+const RoundFixture = preload("res://tests/round_fixture.gd")
 const Main = preload("res://scenes/main.tscn")
 const World = preload("res://scripts/presentation/world_environment.gd")
 var _tree: SceneTree
@@ -36,6 +38,7 @@ func app(stem: String = ""):
 	for path in [value.database_path,value.preferences_path,value.display_preferences_path,value.audio_preferences_path,value.run_checkpoint_path]:
 		if path not in _paths: _paths.append(path)
 	_tree.root.add_child(value)
+	value.activate("profile:unlocked")
 	await settle()
 	value.set_process(false)
 	check(value.screen=="main" and value.database_error.is_empty(),"actual Main initializes")
@@ -53,7 +56,7 @@ func run(tree: SceneTree) -> Dictionary:
 
 func test_shared_clock_and_gameplay_isolation() -> void:
 	var value = await app()
-	value.activate("test_round:8")
+	RoundFixture.start(value, 8)
 	value.power_up_manager._owned["fire_tail"]={"level":1,"charges":-1,"active":false}
 	value.extended.leave_cell(Vector2i(3,3),value.power_up_manager)
 	value._present_power_ups()

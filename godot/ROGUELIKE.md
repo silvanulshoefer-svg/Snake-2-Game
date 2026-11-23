@@ -20,20 +20,9 @@ Beim Rundenstart wird die bisherige frische Basislänge drei um das dann verblei
 
 Sandbox: separater endlicher Testwert, ohne gesetzten Wert keine Zusatzsegmente trotz unbegrenzter Käufe. Wertänderung wirkt erst beim nächsten Runden-/Neustart; Timerreset allein verlängert die Schlange nicht. Bedienung: [README](../README.md#neue-schwierigkeit-extrem). Nachweise und Grenzen: [TESTING.md](TESTING.md#extrem-startlänge-statt-bonuszeit--02112026--xlg-01-bis-xlg-03).
 
-## Temporäre Startrundenauswahl
+## Rundenauswahl in der Sandbox
 
-Zum Testen gibt es im Hauptmenü **Teststart: Runde wählen**. Der Dialog bietet alle 20 Runden mit der jeweiligen Dauer und startet unabhängig vom normalen ausgewählten Modus einen frischen Roguelike-Test. Schlange, Queue, Gegner, Statuswerte und Guthaben werden zurückgesetzt; übersprungene Runden bringen keine Äpfel oder Belohnungen. Abbrechen startet nichts. Die Auswahl gilt nur für diesen Start, schreibt keine Einstellungsdatei und keine klassischen Highscores. Danach gelten normale Übergänge und Sieg nach 20; Neustart beginnt regulär wieder bei 1.
-
-Die gesamte Hilfe liegt in `scripts/dev/round_test_tools.gd`. **Sofort ausschalten:** dort `const ENABLED: bool = false` setzen. Button und Testaktionen sind dann deaktiviert. Die zugehörige Testsuite überspringt sich bei deaktivierter Hilfe.
-
-**Später vollständig entfernen:**
-
-1. Die mit `ROUND_TEST_TOOLS` markierten Preloads und Aufrufe in `scripts/game_controller.gd` und `scripts/ui/snake_menus.gd` entfernen.
-2. `scripts/dev/round_test_tools.gd` und `.gd.uid` löschen.
-3. `tests/test_round_tools.gd` und `.gd.uid` sowie dessen Registrierung/`await`-Zuordnung in `tests/run_tests.gd` entfernen. Die markierten Testbutton-Ausnahmen in `tests/test_app.gd` und `tests/test_mode_selection.gd` ebenfalls entfernen.
-4. Diese Bedienhinweise/README aktualisieren, TODO/JOURNAL ergänzen und die verbleibende Suite inklusive `test_quit.gd` prüfen. Historische Nachweise erhalten.
-
-Es wurden keine temporären Felder, Methoden oder Speicherformate in RoundManager, RoundSchedule oder Wallet ergänzt. Nur die Hilfsdatei verwendet den vorhandenen internen Rundenstart; nach Entfernen der markierten Anbindungen bleibt der normale Startpfad bestehen.
+Im Profil **Alles freigeschaltet** können Runden 1–20 in der Sandbox direkt gestartet werden.
 
 ## Rundenplan
 

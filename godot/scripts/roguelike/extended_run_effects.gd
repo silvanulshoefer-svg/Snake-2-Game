@@ -61,19 +61,21 @@ func boundary(manager) -> float:
 
 func leave_cell(cell: Vector2i, manager) -> void:
 	if manager.ability_level("fire_tail") <= 0: return
+	var duration: float = 2.0 * float(manager.character.get("flame_duration", 1.0))
 	for flame in flames:
 		if flame.cell == cell:
-			flame.remaining = 2.0
+			flame.remaining = duration
 			return
-	flames.append({"cell": cell, "remaining": 2.0})
+	flames.append({"cell": cell, "remaining": duration})
 
 func collected(manager, rules, director) -> Dictionary:
 	var every: int = int(manager.more_config("snake_king").get("every", 0))
 	if every > 0: apple_count += 1
-	if every > 0 and apple_count % every == 0: _summon(rules, director)
+	if every > 0 and apple_count % every == 0:
+		_summon(rules, director, 5.0 * float(manager.character.get("decoy_duration", 1.0)))
 	return {"time_cut": float(manager.more_config("time_thief").get("seconds", 0.0))}
 
-func _summon(rules, director) -> void:
+func _summon(rules, director, duration: float = 5.0) -> void:
 	var blocked: Dictionary = {}
 	for at in rules.snake.cells + director.reserved_cells() + director.danger_cells(): blocked[at] = true
 	for decoy in decoys:
@@ -88,7 +90,7 @@ func _summon(rules, director) -> void:
 				if not rules.board.contains(at) or blocked.has(at): valid = false
 			if not valid: continue
 			_serial += 1
-			decoys.append({"id": _serial, "cells": cells, "remaining": 5.0, "elapsed": 0.0})
+			decoys.append({"id": _serial, "cells": cells, "remaining": duration, "elapsed": 0.0})
 			return
 
 func advance(seconds: float, manager, rules, director) -> Array[Dictionary]:

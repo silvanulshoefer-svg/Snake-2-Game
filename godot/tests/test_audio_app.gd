@@ -1,4 +1,6 @@
 extends RefCounted
+
+const RoundFixture = preload("res://tests/round_fixture.gd")
 ## Real Main integration; all storage is scoped to fresh test paths.
 const Main = preload("res://scenes/main.tscn")
 const Manager = preload("res://scripts/powerups/power_up_manager.gd")
@@ -29,6 +31,7 @@ func _new(stem: String = ""):
 	for path in [app.database_path, app.preferences_path, app.display_preferences_path, app.audio_preferences_path, app.run_checkpoint_path]:
 		if path not in _paths: _paths.append(path)
 	_tree.root.add_child(app)
+	app.activate("profile:unlocked")
 	await _settle()
 	app.set_process(false)
 	_expect(app.screen == "main" and app.database_error.is_empty(), "actual Main starts with isolated storage")
@@ -58,7 +61,7 @@ func test_all_worlds_modes_and_boss_music() -> void:
 		app._start_round()
 		_expect(app.mode == "classic" and app.screen == "playing" and app.audio_manager.snapshot().music_id == app.AUDIO_WORLDS[world], "each selected world maps to its own classic gameplay music")
 		app._main_menu()
-	app.activate("test_round:2")
+	RoundFixture.start(app, 2)
 	_expect(app.mode == "roguelike" and app.audio_manager.snapshot().music_id == "underwater", "normal Roguelike uses selected-world music")
 	app._main_menu()
 	app.activate("sandbox:open")
@@ -71,7 +74,7 @@ func test_all_worlds_modes_and_boss_music() -> void:
 	app.activate("sandbox:exit")
 	app._main_menu()
 	for number in [10, 20]:
-		app.activate("test_round:%d" % number)
+		RoundFixture.start(app, number)
 		app.activate("skip_boss_intro")
 		app.round_manager.advance_time(100)
 		app._finish_timed_round()
@@ -89,7 +92,7 @@ func test_all_worlds_modes_and_boss_music() -> void:
 func test_live_settings_pause_and_persistence() -> void:
 	var app = await _new()
 	var stem: String = app.audio_preferences_path.trim_suffix(".audio.cfg")
-	app.activate("test_round:9")
+	RoundFixture.start(app, 9)
 	app.power_up_manager._owned[Manager.COSMIC] = {"level": 1, "charges": -1, "active": true}
 	app.rules.food = Vector2i(0, 0)
 	app._try_claim_magnet_food()
@@ -137,7 +140,7 @@ func test_shop_success_failure_and_reroll_sounds() -> void:
 	var app = await _new()
 	app.power_up_manager._definitions.clear()
 	app.power_up_manager.register_definition(load("res://resources/powerups/fate_dice.tres"))
-	app.activate("test_round:1")
+	RoundFixture.start(app, 1)
 	app.round_manager.wallet.balance = 200
 	app.round_manager.advance_time(100)
 	app._finish_timed_round()
@@ -161,7 +164,7 @@ func test_shop_success_failure_and_reroll_sounds() -> void:
 
 func test_effect_signal_and_apple_burst() -> void:
 	var app = await _new()
-	app.activate("test_round:2")
+	RoundFixture.start(app, 2)
 	for kind in app.AUDIO_EFFECTS:
 		var sound: String = app.AUDIO_EFFECTS[kind]
 		var before: int = _attempts(app, sound)

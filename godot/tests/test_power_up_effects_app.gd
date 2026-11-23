@@ -1,4 +1,6 @@
 extends RefCounted
+
+const RoundFixture = preload("res://tests/round_fixture.gd")
 const Main = preload("res://scenes/main.tscn")
 const DomainTests = preload("res://tests/test_power_up_effects.gd")
 const Rules = preload("res://scripts/core/snake_rules.gd")
@@ -51,6 +53,7 @@ func _new_app(round_number: int = 1, production_registry: bool = false):
 	app.automatic_ticks = false
 	app.death_duration = 0.02
 	_tree.root.add_child(app)
+	app.activate("profile:unlocked")
 	await _tree.process_frame
 	# The original Shield/Portal regressions keep their deterministic two-item
 	# fixture; the first case independently checks Main's complete real registry.
@@ -58,7 +61,7 @@ func _new_app(round_number: int = 1, production_registry: bool = false):
 		app.power_up_manager = Manager.new(391)
 		for id in ["shield", "wall_portal"]:
 			app.power_up_manager.register_definition(load("res://resources/powerups/%s.tres" % id))
-	app.activate("test_round:%d" % round_number)
+	RoundFixture.start(app, round_number)
 	if app.screen == "boss_intro": app.advance(app._boss_intro_seconds())
 	app.enemy_director.clear()
 	app._present_enemies()

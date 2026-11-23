@@ -1,4 +1,6 @@
 extends RefCounted
+
+const RoundFixture = preload("res://tests/round_fixture.gd")
 ## Real Main integration: depth history, active clocks, input and existing actors.
 ## Inventory fixtures are explicit; only dedicated shop cases purchase offers.
 
@@ -83,9 +85,10 @@ func _new_app(round_number: int = 1):
 	app.automatic_ticks = false
 	app.death_duration = 0.02
 	_tree.root.add_child(app)
+	app.activate("profile:unlocked")
 	await _tree.process_frame
 	app.set_process(false)
-	app.activate("test_round:%d" % round_number)
+	RoundFixture.start(app, round_number)
 	if app.screen == "boss_intro": app.activate("skip_boss_intro")
 	app.enemy_director.clear()
 	app._present_enemies()

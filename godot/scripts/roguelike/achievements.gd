@@ -57,20 +57,31 @@ var run: Dictionary = {}
 var _watermark: Dictionary = {}
 var _run_id: String = ""
 var _by_event: Dictionary = {}
+var _known_ids: Dictionary = {}
 var _store
 var _dirty: bool = false
 var _notified: Dictionary = {}
 var save_error: String = ""
+var unlock_all: bool = false
 
 
 func _init() -> void:
 	for rule in RULES:
+		_known_ids[rule[0]] = true
 		if not _by_event.has(rule[4]): _by_event[rule[4]] = []
 		_by_event[rule[4]].append(rule)
 
 
 func load_profile(store) -> void:
 	_store = store
+	progress = {}
+	earned = {}
+	run = {}
+	_watermark = {}
+	_notified = {}
+	_run_id = ""
+	_dirty = false
+	save_error = ""
 	var profile: Dictionary = store.load_achievement_profile()
 	if not store.error_message.is_empty():
 		_store = null
@@ -90,6 +101,7 @@ func load_profile(store) -> void:
 		_add(progress, "slow", int(entry.get("abilities", {}).get("time_slow", 0)))
 		_add(progress, "burrow", int(entry.get("abilities", {}).get("burrow", 0)))
 		if bool(entry.get("won", false)): _add(progress, "hydras")
+		if unlock_all: continue
 		if int(entry.get("round", 0)) >= 5: earned["round_five"] = ""
 		if int(entry.get("bosses", 0)) >= (2 if bool(entry.get("won", false)) else 1):
 			earned["worm"] = ""
@@ -101,8 +113,9 @@ func load_profile(store) -> void:
 		if int(entry.get("enemies", 0)) >= 5: earned["mass_destruction"] = ""
 		if entry.get("round") == 19 and not str(entry.get("cause", "")).is_empty(): earned["round_nineteen_death"] = ""
 		earned["first_run"] = ""
-	for rule in RULES:
-		if str(rule[5]).begins_with("total.") and _value(rule) >= int(rule[6]): earned[rule[0]] = ""
+	if not unlock_all:
+		for rule in RULES:
+			if str(rule[5]).begins_with("total.") and _value(rule) >= int(rule[6]): earned[rule[0]] = ""
 	_notified = earned.duplicate()
 	_dirty = true
 	flush()
@@ -177,7 +190,7 @@ func observe(event: StringName, details: Dictionary) -> void:
 			_count("runs")
 	var newly_unlocked := false
 	for rule in _by_event.get(String(event), []):
-		if earned.has(rule[0]) or _value(rule) < int(rule[6]): continue
+		if is_unlocked(rule[0]) or _value(rule) < int(rule[6]): continue
 		var requirements: Dictionary = rule[7] if rule.size() > 7 else {}
 		var eligible: bool = true
 		for key in requirements:
@@ -210,7 +223,7 @@ func flush() -> void:
 
 
 func is_unlocked(id: String) -> bool:
-	return earned.has(id)
+	return _known_ids.has(id) if unlock_all else earned.has(id)
 
 
 func _value(rule: Array, current_run: Variant = null) -> int:
@@ -221,7 +234,7 @@ func _value(rule: Array, current_run: Variant = null) -> int:
 
 
 func _entry(rule: Array, current_run: Variant = null) -> Dictionary:
-	var open := earned.has(rule[0])
+	var open := is_unlocked(rule[0])
 	var hidden: bool = int(rule[3]) == 5 and not open
 	var target := int(rule[6])
 	return {"id": rule[0], "name": "???" if hidden else rule[1],

@@ -2085,3 +2085,29 @@ Der Nutzer hat den aktuellen Stand mit «commit push and merge» zur Veröffentl
 ### 2026-11-23 – Freigabe der Performanceänderungen
 
 - Der Nutzer hat den aktuellen Stand mit «commit push and merge» freigegeben. Die native Kurzprüfung zeigte bei der Hydra eine Frame-Zeit am 95. Perzentil von 21,08 auf 19,08 ms. 30 Hintergrund- und 9 Bewegungstests bestanden. Ein bestehender Boss-Grafiktest brach wegen des veralteten draw_boss-Aufrufs ab.
+
+### 2026-11-23 – Spielbare Charaktere integriert / RUN-CHAR-01
+
+- **Zuständigkeit und KI-Einsatz:** Nicht zugeordnet. Codex hat Katalog, Spiellogik-Anbindung, Menü und Test umgesetzt. Menschliche Abnahme offen.
+- **Arbeiten und Entscheidungen:** `character_catalog.gd` definiert 13 Charaktere mit bestehenden Achievement-IDs und Vorschaufarben. Die Einstellungsdatei speichert die Wahl für neue Runs. Shop-Checkpoints und Run-Statistiken speichern die tatsächliche Run-ID des Charakters. Der Shop wendet Gewicht und Preis innerhalb bestehender Regeln an. Der Aufpreis des Glückspilzes gilt auch für die erste Neuladung. Schattenjägers Feldreichweite rundet auf das nächstgelegene ganze Feld. Winzlings zweites Wachstumssegment wird ohne zusätzliche Apfelgutschrift beim nächsten gültigen Schritt ergänzt. Geheime Erfolge bleiben bis zur Freischaltung verdeckt.
+- **Probleme und Lösungen:** Die Comic-Darstellung übersprang zuvor Körper mit nur einem Segment. `snake_comic_art.gd` kann nun auch einen einzelnen Kopf zeichnen. Die Menübeschreibung wurde nach visueller Prüfung auf fünf Zeilen erweitert.
+- **Prüfungen:** Godot 4.7.2 nativ mit `--path .\godot --script res://tests/test_characters.gd -- --capture`, Exit 0. Geprüft wurden Freischaltzuordnungen, Startfähigkeiten, wirksame Cooldowns, Shoppreise und -sperren, Phantom-Portal ohne Rundennachfüllung, Effektlaufzeiten, gespeicherte Auswahl, Legende-Fortsetzung mit verbrauchten Ladungen, Winzling-Wachstum und Modustrennung. Headless-Regel- und Shop-Prüfungen mit 28 beziehungsweise 34 erfolgreichen Fällen. Kein vollständiger Run und keine Gesamtsuite.
+- **Dateien und offene Punkte:** Charakterkatalog, Einstellungen, Run-Controller, Statistik, Shop und Zustandsmodelle, Comic-Head-Rendering, Menüs und `test_characters.gd`. Kein Commit oder Issue.
+
+### 2026-11-23 – Zwei getrennte Spielprofile / RUN-PROFILE-01
+
+- **Zuständigkeit und KI-Einsatz:** Nicht zugeordnet. Codex hat Profilauswahl, Speicherung, Reset und Testanbindung umgesetzt. Menschliche Abnahme offen.
+- **Aufgabe und Entscheidungen:** `player_profiles.gd` legt die zwei IDs und getrennten Pfade fest. «Mein Fortschritt» verwendet die bisherigen SQLite- und Checkpoint-Dateien. Die frühere Charakterwahl wird einmalig aus den globalen Einstellungen übernommen. «Alles freigeschaltet» leitet Verfügbarkeit aus dem aktiven Profil ab und löst keine Freischaltereignisse aus. Die Test-Rundenauswahl steht wie die Sandbox nur dort zur Verfügung.
+- **Reset und Datensicherheit:** Nach Bestätigung löscht eine SQLite-Transaktion Achievements, Roguelike-Statistiken, Classic-Highscores und die Charakterwahl des Fortschrittsprofils. Die erhöhte Profilgeneration macht alte Checkpoints ungültig, selbst wenn eine Datei später wieder auftaucht. Die geschützte ursprüngliche Datenbank und die globalen Einstellungen werden durch den Reset nicht verändert.
+- **Probleme und Lösung:** Bestehende Test-Szenen wählen das berechtigte Profil vor Sandbox oder Teststart. Eine verzögerte Fokuswiederherstellung im Charaktermenü prüft, ob die Karte noch im Szenenbaum ist.
+- **Prüfungen:** Godot 4.7.2 mit `--path .\godot --script res://tests/test_profiles.gd`, Exit 0. Native Übersicht gerendert und visuell geprüft. Sechs ausgewählte Funktionen aus `test_sandbox_app.gd` headless erfolgreich. Die Assertions in `test_characters.gd`, `test_run_statistics.gd` und `test_achievements.gd` bestanden. Bei separaten Headless-Läufen wurden beim Beenden verbleibende Objekte und Ressourcen gemeldet. Reset nur auf isolierten Testdateien ausgeführt. Keine vollständige Spielrunde oder Gesamtsuite.
+- **Dateien und offene Punkte:** Profilkatalog, Einstellungen, SQLite-Speicher, Spielcontroller, Achievement-Verwaltung, Menüs, Teststart und betroffene Tests. Kein Commit oder GitHub Issue.
+
+### 2026-11-23 – Separaten Teststart entfernt / DEV-REMOVE-ROUND
+
+- **Zuständigkeit und KI-Einsatz:** Nicht zugeordnet. Codex entfernte Schaltfläche, Dialog, Aktion und zugehörigen UI-Test auf Nutzerwunsch. Runden-Fixtures für automatisierte Integrationsprüfungen liegen jetzt in `godot/tests/round_fixture.gd`. Die Sandbox behält ihre Rundenauswahl.
+- **Prüfungen:** Godot 4.7.2 headless mit `--script res://tests/test_profiles.gd` und `--script res://tests/test_quit.gd` erfolgreich. Der Profiltest prüft auch den fehlenden Button und die abgewiesene alte Aktion im freigeschalteten Profil. Der Fixture-Prüflauf konnte alle umgestellten Tests laden und bestand neun Bewegungstests. Der Beenden-Test meldete weiterhin verbleibende Ressourcen beim Prozessende. Keine Gesamtsuite. Kein Commit und kein Issue.
+
+### 2026-11-23 – Freigabe für Charaktere, Profile und Entfernung des Teststarts
+
+- Der Nutzer hat den aktuellen Stand mit «commit push and merge» freigegeben. Die Prüfnachweise stehen bei RUN-CHAR-01, RUN-PROFILE-01 und DEV-REMOVE-ROUND.

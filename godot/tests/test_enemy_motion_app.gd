@@ -1,4 +1,6 @@
 extends RefCounted
+
+const RoundFixture = preload("res://tests/round_fixture.gd")
 ## Real Main/Director boundaries with isolated SQLite/config files. Synthetic
 ## actor placement makes an earlier projectile/minion deadline reproducible.
 
@@ -68,9 +70,10 @@ func _new_app(number: int):
 	app.automatic_ticks = false
 	app.death_duration = 0.05
 	_tree.root.add_child(app)
+	app.activate("profile:unlocked")
 	await _settle()
 	_expect(app.database_error.is_empty(), "only the dedicated temporary store is opened")
-	app.activate("test_round:%d" % number)
+	RoundFixture.start(app, number)
 	app.rules.food = Vector2i(21, 17)
 	_setup_actor(app.enemy_director.enemy)
 	app.enemy_view.clear()

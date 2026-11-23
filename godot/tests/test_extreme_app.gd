@@ -1,4 +1,6 @@
 extends RefCounted
+
+const RoundFixture = preload("res://tests/round_fixture.gd")
 ## Real Main, isolated SQLite/preferences, actual shop purchases and round starts.
 const Main = preload("res://scenes/main.tscn")
 const Schedule = preload("res://scripts/roguelike/round_schedule.gd")
@@ -37,6 +39,7 @@ func _app():
 	app.import_legacy_scores = false
 	app.death_duration = 0.02
 	_tree.root.add_child(app)
+	app.activate("profile:unlocked")
 	await _settle()
 	app.set_process(false)
 	_expect(app.database_error.is_empty(), "isolated SQLite opens")
@@ -72,7 +75,7 @@ func _choose(app, difficulty: String) -> void:
 
 func _rogue(app, difficulty: String = "extreme", number: int = 1) -> void:
 	_choose(app, difficulty)
-	app.activate("test_round:%d" % number)
+	RoundFixture.start(app, number)
 	if app.screen == "boss_intro": app.activate("skip_boss_intro")
 	_expect(app.mode == "roguelike" and app.screen == "playing", "actual regular round starts")
 

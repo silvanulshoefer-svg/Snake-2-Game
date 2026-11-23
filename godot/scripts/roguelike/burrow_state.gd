@@ -14,6 +14,8 @@ var remaining_cells: int = 0
 var remaining_seconds: float = 0.0
 var remaining_uses: int = 0
 var max_uses: int = 0
+var bonus_uses: int = 0
+var distance_multiplier: float = 1.0
 var depths: Array[bool] = []
 var previous_depths: Array[bool] = []
 var holes: Array[Dictionary] = []
@@ -23,7 +25,7 @@ var _version: int = 0
 
 func reset(new_level: int = 0, length: int = 0) -> void:
 	level = clampi(new_level, 0, 4)
-	max_uses = USES_BY_LEVEL[level]
+	max_uses = USES_BY_LEVEL[level] + (bonus_uses if level > 0 else 0)
 	remaining_uses = max_uses
 	available = remaining_uses > 0
 	active = false
@@ -40,7 +42,7 @@ func reset(new_level: int = 0, length: int = 0) -> void:
 func configure(new_level: int, length: int) -> void:
 	var used: int = max_uses - remaining_uses
 	level = clampi(new_level, 0, 4)
-	max_uses = USES_BY_LEVEL[level]
+	max_uses = USES_BY_LEVEL[level] + (bonus_uses if level > 0 else 0)
 	remaining_uses = maxi(0, max_uses - used)
 	available = remaining_uses > 0 and not active
 	_ensure_length(length)
@@ -59,7 +61,7 @@ func activate(cells: Array[Vector2i]) -> bool:
 	available = false
 	remaining_uses -= 1
 	active = true
-	remaining_cells = DISTANCE_BY_LEVEL[level]
+	remaining_cells = roundi(DISTANCE_BY_LEVEL[level] * distance_multiplier)
 	remaining_seconds = TIMED_SECONDS if level == 4 else 0.0
 	_version += 1
 	depths[0] = true

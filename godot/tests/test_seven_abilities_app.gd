@@ -1,4 +1,6 @@
 extends RefCounted
+
+const RoundFixture = preload("res://tests/round_fixture.gd")
 ## Main-scene contracts: real clocks, collision priority and shared food owner.
 const Main = preload("res://scenes/main.tscn")
 const Manager = preload("res://scripts/powerups/power_up_manager.gd")
@@ -61,10 +63,11 @@ func _app(number: int = 17):
 	app.automatic_ticks = false
 	app.import_legacy_scores = false
 	_tree.root.add_child(app)
+	app.activate("profile:unlocked")
 	await _tree.process_frame
 	app.set_process(false)
 	_expect(app.database_error.is_empty(), "isolated SQLite store opens")
-	app.activate("test_round:%d" % number)
+	RoundFixture.start(app, number)
 	if app.screen == "boss_intro": app.activate("skip_boss_intro")
 	app.enemy_director.clear()
 	_pose(app)

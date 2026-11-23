@@ -4,6 +4,8 @@ extends RefCounted
 
 const Catalog = preload("res://scripts/data/appearance_catalog.gd")
 const AbilityCatalog = preload("res://scripts/powerups/active_ability_catalog.gd")
+const Characters = preload("res://scripts/roguelike/character_catalog.gd")
+const Profiles = preload("res://scripts/data/player_profiles.gd")
 const DEFAULT_PATH := "user://appearance.cfg"
 const LEGACY_BASE_COLORS := {"classic": Color("46d6a0"), "arctic": Color("79d9f1"), "ember": Color("ff9a62")}
 
@@ -14,6 +16,8 @@ var background_animations: bool = true
 var skin_effects: bool = true
 var music_sync_effects: bool = true
 var game_mode: String = "classic"
+var character_id: String = Characters.DEFAULT
+var active_profile: String = Profiles.PROGRESS
 var ability_keys: Dictionary = AbilityCatalog.default_bindings()
 var auto_abilities: Dictionary = {}
 var error_message: String = ""
@@ -32,6 +36,8 @@ func load_preferences(path: String = DEFAULT_PATH) -> bool:
 	skin_effects = true
 	music_sync_effects = true
 	game_mode = "classic"
+	character_id = Characters.DEFAULT
+	active_profile = Profiles.PROGRESS
 	ability_keys = AbilityCatalog.default_bindings()
 	AbilityCatalog.install_bindings(ability_keys)
 	error_message = ""
@@ -78,6 +84,10 @@ func load_preferences(path: String = DEFAULT_PATH) -> bool:
 	var valid_mode: bool = valid_game_mode(mode_value)
 	if valid_mode:
 		game_mode = mode_value
+	var character_value: Variant = _config.get_value("game", "character_id", Characters.DEFAULT)
+	if Characters.valid(character_value): character_id = character_value
+	var profile_value: Variant = _config.get_value("game", "profile", Profiles.PROGRESS)
+	if profile_value in Profiles.IDS: active_profile = profile_value
 	var loaded_keys: Dictionary = AbilityCatalog.default_bindings()
 	var valid_keys: bool = true
 	for id in AbilityCatalog.BINDABLE_IDS:
@@ -144,6 +154,28 @@ func save_game_mode(new_mode: String) -> bool:
 	# Leave every appearance/future setting intact when only changing the mode.
 	_config.set_value("game", "mode", game_mode)
 	return _write_config()
+
+
+func save_character(id: String) -> bool:
+	if not Characters.valid(id): return false
+	character_id = id
+	if not _may_save:
+		error_message = "Die Einstellungsdatei konnte nicht geladen werden. Die Auswahl gilt nur für diese Sitzung."
+		return false
+	_config.set_value("game", "character_id", id)
+	return _write_config()
+
+
+func save_active_profile(id: String) -> bool:
+	if id not in Profiles.IDS or not _may_save:
+		error_message = "Die Profilwahl konnte nicht gespeichert werden."
+		return false
+	_config.set_value("game", "profile", id)
+	if not _write_config():
+		_config.set_value("game", "profile", active_profile)
+		return false
+	active_profile = id
+	return true
 
 
 func save_music_sync_effects(enabled: bool) -> bool:

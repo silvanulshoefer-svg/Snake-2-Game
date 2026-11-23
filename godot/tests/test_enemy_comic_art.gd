@@ -269,6 +269,7 @@ func test_main_sandbox_routes_every_comic_enemy_sprite() -> void:
 	app.import_legacy_scores = false
 	app.automatic_ticks = false
 	_tree.root.add_child(app)
+	app.activate("profile:unlocked")
 	await _tree.process_frame
 	await _tree.process_frame
 	app.set_process(false)

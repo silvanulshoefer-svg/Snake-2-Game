@@ -11,6 +11,7 @@ const SCHEMA := """CREATE TABLE IF NOT EXISTS highscores (
 )"""
 const RUN_SCHEMA := "CREATE TABLE IF NOT EXISTS roguelike_runs (run_id TEXT PRIMARY KEY, statistics TEXT NOT NULL)"
 const ACHIEVEMENT_SCHEMA := "CREATE TABLE IF NOT EXISTS achievement_profile (id INTEGER PRIMARY KEY CHECK(id = 1), data TEXT NOT NULL)"
+const PROFILE_SCHEMA := "CREATE TABLE IF NOT EXISTS profile_settings (id INTEGER PRIMARY KEY CHECK(id = 1), character_id TEXT NOT NULL, generation INTEGER NOT NULL DEFAULT 0)"
 
 var error_message: String = ""
 var _database: Object = null
@@ -157,6 +158,35 @@ func save_achievement_profile(profile: Dictionary) -> bool:
 	return _ensure_open() and _query(ACHIEVEMENT_SCHEMA) and _query(
 		"INSERT INTO achievement_profile (id, data) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data",
 		[JSON.stringify(profile)])
+
+
+func profile_settings(previous_character: String = "classic") -> Dictionary:
+	error_message = ""
+	if not _ensure_open() or not _query(PROFILE_SCHEMA) or not _query(
+			"INSERT INTO profile_settings (id, character_id) VALUES (1, ?) ON CONFLICT(id) DO NOTHING", [previous_character]):
+		return {}
+	if not _query("SELECT character_id, generation FROM profile_settings WHERE id = 1"): return {}
+	var rows: Array = _database.get("query_result")
+	return rows[0].duplicate() if not rows.is_empty() else {}
+
+
+func save_profile_character(id: String) -> bool:
+	error_message = ""
+	return _ensure_open() and _query("UPDATE profile_settings SET character_id = ? WHERE id = 1", [id])
+
+
+func reset_profile() -> bool:
+	error_message = ""
+	if not _ensure_open() or not _query("BEGIN IMMEDIATE"): return false
+	if (_query(RUN_SCHEMA) and _query(ACHIEVEMENT_SCHEMA) and _query("DELETE FROM roguelike_runs")
+			and _query("DELETE FROM achievement_profile") and _query("DELETE FROM highscores")
+			and _query("UPDATE profile_settings SET character_id = 'classic', generation = generation + 1 WHERE id = 1")
+			and _query("COMMIT")):
+		return true
+	var detail := error_message
+	_query("ROLLBACK")
+	error_message = detail
+	return false
 
 
 func close() -> void:

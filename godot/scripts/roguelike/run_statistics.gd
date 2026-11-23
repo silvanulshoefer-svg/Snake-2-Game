@@ -21,9 +21,9 @@ static func _nonnegative(value: Variant) -> float:
 	return maxf(0.0, float(value)) if (value is int or value is float) and is_finite(float(value)) else 0.0
 
 
-func begin(difficulty: String, world: String, saved: Dictionary = {}, legacy: Dictionary = {}) -> void:
+func begin(difficulty: String, world: String, saved: Dictionary = {}, legacy: Dictionary = {}, character_id: String = "classic") -> void:
 	var id := checkpoint_id(legacy) if not legacy.is_empty() else Crypto.new().generate_random_bytes(16).hex_encode()
-	data = {"id": id, "difficulty": difficulty, "world": str(saved.get("world", world)),
+	data = {"id": id, "difficulty": difficulty, "world": str(saved.get("world", world)), "character_id": character_id,
 		"round": maxi(1, int(_nonnegative(saved.get("round", 1)))), "seconds": _nonnegative(saved.get("seconds", 0)),
 		"partial": bool(saved.get("partial", false)) or (saved.is_empty() and not legacy.is_empty()),
 		"abilities": {}, "cause": "", "won": false}

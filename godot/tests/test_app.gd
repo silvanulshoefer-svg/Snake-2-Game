@@ -190,9 +190,6 @@ func _set_name(app, value: String) -> void:
 
 
 func _check_buttons(app, expected: Array) -> void:
-	# ROUND_TEST_TOOLS: remove this allowance with the temporary helper.
-	if app.screen == "main" and preload("res://scripts/dev/round_test_tools.gd").ENABLED:
-		expected = expected + ["test_round_picker"]
 	var canvas: Rect2 = app.menus.get_global_rect()
 	_expect(app.menus.action_buttons.size() == expected.size(),
 		"Unexpected number of action buttons on " + app.screen)
@@ -225,7 +222,7 @@ func test_scene_starts_with_main_menu() -> void:
 	_expect(app.record == 0 and app.entries.is_empty(), "A new fixture must have no scores.")
 	_expect(not app.board_view.visible, "The game board must be hidden on the main menu.")
 	_expect(app.menus.action_buttons["play"].has_focus(), "Play must initially receive focus.")
-	_check_buttons(app, ["play", "scores", "settings", "sandbox:open", "modes", "quit"])
+	_check_buttons(app, ["play", "scores", "skins", "achievements", "settings", "modes", "characters", "profiles", "quit"])
 	await _dispose(app)
 
 
@@ -267,7 +264,7 @@ func test_native_mouse_menu_navigation() -> void:
 
 func test_all_screens_have_visible_in_bounds_buttons() -> void:
 	var app = await _new_app()
-	_check_buttons(app, ["play", "scores", "settings", "sandbox:open", "modes", "quit"])
+	_check_buttons(app, ["play", "scores", "skins", "achievements", "settings", "modes", "characters", "profiles", "quit"])
 	app.activate("settings")
 	await _settle()
 	_check_buttons(app, _settings_actions())

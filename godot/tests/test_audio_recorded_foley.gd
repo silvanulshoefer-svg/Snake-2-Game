@@ -1,4 +1,6 @@
 extends RefCounted
+
+const RoundFixture = preload("res://tests/round_fixture.gd")
 const Main = preload("res://scenes/main.tscn")
 var _tree: SceneTree
 var _passed: int = 0
@@ -20,12 +22,13 @@ func run(tree: SceneTree) -> Dictionary:
 	app.audio_preferences_path = stem+".audio.cfg"
 	app.run_checkpoint_path = stem+".run.json"
 	_tree.root.add_child(app)
+	app.activate("profile:unlocked")
 	await _tree.process_frame
 	await _tree.process_frame
 	app.set_process(false)
 	app.power_up_manager._definitions.clear()
 	app.power_up_manager.register_definition(load("res://resources/powerups/fate_dice.tres"))
-	app.activate("test_round:1")
+	RoundFixture.start(app, 1)
 	app.round_manager.advance_time(100)
 	app._finish_timed_round()
 	check(app.screen=="shop","actual Main enters a real shop")

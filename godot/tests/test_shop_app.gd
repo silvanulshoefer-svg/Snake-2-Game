@@ -1,4 +1,6 @@
 extends RefCounted
+
+const RoundFixture = preload("res://tests/round_fixture.gd")
 ## Real Main integration with synthetic input and disposable SQLite/configs.
 ## Product fixtures exist only inside these tests and have no gameplay effects.
 
@@ -99,6 +101,7 @@ func _new_app():
 	app.automatic_ticks = false
 	app.death_duration = 0.05
 	_tree.root.add_child(app)
+	app.activate("profile:unlocked")
 	await _settle()
 	_expect(app.database_error.is_empty(), "Only an isolated temporary SQLite store must open.")
 	# Keep the original empty/custom-registry infrastructure fixtures explicit.
@@ -118,7 +121,7 @@ func _dispose(app) -> void:
 
 
 func _start(app, number: int = 1) -> void:
-	app.activate("test_round:%d" % number)
+	RoundFixture.start(app, number)
 
 
 func _deadline(app) -> void:

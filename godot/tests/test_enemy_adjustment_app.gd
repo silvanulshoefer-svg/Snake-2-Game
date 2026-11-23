@@ -1,4 +1,6 @@
 extends RefCounted
+
+const RoundFixture = preload("res://tests/round_fixture.gd")
 ## Fake-apple regressions through the real controller, existing wallet and shop.
 ## Temporary resources/configs belong only to this suite; no gameplay effects.
 
@@ -69,9 +71,10 @@ func _new_app(balance: int = 3):
 	app.import_legacy_scores = false
 	app.automatic_ticks = false
 	_tree.root.add_child(app)
+	app.activate("profile:unlocked")
 	await _settle()
 	_expect(app.database_error.is_empty(), "Only an isolated temporary SQLite store opens.")
-	app.activate("test_round:16")
+	RoundFixture.start(app, 16)
 	var actor = app.enemy_director.enemy
 	actor.cell = Vector2i(2, 2)
 	actor.next_cell = actor.cell

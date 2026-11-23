@@ -126,10 +126,11 @@ func run() -> void:
 	app._start_round()
 	check(not app.run_statistics.active and app.lifetime_statistics().runs == 2, "classic excluded")
 	app._main_menu()
+	app.activate("profile:unlocked")
 	app.activate("sandbox:open")
 	app._start_sandbox_round(1)
 	app._credit_real_apple(5)
-	check(app.sandbox.active and not app.run_statistics.active and app.lifetime_statistics().runs == 2, "sandbox excluded")
+	check(app.sandbox.active and not app.run_statistics.active and app.lifetime_statistics().runs == 0, "sandbox excluded")
 	app.queue_free()
 	await process_frame
 	print("RUN_STATISTICS_TEST ", failures)

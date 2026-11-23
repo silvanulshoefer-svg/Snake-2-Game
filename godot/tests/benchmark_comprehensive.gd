@@ -63,6 +63,7 @@ func _scenario(name: String) -> void:
 	app.preferences_path=fixture+".cfg"
 	app.display_preferences_path=fixture+".display.cfg"
 	viewport.add_child(app)
+	app.activate("profile:unlocked")
 	await settle()
 	app.set_process(false)
 	if profile_draw: app.enemy_view.set_script(load("res://tests/enemy_draw_probe.gd"))
