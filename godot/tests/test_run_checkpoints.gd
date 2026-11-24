@@ -133,16 +133,24 @@ func run(scene_tree: SceneTree) -> Dictionary:
 	check(not FileAccess.file_exists(path) and not FileAccess.file_exists(path+".bak"), "actual death removes checkpoint and backup")
 	value._main_menu(); check(value._checkpoint_preview.is_empty(), "death has no continuation")
 	# A normal victory clears the same checkpoint before the finale animation.
-	value.run_checkpoint.save(saved); value._main_menu(); value.activate("continue_run")
+	var victory_run: Dictionary = saved.duplicate(true)
+	victory_run.statistics.id += "_victory"
+	value.run_checkpoint.save(victory_run); value._main_menu(); value.activate("continue_run")
 	value._shop_unlock_at_usec = 0; value.menus.update_shop_context(value.context()); value._leave_shop(); await tree.create_timer(0.25).timeout; await settle()
 	value.round_manager.start_test_round(20); value._start_roguelike_round(); value._begin_boss_fight()
 	value.round_manager.advance_time(100); value._finish_timed_round()
 	check(not FileAccess.file_exists(path) and value.round_manager.state == value.round_manager.State.VICTORY, "round20 victory clears before final animation")
-	value.run_checkpoint.save(saved); value._main_menu(); value.selected_mode = "roguelike"; value._refresh_ui()
-	value.activate("play"); value.menus.get_node("ConfirmNewRun").confirmed.emit(); await settle()
+	var replaceable_run: Dictionary = saved.duplicate(true)
+	replaceable_run.statistics.id += "_replace"
+	value.run_checkpoint.save(replaceable_run); value._main_menu(); value.selected_mode = "roguelike"; value._refresh_ui()
+	value.activate("play")
+	var confirmation = value.menus.get_node_or_null("ConfirmNewRun")
+	check(confirmation != null, "confirmation for a separate unfinished run")
+	if confirmation != null: confirmation.confirmed.emit()
+	await settle()
 	check(value.screen == "playing" and value.round_manager.round_number == 1 and not FileAccess.file_exists(path), "confirmed new run replaces old checkpoint")
 	for difficulty in ["easy","normal","hard","extreme"]:
-		var variant: Dictionary = saved.duplicate(true); variant.difficulty = difficulty
+		var variant: Dictionary = saved.duplicate(true); variant.difficulty = difficulty; variant.statistics.id += "_" + difficulty
 		value._main_menu(); value.run_checkpoint.save(variant); value.activate("continue_run")
 		check(value.screen == "shop" and value.difficulty == difficulty, "all difficulties restore " + difficulty)
 	# Corruption/version/schema failures cannot mutate an existing run.

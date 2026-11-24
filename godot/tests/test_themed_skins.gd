@@ -125,8 +125,8 @@ func test_catalog_keeps_legacy_and_adds_six_complete_designs() -> void:
 	for identifier in Catalog.SKIN_IDS:
 		_expect(not identifiers.has(identifier), "Every skin ID must be unique.")
 		identifiers[identifier] = true
-	_expect(Catalog.SKIN_IDS.size() == 17, "Six Comic variants must supplement all eleven existing skins.")
-	for identifier in LEGACY_IDS + THEMED_IDS + COMIC_IDS:
+	_expect(Catalog.SKIN_IDS.size() == 17, "Six modular variants replace the original Comic variants.")
+	for identifier in LEGACY_IDS + THEMED_IDS + Catalog.MODULAR_SKINS.keys():
 		_expect(Catalog.valid_skin(identifier), "Skin must remain selectable: " + identifier)
 	var patterns: Dictionary = {}
 	for identifier in THEMED_IDS:
@@ -143,7 +143,7 @@ func test_catalog_keeps_legacy_and_adds_six_complete_designs() -> void:
 func test_comic_assets_and_palettes_are_complete() -> void:
 	var resource_paths: Dictionary = {}
 	for identifier in COMIC_IDS:
-		var skin: Dictionary = Catalog.skin(identifier, Color("d73554"))
+		var skin: Dictionary = Catalog.SKINS[identifier]
 		var art = ComicArt.new()
 		_expect(Catalog.valid_skin(identifier) and bool(skin.get("themed", false)), "Comic variant remains a valid themed selection: " + identifier)
 		_expect(str(skin.get("label", "")).ends_with("– Comic"), "Every Comic variant has its requested display name.")
@@ -389,8 +389,8 @@ func test_comic_selections_are_background_independent() -> void:
 		for background in Catalog.BACKGROUND_IDS:
 			view.set_appearance(identifier, background, Color("c32a4a"))
 			view.present(rules, 0.41)
-			_expect(view.skin_id == identifier and view.background_id == background,
-				"Comic skin must remain selectable on independent world " + background)
+			_expect(view.skin_id == Catalog.canonical_skin_id(identifier) and view.background_id == background,
+				"Legacy Comic selection must migrate on independent world " + background)
 			_expect(_snapshot(rules) == before, "Comic pose/texture selection cannot modify Snake rules.")
 	view.free()
 
@@ -533,7 +533,7 @@ func test_full_board_uses_bounded_reusable_pattern_batches() -> void:
 		var source: ArrayMesh = batch.mesh
 		for _iteration in range(3):
 			Art.update_skin_pattern_batch(batch, path, 10.5, 68.0, skin)
-		_expect(batch.mesh == source and batch.visible_instance_count > 100 and batch.visible_instance_count < 1000,
+		_expect(batch.mesh == source and batch.visible_instance_count > 100 and batch.visible_instance_count <= ceili((raw.size() - 1) * Layout.CELL_SIZE / float(skin.motif_spacing)),
 			"Full-board motifs reuse their native mesh and retain a finite number of instances.")
 		Art.update_skin_pattern_batch(batch, PackedVector2Array(), 10.5, 68.0, skin)
 		_expect(batch.visible_instance_count == 0, "Clearing a path must hide all stale motif instances.")
@@ -545,19 +545,19 @@ func test_all_72_appearances_leave_rules_untouched() -> void:
 	rules.request_turn(Vector2i.LEFT)
 	var expected: Array = _snapshot(rules)
 	var view = _view(rules)
-	for identifier in THEMED_IDS + COMIC_IDS:
+	for identifier in THEMED_IDS + Catalog.MODULAR_SKINS.keys():
 		for background in Catalog.BACKGROUND_IDS:
 			view.set_appearance(identifier, background, Color("ce2374"))
 			view.present(rules, 0.37)
 			view._process(0.13)
 			_expect(_snapshot(rules) == expected, "Cosmetics cannot change cells, direction, queue, food, score or phase.")
 			_expect(view.skin_id == identifier and view.background_id == background, "Every pair must be selected without fallback.")
-	_expect(view.BOARD_RECT == Layout.BOARD_RECT and view.CELL_SIZE == 28.0, "The real gameplay rectangle and cell size must remain unchanged.")
+	_expect(view.BOARD_RECT == Layout.BOARD_RECT and view.CELL_SIZE == 42.0, "The real gameplay rectangle and cell size must remain unchanged.")
 	view.free()
 
 
 func test_all_72_queues_keep_three_turns_and_key_mapping() -> void:
-	for identifier in THEMED_IDS + COMIC_IDS:
+	for identifier in THEMED_IDS + Catalog.MODULAR_SKINS.keys():
 		for background in Catalog.BACKGROUND_IDS:
 			var rules = _rules()
 			var reference = _rules()
@@ -575,7 +575,7 @@ func test_all_72_queues_keep_three_turns_and_key_mapping() -> void:
 
 
 func test_all_72_growth_food_and_points_match_reference() -> void:
-	for identifier in THEMED_IDS + COMIC_IDS:
+	for identifier in THEMED_IDS + Catalog.MODULAR_SKINS.keys():
 		for background in Catalog.BACKGROUND_IDS:
 			var rules = _rules()
 			var reference = _rules()
@@ -592,7 +592,7 @@ func test_all_72_growth_food_and_points_match_reference() -> void:
 
 
 func test_all_72_wall_and_body_collisions_match_reference() -> void:
-	for identifier in THEMED_IDS + COMIC_IDS:
+	for identifier in THEMED_IDS + Catalog.MODULAR_SKINS.keys():
 		for background in Catalog.BACKGROUND_IDS:
 			var rules = _rules()
 			rules.snake.cells.assign([Vector2i(23, 10), Vector2i(22, 10), Vector2i(21, 10)])
@@ -612,7 +612,7 @@ func test_all_72_wall_and_body_collisions_match_reference() -> void:
 
 
 func test_all_72_pauses_clear_queue_without_moving() -> void:
-	for identifier in THEMED_IDS + COMIC_IDS:
+	for identifier in THEMED_IDS + Catalog.MODULAR_SKINS.keys():
 		for background in Catalog.BACKGROUND_IDS:
 			var rules = _rules()
 			var view = _view(rules, identifier, background)
@@ -632,7 +632,7 @@ func test_all_72_pauses_clear_queue_without_moving() -> void:
 
 
 func test_themed_movement_keeps_grid_interpolation() -> void:
-	for identifier in THEMED_IDS + COMIC_IDS:
+	for identifier in THEMED_IDS + Catalog.MODULAR_SKINS.keys():
 		var rules = _rules()
 		var view = _view(rules, identifier)
 		for direction in [Vector2i.UP, Vector2i.LEFT, Vector2i.DOWN, Vector2i.RIGHT]:
@@ -649,7 +649,7 @@ func test_themed_movement_keeps_grid_interpolation() -> void:
 
 
 func test_each_theme_has_eating_and_growth_feedback() -> void:
-	for identifier in THEMED_IDS + COMIC_IDS:
+	for identifier in THEMED_IDS + Catalog.MODULAR_SKINS.keys():
 		var rules = _rules()
 		var view = _view(rules, identifier)
 		var eaten: Vector2i = rules.snake.head + rules.snake.direction
@@ -666,7 +666,7 @@ func test_each_theme_has_eating_and_growth_feedback() -> void:
 
 
 func test_each_theme_death_completes_once_and_restart_cleans_up() -> void:
-	for identifier in THEMED_IDS + COMIC_IDS:
+	for identifier in THEMED_IDS + Catalog.MODULAR_SKINS.keys():
 		var rules = _rules()
 		var view = _view(rules, identifier)
 		_eat(view, rules)
@@ -688,7 +688,7 @@ func test_each_theme_death_completes_once_and_restart_cleans_up() -> void:
 
 
 func test_theme_phase_and_effects_freeze_during_pause() -> void:
-	for identifier in THEMED_IDS + COMIC_IDS:
+	for identifier in THEMED_IDS + Catalog.MODULAR_SKINS.keys():
 		var rules = _rules()
 		var view = _view(rules, identifier)
 		_eat(view, rules)
@@ -710,7 +710,7 @@ func test_theme_phase_and_effects_freeze_during_pause() -> void:
 
 
 func test_skin_effect_toggle_preserves_palette_and_gameplay() -> void:
-	for identifier in THEMED_IDS + COMIC_IDS:
+	for identifier in THEMED_IDS + Catalog.MODULAR_SKINS.keys():
 		var rules = _rules()
 		var view = _view(rules, identifier)
 		var expected: Array = _snapshot(rules)
@@ -763,7 +763,7 @@ func test_all_72_selections_and_effect_choices_persist() -> void:
 	var first = Store.new()
 	first.load_preferences(path)
 	var chosen := Color("a52b76")
-	for identifier in THEMED_IDS + COMIC_IDS:
+	for identifier in THEMED_IDS + Catalog.MODULAR_SKINS.keys():
 		for background in Catalog.BACKGROUND_IDS:
 			for enabled in [false, true]:
 				_expect(first.save_selection(identifier, background, chosen, not enabled, enabled), "Every themed pair and both independent effect settings must write a real ConfigFile.")

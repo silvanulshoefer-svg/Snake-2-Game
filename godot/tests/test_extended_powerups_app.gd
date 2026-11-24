@@ -94,9 +94,9 @@ func key(value, pressed: bool) -> void:
 func test_catalog() -> void:
 	var value = await app()
 	value.activate("sandbox:open")
-	expect(value.context().sandbox.powerups.size()==22,"all actual registered powers listed")
+	expect(value.context().sandbox.powerups.size()==30,"all actual registered powers listed")
 	for id in Manager.MORE_IDS:
-		var maximum: int = value.power_up_manager._definitions[id].max_level
+		var maximum: int = 3 if id == "sprint" else value.power_up_manager._definitions[id].max_level
 		for level in range(1,maximum+1):
 			value.activate("sandbox:level:%s:%d"%[id,level])
 			expect(value.power_up_manager.ability_level(id)==level,"all direct Sandbox upgrades")

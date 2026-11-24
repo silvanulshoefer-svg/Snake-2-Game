@@ -1046,10 +1046,11 @@ func test_skin_gallery_all_cards_mouse_and_keyboard() -> void:
 	await _click(app, "skins")
 	_expect(app.screen == "skins", "Main must open the dedicated gallery.")
 	var actions: Array = ["main", "skins:gallery", "skins:worlds", "skins:color"]
-	for identifier in Catalog.SKIN_IDS:
+	var gallery_ids := Catalog.SKIN_IDS
+	for identifier in gallery_ids:
 		actions.append("skin:" + identifier)
 	_check_buttons(app, actions)
-	for identifier in Catalog.SKIN_IDS:
+	for identifier in gallery_ids:
 		await _click(app, "skin:" + identifier)
 		_expect(app.skin_id == identifier and app.screen == "skins", "Every gallery card must select immediately without leaving the gallery.")
 		_expect(app.menus.action_buttons["skin:" + identifier].has_focus(), "A selected card must keep keyboard focus after rebuilding.")
@@ -1062,11 +1063,11 @@ func test_skin_gallery_all_cards_mouse_and_keyboard() -> void:
 	_expect(app.skin_id == "jungle", "Space must select the focused themed card.")
 	app.menus.action_buttons["skin:retro"].grab_focus()
 	await _key(app, KEY_DOWN)
-	_expect(app.menus.action_buttons["skin:jungle_comic"].has_focus(), "Down must follow the fourth gallery column into the second themed row.")
+	_expect(app.menus.action_buttons["skin:jungle_modular"].has_focus(), "Down must follow the fourth gallery column into the second themed row.")
 	await _key(app, KEY_DOWN)
-	_expect(app.menus.action_buttons["skin:retro_comic"].has_focus(), "Down must reach the third row without skipping comic variants.")
+	_expect(app.menus.action_buttons["skin:retro_modular"].has_focus(), "Down must reach the third row without skipping comic variants.")
 	await _key(app, KEY_UP)
-	_expect(app.menus.action_buttons["skin:jungle_comic"].has_focus(), "Up must return through the same four-column skin grid.")
+	_expect(app.menus.action_buttons["skin:jungle_modular"].has_focus(), "Up must return through the same four-column skin grid.")
 	await _dispose(app)
 
 

@@ -684,6 +684,9 @@ func next_effect_boundary() -> float:
 			if property in actor and actor.phase == "active": boundary = _deadline(boundary, float(actor.get(property)), factor)
 		for effect: Dictionary in actor.get("effects") if "effects" in actor else []:
 			boundary = _deadline(boundary, float(effect.get("remaining", 0.0)), factor if effect.get("phase", "") == "warning" else independent)
+		# Decoys can outlive the Illusionist and still need a scheduled expiry.
+		for fake: Dictionary in actor.get("fake_apples") if "fake_apples" in actor else []:
+			boundary = _deadline(boundary, float(fake.get("remaining", 0.0)), independent)
 		for shot: Dictionary in actor.get("projectiles") if "projectiles" in actor else []:
 			boundary = _deadline(boundary, float(shot.get("remaining", 0.0)), independent)
 		for unit: Dictionary in _children(actor):

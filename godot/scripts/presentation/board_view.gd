@@ -8,7 +8,7 @@ signal audio_effect_requested(kind: String)
 const Catalog = preload("res://scripts/data/appearance_catalog.gd")
 const Background = preload("res://scripts/presentation/board_background.gd")
 const Art = preload("res://scripts/presentation/snake_art.gd")
-const ComicArt = preload("res://scripts/presentation/snake_comic_art.gd")
+const ModularArt = preload("res://scripts/presentation/modular_snake_art.gd")
 const AbilityArt = preload("res://scripts/presentation/ability_art.gd")
 const AppleArt = preload("res://scripts/presentation/collectible_apple_art.gd")
 const BurrowArt = preload("res://scripts/presentation/burrow_art.gd")
@@ -77,7 +77,7 @@ var _backdrop: Node2D
 var _ribbon_mesh: ArrayMesh
 var _pattern_batch: MultiMesh
 var _pattern_mesh: ArrayMesh
-var _comic_art = ComicArt.new()
+var _modular_art: RefCounted
 var _environment_weights: Dictionary = {}
 var _ability_state: Dictionary = {}
 var _extended_flame_mesh: ArrayMesh
@@ -112,12 +112,11 @@ func _init() -> void:
 
 func set_appearance(selected_skin: String, selected_background: String,
 		selected_color: Color = Color("47ca91")) -> void:
-	skin_id = selected_skin if selected_skin in Catalog.SKIN_IDS else "classic"
+	skin_id = Catalog.canonical_skin_id(selected_skin) if Catalog.valid_skin(selected_skin) else "classic"
 	background_id = selected_background if selected_background in Catalog.BACKGROUND_IDS else "classic"
 	snake_color = Color(selected_color, 1.0)
 	skin = Catalog.skin(skin_id, snake_color)
-	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if not str(skin.get("comic_source", "")).is_empty() else CanvasItem.TEXTURE_FILTER_PARENT_NODE
-	_comic_art.configure(skin_id)
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if skin.has("modular_source") else CanvasItem.TEXTURE_FILTER_PARENT_NODE
 	_refresh_pattern_mesh()
 	_backdrop.set_design(background_id)
 	if not _environment_weights.is_empty():
@@ -128,7 +127,7 @@ func set_appearance(selected_skin: String, selected_background: String,
 func _refresh_pattern_mesh() -> void:
 	if _pattern_batch == null or skin.is_empty():
 		return
-	if not str(skin.get("comic_source", "")).is_empty():
+	if skin.has("modular_source"):
 		_pattern_batch.visible_instance_count = 0
 		queue_redraw()
 		return
@@ -594,17 +593,13 @@ func _draw_snake() -> void:
 	_burrow_profile.clear()
 	if BurrowArt.has_depth(_burrow_state):
 		_burrow_depths = BurrowArt.segment_depths(_burrow_state, positions.size(), _alpha)
-	var comic_source: String = str(skin.get("comic_source", ""))
-	if not comic_source.is_empty():
-		var comic_death: float = _death_progress if _dying else 0.0
-		var comic_flash: float = maxf(0.0, 1.0 - comic_death / 0.23) if _dying else 0.0
-		var comic_shake := Vector2(sin(comic_death * 90.0), cos(comic_death * 81.0)) * comic_flash * 2.5
-		var comic_tint: Color = Color.WHITE.lerp(Color("ffb0b7"), comic_flash)
-		var comic_rhythm: Vector2 = rhythm_accent()
-		var comic_phase: float = _skin_phase + comic_rhythm.x * 0.18 + comic_rhythm.y * 0.36
-		_comic_art.draw(self, positions, _cells, head_angle(), CELL_SIZE, comic_phase,
-			animate_effects and skin_effects_enabled, comic_rhythm, comic_tint,
-			_burrow_depths, comic_shake)
+	if skin.has("modular_source"):
+		if _modular_art == null: _modular_art = ModularArt.new()
+		var chunks: Array[PackedVector2Array] = [visual_path()]
+		if _has_portal_history(): chunks = portal_paths()
+		var flash: float = maxf(0.0, 1.0 - _death_progress / 0.23) if _dying else 0.0
+		_modular_art.draw_pose(self, chunks, skin, CELL_SIZE, head_angle(), _burrow_depths,
+			Color.WHITE.lerp(Color("ffb0b7"), flash))
 		return
 	var paths: Array[PackedVector2Array] = []
 	if _has_portal_history(): paths = portal_paths()

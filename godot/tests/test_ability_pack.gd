@@ -64,6 +64,19 @@ func run() -> void:
 	app.enemy_director.actors.append(mine)
 	state.advance(0.01, rules, app.enemy_director)
 	check(app.enemy_director.ability_status.flags(mine).ability_stunned and state.clocks.chain_lightning == 8.0, "chain stuns and starts cooldown")
+	var decoy_director = app.enemy_director.get_script().new()
+	var illusionist = preload("res://scripts/enemies/illusionist_enemy.gd").new(4)
+	illusionist.cell = Vector2i(2, 2)
+	illusionist.phase = "active"
+	illusionist.fake_apples.append({"cell": Vector2i(7, 7), "remaining": 0.1, "duration": 0.1})
+	decoy_director.enemy = illusionist
+	decoy_director.actors.append(illusionist)
+	var impact: Array[Vector2i] = [illusionist.cell]
+	decoy_director.resolve_predator_contact(impact, "bomb_tail")
+	check(illusionist.ability_defeated and is_equal_approx(decoy_director.next_update_boundary(), 0.1),
+		"defeated illusionist schedules surviving decoy expiry without nanosecond ticks")
+	decoy_director.advance_time(0.1, rules)
+	check(decoy_director.enemy == null and illusionist.fake_apples.is_empty(), "decoy expires and its defeated owner is retired")
 	var hunter := Hunter.new(3)
 	hunter.phase = "active"
 	hunter.cell = Vector2i(2, 2)
@@ -117,6 +130,14 @@ func run() -> void:
 	shed.food = Vector2i(30, 16)
 	var shedding := shed.step(true, {"shed": 7})
 	check(shedding.get("shed_cells", []).size() == 7 and shed.snake.head == Vector2i(6,5), "shedding prevents a lethal tail collision")
+	var underground := Rules.new()
+	underground.start_round()
+	underground.snake.cells.assign(body)
+	underground.snake.direction = Vector2i.RIGHT
+	underground.food = Vector2i(30, 16)
+	var buried_hit := underground.step(true, {"shed": 7, "underground": true})
+	check(not buried_hit.has("shed_cells") and underground.phase == Rules.Phase.GAME_OVER,
+		"self-collision stays lethal underground even with shedding")
 	var death := Rules.new()
 	death.start_round()
 	death.snake.cells.assign(body)
