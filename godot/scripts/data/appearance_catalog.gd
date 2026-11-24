@@ -5,7 +5,17 @@ extends RefCounted
 const DEFAULT_SNAKE_COLOR := Color("47ca91")
 const LEGACY_SKIN_IDS := ["classic", "arctic", "ember", "floral", "scales"]
 const COMIC_SKIN_IDS := ["cyber_comic", "jungle_comic", "volcano_comic", "underwater_comic", "space_comic", "retro_comic"]
-const THEMED_SKIN_IDS := ["cyber", "jungle", "galaxy", "retro", "lava", "coral"] + COMIC_SKIN_IDS
+const THEMED_SKIN_IDS := ["cyber", "jungle", "galaxy", "retro", "lava", "coral"] + [
+	"cyber_modular", "jungle_modular", "volcano_modular", "underwater_modular", "space_modular", "retro_modular",
+]
+const MODULAR_SKINS := {
+	"cyber_modular": ["cyber_comic", "cyber_neon", "Cyber Neon"],
+	"jungle_modular": ["jungle_comic", "jungle", "Dschungel"],
+	"space_modular": ["space_comic", "space", "Weltraum"],
+	"retro_modular": ["retro_comic", "retro_pixel", "Retro Pixel"],
+	"volcano_modular": ["volcano_comic", "volcano", "Vulkan"],
+	"underwater_modular": ["underwater_comic", "underwater", "Unterwasser"],
+}
 const SKIN_IDS := LEGACY_SKIN_IDS + THEMED_SKIN_IDS
 const BACKGROUND_IDS := ["classic", "garden", "starlight", "paper", "dusk", "lagoon"]
 const COLOR_PRESET_IDS := ["mint", "red", "blue", "gold", "violet", "white"]
@@ -177,7 +187,11 @@ const BACKGROUNDS := {
 
 
 static func valid_skin(identifier: String) -> bool:
-	return SKINS.has(identifier)
+	return canonical_skin_id(identifier) in SKIN_IDS
+
+
+static func canonical_skin_id(identifier: String) -> String:
+	return identifier.trim_suffix("_comic") + "_modular" if identifier in COMIC_SKIN_IDS else identifier
 
 
 static func valid_background(identifier: String) -> bool:
@@ -185,6 +199,14 @@ static func valid_background(identifier: String) -> bool:
 
 
 static func skin(identifier: String, base_color: Color = DEFAULT_SNAKE_COLOR) -> Dictionary:
+	var selected := canonical_skin_id(identifier)
+	if MODULAR_SKINS.has(selected):
+		var spec: Array = MODULAR_SKINS[selected]
+		var modular: Dictionary = SKINS[spec[0]].duplicate()
+		modular.erase("comic_source")
+		modular["modular_source"] = spec[1]
+		modular["label"] = spec[2] + " – Modular"
+		return modular
 	var result: Dictionary = SKINS.get(identifier, SKINS["classic"]).duplicate()
 	var opaque_color := Color(base_color, 1.0)
 	if not bool(result.get("themed", false)):

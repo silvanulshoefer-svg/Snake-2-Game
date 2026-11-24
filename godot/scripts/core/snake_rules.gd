@@ -178,7 +178,7 @@ func step(allow_turn: bool = true, abilities: Dictionary = {}) -> Dictionary:
 			return {"rewind_started": true, "portal_used": false}
 		snake.direction = impact_direction
 	var shed: int = int(abilities.get("shed", 0))
-	if self_collision and not protected_self and shed > 0 and snake.cells.size() > shed:
+	if self_collision and not underground and not protected_self and shed > 0 and snake.cells.size() > shed:
 		var remaining: int = snake.cells.size() - shed
 		var hit: int = snake.cells.find(next)
 		if hit >= remaining - (0 if growing else 1):

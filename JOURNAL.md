@@ -2128,3 +2128,42 @@ Der Nutzer hat den aktuellen Stand mit «commit push and merge» zur Veröffentl
 ### 2026-11-23 – Freigabe für acht Fähigkeiten und Grafikpaket
 
 - Der Nutzer hat den aktuellen Stand mit «commit push and merge» freigegeben. Die Prüfnachweise stehen bei RUN-POWER-08.
+
+### 2026-11-24 – Modulare Skins nach dem Vorbild des Maschinenwurms / SKIN-MOD-01
+
+- **Zuständigkeit und KI-Einsatz** – Nicht zugeordnet. Codex überarbeitete und prüfte die Darstellung auf Wunsch des Nutzers.
+- **Beobachtung und Änderung** – Die weit auseinanderstehenden Platten und der gezeichnete Kern liessen den Körper wie eine Perlenkette wirken. In `godot/scripts/presentation/modular_snake_art.gd` liegen die vorhandenen PNG-Panzerplatten jetzt im halben Rasterabstand über den zwischengelagerten PNG-Gelenken. Kopf und Schwanz sind optisch stärker betont.
+- **Prüfungen und Grenzen** – Godot 4.7.2 nativ mit `--path .\godot --quit-after 700 --script ../.artifacts/test-modular-skins.gd` ergab Exit 0. Geprüft sind die sechs Textursätze, Auswahl, Speicherung, klassische Kurve, Sprint-Richtungswechsel und Sandbox. Eine Kurvenaufnahme wurde visuell geprüft. Keine Gesamtsuite und keine menschliche Sichtabnahme. Kein Issue oder Commit.
+
+### 2026-11-24 – Spielstart wiederhergestellt / STARTUP-RECOVERY-03
+
+- **Zuständigkeit und KI-Einsatz** – Nicht zugeordnet. Codex stellte fehlende Dateien wieder her und prüfte den lokalen Start.
+- **Befund und Lösung** – `main.tscn` verwies auf den korrekten Pfad, aber `game_controller.gd` fehlte. Die nummerierte Kopie mit der modularen Skinauswahl wurde am erwarteten Pfad wiederhergestellt. Zwei fehlende Testskripte wurden ebenfalls aus ihren Kopien wiederhergestellt. 48 nummerierte Skript- und UID-Kopien wurden unter `.artifacts/startup-conflicts-a44036e1-df4e-473a-976a-7ca51c3588db` gesichert.
+- **Prüfungen** – Godot-Import mit `--headless --editor --path .\godot --import`. Nativer Lauf mit `--path .\godot --quit-after 700 --script ../.artifacts/startup-layout-check.gd` ergab `STARTUP_LAYOUT_CHECK []`. Geprüft wurden Menüzentrierung, ausgeblendetes Spielfeld im Menü, Mausklick auf Spielen und automatische Bewegung bei zwei Fenstergrössen. Keine Gesamtsuite.
+- **Offen** – Die Herkunft der wiederkehrenden nummerierten Kopien und der bereits vorgemerkten Git-Löschungen ist unbestätigt. Der Git-Index wurde nicht verändert. Kein Commit oder Issue.
+
+### 2026-11-24 – Gezielter Stabilitätsaudit / BUG-AUDIT-01
+
+- **Zuständigkeit und KI-Einsatz** – Nicht zugeordnet. Codex untersuchte die Fehler, änderte die betroffenen Regeln und korrigierte Testfixtures.
+- **Fehler und Lösungen** – In `snake_rules.gd` konnte Häutung beim Graben eine tödliche Selbstkollision abfangen. Sie greift jetzt nur an der Oberfläche. In `enemy_director.gd` fehlte die Ablaufzeit überlebender Fake-Äpfel in der Zeitplanung. Bei besiegtem Illusionisten führte das zu Nanosekunden-Schritten. Der Director berücksichtigt jetzt den nächsten Ablaufzeitpunkt.
+- **Testfixtures** – Regressionen in `test_ability_pack.gd`. Alte Annahmen zu Rastergrösse, Musterdichte, Sprint IV, Sandbox-Katalog und Automatikschaltern in den zugehörigen Tests berichtigt. Für unabhängige Checkpoint-Szenarien eigene Run-IDs verwendet, damit der Schutz gegen doppelte Statistiken sie nicht als bereits abgeschlossen verwirft.
+- **Prüfungen** – `test_ability_pack.gd` headless zeigte die beiden neuen Fehlerfälle vor der Korrektur und bestand danach. `run_boss_art_tests.gd` 31 bestanden, Boss- und Gegnermodelle 27/34/45 bestanden, Skin-Suite 29 bestanden. Steuerungsfokus 114 bestanden (erwartete Fehlermeldung des kaputten ConfigFile-Testfixtures), erweiterte Gegner-App-Prüfungen 30 bestanden. `test_profiles.gd` und `test_achievements.gd` ohne fehlgeschlagene Prüfungen. `.artifacts/audit-native.gd` prüfte Hauptmenü, Classic-Spiel, Wandtod und Neustart nativ nach Abwarten der Todesanimation. Die separat nativ aufgerufene Checkpoint-Suite bestand 65 Prüfungen.
+- **Grenzen und offene Punkte** – Keine Gesamtsuite, kein 20-Runden-Durchlauf und keine vollständige Sichtabnahme. Git-Index zeigte weiterhin die bereits bestehenden vorgemerkten Löschungen. Kein Commit oder Issue.
+
+### 2026-11-24 – Comic-Skins durch modulare Varianten ersetzt / SKIN-MOD-02
+
+- **Zuständigkeit und KI-Einsatz** – Nicht zugeordnet. Codex setzte die Änderung auf Wunsch des Nutzers um.
+- **Arbeit und Entscheidungen** – Galerie und aktive Renderer verwenden die sechs modularen Designs. Der Vergleichsreiter entfällt. Alte Comic-IDs werden beim Laden auf dieselbe Weltvariante abgebildet. Die übrigen elf Skins bleiben verfügbar. Die bisherigen Rendererdateien und PNGs dienen weiterhin der separaten Grafiktestszene.
+- **Betroffene Dateien** – AppearanceCatalog, PreferencesStore, GameController, BoardView, AppearancePreview, SnakeMenus und zwei bestehende Skin-Testdateien.
+- **Prüfungen und Grenzen** – Nativer Godot-Test mit `--script ../.artifacts/test-replaced-skins.gd` für Karten, Migration aller sechs IDs, Präferenzspeicherung und Darstellung in Klassik, Roguelike und Sandbox. Headless-Skin-Suite 29 bestanden. Keine Gesamtsuite, keine manuelle Abnahme und kein Commit.
+
+### 2026-11-24 – Godot-Projektpaket für Linux / DIST-LINUX-01
+
+- **Zuständigkeit und KI-Einsatz** – Nicht zugeordnet. Codex packte den aktuellen Arbeitsstand und prüfte ihn.
+- **Lieferung** – `Downloads/Snake-Roguelike-Linux-Godot.zip` mit Linux-x86-64-SQLite, Startanleitung und den benötigten Godot-Projektdateien. Archiv auf Abwesenheit von Git-Daten, Importcache und lokalen Datenbanken geprüft.
+- **Prüfungen** – ZIP in einen separaten Ordner entpackt, Godot 4.7.2 mit `--headless --editor --import` verwendet. Ein beim parallelen Teststart noch nicht verfügbarer Grafikcache war nach abgeschlossenem Import vorhanden. Nativer Windows-Menütest an zwei Fenstergrössen mit `startup-layout-check.gd` danach fehlerfrei, inklusive Spielstart und laufender Schlange.
+- **Offen** – Kein Linux-Lauf auf dieser Maschine. Das Paket verwendet die beim Empfänger installierte Engine. Keine Git-Veröffentlichung und kein Issue.
+
+### 2026-11-24 – Freigabe für modulare Skins und Stabilitätskorrekturen
+
+- Der Nutzer hat den aktuellen Stand mit «commit push and merge» freigegeben. Die technischen Prüfungen stehen bei BUG-AUDIT-01, SKIN-MOD-02 und DIST-LINUX-01. Fehlende Originalpfade wurden aus dem verifizierten Projektarchiv oder lokal gesicherten Kopien rekonstruiert. Die nummerierten Kopien liegen unter `.artifacts`. Der leere Git-Index wurde aus HEAD wieder aufgebaut.

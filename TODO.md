@@ -2822,3 +2822,43 @@ Die folgenden früheren Einträge bleiben zur Nachvollziehbarkeit erhalten. Ein 
 - **Status:** Abgeschlossen
 - **Abschlusskriterien und Prüfungen:** Nativer Fähigkeitentest für Laden, alle Shopstufen, Effekte, Fortsetzung und Sandbox bestanden. 116 bestehende Logikprüfungen für Regeln, Preise, Shop und Sandbox bestanden. Kein vollständiger Spieldurchlauf.
 - **GitHub Issue:** Keiner bekannt.
+
+### SKIN-MOD-01 – Körperaufbau der modularen Skins
+
+- **Beschreibung und Priorität** – Die sechs modularen Skins optisch an den Maschinenwurm angleichen. Normal.
+- **Zuständigkeit** – Nicht zugeordnet. Ausführung durch Codex.
+- **Status** – Abgeschlossen für die technische Umsetzung. Sichtabnahme durch das Team offen.
+- **Abschlusskriterien und Prüfung** – Eng überlappende PNG-Panzerplatten mit Gelenken, gemeinsame Darstellung in Vorschau und Spiel. Gezielter nativer Test für Auswahl, Speicherung, Kurve, Sprint und Sandbox mit Exit 0. Kurvenaufnahme geprüft. Keine Gesamtsuite.
+- **GitHub Issue** – Keines bekannt.
+
+### STARTUP-RECOVERY-03 – Fehlenden Controller wiederherstellen
+
+- **Beschreibung und Priorität** – Fehlenden Einstiegspunkt und fehlerhaftes Hauptmenü reparieren. Kritisch.
+- **Zuständigkeit** – Nicht zugeordnet. Ausführung durch Codex.
+- **Status** – Abgeschlossen für den lokalen Start. Ursache der wiederkehrenden nummerierten Dateikopien offen.
+- **Abschlusskriterien und Prüfung** – Godot-Import sowie nativer Menütest mit Klick und laufender Schlange bei 1280 × 720 und 1024 × 768 erfolgreich. Keine Gesamtsuite.
+- **GitHub Issue** – Keines bekannt.
+
+### BUG-AUDIT-01 – Gezielter Stabilitätsaudit
+
+- **Beschreibung und Priorität** – Reproduzierbare Spielfehler priorisieren und die Korrekturen mit vorhandenen Tests absichern. Hoch.
+- **Zuständigkeit** – Nicht zugeordnet. Ausführung durch Codex.
+- **Status** – Abgeschlossen für die zwei reproduzierten Spielfehler. Vollständige manuelle Abnahme offen.
+- **Abschlusskriterien und Prüfung** – Selbstkollision unter der Erde bleibt mit Häutung tödlich. Fake-Äpfel laufen nach dem Besiegen des Illusionisten regulär ab. Beide Regressionen anhand roter und anschliessend grüner Fähigkeitentests geprüft. Native Start-, Todes-, Neustart- und Checkpoint-Prüfungen erfolgreich.
+- **GitHub Issue** – Keines bekannt.
+
+### SKIN-MOD-02 – Modulare Varianten als einzige Comic-Auswahl
+
+- **Beschreibung und Priorität** – Die sechs Comic-Karten in der Galerie durch die modularen Skins ersetzen. Normal.
+- **Zuständigkeit** – Nicht zugeordnet. Ausführung durch Codex.
+- **Status** – Abgeschlossen. Menschliche Sichtabnahme offen.
+- **Abschlusskriterien und Prüfung** – 17 auswählbare Skins, kein Vergleichsreiter, Migration der sechs alten IDs. Nativer Test erfolgreich, 29 Skin-Prüfungen bestanden.
+- **GitHub Issue** – Keines bekannt.
+
+### DIST-LINUX-01 – Teilbares Godot-Projekt für Linux
+
+- **Beschreibung und Priorität** – Aktuellen Spielstand als importierbares ZIP für Linux x86-64 bereitstellen. Normal.
+- **Zuständigkeit** – Nicht zugeordnet. Ausführung durch Codex.
+- **Status** – Abgeschlossen für das Projektpaket. Lauf auf dem Linux-Rechner offen.
+- **Abschlusskriterien und Tests** – ZIP mit Linux-SQLite, ohne lokale Spielstände. Entpacken, Godot-Import, Hauptmenü und Spielstart mit Bewegung unter Windows geprüft.
+- **GitHub Issue** – Keines bekannt.

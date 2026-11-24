@@ -26,7 +26,7 @@ const AnimatedButton = preload("res://scripts/ui/arcade_button.gd")
 const Catalog = preload("res://scripts/data/appearance_catalog.gd")
 const Preview = preload("res://scripts/ui/appearance_preview.gd")
 const SnakeArt = preload("res://scripts/presentation/snake_art.gd")
-const SnakeComicArt = preload("res://scripts/presentation/snake_comic_art.gd")
+const ModularArt = preload("res://scripts/presentation/modular_snake_art.gd")
 const AppleIcon = preload("res://scripts/ui/apple_counter_icon.gd")
 const ShopView = preload("res://scripts/ui/power_up_shop_view.gd")
 const AbilityStatus = preload("res://scripts/ui/ability_status_view.gd")
@@ -74,7 +74,7 @@ var _color_swatches: Dictionary = {}
 var _updating_color: bool = false
 var _color_pending: bool = false
 var _hero_mesh: ArrayMesh
-var _comic_hero = SnakeComicArt.new()
+var _modular_hero: RefCounted
 var _round_hud_labels: Dictionary = {}
 var _boss_progress: ProgressBar
 var _boss_survival_caption: Label
@@ -1776,7 +1776,7 @@ func _look_card(action: String, title: String, active: bool, skin: String, world
 
 
 func _color_controls(offset_y: float) -> void:
-	var themed: bool = str(_data.get("skin_id", "classic")) in Catalog.THEMED_SKIN_IDS
+	var themed: bool = str(_data.get("skin_id", "classic")) not in Catalog.LEGACY_SKIN_IDS
 	_label(_content, "KLASSISCHE FARBE" if themed else "SCHLANGENFARBE", Rect2(34, 204 + offset_y, 330, 20), 11, MUTED, true)
 	_color_label = _label(_content, "", Rect2(364, 204 + offset_y, 338, 20), 13, MINT, false, HORIZONTAL_ALIGNMENT_RIGHT)
 	var swatches := HBoxContainer.new()
@@ -1851,7 +1851,7 @@ func set_preview_color(color: Color) -> void:
 		for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
 			color_picker.add_theme_color_override(state, NAVY if opaque.get_luminance() > 0.42 else Color.WHITE)
 	if _color_label != null and is_instance_valid(_color_label):
-		_color_label.text = ("Klassisch: #" if str(_data.get("skin_id", "classic")) in Catalog.THEMED_SKIN_IDS
+		_color_label.text = ("Klassisch: #" if str(_data.get("skin_id", "classic")) not in Catalog.LEGACY_SKIN_IDS
 			else "Aktuell: #") + opaque.to_html(false).to_upper()
 	if _custom_color_text != null and is_instance_valid(_custom_color_text):
 		_custom_color_text.add_theme_color_override("font_color", NAVY if opaque.get_luminance() > 0.42 else Color.WHITE)
@@ -2098,9 +2098,10 @@ func _draw_hero_snake() -> void:
 	var skin: Dictionary = Catalog.skin(skin_id, _current_snake_color())
 	var effects: bool = bool(_data.get("skin_effects", true))
 	var path: PackedVector2Array = SnakeArt.skin_path(points, skin, 18.0)
-	if not str(skin.get("comic_source", "")).is_empty():
-		if _comic_hero.configure(skin_id):
-			_comic_hero.draw_preview(self, path, 7.5, _time, effects)
+	if skin.has("modular_source"):
+		if _modular_hero == null: _modular_hero = ModularArt.new()
+		var chunks: Array[PackedVector2Array] = [points]
+		_modular_hero.draw_pose(self, chunks, skin, 34.0, 0.0)
 	else:
 		_hero_mesh = SnakeArt.build_skin_ribbon(path, 15.0, 85.0, skin, 1.0, [], effects, _time)
 		draw_mesh(_hero_mesh, null)

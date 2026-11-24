@@ -1013,7 +1013,7 @@ func activate(action: String) -> void:
 func _select_appearance(next_skin: String, next_background: String) -> void:
 	if not AppearanceCatalog.valid_skin(next_skin) or not AppearanceCatalog.valid_background(next_background):
 		return
-	skin_id = next_skin
+	skin_id = AppearanceCatalog.canonical_skin_id(next_skin)
 	background_id = next_background
 	# Preview changes immediately, even if persistence is temporarily unavailable.
 	board_view.set_appearance(skin_id, background_id, snake_color)

@@ -85,7 +85,7 @@ func test_ability_keybind_screen_and_capture() -> void:
 	_expect(app.menus.action_buttons.has("ability_keys"), "Settings expose ability key bindings.")
 	app.activate("ability_keys")
 	_expect(app.screen == "ability_keys" and app.menus.action_buttons.has("bind_reset"), "Key bindings use a dedicated native settings screen.")
-	_expect(app.menus.action_buttons.size() == 10, "All eight active abilities and two controls are displayed.")
+	_expect(app.menus.action_buttons.size() == AbilityCatalog.BINDABLE_IDS.size() + AbilityCatalog.AUTO_IDS.size() + 2, "Bindings, automation toggles and navigation are displayed.")
 	app.activate("bind_select:frost_wave")
 	var event := InputEventKey.new()
 	event.keycode = KEY_F

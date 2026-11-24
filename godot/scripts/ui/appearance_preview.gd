@@ -3,7 +3,7 @@ extends Control
 
 const Catalog = preload("res://scripts/data/appearance_catalog.gd")
 const SnakeArt = preload("res://scripts/presentation/snake_art.gd")
-const ComicArtScript = preload("res://scripts/presentation/snake_comic_art.gd")
+const ModularArt = preload("res://scripts/presentation/modular_snake_art.gd")
 const World = preload("res://scripts/presentation/world_environment.gd")
 const Background = preload("res://scripts/presentation/board_background.gd")
 const Layout = preload("res://scripts/presentation/board_layout.gd")
@@ -20,7 +20,7 @@ var show_snake: bool = true
 var skin_effects_enabled: bool = true
 var _ribbon_mesh: ArrayMesh
 var _surface: Control
-var _comic_art = ComicArtScript.new()
+var _modular_art: RefCounted
 
 
 func _ready() -> void:
@@ -38,7 +38,7 @@ func _draw() -> void:
 
 
 func _draw_preview(canvas: CanvasItem) -> void:
-	canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if background_id == "paper" or skin_id in ["retro", "retro_comic"] else CanvasItem.TEXTURE_FILTER_LINEAR
+	canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if background_id == "paper" or skin_id in ["retro", "retro_modular"] else CanvasItem.TEXTURE_FILTER_LINEAR
 	var bounds := Rect2(Vector2.ZERO, size)
 	_draw_preview_background(canvas, bounds)
 	if not show_snake: return
@@ -80,9 +80,10 @@ func _draw_preview_snake(canvas: CanvasItem, field: Rect2) -> void:
 	var width: float = minf(11.0, minf(field.size.y * 0.12, field.size.x * 0.052))
 	var skin: Dictionary = Catalog.skin(skin_id, snake_color)
 	var path: PackedVector2Array = SnakeArt.skin_path(points, skin, 5.0)
-	if not str(skin.get("comic_source", "")).is_empty():
-		_comic_art.configure(skin_id)
-		_comic_art.draw_preview(canvas, path, width, 0.0, skin_effects_enabled)
+	if skin.has("modular_source"):
+		if _modular_art == null: _modular_art = ModularArt.new()
+		var chunks: Array[PackedVector2Array] = [points]
+		_modular_art.draw_pose(canvas, chunks, skin, width * 2.7, 0.0)
 	else:
 		# Canvas draw commands retain the RID, not the local RefCounted resource.
 		_ribbon_mesh = SnakeArt.build_skin_ribbon(path, width, field.size.x * 0.3, skin,

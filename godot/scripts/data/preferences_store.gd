@@ -58,7 +58,7 @@ func load_preferences(path: String = DEFAULT_PATH) -> bool:
 	var valid_skin: bool = skin_value is String and Catalog.valid_skin(skin_value)
 	var valid_background: bool = background_value is String and Catalog.valid_background(background_value)
 	if valid_skin:
-		skin_id = skin_value
+		skin_id = Catalog.canonical_skin_id(skin_value)
 	if valid_background:
 		background_id = background_value
 	# Old files contain only IDs. Derive their previous base colour in memory,
@@ -126,7 +126,7 @@ func save_selection(new_skin_id: String, new_background_id: String, new_color: V
 		error_message = "Skin-Effekte müssen ein- oder ausgeschaltet sein."
 		return false
 	# A failed disk write must not prevent the selected appearance during this session.
-	skin_id = new_skin_id
+	skin_id = Catalog.canonical_skin_id(new_skin_id)
 	background_id = new_background_id
 	snake_color = Color(selected_color, 1.0)
 	background_animations = selected_animations

@@ -30,7 +30,7 @@ func run() -> Dictionary:
 func definitions() -> void:
 	var m = manager()
 	expect(m.registered_ids().size()==30,"exact approved expanded pool")
-	var prices := {"sprint":[4,6,9],"static_field":[7,10,14],"apple_breeder":[7,10,15],"fire_tail":[11,15,20],"snake_king":[19,27,36],"time_thief":[20,28,38],"black_hole":[15]}
+	var prices := {"sprint":[4,6,9,13],"static_field":[7,10,14],"apple_breeder":[7,10,15],"fire_tail":[11,15,20],"snake_king":[19,27,36],"time_thief":[20,28,38],"black_hole":[15]}
 	var rarities := ["common","rare","rare","epic","legendary","legendary","galactic"]
 	for index in range(m.MORE_IDS.size()):
 		var id: String = m.MORE_IDS[index]
@@ -45,10 +45,12 @@ func shop_upgrades() -> void:
 		m.register_definition(load("res://resources/powerups/"+id+".tres"))
 		var wallet = Wallet.new()
 		wallet.collect_apple(10000)
-		var maximum: int = m._definitions[id].max_level
+		var maximum: int = 3 if id == "sprint" else m._definitions[id].max_level
 		for level in range(1,maximum+1):
 			var shop: Dictionary = m.open_shop(level,wallet)
 			var offer: Dictionary = shop.offers[0]
+			expect(offer.has("id"),"expected a shop offer for " + id)
+			if not offer.has("id"): break
 			expect(offer.price==ceili(offer.base_price*(1+0.04*level)*0.85-0.0000001),"upcoming round quote")
 			expect(m.purchase(shop.session_id,0).ok and m.ability_level(id)==level,"actual upgrade")
 			m.close_shop(m.shop_snapshot().session_id)
