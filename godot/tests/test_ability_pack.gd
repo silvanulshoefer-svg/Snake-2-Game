@@ -122,27 +122,34 @@ func run() -> void:
 		and rules.snake.direction == before_direction and rules.snake.cells.size() == before_size, "wormhole moves only the head")
 	rules.step(true, {"wormhole": app._wormhole_exit})
 	check(rules.snake.head == Vector2i(9, 8), "no immediate return")
-	var shed := Rules.new()
-	shed.start_round()
-	var body: Array[Vector2i] = [Vector2i(5,5),Vector2i(5,6),Vector2i(4,6),Vector2i(4,5),Vector2i(4,4),Vector2i(5,4),Vector2i(6,4),Vector2i(6,5),Vector2i(6,6)]
-	shed.snake.cells.assign(body)
-	shed.snake.direction = Vector2i.RIGHT
-	shed.food = Vector2i(30, 16)
-	var shedding := shed.step(true, {"shed": 7})
-	check(shedding.get("shed_cells", []).size() == 7 and shed.snake.head == Vector2i(6,5), "shedding prevents a lethal tail collision")
-	var underground := Rules.new()
-	underground.start_round()
-	underground.snake.cells.assign(body)
-	underground.snake.direction = Vector2i.RIGHT
-	underground.food = Vector2i(30, 16)
-	var buried_hit := underground.step(true, {"shed": 7, "underground": true})
-	check(not buried_hit.has("shed_cells") and underground.phase == Rules.Phase.GAME_OVER,
-		"self-collision stays lethal underground even with shedding")
+	var body: Array[Vector2i] = [Vector2i(5,5), Vector2i(5,6), Vector2i(6,6),
+		Vector2i(6,5), Vector2i(6,4), Vector2i(5,4), Vector2i(4,4), Vector2i(4,5), Vector2i(4,6), Vector2i(3,6), Vector2i(3,5)]
+	rules.snake.cells.assign(body)
+	rules.snake.direction = Vector2i.RIGHT
+	rules.food = Vector2i(30, 16)
+	app.power_up_manager._owned["shield"] = {"level": 2, "charges": 1}
+	app.power_up_manager._owned["phoenix"] = {"level": 1, "charges": 1}
+	var shedding := rules.step(true, {"try_shedding": app._try_shedding})
+	check(shedding.get("protected_self_blocked", false) and rules.snake.cells.size() == 4
+		and rules.snake.head == body[0] and state.shedding_grace == 1.5, "shedding saves a collision even when the hit is above the discarded tail")
+	app._fail_from_enemy()
+	check(rules.snake.cells.size() == 4 and app.power_up_manager._owned.shield.charges == 1
+		and app.power_up_manager._owned.phoenix.charges == 1, "protected contact spends no rescue resources")
+	state.advance(1.5, rules, app.enemy_director)
+	rules.snake.cells.assign(body)
+	app._fail_from_enemy()
+	check(state.shedding_grace == 1.5 and rules.snake.cells.size() == 4
+		and app.power_up_manager._owned.shield.charges == 1, "enemy contact sheds again after grace expires")
+	state.advance(1.5, rules, app.enemy_director)
+	app._fail_from_enemy()
+	check(state.shedding_grace == 0.0 and app.power_up_manager._owned.shield.charges == 0
+		and app.power_up_manager._owned.phoenix.charges == 1, "short snake falls back to shield only")
 	var death := Rules.new()
 	death.start_round()
 	death.snake.cells.assign(body)
-	death.snake.direction = Vector2i.LEFT
-	check(not death.step(true, {"shed": 7, "lethal_self": true}).has("shed_cells") and death.phase == Rules.Phase.GAME_OVER, "unstoppable remains lethal")
+	death.snake.direction = Vector2i.RIGHT
+	death.step(true, {"try_shedding": app._try_shedding, "lethal_self": true})
+	check(death.phase == Rules.Phase.GAME_OVER, "unstoppable self-contact retains priority")
 
 	# Render each of the eleven effect PNGs using the actual BoardView.
 	state.effects.clear()
