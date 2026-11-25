@@ -36,7 +36,7 @@ func run() -> void:
 		check(not ids.has(record.id), "duplicate ID")
 		ids[record.id] = true
 		if record.secret: check(record.name == "???" and record.description == "???" and record.goal == 0, "secret stays hidden")
-	check(ids.size() == 41, "41 definitions")
+	check(ids.size() == 42, "42 definitions")
 	check(app.menus.action_buttons.has("achievements"), "main shortcut")
 	app.menus.action_buttons["achievements"].pressed.emit()
 	await process_frame
@@ -47,6 +47,7 @@ func run() -> void:
 	await create_timer(0.25).timeout
 	await capture("achievements-menu.png")
 	app.activate("main")
+	app.risk_events.rng.seed = 1
 	app._start_roguelike_run()
 	check(achievements.is_unlocked("first_run"), "normal start unlocks")
 	var first_id: String = achievements._run_id
@@ -73,6 +74,7 @@ func run() -> void:
 	app._credit_real_apple(5)
 	check(achievements.progress.gold == 10, "same checkpoint replay does not add gold twice")
 	app._main_menu()
+	app.risk_events.rng.seed = 1
 	app._start_roguelike_run()
 	app._credit_real_apple(1)
 	check(achievements.progress.apples == 11, "lifetime count across different runs")
@@ -123,8 +125,10 @@ func run() -> void:
 	await process_frame
 	await instance()
 	check(app.achievements.is_unlocked("was_that_intentional") and app.achievements.progress.gold == 10, "profile persists")
-	check(app.achievements.entries()[35].name == "War das Absicht?", "unlocked secret reveals title")
+	check(app.achievements.entries().any(func(entry: Dictionary) -> bool:
+		return entry.id == "was_that_intentional" and entry.name == "War das Absicht?"), "unlocked secret reveals title")
 	app.difficulty = "extreme"
+	app.risk_events.rng.seed = 1
 	app._start_roguelike_run()
 	app.round_manager.start_test_round(20)
 	app._start_roguelike_round()

@@ -24,6 +24,7 @@ var golden_chance: float = 0.0
 var apple_growth: int = 1
 var apple_promotion: Callable
 var projectile_intercept: Callable
+var food_filter: Callable
 var last_apple_duplicate: bool = false
 var segment_underground: Array[bool] = []
 var _pending_growth: int = 0
@@ -265,6 +266,7 @@ func _spawn_food() -> void:
 
 func place_food(candidates: Array[Vector2i], new_apple: bool = false) -> void:
 	if food_in_flight: return
+	if food_filter.is_valid(): candidates = candidates.filter(food_filter)
 	if not extra_food.is_empty():
 		var unique: Array[Vector2i] = []
 		var occupied: Dictionary = {}
@@ -342,6 +344,7 @@ func spawn_extra(occupied: Array[Vector2i], duplicate: bool = false) -> Dictiona
 	blocked.append(food)
 	for apple in extra_food: blocked.append(apple.cell)
 	var free: Array[Vector2i] = board.free_cells(blocked)
+	if food_filter.is_valid(): free = free.filter(food_filter)
 	if free.is_empty(): return {}
 	_extra_generation += 1
 	var apple := {"id": _extra_generation, "cell": free[_random.randi_range(0, free.size()-1)], "golden": _random.randf() < golden_chance, "claimed": false}

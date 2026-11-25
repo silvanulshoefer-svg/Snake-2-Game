@@ -4,6 +4,7 @@ extends RefCounted
 const Balance = preload("res://scripts/enemies/enemy_balance.gd")
 const NONE := Vector2i(-1, -1)
 const EPSILON: float = 0.000000001
+var event_turn_delay := 0.0
 var frost_remaining: float = 0.0
 var web_remaining: float = 0.0
 var web_immunity_remaining: float = 0.0
@@ -16,13 +17,16 @@ func _sync(rules) -> void:
 	while _ready_in.size() > size:
 		_ready_in.pop_front()
 	while _ready_in.size() < size:
-		_ready_in.append(Balance.FROST_TURN_DELAY_SECONDS if frost_remaining > 0.0 else 0.0)
+		_ready_in.append(_turn_delay())
+
+func _turn_delay() -> float:
+	return maxf(event_turn_delay, Balance.FROST_TURN_DELAY_SECONDS if frost_remaining > 0.0 else 0.0)
 
 func request_turn(rules, direction: Vector2i) -> bool:
 	_sync(rules)
 	if movement_stopped() or not rules.request_turn(direction):
 		return false
-	_ready_in.append(Balance.FROST_TURN_DELAY_SECONDS if frost_remaining > 0.0 else 0.0)
+	_ready_in.append(_turn_delay())
 	return true
 
 func apply_contacts(rules, contacts: Dictionary) -> void:
@@ -53,7 +57,7 @@ func advance_time(seconds: float, rules) -> void:
 	if frost_remaining <= EPSILON:
 		frost_remaining = 0.0
 	for index in range(_ready_in.size()):
-		_ready_in[index] = maxf(0.0, _ready_in[index] - seconds) if frost_remaining > 0.0 else 0.0
+		_ready_in[index] = maxf(0.0, _ready_in[index] - seconds) if frost_remaining > 0.0 or event_turn_delay > 0.0 else 0.0
 
 func forecast_turn_delays() -> Array[float]:
 	return _ready_in.duplicate()
@@ -109,4 +113,4 @@ func clear_surface_status() -> void:
 	_frost_cell = NONE
 	_web_cell = NONE
 	for index in range(_ready_in.size()):
-		_ready_in[index] = 0.0
+		_ready_in[index] = minf(_ready_in[index], event_turn_delay)

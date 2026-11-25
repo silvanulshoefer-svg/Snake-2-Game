@@ -8,6 +8,9 @@ const RunCheckpoint = preload("res://scripts/data/run_checkpoint_store.gd")
 const RunStatistics = preload("res://scripts/roguelike/run_statistics.gd")
 const Achievements = preload("res://scripts/roguelike/achievements.gd")
 const Characters = preload("res://scripts/roguelike/character_catalog.gd")
+const RiskEvents = preload("res://scripts/roguelike/risk_events.gd")
+var risk_events = RiskEvents.new()
+var _sandbox_event := ""
 const Profiles = preload("res://scripts/data/player_profiles.gd")
 var active_profile: String = Profiles.PROGRESS
 var _profile_generation: int = 0
@@ -281,6 +284,7 @@ func movement_step_seconds() -> float:
 	var interval: float = step_seconds() / EnemyBalance.GRAVITY_SPEED_FACTOR if _uses_round_gameplay() and gravity_active else step_seconds()
 	extended.configure(power_up_manager)
 	if _uses_round_gameplay() and extended.sprinting(): interval /= 1.5
+	interval /= risk_events.speed
 	return interval / sandbox.player_speed if sandbox.active else interval
 
 func _set_gravity_active(active: bool) -> void:
@@ -435,6 +439,15 @@ func context(include_details: bool = true) -> Dictionary:
 		data["audio"] = audio_manager.settings_snapshot()
 		data["audio"]["error"] = audio_manager.last_error
 	data.merge(round_manager.snapshot())
+	if screen == "event_selection":
+		data["event_offers"] = risk_events.offers
+		data["event_round"] = risk_events.planned_round
+	if screen == "shop":
+		data["event_reward_notice"] = risk_events.reward_notice
+	if _uses_round_gameplay():
+		data["event_hud"] = _event_hud()
+	if include_details and screen == "pause" and _uses_round_gameplay():
+		data["paused_abilities"] = power_up_manager.owned_snapshot()
 	if include_details and screen == "profiles":
 		var progress_achievements = achievements
 		if active_profile != Profiles.PROGRESS:
@@ -529,6 +542,8 @@ func _refresh_ui() -> void:
 	_round_hud_signature = ""
 
 func _open_screen(next: String, preserve_motion: bool = false) -> void:
+	if next in ["dying", "main", "shop", "victory", "sandbox_complete", "boss_finish", "final_boss_finish"]:
+		_clear_active_event()
 	if next in ["dying", "shop", "victory", "sandbox_complete", "boss_finish", "final_boss_finish"]:
 		ability_pack.clear_transients()
 	var previous_screen: String = screen
@@ -593,7 +608,12 @@ func _start_roguelike_run() -> void:
 	_statistics_error = ""
 	run_statistics.begin(difficulty, background_id, {}, {}, run_character_id)
 	achievements.begin(run_statistics.data.id, difficulty)
-	_start_roguelike_round()
+	risk_events.prepare(1)
+	if not risk_events.offers.is_empty():
+		_save_first_event_checkpoint()
+		_open_screen("event_selection")
+	else:
+		_start_roguelike_round()
 
 func _start_roguelike_round() -> void:
 	ability_pack.clear_transients()
@@ -623,6 +643,7 @@ func _start_roguelike_round() -> void:
 	saved = false
 	menus.reset_feedback()
 	board_view.reset_visuals(rules)
+	_start_selected_event()
 	_present_power_ups()
 	if _is_boss_round():
 		boss_intro_remaining = _boss_intro_seconds()
@@ -682,6 +703,9 @@ func _main_menu() -> void:
 	_open_screen("main")
 
 func _reset_power_up_run() -> void:
+	_clear_active_event()
+	risk_events.reset()
+	_sandbox_event = ""
 	ability_pack.reset()
 	rules.apple_promotion = Callable()
 	rules.projectile_intercept = Callable()
@@ -742,6 +766,7 @@ func _open_shop() -> void:
 		return
 	# One manager session owns the fixed offers and the existing run wallet.
 	# Clearing presentation before opening removes even harmless boss remnants.
+	risk_events.prepare(round_manager.round_number + 1)
 	power_up_manager.open_shop(round_manager.round_number, round_manager.wallet)
 	_shop_closing = false
 	_shop_exit_session = -1
@@ -802,15 +827,39 @@ func _finish_shop_exit(session_id: int) -> void:
 	# A delayed UI callback must never start a round after Main/restart/reset.
 	if screen != "shop" or not _shop_closing or session_id != _shop_exit_session:
 		return
-	if not power_up_manager.close_shop(session_id):
-		_shop_closing = false
-		return
 	_shop_closing = false
 	_shop_exit_session = -1
-	if round_manager.start_next_round():
-		_start_roguelike_round()
+	risk_events.prepare(round_manager.round_number + 1)
+	if not risk_events.offers.is_empty() and risk_events.choice == -2:
+		risk_events.presented = true
+		_open_screen("event_selection")
+		_save_shop_checkpoint()
+	else:
+		_enter_event_round()
+
+
+func _enter_event_round() -> void:
+	if round_manager.state == RoundManagerScript.State.ROUND_COMPLETE:
+		var shop: Dictionary = power_up_manager.shop_snapshot()
+		if not power_up_manager.close_shop(int(shop.session_id)) or not round_manager.start_next_round(): return
+	risk_events.reward_notice = ""
+	_start_roguelike_round()
 
 func activate(action: String) -> void:
+	if screen == "event_selection":
+		if not action.begins_with("event:"): return
+		var value := action.trim_prefix("event:")
+		if not value.is_valid_int(): return
+		var selected := value.to_int()
+		if selected < -1 or selected >= risk_events.offers.size(): return
+		risk_events.choice = selected
+		var saved_choice: bool = _save_first_event_checkpoint() if round_manager.state == RoundManagerScript.State.RUNNING else _save_shop_checkpoint()
+		if not saved_choice:
+			risk_events.choice = -2
+			_refresh_ui()
+			return
+		_enter_event_round()
+		return
 	if action.begins_with("audio:"):
 		if screen == "audio": _set_audio_option(action)
 		return
@@ -1190,7 +1239,7 @@ func _on_back() -> void:
 		_open_screen("settings")
 	elif screen == "profiles" and not _profile_reset_pending:
 		_main_menu()
-	elif screen in ["modes", "settings", "highscores", "achievements", "characters", "game_over", "round_complete", "shop", "victory"]:
+	elif screen in ["modes", "settings", "highscores", "achievements", "characters", "game_over", "round_complete", "shop", "event_selection", "victory"]:
 		_main_menu()
 
 func _on_focus_exited() -> void:
@@ -1276,6 +1325,7 @@ func _advance_roguelike(seconds: float) -> void:
 	enemy_director.set_time_slow(power_up_manager.ability_active(PowerUpManager.SLOW))
 	enemy_director.set_predator(power_up_manager.ability_active(PowerUpManager.PREDATOR))
 	_resolve_predator_contact()
+	if _check_event_contact(): return
 	if _actual_enemy_contact():
 		if _fail_from_enemy(): return
 	else:
@@ -1299,17 +1349,20 @@ func _advance_roguelike(seconds: float) -> void:
 		if not ability_pack.levels.is_empty(): slice = minf(slice, ability_pack.next_boundary())
 		slice = minf(slice, burrow.next_boundary())
 		slice = minf(slice, movement_history.next_boundary())
+		slice = minf(slice, risk_events.boundary())
 		if slice > 0.0:
 			if run_statistics.active and not sandbox.active: run_statistics.data.seconds += slice
 			var movement_interval_before: float = movement_step_seconds()
 			var was_stopped: bool = control_effects.movement_stopped()
 			var was_rewinding: bool = movement_history.rewinding
 			var timed_emergence: bool = _advance_power_up_time(slice)
+			_advance_risk_event(slice)
 			if not sandbox.active or (not sandbox.timer_paused and not sandbox.timer_disabled): round_manager.advance_time(slice)
 			consumed += slice
 			# At exactly 00:00 the completed round owns the boundary.
 			if _finish_timed_round():
 				return
+			if _check_event_contact(): return
 			if timed_emergence and _check_burrow_emergence(): return
 			if not was_stopped and not was_rewinding:
 				elapsed += slice * movement_step_seconds() / movement_interval_before
@@ -1344,6 +1397,7 @@ func _advance_roguelike(seconds: float) -> void:
 			moved = true
 			var previous: Array[Vector2i] = rules.snake.cells.duplicate()
 			var old_score: int = rules.score
+			var departed_underground: bool = burrow.active or (not rules.segment_underground.is_empty() and rules.segment_underground[0])
 			var step_result: Dictionary = control_effects.step(rules, {
 				"wall_portal": _unstoppable() or power_up_manager.portal_available(),
 				"lethal_self": _unstoppable(),
@@ -1397,6 +1451,7 @@ func _advance_roguelike(seconds: float) -> void:
 					ability_pack.leave_tail(previous[-1])
 				if rules.snake.cells.size() != previous.size(): _report_achievement_length()
 				if rules.snake.head != previous[0]:
+					risk_events.departed(previous[0], rules, departed_underground)
 					extended.leave_cell(previous[0], power_up_manager)
 					if power_up_manager.ability_level("fire_tail") > 0: _sfx("fire_tail")
 			if rules.score == old_score + 1:
@@ -1422,6 +1477,7 @@ func _advance_roguelike(seconds: float) -> void:
 					board_view.present(rules, 1.0)
 					board_view.start_death(death_duration)
 					return
+			if _check_event_contact(): return
 			if emerged and _check_burrow_emergence(): return
 			_resolve_predator_contact()
 			if _actual_enemy_contact():
@@ -1442,6 +1498,7 @@ func _advance_roguelike(seconds: float) -> void:
 	if not sandbox.active or (not sandbox.timer_paused and not sandbox.timer_disabled): round_manager.advance_time(maxf(0.0, seconds - consumed))
 	if _finish_timed_round(): return
 	if timed_emergence and _check_burrow_emergence(): return
+	if _check_event_contact(): return
 	if not movement_history.rewinding and _actual_enemy_contact():
 		if _fail_from_enemy(): return
 	_advance_ghost(remainder)
@@ -1551,7 +1608,7 @@ func _pose_is_safe(pose: Dictionary, force_surface: bool = false, hazards: Dicti
 		if not rules.board.contains(cell) or seen.has(cell): return false
 		seen[cell] = true
 		if force_surface or index >= pose.get("depths", []).size() or not bool(pose.depths[index]):
-			if hazards.has(cell): return false
+			if hazards.has(cell) or risk_events.lava.has(cell) or (index == 0 and risk_events.holes.has(cell)): return false
 			surface.append(cell)
 	return not enemy_director.hits_snake(surface)
 
@@ -1653,7 +1710,7 @@ func _revival_direction(pose: Dictionary, danger: Dictionary) -> Vector2i:
 		var occupied: Array = pose.cells.duplicate()
 		var growing: bool = rules.pending_growth_count() > 0 or (next == rules.food and not rules.food_in_flight)
 		if not growing: occupied.pop_back()
-		if rules.board.contains(next) and next not in occupied and not danger.has(next): return heading
+		if rules.board.contains(next) and next not in occupied and not danger.has(next) and not risk_events.lava.has(next) and not risk_events.holes.has(next): return heading
 	return Vector2i.ZERO
 
 
@@ -1690,9 +1747,21 @@ func _find_revival_pose() -> Dictionary:
 
 
 func _try_phoenix() -> bool:
-	if not power_up_manager.phoenix_available(): return false
+	var temporary: bool = risk_events.phoenix_until >= round_manager.round_number and risk_events.phoenix_until > 0
+	if not temporary and not power_up_manager.phoenix_available(): return false
 	var pose: Dictionary = _find_revival_pose()
-	if pose.is_empty() or not power_up_manager.consume_phoenix(): return false
+	if pose.is_empty(): return false
+	if temporary:
+		var checkpoint: Dictionary = run_checkpoint.load_checkpoint() if _checkpoint_enabled_run and run_checkpoint != null else {}
+		if checkpoint.get("risk_events") is Dictionary:
+			checkpoint.risk_events.phoenix = 0
+			if not run_checkpoint.save(checkpoint):
+				_checkpoint_error = run_checkpoint.error_message
+				temporary = false
+		if temporary:
+			risk_events.phoenix_until = 0
+			power_up_manager.event_phoenix_grace = 0.15
+	if not temporary and not power_up_manager.consume_phoenix(): return false
 	_record_ability("phoenix", true)
 	_run_event(&"hit_received", {"protection": "phoenix"})
 	rules.phase = RulesScript.Phase.RUNNING
@@ -1832,7 +1901,7 @@ func _apply_enemy_pickups() -> void:
 func _ensure_enemy_safe_food() -> void:
 	if rules.phase == RulesScript.Phase.WON or rules.food_in_flight:
 		return
-	if rules.food == Vector2i(-1, -1) or enemy_director.is_cell_reserved(rules.food):
+	if rules.food == Vector2i(-1, -1) or not _event_food_allowed(rules.food) or enemy_director.is_cell_reserved(rules.food):
 		_relocate_enemy_food()
 	elif _uses_round_gameplay() and round_manager.round_number == HydraBalance.ROUND_NUMBER:
 		for actor in enemy_director.actors:
@@ -1871,8 +1940,8 @@ func _relocate_enemy_food(new_apple: bool = false) -> void:
 	# the next active tick. Enemy occupancy never grants a false full-board win.
 	rules.place_food(free, new_apple or rules.food == Vector2i(-1, -1))
 
-func _fail_from_enemy(ignore_shield: bool = false) -> bool:
-	if _unstoppable():
+func _fail_from_enemy(ignore_shield: bool = false, event_hazard: String = "") -> bool:
+	if _unstoppable() and event_hazard.is_empty():
 		_resolve_predator_contact()
 		return false
 	if screen != "playing" or not _uses_round_gameplay():
@@ -1904,7 +1973,7 @@ func _fail_from_enemy(ignore_shield: bool = false) -> bool:
 	power_up_manager.clear_galactic_on_death()
 	_present_power_ups()
 	round_manager.fail_run()
-	var cause: String = enemy_director.collision_source(rules.enemy_contact_cells())
+	var cause: String = enemy_director.collision_source(rules.enemy_contact_cells()) if event_hazard.is_empty() else event_hazard
 	_finish_run_statistics(false, cause)
 	power_up_manager.on_round_ended(round_manager.round_number)
 	_open_screen("dying")
@@ -1965,6 +2034,7 @@ func _finish_timed_round() -> bool:
 		return true
 	if _is_boss_round():
 		_run_event(&"boss_defeated", {"id": "chaos_hydra" if _is_hydra_round() else "machine_worm"})
+	_complete_risk_event()
 	_run_event(&"round_completed", {"round": round_manager.round_number})
 	if round_manager.state == RoundManagerScript.State.VICTORY: _finish_run_statistics(true)
 	var finished_boss: Dictionary = {}
@@ -1993,11 +2063,13 @@ func _update_round_hud() -> void:
 		return
 	var data: Dictionary = round_manager.snapshot()
 	data["abilities"] = _ability_snapshot(true)
+	data["event_hud"] = _event_hud()
 	if _is_boss_round():
 		data.merge(_boss_hud_context())
 		menus.update_round_hud(data)
 		return
 	var signature: String = "%s/%s/%s/%s" % [data["round_number"], data["time_text"], data["round_apples"], data["balance"]]
+	signature += str(data.event_hud)
 	var abilities: Dictionary = data.get("abilities", {})
 	if signature != _round_hud_signature or abilities != _round_hud_abilities:
 		_round_hud_signature = signature
@@ -2123,6 +2195,10 @@ func _handle_sandbox_action(action: String) -> void:
 			if command == "select" and is_instance_valid(menus.sandbox_view): menus.sandbox_view.tabs.current_tab = 0
 		return
 	if screen not in ["sandbox_menu", "sandbox_death", "sandbox_complete"]: return
+	if command == "event" and parts.size() == 3 and RiskEvents.EVENTS.has(parts[2]):
+		_sandbox_event = parts[2]
+		_start_sandbox_round(1)
+		return
 	match command:
 		"exit":
 			_main_menu()
@@ -2131,6 +2207,7 @@ func _handle_sandbox_action(action: String) -> void:
 			_resume_sandbox()
 			return
 		"round":
+			_sandbox_event = ""
 			if parts.size() == 3 and parts[2].is_valid_int(): _start_sandbox_round(int(parts[2]))
 			return
 		"restart":
@@ -2408,6 +2485,11 @@ func _valid_checkpoint(data: Dictionary) -> bool:
 	if not data.get("difficulty") in ["easy", "normal", "hard", "extreme"]: return false
 	var character: Variant = data.get("character_id", Characters.DEFAULT)
 	if not Characters.valid(character): return false
+	if not data.get("first_event", false) is bool or not RunCheckpoint.integer(data.get("next_round"), 1, 20): return false
+	if data.has("risk_events") and not RiskEvents.valid_checkpoint(data.risk_events, int(data.next_round)): return false
+	if data.get("first_event", false) == true:
+		return (data.get("next_round") == 1 and data.has("risk_events") and data.risk_events.offers.size() == 2
+			and data.get("statistics") is Dictionary and RunCheckpoint.rng_text(data.get("rules_random")))
 	var base_length := _character_base_length(character)
 	for key in ["balance", "total_apples", "round_apples", "score", "king_apples"]:
 		if not RunCheckpoint.integer(data.get(key),0,1000000000): return false
@@ -2443,11 +2525,11 @@ func _refresh_checkpoint() -> void:
 		_checkpoint_error = "Gespeicherter Run ist ungültig oder nicht kompatibel."
 
 
-func _save_shop_checkpoint() -> void:
-	if run_checkpoint == null or not _checkpoint_enabled_run or mode != "roguelike" or sandbox.active or screen != "shop" or round_manager.state != RoundManagerScript.State.ROUND_COMPLETE: return
+func _save_shop_checkpoint() -> bool:
+	if run_checkpoint == null or not _checkpoint_enabled_run or mode != "roguelike" or sandbox.active or screen not in ["shop", "event_selection"] or round_manager.state != RoundManagerScript.State.ROUND_COMPLETE: return false
 	extended.configure(power_up_manager)
 	var shop: Dictionary = power_up_manager.checkpoint_state()
-	if shop.is_empty(): return
+	if shop.is_empty(): return false
 	var data: Dictionary = {"difficulty": difficulty, "next_round": round_manager.round_number+1,
 		"balance": round_manager.wallet.balance, "total_apples": round_manager.wallet.total_collected,
 		"round_apples": round_manager.round_apples, "score": rules.score,
@@ -2457,6 +2539,7 @@ func _save_shop_checkpoint() -> void:
 		"rules_random": str(rules._random.state), "extended_random": str(extended._random.state)}
 	data["statistics"] = run_statistics.data.duplicate(true)
 	data["ability_pack"] = ability_pack.checkpoint()
+	data["risk_events"] = risk_events.checkpoint()
 	data["character_id"] = run_character_id
 	data["profile_generation"] = _profile_generation
 	data["profile_id"] = active_profile
@@ -2464,11 +2547,13 @@ func _save_shop_checkpoint() -> void:
 	achievements.flush()
 	if not _valid_checkpoint(data):
 		_checkpoint_error = "Runzustand konnte nicht sicher gespeichert werden."
-		return
+		return false
 	if run_checkpoint.save(data):
 		_checkpoint_preview = data.duplicate(true)
 		_checkpoint_error = ""
-	else: _checkpoint_error = run_checkpoint.error_message
+		return true
+	_checkpoint_error = run_checkpoint.error_message
+	return false
 
 
 func _continue_saved_run() -> void:
@@ -2480,6 +2565,10 @@ func _continue_saved_run() -> void:
 	var data: Dictionary = _checkpoint_preview.duplicate(true)
 	_reset_power_up_run()
 	mode = "roguelike"; difficulty = data.difficulty
+	if data.get("risk_events") is Dictionary: risk_events.restore(data.risk_events)
+	if data.get("first_event", false):
+		_restore_first_event(data)
+		return
 	round_manager.reset()
 	round_manager.round_number = int(data.next_round)-1
 	round_manager.completed_rounds = round_manager.round_number
@@ -2511,6 +2600,10 @@ func _continue_saved_run() -> void:
 	_checkpoint_enabled_run = true
 	board_view.reset_visuals(rules)
 	_open_screen("shop")
+	if risk_events.choice >= -1:
+		_enter_event_round()
+	elif risk_events.presented and not risk_events.offers.is_empty():
+		_open_screen("event_selection")
 
 
 func _run_event(event: StringName, details: Dictionary = {}) -> void:
@@ -2566,7 +2659,10 @@ func _try_shedding() -> bool:
 
 
 func _wormhole_exit(entry: Vector2i, heading: Vector2i) -> Vector2i:
-	return ability_pack.exit_for(entry, heading, rules, enemy_director)
+	var exit: Vector2i = ability_pack.exit_for(entry, heading, rules, enemy_director)
+	if risk_events.lava.has(exit) or risk_events.holes.has(exit) or risk_events.lava.has(exit + heading) or risk_events.holes.has(exit + heading):
+		return entry
+	return exit
 
 
 func _schedule_achievement_save() -> void:
@@ -2635,3 +2731,128 @@ func _end_checkpoint() -> void:
 	_checkpoint_enabled_run = false
 	if not run_checkpoint.clear(): _checkpoint_error = run_checkpoint.error_message
 	_checkpoint_preview.clear()
+
+func _start_selected_event() -> void:
+	_clear_active_event()
+	var id := _sandbox_event if sandbox.active else ""
+	var reward := -1
+	if not sandbox.active and risk_events.planned_round == round_manager.round_number and risk_events.choice >= 0:
+		var selected: Dictionary = risk_events.offers[risk_events.choice]
+		id = selected.id
+		reward = int(selected.reward)
+	if _is_boss_round(): return
+	if id.is_empty(): return
+	risk_events.start(id, reward, rules, movement_step_seconds())
+	control_effects.event_turn_delay = 0.15 if id == "ice" else 0.0
+	if id in ["lava", "holes"]: rules.food_filter = _event_food_allowed
+	board_view.risk_event = risk_events
+
+
+func _clear_active_event() -> void:
+	if risk_events.event_id == "lava" and is_instance_valid(board_view) and responsive_geometry.has("board_transform"):
+		board_view.transform = responsive_geometry.board_transform
+	risk_events.clear_active()
+	control_effects.event_turn_delay = 0.0
+	rules.food_filter = Callable()
+	power_up_manager.event_phoenix_grace = 0.0
+	if is_instance_valid(board_view):
+		board_view.risk_event = null
+		board_view.queue_redraw()
+
+
+func _advance_risk_event(seconds: float) -> void:
+	if risk_events.event_id.is_empty(): return
+	var old_speed: float = risk_events.speed
+	risk_events.advance(seconds, rules, movement_step_seconds())
+	if old_speed != risk_events.speed:
+		elapsed *= old_speed / risk_events.speed
+	if risk_events.event_id == "lava" and background_animations and responsive_geometry.has("board_transform"):
+		var base: Transform2D = responsive_geometry.board_transform
+		var time: float = risk_events.age
+		var tremor := minf(time * 0.23, 2.1) * clampf(11.0 - time, 0.0, 1.0)
+		board_view.position = base.origin + Vector2(sin(time * 21.0), cos(time * 19.0)) * tremor
+	board_view.queue_redraw()
+	if risk_events.event_id in ["lava", "holes"]:
+		if not _event_food_allowed(rules.food): _ensure_enemy_safe_food()
+		for index in range(rules.extra_food.size() - 1, -1, -1):
+			if not rules.extra_food[index].get("claimed", false) and not _event_food_allowed(rules.extra_food[index].cell):
+				rules.extra_food.remove_at(index)
+
+
+func _check_event_contact() -> bool:
+	if risk_events.event_id not in ["holes", "lava"]: return false
+	var cells: Array[Vector2i] = rules.enemy_contact_cells()
+	if risk_events.event_id == "holes" and (burrow.active or rules.segment_underground.size() > 0 and rules.segment_underground[0]):
+		return false
+	return risk_events.hit(cells) and _fail_from_enemy(false, risk_events.event_id)
+
+
+func _event_food_allowed(cell: Vector2i) -> bool:
+	return risk_events.food_allowed(cell, rules.snake.head)
+
+
+func _event_hud() -> String:
+	var result: String = risk_events.hud()
+	if risk_events.phoenix_until >= round_manager.round_number and risk_events.phoenix_until > 0:
+		if not result.is_empty(): result += "   |   "
+		var remaining: int = risk_events.phoenix_until - round_manager.round_number + 1
+		result += "Phönix-Schutz · diese Runde" if remaining == 1 else "Phönix-Schutz · %d Runden" % remaining
+	return result
+
+
+func _complete_risk_event() -> void:
+	if risk_events.phoenix_until == round_manager.round_number: risk_events.phoenix_until = 0
+	if risk_events.event_id.is_empty() or risk_events.selected_reward < 0: return
+	var reward: int = risk_events.selected_reward
+	risk_events.selected_reward = -1
+	var notice: String = RiskEvents.REWARDS[reward]
+	match reward:
+		0:
+			round_manager.wallet.balance += 20
+		1:
+			if power_up_manager.event_voucher or power_up_manager.event_candidates().is_empty():
+				notice = _event_reward_apples()
+			else:
+				power_up_manager.event_voucher = true
+		2, 3:
+			notice = power_up_manager.grant_event_upgrade(risk_events.rng, reward == 2)
+			if notice.is_empty(): notice = _event_reward_apples()
+		4:
+			risk_events.phoenix_until = mini(20, round_manager.round_number + 2)
+		RiskEvents.NONE:
+			if active_profile == Profiles.PROGRESS:
+				_run_event(&"event_for_thrill")
+				achievements.flush()
+	risk_events.reward_notice = "Event geschafft · " + notice
+
+
+func _event_reward_apples() -> String:
+	round_manager.wallet.balance += 20
+	return RiskEvents.REWARDS[0]
+
+
+func _save_first_event_checkpoint() -> bool:
+	if run_checkpoint == null or not _checkpoint_enabled_run: return false
+	var data := {"first_event": true, "next_round": 1, "difficulty": difficulty,
+		"character_id": run_character_id, "profile_generation": _profile_generation, "profile_id": active_profile,
+		"statistics": run_statistics.data.duplicate(true), "risk_events": risk_events.checkpoint(),
+		"rules_random": str(rules._random.state)}
+	if run_checkpoint.save(data):
+		_checkpoint_preview = data.duplicate(true)
+		_checkpoint_error = ""
+		return true
+	_checkpoint_error = run_checkpoint.error_message
+	return false
+
+
+func _restore_first_event(data: Dictionary) -> void:
+	rules._random.state = data.rules_random.to_int()
+	run_character_id = data.character_id
+	power_up_manager.start_character(run_character_id)
+	_apply_character_rules()
+	round_manager.start_run()
+	run_statistics.begin(difficulty, background_id, data.statistics, data, run_character_id)
+	achievements.begin(run_statistics.data.id, difficulty)
+	_checkpoint_enabled_run = true
+	if risk_events.choice == -2: _open_screen("event_selection")
+	else: _enter_event_round()

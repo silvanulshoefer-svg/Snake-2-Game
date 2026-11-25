@@ -17,6 +17,7 @@ func settle() -> void:
 func app(path: String):
 	var value = Main.instantiate()
 	value.automatic_ticks = false; value.import_legacy_scores = false
+	value.risk_events.rng.seed = 1
 	var fixture: String = path + "_%d" % Time.get_ticks_usec()
 	value.database_path = fixture+".sqlite3"; value.preferences_path = fixture+".cfg"; value.display_preferences_path = fixture+".display.cfg"
 	value.run_checkpoint_path = path
@@ -74,6 +75,7 @@ func run(scene_tree: SceneTree) -> Dictionary:
 	value.round_manager.advance_time(100)
 	value._finish_timed_round()
 	check(value.screen == "shop" and FileAccess.file_exists(path) and value._checkpoint_error.is_empty(), "round5 shop checkpoint committed")
+	check(value.menus.shop_view.next_button.text == "Runde 6 starten", "shop labels the actual upcoming round")
 	var saved: Dictionary = value.run_checkpoint.load_checkpoint()
 	if saved.is_empty():
 		check(false,"save validation: " + value._checkpoint_error)
@@ -105,6 +107,7 @@ func run(scene_tree: SceneTree) -> Dictionary:
 	check(value._checkpoint_preview.next_round == 6 and value.menus.action_buttons.has("continue_run"), "new Main loads continuation preview")
 	value.activate("continue_run")
 	check(value.screen == "shop" and value.round_manager.wallet.balance == saved.balance and value.difficulty == "extreme", "resume directly into exact shop")
+	check(value.menus.shop_view.next_button.text == "Runde 6 starten", "restored shop labels the saved upcoming round")
 	check(value.power_up_manager.ability_level(Manager.COSMIC) == 1 and value.power_up_manager.ability_level(Manager.UNSTOPPABLE) == 1, "both galactic passives restored")
 	check(value.power_up_manager._owned.phoenix.charges == 1 and value.power_up_manager._owned.phoenix.spent == 1, "Phoenix restore no refund")
 	check(value.power_up_manager.shop_snapshot().reroll.cost == 3 and value.power_up_manager.shop_snapshot().reroll.used == 2, "dice counter and paid cost restored")

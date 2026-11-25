@@ -153,7 +153,10 @@ func update_shop(context: Dictionary) -> void:
 	_feedback.animations_enabled = bool(data.get("background_animations", true))
 	var world: Dictionary = Catalog.background(str(data.get("background_id", "classic")))
 	_accent = world.get("accent", Design.CYAN)
-	_round_label.text = "RUNDE %02d ABGESCHLOSSEN" % int(snapshot.get("completed_round", data.get("round_number", 1)))
+	var notice := str(data.get("event_reward_notice", ""))
+	_round_label.text = notice if not notice.is_empty() else "RUNDE %02d ABGESCHLOSSEN" % int(snapshot.get("completed_round", data.get("round_number", 1)))
+	_round_label.tooltip_text = _round_label.text
+	_round_label.add_theme_font_size_override("font_size", 15 if not notice.is_empty() else 11)
 	_wallet_value.text = "∞" if bool(snapshot.get("unlimited_balance", false)) else str(int(snapshot.get("balance", data.get("balance", 0))))
 	_wallet_value.tooltip_text = _wallet_value.text + " Äpfel"
 	var balance := int(snapshot.get("balance", 0))
@@ -233,7 +236,8 @@ func update_shop(context: Dictionary) -> void:
 		_offers_hint.text = "SCHICKSALSWÜRFEL · ANGEBOTE NEU LADEN" if bool(reroll.get("paid_unlocked", false)) else ("EIN GRATIS-REROLL PRO SHOP" if first_cost == 0 else "EINE NEULADUNG PRO SHOP")
 		if int(reroll.get("used", 0)) > 0 and not bool(reroll.get("paid_unlocked", false)):
 			reroll_button.text = "Gratis-Reroll verbraucht" if first_cost == 0 else "Neuladung verbraucht"
-	next_button.text = "Zurück zur Sandbox" if bool(snapshot.get("sandbox_shop", false)) else "Nächste Runde  →"
+	var next_round := int(snapshot.get("upcoming_round", int(data.get("round_number", 1)) + 1))
+	next_button.text = "Zurück zur Sandbox" if bool(snapshot.get("sandbox_shop", false)) else "Runde %d starten" % next_round
 	var generation: int = int(snapshot.get("session_id", 0))
 	if _offer_generation >= 0 and generation != _offer_generation: play_entry()
 	_offer_generation = generation
@@ -302,6 +306,13 @@ func _request_purchase(slot: int) -> void:
 		return
 	var snapshot: Dictionary = data.get("shop", {})
 	action_requested.emit("shop_buy:%d:%d" % [int(snapshot.get("session_id", 0)), slot])
+
+
+func play_reward_notice() -> void:
+	if not str(data.get("event_reward_notice", "")).is_empty() and _feedback.animations_enabled:
+		_round_label.pivot_offset = _round_label.size * 0.5
+		_round_label.scale = Vector2.ONE * 0.90
+		_round_label.create_tween().tween_property(_round_label, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func play_entry() -> void:

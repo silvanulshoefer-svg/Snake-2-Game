@@ -135,9 +135,9 @@ func update_offer(data: Dictionary, index: int) -> void:
 	_description_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	_icon.texture = offer.get("icon") as Texture2D
 	_icon.visible = not empty and _icon.texture != null
-	_price_icon.visible = not empty
+	_price_icon.visible = not empty and not offer.get("event_free", false)
 	_price_label.visible = not empty
-	_price_label.text = "%d" % int(offer.get("price", 0))
+	_price_label.text = "Gratis" if offer.get("event_free", false) else "%d" % int(offer.get("price", 0))
 	var purchased: bool = bool(offer.get("purchased", false))
 	buy_button.text = "Nicht verfügbar" if empty else ("Gekauft" if purchased else "Kaufen")
 	buy_button.disabled = _closing or empty or purchased or not bool(offer.get("can_buy", false))
@@ -225,8 +225,8 @@ func _layout() -> void:
 	_price_icon.size = Vector2(22, 22)
 	_price_label.position = Vector2(size.x * 0.5 - 13.0, size.y - 98.0)
 	_price_label.size = Vector2(62, 30)
-	_icon.position = Vector2(size.x * 0.5 - 27, 52)
-	_icon.size = Vector2(54, 54)
+	_icon.position = Vector2(size.x * 0.5 - 19, 61)
+	_icon.size = Vector2(38, 38)
 	buy_button.position = Vector2(FRAME_INSET, size.y - 40.0 - FRAME_INSET)
 	buy_button.size = Vector2(content_width, 40)
 	queue_redraw()

@@ -40,6 +40,7 @@ var food_ghosts: Array[Dictionary] = []
 var growth_effects: Array[Dictionary] = []
 var digestion_effects: Array[Dictionary] = []
 var skin_id: String = "classic"
+var risk_event
 var background_id: String = "classic"
 var skin: Dictionary = {}
 var snake_color := Color("47ca91")
@@ -453,6 +454,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if risk_event != null: preload("res://scripts/presentation/risk_event_art.gd").draw(self, risk_event)
 	# All layers in one draw use the same pose. Never cache across frames or
 	# explicit-alpha queries, so interpolation and external geometry stay live.
 	_draw_positions_cache = visual_positions()

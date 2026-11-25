@@ -55,6 +55,8 @@ var _busy: bool = false
 var _checking_requirement: bool = false
 var _started_round: int = 0
 var _ended_round: int = 0
+var event_voucher := false
+var event_phoenix_grace := 0.0
 var _shield_grace: float = 0.0
 var _sandbox_enabled: bool = false
 var _sandbox_shop: bool = false
@@ -127,36 +129,67 @@ func _generate_offers() -> void:
 	for id in registered_ids():
 		if _eligibility(String(id)).is_empty():
 			candidates.append(String(id))
-	var luck_level: int = int(_owned.get(LUCK, {}).get("level", 0))
 	for slot in range(OFFER_COUNT):
-		var available: Array[String] = []
-		for id in candidates:
-			var rarity: String = _definitions[id].rarity
-			if rarity not in available:
-				available.append(rarity)
-		var rolled: String = Rarities.roll(_random, available, luck_level)
-		if rolled.is_empty():
+		var selected := _weighted_candidate(candidates, _random)
+		if selected.is_empty():
 			_offers.append({"slot": slot})
 			continue
-		var tier: Array[String] = []
-		var weights: Dictionary = character.get("weights", {})
-		for id in candidates:
-			if _definitions[id].rarity == rolled:
-				for weight in range(int(weights.get(id, 1))):
-					tier.append(id)
-		var selected: String = tier[_random.randi_range(0, tier.size() - 1)]
 		var definition = _definitions[selected]
-		var upgrade_level: int = mini(int(_owned.get(selected, {}).get("level", 0)) + 1, _level_limit(definition, character))
+		var upgrade_level := mini(ability_level(selected) + 1, _level_limit(definition, character))
 		var base_price: int = definition.price_for_level(upgrade_level)
-		var upcoming_round: int = _completed_round + 1
-		# Freeze the quoted upgrade and its charge for this offer set,
-		# including the purchased card. Ownership may advance, the quote may not.
+		var upcoming_round := _completed_round + 1
 		var discount: int = DISCOUNTS[ability_level("discount_hunter")]
+		var free := event_voucher and not _sandbox_shop and slot == 0
 		_offers.append({"slot": slot, "id": selected, "purchased": false, "discount": discount,
-			"base_price": base_price, "price": _character_price(definition, base_price, upcoming_round, character, discount),
+			"base_price": base_price, "price": 0 if free else _character_price(definition, base_price, upcoming_round, character, discount),
 			"upgrade_level": upgrade_level, "upcoming_round": upcoming_round,
 			"description": definition.description_for_level(upgrade_level)})
+		if free: _offers[-1]["event_free"] = true
 		candidates.erase(selected)
+
+
+func _weighted_candidate(candidates: Array[String], random: RandomNumberGenerator) -> String:
+	var available: Array[String] = []
+	for id in candidates:
+		var rarity: String = _definitions[id].rarity
+		if rarity not in available: available.append(rarity)
+	var rolled := Rarities.roll(random, available, ability_level(LUCK))
+	if rolled.is_empty(): return ""
+	var tier: Array[String] = []
+	var weights: Dictionary = character.get("weights", {})
+	for id in candidates:
+		if _definitions[id].rarity == rolled:
+			for weight in range(int(weights.get(id, 1))): tier.append(id)
+	return tier[random.randi_range(0, tier.size() - 1)]
+
+
+func event_candidates(owned_only: bool = false) -> Array[String]:
+	var candidates: Array[String] = []
+	for id in registered_ids():
+		var level := ability_level(id)
+		if level < _level_limit(_definitions[id], character) and (not owned_only or level > 0) and _eligibility(id).is_empty():
+			candidates.append(id)
+	return candidates
+
+
+func grant_event_upgrade(random: RandomNumberGenerator, owned_only: bool) -> String:
+	if _busy or _active or _checking_requirement: return ""
+	var candidates := event_candidates(owned_only)
+	if candidates.is_empty(): return ""
+	var id := candidates[random.randi_range(0, candidates.size() - 1)] if owned_only else _weighted_candidate(candidates, random)
+	_apply_upgrade(id)
+	return "%s · Stufe %d" % [_definitions[id].display_name, ability_level(id)]
+
+
+func _apply_upgrade(id: String) -> void:
+	var definition = _definitions[id]
+	var state: Dictionary = _owned.get(id, {"level": 0, "charges": -1, "active": false})
+	state.level = mini(int(state.level) + 1, _level_limit(definition, character))
+	state.charges = _character_charges(definition, int(state.level), int(state.charges), character)
+	if definition.charge_scope == "run":
+		state.charges = maxi(0, int(state.charges) - int(state.get("spent", 0)))
+	if id == SHIELD: state.recharge_remaining = 0.0
+	_owned[id] = state
 
 
 func open_sandbox_shop(completed_round: int, balance: int = -1) -> Dictionary:
@@ -252,21 +285,15 @@ func purchase(session_id: int, slot: int) -> Dictionary:
 	if not _spend_shop(int(_offers[slot].price)):
 		_busy = false
 		return _purchase_result(false, "insufficient_balance")
-	var state: Dictionary = _owned.get(id, {"level": 0, "charges": -1, "active": false})
-	state.level = mini(int(state.level) + 1, _level_limit(definition, character))
-	state.charges = _character_charges(definition, int(state.level), int(state.charges), character)
-	if definition.charge_scope == "run":
-		# Upgrades increase the lifetime maximum; they never refund spent lives.
-		state.charges = maxi(0, int(state.charges) - int(state.get("spent", 0)))
-	if id == SHIELD:
-		state.recharge_remaining = 0.0
-	_owned[id] = state
+	_apply_upgrade(id)
+	if _offers[slot].get("event_free", false): event_voucher = false
 	_offers[slot].purchased = true
 	if id == "discount_hunter":
 		for quote in _offers:
 			if not quote.has("id") or quote.purchased: continue
-			quote.discount = DISCOUNTS[int(state.level)]
-			quote.price = _character_price(_definitions[quote.id], quote.base_price, quote.upcoming_round, character, quote.discount)
+			quote.discount = DISCOUNTS[int(_owned[id].level)]
+			if not quote.get("event_free", false):
+				quote.price = _character_price(_definitions[quote.id], quote.base_price, quote.upcoming_round, character, quote.discount)
 	var all_bought: bool = true
 	for offer in _offers:
 		if offer.has("id") and not bool(offer.get("purchased", false)): all_bought = false
@@ -296,7 +323,7 @@ func shop_snapshot() -> Dictionary:
 		if not _active:
 			reason = "closed"
 		data.merge({"slot": slot, "purchased": bool(offer.purchased),
-			"can_buy": reason.is_empty(), "reason": reason})
+			"can_buy": reason.is_empty(), "reason": reason, "event_free": offer.get("event_free", false)})
 		offers.append(data)
 		count += 1
 	return {"active": _active, "session_id": _session_id, "completed_round": _completed_round,
@@ -318,7 +345,7 @@ func checkpoint_state() -> Dictionary:
 	if not _active or _sandbox_enabled or _busy or _checking_requirement: return {}
 	return {"shop_version": 2, "owned": _owned.duplicate(true), "offers": _offers.duplicate(true),
 		"completed_round": _completed_round, "rerolls_used": _rerolls_used,
-		"random_state": str(_random.state), "auto_rewind_used": auto_rewind_used}
+		"random_state": str(_random.state), "auto_rewind_used": auto_rewind_used, "event_voucher": event_voucher}
 
 
 func restore_checkpoint(data: Dictionary, wallet, character_id: String = Characters.DEFAULT) -> bool:
@@ -328,7 +355,7 @@ func restore_checkpoint(data: Dictionary, wallet, character_id: String = Charact
 	if data.is_empty(): return false
 	if not Checkpoint.integer(data.get("completed_round"),1,19) or not Checkpoint.integer(data.get("rerolls_used"),0,1000000000) or not Checkpoint.rng_text(data.get("random_state")): return false
 	if not data.get("owned") is Dictionary or not data.get("offers") is Array or data.offers.size() != OFFER_COUNT: return false
-	if not data.get("auto_rewind_used", false) is bool: return false
+	if not data.get("event_voucher", false) is bool or not data.get("auto_rewind_used", false) is bool: return false
 	var owned: Dictionary = {}
 	for id in data.owned:
 		if not _definitions.has(id) or not data.owned[id] is Dictionary: return false
@@ -369,7 +396,9 @@ func restore_checkpoint(data: Dictionary, wallet, character_id: String = Charact
 		var owned_discount: int = DISCOUNTS[int(owned.get("discount_hunter", {}).get("level", 0))]
 		if not Checkpoint.integer(discount, 0, owned_discount) or int(discount) not in DISCOUNTS: return false
 		if not offer.purchased and int(discount) != owned_discount: return false
-		var quote: int = _character_price(definition, base, int(data.completed_round) + 1, modifiers, int(discount))
+		var free: Variant = offer.get("event_free", false)
+		if not free is bool or (free and (slot != 0 or (not offer.purchased and not data.get("event_voucher", false)))): return false
+		var quote: int = 0 if free else _character_price(definition, base, int(data.completed_round) + 1, modifiers, int(discount))
 		if not Checkpoint.integer(offer.get("base_price"), base, base) or not Checkpoint.integer(offer.get("price"), quote, quote): return false
 		if not Checkpoint.integer(offer.get("upcoming_round"),int(data.completed_round)+1,int(data.completed_round)+1): return false
 		var restored: Dictionary = offer.duplicate(true)
@@ -380,6 +409,7 @@ func restore_checkpoint(data: Dictionary, wallet, character_id: String = Charact
 	reset_run()
 	character = modifiers
 	auto_rewind_used = bool(data.get("auto_rewind_used", false))
+	event_voucher = data.get("event_voucher", false)
 	_owned = owned; _offers = offers; _wallet = wallet
 	_completed_round = int(data.completed_round)
 	_started_round = _completed_round; _ended_round = _completed_round
@@ -486,6 +516,8 @@ func reset_run() -> void:
 	if _busy or _checking_requirement:
 		return
 	auto_rewind_used = false
+	event_voucher = false
+	event_phoenix_grace = 0.0
 	character = Characters.DEFINITIONS[Characters.DEFAULT]
 	_owned.clear()
 	_offers.clear()
@@ -698,6 +730,7 @@ func use_portal() -> bool:
 func advance_gameplay(seconds: float) -> bool:
 	# Controller calls this only for active gameplay, never menus/intros/shops.
 	if _busy or _checking_requirement or not is_finite(seconds) or seconds <= 0.0 or _active: return false
+	event_phoenix_grace = maxf(0.0, event_phoenix_grace - seconds)
 	_shield_grace = maxf(0.0, _shield_grace - seconds)
 	_advance_abilities(seconds)
 	var state: Dictionary = _owned.get(SHIELD, {})
@@ -717,6 +750,7 @@ func advance_gameplay(seconds: float) -> bool:
 func next_effect_boundary() -> float:
 	var result: float = INF
 	if _shield_grace > TIME_EPSILON: result = _shield_grace
+	if event_phoenix_grace > TIME_EPSILON: result = minf(result, event_phoenix_grace)
 	var left: float = float(_owned.get(SHIELD, {}).get("recharge_remaining", 0.0))
 	if left > TIME_EPSILON: result = minf(result, left)
 	for id in Abilities.ALL_IDS:
@@ -824,7 +858,7 @@ func consume_phoenix() -> bool:
 
 
 func phoenix_protected() -> bool:
-	return ability_active(PHOENIX)
+	return event_phoenix_grace > TIME_EPSILON or ability_active(PHOENIX)
 
 
 func _ability_state_snapshot(id: String) -> Dictionary:

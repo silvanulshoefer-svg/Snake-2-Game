@@ -141,6 +141,11 @@ func _heading(parent: Node, title: String, description: String = "") -> void:
 
 
 func _build_rounds(parent: VBoxContainer) -> void:
+	_heading(parent, "Runden-Events", "Startet Runde 1 mit dem gewählten Event.")
+	var events = preload("res://scripts/roguelike/risk_events.gd")
+	var choices := _flow(parent)
+	for id in events.EVENTS:
+		_button(choices, "sandbox:event:" + id, events.EVENTS[id][0])
 	_heading(parent, "Schwierigkeit", "Eine Änderung startet die aktuelle Runde neu. Extrem bewegt die Schlange wie Schwer und macht Gegner schneller und grösser.")
 	_difficulty = OptionButton.new()
 	_difficulty.name = "SandboxDifficulty"
