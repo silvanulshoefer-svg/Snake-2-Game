@@ -1318,10 +1318,10 @@ func _advance_roguelike(seconds: float) -> void:
 			enemy_director.player_step_seconds = step_seconds()
 			var previous_food: Vector2i = rules.food
 			enemy_director.set_predator(power_up_manager.ability_active(PowerUpManager.PREDATOR))
-			var protected: bool = _unstoppable() or _sandbox_immortal() or power_up_manager.can_absorb("enemy") or movement_history.rewinding or was_rewinding or power_up_manager.phoenix_protected()
+			var protected: bool = _unstoppable() or _sandbox_immortal() or ability_pack.shedding_grace > 0.0 or power_up_manager.can_absorb("enemy") or movement_history.rewinding or was_rewinding or power_up_manager.phoenix_protected()
 			var events: Dictionary = {}
 			if not sandbox.active or not sandbox.enemies_paused:
-				events = enemy_director.advance_time(slice, rules, _round_elapsed_seconds(), was_stopped or was_rewinding, protected)
+				events = enemy_director.advance_time(slice, rules, _round_elapsed_seconds(), was_stopped or control_effects.movement_stopped(), protected)
 			_play_galactic_destruction(events.get("galactic_destroyed", []))
 			for event in events.get("black_destroyed", []): board_view.play_ability_effect("black_implode", event.cell)
 			for defeated in events.get("defeated", []):
@@ -1808,7 +1808,7 @@ func _apply_enemy_status() -> void:
 	if _uses_round_gameplay() and screen == "playing" and rules.phase == RulesScript.Phase.RUNNING:
 		if burrow.active or movement_history.rewinding: return
 		var was_stopped: bool = control_effects.movement_stopped()
-		var contacts: Dictionary = enemy_director.status_at(rules.snake.head)
+		var contacts: Dictionary = enemy_director.status_at(rules.snake.head, rules.enemy_contact_cells())
 		_set_gravity_active(bool(contacts.get("gravity", false)))
 		control_effects.apply_contacts(rules, contacts)
 		if not was_stopped and control_effects.movement_stopped():

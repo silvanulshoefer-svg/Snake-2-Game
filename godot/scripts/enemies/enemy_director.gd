@@ -94,6 +94,12 @@ func start_round(number: int, rules) -> void:
 		actors.append(enemy)
 		_configure_actor(enemy)
 		enemy.start(rules)
+		if number in [2, 4]:
+			var second = _create_actor(enemy.enemy_id)
+			_configure_actor(second)
+			_set_other_occupancy(second)
+			actors.append(second)
+			second.start(rules)
 
 func _configure_actor(actor) -> void:
 	actor.ability_status = ability_status
@@ -200,7 +206,7 @@ func synchronize_round_time(seconds: float, rules) -> void:
 	for actor in actors:
 		if actor.has_method("set_round_elapsed_seconds"):
 			actor.set_round_elapsed_seconds(_round_elapsed)
-	if _round not in [7, 11] or _reinforced or _round_elapsed + 0.000000001 < Balance.SECOND_ACTOR_AFTER_SECONDS:
+	if _round != 7 or _reinforced or _round_elapsed + 0.000000001 < Balance.SECOND_ACTOR_AFTER_SECONDS:
 		return
 	_reinforced = true
 	var second = _create_actor(Balance.enemy_id_for_round(_round))
@@ -239,6 +245,11 @@ func advance_time(delta: float, rules, round_elapsed_seconds: float = -1.0,
 		rules.enemy_lure = _lure_for(actor.cell)
 		_set_other_occupancy(actor, occupancy)
 		_configure_actor(actor)
+		if actor is SnakePoisonEnemy:
+			actor.colony_slots = Balance.POISON_COLONY_LIMIT
+			for other in actors:
+				if other is SnakePoisonEnemy:
+					actor.colony_slots -= other.mushrooms.size()
 		if actor.has_method("set_round_elapsed_seconds"):
 			var slice_start: float = round_elapsed_seconds - delta if round_elapsed_seconds >= 0.0 else _round_elapsed
 			actor.set_round_elapsed_seconds(maxf(_round_elapsed, slice_start))
@@ -541,10 +552,12 @@ func collision_source(cells: Array[Vector2i]) -> String:
 		if cells.has(Vector2i(field["cell"])): return "enemy_hazard"
 	return "enemy"
 
-func status_at(head: Vector2i) -> Dictionary:
+func status_at(head: Vector2i, snake_cells: Array[Vector2i] = []) -> Dictionary:
 	if unstoppable_active: return {"frost": false, "web": false, "gravity": false}
 	var result: Dictionary = {"frost": false, "web": false}
 	for actor in actors:
+		if actor.has_method("consume_snowball_contact") and not snake_cells.is_empty():
+			result["frost"] = actor.consume_snowball_contact(snake_cells) or result["frost"]
 		if actor.has_method("status_at"):
 			var contact: Dictionary = actor.status_at(head)
 			result["frost"] = bool(result["frost"]) or bool(contact.get("frost", false))
@@ -634,7 +647,7 @@ func snapshot(for_forecast: bool = false) -> Dictionary:
 		if not seen_cells.danger_cells.has(field["cell"]):
 			seen_cells.danger_cells[field["cell"]] = true
 			result["danger_cells"].append(field["cell"])
-	if _round in [7, 11] and not _reinforced:
+	if _round == 7 and not _reinforced:
 		boundary = minf(boundary, maxf(0.000000001, Balance.SECOND_ACTOR_AFTER_SECONDS - _round_elapsed))
 	result["phase_left"] = minf(boundary, next_effect_boundary()) if not detached and not ability_status.time_slow and ability_status.records.is_empty() else next_effect_boundary()
 	if not is_finite(float(result["phase_left"])): result["phase_left"] = 0.0
@@ -649,7 +662,7 @@ func next_update_boundary() -> float:
 	for actor in actors:
 		if actor.phase == "defeated": detached = true
 		else: boundary = minf(boundary, float(actor.phase_left))
-	if _round in [7,11] and not _reinforced:
+	if _round == 7 and not _reinforced:
 		boundary = minf(boundary,maxf(0.000000001,Balance.SECOND_ACTOR_AFTER_SECONDS-_round_elapsed))
 	var result: float = minf(boundary,next_effect_boundary()) if not detached and not ability_status.time_slow and ability_status.records.is_empty() else next_effect_boundary()
 	return result if is_finite(result) else 0.0
@@ -687,6 +700,8 @@ func next_effect_boundary() -> float:
 		# Decoys can outlive the Illusionist and still need a scheduled expiry.
 		for fake: Dictionary in actor.get("fake_apples") if "fake_apples" in actor else []:
 			boundary = _deadline(boundary, float(fake.get("remaining", 0.0)), independent)
+		if actor.has_method("colony_boundary"):
+			boundary = _deadline(boundary, actor.colony_boundary(), independent)
 		for shot: Dictionary in actor.get("projectiles") if "projectiles" in actor else []:
 			boundary = _deadline(boundary, float(shot.get("remaining", 0.0)), independent)
 		for unit: Dictionary in _children(actor):
@@ -703,7 +718,7 @@ func next_effect_boundary() -> float:
 			boundary = _deadline(boundary, (20.0 if actor.boss_phase == 1 else 40.0) - actor.round_elapsed_seconds, 1.0)
 	for field: Dictionary in _detached_fields:
 		boundary = _deadline(boundary, float(field["remaining"]), independent)
-	if _round in [7, 11] and not _reinforced:
+	if _round == 7 and not _reinforced:
 		boundary = _deadline(boundary, Balance.SECOND_ACTOR_AFTER_SECONDS - _round_elapsed, 1.0)
 	return boundary
 
@@ -754,7 +769,7 @@ func resolve_unstoppable_contact(cells: Array[Vector2i]) -> Array[Dictionary]:
 			actor.phase_left = 2.0
 			_galactic_respawns[actor.get_instance_id()] = 2.0
 		else:
-			for property in ["effects", "projectiles", "fake_apples", "creatures", "summons", "attacks", "segments", "next_segments"]:
+			for property in ["effects", "projectiles", "fake_apples", "creatures", "mushrooms", "summons", "attacks", "segments", "next_segments"]:
 				if property in actor: actor.get(property).clear()
 			actor.ability_defeated = true
 			actor.cell = Vector2i(-1, -1)
@@ -762,7 +777,7 @@ func resolve_unstoppable_contact(cells: Array[Vector2i]) -> Array[Dictionary]:
 			actor.phase = "defeated"
 			actor.phase_left = 0.0
 			enemy_defeated.emit(actor.enemy_id, "unstoppable")
-			if _round in [7, 11]: _reinforced = true
+			if _round == 7: _reinforced = true
 		destroyed.append({"cell": at, "boss": boss})
 	if not _advancing: _retire_empty_defeated()
 	return destroyed
@@ -844,7 +859,7 @@ func _lure_for(at: Vector2i) -> Vector2i:
 func resolve_black_hole_contact(cells: Array[Vector2i]) -> Array[Dictionary]:
 	if not black_hole: return []
 	var defeated: Array[Dictionary] = resolve_predator_contact(cells, "black_hole")
-	if not defeated.is_empty() and _round in [7, 11]: _reinforced = true
+	if not defeated.is_empty() and _round == 7: _reinforced = true
 	return defeated
 
 func _pull_enemies(seconds: float, rules) -> void:

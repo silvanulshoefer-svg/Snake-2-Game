@@ -29,7 +29,7 @@ var boss_phase: int = 1
 var cell: Vector2i = NO_CELL
 var next_cell: Vector2i = NO_CELL
 var heading: Vector2i = Vector2i.RIGHT
-var body_size: Vector2i = Vector2i(3, 3)
+var body_size: Vector2i = Vector2i.ONE * Balance.SEGMENT_SIZE
 var phase_left: float = 0.0
 var time: float = 0.0
 var ability_status: RefCounted = null
@@ -504,6 +504,9 @@ func _plan_laser(rules) -> bool:
 	for direction: Vector2i in choices:
 		var proposed: Array[Vector2i] = []
 		var cursor: Vector2i = origin + direction * 2
+		var head_box := Rect2i(cell, body_size)
+		while head_box.has_point(cursor):
+			cursor += direction
 		while rules.board.contains(cursor):
 			proposed.append(cursor)
 			cursor += direction

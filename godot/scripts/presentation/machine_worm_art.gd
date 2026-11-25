@@ -2,6 +2,7 @@ extends RefCounted
 ## Authored boss artwork. Only the snapshot supplies cells and hazard phases.
 ## Hybrid artwork follows the interpolated trail independently of collision geometry.
 
+const Balance = preload("res://scripts/enemies/boss_balance.gd")
 const Layout = preload("res://scripts/presentation/board_layout.gd")
 const ComicAssets = preload("res://scripts/presentation/boss_comic_assets.gd")
 const INK := Color("111923")
@@ -10,16 +11,17 @@ const WARNING := Color("ffda86")
 const HOT := Color("ff886f")
 const TURN_SECONDS := 0.18
 const FINISH_SECONDS := 0.8
-const PIPE_WIDTH := 38.0
+const ART_SIZE_FACTOR := float(Balance.SEGMENT_SIZE) / 3.0
+const PIPE_WIDTH := 38.0 * ART_SIZE_FACTOR
 const SEGMENT_ART_HALF := 40.5
-const SEGMENT_ART_SCALE: float = Layout.CELL_SIZE * 3.0 / (SEGMENT_ART_HALF * 2.0)
+const SEGMENT_ART_SCALE: float = Layout.CELL_SIZE * Balance.SEGMENT_SIZE / (SEGMENT_ART_HALF * 2.0)
 
 
 static func segment_cells(segment: Dictionary) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
 	var cell: Vector2i = segment.get("cell", Vector2i(-9, -9))
-	for y in range(3):
-		for x in range(3):
+	for y in range(Balance.SEGMENT_SIZE):
+		for x in range(Balance.SEGMENT_SIZE):
 			var at := cell + Vector2i(x, y)
 			if at.x >= 0 and at.y >= 0 and at.x < Layout.COLUMNS and at.y < Layout.ROWS:
 				cells.append(at)
@@ -29,7 +31,7 @@ static func segment_cells(segment: Dictionary) -> Array[Vector2i]:
 static func segment_rect(segment: Dictionary) -> Rect2:
 	var cell: Vector2i = segment.get("cell", Vector2i(-9, -9))
 	return Rect2(Layout.cell_center(cell) - Vector2.ONE * Layout.CELL_SIZE * 0.5,
-		Vector2.ONE * Layout.CELL_SIZE * 3.0)
+		Vector2.ONE * Layout.CELL_SIZE * Balance.SEGMENT_SIZE)
 
 
 static func geometry(state: Dictionary) -> Array[Dictionary]:
@@ -54,7 +56,7 @@ static func geometry(state: Dictionary) -> Array[Dictionary]:
 			continue
 		var cells: Array[Vector2i] = segment_cells(segment)
 		# An incomplete/outside footprint is never silently depicted as safe.
-		if cells.size() != 9:
+		if cells.size() != Balance.SEGMENT_SIZE * Balance.SEGMENT_SIZE:
 			continue
 		var rect: Rect2 = segment_rect(segment)
 		var heading: Vector2i = segment.get("heading", Vector2i.RIGHT)
@@ -81,7 +83,7 @@ static func update_pipe(pipe: Line2D, state: Dictionary, appearance: Dictionary,
 		return
 	var centers := PackedVector2Array()
 	for cell: Vector2i in head_path:
-		centers.append(Layout.cell_center(cell) + Vector2.ONE * Layout.CELL_SIZE)
+		centers.append(Layout.cell_center(cell) + Vector2.ONE * Layout.CELL_SIZE * (Balance.SEGMENT_SIZE - 1) * 0.5)
 	# The model has already committed the new step. Slide a fixed-length
 	# window from the previous pose along this trail, including the old tail.
 	var start := 0.0
@@ -89,7 +91,7 @@ static func update_pipe(pipe: Line2D, state: Dictionary, appearance: Dictionary,
 	if previous.size() == actors.size() and previous[0].cell == head_path[1]:
 		var old_tail: Vector2i = previous[-1].cell
 		if tail_index + 1 == centers.size() and (old_tail - Vector2i(head_path[tail_index])).length_squared() == 1:
-			centers.append(Layout.cell_center(old_tail) + Vector2.ONE * Layout.CELL_SIZE)
+			centers.append(Layout.cell_center(old_tail) + Vector2.ONE * Layout.CELL_SIZE * (Balance.SEGMENT_SIZE - 1) * 0.5)
 		if tail_index + 1 < centers.size():
 			start = 1.0 - float(actors[0].get("visual_progress", 1.0))
 	# Submitting identical points also rebuilds the Line2D render mesh.
@@ -184,7 +186,7 @@ static func draw_boss(v, state: Dictionary, appearance: Dictionary, seconds: flo
 		if stage >= 2:
 			var overlay := ComicAssets.phase_texture(stage, "segment")
 			if overlay != null:
-				var overlay_size: Vector2 = ComicAssets.display_size("phase", "segment") / SEGMENT_ART_SCALE
+				var overlay_size: Vector2 = ComicAssets.display_size("phase", "segment") * ART_SIZE_FACTOR / SEGMENT_ART_SCALE
 				v.draw_set_transform(centers[index], angle, Vector2.ONE * SEGMENT_ART_SCALE)
 				v.draw_texture_rect(overlay, Rect2(-overlay_size * 0.5, overlay_size), false,
 					Color(1.0, 1.0, 1.0, fade * 0.9))
@@ -215,7 +217,7 @@ static func _draw_part(v, world: String, part: String, center: Vector2, angle: f
 	var texture := ComicAssets.boss_texture("machine_worm", world, part)
 	if texture == null:
 		return
-	var size := ComicAssets.display_size("machine_worm", part)
+	var size := ComicAssets.display_size("machine_worm", part) * ART_SIZE_FACTOR
 	v.draw_set_transform(center, angle)
 	v.draw_texture_rect(texture, Rect2(-size * 0.5, size), false, Color(1.0, 1.0, 1.0, fade))
 	v.draw_set_transform(Vector2.ZERO)

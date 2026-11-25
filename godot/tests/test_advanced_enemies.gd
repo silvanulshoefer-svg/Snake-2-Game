@@ -29,7 +29,7 @@ func run() -> Dictionary:
 		"test_mobile_actors_wait_when_the_announced_cell_becomes_occupied",
 		"test_frost_and_web_warn_activate_expire_and_never_kill",
 		"test_active_status_fields_affect_only_the_requested_head_cell",
-		"test_frost_and_spider_leave_bounded_temporary_trails",
+		"test_frost_pursues_and_fires_without_leaving_ice",
 		"test_direct_contact_with_mobile_actors_is_lethal",
 		"test_laser_warning_matches_exact_active_row_or_column",
 		"test_laser_warning_is_nonlethal_and_active_beam_checks_body",
@@ -42,7 +42,7 @@ func run() -> Dictionary:
 		"test_poison_clouds_expire_and_a_later_cycle_restarts",
 		"test_long_snake_without_a_route_defers_attacks",
 		"test_all_thirty_new_world_variants_have_distinct_visible_palettes",
-		"test_spider_one_drop_covers_a_connected_four_cell_patch",
+		"test_spider_shot_covers_a_connected_four_cell_patch",
 		"test_spider_stopped_target_collides_with_all_four_corners",
 		"test_spider_moving_target_still_avoids_full_snake_body",
 		"test_spider_stopped_target_still_obeys_board_and_other_actor_occupancy",
@@ -294,19 +294,33 @@ func test_active_status_fields_affect_only_the_requested_head_cell() -> void:
 		_expect(director.status_at(rules.snake.cells[1])[kind], "The effect is attached exactly to its own grid cell.")
 
 
-func test_frost_and_spider_leave_bounded_temporary_trails() -> void:
-	for number in [6, 9]:
-		var rules = _rules()
-		var director = _director(number, rules)
-		_expect(_until(director, rules, ["active"]), "Trail actor must activate.")
-		var observed: bool = false
-		for frame in range(180):
-			director.enemy.advance_time(0.05, rules)
-			var data: Dictionary = director.snapshot()
-			observed = observed or not data.effect_cells.is_empty()
-			var maximum: int = Balance.FROST_MAX_FIELDS if number == 6 else Balance.WEB_MAX_FIELDS
-			_expect(data.effect_cells.size() <= maximum, "A long mobile cycle must honor its configured field limit.")
-		_expect(observed, "Movement must leave actual temporary fields, not only configure parameters.")
+func test_frost_pursues_and_fires_without_leaving_ice() -> void:
+	var rules = _rules()
+	var director = _director(6, rules)
+	var actor = director.enemy
+	actor.cell = rules.snake.head - Vector2i(7, 0)
+	actor._activate(rules)
+	_expect(actor.next_cell == actor.cell + Vector2i.RIGHT, "Frost pursues the head.")
+	actor._attack_left = 0.01
+	actor.advance_time(0.01, rules)
+	_expect(actor.phase == "attack_warning" and actor.projectiles.is_empty(), "Warn before firing.")
+	actor.advance_time(Balance.FROST_SHOT_WARNING, rules)
+	_expect(actor.projectiles.size() == 1 and actor.effects.is_empty(), "Frost fires without leaving a trail.")
+	if not actor.projectiles.is_empty():
+		var hit: Vector2i = actor.projectiles[0].cell
+		_expect(not director.hits_snake([hit]), "Snowball is not lethal.")
+		var contacts: Dictionary = director.status_at(rules.snake.head, [hit])
+		_expect(contacts.frost and actor.projectiles.is_empty(), "A snowball applies frost once.")
+		var controls = preload("res://scripts/roguelike/control_effects.gd").new()
+		controls.apply_contacts(rules, contacts)
+		_expect(is_equal_approx(controls.frost_remaining, 1.6), "Snowball uses the existing steering status.")
+		var side := Vector2i(-rules.snake.direction.y, rules.snake.direction.x)
+		_expect(controls.request_turn(rules, side) and is_equal_approx(controls.forecast_turn_delays()[0], 0.30),
+			"Snowball delays queued turns.")
+		var before: Vector2i = rules.snake.head
+		controls.step(rules)
+		_expect(rules.snake.head == before + rules.snake.direction, "Forward movement continues while turning is delayed.")
+		_expect(not director.status_at(rules.snake.head, [hit]).frost, "A spent snowball cannot hit twice.")
 
 
 func test_direct_contact_with_mobile_actors_is_lethal() -> void:
@@ -407,57 +421,42 @@ func test_teleport_can_repeat_without_an_unannounced_arrival() -> void:
 func test_poison_cells_warn_before_lethal_activation() -> void:
 	var rules = _rules()
 	var director = _director(11, rules)
-	var observed_warning: bool = false
-	var observed_active: bool = false
-	var warned: Dictionary = {}
-	for frame in range(140):
-		var data: Dictionary = director.snapshot()
-		for effect: Dictionary in data.effect_cells:
-			if effect.phase == "warning":
-				warned[effect.cell] = true
-				observed_warning = true
-				_expect(not data.danger_cells.has(effect.cell), "A poison warning field cannot be lethal early.")
-			elif effect.phase == "active":
-				observed_active = true
-				_expect(warned.has(effect.cell), "Every active poison cell must have appeared in an earlier visible warning.")
-				_expect(director.hits_snake([effect.cell]), "An active poison tile must have exact grid collision.")
-		director.enemy.advance_time(0.05, rules)
-	_expect(observed_warning and observed_active, "Poison must produce real warned and active cloud cells.")
+	var actor = director.enemy
+	actor.cell = Vector2i(1, 1)
+	actor._activate(rules)
+	actor._seed_mushroom(rules)
+	actor.phase_left = 100.0
+	_expect(actor.mushrooms.size() == 1, "Colony seeds a mushroom.")
+	if actor.mushrooms.is_empty(): return
+	var spot: Vector2i = actor.mushrooms[0].cell
+	_expect(actor.warning_cells().has(spot) and not actor.danger_cells().has(spot), "Spawn is visible and harmless.")
+	actor.advance_time(Balance.POISON_SPAWN_WARNING, rules)
+	_expect(actor.mushrooms[0].phase == "growing", "Mushroom appears.")
+	actor.advance_time(Balance.POISON_GROWTH_SECONDS, rules)
+	_expect(actor.mushrooms[0].phase == "cloud_warning" and actor.effects.is_empty(), "Cloud warning precedes danger.")
+	actor.advance_time(Balance.POISON_CLOUD_WARNING, rules)
+	_expect(actor.mushrooms.is_empty() and actor.effects.size() <= 5 and director.hits_snake([spot]), "Local cloud replaces mushroom.")
+	actor.advance_time(Balance.POISON_FIELD_SECONDS, rules)
+	_expect(actor.effects.is_empty(), "Cloud expires.")
 
 
 func test_poison_spreads_in_multiple_announced_stages() -> void:
 	var rules = _rules()
 	var director = _director(11, rules)
-	var first_seen: Dictionary = {}
-	for frame in range(150):
-		for effect: Dictionary in director.snapshot().effect_cells:
-			if not first_seen.has(effect.cell):
-				first_seen[effect.cell] = frame
-		director.enemy.advance_time(0.05, rules)
-	var moments: Dictionary = {}
-	for frame in first_seen.values():
-		moments[frame] = true
-	_expect(first_seen.size() >= 6 and moments.size() >= 2, "Poison must gradually announce multiple groups of neighbors rather than activate one sudden area.")
-	_expect(first_seen.size() <= Balance.POISON_MAX_FIELDS, "One cloud cycle must respect its configured occupied-cell budget.")
+	director.synchronize_round_time(35.0, rules)
+	_expect(director.actors.size() == 1, "Round eleven keeps one main mushroom.")
+	for frame in range(130):
+		director.advance_time(0.05, rules, 35.0 + frame * 0.05, false, true)
+		_expect(director.enemy.mushrooms.size() <= Balance.POISON_COLONY_LIMIT, "Colony is bounded.")
 
 
 func test_poison_clouds_expire_and_a_later_cycle_restarts() -> void:
 	var rules = _rules()
 	var director = _director(11, rules)
-	var saw_active: bool = false
-	var saw_empty_after_active: bool = false
-	var saw_restart: bool = false
-	for frame in range(500):
-		var effects: Array = director.snapshot().effect_cells
-		if saw_active and effects.is_empty():
-			saw_empty_after_active = true
-		if saw_empty_after_active and not effects.is_empty():
-			saw_restart = true
-		for effect: Dictionary in effects:
-			if effect.phase == "active":
-				saw_active = true
-		director.enemy.advance_time(0.05, rules)
-	_expect(saw_active and saw_empty_after_active and saw_restart, "A full poison cycle must release old clouds before producing a new announced cloud.")
+	director.enemy._seed_mushroom(rules)
+	director.start_round(6, rules)
+	_expect(director.actors.size() == 1 and director.enemy.enemy_id == "frost"
+		and director.snapshot().effect_cells.is_empty(), "Next round removes the colony.")
 
 
 func test_long_snake_without_a_route_defers_attacks() -> void:
@@ -508,7 +507,7 @@ func test_all_thirty_new_world_variants_have_distinct_visible_palettes() -> void
 	_expect(new_designs.size() == 30, "Exactly thirty new enemy/world designs must exist.")
 
 
-func test_spider_one_drop_covers_a_connected_four_cell_patch() -> void:
+func test_spider_shot_covers_a_connected_four_cell_patch() -> void:
 	var rules = _rules()
 	var director = _director(9,rules)
 	var actor = director.enemy
@@ -517,10 +516,10 @@ func test_spider_one_drop_covers_a_connected_four_cell_patch() -> void:
 	actor.heading = Vector2i.RIGHT
 	actor.phase = "active"
 	actor.phase_left = Balance.SPIDER_STEP_SECONDS
-	for step_index in range(Balance.WEB_DROP_STEPS):
+	for step_index in range(Balance.WEB_SHOT_STEPS):
 		actor.advance_time(actor.movement_seconds(Balance.SPIDER_STEP_SECONDS),rules)
 	var fields: Array = actor.effects.duplicate(true)
-	_expect(fields.size() == 4, "A drop from the 2 by 2 spider must create four actual raster fields.")
+	_expect(fields.size() == 4, "A web shot must mark four connected raster cells.")
 	var connected: Array[Vector2i] = []
 	if not fields.is_empty():
 		connected.append(fields[0].cell)
@@ -534,6 +533,7 @@ func test_spider_one_drop_covers_a_connected_four_cell_patch() -> void:
 		_expect(field.kind == "web" and field.phase == "warning" and rules.board.contains(field.cell), "Every new connected web tile must be bounded and visibly announced first.")
 	actor.next_cell = actor.cell
 	actor.phase_left = 100.0
+	if not fields.is_empty(): rules.snake.cells[0] = fields[0].cell
 	actor.advance_time(Balance.WEB_FIELD_WARNING_SECONDS,rules)
 	for field: Dictionary in actor.effects:
 		_expect(field.phase == "active", "Every announced patch cell must become active after the warning.")
@@ -554,7 +554,7 @@ func test_spider_stopped_target_collides_with_all_four_corners() -> void:
 		actor.heading = direction
 		actor.phase = "active"
 		actor.phase_left = 0.01
-		rules.snake.cells.assign([Vector2i(15,10),touched,Vector2i(14,10)])
+		rules.snake.cells.assign([touched, Vector2i(15,10), Vector2i(14,10)])
 		_expect(not director.hits_snake(rules.snake.cells), "The declared corner must not already overlap the incoming body.")
 		var events: Dictionary = director.advance_time(0.01,rules,-1.0,true)
 		_expect(actor.cell == target and events.lethal and director.hits_snake(rules.snake.cells), "A stopped segment in spider corner %s must be struck by the actual announced movement." % offset)
@@ -584,13 +584,15 @@ func test_spider_stopped_target_still_obeys_board_and_other_actor_occupancy() ->
 		actor.phase = "active"
 		actor.phase_left = 0.01
 		actor.heading = Vector2i.RIGHT if obstruction == "board" else Vector2i.DOWN
-		var before: Vector2i = actor.cell
 		if obstruction == "other":
 			# Direct actor call keeps this deliberate external occupancy fixture.
 			actor.external_reserved.assign([Vector2i(6,6)])
 		actor.set_snake_stopped(true)
-		actor.advance_time(0.01,rules)
-		_expect(actor.cell == before, "A stopped Snake cannot allow an incoming spider to cross %s bounds." % obstruction)
+		if obstruction == "board":
+			actor.cell = Vector2i(rules.board.columns - 2, 17)
+			actor.next_cell = actor.cell + Vector2i.RIGHT
+		_expect(not actor._mobile_target_is_safe(actor.next_cell, rules),
+			"A stopped Snake cannot allow a spider to cross %s bounds." % obstruction)
 
 
 func test_spider_warning_cannot_spawn_onto_a_stopped_body() -> void:

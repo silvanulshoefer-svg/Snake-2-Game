@@ -17,9 +17,9 @@ const MINE_ACTIVE_SECONDS: float = 2.1
 const MINE_COOLDOWN_SECONDS: float = 0.35
 const BEETLE_STEP_SECONDS: float = 0.8 / MOBILE_SPEED_FACTOR / 2.0
 const BEETLE_TURN_STEPS: int = 3
-const CHASER_STEP_SECONDS: float = 0.85 / MOBILE_SPEED_FACTOR
+const CHASER_STEP_SECONDS: float = 0.85 / MOBILE_SPEED_FACTOR / 1.15
 const CHASER_LOOKAHEAD_CELLS: int = 2
-const THIEF_STEP_SECONDS: float = 0.75 / MOBILE_SPEED_FACTOR / 2.0
+const THIEF_STEP_SECONDS: float = 0.75 / MOBILE_SPEED_FACTOR / 2.0 / 1.15
 const BOMB_COUNTDOWN_SECONDS: float = 3.0
 const BOMB_URGENT_SECONDS: float = 1.3
 const BOMB_EXPLOSION_SECONDS: float = 0.7
@@ -33,11 +33,12 @@ const ADVANCED_ESCAPE_SEARCH_LIMIT: int = 1200
 const ADVANCED_MOBILE_SAFE_FORWARD_CELLS: int = 3
 const ADVANCED_ATTACK_RETRY_SECONDS: float = 0.4
 const ADVANCED_MAX_ATTACK_RETRIES: int = 3
-const FROST_STEP_SECONDS: float = 0.32
-const FROST_TURN_STEPS: int = 3
-const FROST_FIELD_SECONDS: float = 3.2
-const FROST_FIELD_WARNING_SECONDS: float = 0.25
-const FROST_MAX_FIELDS: int = 7
+const FROST_STEP_SECONDS: float = 0.55
+const FROST_SHOT_INTERVAL := 2.4
+const FROST_SHOT_WARNING := 0.55
+const FROST_SHOT_STEP := 0.32
+const FROST_SHOT_RANGE := 10
+const FROST_MAX_SHOTS := 2
 const FROST_TURN_DELAY_SECONDS: float = 0.30
 const FROST_STATUS_SECONDS: float = 1.6
 const LASER_COOLDOWN_SECONDS: float = 1.0
@@ -51,15 +52,15 @@ const SPIDER_TURN_STEPS: int = 2
 const WEB_FIELD_SECONDS: float = 4.0
 const WEB_FIELD_WARNING_SECONDS: float = 0.28
 const WEB_MAX_FIELDS: int = 32
-const WEB_DROP_STEPS: int = 2
+const WEB_SHOT_STEPS: int = 3
 const WEB_STOP_SECONDS: float = 0.75
 const WEB_IMMUNITY_SECONDS: float = 0.50
-const POISON_COOLDOWN_SECONDS: float = 1.1
-const POISON_RING_WARNING_SECONDS: float = 0.90
-const POISON_RING_GAP_SECONDS: float = 0.45
-const POISON_FIELD_SECONDS: float = 4.4
-const POISON_RADIUS: int = 3
-const POISON_MAX_FIELDS: int = 24
+const POISON_COLONY_LIMIT := 4
+const POISON_SPAWN_WARNING := 0.75
+const POISON_GROWTH_SECONDS := 1.1
+const POISON_CLOUD_WARNING := 0.45
+const POISON_FIELD_SECONDS := 2.4
+const POISON_MAX_FIELDS := 20
 
 # Rounds 12–16. These values do not change any earlier actor's parameters.
 const ELECTRIC_BEETLE_STEP_SECONDS: float = 0.22
@@ -154,10 +155,9 @@ static func parameters_for(enemy_id: String) -> Dictionary:
 				"urgent_seconds": BOMB_URGENT_SECONDS, "explosion_seconds": BOMB_EXPLOSION_SECONDS,
 				"cooldown_seconds": BOMB_COOLDOWN_SECONDS, "blast_margin": BOMB_BLAST_MARGIN})
 		"frost":
-			result["minimum_move_warning_seconds"] = FROST_STEP_SECONDS
-			result.merge({"step_seconds": FROST_STEP_SECONDS, "turn_steps": FROST_TURN_STEPS,
-				"field_seconds": FROST_FIELD_SECONDS, "field_warning_seconds": FROST_FIELD_WARNING_SECONDS,
-				"max_fields": FROST_MAX_FIELDS, "turn_delay_seconds": FROST_TURN_DELAY_SECONDS,
+			result.merge({"step_seconds": FROST_STEP_SECONDS, "shot_interval": FROST_SHOT_INTERVAL,
+				"shot_warning": FROST_SHOT_WARNING, "shot_step": FROST_SHOT_STEP,
+				"max_shots": FROST_MAX_SHOTS, "turn_delay_seconds": FROST_TURN_DELAY_SECONDS,
 				"status_seconds": FROST_STATUS_SECONDS})
 		"laser":
 			result.merge({"cooldown_seconds": LASER_COOLDOWN_SECONDS,
@@ -171,13 +171,12 @@ static func parameters_for(enemy_id: String) -> Dictionary:
 			result["minimum_move_warning_seconds"] = SPIDER_STEP_SECONDS
 			result.merge({"step_seconds": SPIDER_STEP_SECONDS, "turn_steps": SPIDER_TURN_STEPS,
 				"field_seconds": WEB_FIELD_SECONDS, "field_warning_seconds": WEB_FIELD_WARNING_SECONDS,
-				"max_fields": WEB_MAX_FIELDS, "drop_steps": WEB_DROP_STEPS,
+				"max_fields": WEB_MAX_FIELDS, "shot_steps": WEB_SHOT_STEPS,
 				"stop_seconds": WEB_STOP_SECONDS, "immunity_seconds": WEB_IMMUNITY_SECONDS})
 		"poison":
-			result.merge({"cooldown_seconds": POISON_COOLDOWN_SECONDS,
-				"ring_warning_seconds": POISON_RING_WARNING_SECONDS, "ring_gap_seconds": POISON_RING_GAP_SECONDS,
-				"field_seconds": POISON_FIELD_SECONDS, "radius": POISON_RADIUS, "max_fields": POISON_MAX_FIELDS,
-				"second_actor_after_seconds": SECOND_ACTOR_AFTER_SECONDS})
+			result.merge({"colony_limit": POISON_COLONY_LIMIT, "spawn_warning": POISON_SPAWN_WARNING,
+				"growth_seconds": POISON_GROWTH_SECONDS, "cloud_warning": POISON_CLOUD_WARNING,
+				"field_seconds": POISON_FIELD_SECONDS})
 		"electric_beetle":
 			result["minimum_move_warning_seconds"] = ELECTRIC_BEETLE_STEP_SECONDS
 			result.merge({"step_seconds": ELECTRIC_BEETLE_STEP_SECONDS,
