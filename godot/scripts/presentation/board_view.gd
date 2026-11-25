@@ -47,6 +47,8 @@ var _previous: Array[Vector2i] = []
 var _current: Array[Vector2i] = []
 var _cells: Array[Vector2i] = []
 var _drawing_geometry: bool = false
+var _draw_has_portal := false
+var _draw_portal_paths: Array[PackedVector2Array] = []
 var _draw_positions_cache := PackedVector2Array()
 var _draw_path_cache := PackedVector2Array()
 var _draw_path_valid: bool = false
@@ -82,6 +84,7 @@ var _environment_weights: Dictionary = {}
 var _ability_state: Dictionary = {}
 var _extended_flame_mesh: ArrayMesh
 var _ability_events: Array[Dictionary] = []
+var _sprint_strength := 0.0
 var _ability_seconds: float = 0.0
 var _portal_ribbon_meshes: Array[ArrayMesh] = []
 var ability_pack
@@ -179,6 +182,7 @@ func reset_visuals(rules) -> void:
 	_new_ability_state.clear()
 	_new_ability_events.clear()
 	_portal_ribbon_meshes.clear()
+	_sprint_strength = 0.0
 	_ability_seconds = 0.0
 	_apple_flight.clear()
 	_apple_collections.clear()
@@ -212,6 +216,7 @@ func advance_step(previous: Array[Vector2i], rules, apple_value: int = 1) -> voi
 		if apple_value == 5:
 			play_apple_collection(true, _center(eaten_cell))
 		elif apple_value > 0:
+			play_apple_collection(false, _center(eaten_cell))
 			_emit_sparks(_center(eaten_cell))
 			food_ghosts.append({"center": _center(eaten_cell), "age": 0.0})
 			if food_ghosts.size() > MAX_FOOD_GHOSTS:
@@ -222,7 +227,7 @@ func advance_step(previous: Array[Vector2i], rules, apple_value: int = 1) -> voi
 		digestion_effects.append({"age": 0.0})
 		if digestion_effects.size() > MAX_GROWTH_EFFECTS:
 			digestion_effects.pop_front()
-		_pulse_head()
+		if apple_value <= 0: _pulse_head()
 	queue_redraw()
 
 
@@ -295,7 +300,7 @@ func play_apple_collection(golden: bool, center: Vector2 = Vector2.INF) -> void:
 		center = positions[0]
 	_apple_collections.append({"center": center, "age": 0.0, "golden": golden})
 	if _apple_collections.size() > 4: _apple_collections.pop_front()
-	_pulse_head()
+	_pulse_head(1.25 if golden else 1.0)
 	queue_redraw()
 
 
@@ -342,7 +347,7 @@ func _kill_tweens() -> void:
 	_death_tween = null
 
 
-func _pulse_head() -> void:
+func _pulse_head(strength: float = 1.0) -> void:
 	if not is_inside_tree():
 		return
 	if _eat_tween != null and _eat_tween.is_valid():
@@ -350,7 +355,7 @@ func _pulse_head() -> void:
 	# Replace the current pulse instead of stacking an unbounded tween per apple.
 	_eat_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_BOUND)
 	_eat_tween.finished.connect(func(): _eat_tween = null)
-	_eat_tween.tween_property(self, "_eat_pulse", 1.0, 0.055).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_eat_tween.tween_property(self, "_eat_pulse", strength, 0.055).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	_eat_tween.tween_property(self, "_eat_pulse", 0.0, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_update_tween_pause()
 
@@ -401,13 +406,16 @@ func _process(delta: float) -> void:
 		return
 	delta *= animation_speed
 	_ability_seconds += delta
+	var sprinting := bool(_ability_state.get("extended", {}).get("sprinting", false))
+	_sprint_strength = move_toward(_sprint_strength, 1.0 if sprinting else 0.0, delta * (14.0 if sprinting else 6.0))
 	for index in range(_new_ability_events.size() - 1, -1, -1):
 		_new_ability_events[index].age += delta
 		if float(_new_ability_events[index].age) >= float(_new_ability_events[index].duration): _new_ability_events.remove_at(index)
 	if not _new_ability_state.is_empty() or not _new_ability_events.is_empty(): queue_redraw()
 	for index in range(_apple_collections.size() - 1, -1, -1):
 		_apple_collections[index].age += delta
-		if float(_apple_collections[index].age) >= AppleArt.COLLECTION_SECONDS:
+		var lifetime := AppleArt.COLLECTION_SECONDS if _apple_collections[index].golden else AppleArt.NORMAL_COLLECTION_SECONDS
+		if float(_apple_collections[index].age) >= lifetime:
 			_apple_collections.remove_at(index)
 	if _food_golden or not _apple_collections.is_empty() or bool(_apple_flight.get("active", false)):
 		queue_redraw()
@@ -448,6 +456,8 @@ func _draw() -> void:
 	# All layers in one draw use the same pose. Never cache across frames or
 	# explicit-alpha queries, so interpolation and external geometry stay live.
 	_draw_positions_cache = visual_positions()
+	_draw_has_portal = _scan_portal_history()
+	_draw_portal_paths = []
 	_draw_path_valid = false
 	_drawing_geometry = true
 	var rhythm: Vector2 = rhythm_accent()
@@ -470,7 +480,7 @@ func _draw() -> void:
 	var extended_state: Dictionary = _ability_state.get("extended", {})
 	var points: PackedVector2Array = visual_positions()
 	if not points.is_empty():
-		preload("res://scripts/presentation/extended_ability_art.gd").draw(self, extended_state, points[0], visual_path(), _ability_seconds, _new_ability_events, rhythm, head_angle())
+		preload("res://scripts/presentation/extended_ability_art.gd").draw(self, extended_state, points[0], visual_path(), _ability_seconds, _new_ability_events, rhythm, head_angle(), _sprint_strength)
 	var head_positions: PackedVector2Array = visual_positions()
 	if not head_positions.is_empty():
 		if not _burrow_depths.is_empty():
@@ -521,15 +531,19 @@ func visual_positions(alpha: float = -1.0) -> PackedVector2Array:
 	for index in range(_cells.size()):
 		var target: Vector2 = _center(_cells[index])
 		if has_history:
-			var old: Vector2 = _center(_previous[mini(index, _previous.size() - 1)])
-			var wrap: Vector2i = _wrap_direction(_previous[mini(index, _previous.size() - 1)], _cells[index])
+			var previous_cell := _previous[mini(index, _previous.size() - 1)]
+			var old: Vector2 = _center(previous_cell)
+			if previous_cell.distance_squared_to(_cells[index]) <= 1:
+				positions.append(old.lerp(target, amount))
+				continue
+			var wrap: Vector2i = _wrap_direction(previous_cell, _cells[index])
 			if wrap != Vector2i.ZERO:
 				var point: Vector2 = old + Vector2(wrap) * CELL_SIZE * amount
 				point.x = BOARD_RECT.position.x + fposmod(point.x - BOARD_RECT.position.x, BOARD_RECT.size.x)
 				point.y = BOARD_RECT.position.y + fposmod(point.y - BOARD_RECT.position.y, BOARD_RECT.size.y)
 				positions.append(point)
 			else:
-				positions.append(target if _is_wormhole_gap(_previous[mini(index, _previous.size() - 1)], _cells[index]) else old.lerp(target, amount))
+				positions.append(target)
 		else:
 			positions.append(target)
 	return positions
@@ -599,7 +613,8 @@ func _draw_snake() -> void:
 		if _has_portal_history(): chunks = portal_paths()
 		var flash: float = maxf(0.0, 1.0 - _death_progress / 0.23) if _dying else 0.0
 		_modular_art.draw_pose(self, chunks, skin, CELL_SIZE, head_angle(), _burrow_depths,
-			Color.WHITE.lerp(Color("ffb0b7"), flash))
+			Color(Color.WHITE.lerp(Color("ffb0b7"), flash), 1.0 - smoothstep(0.28, 0.96, _death_progress) if _dying else 1.0),
+			_eat_pulse, growth_scale(_cells.size() - 1))
 		return
 	var paths: Array[PackedVector2Array] = []
 	if _has_portal_history(): paths = portal_paths()
@@ -711,6 +726,12 @@ func set_new_ability_state(state: Dictionary) -> void:
 func play_ability_effect(kind: String, cell: Vector2i, radius_cells: float = 0.0, extra: Dictionary = {}) -> void:
 	audio_effect_requested.emit(kind)
 	var event: Dictionary = extra.duplicate(true)
+	if kind == "enemy_destroyed":
+		var recent := 0
+		for previous in _new_ability_events:
+			if previous.kind == kind and previous.age < 0.30:
+				recent += 1
+		event.chain = mini(recent, 3)
 	event.merge({"kind": kind, "center": _center(cell), "radius": radius_cells,
 		"age": 0.0, "duration": 0.95 if kind == "phoenix" else 0.60}, true)
 	_new_ability_events.append(event)
@@ -749,6 +770,14 @@ func _wrap_direction(from: Vector2i, to: Vector2i) -> Vector2i:
 
 
 func portal_paths(alpha: float = -1.0) -> Array[PackedVector2Array]:
+	if _drawing_geometry and alpha < 0.0:
+		if _draw_portal_paths.is_empty():
+			_draw_portal_paths = _build_portal_paths(alpha)
+		return _draw_portal_paths
+	return _build_portal_paths(alpha)
+
+
+func _build_portal_paths(alpha: float) -> Array[PackedVector2Array]:
 	for index in range(1, _cells.size()):
 		if _is_wormhole_gap(_cells[index - 1], _cells[index]):
 			var positions := visual_positions(alpha)
@@ -786,10 +815,14 @@ func portal_paths(alpha: float = -1.0) -> Array[PackedVector2Array]:
 
 
 func _has_portal_history() -> bool:
+	return _draw_has_portal if _drawing_geometry else _scan_portal_history()
+
+
+func _scan_portal_history() -> bool:
 	for i in range(_cells.size()):
-		if i + 1 < _cells.size() and _wrap_direction(_cells[i], _cells[i + 1]) != Vector2i.ZERO: return true
-		if i + 1 < _cells.size() and _is_wormhole_gap(_cells[i], _cells[i + 1]): return true
-		if i < _previous.size() and _wrap_direction(_previous[i], _cells[i]) != Vector2i.ZERO: return true
+		if i + 1 < _cells.size() and _cells[i].distance_squared_to(_cells[i + 1]) > 1: return true
+		if i < _previous.size() and _previous[i].distance_squared_to(_cells[i]) > 1:
+			if _wrap_direction(_previous[i], _cells[i]) != Vector2i.ZERO: return true
 	return false
 
 

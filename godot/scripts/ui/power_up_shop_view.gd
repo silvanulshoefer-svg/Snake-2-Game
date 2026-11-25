@@ -23,6 +23,8 @@ var closing: bool = false
 var _title: Label
 var _round_label: Label
 var _wallet_caption: Label
+var _wallet_count: Tween
+var _wallet_visual := 0.0
 var _wallet_value: Label
 var _wallet_icon: Control
 var _offers_caption: Label
@@ -154,6 +156,19 @@ func update_shop(context: Dictionary) -> void:
 	_round_label.text = "RUNDE %02d ABGESCHLOSSEN" % int(snapshot.get("completed_round", data.get("round_number", 1)))
 	_wallet_value.text = "∞" if bool(snapshot.get("unlimited_balance", false)) else str(int(snapshot.get("balance", data.get("balance", 0))))
 	_wallet_value.tooltip_text = _wallet_value.text + " Äpfel"
+	var balance := int(snapshot.get("balance", 0))
+	var previous_balance := int(previous_snapshot.get("balance", balance))
+	if _feedback.animations_enabled and _wallet_value.text != "∞" and balance < previous_balance:
+		var start := _wallet_visual if _wallet_count != null and _wallet_count.is_running() else float(previous_balance)
+		if _wallet_count != null: _wallet_count.kill()
+		_wallet_value.self_modulate.a = 0.0
+		_wallet_visual = start
+		_wallet_count = create_tween()
+		_wallet_count.tween_method(_show_wallet_count, start, float(balance), 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_wallet_count.tween_callback(func(): _wallet_value.self_modulate.a = 1.0; queue_redraw())
+	elif balance != previous_balance or _wallet_value.text == "∞":
+		if _wallet_count != null: _wallet_count.kill()
+		_wallet_value.self_modulate.a = 1.0
 	_retained_hint.text = "Dein Guthaben bleibt erhalten."
 	if str(data.get("difficulty", "normal")) == "extreme":
 		var saved_apples: int = int(data.get("extreme_saved_apples", data.get("balance", 0)))
@@ -196,9 +211,16 @@ func update_shop(context: Dictionary) -> void:
 	_owned_scroll.visible = not owned.is_empty()
 	var reroll: Dictionary = snapshot.get("reroll", {})
 	var previous_reroll: Dictionary = previous_snapshot.get("reroll", {})
-	if int(previous_snapshot.get("session_id", -1)) == int(snapshot.get("session_id", -2)) \
-			and int(reroll.get("used", 0)) > int(previous_reroll.get("used", 0)):
-		_feedback.play("reroll", Vector2(size.x * 0.5, 116), Vector2(220, 220))
+	if previous_snapshot.has("session_id") and previous_snapshot.session_id != snapshot.get("session_id"):
+		if int(reroll.get("used", 0)) > int(previous_reroll.get("used", 0)):
+			_feedback.play("reroll", Vector2(size.x * 0.5, 116), Vector2(220, 220))
+		else:
+			# Buying the final card immediately replaces the entire hand.
+			for old_offer: Dictionary in previous_snapshot.get("offers", []):
+				if old_offer.has("id") and not bool(old_offer.get("purchased", false)):
+					var card = cards[int(old_offer.slot)]
+					_feedback.play("purchase", card.position + Vector2(card.size.x * 0.5, 80), Vector2(112, 112))
+					break
 	reroll_button.visible = bool(reroll.get("visible", false))
 	reroll_button.disabled = closing or not bool(reroll.get("can_reroll", false))
 	var cost: int = int(reroll.get("cost", 0))
@@ -343,6 +365,11 @@ func _layout() -> void:
 	queue_redraw()
 
 
+func _show_wallet_count(value: float) -> void:
+	_wallet_visual = value
+	queue_redraw()
+
+
 func _draw() -> void:
 	# Preserve the selected world art behind the shop while keeping text readable.
 	draw_rect(Rect2(Vector2.ZERO, size), Color(Design.INK, 0.38))
@@ -355,6 +382,9 @@ func _draw() -> void:
 	draw_line(Vector2(x, y + 84), Vector2(x + 112, y + 84), _accent.lerp(Color.WHITE, _rhythm_pulse * 0.08), 2.0, true)
 	draw_style_box(Comic.stylebox("ui/panels/glass.png"), _wallet_rect)
 	draw_style_box(Comic.stylebox("ui/shop/owned_strip.png"), _owned_rect)
+	if is_instance_valid(_wallet_value) and _wallet_value.self_modulate.a == 0.0:
+		draw_string(_wallet_value.get_theme_font("font"), _wallet_value.position + Vector2(0, 32),
+			str(roundi(_wallet_visual)), HORIZONTAL_ALIGNMENT_LEFT, -1, _wallet_value.get_theme_font_size("font_size"), Design.MINT)
 
 
 func set_rhythm_state(state: Dictionary, enabled: bool = true) -> void:

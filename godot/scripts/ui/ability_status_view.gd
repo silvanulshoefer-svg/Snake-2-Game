@@ -17,6 +17,7 @@ var _slot_names: Array[Label] = []
 var _slot_status: Array[Label] = []
 var _slot_rects: Array[Rect2] = []
 var _presented: bool = false
+var animate_feedback := true
 var _layout_signature: Array = []
 var _card_styles: Dictionary = {}
 var _panel_style: StyleBoxTexture = Comic.stylebox("ui/panels/glass.png")
@@ -81,6 +82,7 @@ func _ready() -> void:
 func present(value: Dictionary) -> void:
 	if _presented and state == value: return
 	# Keep the comparison detached from caller-owned mutable slot dictionaries.
+	var previous_slots: Array = state.get("slots", [])
 	state = value.duplicate(true)
 	visible = state.has("slots") or int(state.get("shield_level", 0)) > 0 or int(state.get("portal_level", 0)) > 0 or int(state.get("burrow_level", 0)) > 0
 	if not is_node_ready(): return
@@ -135,6 +137,18 @@ func present(value: Dictionary) -> void:
 		elif float(slot.get("cooldown", 0.0)) > 0.0: status = "S%d · Lädt %.1f s" % [level, float(slot.cooldown)]
 		elif String(slot.get("id", "")) == "time_slow" and level > 0: status = "St.%d · Bereit" % level
 		_slot_status[index].text = status
+		if animate_feedback and level > 0 and index < previous_slots.size():
+			var prior: Dictionary = previous_slots[index]
+			var activated := bool(slot.get("active", false)) and not bool(prior.get("active", false))
+			var ready_again := float(prior.get("cooldown", 0.0)) > 0 and float(slot.get("cooldown", 0.0)) <= 0
+			if activated or ready_again or int(prior.get("level", 0)) < level:
+				var label := _slot_status[index]
+				var last: Tween = label.get_meta("pulse") if label.has_meta("pulse") else null
+				if last != null: last.kill()
+				label.scale = Vector2.ONE * 1.08
+				var pulse := label.create_tween()
+				label.set_meta("pulse", pulse)
+				pulse.tween_property(label, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		var tint: Color = Rarities.COLORS.get(String(slot.get("rarity", "")), Color("788596"))
 		_slot_names[index].add_theme_color_override("font_color", tint if level > 0 else Color("8392a7"))
 		_slot_status[index].add_theme_color_override("font_color", Color("e1edf7") if bool(slot.get("active", false)) else Color("a4b4c9"))

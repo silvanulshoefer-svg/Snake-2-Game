@@ -31,7 +31,7 @@ static func textures(world: String) -> Dictionary:
 
 
 func draw_pose(canvas: CanvasItem, chunks: Array[PackedVector2Array], skin: Dictionary, spacing: float,
-		head_angle: float, depths: PackedFloat32Array = PackedFloat32Array(), tint: Color = Color.WHITE) -> void:
+		head_angle: float, depths: PackedFloat32Array = PackedFloat32Array(), tint: Color = Color.WHITE, bite: float = 0.0, tail_growth: float = 1.0) -> void:
 	if chunks.is_empty() or chunks[0].is_empty() or spacing <= 0.0: return
 	var art := textures(str(skin.modular_source))
 	if art.is_empty(): return
@@ -86,8 +86,8 @@ func draw_pose(canvas: CanvasItem, chunks: Array[PackedVector2Array], skin: Dict
 	if joint_count > 0: canvas.draw_multimesh(_joints, art.joint)
 	if armor_count > 0: canvas.draw_multimesh(_armor, art.armor)
 	if chunks.size() > 1 or chunks[0].size() > 1:
-		_draw_cap(canvas, art.tail, tail_position, tail_angle, cap_size, _depth_tint(depths, depth_offset - 1.0, tint))
-	_draw_cap(canvas, art.head, chunks[0][0], head_angle, cap_size, _depth_tint(depths, 0.0, tint))
+		_draw_cap(canvas, art.tail, tail_position, tail_angle, cap_size * lerpf(0.74, 1.0, tail_growth), _depth_tint(depths, depth_offset - 1.0, tint))
+	_draw_cap(canvas, art.head, chunks[0][0], head_angle, cap_size * (1.0 + bite * 0.11), _depth_tint(depths, 0.0, tint))
 
 
 static func rounded_track(raw: PackedVector2Array, radius: float) -> Dictionary:

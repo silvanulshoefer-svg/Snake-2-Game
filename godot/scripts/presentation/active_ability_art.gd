@@ -100,7 +100,12 @@ static func draw(v, head: Vector2, angle: float, state: Dictionary, events: Arra
 			"phoenix": _phoenix(v, center, fraction, seconds, mini(20, particle_budget))
 			"thaw", "projectile_destroyed", "enemy_destroyed", "ghost_summon", "ghost_dissolve", "doppelganger", "rewind":
 				var tint: Color = FROST if kind == "thaw" else Color("ff8166") if kind == "enemy_destroyed" else VIOLET
-				_ring(v, center, 12.0 + fraction * 36.0, Color(tint, (1.0 - fraction) * 0.7), 1.3)
+				if kind == "enemy_destroyed":
+					var chain := int(event.get("chain", 0))
+					tint = tint.lerp(GOLD, chain * 0.22)
+					preload("res://scripts/presentation/impact_art.gd").burst(v, center, fraction,
+						37.0 + 5.0 * chain, tint, mini(6 + chain, particle_budget), 0.2)
+				_ring(v, center, 12.0 + (1.0 - pow(1.0 - fraction, 2)) * 36.0, Color(tint, (1.0 - fraction) * 0.7), 1.3)
 				var sparks := PackedVector2Array()
 				var count: int = mini(12, particle_budget)
 				for particle in range(count):

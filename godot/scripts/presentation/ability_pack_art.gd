@@ -20,11 +20,15 @@ static func draw(canvas: CanvasItem, state, head: Vector2, seconds: float) -> vo
 	for effect in state.effects:
 		var at := Layout.cell_center(effect.cell)
 		var fraction: float = effect.left / effect.duration
+		var age := 1.0 - fraction
+		if effect.asset in ["shield_drone_impact", "bomb_tail_explosion", "golden_harvest_effect"]:
+			var tint := Color("7ceeff") if effect.asset == "shield_drone_impact" else Color("ffca64")
+			preload("res://scripts/presentation/impact_art.gd").burst(canvas, at, age, minf(effect.size * 0.56, 65.0), tint, 8)
 		if effect.asset == "chain_lightning_bolt":
 			var target := Layout.cell_center(effect.target)
 			_sprite(canvas, effect.asset, (at + target) * 0.5, Vector2(at.distance_to(target) * 256.0 / 224.0, effect.size), at.angle_to_point(target), fraction)
 		else:
-			_sprite(canvas, effect.asset, at, Vector2.ONE * float(effect.size) * lerpf(1.0, 0.8, fraction), (1.0 - fraction) * 0.25, fraction)
+			_sprite(canvas, effect.asset, at, Vector2.ONE * float(effect.size) * (0.72 + 0.28 * smoothstep(0.0, 0.23, age) + 0.12 * sin(PI * age)), (1.0 - fraction) * 0.25, fraction)
 
 
 static func _sprite(canvas: CanvasItem, id: String, center: Vector2, size: Vector2, angle: float = 0.0, alpha: float = 1.0) -> void:

@@ -99,6 +99,7 @@ var _feedback: Control
 var _achievement_queue: Array[Dictionary] = []
 var _achievement_toast: Panel
 var _achievement_toast_tween: Tween
+var _portrait_tween: Tween
 var _character_detail: Callable
 var _character_cards: Dictionary = {}
 var _character_selection_label: Label
@@ -333,7 +334,12 @@ func _play_screen_feedback(screen: String) -> void:
 			effect = "game_over"
 	if not effect.is_empty():
 		var center := _canvas_rect.get_center()
-		if screen in ["game_over", "victory"] and not _data.get("run_statistics", {}).is_empty():
+		if screen == "victory":
+			var spread := minf(_canvas_rect.size.x * 0.39, 380.0)
+			for side in [-1.0, 1.0]:
+				_feedback.play(effect, center + Vector2(spread * side, -84), Vector2(184, 184))
+			return
+		if screen == "game_over" and not _data.get("run_statistics", {}).is_empty():
 			_feedback.play(effect, center - Vector2(380, 0), Vector2(140, 140))
 		else:
 			_feedback.play(effect, center, Vector2(260, 260))
@@ -660,6 +666,12 @@ func _characters_menu() -> void:
 				if is_instance_valid(card) and card.is_inside_tree(): card.grab_focus()
 			restore_focus.call_deferred())
 	_character_detail = func(entry: Dictionary) -> void:
+		if viewed.id != entry.id and bool(_data.get("background_animations", true)):
+			if _portrait_tween != null: _portrait_tween.kill()
+			portrait.pivot_offset = portrait.size * 0.5
+			portrait.scale = Vector2.ONE * 0.94
+			_portrait_tween = portrait.create_tween()
+			_portrait_tween.tween_property(portrait, "scale", Vector2.ONE, 0.19).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		viewed.id = entry.id
 		title.text = entry.name
 		description.text = entry.text
@@ -738,7 +750,13 @@ func _achievements_menu() -> void:
 			"%d / %d%s" % [int(entry.progress), int(entry.goal), str(entry.get("unit", ""))] if int(entry.goal) > 1 else "Gesperrt"))
 		meter.visible = not entry.hidden and int(entry.goal) > 1
 		meter.max_value = maxi(1, int(entry.goal))
-		meter.value = int(entry.progress)
+		var previous: Tween = meter.get_meta("progress_tween", null) if meter.has_meta("progress_tween") else null
+		if previous != null: previous.kill()
+		if meter.visible and bool(_data.get("background_animations", true)):
+			var fill := meter.create_tween()
+			meter.set_meta("progress_tween", fill)
+			fill.tween_property(meter, "value", float(entry.progress), 0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		else: meter.value = int(entry.progress)
 	var category := ""
 	for entry: Dictionary in entries:
 		if category != entry.category:
@@ -774,12 +792,21 @@ func _show_next_achievement() -> void:
 	_achievement_toast = toast
 	toast.size = Vector2(330, 68)
 	_position_achievement_toast()
-	_label(toast, "ACHIEVEMENT FREIGESCHALTET", Rect2(19, 9, 292, 19), 11, CYAN, true)
+	var caption := "ACHIEVEMENT FREIGESCHALTET"
+	var catalogue = preload("res://scripts/roguelike/character_catalog.gd")
+	for character: Dictionary in catalogue.DEFINITIONS.values():
+		if character.get("achievement", "") == entry.get("id", "-"):
+			caption = "NEUER CHARAKTER · " + str(character.name).to_upper()
+			break
+	_label(toast, caption, Rect2(19, 9, 292, 19), 11, CYAN, true)
 	_label(toast, entry.name, Rect2(19, 28, 292, 30), 18, TEXT, true)
 	toast.modulate.a = 0.0
 	var tween := toast.create_tween()
 	_achievement_toast_tween = tween
+	toast.pivot_offset = toast.size
+	toast.scale = Vector2(0.90, 0.94)
 	tween.tween_property(toast, "modulate:a", 1.0, 0.20)
+	tween.parallel().tween_property(toast, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_interval(2.3)
 	tween.tween_property(toast, "modulate:a", 0.0, 0.22)
 	tween.finished.connect(func() -> void:
@@ -1065,6 +1092,7 @@ func update_round_hud(data: Dictionary) -> void:
 	if not _is_roguelike() or _round_hud_labels.is_empty():
 		return
 	if is_instance_valid(ability_hud):
+		ability_hud.animate_feedback = bool(_data.get("background_animations", true))
 		ability_hud.present(_data.get("abilities", {}))
 		_layout_ability_hud()
 	var values: Dictionary = {
@@ -1073,12 +1101,16 @@ func update_round_hud(data: Dictionary) -> void:
 		"apples": str(int(_data.get("round_apples", 0))),
 		"balance": "∞" if _is_sandbox() else str(int(_data.get("balance", 0))),
 	}
+	var urgent: bool = float(_data.get("remaining_seconds", 0.0)) <= 10.0
 	for identifier in values:
 		var label: Label = _round_hud_labels[identifier]
 		if is_instance_valid(label) and label.text != values[identifier]:
 			label.text = values[identifier]
+			if (identifier == "round" or (identifier == "time" and urgent)) and bool(_data.get("background_animations", true)):
+				label.pivot_offset = label.size * 0.5
+				label.scale = Vector2.ONE * 1.06
+				label.create_tween().tween_property(label, "scale", Vector2.ONE, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	var time_label: Label = _round_hud_labels["time"]
-	var urgent: bool = float(_data.get("remaining_seconds", 0.0)) <= 10.0
 	var time_color := CORAL if urgent else TEXT
 	if time_label.get_theme_color("font_color") != time_color:
 		time_label.add_theme_color_override("font_color", time_color)
@@ -1140,6 +1172,10 @@ func reset_feedback() -> void:
 
 
 func _apply_score_feedback() -> void:
+	var wallet: Label = _round_hud_labels.get("balance")
+	if is_instance_valid(wallet):
+		wallet.pivot_offset = wallet.size * 0.5
+		wallet.scale = Vector2.ONE * (1.0 + score_feedback * 0.10)
 	if _score_label != null and is_instance_valid(_score_label):
 		_score_label.pivot_offset = Vector2(0, 16)
 		_score_label.scale = Vector2.ONE * (1.0 + score_feedback * 0.16)
@@ -1439,7 +1475,10 @@ func _game_over_menu() -> void:
 
 func _section_title(eyebrow: String, title: String, description: String) -> void:
 	_label(_content, eyebrow, Rect2(33, 97, 670, 20), 11, CYAN, true)
-	_label(_content, title, Rect2(30, 119, 674, 50), 36, TEXT, true)
+	var heading := _label(_content, title, Rect2(30, 119, 674, 50), 36, TEXT, true)
+	if bool(_data.get("background_animations", true)):
+		heading.scale = Vector2.ONE * 0.965
+		heading.create_tween().tween_property(heading, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_label(_content, description, Rect2(32, 172, 672, 26), 16, MUTED)
 
 
@@ -1771,6 +1810,10 @@ func _look_card(action: String, title: String, active: bool, skin: String, world
 	_preview_controls.append(preview)
 	var title_y := rect.size.y - 23.0
 	_place(preview, Rect2(3, 3, rect.size.x - 6, title_y - 4))
+	if active and bool(_data.get("background_animations", true)):
+		preview.pivot_offset = preview.size * 0.5
+		preview.scale = Vector2.ONE * 0.95
+		preview.create_tween().tween_property(preview, "scale", Vector2.ONE, 0.17).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_label(button, ("✓  " if active else "") + title, Rect2(3, title_y, rect.size.x - 6, 21),
 		13, MINT if active else TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
 

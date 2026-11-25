@@ -39,6 +39,7 @@ var _closing: bool = false
 
 
 func _ready() -> void:
+	set_process(false)
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	clip_contents = true
 	_slot_label = _label("", 10, Design.MUTED, true)
@@ -175,6 +176,8 @@ func play_reveal(delay: float = 0.0) -> void:
 func set_animations_enabled(value: bool) -> void:
 	animations_enabled = value
 	if not value:
+		set_process(false)
+		_icon.scale = Vector2.ONE
 		_effect = ""
 		_effect_delay = 0.0
 		_effect_age = 0.0
@@ -184,6 +187,7 @@ func set_animations_enabled(value: bool) -> void:
 func _play_effect(name: String, delay: float = 0.0) -> void:
 	if not animations_enabled:
 		return
+	set_process(true)
 	_effect = name
 	_effect_delay = maxf(delay, 0.0)
 	_effect_age = 0.0
@@ -236,8 +240,11 @@ func _process(delta: float) -> void:
 			_effect_age = minf(_effect_age + minf(maxf(delta, 0.0), 0.1), 0.5)
 			if _effect_age >= 0.5:
 				_effect = ""
-		if not _effect.is_empty():
-			queue_redraw()
+		set_process(not _effect.is_empty())
+		_icon.pivot_offset = _icon.size * 0.5
+		var kick := sin(PI * clampf(_effect_age / 0.24, 0, 1))
+		_icon.scale = Vector2.ONE * (1.0 + kick * (0.15 if _effect == "purchase" else 0.07))
+		queue_redraw()
 
 
 func _draw() -> void:
@@ -253,6 +260,10 @@ func _draw() -> void:
 	if frame != null:
 		draw_style_box(frame, Rect2(Vector2.ONE * 2.0, size - Vector2.ONE * 4.0))
 	if not _effect.is_empty() and _effect_delay <= 0.0:
+		var style := rarity_style()
+		var rank: int = style.rank
+		if _effect == "purchase" or rank >= 4:
+			preload("res://scripts/presentation/impact_art.gd").burst(self, Vector2(size.x * 0.5, 80), _effect_age / 0.5, 31.0 + rank * 4.0, style.color, 3 + rank, -PI / 2)
 		var texture := Comic.effect_frame(_effect, mini(floori(_effect_age * 12.0), 5))
 		if texture != null:
 			var effect_size := Vector2(112, 112)
