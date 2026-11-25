@@ -75,6 +75,7 @@ var _updating_color: bool = false
 var _color_pending: bool = false
 var _hero_mesh: ArrayMesh
 var _modular_hero: RefCounted
+var _event_hud_label: Label
 var _round_hud_labels: Dictionary = {}
 var _boss_progress: ProgressBar
 var _boss_survival_caption: Label
@@ -164,6 +165,7 @@ func show_screen(screen: String, data: Dictionary) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE if screen in ["playing", "dying"] else Control.MOUSE_FILTER_STOP
 	_score_label = null
 	_round_hud_labels.clear()
+	_event_hud_label = null
 	if _boss_phase_tween != null and _boss_phase_tween.is_valid():
 		_boss_phase_tween.kill()
 	_boss_phase_tween = null
@@ -231,6 +233,8 @@ func show_screen(screen: String, data: Dictionary) -> void:
 			_round_complete_menu()
 		"shop":
 			_shop_menu()
+		"event_selection":
+			_event_selection_menu()
 		"victory":
 			_hud()
 			_victory_menu()
@@ -260,7 +264,7 @@ func show_screen(screen: String, data: Dictionary) -> void:
 		"sandbox_death", "sandbox_complete":
 			_hud()
 			_sandbox_result_menu(screen == "sandbox_complete")
-	if screen in ["boss_intro", "pause", "game_over", "round_complete", "victory", "sandbox_death", "sandbox_complete"]:
+	if screen in ["event_selection", "boss_intro", "pause", "game_over", "round_complete", "victory", "sandbox_death", "sandbox_complete"]:
 		for child in _content.get_children():
 			if child is Control and child != _hud_root:
 				child.set_meta("menu_base_position", child.position)
@@ -305,6 +309,8 @@ func show_screen(screen: String, data: Dictionary) -> void:
 				_: initial = "skin:" + str(_data.get("skin_id", "classic"))
 		"modes":
 			initial = "mode:" + _selected_mode()
+		"event_selection":
+			initial = "event:-1"
 		"sandbox_menu":
 			initial = "sandbox:resume" if bool(_data.get("sandbox", {}).get("can_resume", false)) else "sandbox:round:1"
 		"sandbox_death", "sandbox_complete":
@@ -367,7 +373,7 @@ func set_rhythm_state(state: Dictionary) -> void:
 
 
 func _draw() -> void:
-	if _screen in MENU_BACKGROUND_FILES:
+	if _screen in MENU_BACKGROUND_FILES or _screen == "event_selection":
 		_draw_menu_backdrop()
 	if _screen in ["playing", "boss_intro", "boss_finish", "final_boss_finish", "dying", "pause", "game_over", "round_complete", "victory", "sandbox_death", "sandbox_complete"]:
 		# Detailed environments may extend behind the HUD, but these quiet
@@ -977,6 +983,10 @@ func _is_sandbox() -> bool:
 
 
 func _round_hud() -> void:
+	_event_hud_label = _label(_hud_root, "", Rect2(), 16, TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
+	_event_hud_label.name = "RiskEventHud"
+	_event_hud_label.add_theme_color_override("font_outline_color", INK)
+	_event_hud_label.add_theme_constant_override("outline_size", 8)
 	for entry in [
 		["round", "RUNDE", CYAN, "RoundNumberValue", "round", "RoundNumberIcon"],
 		["time", "ZEIT", TEXT, "RoundTimeValue", "timer", "RoundTimeIcon"],
@@ -1014,6 +1024,11 @@ func _apply_viewport_layout() -> void:
 		return
 	if shop_view != null and is_instance_valid(shop_view):
 		_place(shop_view, _canvas_rect)
+		return
+	if _screen == "event_selection":
+		var center := _canvas_rect.get_center() - WINDOW_SIZE * 0.5
+		for node in _overlay_nodes:
+			node.position = Vector2(node.get_meta("menu_base_position")) + center
 		return
 	if _hud_root == null or not is_instance_valid(_hud_root):
 		return
@@ -1064,6 +1079,9 @@ func _apply_viewport_layout() -> void:
 		_hud_backings.append(Rect2(footer_x, footer_y - 4.0, footer_width, 36))
 	var shift: Vector2 = _canvas_rect.get_center() - WINDOW_SIZE * 0.5
 	_layout_ability_hud()
+	if is_instance_valid(_event_hud_label):
+		var width := minf(700.0, _board_rect.size.x)
+		_place(_event_hud_label, Rect2(_board_rect.get_center().x - width * 0.5, _board_rect.position.y + 5, width, 30))
 	for node in _overlay_nodes:
 		if is_instance_valid(node):
 			node.position = Vector2(node.get_meta("menu_base_position")) + shift
@@ -1095,6 +1113,9 @@ func update_round_hud(data: Dictionary) -> void:
 		ability_hud.animate_feedback = bool(_data.get("background_animations", true))
 		ability_hud.present(_data.get("abilities", {}))
 		_layout_ability_hud()
+	if is_instance_valid(_event_hud_label):
+		_event_hud_label.text = str(_data.get("event_hud", ""))
+		_event_hud_label.visible = not _event_hud_label.text.is_empty()
 	var values: Dictionary = {
 		"round": "%d / %d" % [int(_data.get("round_number", 1)), int(_data.get("round_count", 20))],
 		"time": str(_data.get("time_text", "00:00")),
@@ -1183,7 +1204,8 @@ func _apply_score_feedback() -> void:
 
 
 func _pause_menu() -> void:
-	_panel(Rect2(104, 154, 528, 436))
+	var show_abilities := _is_roguelike()
+	_panel(Rect2(32, 154, 672, 436) if show_abilities else Rect2(104, 154, 528, 436))
 	_icon(_content, "pause", Rect2(348, 177, 24, 24))
 	_label(_content, "SPIELPAUSE", Rect2(140, 178, 456, 20), 11, CYAN, true, HORIZONTAL_ALIGNMENT_CENTER)
 	_label(_content, "Kurz durchatmen.", Rect2(120, 209, 496, 50), 36, TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
@@ -1192,13 +1214,73 @@ func _pause_menu() -> void:
 		"Punkte: %s   ·   Rekord %s" % [int(_data.get("score", 0)), _record_text()]
 	_label(_content, summary,
 		Rect2(140, 266, 456, 32), 16, MUTED, false, HORIZONTAL_ALIGNMENT_CENTER)
-	var actions: VBoxContainer = _vbox(Rect2(144, 308, 448, 222), 10)
+	var actions: VBoxContainer = _vbox(Rect2(54, 308, 258, 222) if show_abilities else Rect2(144, 308, 448, 222), 10)
 	_button(actions, "resume", "Fortsetzen", 56, true)
 	_button(actions, "audio", "Audio-Einstellungen", 46)
 	_button(actions, "restart", "Neuer Durchlauf" if _is_roguelike() else "Neu starten", 50)
 	_button(actions, "main", "Hauptmenü", 50)
+	if show_abilities:
+		_pause_abilities(_data.get("paused_abilities", []))
 	_label(_content, "Deine Runde bleibt genau hier stehen.", Rect2(144, 551, 448, 24),
 		13, MUTED, false, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _pause_abilities(items: Array) -> void:
+	_label(_content, "Deine Fähigkeiten", Rect2(334, 303, 346, 27), 18, TEXT, true)
+	if items.is_empty():
+		_label(_content, "Noch keine Fähigkeiten erworben.", Rect2(334, 337, 346, 28), 14, MUTED)
+		return
+	var list := ScrollContainer.new()
+	list.name = "PausedAbilityList"
+	list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	list.follow_focus = true
+	_content.add_child(list)
+	_place(list, Rect2(334, 334, 346, 100))
+	var rows := VBoxContainer.new()
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rows.add_theme_constant_override("separation", 3)
+	list.add_child(rows)
+	var detail_scroll := ScrollContainer.new()
+	detail_scroll.name = "PausedAbilityDescriptionScroll"
+	detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_content.add_child(detail_scroll)
+	_place(detail_scroll, Rect2(334, 441, 346, 99))
+	var detail := Label.new()
+	detail.name = "PausedAbilityDescription"
+	detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	detail.add_theme_font_size_override("font_size", 14)
+	detail.add_theme_color_override("font_color", TEXT)
+	detail_scroll.add_child(detail)
+	for item: Dictionary in items:
+		var level := int(item.level)
+		var descriptions: PackedStringArray = item.level_details
+		var description := String(item.get("description", ""))
+		if not descriptions.is_empty():
+			description = descriptions[clampi(level - 1, 0, descriptions.size() - 1)]
+		var id := String(item.id)
+		if id in AbilityCatalog.BINDABLE_IDS:
+			description += "\nTaste: " + AbilityCatalog.key_label(id)
+		var row := Button.new()
+		row.name = "PausedAbility_" + id
+		row.text = "%s · Stufe %d" % [item.name, level]
+		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		row.icon = item.get("icon") as Texture2D
+		row.add_theme_constant_override("icon_max_width", 26)
+		row.add_theme_font_size_override("font_size", 14)
+		row.custom_minimum_size.y = 32
+		row.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		rows.add_child(row)
+		_focus_controls.append(row)
+		var show_description := func() -> void:
+			if detail.text != description:
+				detail.text = description
+				detail_scroll.scroll_vertical = 0
+		row.pressed.connect(show_description)
+		row.mouse_entered.connect(show_description)
+		row.focus_entered.connect(show_description)
+		if detail.text.is_empty():
+			show_description.call()
 
 
 func _round_complete_menu() -> void:
@@ -1215,10 +1297,41 @@ func _round_complete_menu() -> void:
 	_label(_content, "Nächste Runde: %d / %d" % [int(_data.get("round_number", 1)) + 1,
 		int(_data.get("round_count", 20))], Rect2(120, 371, 496, 30), 18, TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
 	var actions: VBoxContainer = _vbox(Rect2(120, 421, 496, 116), 12)
-	_button(actions, "next_round", "Nächste Runde", 54, true)
+	_button(actions, "next_round", "Runde %d starten" % (int(_data.get("round_number", 1)) + 1), 54, true)
 	_button(actions, "main", "Hauptmenü", 50)
 	_label(_content, "Es geht erst weiter, wenn du bereit bist.", Rect2(120, 551, 496, 24),
 		13, MUTED, false, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _event_selection_menu() -> void:
+	var events = preload("res://scripts/roguelike/risk_events.gd")
+	_panel(Rect2(26, 123, 684, 481))
+	_label(_content, "ROGUELIKE  ·  RUNDE %d" % int(_data.get("event_round", 1)), Rect2(55, 144, 626, 23),
+		13, CYAN, true, HORIZONTAL_ALIGNMENT_CENTER)
+	_label(_content, "Zufälliges Ereignis!", Rect2(55, 171, 626, 55), 36, TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
+	var offers: Array = _data.get("event_offers", [])
+	for index in range(offers.size()):
+		var offer: Dictionary = offers[index]
+		var entry: Array = events.EVENTS[offer.id]
+		var x := 47.0 + index * 326.0
+		var card := _panel(Rect2(x, 235, 316, 279))
+		var symbol := TextureRect.new()
+		symbol.texture = Comic.powerup_icon(entry[2])
+		symbol.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		symbol.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		symbol.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(symbol)
+		_place(symbol, Rect2(134, 12, 48, 48))
+		_label(card, entry[0], Rect2(10, 67, 296, 36), 21, entry[3], true, HORIZONTAL_ALIGNMENT_CENTER)
+		var summary := _label(card, entry[1], Rect2(18, 109, 280, 65), 15, TEXT, false, HORIZONTAL_ALIGNMENT_CENTER)
+		summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var reward := _label(card, events.REWARDS[int(offer.reward)], Rect2(16, 177, 284, 45), 15, MINT, true, HORIZONTAL_ALIGNMENT_CENTER)
+		reward.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_button(_vbox(Rect2(x + 18, 462, 280, 39), 0), "event:%d" % index, "Event wählen", 39, true)
+	_button(_vbox(Rect2(153, 536, 430, 46), 0), "event:-1", "Ohne Event starten", 46)
+	var save_error := str(_data.get("checkpoint_error", ""))
+	if not save_error.is_empty():
+		_label(_content, save_error, Rect2(54, 578, 628, 24), 13, CORAL, false, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _shop_menu() -> void:
@@ -1229,6 +1342,7 @@ func _shop_menu() -> void:
 	update_shop_context(_data)
 	shop_view.set_rhythm_state({"active": _rhythm_pulse > 0.0, "pulse": _rhythm_pulse, "downbeat": _rhythm_downbeat}, bool(_data.get("music_sync_effects", true)) and bool(_data.get("background_animations", true)))
 	shop_view.play_entry()
+	shop_view.play_reward_notice()
 
 
 func _sandbox_menu() -> void:

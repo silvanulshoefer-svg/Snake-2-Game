@@ -2192,3 +2192,7 @@ Der Nutzer hat den aktuellen Stand mit «commit push and merge» zur Veröffentl
 ### 2026-11-25 – Freigabe für Gegner-Balancing und Bossgrössen
 
 - Der Nutzer hat den aktuellen Stand mit «commit push and merge» freigegeben. Codex setzte das Balancing, die Netzspinnen- und Elektrokäfer-KI, die grösseren Bosskörper sowie den Frostgeist und die Pilzkolonie um. Gezielte Godot-Tests und native Renderproben bestanden. Eine längere Spielprobe und FPS-Messungen stehen aus.
+
+### 2026-11-25 – Freigabe für Risk-&-Reward und Shop-/Pausen-UI
+
+- Der Nutzer hat den aktuellen Stand mit «commit push and merge» freigegeben. Codex implementierte fünf Events, sechs Belohnungen, das Achievement und die UI-Änderungen für Shop und Pause. Die gezielten Event-, Shop-, Checkpoint- und Achievement-Prüfungen bestanden. Eine gewählte Event-Runde wird beim Laden ab ihrem Anfang wiederhergestellt.

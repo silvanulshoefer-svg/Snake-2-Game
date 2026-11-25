@@ -35,6 +35,7 @@ const RULES := [
 	["full_throttle", "Vollgas!", "Sprinte insgesamt 120 Sekunden über mehrere Roguelike-Runs hinweg.", 3, "sprint_time", "total.sprint_ms", 120000],
 	["apple_diet", "Apfeldiät", "Gewinne einen Run, ohne einen Apfel einzusammeln.", 3, "run_completed", "", 1, {"won": true, "apples": 0, "complete_history": true}],
 	["perfect_run", "Perfekter Durchlauf", "Gewinne auf Extrem, ohne Schutzschild, Phönix oder Rückspulung einzusetzen.", 3, "run_completed", "", 1, {"won": true, "difficulty": "extreme", "protected_uses": 0, "complete_history": true}],
+	["thrill_only", "Nur für den Nervenkitzel", "Schliesse ein freiwilliges Event erfolgreich ab, obwohl keine Belohnung angeboten wurde.", 3, "event_for_thrill", "", 1],
 	["exterminator", "Kammerjäger", "Besiege insgesamt 50 normale Gegner.", 4, "enemy_defeated", "total.enemies", 50],
 	["mass_destruction", "Massenvernichtung", "Besiege in einem Run 5 normale Gegner.", 4, "enemy_defeated", "run.enemies", 5],
 	["hydra_slayer", "Hydra-Schlächter", "Besiege die Chaos-Hydra insgesamt 5-mal.", 4, "boss_defeated", "total.hydras", 5],
