@@ -616,6 +616,7 @@ func _start_roguelike_round() -> void:
 	enemy_director.set_difficulty(difficulty)
 	enemy_director.start_round(round_manager.round_number, rules)
 	power_up_manager.on_round_started(round_manager.round_number)
+	ability_pack.prepare_gates(rules, enemy_director)
 	movement_history.reset(rules, burrow)
 	ghost_snake.reset()
 	_rewind_trails.clear()
@@ -1348,9 +1349,11 @@ func _advance_roguelike(seconds: float) -> void:
 				"lethal_self": _unstoppable(),
 				"self_protection": power_up_manager.can_absorb("self"),
 				"revival_protection": power_up_manager.phoenix_protected(),
-				"wall_protection": power_up_manager.phoenix_protected(),
+				"wall_protection": power_up_manager.phoenix_protected() or ability_pack.shedding_grace > 0.0,
 				"underground": burrow.active, "safe_collision_movement": _sandbox_immortal(),
-				"shed": _shedding_size(),
+				"active_collision_protection": ability_pack.shedding_grace > 0.0 or power_up_manager.phoenix_protected()
+					or (not burrow.active and power_up_manager.shield_protects("self")),
+				"try_shedding": _try_shedding if not power_up_manager.phoenix_protected() and not power_up_manager.shield_protects("self") else Callable(),
 				"wormhole": _wormhole_exit if not ability_pack.gates.is_empty() else Callable(),
 				"before_lethal": _try_auto_rewind})
 			if bool(step_result.get("rewind_started", false)):
@@ -1377,7 +1380,7 @@ func _advance_roguelike(seconds: float) -> void:
 						_run_event(&"hit_received", {"protection": "wall_portal"})
 				else: board_view.play_ability_effect("galactic_wall", step_result["from"])
 				board_view.play_portal(step_result["from"], step_result["to"], rules.snake.direction)
-			if bool(step_result.get("self_blocked", false)) and not _sandbox_immortal() and not power_up_manager.phoenix_protected():
+			if bool(step_result.get("self_blocked", false)) and not step_result.get("protected_self_blocked", false) and not _sandbox_immortal() and not power_up_manager.phoenix_protected():
 				var shield_hit: Dictionary = power_up_manager.absorb_collision("self")
 				_record_shield_hit(shield_hit)
 			_ensure_enemy_safe_food()
@@ -1385,13 +1388,11 @@ func _advance_roguelike(seconds: float) -> void:
 				board_view.hold_grid_pose(rules)
 			else:
 				board_view.advance_step(previous, rules, int(step_result.get("apple_value", 0)))
-				if step_result.has("wormhole_entry"):
+				if step_result.has("wormhole_entry") and rules.phase != RulesScript.Phase.GAME_OVER:
+					ability_pack.use_gate()
 					var aperture: String = "wormhole_portal_a" if ability_pack.gates[0] == rules.snake.head else "wormhole_portal_b"
 					ability_pack.effect(aperture, rules.snake.head, 60.0)
 					_record_ability("wormhole", true)
-				if step_result.has("shed_cells"):
-					for cell in step_result.shed_cells: ability_pack.effect("shedding_fragment", cell, 34.0)
-					_record_ability("shedding", true)
 				if ability_pack.ready("bomb_tail") and not rules.snake.cells.has(previous[-1]):
 					ability_pack.leave_tail(previous[-1])
 				if rules.snake.cells.size() != previous.size(): _report_achievement_length()
@@ -1833,6 +1834,17 @@ func _ensure_enemy_safe_food() -> void:
 		return
 	if rules.food == Vector2i(-1, -1) or enemy_director.is_cell_reserved(rules.food):
 		_relocate_enemy_food()
+	elif _uses_round_gameplay() and round_manager.round_number == HydraBalance.ROUND_NUMBER:
+		for actor in enemy_director.actors:
+			if actor is SnakeChaosHydraBoss and _near_hydra_food_hazard(rules.food, actor.reserved_cells()):
+				_relocate_enemy_food()
+				break
+
+func _near_hydra_food_hazard(at: Vector2i, hazards: Array[Vector2i]) -> bool:
+	for hazard in hazards:
+		if at.distance_squared_to(hazard) <= 4:
+			return true
+	return false
 
 func _relocate_enemy_food(new_apple: bool = false) -> void:
 	if rules.food_in_flight: return
@@ -1840,6 +1852,21 @@ func _relocate_enemy_food(new_apple: bool = false) -> void:
 	occupied.append_array(enemy_director.reserved_cells())
 	if ghost_snake.active: occupied.append_array(ghost_snake.cells)
 	var free: Array[Vector2i] = rules.board.free_cells(occupied)
+	if _uses_round_gameplay() and round_manager.round_number == HydraBalance.ROUND_NUMBER:
+		for actor in enemy_director.actors:
+			if not actor is SnakeChaosHydraBoss: continue
+			var hazards: Array[Vector2i] = actor.reserved_cells()
+			var blocked := {}
+			for spot in enemy_director.reserved_cells():
+				blocked[spot] = true
+			blocked.erase(rules.snake.head)
+			var reachable := {}
+			for spot in preload("res://scripts/enemies/worm_navigation.gd").flood(
+					rules.snake.head, blocked, rules.board.columns, rules.board.rows):
+				reachable[spot] = true
+			free = free.filter(func(spot: Vector2i) -> bool:
+				return reachable.has(spot) and not _near_hydra_food_hazard(spot, hazards))
+			break
 	# If an almost full board has no safe food cell, wait for a free cell on
 	# the next active tick. Enemy occupancy never grants a false full-board win.
 	rules.place_food(free, new_apple or rules.food == Vector2i(-1, -1))
@@ -1851,6 +1878,10 @@ func _fail_from_enemy(ignore_shield: bool = false) -> bool:
 	if screen != "playing" or not _uses_round_gameplay():
 		return false
 	if _sandbox_immortal() or movement_history.rewinding or power_up_manager.phoenix_protected(): return false
+	if ability_pack.shedding_grace > 0.0 or (not ignore_shield and power_up_manager.shield_protects("enemy")):
+		return false
+	if _try_shedding():
+		return false
 	if _try_auto_rewind():
 		_run_event(&"hit_received", {"protection": "rewind"})
 		return true
@@ -2504,7 +2535,7 @@ func _on_pack_activated(id: String) -> void:
 
 
 func _intercept_hostile_projectile(cell: Vector2i) -> bool:
-	if _unstoppable() or _sandbox_immortal() or not ability_pack.intercept(cell): return false
+	if _unstoppable() or _sandbox_immortal() or ability_pack.shedding_grace > 0.0 or not ability_pack.intercept(cell): return false
 	_record_ability("shield_drone", true)
 	_run_event(&"hit_received", {"protection": "shield_drone"})
 	return true
@@ -2515,9 +2546,23 @@ func _actual_enemy_contact() -> bool:
 	return enemy_director.hits_snake(rules.enemy_contact_cells())
 
 
-func _shedding_size() -> int:
+func _try_shedding() -> bool:
 	var level: int = ability_pack.levels.get("shedding", 0)
-	return 10 - level if level > 0 else 0
+	var cost := 10 - level
+	if level == 0 or ability_pack.shedding_grace > 0.0 or rules.snake.cells.size() <= cost:
+		return false
+	var length: int = rules.snake.cells.size() - cost
+	var fragments: Array[Vector2i] = rules.snake.cells.slice(length)
+	rules.snake.cells.resize(length)
+	burrow._ensure_length(length)
+	_sync_burrow_rules()
+	board_view.sync_shrink(rules)
+	ability_pack.shedding_grace = 1.5
+	for cell in fragments:
+		ability_pack.effect("shedding_fragment", cell, 34.0)
+	_record_ability("shedding", true)
+	_run_event(&"hit_received", {"protection": "shedding"})
+	return true
 
 
 func _wormhole_exit(entry: Vector2i, heading: Vector2i) -> Vector2i:

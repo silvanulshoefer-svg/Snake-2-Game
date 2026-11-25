@@ -7,7 +7,7 @@ const CHAIN := [0.0, 12.0, 10.0, 8.0]
 const BOMB := [0.0, 15.0, 12.0, 9.0]
 const DRONE := [0.0, 15.0, 12.0, 10.0]
 const HARVEST := [0, 12, 9, 6]
-const WORM := [0.0, 20.0, 15.0, 10.0]
+const WORM_USES := [0, 1, 2, -1]
 const DUPLICATION := [0.0, 0.75, 0.8, 0.85]
 const MAX_DUPLICATES := 8
 signal activated(id: String)
@@ -18,7 +18,10 @@ var harvested := 0
 var drone_charges := 0
 var bombs: Array[Dictionary] = []
 var gates: Array[Vector2i] = []
-var gate_left := 0.0
+var gate_retry := 0.0
+var gate_used := 0
+var gate_cooldown := 0.0
+var shedding_grace := 0.0
 var effects: Array[Dictionary] = []
 var rng := RandomNumberGenerator.new()
 var chain_checked := false
@@ -38,7 +41,6 @@ func configure(manager) -> void:
 			"chain_lightning": _configure_clock(id, previous, CHAIN[level])
 			"bomb_tail": _configure_clock(id, previous, BOMB[level])
 			"wormhole":
-				_configure_clock(id, previous, WORM[level])
 				if level == 0: gates.clear()
 			"golden_harvest":
 				harvested = mini(harvested, HARVEST[level] - 1) if level > 0 else 0
@@ -64,12 +66,16 @@ func reset() -> void:
 func clear_transients() -> void:
 	bombs.clear()
 	gates.clear()
-	gate_left = 0.0
+	gate_retry = 0.0
+	gate_used = 0
+	gate_cooldown = 0.0
+	shedding_grace = 0.0
 	effects.clear()
 
 
 func advance(seconds: float, rules, director) -> void:
 	if seconds <= 0.0: return
+	shedding_grace = maxf(0.0, shedding_grace - seconds)
 	for id in clocks:
 		clocks[id] = maxf(0.0, float(clocks[id]) - seconds)
 	for index in range(effects.size() - 1, -1, -1):
@@ -103,24 +109,36 @@ func advance(seconds: float, rules, director) -> void:
 		if bomb.stun: director.stun_survivors(area, 2.0)
 		effect("bomb_tail_explosion", bomb.cell, (2.0 * bomb.radius + 1.0) * Layout.CELL_SIZE, Vector2i(-1, -1), 0.42)
 		bombs.remove_at(index)
-	if gate_left > 0.0:
-		gate_left -= seconds
-		if gate_left <= 0.0: gates.clear()
-	if gates.is_empty() and ready("wormhole"):
+	gate_cooldown = maxf(0.0, gate_cooldown - seconds)
+	gate_retry -= seconds
+	prepare_gates(rules, director)
+
+
+func prepare_gates(rules, director) -> void:
+	if gates.is_empty() and levels.has("wormhole") and gate_retry <= 0.0:
+		gate_retry = 0.5
 		var free := free_cells(rules, director)
-		if not free.is_empty():
-			var first: Vector2i = free[rng.randi_range(0, free.size() - 1)]
-			for offset in range(free.size()):
-				var second: Vector2i = free[(offset + rng_offset(first, free.size())) % free.size()]
-				if first.distance_squared_to(second) < 64: continue
+		free = free.filter(func(cell: Vector2i) -> bool:
+			return cell.x >= 1 and cell.y >= 1 and cell.x < rules.board.columns - 1 and cell.y < rules.board.rows - 1)
+		if free.size() < 2: return
+		var offset := rng.randi_range(0, free.size() - 1)
+		for i in range(free.size()):
+			var first: Vector2i = free[(offset + i) % free.size()]
+			for second in free:
+				if first.distance_squared_to(second) < 16: continue
 				gates.assign([first, second])
-				gate_left = 6.0
-				clocks.wormhole = WORM[levels.wormhole]
-				break
+				return
 
 
-func rng_offset(cell: Vector2i, count: int) -> int:
-	return posmod(cell.x * 43 + cell.y * 79, count)
+func gate_available() -> bool:
+	var level := int(levels.get("wormhole", 0))
+	return level > 0 and (level == 3 or gate_used < WORM_USES[level])
+
+
+func use_gate() -> void:
+	gate_used += 1
+	gate_cooldown = 0.35
+
 
 
 func ready(id: String) -> bool:
@@ -188,7 +206,7 @@ func free_cells(rules, director) -> Array[Vector2i]:
 
 func exit_for(entry: Vector2i, heading: Vector2i, rules, director) -> Vector2i:
 	var index := gates.find(entry)
-	if index < 0: return entry
+	if index < 0 or not gate_available() or gate_cooldown > 0.0: return entry
 	var exit: Vector2i = gates[1 - index]
 	var onward: Vector2i = exit + heading
 	if exit == rules.snake.head or onward == entry or not rules.board.contains(onward): return entry
@@ -204,6 +222,9 @@ func effect(asset: String, cell: Vector2i, size: float, target: Vector2i = Vecto
 
 func hud_state() -> Dictionary:
 	var state := {}
+	if levels.has("wormhole"):
+		var level := int(levels.wormhole)
+		state.wormhole = "∞" if level == 3 else "%d/%d" % [maxi(0, WORM_USES[level] - gate_used), WORM_USES[level]]
 	if levels.has("shield_drone"): state["shield_drone"] = "%d/%d" % [drone_charges, levels.shield_drone]
 	if levels.has("golden_harvest"): state["golden_harvest"] = "%d/%d" % [harvested, HARVEST[levels.golden_harvest]]
 	return state

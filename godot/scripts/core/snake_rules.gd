@@ -170,6 +170,13 @@ func step(allow_turn: bool = true, abilities: Dictionary = {}) -> Dictionary:
 	var growing: bool = eating or _pending_growth > 0
 	var self_collision: bool = _body_contains(next,growing)
 	var protected_self: bool = (bool(abilities.get("self_protection", false)) and not underground) or bool(abilities.get("revival_protection", false))
+	var shedding: Callable = abilities.get("try_shedding", Callable())
+	if self_collision and (bool(abilities.get("active_collision_protection", false)) or (
+			not underground and shedding.is_valid() and shedding.call())):
+		# Keep the legal pose even when the hit was on a surviving segment.
+		snake.direction = previous_direction
+		clear_turns()
+		return {"self_blocked": true, "portal_used": false, "protected_self_blocked": true}
 	var rescue: Callable = abilities.get("before_lethal", Callable())
 	if (not board.contains(next) or self_collision) and rescue.is_valid():
 		var impact_direction: Vector2i = snake.direction
@@ -177,14 +184,6 @@ func step(allow_turn: bool = true, abilities: Dictionary = {}) -> Dictionary:
 		if rescue.call():
 			return {"rewind_started": true, "portal_used": false}
 		snake.direction = impact_direction
-	var shed: int = int(abilities.get("shed", 0))
-	if self_collision and not underground and not protected_self and shed > 0 and snake.cells.size() > shed:
-		var remaining: int = snake.cells.size() - shed
-		var hit: int = snake.cells.find(next)
-		if hit >= remaining - (0 if growing else 1):
-			result["shed_cells"] = snake.cells.slice(remaining)
-			snake.cells.resize(remaining)
-			self_collision = false
 	if board.contains(next) and self_collision and protected_self:
 		# Reject the invalid step, never overlap body segments or shrink the snake.
 		# Restore a controllable pose and discard the now-invalid queued chain.

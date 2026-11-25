@@ -2184,3 +2184,7 @@ Der Nutzer hat den aktuellen Stand mit «commit push and merge» zur Veröffentl
 ### 2026-11-25 – Freigabe des Animationsupdates / VFX-POLISH-01
 
 - Der Nutzer hat den aktuellen Stand mit «commit push and merge» freigegeben. Codex übernimmt die Git-Veröffentlichung. Die technischen Prüfungen und offenen Leistungsmessungen stehen im Eintrag zu VFX-POLISH-01.
+
+### 2026-11-25 – Freigabe für Häutung, Portale und Bosskorrekturen
+
+- Der Nutzer hat den aktuellen Stand mit «commit push and merge» freigegeben. Codex implementierte die vorliegenden Änderungen. Der Godot-Headless-Fähigkeitentest meldete keine Fehlschläge. Ein separater Projektiltest und die visuelle Abnahme bleiben offen. Teleportschlange, Tunnelschlange und ihre Achievements stehen aus.

@@ -668,6 +668,10 @@ func can_absorb(kind: String) -> bool:
 	return _shield_grace > TIME_EPSILON or int(state.get("charges", 0)) > 0
 
 
+func shield_protects(kind: String) -> bool:
+	return _shield_grace > TIME_EPSILON and can_absorb(kind)
+
+
 func absorb_collision(kind: String) -> Dictionary:
 	if _busy or _checking_requirement or not can_absorb(kind):
 		return {"blocked": false, "consumed": false}

@@ -20,13 +20,14 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 	if not _countdown(delta):
 		return
 	if phase == "teleport_warning":
-		if teleport_target != NO_CELL and _teleport_is_safe(teleport_target, rules):
+		var safe := teleport_target != NO_CELL and _teleport_is_safe(teleport_target, rules)
+		if safe:
 			cell = teleport_target
 		# If the player entered/approached the target, keep the old position.
 		teleport_target = NO_CELL
 		next_cell = cell
 		phase = "active"
-		phase_left = movement_seconds(Balance.TELEPORT_IDLE_SECONDS)
+		phase_left = movement_seconds(Balance.TELEPORT_IDLE_SECONDS) if safe else Balance.ADVANCED_ATTACK_RETRY_SECONDS
 		return
 	teleport_target = _choose_destination(rules)
 	if teleport_target == NO_CELL:
@@ -43,7 +44,7 @@ func _choose_destination(rules) -> Vector2i:
 	for y in range(rules.board.rows):
 		for x in range(rules.board.columns):
 			var target := Vector2i(x, y)
-			if target == cell or not _spawn_is_safe(target, rules) or _overlaps_current_body(target):
+			if target == cell or not _destination_clear(target, rules):
 				continue
 			var score: int = absi(_manhattan(target, rules.snake.head) - Balance.TELEPORT_PREFERRED_DISTANCE)
 			if score < best_distance:
@@ -61,7 +62,21 @@ func _choose_destination(rules) -> Vector2i:
 
 
 func _teleport_is_safe(target: Vector2i, rules) -> bool:
-	return _spawn_is_safe(target, rules) and not _overlaps_current_body(target) and _safe_new_hazard(body_cells_at(target), rules, false)
+	return _destination_clear(target, rules) and _safe_new_hazard(body_cells_at(target), rules, false)
+
+
+func _destination_clear(target: Vector2i, rules) -> bool:
+	if not _spawn_is_safe(target, rules) or _overlaps_current_body(target):
+		return false
+	for spot in body_cells_at(target):
+		if spot.x < 1 or spot.y < 1 or spot.x >= rules.board.columns - 1 or spot.y >= rules.board.rows - 1:
+			return false
+		if external_danger.has(spot):
+			return false
+		for offset in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			if rules.snake.cells.has(spot + offset):
+				return false
+	return true
 
 
 func _overlaps_current_body(target: Vector2i) -> bool:

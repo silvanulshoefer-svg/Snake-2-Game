@@ -493,6 +493,8 @@ func _plan_laser(rules) -> bool:
 	var count: int = 0
 	for attack: Dictionary in attacks:
 		if attack["kind"] == "boss_laser":
+			if attack.get("waiting_for_snake", false):
+				return false
 			count += 1
 	if count >= Balance.LASER_MAX_COUNT or cell == NO_CELL:
 		return false
@@ -569,6 +571,16 @@ func _tick_attacks(delta: float, rules) -> void:
 			continue
 		var proposed: Array[Vector2i] = []
 		proposed.assign(attack["cells"])
+		if attack["kind"] == "boss_laser":
+			var blocked := false
+			for segment in rules.snake.cells:
+				if proposed.has(segment):
+					blocked = true
+					break
+			if blocked:
+				attack["waiting_for_snake"] = true
+				attack["remaining"] = 0.05
+				continue
 		# Never move a telegraph to another row, activate beneath a newly arrived
 		# body or combine individually safe attacks into an inescapable enclosure.
 		if not _safe_new_hazard(proposed, rules, false, int(attack["id"])):

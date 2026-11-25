@@ -13,5 +13,5 @@ max_level = 3
 permanent = true
 consumable = true
 level_prices = Array[int]([6, 8, 12])
-level_descriptions = PackedStringArray("Fängt einen tödlichen Gegner- oder Angriffstreffer ab. Eine Ladung; kein Schutz vor Körper oder Wand.", "Schützt zusätzlich vor Selbstkollisionen. Eine Ladung; kein Wandschutz.", "Gegner- und Selbstschutz mit einer Ladung. Lädt nach Verbrauch in 20 aktiven Spielsekunden nach.")
+level_descriptions = PackedStringArray("Fängt einen tödlichen Gegner- oder Angriffstreffer ab und schützt dich kurz. Verlasse die Gefahrenzone schnell, sonst kann der nächste Treffer tödlich sein. Eine Ladung, kein Schutz vor Körper oder Wand.", "Fängt zusätzlich tödliche Selbstkollisionen ab. Nach dem Treffer bist du kurz geschützt. Verlasse die Gefahrenzone schnell, sonst kann der nächste Treffer tödlich sein. Eine Ladung, kein Wandschutz.", "Fängt tödliche Gegner- und Selbsttreffer ab und schützt dich kurz. Verlasse die Gefahrenzone schnell, sonst kann der nächste Treffer tödlich sein. Eine Ladung, lädt in 20 aktiven Spielsekunden nach.")
 level_charges = Array[int]([1, 1, 1])
