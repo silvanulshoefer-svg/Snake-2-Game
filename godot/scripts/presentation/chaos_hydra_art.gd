@@ -157,10 +157,12 @@ static func draw_boss(v, state: Dictionary, a: Dictionary, seconds: float,
 						Color(1.0, 1.0, 1.0, alpha * 0.9))
 		_head(v, head.part, String(head.role), a, energy, seconds, stage, alpha)
 		v.draw_set_transform(Vector2.ZERO)
+	if finish:
+		preload("res://scripts/presentation/impact_art.gd").burst(v, core_center, dissolve, 85.0, energy, 12, 0.3)
 	if phase_age < 0.65 and not intro and not finish:
 		var ratio: float = clampf(phase_age / 0.65, 0.0, 1.0)
 		v.draw_set_transform(core_center, 0.0, Vector2.ONE * core_scale)
-		v.draw_arc(Vector2.ZERO, 34.0 + ratio * 17.0, -PI, PI, 48, Color(energy, (1.0 - ratio) * 0.7), 2.1, world != "paper")
+		v.draw_arc(Vector2.ZERO, 34.0 + (1.0 - pow(1.0 - ratio, 3)) * 21.0, -PI, PI, 48, Color(energy, (1.0 - ratio) * 0.7), 2.1, world != "paper")
 		v.draw_set_transform(Vector2.ZERO)
 	if intro or finish:
 		# Bounded scan shards stay within the physical core's footprint.
@@ -380,6 +382,13 @@ static func _head(v, head: Dictionary, role: String, a: Dictionary, energy: Colo
 	var active: bool = String(head.get("attack_phase", "")) in ["active", "firing"]
 	var charge: float = clampf(float(head.get("charge_progress", 0.4)), 0.0, 1.0)
 	var glow: Color = Color(WARN if warning else RIM if active else energy, alpha)
+	if warning:
+		# Motes converge on the attacking head, inside its existing silhouette.
+		for i in range(3):
+			var travel := fposmod(time * (1.6 + charge) + i / 3.0, 1.0)
+			var axis := Vector2.from_angle(i * TAU / 3.0 + time * 0.45)
+			v.draw_circle(Vector2(7, 0) + axis * lerpf(14, 3, travel),
+				1.1, Color(WARN, alpha * sin(PI * travel)))
 	match role:
 		"destruction":
 			if warning or stage == 3: v.draw_arc(Vector2(1, 0), 18, time * 2, time * 2 + PI * 1.45, 18, Color(glow, alpha * 0.6), 1.2, true)

@@ -11,7 +11,7 @@ static func sprint_streak(head: Vector2, angle: float, seconds: float, index: in
 	return PackedVector2Array([start, start + Vector2(18, 0).rotated(angle)])
 
 
-static func draw(v, state: Dictionary, head: Vector2, path: PackedVector2Array, seconds: float, events: Array[Dictionary], rhythm: Vector2 = Vector2.ZERO, heading_angle: float = 0.0) -> void:
+static func draw(v, state: Dictionary, head: Vector2, path: PackedVector2Array, seconds: float, events: Array[Dictionary], rhythm: Vector2 = Vector2.ZERO, heading_angle: float = 0.0, sprint_strength: float = -1.0) -> void:
 	if state.is_empty(): return
 	var accent: float = clampf(rhythm.x * 0.72 + rhythm.y * 0.28, 0.0, 1.0)
 	var flames: Array = state.get("flames", [])
@@ -22,30 +22,46 @@ static func draw(v, state: Dictionary, head: Vector2, path: PackedVector2Array, 
 	if radius > 0:
 		v.draw_circle(head, radius, Color("539dff", 0.035 + accent * 0.012), true, -1, true)
 		v.draw_arc(head, radius, 0, TAU, 64, Color("68aaff", 0.25 + accent * 0.11), 1.4 + accent * 0.25, true)
-	if bool(state.get("sprinting", false)):
+	if sprint_strength < 0.0: sprint_strength = float(bool(state.get("sprinting", false)))
+	if sprint_strength > 0.001:
 		if v._has_portal_history():
 			for part in v.portal_paths():
 				flame_vertices.append_array(_ribbon(part))
 		else: flame_vertices.append_array(_ribbon(path))
-		for index in range(flame_vertices.size()): flame_colors.append(Color(CYAN, 0.23))
+		flame_colors.resize(flame_vertices.size())
+		flame_colors.fill(Color(CYAN, 0.23 * sprint_strength))
+		if bool(state.get("sprinting", false)) and sprint_strength < 1.0:
+			v.draw_arc(head, 12.0 + 12.0 * sprint_strength, heading_angle - 2.2,
+				heading_angle + 2.2, 16, Color(CYAN, sin(PI * sprint_strength) * 0.75), 2.0, true)
 		for index in range(5):
 			var segment := sprint_streak(head, heading_angle, seconds, index)
 			if Layout.BOARD_RECT.has_point(segment[0]):
-				v.draw_line(segment[0], segment[1], Color(CYAN, 0.6), 1.5, true)
+				v.draw_line(segment[0], segment[1], Color(CYAN, 0.6 * sprint_strength), 1.5, true)
 	# The same three flame tips sway together. Calculate their trigonometry
 	# and tint once, preserving the original triangles and per-flame fading.
 	var tips: Array[Vector2] = []
 	if not flames.is_empty():
 		for index in range(3): tips.append(Vector2(index*6-6+sin(seconds*12+index)*3,(-9-4*sin(seconds*8+index))*fire.x))
 	var tip_tint: Color = Color("ffc66b").lerp(Color("fff2b6"),fire.y*0.25)
+	var vertex_index := flame_vertices.size()
+	var vertex_count := vertex_index + flames.size() * 9
+	flame_vertices.resize(vertex_count)
+	flame_colors.resize(vertex_count)
 	for flame in flames:
 		var at: Vector2 = Layout.cell_center(flame.cell)
 		var alpha: float = minf(1, float(flame.remaining) * 2)
+		var base_left := Color("e74722", alpha * (0.7 + fire.y * 0.06))
+		var peak := Color(tip_tint, alpha * (0.8 + fire.y * 0.1))
+		var base_right := Color("f57b2c", alpha * (0.7 + fire.y * 0.06))
 		for index in range(3):
 			var x: float = index * 6 - 6
-			var tip: Vector2 = at + tips[index]
-			flame_vertices.append_array(PackedVector2Array([at + Vector2(x-5, 6), tip, at+Vector2(x+5, 6)]))
-			flame_colors.append_array(PackedColorArray([Color("e74722",alpha*(0.7+fire.y*0.06)),Color(tip_tint,alpha*(0.8+fire.y*0.1)),Color("f57b2c",alpha*(0.7+fire.y*0.06))]))
+			flame_vertices[vertex_index] = at + Vector2(x - 5, 6)
+			flame_vertices[vertex_index + 1] = at + tips[index]
+			flame_vertices[vertex_index + 2] = at + Vector2(x + 5, 6)
+			flame_colors[vertex_index] = base_left
+			flame_colors[vertex_index + 1] = peak
+			flame_colors[vertex_index + 2] = base_right
+			vertex_index += 3
 	# Extra ordinary apples share the exact circle/leaf geometry in one surface.
 	for apple in state.get("extra_food", []):
 		if not apple.claimed and not apple.golden: _append_apple(Layout.cell_center(apple.cell), flame_vertices, flame_colors)

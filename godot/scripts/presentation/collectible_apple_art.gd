@@ -2,6 +2,7 @@ extends RefCounted
 ## Cosmetic only: fixed-size procedural drawings, no nodes or gameplay state.
 
 const COLLECTION_SECONDS := 0.72
+const NORMAL_COLLECTION_SECONDS := 0.26
 const GOLD := Color("f6c644")
 const GOLD_LIGHT := Color("fff6c1")
 const MAGNET := Color("a7e9ef")
@@ -51,14 +52,16 @@ static func magnet(canvas: Node2D, apple: Vector2, head: Vector2, cell_size: flo
 
 static func collection(canvas: Node2D, center: Vector2, cell_size: float, age: float,
 		golden: bool) -> void:
-	if age < 0.0 or age >= COLLECTION_SECONDS or cell_size <= 0.0:
+	var duration := COLLECTION_SECONDS if golden else NORMAL_COLLECTION_SECONDS
+	if age < 0.0 or age >= duration or cell_size <= 0.0:
 		return
-	var progress: float = age / COLLECTION_SECONDS
+	var progress: float = age / duration
 	var fade: float = 1.0 - smoothstep(0.32, 1.0, progress)
+	preload("res://scripts/presentation/impact_art.gd").burst(canvas, center, progress, cell_size * (1.05 if golden else 0.63), GOLD_LIGHT if golden else Color("ffe3ad"), 8 if golden else 4, 0.35)
 	var effect_name := "golden_apple_collect" if golden else "apple_collect"
-	var texture_size := roundi(cell_size * 2.2)
+	var texture_size := roundi(cell_size * (2.2 if golden else 1.45))
 	var texture := Comic.resized_texture("effects/%s/frame_%02d.png" % [
-		effect_name, clampi(floori(age * 12.0), 0, 5)], Vector2i(texture_size, texture_size))
+		effect_name, mini(floori(progress * 6.0), 5)], Vector2i(texture_size, texture_size))
 	if texture != null:
 		var dimensions := Vector2.ONE * texture_size
 		canvas.draw_texture_rect(texture, Rect2(center - dimensions * 0.5, dimensions),
@@ -67,8 +70,8 @@ static func collection(canvas: Node2D, center: Vector2, cell_size: float, age: f
 		var font: Font = ThemeDB.fallback_font
 		var font_size: int = maxi(8, roundi(16.0 * cell_size / 28.0))
 		var text_size: Vector2 = font.get_string_size("+5", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
-		var text_at: Vector2 = center + Vector2(-text_size.x * 0.5, -14.0 - progress * 20.0)
+		var text_at: Vector2 = center + Vector2(-text_size.x * 0.5, -14.0 - (1.0 - pow(1.0 - progress, 2)) * 24.0)
 		canvas.draw_string_outline(font, text_at, "+5", HORIZONTAL_ALIGNMENT_LEFT, -1,
 			font_size, maxi(2, roundi(3.0 * cell_size / 28.0)), Color(Color("352b1a"), fade * 0.95))
 		canvas.draw_string(font, text_at, "+5", HORIZONTAL_ALIGNMENT_LEFT, -1,
-			font_size, GOLD_LIGHT)
+			font_size, Color(GOLD_LIGHT, fade))

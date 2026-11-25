@@ -10,6 +10,7 @@ var _effects: Array[Dictionary] = []
 
 
 func _ready() -> void:
+	set_process(false)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	focus_mode = Control.FOCUS_NONE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -21,6 +22,7 @@ func play(effect: String, center: Vector2, dimensions: Vector2) -> void:
 	if effect not in ["boss_warning", "completion", "game_over", "purchase", "reroll"]:
 		push_error("Unsupported comic UI effect: " + effect)
 		return
+	set_process(true)
 	_effects.append({"name": effect, "center": center, "size": dimensions, "age": 0.0})
 	if _effects.size() > 4:
 		_effects.pop_front()
@@ -29,6 +31,7 @@ func play(effect: String, center: Vector2, dimensions: Vector2) -> void:
 
 func clear() -> void:
 	_effects.clear()
+	set_process(false)
 	queue_redraw()
 
 
@@ -41,6 +44,7 @@ func _process(delta: float) -> void:
 		_effects[index].age = float(_effects[index].age) + minf(maxf(delta, 0.0), 0.1)
 		if float(_effects[index].age) >= float(FRAME_COUNT) / FRAMES_PER_SECOND:
 			_effects.remove_at(index)
+	set_process(not _effects.is_empty())
 	queue_redraw()
 
 

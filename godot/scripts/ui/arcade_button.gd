@@ -77,8 +77,8 @@ func _animate_state() -> void:
 		return
 	if _state_tween != null and _state_tween.is_valid():
 		_state_tween.kill()
-	var target: float = 0.985 if _held else (1.008 if _hovered else 1.0)
+	var target: float = 0.968 if _held else (1.014 if _hovered else 1.0)
 	_state_tween = create_tween().set_parallel(true)
 	_state_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_state_tween.tween_property(self, "scale", Vector2.ONE * target, 0.12)
+	_state_tween.tween_property(self, "scale", Vector2.ONE * target, 0.07 if _held else 0.15)
 	_state_tween.tween_property(self, "self_modulate", Color(1.06, 1.06, 1.06) if has_focus() or _hovered else Color.WHITE, 0.14)

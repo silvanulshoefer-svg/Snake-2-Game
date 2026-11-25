@@ -167,6 +167,12 @@ static func draw_boss(v, state: Dictionary, appearance: Dictionary, seconds: flo
 			var fraction := float(i) / spans
 			var tangent := _path_sample(path, fraction - 0.2 / spans) - _path_sample(path, fraction + 0.2 / spans)
 			_draw_part(v, world, "armor", _path_sample(path, fraction), tangent.angle() + PI * 0.5, fade)
+	for i in range(1, centers.size() - 1):
+		var glint := pow(maxf(0.0, cos(seconds * 5.0 - i * 0.85)), 6)
+		if glint > 0.18:
+			v.draw_circle(centers[i], 2.0 + 1.8 * glint, Color(energy, glint * fade * build))
+	if finishing:
+		preload("res://scripts/presentation/impact_art.gd").burst(v, centers[0], amount, 60.0, energy, 10)
 	for index in [actors.size() - 1, 0]:
 		var region: Dictionary = actors[index]
 		var angle := float(region.get("visual_angle", region.actor_angle))
@@ -229,6 +235,11 @@ static func _charge(v, state: Dictionary, energy: Color, time: float) -> void:
 		v.draw_line(Vector2(6, side * 7), Vector2(19, side * 4), energy if active else WARNING, 1.8, true)
 	if active:
 		v.draw_circle(Vector2(31, 0), 3.0, RIM, true, -1, true)
+	elif warning:
+		var travel := fposmod(time * 2.6, 1.0)
+		for side in [-1.0, 1.0]:
+			var point := Vector2(8, side * 8).lerp(Vector2(24, 0), travel)
+			v.draw_circle(point, 1.5, Color(RIM, sin(PI * travel)))
 
 
 static func _overheat(v, energy: Color, time: float, index: int, world: String) -> void:

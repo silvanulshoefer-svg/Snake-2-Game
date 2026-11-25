@@ -2862,3 +2862,12 @@ Die folgenden früheren Einträge bleiben zur Nachvollziehbarkeit erhalten. Ein 
 - **Status** – Abgeschlossen für das Projektpaket. Lauf auf dem Linux-Rechner offen.
 - **Abschlusskriterien und Tests** – ZIP mit Linux-SQLite, ohne lokale Spielstände. Entpacken, Godot-Import, Hauptmenü und Spielstart mit Bewegung unter Windows geprüft.
 - **GitHub Issue** – Keines bekannt.
+
+### VFX-POLISH-01 – Visuelles Feedback für Spiel und Menüs
+
+- **Beschreibung und Priorität** – Häufige Interaktionen, Bossmomente und seltene Belohnungen im bestehenden Comic-Stil abstufen. Hohe Priorität.
+- **Zuständigkeit** – Nicht zugeordnet. Umsetzung und technische Prüfung durch Codex.
+- **Status** – In Bearbeitung. Effekte integriert und repräsentativ nativ geprüft. Gleichbleibende Frame-Zeiten unter allen Lasten sind offen.
+- **Abschlusskriterien und Nachweise** – Pickups, Sprint, Gegner, Bossgrafiken, Fähigkeiten, Shop und Freischaltungen auf Darstellung und begrenzte Laufzeiten prüfen. Prüfergebnisse und Vergleichsmessungen unter VFX-POLISH-01 im Journal. Vier bereits im Vergleichsstand reproduzierte Assertions zur Bedienung und HUD-Beschriftung sind offen.
+- **Offen** – Angenehme Intensität, Lesbarkeit der Warnungen und Spielfluss im persönlichen Spieltest beurteilen. Für eine belastbare Performance-Abnahme insbesondere kurze und lange Schlangen unter reproduzierbaren Hardwarebedingungen vergleichen.
+- **GitHub Issue** – Keines bekannt.

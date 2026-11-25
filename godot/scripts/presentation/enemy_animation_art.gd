@@ -19,6 +19,8 @@ static func draw_actor(v, enemy_id: String, a: Dictionary, seconds: float, state
 	var feeding: float = float(motion.get("feeding", 0.0))
 	var phase: String = String(state.get("phase", "active"))
 	var world: String = String(a.background_id)
+	# Existing attack envelopes drive the light on the artwork itself.
+	detail = detail.lerp(LIGHT, 0.24 * maxf(attack, charge * charge))
 	match enemy_id:
 		"mine":
 			# A living warning lamp, plus four separate mechanical/organic fuses.
@@ -189,13 +191,15 @@ static func draw_event(v, event: Dictionary, a: Dictionary) -> void:
 	var world: String = String(a.background_id)
 	# Departures use neutral, unframed wisps. They never retain a lethal actor
 	# or a red danger frame after its logical removal.
+	if kind == "arrival":
+		preload("res://scripts/presentation/impact_art.gd").burst(v, center, progress, radius * 1.25, Color(color, 0.68), 4, PI * 0.25)
 	if kind in ["arrival", "departure"]:
 		var ring: float = radius * (0.55 + progress * 0.4) if kind == "arrival" else radius * (0.8 - progress * 0.35)
 		for side in [0.0, PI]:
 			v.draw_arc(center, ring, side + progress, side + progress + 1.0, 12, Color(color, (1.0 - progress) * 0.8), 1.3, true)
 	for index in range(6):
 		var angle: float = float(index) * TAU / 6.0 + 0.3
-		var distance: float = radius * (0.3 + progress * 0.6)
+		var distance: float = radius * (0.25 + progress * (2.0 - progress) * 0.7)
 		var at: Vector2 = center + Vector2.from_angle(angle) * distance
 		_spark(v, at, world, Color(color, 1.0 - progress), float(event.age) + index, (1.0 - progress) * (1.6 if kind == "collision" else 1.0))
 
