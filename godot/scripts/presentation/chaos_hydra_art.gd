@@ -138,9 +138,10 @@ static func draw_boss(v, state: Dictionary, a: Dictionary, seconds: float,
 		alpha *= 1.0 - smoothstep(float(id - 1) * 0.19, float(id - 1) * 0.19 + 0.30, dissolve) if finish else 1.0
 		if alpha <= 0.001: continue
 		var head_center: Vector2 = head.get("visual_center", head.actor_center)
+		var head_factor: float = head.body_rect.size.x / (2.0 * Layout.CELL_SIZE)
 		# Uniformly enlarge head details to match the two-cell collision hull.
 		v.draw_set_transform(head_center, float(head.get("visual_angle", head.actor_angle)),
-			Vector2.ONE * HEAD_ART_SCALE)
+			Vector2.ONE * HEAD_ART_SCALE * head_factor)
 		var role: String = String(head.role)
 		var head_part: String = "summoning_head" if role == "summon" else "%s_head" % role
 		var head_texture := ComicAssets.boss_texture("chaos_hydra", world, head_part)

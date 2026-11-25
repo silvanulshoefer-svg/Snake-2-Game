@@ -545,7 +545,7 @@ func _grid_geometry_snapshot() -> Array[Dictionary]:
 		region["effect_kind"] = String(effect.get("kind", ""))
 		region["kind"] = "effect"
 		region["rect"] = _cell_rect(effect_cell)
-		if String(region.effect_kind) == "projectile":
+		if String(region.effect_kind) in ["projectile", "snowball"]:
 			region["visual_key"] = _projectile_effect_key(effect)
 		regions.append(region)
 	var actor_index: int = 0
@@ -628,7 +628,7 @@ func _synchronize_motion() -> void:
 	var actors: Array[Dictionary] = _actor_snapshots()
 	for index in range(actors.size()):
 		var state: Dictionary = actors[index]
-		if String(state.get("enemy_id", "")) != "projectile_hunter":
+		if String(state.get("enemy_id", "")) not in ["projectile_hunter", "frost"]:
 			continue
 		var shot_seconds: float = maxf(0.000000001, float(state.get("projectile_step_seconds", Balance.PROJECTILE_STEP_SECONDS)))
 		var owner: String = Timeline.actor_key(state, index)
@@ -644,6 +644,7 @@ func _synchronize_motion() -> void:
 				Layout.cell_center(cell), _cell_rect(cell), Vector2(direction).angle(),
 				shot_seconds, state)
 			source["clocked"] = state.has("time") and shot.has("remaining")
+			source["diagonal"] = String(state.get("enemy_id", "")) == "frost"
 			source["time"] = float(state.get("projectile_time", state.get("time", 0.0)))
 			source["progress"] = clampf(1.0 - float(shot.get("remaining", shot_seconds)) / shot_seconds, 0.0, 1.0)
 			sources.append(source)
@@ -946,6 +947,9 @@ func _draw() -> void:
 				var phase: String = String(state.get("phase", "waiting"))
 				var enemy_id: String = String(state.get("enemy_id", ""))
 				var comic_actor: bool = enemy_id in ComicAssets.IDS
+				if enemy_id == "frost" and phase == "attack_warning":
+					var charge_center: Vector2 = region.get("visual_center", region.actor_center)
+					draw_arc(charge_center, 16.0 + pulse * 3.0, 0.0, TAU, 24, WARNING, 2.0, true)
 				var urgent: bool = phase == "countdown" and bool(state.get("urgent", false))
 				if comic_actor:
 					if bool(state.get("extreme", false)) and not bool(region.long_chaser):
@@ -1204,6 +1208,24 @@ func _draw_effect(region: Dictionary, pulse: float) -> void:
 		var detached := {"enemy_id": "electric_beetle" if kind == "electric" else "laser" if kind == "laser" else "bomb", "phase": "attack_active" if kind != "explosion" else "explosion", "attack_axis": region.get("axis", Vector2i.RIGHT), "attack_cells": [region.get("cell", Vector2i.ZERO)]}
 		_draw_attack_mark(rect, region.get("cell", Vector2i.ZERO), true, pulse, detached)
 		if kind == "explosion": _draw_danger(rect, true, pulse)
+		return
+	if kind == "snowball":
+		var at: Vector2 = Rect2(region.get("visual_rect", rect)).get_center()
+		draw_circle(at, 9.0, INK, true, -1.0, true)
+		draw_circle(at, 7.0, Color("a0e7ff"), true, -1.0, true)
+		draw_circle(at - Vector2(2, 2), 3.2, RIM, true, -1.0, true)
+		return
+	if kind == "snow_hit":
+		var progress := 1.0 - clampf(float(region.remaining) / 0.24, 0.0, 1.0)
+		preload("res://scripts/presentation/impact_art.gd").burst(self, center, progress, 28.0, Color("a0e7ff"), 6)
+		return
+	if kind == "mushroom":
+		var tint := WARNING if region.phase == "warning" else Color("b8ed6b")
+		var alpha := 0.65 if region.phase == "warning" else 1.0
+		draw_line(center, center + Vector2(0, 7), Color(RIM, alpha), 4.0, true)
+		draw_circle(center - Vector2(0, 3), 9.0, Color(INK, alpha), true, -1.0, true)
+		draw_circle(center - Vector2(0, 4), 7.0, Color(tint, alpha), true, -1.0, true)
+		draw_circle(center - Vector2(2, 6), 2.0, Color(RIM, alpha))
 		return
 	if kind in ["projectile", "fake_apple"]:
 		LateArt.draw_effect(self, region, pulse, _appearance, _animations.seconds)

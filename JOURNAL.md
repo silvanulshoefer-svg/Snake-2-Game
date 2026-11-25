@@ -2188,3 +2188,7 @@ Der Nutzer hat den aktuellen Stand mit «commit push and merge» zur Veröffentl
 ### 2026-11-25 – Freigabe für Häutung, Portale und Bosskorrekturen
 
 - Der Nutzer hat den aktuellen Stand mit «commit push and merge» freigegeben. Codex implementierte die vorliegenden Änderungen. Der Godot-Headless-Fähigkeitentest meldete keine Fehlschläge. Ein separater Projektiltest und die visuelle Abnahme bleiben offen. Teleportschlange, Tunnelschlange und ihre Achievements stehen aus.
+
+### 2026-11-25 – Freigabe für Gegner-Balancing und Bossgrössen
+
+- Der Nutzer hat den aktuellen Stand mit «commit push and merge» freigegeben. Codex setzte das Balancing, die Netzspinnen- und Elektrokäfer-KI, die grösseren Bosskörper sowie den Frostgeist und die Pilzkolonie um. Gezielte Godot-Tests und native Renderproben bestanden. Eine längere Spielprobe und FPS-Messungen stehen aus.

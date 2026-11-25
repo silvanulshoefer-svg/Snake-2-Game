@@ -248,3 +248,38 @@ func _search_escape(body: Array[Vector2i], direction: Vector2i, steps: int,
 func _append_unique(cells: Array[Vector2i], spot: Vector2i) -> void:
 	if not cells.has(spot):
 		cells.append(spot)
+
+
+func _pursuit_step(rules, diagonal: bool) -> Vector2i:
+	var target: Vector2i = rules.snake.head
+	var best := cell
+	var best_distance: int = _footprint_distance(cell, target)
+	for y in range(-1, 2):
+		for x in range(-1, 2):
+			var offset := Vector2i(x, y)
+			if offset == Vector2i.ZERO or (not diagonal and x != 0 and y != 0):
+				continue
+			var candidate: Vector2i = cell + offset
+			var distance: int = _footprint_distance(candidate, target)
+			if distance < best_distance and _pursuit_edge_clear(candidate, rules):
+				best_distance = distance
+				best = candidate
+	return best
+
+
+func _footprint_distance(anchor: Vector2i, target: Vector2i) -> int:
+	var closest := target.clamp(anchor, anchor + body_size - Vector2i.ONE)
+	return target.distance_squared_to(closest)
+
+
+func _pursuit_edge_clear(target: Vector2i, rules) -> bool:
+	var offset: Vector2i = target - cell
+	if not _pursuit_destination_clear(target, rules, offset):
+		return false
+	return offset.x == 0 or offset.y == 0 or (
+		_pursuit_destination_clear(cell + Vector2i(offset.x, 0), rules, offset)
+		and _pursuit_destination_clear(cell + Vector2i(0, offset.y), rules, offset))
+
+
+func _pursuit_destination_clear(target: Vector2i, rules, direction: Vector2i) -> bool:
+	return _can_move(target, rules, true, direction)

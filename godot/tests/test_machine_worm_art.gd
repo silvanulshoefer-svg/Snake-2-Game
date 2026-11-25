@@ -18,7 +18,7 @@ func run(_tree: SceneTree) -> Dictionary:
 		"test_comic_parts_cover_all_six_worlds",
 		"test_spine_follows_straight_and_bent_trails",
 		"test_spine_keeps_body_positions_when_a_turn_commits",
-		"test_each_segment_retains_its_nine_cell_geometry",
+		"test_each_segment_retains_its_sixteen_cell_geometry",
 		"test_bent_body_does_not_fill_empty_bounding_box_cells",
 		"test_hazard_geometry_matches_authoritative_cells_and_phase",
 		"test_intro_is_visible_without_making_it_lethal",
@@ -44,13 +44,13 @@ func fixture(stage: int = 1, phase: String = "active") -> Dictionary:
 	var segments: Array[Dictionary] = []
 	var cells: Array[Vector2i] = []
 	var head_path: Array[Vector2i] = []
-	var positions := [Vector2i(17, 3), Vector2i(14, 3), Vector2i(11, 3), Vector2i(8, 3),
-		Vector2i(5, 3), Vector2i(5, 6), Vector2i(5, 9)]
+	var positions := [Vector2i(21, 3), Vector2i(17, 3), Vector2i(13, 3), Vector2i(9, 3),
+		Vector2i(5, 3), Vector2i(5, 7), Vector2i(5, 11)]
 	head_path.append(positions[0])
 	for index in range(positions.size() - 1):
 		var step: Vector2i = Vector2i(signi(positions[index + 1].x - positions[index].x),
 			signi(positions[index + 1].y - positions[index].y))
-		for _cell_step in range(3):
+		for _cell_step in range(4):
 			head_path.append(head_path[-1] + step)
 	for index in range(positions.size()):
 		var segment: Dictionary = {"cell": positions[index], "heading": Vector2i.RIGHT if index < 5 else Vector2i.UP}
@@ -107,10 +107,10 @@ func test_spine_follows_straight_and_bent_trails() -> void:
 			has_turn = true
 	_expect(has_turn, "bent path has a curved transition")
 	var path: Array[Vector2i] = []
-	for x in range(22, 2, -1):
+	for x in range(30, 5, -1):
 		path.append(Vector2i(x, 8))
 	for i in range(7):
-		state.segments[i].cell = path[i * 3]
+		state.segments[i].cell = path[i * 4]
 		state.segments[i].heading = Vector2i.RIGHT
 	state.head_path = path
 	view.clear()
@@ -128,10 +128,10 @@ func test_spine_keeps_body_positions_when_a_turn_commits() -> void:
 	Art.update_pipe(pipe, state, appearance, Art.geometry(state))
 	var before := pipe.points
 	state.previous_segments = state.segments.duplicate(true)
-	state.head_path.push_front(Vector2i(17, 2))
+	state.head_path.push_front(Vector2i(21, 2))
 	state.head_path.pop_back()
 	for i in range(state.segments.size()):
-		state.segments[i].cell = state.head_path[i * 3]
+		state.segments[i].cell = state.head_path[i * 4]
 	var regions := Art.geometry(state)
 	regions[0]["visual_progress"] = 0.0
 	Art.update_pipe(pipe, state, appearance, regions)
@@ -147,7 +147,7 @@ func test_spine_keeps_body_positions_when_a_turn_commits() -> void:
 	pipe.free()
 
 
-func test_each_segment_retains_its_nine_cell_geometry() -> void:
+func test_each_segment_retains_its_sixteen_cell_geometry() -> void:
 	var view = View.new()
 	var state: Dictionary = fixture()
 	view.present(state, "classic")
@@ -155,7 +155,7 @@ func test_each_segment_retains_its_nine_cell_geometry() -> void:
 	_expect(rendered.size() == 7, "seven model anchors remain available to the continuous body renderer")
 	var union: Dictionary = {}
 	for region in rendered:
-		_expect(region.body_cells.size() == 9 and region.body_rect.size == Vector2.ONE * Layout.CELL_SIZE * 3.0, "exact 3x3 footprint")
+		_expect(region.body_cells.size() == 16 and region.body_rect.size == Vector2.ONE * Layout.CELL_SIZE * 4.0, "exact 4x4 footprint")
 		_expect(Layout.BOARD_RECT.encloses(region.body_rect), "whole segment inside board")
 		for cell in region.body_cells: union[cell] = true
 	_expect(union.size() == state.body_cells_union.size(), "rendered union equals model footprint")

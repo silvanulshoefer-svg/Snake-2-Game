@@ -2,7 +2,7 @@ class_name SnakeElectricBeetleEnemy
 extends "res://scripts/enemies/advanced_enemy_base.gd"
 ## A mobile 2x2 body centered in a fully announced, clipped 6x6 pulse.
 
-var _steps: int = 0
+var _step_seconds := 0.0
 var _attack_left: float = 0.0
 
 
@@ -14,10 +14,8 @@ func _init(random_seed: int = -1) -> void:
 
 func _activate(rules) -> void:
 	phase = "active"
-	_steps = 0
 	_attack_left = attack_seconds(Balance.ELECTRIC_BEETLE_ATTACK_INTERVAL_SECONDS)
-	phase_left = movement_seconds(Balance.ELECTRIC_BEETLE_STEP_SECONDS)
-	next_cell = _plan_mobile(rules, true)
+	_plan_pursuit(rules)
 
 
 func _active_tick(delta: float, rules, _result: Dictionary) -> void:
@@ -30,10 +28,10 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 			phase_left = Balance.ELECTRIC_BEETLE_WARNING_SECONDS
 			return
 		if _countdown(delta):
-			if _move_mobile(rules):
-				_steps += 1
-			next_cell = _plan_mobile(rules, _steps % Balance.ELECTRIC_BEETLE_TURN_STEPS == 0)
-			phase_left = movement_seconds(Balance.ELECTRIC_BEETLE_STEP_SECONDS)
+			if next_cell != cell and _pursuit_edge_clear(next_cell, rules):
+				heading = next_cell - cell
+				cell = next_cell
+			_plan_pursuit(rules)
 	elif _countdown(delta):
 		if phase == "attack_warning":
 			# Every affected cell has been visible for the complete warning.
@@ -43,8 +41,18 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 			attack_cells.clear()
 			phase = "active"
 			_attack_left = attack_seconds(Balance.ELECTRIC_BEETLE_ATTACK_INTERVAL_SECONDS)
-			phase_left = movement_seconds(Balance.ELECTRIC_BEETLE_STEP_SECONDS)
-			next_cell = _plan_mobile(rules, true)
+			_plan_pursuit(rules)
+
+
+func _plan_pursuit(rules) -> void:
+	next_cell = _pursuit_step(rules, true)
+	_step_seconds = movement_seconds(Balance.ELECTRIC_BEETLE_STEP_SECONDS) * maxf(1.0, Vector2(next_cell - cell).length())
+	phase_left = _step_seconds
+
+
+func _heading_for_target(target: Vector2i) -> Vector2i:
+	var offset: Vector2i = target - cell
+	return offset if offset.length_squared() in [1, 2] else heading
 
 
 func _charge_ring(rules) -> Array[Vector2i]:
@@ -70,5 +78,7 @@ func snapshot() -> Dictionary:
 	var result: Dictionary = super.snapshot()
 	result["attack_cells"] = attack_cells.duplicate()
 	if phase == "active":
+		result["move_seconds"] = _step_seconds
+		result["move_progress"] = clampf(1.0 - phase_left / maxf(_step_seconds, 0.000001), 0.0, 1.0)
 		result["phase_left"] = minf(float(result["phase_left"]), _attack_left)
 	return result

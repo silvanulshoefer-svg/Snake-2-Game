@@ -14,7 +14,7 @@ var _case: String = ""
 
 func run(_tree: SceneTree) -> Dictionary:
 	for method in ["test_six_authored_final_boss_identities", "test_comic_parts_cover_all_six_worlds",
-		"test_four_parts_have_forty_eight_actual_cells",
+		"test_four_parts_have_seventy_six_actual_cells",
 		"test_enlarged_art_is_uniform_and_cell_aligned",
 		"test_decorative_necks_do_not_fill_empty_collision_space", "test_hazards_and_units_match_supplied_cells",
 		"test_view_cannot_activate_or_extend_attack_lifetimes", "test_head_turns_inside_fixed_current_footprint",
@@ -90,7 +90,7 @@ func test_comic_parts_cover_all_six_worlds() -> void:
 			"phase %d segment overlay loads" % stage)
 
 
-func test_four_parts_have_forty_eight_actual_cells() -> void:
+func test_four_parts_have_seventy_six_actual_cells() -> void:
 	var view = View.new()
 	var state: Dictionary = fixture()
 	view.present(state, "classic")
@@ -102,7 +102,7 @@ func test_four_parts_have_forty_eight_actual_cells() -> void:
 		_expect(part.body_cells.size() == size, "complete part footprint")
 		_expect(Layout.BOARD_RECT.encloses(part.body_rect), "part stays in board")
 		for cell in part.body_cells: union[cell] = true
-	_expect(union.size() == 48 and union.size() == state.body_cells_union.size(), "exact union")
+	_expect(union.size() == 76 and union.size() == state.body_cells_union.size(), "exact union")
 	view.free()
 
 
@@ -111,12 +111,12 @@ func test_enlarged_art_is_uniform_and_cell_aligned() -> void:
 	view.present(fixture(), "classic")
 	for part in actors(view):
 		if part.role == "core":
-			_expect(is_equal_approx(Art.core_art_scale(part.body_rect), 1.5),
-				"The six-cell core uses a uniform 1.5x detail scale.")
+			_expect(is_equal_approx(Art.core_art_scale(part.body_rect), 1.75),
+				"The seven-cell core uses a uniform 1.75x detail scale.")
 		else:
-			var visual_size: Vector2 = Vector2.ONE * (Art.HEAD_ART_HALF * 2.0 - 2.0) * Art.HEAD_ART_SCALE
+			var visual_size: Vector2 = Vector2.ONE * (Art.HEAD_ART_HALF * 2.0 - 2.0) * Art.HEAD_ART_SCALE * 1.5
 			_expect(visual_size == part.body_rect.size,
-				"Each head's scaled outer footprint matches its two-cell collision hull.")
+				"Each head's scaled outer footprint matches its three-cell collision hull.")
 	view.free()
 
 
@@ -171,7 +171,7 @@ func test_head_turns_inside_fixed_current_footprint() -> void:
 	view._process(0.08)
 	var head: Dictionary = actors(view)[1]
 	_expect(float(head.visual_angle) > 0 and float(head.visual_angle) < PI * 0.5, "smooth independent turn")
-	_expect(head.cell == state.heads[0].cell and head.body_rect == Art.part_rect(state.heads[0], Vector2i(2, 2)), "movement commits immediately on actual raster")
+	_expect(head.cell == state.heads[0].cell and head.body_rect == Art.part_rect(state.heads[0], state.heads[0].size), "movement commits immediately on actual raster")
 	view._process(0.2)
 	_expect(is_equal_approx(float(actors(view)[1].visual_angle), PI * 0.5), "turn completes")
 	view.free()

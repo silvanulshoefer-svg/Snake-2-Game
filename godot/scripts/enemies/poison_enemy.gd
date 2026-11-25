@@ -1,9 +1,9 @@
 class_name SnakePoisonEnemy
 extends "res://scripts/enemies/advanced_enemy_base.gd"
-## Bounded Manhattan rings, each with its own warning and finite active cloud.
 
-var _ring_index: int = 1
-var _attack_retries: int = 0
+var mushrooms: Array[Dictionary] = []
+var round_elapsed_seconds := 0.0
+var colony_slots := Balance.POISON_COLONY_LIMIT
 
 
 func _init(random_seed: int = -1) -> void:
@@ -11,69 +11,117 @@ func _init(random_seed: int = -1) -> void:
 	enemy_id = "poison"
 
 
+func start(rules) -> void:
+	mushrooms.clear()
+	round_elapsed_seconds = 0.0
+	super.start(rules)
+
+
+func set_round_elapsed_seconds(seconds: float) -> void:
+	round_elapsed_seconds = seconds
+
+
 func _activate(_rules) -> void:
 	phase = "active"
-	phase_left = attack_seconds(Balance.POISON_COOLDOWN_SECONDS)
-	_ring_index = 1
+	phase_left = 1.2
 	next_cell = cell
 
 
-func _active_tick(delta: float, rules, _result: Dictionary) -> void:
-	if not _countdown(delta):
-		return
-	match phase:
-		"active", "cooldown":
-			_ring_index = 1
-			_warn_ring(rules)
-		"spreading":
-			_warn_ring(rules)
-		"attack_warning":
-			if _safe_new_hazard(attack_cells, rules):
-				for spot: Vector2i in attack_cells:
-					_add_field(spot, "poison", 0.0, Balance.POISON_FIELD_SECONDS, Balance.POISON_MAX_FIELDS)
-				_finish_ring()
-			elif _attack_retries < Balance.ADVANCED_MAX_ATTACK_RETRIES:
-				_attack_retries += 1
-				phase_left = Balance.ADVANCED_ATTACK_RETRY_SECONDS
-			else:
-				# Keep the safe already-active cloud; omit this blocked ring.
-				_finish_ring()
-		"attack_active":
-			if effects.is_empty():
-				phase = "cooldown"
-				phase_left = attack_seconds(Balance.POISON_COOLDOWN_SECONDS)
-			else:
-				phase_left = Balance.ADVANCED_ATTACK_RETRY_SECONDS
-
-
-func snapshot() -> Dictionary:
-	var result: Dictionary = super.snapshot()
-	if phase == "attack_warning":
-		for spot: Vector2i in attack_cells:
-			result["effect_cells"].append({"cell": spot, "kind": "poison", "phase": "warning",
-				"remaining": phase_left, "duration": Balance.POISON_FIELD_SECONDS})
-	result["poison_ring"] = _ring_index
+func advance_time(delta: float, rules) -> Dictionary:
+	var existing := mushrooms.size()
+	var result := super.advance_time(delta, rules)
+	if existing > 0 and is_finite(delta) and delta > 0.0:
+		_tick_colony(_independent_delta(delta), rules, existing)
+		result.lethal = hits_snake(rules.enemy_contact_cells())
 	return result
 
 
-func _warn_ring(rules) -> void:
-	attack_cells.clear()
-	for y in range(cell.y - _ring_index, cell.y + _ring_index + 1):
-		for x in range(cell.x - _ring_index, cell.x + _ring_index + 1):
-			var spot := Vector2i(x, y)
-			if rules.board.contains(spot) and _manhattan(spot, cell) == _ring_index:
-				attack_cells.append(spot)
-	_attack_retries = 0
-	phase = "attack_warning"
-	phase_left = Balance.POISON_RING_WARNING_SECONDS
+func _active_tick(delta: float, rules, _result: Dictionary) -> void:
+	if not _countdown(delta): return
+	var pressure := clampf(round_elapsed_seconds / 30.0, 0.0, 1.0)
+	var limit := 2 if pressure < 0.5 else Balance.POISON_COLONY_LIMIT
+	if not ability_defeated and colony_slots > 0 and mushrooms.size() < limit:
+		_seed_mushroom(rules)
+	phase_left = attack_seconds(lerpf(2.6, 1.3, pressure))
 
 
-func _finish_ring() -> void:
-	attack_cells.clear()
-	_ring_index += 1
-	if _ring_index <= Balance.POISON_RADIUS:
-		phase = "spreading"
-		phase_left = attack_seconds(Balance.POISON_RING_GAP_SECONDS)
-	else:
-		phase = "attack_active"
-		phase_left = Balance.ADVANCED_ATTACK_RETRY_SECONDS
+func _seed_mushroom(rules) -> void:
+	for attempt in range(24):
+		var offset := Vector2i(_random.randi_range(-6, 6), _random.randi_range(-6, 6))
+		if offset.length_squared() < 9: continue
+		var spot: Vector2i = rules.snake.head + offset
+		if not _mushroom_cell_clear(spot, rules): continue
+		if mushrooms.any(func(mushroom: Dictionary) -> bool: return mushroom.cell == spot): continue
+		mushrooms.append({"cell": spot, "phase": "warning", "remaining": Balance.POISON_SPAWN_WARNING, "cloud": []})
+		return
+
+
+func _mushroom_cell_clear(spot: Vector2i, rules) -> bool:
+	return rules.board.contains(spot) and not rules.snake.cells.has(spot) and not external_reserved.has(spot) and spot != cell and spot != rules.food
+
+
+func _tick_colony(delta: float, rules, existing: int) -> void:
+	for index in range(existing - 1, -1, -1):
+		var mushroom := mushrooms[index]
+		mushroom.remaining -= delta
+		if mushroom.remaining > TIME_EPSILON_SECONDS: continue
+		match mushroom.phase:
+			"warning":
+				if not _mushroom_cell_clear(mushroom.cell, rules):
+					mushrooms.remove_at(index)
+					continue
+				mushroom.phase = "growing"
+				mushroom.remaining = Balance.POISON_GROWTH_SECONDS
+			"growing":
+				var cloud: Array[Vector2i] = [mushroom.cell]
+				for direction in CARDINALS:
+					var spot: Vector2i = mushroom.cell + direction
+					if rules.board.contains(spot) and not external_reserved.has(spot) and spot != cell and spot != rules.food:
+						cloud.append(spot)
+				if not _safe_new_hazard(cloud, rules):
+					mushrooms.remove_at(index)
+					continue
+				mushroom.cloud = cloud
+				mushroom.phase = "cloud_warning"
+				mushroom.remaining = Balance.POISON_CLOUD_WARNING
+			"cloud_warning":
+				for spot: Vector2i in mushroom.cloud:
+					_add_field(spot, "poison", 0.0, Balance.POISON_FIELD_SECONDS, Balance.POISON_MAX_FIELDS)
+				mushrooms.remove_at(index)
+
+
+func colony_boundary() -> float:
+	var remaining := INF
+	for mushroom in mushrooms:
+		remaining = minf(remaining, mushroom.remaining)
+	return remaining
+
+
+func warning_cells() -> Array[Vector2i]:
+	var result := super.warning_cells()
+	for mushroom in mushrooms:
+		if mushroom.phase == "warning": _append_unique(result, mushroom.cell)
+		if mushroom.phase == "cloud_warning":
+			for spot: Vector2i in mushroom.cloud: _append_unique(result, spot)
+	return result
+
+
+func reserved_cells() -> Array[Vector2i]:
+	var result := super.reserved_cells()
+	for mushroom in mushrooms:
+		_append_unique(result, mushroom.cell)
+		for spot: Vector2i in mushroom.cloud: _append_unique(result, spot)
+	return result
+
+
+func snapshot() -> Dictionary:
+	var result := super.snapshot()
+	for mushroom in mushrooms:
+		var warning: bool = mushroom.phase == "warning"
+		result.effect_cells.append({"cell": mushroom.cell, "kind": "mushroom",
+			"phase": "warning" if warning else "active", "remaining": mushroom.remaining})
+		if mushroom.phase == "cloud_warning":
+			for spot: Vector2i in mushroom.cloud:
+				result.effect_cells.append({"cell": spot, "kind": "poison", "phase": "warning",
+					"remaining": mushroom.remaining, "duration": Balance.POISON_CLOUD_WARNING})
+	return result
