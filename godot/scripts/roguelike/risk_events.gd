@@ -5,12 +5,17 @@ const EVENTS := {
 	"speed": ["Geschwindigkeitschaos", "Dein Tempo ändert sich alle 2–4 Sekunden.", "sprint", Color("ffbb63")],
 	"ice": ["Eissturm", "Richtungswechsel kommen 0,15 Sekunden später an.", "frost_wave", Color("a5eeff")],
 	"holes": ["Zerfallende Plattformen", "Verlassene Felder brechen auf, sobald dein Schwanz vorbei ist.", "burrow", Color("edbb87")],
+	"inverted": ["Verkehrte Welt", "Links wird rechts, oben wird unten! Überlebe eine Runde mit invertierter Steuerung.", "rewind", Color("ca8dff")],
 	"psyche": ["Psychedelisches Chaos", "Regenbogenwellen und Muster verändern das Spielfeldbild.", "cosmic_suction", Color("f1a4ff")],
 	"lava": ["Vulkanausbruch", "Nach zehn Sekunden teilt eine Lavafront das Feld. Auch dein Schwanz ist gefährdet.", "fire_tail", Color("ff9564")],
 }
 const REWARDS := ["+20 Äpfel", "Gratisangebot im Shop", "Vorhandene Fähigkeit +1 Stufe",
 	"Zufällige Fähigkeit", "Ein Phönix-Schutz für zwei Runden", "Keine Belohnung"]
 const NONE := 5
+const BOSS_EVENTS := ["speed", "ice", "psyche", "inverted"]
+const EXTREME_SPEEDS := [0.60, 0.75, 1.30, 1.55]
+var extreme_speed := false
+var accelerating := false
 const SPEEDS := [0.75, 0.85, 1.15, 1.30]
 
 const Checkpoint = preload("res://scripts/data/run_checkpoint_store.gd")
@@ -50,25 +55,23 @@ func reset() -> void:
 	clear_active()
 
 
-func prepare(number: int, mandatory: bool = false, chance: float = 0.20) -> void:
-	if number == planned_round and (not mandatory or offers.size() == 2):
-		if mandatory and choice == -1: choice = -2
-		return
+func prepare(number: int, chance: float = 0.20) -> void:
+	if number == planned_round: return
 	planned_round = number
 	offers.clear()
 	choice = -2
 	presented = false
-	var boss := Schedule.is_boss_round(number)
-	if not mandatory and (boss or rng.randf() >= chance): return
-	var ids: Array = ["speed", "ice", "psyche"] if boss else EVENTS.keys()
+	if number <= 1 or rng.randf() >= chance: return
+	var ids: Array = BOSS_EVENTS.duplicate() if Schedule.is_boss_round(number) else EVENTS.keys()
 	for index in range(2):
 		var chosen: String = ids.pop_at(rng.randi_range(0, ids.size() - 1))
 		offers.append({"id": chosen, "reward": rng.randi_range(0, REWARDS.size() - 1)})
 
 
-func start(id: String, reward: int, rules, interval: float = 0.12) -> void:
+func start(id: String, reward: int, rules, interval: float = 0.12, extreme: bool = false) -> void:
 	clear_active()
 	event_id = id
+	extreme_speed = extreme
 	selected_reward = reward
 	if id == "speed": _change_speed()
 	if id != "lava": return
@@ -117,9 +120,11 @@ func clear_active() -> void:
 
 
 func _change_speed() -> void:
-	var possibilities := SPEEDS.duplicate()
+	var possibilities := (EXTREME_SPEEDS if extreme_speed else SPEEDS).duplicate()
+	var previous := speed
 	possibilities.erase(speed)
 	speed = possibilities[rng.randi_range(0, possibilities.size() - 1)]
+	accelerating = speed > previous
 	speed_changed_at = age
 	speed_at = age + rng.randf_range(2.0, 4.0)
 
@@ -192,6 +197,7 @@ func hud() -> String:
 	if event_id.is_empty(): return ""
 	var text: String = EVENTS[event_id][0]
 	match event_id:
+		"inverted": text += " · ↑↔↓  ←↔→"
 		"speed": text += " · %.2f×" % speed
 		"lava":
 			text += " · Ausbruch in %d s" % ceili(10.0 - age) if age < 10.0 else " · Lavafront %d/%d" % [lava.size(), fault.size()]
@@ -215,7 +221,7 @@ static func valid_checkpoint(data: Variant, next_round: int) -> bool:
 	var seen := {}
 	for offer: Variant in entries:
 		if not offer is Dictionary or not EVENTS.has(offer.get("id")) or seen.has(offer.id): return false
-		if Schedule.is_boss_round(next_round) and offer.id not in ["speed", "ice", "psyche"]: return false
+		if Schedule.is_boss_round(next_round) and offer.id not in BOSS_EVENTS: return false
 		if not Checkpoint.integer(offer.get("reward"), 0, REWARDS.size() - 1): return false
 		seen[offer.id] = true
 	return true

@@ -2889,3 +2889,24 @@ Die folgenden früheren Einträge bleiben zur Nachvollziehbarkeit erhalten. Ein 
 - **Status:** Abgeschlossen
 - **Abschlusskriterien:** Acht transparente PNGs, stufengerechte Effekte, Shop sowie Run- und Profilfortschritt mit gezieltem Godot-Test geprüft. Visuelle Abnahme im regulären Spiel und Linux-Prüfung bleiben offen.
 - **GitHub Issue:** Keines bekannt.
+
+### AUDIT-RUNTIME-01 – Ability-Timer, Audio-Beenden und Laufzeitprüfung
+
+- Beschreibung und Abschlusskriterien umfassen die Reproduktion und Behebung des typisierten Array-Aufrufs, Audio-Diagnose beim regulären Beenden und repräsentative Tests der kritischen Spielsysteme.
+- Priorität hoch. Zuständig nicht zugeordnet. Ausführung durch Codex. Status In Bearbeitung. Kein GitHub-Issue bekannt.
+- Array-Regression, reguläres Beenden, alle versionierten Laufzeitskripte und Kurzsimulation der 20 Runden geprüft. Für die weitere Nachprüfung bleiben Abweichungen älterer Gegner- und Boss-Fixtures, erneut auftauchende lokale Konfliktkopien und eine manuelle Linux/UI-Abnahme. Ergebnisse im Journal.
+
+### EVENTS-TEMPO-01 – Verkehrte Welt, Eventchance und Schlangentempo
+
+- **Beschreibung:** Sechstes Event und Eventangebote ab Runde 2 integrieren. Extrem und Blitzschlange gezielt beschleunigen.
+- **Priorität:** Hoch
+- **Zuständig:** Nicht zugeordnet. Ausführung durch Codex.
+- **Status:** Abgeschlossen
+- **Abschlusskriterien:** Richtungs-Queue, Auswahl, Fortsetzung und Tempokombination gezielt mit Godot geprüft. Manuelle visuelle Abnahme offen.
+- **GitHub Issue:** Keines bekannt.
+
+### PERF-LASER-01 – Laserwarnungen und Framezeiten
+
+- **Priorität:** Hoch. **Zuständig:** Nicht zugeordnet. **Umsetzung:** Codex. **GitHub Issue:** Keines bekannt.
+- **Status:** In Bearbeitung. Zeichenaufwand und Framezeiten in Runde 7 messbar verbessert und Lasermechaniken gezielt geprüft. Für den Maschinenwurm und kombinierte Last fehlen stabile Verbesserungsnachweise.
+- **Abschlusskriterien:** Reproduzierbare Messungen unter hoher Last und bestandene gezielte Regressionen. Shop-Übergänge bleiben separat zu prüfen. Messgrenzen stehen im Journal.

@@ -106,8 +106,8 @@ func run() -> void:
 	check(is_equal_approx(app._voluntary_event_chance(), 0.3456), "event character chance")
 	var risk := Risk.new()
 	for index in range(1, 21):
-		risk.prepare(index, true, 0.0)
-		check(risk.offers.size() == 2, "Extreme mandatory even at zero optional probability")
+		risk.prepare(index, 0.0)
+		check(risk.offers.is_empty(), "zero probability never offers an event")
 	test_shop(manager)
 	app._main_menu()
 	root.remove_child(app)

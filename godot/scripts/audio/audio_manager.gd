@@ -55,6 +55,28 @@ var _rhythm_streams: Array = [null,null]
 var _rhythm_progress: Array[bool] = [false,false]
 var _rhythm_positions: Array[float] = [-1.0,-1.0]
 
+var _stopped := false
+
+
+func finish_playback() -> void:
+	stop_playback()
+	# Stopped voices are released by the mixer on subsequent audio callbacks.
+	await get_tree().create_timer(maxf(0.12, AudioServer.get_time_to_next_mix() * 3.0), true, false, true).timeout
+
+
+func stop_playback() -> void:
+	_stopped = true
+	set_process(false)
+	for voice: AudioStreamPlayer in _music_players + _sfx_players:
+		voice.stop()
+		voice.stream = null
+	_rhythm_streams.fill(null)
+
+
+func _exit_tree() -> void:
+	stop_playback()
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
@@ -137,6 +159,7 @@ func _apply_music_gains() -> void:
 		_music_players[index].volume_db = linear_to_db(maxf(0.0001, _gains[index] * MUSIC_GAIN * _music_duck_gain))
 
 func set_music(id: String) -> void:
+	if _stopped: return
 	if not _configured or id == _music_id: return
 	if not id.is_empty() and not _music_streams.has(id): return
 	_music_id = id
@@ -167,6 +190,7 @@ func set_music(id: String) -> void:
 	_fade_elapsed = 0.0
 
 func play_sfx(id: String) -> bool:
+	if _stopped: return false
 	_attempted[id] = int(_attempted.get(id, 0)) + 1
 	if not _configured or not _sfx_streams.has(id): return false
 	if bool(_settings.sfx_muted) or float(_settings.master) <= 0.0 or float(_settings.sfx) <= 0.0: return false

@@ -137,6 +137,7 @@ func run() -> void:
 	app._finish_timed_round()
 	check(app.achievements.is_unlocked("apple_diet") and app.achievements.is_unlocked("perfect_run")
 		and app.achievements.is_unlocked("purist"), "zero-apple and clean Extreme win conditions")
+	await app.audio_manager.finish_playback()
 	app.queue_free()
 	await process_frame
 	print("ACHIEVEMENT_TEST ", failures)

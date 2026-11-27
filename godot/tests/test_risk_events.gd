@@ -18,14 +18,14 @@ func run() -> void:
 	var count := 0
 	var distinct := true
 	for i in range(5000):
-		event.prepare(1 + i % 2)
+		event.prepare(2 + i % 2)
 		if event.offers.is_empty(): continue
 		count += 1
 		distinct = distinct and event.offers.size() == 2 and event.offers[0].id != event.offers[1].id
 	check(distinct, "all offered pairs are distinct")
 	check(count > 900 and count < 1100, "20 percent sample %d" % count)
-	event.prepare(10)
-	check(event.offers.is_empty(), "boss excluded")
+	event.prepare(10, 1.0)
+	check(event.offers.size() == 2 and event.offers.all(func(offer): return offer.id in Events.BOSS_EVENTS), "boss compatible offers")
 	var rules := Rules.new(40, 20, 19)
 	rules.start_round()
 	event.start("holes", 0, rules)
@@ -69,22 +69,19 @@ func run() -> void:
 	app.run_checkpoint_path = base + ".json"
 	root.add_child(app)
 	await process_frame
-	var qualifying_seed := 0
-	for seed in range(200):
-		event.reset()
-		event.rng.seed = seed
-		event.prepare(1)
-		if not event.offers.is_empty():
-			qualifying_seed = seed
-			break
-	app.risk_events.rng.seed = qualifying_seed
 	app._start_roguelike_run()
-	check(app.screen == "event_selection" and app.risk_events.choice == -2 and app.risk_events.event_id.is_empty(), "round one choice")
-	if DisplayServer.get_name() != "headless": await RenderingServer.frame_post_draw
+	check(app.screen == "playing" and app.risk_events.offers.is_empty(), "round one has no event")
+	app.round_manager.advance_time(100.0)
+	app._finish_timed_round()
+	app.risk_events.planned_round = 0
+	app.risk_events.prepare(2, 1.0)
+	app.risk_events.presented = true
+	app._open_screen("event_selection")
+	check(app._save_shop_checkpoint(), "save pending selection")
 	var original: Array = app.risk_events.offers.duplicate(true)
 	app._main_menu()
 	app._continue_saved_run()
-	check(app.screen == "event_selection" and app.risk_events.offers == original, "round one offers persist")
+	check(app.screen == "event_selection" and app.risk_events.offers == original, "round two offers persist")
 	app.activate("event:-1")
 	check(app.screen == "playing" and app.risk_events.event_id.is_empty(), "skip starts normal round")
 	app.power_up_manager._owned.sprint = {"level": 1, "charges": -1, "active": true}
@@ -103,8 +100,8 @@ func run() -> void:
 	check(app.screen == "shop" and app.round_manager.wallet.balance == 20 and app.round_manager.wallet.total_collected == 0, "reward adds currency once")
 	app._finish_timed_round()
 	check(app.round_manager.wallet.balance == 20, "second round finish does not pay")
-	app.risk_events.planned_round = 2
-	app.risk_events.offers.assign([{"id":"holes", "reward":Events.NONE},{"id":"lava", "reward":1}])
+	app.risk_events.planned_round = 3
+	app.risk_events.offers.assign([{"id":"inverted", "reward":Events.NONE},{"id":"lava", "reward":1}])
 	app.risk_events.choice = -2
 	app._shop_unlock_at_usec = 0
 	app._shop_closing = true
@@ -113,12 +110,12 @@ func run() -> void:
 	check(app.screen == "event_selection", "offer after shop")
 	app._main_menu()
 	app._continue_saved_run()
-	check(app.screen == "event_selection" and app.risk_events.offers[0].id == "holes", "reopen pending selection")
+	check(app.screen == "event_selection" and app.risk_events.offers[0].id == "inverted", "reopen pending selection")
 	app.activate("event:0")
-	check(app.risk_events.event_id == "holes" and app.round_manager.round_number == 2, "selected event starts")
+	check(app.risk_events.event_id == "inverted" and app.round_manager.round_number == 3, "selected event starts")
 	app._main_menu()
 	app._continue_saved_run()
-	check(app.screen == "playing" and app.risk_events.event_id == "holes", "selected event survives reload")
+	check(app.screen == "playing" and app.risk_events.event_id == "inverted", "selected event survives reload")
 	app.round_manager.advance_time(100.0)
 	app._finish_timed_round()
 	check(app.achievements.is_unlocked("thrill_only"), "thrill achievement")
@@ -135,10 +132,10 @@ func run() -> void:
 	check(manager.owned_snapshot().size() >= owned_count and app.risk_events.reward_notice.contains("Stufe"), "weighted reward")
 	app.risk_events.start("ice", 4, app.rules)
 	app._complete_risk_event()
-	check(app.risk_events.phoenix_until == 4 and manager.ability_level("phoenix") == 0, "two-round temporary phoenix")
+	check(app.risk_events.phoenix_until == 5 and manager.ability_level("phoenix") == 0, "two-round temporary phoenix")
 	app.risk_events.start("ice", 1, app.rules)
 	app._complete_risk_event()
-	var shop: Dictionary = manager.open_shop(3, app.round_manager.wallet)
+	var shop: Dictionary = manager.open_shop(4, app.round_manager.wallet)
 	check(shop.offers[0].event_free and shop.offers[0].price == 0, "free shop offer")
 	var reloaded = load("res://scripts/powerups/power_up_manager.gd").new()
 	reloaded._definitions = manager._definitions
