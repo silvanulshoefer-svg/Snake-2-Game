@@ -131,7 +131,11 @@ func run() -> void:
 		for ticket in range(Rarities.TOTAL_WEIGHT):
 			if Rarities.rarity_for_ticket(ticket, level) == "galactic": galactic += 1
 		check(galactic == 1, "exactly one galactic ticket per luck level")
-	check(absf(Balance.CHASER_STEP_SECONDS * 1.5 - 0.85 / Balance.MOBILE_SPEED_FACTOR / 1.15) < 0.000001, "chaser interval")
+	var chaser = preload("res://scripts/enemies/chaser_enemy.gd").new()
+	for id in ["normal", "hard", "extreme"]:
+		chaser.configure_difficulty(id)
+		var factor: float = 1.50 if id == "extreme" else 1.33
+		check(is_equal_approx(chaser.movement_seconds(Balance.CHASER_STEP_SECONDS), 0.85 / Balance.MOBILE_SPEED_FACTOR / factor), "chaser interval " + id)
 	var worm := Worm.new()
 	worm.configure_difficulty("extreme")
 	var path: Array[Vector2i] = []

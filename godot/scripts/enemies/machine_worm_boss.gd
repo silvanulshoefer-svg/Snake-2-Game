@@ -11,18 +11,20 @@ const CARDINALS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT
 const EPSILON: float = Balance.TIME_EPSILON_SECONDS
 
 var warning_bonus := 0.0
-var extreme: bool = false
+var extreme: bool = false # Enlarged geometry, shared by Schwer and Extrem.
+var fast_profile: bool = false
 var segment_count: int = Balance.SEGMENT_COUNT
 
 func configure_difficulty(id: String) -> void:
-	extreme = id == "extreme"
+	fast_profile = id == "extreme"
+	extreme = Difficulty.enlarged(id)
 	segment_count = Balance.SEGMENT_COUNT + (1 if extreme else 0)
 
 func movement_seconds(seconds: float) -> float:
-	return Difficulty.movement(seconds, extreme, true)
+	return Difficulty.movement(seconds, fast_profile, true)
 
 func attack_seconds(seconds: float) -> float:
-	return Difficulty.attack(seconds, extreme)
+	return Difficulty.attack(seconds, fast_profile)
 
 var enemy_id: String = "machine_worm"
 var phase: String = "waiting"
@@ -234,8 +236,9 @@ func advance_time(delta: float, rules, protected_contact: bool = false) -> Dicti
 				_spawn_left = Balance.SPAWN_RETRY_SECONDS
 	elif phase == "active":
 		_tick_attacks(delta, rules)
-		_move_left = maxf(0.0, _move_left - delta * (float(ability_status.movement.get(ability_status.key_for(self), 1.0)) if ability_status != null else 1.0))
-		if _move_left <= EPSILON:
+		if not _laser_waiting():
+			_move_left = maxf(0.0, _move_left - delta * (float(ability_status.movement.get(ability_status.key_for(self), 1.0)) if ability_status != null else 1.0))
+		if not _laser_waiting() and _move_left <= EPSILON:
 			if not _commit_step(rules):
 				_failed_steps += 1
 			if hits_snake(rules.enemy_contact_cells()) and not protected_contact:
@@ -243,11 +246,8 @@ func advance_time(delta: float, rules, protected_contact: bool = false) -> Dicti
 				set_round_elapsed_seconds(slice_end)
 				_refresh_boundary()
 				return result
-			if not extreme and (_failed_steps >= Balance.STUCK_FAILED_STEPS or slice_end - _last_progress_round_seconds >= Balance.STUCK_SECONDS):
-				_begin_recovery()
-			else:
-				_plan_step(rules)
-				_move_left = _move_seconds
+			_plan_step(rules)
+			_move_left = _move_seconds
 		if phase == "active":
 			_tick_attack_planning(delta, rules)
 	# The interval ending at a phase boundary still uses the previous phase's
@@ -414,10 +414,7 @@ func _plan_step(rules) -> void:
 	_next_head_path = head_path.duplicate()
 	next_segments = segments.duplicate(true)
 	_failed_steps += 1
-	if extreme:
-		_route.clear()
-	elif _failed_steps >= Balance.STUCK_FAILED_STEPS:
-		_begin_recovery()
+	_route.clear()
 
 
 func _announce_path(path: Array[Vector2i]) -> void:
@@ -429,23 +426,14 @@ func _announce_path(path: Array[Vector2i]) -> void:
 func _commit_step(rules) -> bool:
 	if next_cell == cell or next_cell == NO_CELL or _manhattan(next_cell, cell) != 1:
 		return false
-	# The exact complete next body was announced for a full movement interval.
-	# Its arrival may catch any Snake segment; never choose a fresh route here.
+	# Revalidate the whole planned body against the current Snake pose.
 	var direction: Vector2i = next_cell - cell
-	var proposed: Array[Vector2i] = _candidate_path(direction, rules, not extreme)
+	var proposed: Array[Vector2i] = _candidate_path(direction, rules)
 	if proposed.is_empty() or proposed != _next_head_path:
 		_route.clear()
 		return false
 	var proposed_body: Array[Vector2i] = _cells_for_segments(_segments_for_path(proposed))
-	var warned_contact: bool = false
-	for spot: Vector2i in proposed_body:
-		if rules.snake.cells.has(spot):
-			warned_contact = true
-			break
-	# A player deliberately entering the visible incoming body is still hit.
-	# Otherwise every changed FIFO/body/attack combination is checked again;
-	# arrival never closes a newly formed last exit just because planning passed.
-	if not warned_contact and not _safe_new_hazard(proposed_body, rules, true):
+	if not _safe_new_hazard(proposed_body, rules, true):
 		_route.clear()
 		return false
 	previous_segments = segments.duplicate(true)
@@ -477,6 +465,12 @@ func _begin_recovery() -> void:
 	next_segments = segments.duplicate(true)
 	_next_head_path = head_path.duplicate()
 	_refresh_boundary()
+
+
+func _laser_waiting() -> bool:
+	for attack: Dictionary in attacks:
+		if attack.get("waiting_for_snake", false): return true
+	return false
 
 
 func _tick_attack_planning(delta: float, rules) -> void:
@@ -593,6 +587,7 @@ func _tick_attacks(delta: float, rules) -> void:
 		if not _safe_new_hazard(proposed, rules, false, int(attack["id"])):
 			attacks.remove_at(index)
 			continue
+		attack.erase("waiting_for_snake")
 		attack["phase"] = "active"
 		attack["remaining"] = float(attack["duration"])
 		# A freshly active group keeps its complete lifetime even after a hitch.
@@ -766,7 +761,7 @@ func _refresh_boundary() -> void:
 	elif phase == "retreating":
 		boundary = maxf(EPSILON, _retreat_left)
 	elif phase == "active":
-		boundary = maxf(EPSILON, _move_left)
+		boundary = INF if _laser_waiting() else maxf(EPSILON, _move_left)
 		if boss_phase >= 2:
 			boundary = minf(boundary, maxf(EPSILON, _laser_left))
 		if boss_phase == 3:

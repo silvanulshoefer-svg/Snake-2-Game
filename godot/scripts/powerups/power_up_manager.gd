@@ -163,7 +163,8 @@ func _generate_offers() -> void:
 func _refresh_quote(quote: Dictionary) -> void:
 	var percent: int = DISCOUNTS[ability_level("discount_hunter")]
 	quote.discount = percent
-	var price := _offer_price(_definitions[quote.id], quote.upgrade_level, quote.base_price, quote.upcoming_round, character, percent)
+	quote.owned_at_quote = _owned.size()
+	var price := _offer_price(_definitions[quote.id], quote.upgrade_level, quote.base_price, quote.upcoming_round, character, percent, quote.owned_at_quote)
 	var saving := 0
 	if not _thrift_used and not quote.get("event_free", false):
 		saving = mini(price, 2 * ability_level("sparfuchs"))
@@ -370,7 +371,7 @@ func _empty_shop_message() -> String:
 
 func checkpoint_state() -> Dictionary:
 	if not _active or _sandbox_enabled or _busy or _checking_requirement: return {}
-	return {"shop_version": 2, "owned": _owned.duplicate(true), "offers": _offers.duplicate(true),
+	return {"shop_version": 3, "owned": _owned.duplicate(true), "offers": _offers.duplicate(true),
 		"completed_round": _completed_round, "rerolls_used": _rerolls_used, "thrift_used": _thrift_used,
 		"random_state": str(_random.state), "auto_rewind_used": auto_rewind_used, "event_voucher": event_voucher}
 
@@ -436,7 +437,10 @@ func restore_checkpoint(data: Dictionary, wallet, character_id: String = Charact
 		if not offer.purchased and int(discount) != owned_discount: return false
 		var free: Variant = offer.get("event_free", false)
 		if not free is bool or (free and (slot != 0 or (not offer.purchased and not data.get("event_voucher", false)))): return false
-		var quote: int = 0 if free else _offer_price(definition, target, base, int(data.completed_round) + 1, modifiers, int(discount))
+		var owned_at_quote: Variant = offer.get("owned_at_quote", -1)
+		if not Checkpoint.integer(owned_at_quote, -1, owned.size()): return false
+		if int(data.shop_version) == 3 and not offer.purchased and int(owned_at_quote) != owned.size(): return false
+		var quote: int = 0 if free else _offer_price(definition, target, base, int(data.completed_round) + 1, modifiers, int(discount), int(owned_at_quote))
 		var thrift_limit: int = 2 * int(owned.get("sparfuchs", {}).get("level", 0))
 		var saving: Variant = offer.get("thrift", 0)
 		if not Checkpoint.integer(saving, 0, mini(quote, thrift_limit)): return false
@@ -454,12 +458,15 @@ func restore_checkpoint(data: Dictionary, wallet, character_id: String = Charact
 	character = modifiers
 	auto_rewind_used = bool(data.get("auto_rewind_used", false))
 	event_voucher = data.get("event_voucher", false)
-	_owned = owned; _offers = offers; _wallet = wallet
+	_owned = owned; _offers = offers
+	_wallet = wallet
 	_completed_round = int(data.completed_round)
 	_started_round = _completed_round; _ended_round = _completed_round
 	for number in range(1,_completed_round+1): _visited_rounds[number] = true
 	_rerolls_used = int(data.rerolls_used)
 	_thrift_used = thrift_used
+	for offer in _offers:
+		if offer.has("id") and not offer.purchased: _refresh_quote(offer)
 	_random.state = data.random_state.to_int()
 	_session_id += 1; _active = true
 	return true
@@ -473,7 +480,8 @@ func _migrate_shop_checkpoint(source: Dictionary) -> Dictionary:
 			var offer: Variant = source.offers[slot]
 			if offer is Dictionary and offer.get("id") == "energieschub":
 				source.offers[slot] = {"slot": slot}
-	if source.get("shop_version", 1) == 2: return source
+	var version: Variant = source.get("shop_version", 1)
+	if version == 2 or version == 3: return source
 	if source.has("shop_version"): return {}
 	if not source.get("owned") is Dictionary or not source.get("offers") is Array or not Checkpoint.integer(source.get("completed_round"), 1, 19): return {}
 	var migrated: Dictionary = source.duplicate(true)
@@ -609,11 +617,11 @@ func sandbox_catalog(round_number: int) -> Array[Dictionary]:
 			var current: int = int(data.level)
 			var next: int = mini(current + 1, _level_limit(definition, character))
 			var base_price := _base_price(definition, next, round_number)
-			var price := _offer_price(definition, next, base_price, round_number, character)
+			var price := _offer_price(definition, next, base_price, round_number, character, 0, _owned.size())
 			if id == PREDATOR: data.max_level = maxi(4, current)
 			data.merge({"current_description": definition.description_for_level(current) if current > 0 else "Nicht gekauft.",
 				"next_description": definition.description_for_level(next), "next_level": next,
-				"next_price": price if id == PREDATOR else Prices.for_round(base_price, round_number), "price": price if id == PREDATOR else Prices.for_round(base_price, round_number),
+				"next_price": price, "price": price,
 				"base_price": base_price, "icon_glyph": definition.icon_glyph, "key": definition.activation_key,
 				"activation_key": definition.activation_key, "max_charges": _sandbox_max_charges(definition, maxi(1, current)),
 				"active_remaining": float(state.get("effect_remaining", 0.0)),
@@ -967,7 +975,11 @@ func _base_price(definition, level: int, round_number: int) -> int:
 	return definition.price_for_level(level)
 
 
-static func _offer_price(definition, level: int, base: int, round_number: int, modifiers: Dictionary, discount: int = 0) -> int:
+static func _offer_price(definition, level: int, base: int, round_number: int, modifiers: Dictionary, discount: int = 0, owned_count: int = -1) -> int:
+	if level == 1 and owned_count >= 0:
+		var markup: int = int(modifiers.get("active_price_percent", 100)) if Characters.active_ability(String(definition.id), definition) else 100
+		@warning_ignore("integer_division")
+		return maxi(1, ((base + owned_count) * markup * (100 - discount) + 9999) / 10000)
 	if String(definition.id) == PREDATOR and level > 3:
 		@warning_ignore("integer_division")
 		return maxi(1, (base * (100 - discount) + 99) / 100)

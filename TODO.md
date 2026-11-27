@@ -2921,3 +2921,8 @@ Die folgenden früheren Einträge bleiben zur Nachvollziehbarkeit erhalten. Ein 
 - **Priorität:** Hoch. **Zuständigkeit:** Nicht zugeordnet. **Codex-Ausführung:** Umsetzung und Tests. **GitHub Issue:** Keines bekannt.
 - **Status:** In Bearbeitung. Bossbewegung, Dialoge, Eventkarten, Vulkan und Fähigkeiten implementiert und gezielt getestet.
 - **Abschlusskriterien:** Sichere Bossbewegung am Rand, lesbare Dialoge und Eventkarten, korrekte Apfelboni und ladbare alte Shopstände. Manuelle Sichtprüfung in mehreren Auflösungen und längere Bossrunden offen. Testdetails im Journal.
+
+### ROGUE-HUD-BALANCE-01 – Bombenspawn, HUD und Roguelike-Balancing
+
+- **Priorität:** Hoch. **Zuständigkeit:** Nicht zugeordnet. **Codex-Ausführung:** Umsetzung und Tests. **GitHub Issue:** Keines bekannt.
+- **Status:** In Bearbeitung. **Abschlusskriterien:** Messbarer Gewinn beim Bombenspawn, korrekte Preise und Bosswarnungen, lesbares HUD. Gezielte Funktionsprüfungen bestanden. HUD-Sichtprüfung in mehreren Fenstergrössen und vollständige Bossrunden offen.

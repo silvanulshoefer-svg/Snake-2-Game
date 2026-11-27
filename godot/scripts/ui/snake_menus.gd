@@ -235,6 +235,8 @@ func show_screen(screen: String, data: Dictionary) -> void:
 			_shop_menu()
 		"event_selection":
 			_event_selection_menu()
+		"run_difficulty":
+			_run_difficulty_menu()
 		"victory":
 			_hud()
 			_victory_menu()
@@ -1025,7 +1027,7 @@ func _apply_viewport_layout() -> void:
 	if shop_view != null and is_instance_valid(shop_view):
 		_place(shop_view, _canvas_rect)
 		return
-	if _screen == "event_selection":
+	if _screen in ["event_selection", "run_difficulty"]:
 		var center := _canvas_rect.get_center() - WINDOW_SIZE * 0.5
 		for node in _overlay_nodes:
 			node.position = Vector2(node.get_meta("menu_base_position")) + center
@@ -1033,11 +1035,11 @@ func _apply_viewport_layout() -> void:
 	if _hud_root == null or not is_instance_valid(_hud_root):
 		return
 	_hud_backings.clear()
-	var sidebar: bool = _canvas_rect.end.x - _board_rect.end.x >= 208.0
+	var sidebar: bool = _canvas_rect.end.x - _board_rect.end.x >= 280.0
 	var boss: bool = _boss_hud_active()
 	var panel_width: float
 	if sidebar:
-		panel_width = minf(224.0, _canvas_rect.end.x - _board_rect.end.x - 48.0)
+		panel_width = minf(300.0, _canvas_rect.end.x - _board_rect.end.x - 48.0)
 		var x: float = _board_rect.end.x + 24.0
 		_place(_hud_brand, Rect2(x + 16.0, _board_rect.position.y + 6.0, panel_width - 32.0, 66))
 		_hud_backings.append(Rect2(x, _board_rect.position.y, panel_width, 84.0 + _hud_metrics.size() * 78.0 + (68.0 if boss else 0.0)))
@@ -1089,17 +1091,18 @@ func _apply_viewport_layout() -> void:
 
 func _layout_ability_hud() -> void:
 	if not is_instance_valid(ability_hud): return
-	var sidebar: bool = _canvas_rect.end.x - _board_rect.end.x >= 208.0
+	var sidebar: bool = _canvas_rect.end.x - _board_rect.end.x >= 280.0
 	ability_hud.compact = not sidebar
 	if sidebar:
-		var width: float = minf(224.0, _canvas_rect.end.x - _board_rect.end.x - 48.0)
+		var width: float = minf(300.0, _canvas_rect.end.x - _board_rect.end.x - 48.0)
 		var y: float = _board_rect.position.y + 90.0 + _hud_metrics.size() * 78.0 + (68.0 if _boss_hud_active() else 0.0)
-		var height: float = ability_hud.preferred_height()
+		var height: float = minf(ability_hud.preferred_height(width), maxf(0.0, _canvas_rect.end.y - y - 8.0))
 		_place(ability_hud, Rect2(_board_rect.end.x + 24, y, width, height))
 	elif is_instance_valid(_footer_label):
-		var height: float = ability_hud.preferred_height()
-		var y: float = _board_rect.end.y + 8.0 if not ability_hud.state.get("slots", []).is_empty() else _footer_label.position.y - 2.0
-		_place(ability_hud, Rect2(Vector2(_footer_label.position.x, y), Vector2(_footer_label.size.x, height)))
+		var width: float = _footer_label.size.x
+		var y: float = _board_rect.end.y + 8.0
+		var height: float = minf(ability_hud.preferred_height(width), maxf(0.0, _canvas_rect.end.y - y - 4.0))
+		_place(ability_hud, Rect2(_footer_label.position.x, y, width, height))
 	if is_instance_valid(_footer_label): _footer_label.visible = sidebar or not ability_hud.visible
 	ability_hud._layout()
 
@@ -1305,6 +1308,28 @@ func _round_complete_menu() -> void:
 	_button(actions, "main", "Hauptmenü", 50)
 	_label(_content, "Es geht erst weiter, wenn du bereit bist.", Rect2(120, 551, 496, 24),
 		13, MUTED, false, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _run_difficulty_menu() -> void:
+	_panel(Rect2(85, 117, 566, 480))
+	_label(_content, "Schwierigkeit wählen", Rect2(110, 143, 516, 50),
+		32, TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
+	var choices := [
+		["normal", "Normal", "Normale Gegnergrössen und normales Tempo.", MINT],
+		["hard", "Schwer", "Grössere Gegner und Bosse bei normalem Tempo.", CYAN],
+		["extreme", "Extrem", "Grössere und schnellere Gegner. Events sind Pflicht.", CORAL],
+	]
+	var selected: String = _data.get("pending_run_difficulty", "normal")
+	for i in range(choices.size()):
+		var choice: Array = choices[i]
+		var y := 211.0 + i * 92.0
+		var button := _button(_vbox(Rect2(116, y, 504, 48), 0),
+			"run:" + String(choice[0]), String(choice[1]), 48, true)
+		button.set_selected(choice[0] == selected)
+		_label(_content, choice[2], Rect2(120, y + 51, 496, 25), 15,
+			choice[3], false, HORIZONTAL_ALIGNMENT_CENTER)
+	_button(_vbox(Rect2(116, 505, 236, 48), 0), "back", "Abbrechen", 48)
+	_button(_vbox(Rect2(366, 505, 254, 48), 0), "start_selected_run", "Run starten", 48, true)
 
 
 func _event_selection_menu() -> void:

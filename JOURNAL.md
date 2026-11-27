@@ -2263,3 +2263,8 @@ Der Nutzer hat den aktuellen Stand mit «commit push and merge» zur Veröffentl
 - Godot 4.7.2 headless: test_risk_events.gd, test_gameplay_balancing.gd, test_new_abilities.gd und test_ability_pack.gd bestanden. Ein temporärer nativer Windows-Test prüfte Bossblockaden und Randgrenzen, beide Vulkanstartzeiten, Goldchance, Preisaufschlag, Bonusguthaben, Wachstum, Migration der Energieschub-Einträge, Dialogsignale und Kartengrenzen. Beim Ende dieses Testskripts meldete Godot vier ObjectDB-Instanzen und zwei Ressourcen. Mehrere Auflösungen, Linux und komplette 60-Sekunden-Bossrunden wurden nicht manuell geprüft.
 
 - Der Nutzer gab den aktuellen Stand am 2026-11-28 mit «commit push and merge» zur Veröffentlichung frei.
+
+### 2026-11-28 – Bombenspawn, HUD und Roguelike-Balancing / ROGUE-HUD-BALANCE-01
+
+- Zuständigkeit nicht zugeordnet. Codex optimierte den Bombenspawn und änderte Fähigkeiten-HUD, Preise, Schwierigkeitswahl, Verfolgertempo, Apfelantrieb und Maschinenwurm. Der Nutzer gab den Stand mit «commit push and merge» zur Veröffentlichung frei.
+- Godot 4.7.2: Headless-Messung mit 100 Bombenpaaren und langer Schlange ergab durchschnittlich 123,9 ms vor und 5,1 ms nach dem Umbau. Balancing-, Event- und Fähigkeitentests sowie der gezielte Windows-Lauf für Shop, HUD und Bosswarnungen bestanden. Ressourcenwarnungen beim Testende und visuelle HUD-Abnahme bei mehreren Fenstergrössen bleiben offen.

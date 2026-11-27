@@ -13,6 +13,10 @@ func configure_difficulty(id: String) -> void:
 	super(id)
 	body_size = Vector2i(3, 3) if extreme else Vector2i(2, 2)
 
+func movement_seconds(seconds: float) -> float:
+	return Difficulty.chaser_step(seconds, fast_profile)
+
+
 func _activate(rules) -> void:
 	phase = "active"
 	_plan_step(rules)
