@@ -25,7 +25,7 @@ const REROLL_COSTS := [5, 3, 1]
 const MAGNET := "apple_magnet"
 const BURROW := "burrow"
 const MORE_IDS := ["sprint", "static_field", "apple_breeder", "fire_tail", "snake_king", "time_thief", "black_hole"]
-const NEW_PASSIVES := ["apple_drive", "goldsucher", "schrumpfkur", "sparfuchs", "fruehwarnsystem", "kompakter_koerper", "energieschub", "schutzinstinkt"]
+const NEW_PASSIVES := ["apple_drive", "goldsucher", "schrumpfkur", "sparfuchs", "fruehwarnsystem", "kompakter_koerper", "schutzinstinkt", "zinseszins", "verlaengerung", "apfelcombo"]
 const PASSIVE_MORE := ["static_field", "apple_breeder", "fire_tail", "snake_king", "time_thief", "black_hole"]
 const COSMIC := "cosmic_suction"
 const COSMIC_MAX_LENGTH: int = 20 # Includes the head; only suction growth is capped.
@@ -103,7 +103,9 @@ func register_run_power_ups() -> void:
 		"res://resources/powerups/sparfuchs.tres",
 		"res://resources/powerups/fruehwarnsystem.tres",
 		"res://resources/powerups/kompakter_koerper.tres",
-		"res://resources/powerups/energieschub.tres",
+		"res://resources/powerups/zinseszins.tres",
+		"res://resources/powerups/verlaengerung.tres",
+		"res://resources/powerups/apfelcombo.tres",
 		"res://resources/powerups/schutzinstinkt.tres",
 		"res://resources/powerups/apple_drive.tres", "res://resources/powerups/burrow.tres", "res://resources/powerups/frost_wave.tres",
 		"res://resources/powerups/time_slow.tres", "res://resources/powerups/shock_wave.tres",
@@ -464,6 +466,13 @@ func restore_checkpoint(data: Dictionary, wallet, character_id: String = Charact
 
 
 func _migrate_shop_checkpoint(source: Dictionary) -> Dictionary:
+	if source.get("owned") is Dictionary and source.get("offers") is Array:
+		source = source.duplicate(true)
+		source.owned.erase("energieschub")
+		for slot in range(source.offers.size()):
+			var offer: Variant = source.offers[slot]
+			if offer is Dictionary and offer.get("id") == "energieschub":
+				source.offers[slot] = {"slot": slot}
 	if source.get("shop_version", 1) == 2: return source
 	if source.has("shop_version"): return {}
 	if not source.get("owned") is Dictionary or not source.get("offers") is Array or not Checkpoint.integer(source.get("completed_round"), 1, 19): return {}
@@ -926,7 +935,7 @@ func golden_apple_chance() -> float:
 	var chance: float = 0.20 if luck_level >= 3 else (0.10 if luck_level >= 1 else 0.0)
 	if int(_owned.get(MAGNET, {}).get("level", 0)) >= 3:
 		chance += 0.02
-	return minf(1.0, chance + float(character.get("gold", 0.0)) + 0.01 * ability_level("goldsucher"))
+	return minf(1.0, chance + float(character.get("gold", 0.0)) + 0.02 * ability_level("goldsucher"))
 
 
 func magnet_radius() -> float:
@@ -962,6 +971,10 @@ static func _offer_price(definition, level: int, base: int, round_number: int, m
 	if String(definition.id) == PREDATOR and level > 3:
 		@warning_ignore("integer_division")
 		return maxi(1, (base * (100 - discount) + 99) / 100)
+	if String(definition.id) == "zinseszins" and level == 3:
+		var regular := _character_price(definition, base, round_number, modifiers)
+		@warning_ignore("integer_division")
+		return maxi(1, ((regular + 5) * (100 - discount) + 99) / 100)
 	return _character_price(definition, base, round_number, modifiers, discount)
 
 

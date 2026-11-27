@@ -2250,3 +2250,16 @@ Der Nutzer hat den aktuellen Stand mit «commit push and merge» zur Veröffentl
 - Windows, Godot 4.7.2, RTX 3060 Laptop GPU, 1280 × 720: Bei zwei Laserwarnungen sanken die Draw Calls von 2398 auf 238 und die mittlere Framezeit von 80,65 auf 16,66 ms. Messung mit benchmark_comprehensive.gd und 120 Frames. Für Maschinenwurm und kombinierte Last ist kein stabiler FPS-Gewinn belegt.
 - Gezielte Headless-Prüfungen für Laser-Verstärkung, Maschinenwurm-Wartephase, Hydra-Angriff, Fähigkeiten und Events bestanden. Ältere Gegner- und Boss-Fixtures melden auch am Ausgangsstand Abweichungen. Shop-Übergangstests bleiben wechselhaft. Linux und Langzeitmessung offen.
 - Betroffen sind EnemyView, LaserBeamArt, MachineWormArt, EnemyDirector, MachineWormBoss und der Performance-Benchmark. Die bereits lokal vorliegenden Laufzeit- und Eventänderungen gehören ebenfalls zum freigegebenen Stand.
+
+### 2026-11-27 – Skin-Namen / UI-SKIN-LABEL-01
+
+- Zuständigkeit nicht zugeordnet. Codex entfernte den sichtbaren Zusatz «Modular» aus den Skin-Namen in appearance_catalog.gd. Der Headless-Kurzstart mit Godot 4.7.2 und --quit-after 5 lud das Projekt. Beim Beenden meldete Godot ObjectDB- und Ressourcenwarnungen. Das Skins-Menü wurde nicht visuell geprüft.
+
+### 2026-11-28 – Extrem-Bosse, Roguelike-UI und Apfelfähigkeiten / ROGUE-APPLE-UI-01
+
+- Zuständigkeit nicht zugeordnet. Codex änderte das Warten und Neuplanen des Maschinenwurms auf Extrem und ergänzte eine Belegungsprüfung beim Bewegungsschritt der Hydra. Vulkan verwendet die effektive Dauer beim Rundenstart für den Beginn nach 4 beziehungsweise 10 Sekunden.
+- Run-Bestätigung und Fähigkeitsdetails verwenden ein gemeinsames animiertes Fenster. Eventtexte stehen in begrenzten Scrollbereichen. Energieschub wurde aus dem Spielpool entfernt. Alte Shopstände filtern Energieschub beim Laden. Goldsucher verwendet 2/4/6 Prozentpunkte.
+- Zinseszins und Apfelcombo schreiben Bonusguthaben direkt gut. Verlängerung zählt eigene Apfelaufnahmen und speichert den Fortschritt am Rundenübergang. Für die drei Fähigkeiten werden bestehende PNGs vorläufig wiederverwendet.
+- Godot 4.7.2 headless: test_risk_events.gd, test_gameplay_balancing.gd, test_new_abilities.gd und test_ability_pack.gd bestanden. Ein temporärer nativer Windows-Test prüfte Bossblockaden und Randgrenzen, beide Vulkanstartzeiten, Goldchance, Preisaufschlag, Bonusguthaben, Wachstum, Migration der Energieschub-Einträge, Dialogsignale und Kartengrenzen. Beim Ende dieses Testskripts meldete Godot vier ObjectDB-Instanzen und zwei Ressourcen. Mehrere Auflösungen, Linux und komplette 60-Sekunden-Bossrunden wurden nicht manuell geprüft.
+
+- Der Nutzer gab den aktuellen Stand am 2026-11-28 mit «commit push and merge» zur Veröffentlichung frei.

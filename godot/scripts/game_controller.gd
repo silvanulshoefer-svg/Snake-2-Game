@@ -133,6 +133,9 @@ var _checkpoint_error: String = ""
 var _checkpoint_enabled_run: bool = false
 var _new_run_confirmation_pending: bool = false
 var _shrink_apple_count := 0
+var _extension_apples := 0
+var _combo_left := 0.0
+var _interest_round := 0
 var _round_initial_extra: int = 0
 const SHOP_ENTRY_LOCK_SECONDS: float = 0.5
 var _shop_unlock_at_usec: int = 0
@@ -638,6 +641,7 @@ func _start_roguelike_run() -> void:
 	_start_roguelike_round()
 
 func _start_roguelike_round() -> void:
+	_combo_left = 0.0
 	ability_pack.clear_transients()
 	_sync_ability_pack()
 	_run_event(&"round_started", {"round": round_manager.round_number})
@@ -649,6 +653,13 @@ func _start_roguelike_round() -> void:
 	rules.golden_chance = power_up_manager.golden_apple_chance()
 	_round_initial_extra = _extreme_extra_segments()
 	rules.start_round(_round_initial_extra, _character_base_length())
+	if _interest_round != round_manager.round_number:
+		_interest_round = round_manager.round_number
+		var level: int = power_up_manager.ability_level("zinseszins")
+		var percent: int = [0, 10, 20, 33][clampi(level, 0, 3)]
+		var balance: int = round_manager.wallet.balance
+		@warning_ignore("integer_division")
+		round_manager.wallet.balance += (balance / 100) * percent + ((balance % 100) * percent / 100)
 	_report_achievement_length()
 	extended.begin_round()
 	extended.configure(power_up_manager)
@@ -735,6 +746,9 @@ func _reset_power_up_run() -> void:
 	rules.apple_drive_count = 0
 	rules.own_apple_sequence = 0
 	_shrink_apple_count = 0
+	_extension_apples = 0
+	_combo_left = 0.0
+	_interest_round = 0
 	rules.projectile_intercept = Callable()
 	run_statistics.active = false
 	_checkpoint_enabled_run = false
@@ -1557,6 +1571,7 @@ func _advance_roguelike(seconds: float) -> void:
 
 
 func _advance_power_up_time(seconds: float) -> bool:
+	_combo_left = maxf(0.0, _combo_left - seconds)
 	if not ability_pack.levels.is_empty():
 		var level: int = ability_pack.levels.get("wormhole", 0)
 		if level > 0 and ability_pack.gate_retry <= seconds and (ability_pack.gates.is_empty() or ability_pack.gate_layout_level != level):
@@ -2445,6 +2460,9 @@ func _play_galactic_destruction(events: Array) -> void:
 
 func _credit_real_apple(value: int, ghost: bool = false, duplicate: bool = false) -> void:
 	if not round_manager.collect_apple(value): return
+	if not ghost:
+		_apply_apple_passives()
+
 	var shrink_level: int = power_up_manager.ability_level("schrumpfkur")
 	if not ghost and shrink_level > 0:
 		_shrink_apple_count += 1
@@ -2472,6 +2490,25 @@ func _credit_real_apple(value: int, ghost: bool = false, duplicate: bool = false
 		menus.pulse_score()
 		_update_round_hud()
 		_finish_timed_round()
+
+func _apply_apple_passives() -> void:
+	var extension: int = power_up_manager.ability_level("verlaengerung")
+	if extension > 0:
+		_extension_apples += 1
+		if _extension_apples >= 6 - extension:
+			_extension_apples = 0
+			rules._queue_apple_growth(power_up_manager.COSMIC_MAX_LENGTH if _cosmic() else 0, 1)
+	var combo: int = power_up_manager.ability_level("apfelcombo")
+	if combo <= 0: return
+	if _combo_left > 0.0:
+		var bonus: int = [1, 3, 5][combo - 1]
+		round_manager.wallet.balance += bonus
+		_combo_left = 0.0
+		board_view.play_ability_effect("apple_combo", rules.snake.head, 0, {"bonus": bonus})
+	else:
+		_combo_left = 1.5
+		board_view.play_ability_effect("combo_ready", rules.snake.head)
+
 
 func _configure_extended_enemies() -> void:
 	var field: Dictionary = power_up_manager.more_config("static_field")
@@ -2566,7 +2603,7 @@ func _valid_checkpoint(data: Dictionary) -> bool:
 	var candidate = PowerUpManager.new(0)
 	candidate._definitions = power_up_manager._definitions
 	if not candidate.restore_checkpoint(data.shop,RoundManagerScript.Wallet.new(),character): return false
-	for key in ["apple_drive_count", "own_apple_sequence", "shrink_apple_count"]:
+	for key in ["apple_drive_count", "own_apple_sequence", "shrink_apple_count", "extension_apples"]:
 		if not RunCheckpoint.integer(data.get(key, 0), 0, 1000000000): return false
 	var capacity: float = float(candidate.more_config("sprint").get("duration",0))
 	if not (data.get("stamina") is int or data.get("stamina") is float) or not is_finite(float(data.stamina)) or data.stamina < 0 or data.stamina > capacity: return false
@@ -2609,6 +2646,7 @@ func _save_shop_checkpoint() -> bool:
 	data["apple_drive_count"] = rules.apple_drive_count
 	data["own_apple_sequence"] = rules.own_apple_sequence
 	data["shrink_apple_count"] = _shrink_apple_count
+	data["extension_apples"] = _extension_apples
 	data["risk_events"] = risk_events.checkpoint()
 	data["character_id"] = run_character_id
 	data["profile_generation"] = _profile_generation
@@ -2641,6 +2679,7 @@ func _continue_saved_run() -> void:
 		return
 	round_manager.reset()
 	round_manager.round_number = int(data.next_round)-1
+	_interest_round = round_manager.round_number
 	round_manager.completed_rounds = round_manager.round_number
 	round_manager.state = RoundManagerScript.State.ROUND_COMPLETE
 	round_manager.wallet.balance = int(data.balance)
@@ -2653,6 +2692,7 @@ func _continue_saved_run() -> void:
 	rules.apple_drive_count = int(data.get("apple_drive_count", 0))
 	rules.own_apple_sequence = int(data.get("own_apple_sequence", 0))
 	_shrink_apple_count = int(data.get("shrink_apple_count", 0))
+	_extension_apples = clampi(int(data.get("extension_apples", 0)), 0, 4)
 	_apply_character_rules()
 	var stats: Variant = data.get("statistics", {})
 	run_statistics.begin(difficulty, background_id, stats if stats is Dictionary else {}, data, run_character_id)
@@ -2831,7 +2871,7 @@ func _start_selected_event() -> void:
 		id = selected.id
 		reward = int(selected.reward)
 	if id.is_empty() or (_is_boss_round() and id not in RiskEvents.BOSS_EVENTS): return
-	risk_events.start(id, reward, rules, movement_step_seconds(), difficulty == "extreme")
+	risk_events.start(id, reward, rules, movement_step_seconds(), difficulty == "extreme", round_manager.remaining_seconds)
 	control_effects.event_turn_delay = 0.15 if id == "ice" else 0.0
 	if id in ["lava", "holes"]: rules.food_filter = _event_food_allowed
 	board_view.risk_event = risk_events
@@ -2858,7 +2898,7 @@ func _advance_risk_event(seconds: float) -> void:
 	if risk_events.event_id == "lava" and background_animations and responsive_geometry.has("board_transform"):
 		var base: Transform2D = responsive_geometry.board_transform
 		var time: float = risk_events.age
-		var tremor := minf(time * 0.23, 2.1) * clampf(11.0 - time, 0.0, 1.0)
+		var tremor := minf(time * 0.23, 2.1) * clampf(risk_events.lava_start + 1.0 - time, 0.0, 1.0)
 		board_view.position = base.origin + Vector2(sin(time * 21.0), cos(time * 19.0)) * tremor
 	board_view.queue_redraw()
 	if risk_events.event_id in ["lava", "holes"]:

@@ -369,7 +369,7 @@ func _tick_movement(delta: float, rules) -> void:
 	for index in range(_head_left.size()):
 		_head_left[index] = maxf(0.0, _head_left[index] - delta)
 	if _core_left <= EPSILON:
-		if _geometry_is_valid(next_core, heads, rules):
+		if _geometry_is_valid(next_core, heads, rules) and _movement_clear(next_core, heads, rules):
 			previous_core = core.duplicate(true)
 			core = next_core.duplicate(true)
 			cell = core["cell"]
@@ -381,11 +381,18 @@ func _tick_movement(delta: float, rules) -> void:
 			continue
 		var proposed: Array[Dictionary] = heads.duplicate(true)
 		proposed[index] = next_heads[index].duplicate(true)
-		if _geometry_is_valid(core, proposed, rules):
+		if _geometry_is_valid(core, proposed, rules) and _movement_clear(core, proposed, rules):
 			previous_heads[index] = heads[index].duplicate(true)
 			heads[index] = next_heads[index].duplicate(true)
 		_head_left[index] = movement_seconds(Balance.HEAD_STEP_SECONDS[boss_phase - 1])
 		_plan_head_step(index, rules)
+
+
+func _movement_clear(proposed_core: Dictionary, proposed_heads: Array[Dictionary], rules) -> bool:
+	if not extreme: return true
+	for spot in _geometry_cells(proposed_core, proposed_heads):
+		if spot in rules.snake.cells or spot in external_reserved: return false
+	return true
 
 
 func _plan_core_step(rules) -> void:

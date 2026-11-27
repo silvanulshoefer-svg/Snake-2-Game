@@ -81,11 +81,11 @@ static func _draw_lava(canvas: CanvasItem, event, time: float) -> void:
 				at + tremor - axis.orthogonal() * 4.0, end]), Color(1.0, 0.66, 0.23, glow), 2.0, true)
 	if event.lava.size() >= event.fault.size() or event.fault.is_empty(): return
 	var front := Layout.cell_center(event.fault[event.lava.size()])
-	var count := 11 if time >= 10.0 else 5
+	var count := 11 if time >= event.lava_start else 5
 	for i in range(count):
 		var travel := fposmod(time * 1.35 + i / float(count), 1.0)
 		var offset := Vector2(sin(i * 2.8 + travel) * 25.0, -travel * 34.0)
-		canvas.draw_circle(front + offset, (2.0 + travel * 4.0) if time < 10.0 else 3.0,
+		canvas.draw_circle(front + offset, (2.0 + travel * 4.0) if time < event.lava_start else 3.0,
 			Color(1.0, 0.63, 0.32, (1.0 - travel) * 0.66), true, -1, true)
 
 

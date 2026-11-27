@@ -33,9 +33,6 @@ var _owned_caption: Label
 var _owned_empty: Label
 var _owned_scroll: ScrollContainer
 var _owned_items: HBoxContainer
-var _owned_details: AcceptDialog
-var _owned_details_text: Label
-var _owned_details_scroll: ScrollContainer
 var _owned_signature: Array = []
 var _retained_hint: Label
 var _footer: Label
@@ -274,31 +271,11 @@ func _update_owned(owned: Array) -> void:
 
 
 func _show_owned_details(item: Dictionary) -> void:
-	if closing: return
-	if _owned_details == null:
-		_owned_details = AcceptDialog.new()
-		_owned_details.name = "OwnedAbilityDetails"
-		_owned_details.ok_button_text = "Schliessen"
-		_owned_details.exclusive = true
-		_owned_details.min_size = Vector2i(440, 260)
-		add_child(_owned_details)
-		_owned_details_scroll = ScrollContainer.new()
-		_owned_details_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		_owned_details_scroll.focus_mode = Control.FOCUS_ALL
-		_owned_details.add_child(_owned_details_scroll)
-		_owned_details_text = Label.new()
-		_owned_details_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_owned_details_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_owned_details_scroll.add_child(_owned_details_text)
-	var lines := PackedStringArray()
-	var details: PackedStringArray = item.get("level_details", PackedStringArray([str(item.get("description", ""))]))
-	for i in range(details.size()):
-		lines.append("Stufe %d%s\n%s" % [i + 1, " · gekauft" if i + 1 == int(item.level) else "", details[i]])
-	_owned_details.title = str(item.name)
-	_owned_details_text.text = "\n\n".join(lines)
-	_owned_details_scroll.scroll_vertical = 0
-	_owned_details.popup_centered(Vector2i(520, 340))
-	_owned_details_scroll.grab_focus()
+	if closing or has_node("OwnedAbilityDetails"): return
+	var dialog := preload("res://scripts/ui/comic_modal.gd").new()
+	dialog.name = "OwnedAbilityDetails"
+	dialog.show_ability(self, item)
+
 
 
 func _request_purchase(slot: int) -> void:

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SnakePowerUpDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/powerups/ability_icons/apfelantrieb_icon.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"apfelcombo"
+display_name = "Apfelcombo"
+rarity = "common"
+description = "Sammle zwei Äpfel innerhalb von 1,5 Sekunden."
+price = 3
+level_prices = Array[int]([3, 5, 7])
+level_descriptions = PackedStringArray("Sammle zwei Äpfel innerhalb von 1,5 Sekunden. +1 Apfelguthaben pro Combo.", "Sammle zwei Äpfel innerhalb von 1,5 Sekunden. +3 Apfelguthaben pro Combo.", "Sammle zwei Äpfel innerhalb von 1,5 Sekunden. +5 Apfelguthaben pro Combo.")
+max_level = 3
+permanent = true
+icon = ExtResource("2")

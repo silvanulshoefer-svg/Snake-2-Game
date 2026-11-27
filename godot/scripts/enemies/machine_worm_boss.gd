@@ -243,7 +243,7 @@ func advance_time(delta: float, rules, protected_contact: bool = false) -> Dicti
 				set_round_elapsed_seconds(slice_end)
 				_refresh_boundary()
 				return result
-			if _failed_steps >= Balance.STUCK_FAILED_STEPS or slice_end - _last_progress_round_seconds >= Balance.STUCK_SECONDS:
+			if not extreme and (_failed_steps >= Balance.STUCK_FAILED_STEPS or slice_end - _last_progress_round_seconds >= Balance.STUCK_SECONDS):
 				_begin_recovery()
 			else:
 				_plan_step(rules)
@@ -414,7 +414,9 @@ func _plan_step(rules) -> void:
 	_next_head_path = head_path.duplicate()
 	next_segments = segments.duplicate(true)
 	_failed_steps += 1
-	if _failed_steps >= Balance.STUCK_FAILED_STEPS:
+	if extreme:
+		_route.clear()
+	elif _failed_steps >= Balance.STUCK_FAILED_STEPS:
 		_begin_recovery()
 
 
@@ -430,7 +432,7 @@ func _commit_step(rules) -> bool:
 	# The exact complete next body was announced for a full movement interval.
 	# Its arrival may catch any Snake segment; never choose a fresh route here.
 	var direction: Vector2i = next_cell - cell
-	var proposed: Array[Vector2i] = _candidate_path(direction, rules, true)
+	var proposed: Array[Vector2i] = _candidate_path(direction, rules, not extreme)
 	if proposed.is_empty() or proposed != _next_head_path:
 		_route.clear()
 		return false
