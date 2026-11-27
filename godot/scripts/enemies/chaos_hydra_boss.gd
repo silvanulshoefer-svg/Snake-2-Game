@@ -10,6 +10,7 @@ const CARDINALS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT
 const ROLES: Array[String] = ["destruction", "projectile", "summon"]
 const EPSILON: float = Balance.TIME_EPSILON_SECONDS
 
+var warning_bonus := 0.0
 var extreme: bool = false
 var core_size: Vector2i = Vector2i(Balance.CORE_SIZE, Balance.CORE_SIZE)
 
@@ -310,7 +311,7 @@ func _try_spawn(rules) -> void:
 		cell = core["cell"]
 		next_cell = cell
 		phase = "spawn_warning" if _fight_started else "intro"
-		_spawn_left = Balance.SPAWN_WARNING_SECONDS if _fight_started else 0.0
+		_spawn_left = (Balance.SPAWN_WARNING_SECONDS + warning_bonus) if _fight_started else 0.0
 		return
 	_forget_body()
 	phase = "waiting"
@@ -610,6 +611,7 @@ func _block_cell_count() -> int:
 
 
 func _add_attack(kind: String, head_id: int, proposed: Array[Vector2i], warning: float, duration: float) -> Dictionary:
+	warning += warning_bonus
 	var attack: Dictionary = {"id": _next_attack_id, "kind": kind, "head_id": head_id,
 		"phase": "warning", "remaining": warning, "duration": duration,
 		"warning_duration": warning, "cells": proposed.duplicate(), "future_cells": proposed.duplicate(),

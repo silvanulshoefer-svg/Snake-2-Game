@@ -49,7 +49,7 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 				attack_cells.assign([origin])
 				next_cell = cell
 				phase = "attack_warning"
-				phase_left = Balance.FROST_SHOT_WARNING
+				phase_left = (Balance.FROST_SHOT_WARNING + warning_bonus)
 				return
 	if _countdown(delta):
 		if next_cell != cell and _pursuit_edge_clear(next_cell, rules):

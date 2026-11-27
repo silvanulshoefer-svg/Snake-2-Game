@@ -2216,3 +2216,15 @@ Der Nutzer hat den aktuellen Stand mit «commit push and merge» zur Veröffentl
 ### 2026-11-27 – Freigabe für Gameplay-Balancing / BALANCE-EXTREME-01
 
 - Der Nutzer gab den Balancing-Stand mit «commit push and merge» frei. Codex stellte die lokal fehlende TODO.md aus dem versionierten Stand wieder her und ergänzte den Balancing-Eintrag. Lokale Dateiduplikate blieben ausserhalb der Veröffentlichung.
+
+### 2026-11-27 – Passive Fähigkeiten und Ereignismagnet / ABILITIES-EVENT-01
+
+- Zuständigkeit nicht zugeordnet. Codex integrierte sieben gewöhnliche Fähigkeiten, ersetzte das Apfelantrieb-Icon und ergänzte Ereignismagnet sowie Event-Marathon. Alle acht PNGs stammen aus dem vom Nutzer bereitgestellten ZIP und wurden als transparente 256 × 256-Texturen geprüft. Die Grundpreise der neuen gewöhnlichen Fähigkeiten wurden passend zum bestehenden Shop gewählt.
+- Sparfuchs reduziert den ersten rabattfähigen Kauf pro Shop nach Rabattjäger, bis maximal zum Kaufpreis. Frühwarnsystem verlängert die Vorwarnung geeigneter Gegner-, Boss- und Ereignisgefahren. Der Event-Marathon zählt erfolgreiche Eventrunden auf allen Roguelike-Schwierigkeiten und übernimmt den Zähler über den Shop-Checkpoint.
+- Der Godot-Import machte lokale Klassenduplikate sichtbar. Codex verschob die unversionierten nummerierten Skriptkopien mitsamt ihren zugehörigen Dateien in ein lokales Sicherungsverzeichnis unter .tools und aktualisierte den Godot-Cache.
+- Godot 4.7.2: test_new_abilities.gd bestand headless und mit Windows-Anzeige. Geprüft wurden Texturen, Fähigkeiteneffekte, HUD-/Pausendaten, der Shoprabatt und sein Checkpoint, der Eventzähler nach Run-Fortsetzung und die gespeicherte Freischaltung. Die fokussierten Event- und Balancing-Tests bestanden. Der Balancing-Test meldete Ressourcenwarnungen beim Beenden. Keine vollständigen Runs oder Linux-Tests.
+- Der gezielte Charaktertest bestand nach Fixierung seines Event-Zufallsseeds. Er meldete beim Beenden ebenfalls Ressourcenwarnungen. Der vollständige Achievement-Test wurde nicht ausgeführt.
+
+### 2026-11-27 – Freigabe für passive Fähigkeiten und Ereignismagnet / ABILITIES-EVENT-01
+
+- Der Nutzer gab den Stand mit «commit push and merge» zur Veröffentlichung frei. Die Umsetzung stammt von Codex. Der lokale Sicherungsordner für Skriptduplikate bleibt lokal.

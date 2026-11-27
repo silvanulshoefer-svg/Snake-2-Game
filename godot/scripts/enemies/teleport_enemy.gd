@@ -35,7 +35,7 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 		return
 	next_cell = teleport_target
 	phase = "teleport_warning"
-	phase_left = Balance.TELEPORT_WARNING_SECONDS
+	phase_left = (Balance.TELEPORT_WARNING_SECONDS + warning_bonus)
 
 
 func _choose_destination(rules) -> Vector2i:

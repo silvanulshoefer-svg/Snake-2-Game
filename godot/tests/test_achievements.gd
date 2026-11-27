@@ -36,7 +36,7 @@ func run() -> void:
 		check(not ids.has(record.id), "duplicate ID")
 		ids[record.id] = true
 		if record.secret: check(record.name == "???" and record.description == "???" and record.goal == 0, "secret stays hidden")
-	check(ids.size() == 42, "42 definitions")
+	check(ids.size() == 43, "43 definitions")
 	check(app.menus.action_buttons.has("achievements"), "main shortcut")
 	app.menus.action_buttons["achievements"].pressed.emit()
 	await process_frame

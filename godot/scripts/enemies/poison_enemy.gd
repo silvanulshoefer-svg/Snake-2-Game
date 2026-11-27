@@ -52,7 +52,7 @@ func _seed_mushroom(rules) -> void:
 		var spot: Vector2i = rules.snake.head + offset
 		if not _mushroom_cell_clear(spot, rules): continue
 		if mushrooms.any(func(mushroom: Dictionary) -> bool: return mushroom.cell == spot): continue
-		mushrooms.append({"cell": spot, "phase": "warning", "remaining": Balance.POISON_SPAWN_WARNING, "cloud": []})
+		mushrooms.append({"cell": spot, "phase": "warning", "remaining": (Balance.POISON_SPAWN_WARNING + warning_bonus), "cloud": []})
 		return
 
 
@@ -83,7 +83,7 @@ func _tick_colony(delta: float, rules, existing: int) -> void:
 					continue
 				mushroom.cloud = cloud
 				mushroom.phase = "cloud_warning"
-				mushroom.remaining = Balance.POISON_CLOUD_WARNING
+				mushroom.remaining = (Balance.POISON_CLOUD_WARNING + warning_bonus)
 			"cloud_warning":
 				for spot: Vector2i in mushroom.cloud:
 					_add_field(spot, "poison", 0.0, Balance.POISON_FIELD_SECONDS, Balance.POISON_MAX_FIELDS)
@@ -123,5 +123,5 @@ func snapshot() -> Dictionary:
 		if mushroom.phase == "cloud_warning":
 			for spot: Vector2i in mushroom.cloud:
 				result.effect_cells.append({"cell": spot, "kind": "poison", "phase": "warning",
-					"remaining": mushroom.remaining, "duration": Balance.POISON_CLOUD_WARNING})
+					"remaining": mushroom.remaining, "duration": (Balance.POISON_CLOUD_WARNING + warning_bonus)})
 	return result

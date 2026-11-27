@@ -28,6 +28,7 @@ var _ability_independent_delta: float = -1.0
 var ability_status: RefCounted = null
 var ability_defeated: bool = false
 var projectile_time: float = 0.0
+var warning_bonus := 0.0
 var extreme: bool = false
 var _normal_body_size: Vector2i = Vector2i.ZERO
 
@@ -213,7 +214,7 @@ func _try_spawn(rules) -> void:
 	_last_spawn = cell
 	next_cell = cell
 	phase = "warning"
-	phase_left = Balance.SPAWN_WARNING_SECONDS
+	phase_left = Balance.SPAWN_WARNING_SECONDS + warning_bonus
 	_after_spawn(rules)
 
 

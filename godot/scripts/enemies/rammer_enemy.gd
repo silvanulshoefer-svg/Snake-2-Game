@@ -74,7 +74,7 @@ func _prepare_charge(rules) -> void:
 		attack_axis = direction
 		attack_cells = proposed
 		phase = "attack_warning"
-		phase_left = Balance.RAMMER_WARNING_SECONDS
+		phase_left = (Balance.RAMMER_WARNING_SECONDS + warning_bonus)
 		next_cell = cell
 		return
 	# A board without a fair corridor is retried, never used to force a hop.

@@ -84,7 +84,7 @@ func _warn_creature(rules) -> void:
 			continue
 		creatures.append({"id": _next_creature_id, "cell": selected, "next_cell": selected,
 			"heading": Vector2i.RIGHT, "phase": "warning", "size": unit_size(),
-			"move_seconds": movement_seconds(Balance.SUMMONER_CREATURE_STEP_SECONDS), "remaining": Balance.SUMMONER_WARNING_SECONDS,
+			"move_seconds": movement_seconds(Balance.SUMMONER_CREATURE_STEP_SECONDS), "remaining": (Balance.SUMMONER_WARNING_SECONDS + warning_bonus),
 			"duration": Balance.SUMMONER_CREATURE_LIFETIME_SECONDS, "move_left": movement_seconds(Balance.SUMMONER_CREATURE_STEP_SECONDS)})
 		_next_creature_id += 1
 		return

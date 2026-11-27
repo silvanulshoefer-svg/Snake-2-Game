@@ -25,6 +25,7 @@ const REROLL_COSTS := [5, 3, 1]
 const MAGNET := "apple_magnet"
 const BURROW := "burrow"
 const MORE_IDS := ["sprint", "static_field", "apple_breeder", "fire_tail", "snake_king", "time_thief", "black_hole"]
+const NEW_PASSIVES := ["apple_drive", "goldsucher", "schrumpfkur", "sparfuchs", "fruehwarnsystem", "kompakter_koerper", "energieschub", "schutzinstinkt"]
 const PASSIVE_MORE := ["static_field", "apple_breeder", "fire_tail", "snake_king", "time_thief", "black_hole"]
 const COSMIC := "cosmic_suction"
 const COSMIC_MAX_LENGTH: int = 20 # Includes the head; only suction growth is capped.
@@ -61,6 +62,7 @@ var _shield_grace: float = 0.0
 var _sandbox_enabled: bool = false
 var _sandbox_shop: bool = false
 var _sandbox_unlimited: bool = false
+var _thrift_used := false
 var _rerolls_used: int = 0
 
 
@@ -96,6 +98,13 @@ func registered_ids() -> PackedStringArray:
 func register_run_power_ups() -> void:
 	for path in ["res://resources/powerups/shield.tres", "res://resources/powerups/wall_portal.tres",
 		"res://resources/powerups/luck.tres", "res://resources/powerups/apple_magnet.tres",
+		"res://resources/powerups/goldsucher.tres",
+		"res://resources/powerups/schrumpfkur.tres",
+		"res://resources/powerups/sparfuchs.tres",
+		"res://resources/powerups/fruehwarnsystem.tres",
+		"res://resources/powerups/kompakter_koerper.tres",
+		"res://resources/powerups/energieschub.tres",
+		"res://resources/powerups/schutzinstinkt.tres",
 		"res://resources/powerups/apple_drive.tres", "res://resources/powerups/burrow.tres", "res://resources/powerups/frost_wave.tres",
 		"res://resources/powerups/time_slow.tres", "res://resources/powerups/shock_wave.tres",
 		"res://resources/powerups/rewind.tres", "res://resources/powerups/phoenix.tres",
@@ -118,6 +127,7 @@ func open_shop(completed_round: int, wallet) -> Dictionary:
 	_active = true
 	_visited_rounds[completed_round] = true
 	_rerolls_used = 0
+	_thrift_used = false
 	_generate_offers()
 	_busy = false
 	return shop_snapshot()
@@ -138,14 +148,25 @@ func _generate_offers() -> void:
 		var upgrade_level := mini(ability_level(selected) + 1, _level_limit(definition, character))
 		var upcoming_round := _completed_round + 1
 		var base_price := _base_price(definition, upgrade_level, upcoming_round)
-		var discount: int = DISCOUNTS[ability_level("discount_hunter")]
 		var free := event_voucher and not _sandbox_shop and slot == 0
-		_offers.append({"slot": slot, "id": selected, "purchased": false, "discount": discount,
-			"base_price": base_price, "price": 0 if free else _offer_price(definition, upgrade_level, base_price, upcoming_round, character, discount),
+		_offers.append({"slot": slot, "id": selected, "purchased": false,
+			"base_price": base_price,
 			"upgrade_level": upgrade_level, "upcoming_round": upcoming_round,
 			"description": definition.description_for_level(upgrade_level)})
 		if free: _offers[-1]["event_free"] = true
+		_refresh_quote(_offers[-1])
 		candidates.erase(selected)
+
+
+func _refresh_quote(quote: Dictionary) -> void:
+	var percent: int = DISCOUNTS[ability_level("discount_hunter")]
+	quote.discount = percent
+	var price := _offer_price(_definitions[quote.id], quote.upgrade_level, quote.base_price, quote.upcoming_round, character, percent)
+	var saving := 0
+	if not _thrift_used and not quote.get("event_free", false):
+		saving = mini(price, 2 * ability_level("sparfuchs"))
+	quote.thrift = saving
+	quote.price = 0 if quote.get("event_free", false) else price - saving
 
 
 func _weighted_candidate(candidates: Array[String], random: RandomNumberGenerator) -> String:
@@ -210,6 +231,7 @@ func open_sandbox_shop(completed_round: int, balance: int = -1) -> Dictionary:
 	_session_id += 1
 	_active = true
 	_rerolls_used = 0
+	_thrift_used = false
 	_generate_offers()
 	_busy = false
 	return shop_snapshot()
@@ -294,12 +316,9 @@ func purchase(session_id: int, slot: int) -> Dictionary:
 	_apply_upgrade(id, int(_offers[slot].upcoming_round))
 	if _offers[slot].get("event_free", false): event_voucher = false
 	_offers[slot].purchased = true
-	if id == "discount_hunter":
-		for quote in _offers:
-			if not quote.has("id") or quote.purchased: continue
-			quote.discount = DISCOUNTS[int(_owned[id].level)]
-			if not quote.get("event_free", false):
-				quote.price = _offer_price(_definitions[quote.id], quote.upgrade_level, quote.base_price, quote.upcoming_round, character, quote.discount)
+	if int(_offers[slot].get("thrift", 0)) > 0: _thrift_used = true
+	for quote in _offers:
+		if quote.has("id") and not quote.purchased: _refresh_quote(quote)
 	var all_bought: bool = true
 	for offer in _offers:
 		if offer.has("id") and not bool(offer.get("purchased", false)): all_bought = false
@@ -350,7 +369,7 @@ func _empty_shop_message() -> String:
 func checkpoint_state() -> Dictionary:
 	if not _active or _sandbox_enabled or _busy or _checking_requirement: return {}
 	return {"shop_version": 2, "owned": _owned.duplicate(true), "offers": _offers.duplicate(true),
-		"completed_round": _completed_round, "rerolls_used": _rerolls_used,
+		"completed_round": _completed_round, "rerolls_used": _rerolls_used, "thrift_used": _thrift_used,
 		"random_state": str(_random.state), "auto_rewind_used": auto_rewind_used, "event_voucher": event_voucher}
 
 
@@ -362,6 +381,8 @@ func restore_checkpoint(data: Dictionary, wallet, character_id: String = Charact
 	if not Checkpoint.integer(data.get("completed_round"),1,19) or not Checkpoint.integer(data.get("rerolls_used"),0,1000000000) or not Checkpoint.rng_text(data.get("random_state")): return false
 	if not data.get("owned") is Dictionary or not data.get("offers") is Array or data.offers.size() != OFFER_COUNT: return false
 	if not data.get("event_voucher", false) is bool or not data.get("auto_rewind_used", false) is bool: return false
+	if not data.get("thrift_used", false) is bool: return false
+	var thrift_used: bool = data.get("thrift_used", false)
 	var owned: Dictionary = {}
 	for id in data.owned:
 		if not _definitions.has(id) or not data.owned[id] is Dictionary: return false
@@ -414,6 +435,12 @@ func restore_checkpoint(data: Dictionary, wallet, character_id: String = Charact
 		var free: Variant = offer.get("event_free", false)
 		if not free is bool or (free and (slot != 0 or (not offer.purchased and not data.get("event_voucher", false)))): return false
 		var quote: int = 0 if free else _offer_price(definition, target, base, int(data.completed_round) + 1, modifiers, int(discount))
+		var thrift_limit: int = 2 * int(owned.get("sparfuchs", {}).get("level", 0))
+		var saving: Variant = offer.get("thrift", 0)
+		if not Checkpoint.integer(saving, 0, mini(quote, thrift_limit)): return false
+		if offer.purchased and int(saving) > 0 and not thrift_used: return false
+		if not offer.purchased and int(saving) != (0 if thrift_used else mini(quote, thrift_limit)): return false
+		quote -= int(saving)
 		if not Checkpoint.integer(offer.get("base_price"), base, base) or not Checkpoint.integer(offer.get("price"), quote, quote): return false
 		if not Checkpoint.integer(offer.get("upcoming_round"),int(data.completed_round)+1,int(data.completed_round)+1): return false
 		var restored: Dictionary = offer.duplicate(true)
@@ -430,6 +457,7 @@ func restore_checkpoint(data: Dictionary, wallet, character_id: String = Charact
 	_started_round = _completed_round; _ended_round = _completed_round
 	for number in range(1,_completed_round+1): _visited_rounds[number] = true
 	_rerolls_used = int(data.rerolls_used)
+	_thrift_used = thrift_used
 	_random.state = data.random_state.to_int()
 	_session_id += 1; _active = true
 	return true
@@ -547,6 +575,7 @@ func reset_run() -> void:
 	_sandbox_shop = false
 	_sandbox_unlimited = false
 	_rerolls_used = 0
+	_thrift_used = false
 	# Keep the session sequence monotonic across runs to reject old UI actions.
 
 
@@ -732,7 +761,7 @@ func absorb_collision(kind: String) -> Dictionary:
 		return {"blocked": true, "consumed": false}
 	if not consume_charge(SHIELD):
 		return {"blocked": false, "consumed": false}
-	_shield_grace = SHIELD_GRACE_SECONDS
+	_shield_grace = SHIELD_GRACE_SECONDS + 0.15 * ability_level("schutzinstinkt")
 	if int(_owned[SHIELD].level) == 3:
 		_owned[SHIELD].recharge_remaining = SHIELD_RECHARGE_SECONDS
 	return {"blocked": true, "consumed": true}
@@ -897,7 +926,7 @@ func golden_apple_chance() -> float:
 	var chance: float = 0.20 if luck_level >= 3 else (0.10 if luck_level >= 1 else 0.0)
 	if int(_owned.get(MAGNET, {}).get("level", 0)) >= 3:
 		chance += 0.02
-	return minf(1.0, chance + float(character.get("gold", 0.0)))
+	return minf(1.0, chance + float(character.get("gold", 0.0)) + 0.01 * ability_level("goldsucher"))
 
 
 func magnet_radius() -> float:

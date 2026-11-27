@@ -10,6 +10,7 @@ const NO_CELL: Vector2i = Vector2i(-1, -1)
 const CARDINALS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
 const EPSILON: float = Balance.TIME_EPSILON_SECONDS
 
+var warning_bonus := 0.0
 var extreme: bool = false
 var segment_count: int = Balance.SEGMENT_COUNT
 
@@ -322,7 +323,7 @@ func _try_spawn(rules) -> void:
 		cell = head_path[0]
 		next_cell = cell
 		phase = "spawn_warning" if _fight_started else "intro"
-		_spawn_left = Balance.SPAWN_WARNING_SECONDS if _fight_started else 0.0
+		_spawn_left = (Balance.SPAWN_WARNING_SECONDS + warning_bonus) if _fight_started else 0.0
 		return
 	_forget_body()
 	phase = "waiting"
@@ -556,6 +557,7 @@ func _attack_cells_available(proposed: Array[Vector2i], rules, exclude_body: boo
 
 func _add_attack(kind: String, proposed: Array[Vector2i], origin: Vector2i, axis: Vector2i,
 		warning: float, duration: float) -> void:
+	warning += warning_bonus
 	attacks.append({"id": _next_attack_id, "kind": kind, "cells": proposed.duplicate(),
 		"origin": origin, "axis": axis, "phase": "warning", "remaining": warning,
 		"duration": duration, "warning_duration": warning})

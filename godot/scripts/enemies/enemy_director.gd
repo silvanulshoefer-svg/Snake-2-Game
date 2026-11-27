@@ -101,7 +101,18 @@ func start_round(number: int, rules) -> void:
 			actors.append(second)
 			second.start(rules)
 
+var warning_bonus := 0.0
+
+
+func set_warning_bonus(seconds: float) -> void:
+	if warning_bonus == seconds: return
+	warning_bonus = seconds
+	for actor in actors:
+		actor.warning_bonus = seconds
+
+
 func _configure_actor(actor) -> void:
+	actor.warning_bonus = warning_bonus
 	actor.ability_status = ability_status
 	actor.configure_difficulty(difficulty)
 	if actor.has_method("set_player_step_seconds"):

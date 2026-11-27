@@ -132,6 +132,7 @@ var _checkpoint_preview: Dictionary = {}
 var _checkpoint_error: String = ""
 var _checkpoint_enabled_run: bool = false
 var _new_run_confirmation_pending: bool = false
+var _shrink_apple_count := 0
 var _round_initial_extra: int = 0
 const SHOP_ENTRY_LOCK_SECONDS: float = 0.5
 var _shop_unlock_at_usec: int = 0
@@ -616,7 +617,7 @@ func _start_roguelike_run() -> void:
 	_statistics_error = ""
 	run_statistics.begin(difficulty, background_id, {}, {}, run_character_id)
 	achievements.begin(run_statistics.data.id, difficulty)
-	risk_events.prepare(1, difficulty == "extreme")
+	risk_events.prepare(1, difficulty == "extreme", _voluntary_event_chance())
 	if not risk_events.offers.is_empty():
 		_save_first_event_checkpoint()
 		_open_screen("event_selection")
@@ -718,6 +719,8 @@ func _reset_power_up_run() -> void:
 	rules.apple_promotion = Callable()
 	rules.apple_drive_enabled = false
 	rules.apple_drive_count = 0
+	rules.own_apple_sequence = 0
+	_shrink_apple_count = 0
 	rules.projectile_intercept = Callable()
 	run_statistics.active = false
 	_checkpoint_enabled_run = false
@@ -776,7 +779,7 @@ func _open_shop() -> void:
 		return
 	# One manager session owns the fixed offers and the existing run wallet.
 	# Clearing presentation before opening removes even harmless boss remnants.
-	risk_events.prepare(round_manager.round_number + 1, difficulty == "extreme")
+	risk_events.prepare(round_manager.round_number + 1, difficulty == "extreme", _voluntary_event_chance())
 	power_up_manager.open_shop(round_manager.round_number, round_manager.wallet)
 	_shop_closing = false
 	_shop_exit_session = -1
@@ -839,7 +842,7 @@ func _finish_shop_exit(session_id: int) -> void:
 		return
 	_shop_closing = false
 	_shop_exit_session = -1
-	risk_events.prepare(round_manager.round_number + 1, difficulty == "extreme")
+	risk_events.prepare(round_manager.round_number + 1, difficulty == "extreme", _voluntary_event_chance())
 	if not risk_events.offers.is_empty() and risk_events.choice == -2:
 		risk_events.presented = true
 		_open_screen("event_selection")
@@ -2154,6 +2157,9 @@ func _start_sandbox() -> void:
 	sandbox.start()
 	_sandbox_previous_difficulty = previous_difficulty
 	mode = "sandbox"
+	if selected_character_id == Characters.EVENT_MAGNET:
+		run_character_id = selected_character_id
+		power_up_manager.start_character(run_character_id)
 	power_up_manager.set_sandbox_enabled(true)
 	enemy_director.set_sandbox_enabled(true)
 	rules.phase = RulesScript.Phase.MENU
@@ -2418,6 +2424,16 @@ func _play_galactic_destruction(events: Array) -> void:
 
 func _credit_real_apple(value: int, ghost: bool = false, duplicate: bool = false) -> void:
 	if not round_manager.collect_apple(value): return
+	var shrink_level: int = power_up_manager.ability_level("schrumpfkur")
+	if not ghost and shrink_level > 0:
+		_shrink_apple_count += 1
+		if _shrink_apple_count >= 6 - shrink_level:
+			_shrink_apple_count = 0
+			if rules.shrink_tail(1, mini(RulesScript.INITIAL_LENGTH, _character_base_length())) > 0:
+				burrow._ensure_length(rules.snake.cells.size())
+				_sync_burrow_rules()
+				board_view.sync_shrink(rules)
+				_report_achievement_length()
 	if not duplicate and ability_pack.levels.has("apple_duplicator"):
 		ability_pack.duplicate_apple(rules, enemy_director)
 	_run_event(&"apple_collected", {"value": value, "ghost": ghost})
@@ -2443,7 +2459,7 @@ func _configure_extended_enemies() -> void:
 
 func _has_extended_hud() -> bool:
 	if not _uses_round_gameplay(): return false
-	for id in PowerUpManager.MORE_IDS:
+	for id in PowerUpManager.MORE_IDS + PowerUpManager.NEW_PASSIVES:
 		if power_up_manager.ability_level(id) > 0: return true
 	return false
 
@@ -2529,7 +2545,8 @@ func _valid_checkpoint(data: Dictionary) -> bool:
 	var candidate = PowerUpManager.new(0)
 	candidate._definitions = power_up_manager._definitions
 	if not candidate.restore_checkpoint(data.shop,RoundManagerScript.Wallet.new(),character): return false
-	if not RunCheckpoint.integer(data.get("apple_drive_count", 0), 0, 1000000000): return false
+	for key in ["apple_drive_count", "own_apple_sequence", "shrink_apple_count"]:
+		if not RunCheckpoint.integer(data.get(key, 0), 0, 1000000000): return false
 	var capacity: float = float(candidate.more_config("sprint").get("duration",0))
 	if not (data.get("stamina") is int or data.get("stamina") is float) or not is_finite(float(data.stamina)) or data.stamina < 0 or data.stamina > capacity: return false
 	return true
@@ -2569,6 +2586,8 @@ func _save_shop_checkpoint() -> bool:
 	data["statistics"] = run_statistics.data.duplicate(true)
 	data["ability_pack"] = ability_pack.checkpoint()
 	data["apple_drive_count"] = rules.apple_drive_count
+	data["own_apple_sequence"] = rules.own_apple_sequence
+	data["shrink_apple_count"] = _shrink_apple_count
 	data["risk_events"] = risk_events.checkpoint()
 	data["character_id"] = run_character_id
 	data["profile_generation"] = _profile_generation
@@ -2611,6 +2630,8 @@ func _continue_saved_run() -> void:
 	_sync_ability_pack()
 	if data.get("ability_pack") is Dictionary: ability_pack.restore(data.ability_pack)
 	rules.apple_drive_count = int(data.get("apple_drive_count", 0))
+	rules.own_apple_sequence = int(data.get("own_apple_sequence", 0))
+	_shrink_apple_count = int(data.get("shrink_apple_count", 0))
 	_apply_character_rules()
 	var stats: Variant = data.get("statistics", {})
 	run_statistics.begin(difficulty, background_id, stats if stats is Dictionary else {}, data, run_character_id)
@@ -2644,6 +2665,11 @@ func _run_event(event: StringName, details: Dictionary = {}) -> void:
 
 func _sync_ability_pack() -> void:
 	rules.apple_drive_enabled = power_up_manager.ability_level("apple_drive") > 0
+	rules.compact_level = power_up_manager.ability_level("kompakter_koerper")
+	rules.golden_chance = power_up_manager.golden_apple_chance()
+	var warning: float = [0.0, 0.15, 0.25, 0.40][power_up_manager.ability_level("fruehwarnsystem")]
+	enemy_director.set_warning_bonus(warning)
+	risk_events.warning_bonus = warning
 	ability_pack.configure(power_up_manager)
 	rules.apple_promotion = ability_pack.promote if ability_pack.levels.has("golden_harvest") else Callable()
 	rules.projectile_intercept = _intercept_hostile_projectile if ability_pack.levels.has("shield_drone") else Callable()
@@ -2771,6 +2797,10 @@ func _end_checkpoint() -> void:
 	if not run_checkpoint.clear(): _checkpoint_error = run_checkpoint.error_message
 	_checkpoint_preview.clear()
 
+func _voluntary_event_chance() -> float:
+	return float(Characters.get_character(run_character_id).get("event_chance", 0.20))
+
+
 func _start_selected_event() -> void:
 	_clear_active_event()
 	var id := _sandbox_event if sandbox.active else ""
@@ -2841,6 +2871,7 @@ func _event_hud() -> String:
 func _complete_risk_event() -> void:
 	if risk_events.phoenix_until == round_manager.round_number: risk_events.phoenix_until = 0
 	if risk_events.event_id.is_empty() or risk_events.selected_reward < 0: return
+	_run_event(&"risk_event_completed")
 	var reward: int = risk_events.selected_reward
 	risk_events.selected_reward = -1
 	var notice: String = RiskEvents.REWARDS[reward]

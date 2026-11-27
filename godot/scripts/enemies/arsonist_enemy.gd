@@ -106,7 +106,7 @@ func _warn_fire_patch(rules) -> void:
 			continue
 		for spot: Vector2i in proposed:
 			effects.append({"cell": spot, "kind": "fire", "phase": "warning",
-				"remaining": Balance.ARSONIST_WARNING_SECONDS, "duration": Balance.ARSONIST_FIELD_SECONDS,
+				"remaining": (Balance.ARSONIST_WARNING_SECONDS + warning_bonus), "duration": Balance.ARSONIST_FIELD_SECONDS,
 				"group_id": _next_group_id})
 		_next_group_id += 1
 		return

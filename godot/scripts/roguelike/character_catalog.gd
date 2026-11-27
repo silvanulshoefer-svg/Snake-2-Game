@@ -2,6 +2,7 @@ extends RefCounted
 ## Immutable character definitions. Preview appearance is independent of player skins.
 
 const DEFAULT := "classic"
+const EVENT_MAGNET := "Ereignismagnet"
 const DEFINITIONS := {
 	"classic": {"name": "Die Klassische", "text": "Das vertraute Snake-Gameplay ohne Boni oder Nachteile.", "color": Color("47ca91")},
 	"berserker": {"name": "Berserker", "achievement": "exterminator", "text": "+20 % Tempo. Raubtier wirkt 50 % länger und hat im eigenen Seltenheitspool doppeltes Gewicht. Kein Schutzschild im Shop.", "color": Color("fb566a"),
@@ -30,6 +31,7 @@ const DEFINITIONS := {
 		"start": {"shield": 3, "phoenix": 3, "rewind": 3, "wall_portal": 1}, "speed": 1.15, "cooldown": 0.9, "gold": 0.03},
 	"lightning": {"name": "Blitzschlange", "achievement": "full_throttle", "text": "Startet mit Sprint Stufe 1. Nur die Blitzschlange kann Sprint auf Stufe 4 verbessern. Auf Stufe 4 hat Sprint unbegrenzte Ausdauer.", "color": Color("e5ee66"),
 		"start": {"sprint": 1}, "sprint_max": 4},
+	EVENT_MAGNET: {"name": "Ereignismagnet", "achievement": "event_marathon", "text": "Erhöht die Chance auf freiwillige Events im Roguelike von 20 % auf 34,56 %.", "color": Color("ee89d8"), "event_chance": 0.3456},
 }
 
 

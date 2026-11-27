@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SnakePowerUpDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/powerups/ability_icons/fruehwarnsystem_icon.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"fruehwarnsystem"
+display_name = "Frühwarnsystem"
+description = "Gefahrenwarnungen dauern 0,15 Sekunden länger. Die aktive Gefahr dauert gleich lange."
+rarity = "common"
+price = 4
+max_level = 3
+permanent = true
+icon = ExtResource("2")
+level_prices = Array[int]([4, 7, 10])
+level_descriptions = PackedStringArray("Gefahrenwarnungen dauern 0,15 Sekunden länger. Die aktive Gefahr dauert gleich lange.", "Gefahrenwarnungen dauern 0,25 Sekunden länger. Die aktive Gefahr dauert gleich lange.", "Gefahrenwarnungen dauern 0,40 Sekunden länger. Die aktive Gefahr dauert gleich lange.")

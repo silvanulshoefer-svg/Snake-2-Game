@@ -45,7 +45,7 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 		if teleport_target != NO_CELL:
 			next_cell = teleport_target
 			phase = "teleport_warning"
-			phase_left = Balance.GRAVITY_RELOCATE_WARNING_SECONDS
+			phase_left = (Balance.GRAVITY_RELOCATE_WARNING_SECONDS + warning_bonus)
 			return
 		_relocate_left = Balance.ADVANCED_ATTACK_RETRY_SECONDS
 	if _field_left <= TIME_EPSILON_SECONDS:
@@ -65,7 +65,7 @@ func _warn_field(rules) -> void:
 			var spot := Vector2i(x, y)
 			if rules.board.contains(spot) and not body.has(spot):
 				effects.append({"cell": spot, "kind": "gravity", "phase": "warning",
-					"remaining": Balance.GRAVITY_WARNING_SECONDS, "duration": Balance.GRAVITY_FIELD_SECONDS})
+					"remaining": (Balance.GRAVITY_WARNING_SECONDS + warning_bonus), "duration": Balance.GRAVITY_FIELD_SECONDS})
 
 
 func _choose_destination(rules) -> Vector2i:

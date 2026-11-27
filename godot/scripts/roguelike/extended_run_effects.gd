@@ -110,7 +110,7 @@ func advance(seconds: float, manager, rules, director) -> Array[Dictionary]:
 		stamina = maxf(0, stamina - seconds)
 		if stamina <= 0.000000001: exhausted = true
 	else:
-		stamina = minf(sprint_capacity, stamina + sprint_capacity * seconds / 8.0)
+		stamina = minf(sprint_capacity, stamina + sprint_capacity * seconds * (1.0 + 0.1 * manager.ability_level("energieschub")) / 8.0)
 	# Clocks consume full active time; spawning is bounded by real board capacity.
 	var interval: float = float(manager.more_config("apple_breeder").get("interval", 0.0))
 	if interval > 0:
@@ -183,7 +183,7 @@ func hud_snapshot(manager) -> Dictionary:
 
 func _products(manager) -> Array:
 	var products: Array = []
-	for id in manager.MORE_IDS:
+	for id in manager.MORE_IDS + manager.NEW_PASSIVES:
 		if manager.ability_level(id) > 0:
 			var definition = manager._definitions[id]
 			products.append({"id": id, "icon": definition.icon, "name": definition.display_name, "level": manager.ability_level(id), "rarity": definition.rarity})
