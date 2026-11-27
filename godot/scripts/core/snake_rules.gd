@@ -24,6 +24,8 @@ var golden_chance: float = 0.0
 var apple_growth: int = 1
 var apple_drive_enabled := false
 var apple_drive_count := 0
+var compact_level := 0
+var own_apple_sequence := 0
 var apple_promotion: Callable
 var projectile_intercept: Callable
 var food_filter: Callable
@@ -105,12 +107,12 @@ func queued_turns() -> Array[Vector2i]:
 func pending_growth_count() -> int:
 	return _pending_growth
 
-func shrink_tail(amount: int) -> int:
+func shrink_tail(amount: int, minimum_length: int = INITIAL_LENGTH) -> int:
 	# Enemy penalties remove only existing tail segments. Scores and accepted
 	# future turns still describe the same run and must not be rewritten.
 	if phase != Phase.RUNNING or amount <= 0:
 		return 0
-	var removed: int = mini(amount, maxi(0, snake.cells.size() - INITIAL_LENGTH))
+	var removed: int = mini(amount, maxi(0, snake.cells.size() - maxi(1, minimum_length)))
 	if removed > 0:
 		snake.cells.resize(snake.cells.size() - removed)
 	return removed
@@ -368,11 +370,15 @@ func collect_extra(id: int, growth: bool = true, maximum_length: int = 0) -> int
 
 
 func _next_apple_grows() -> bool:
-	return not apple_drive_enabled or apple_drive_count % 2 == 1
+	if apple_drive_enabled and apple_drive_count % 2 == 0: return false
+	if compact_level == 0: return true
+	# A forecast and the actual pickup use the same ticket without consuming RNG.
+	return posmod(hash([_random.state, own_apple_sequence]), 100) >= 10 * compact_level
 
 
 func _record_player_apple() -> bool:
 	var grows := _next_apple_grows()
+	own_apple_sequence += 1
 	if apple_drive_enabled: apple_drive_count += 1
 	return grows
 

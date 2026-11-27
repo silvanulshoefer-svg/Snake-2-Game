@@ -2880,3 +2880,12 @@ Die folgenden früheren Einträge bleiben zur Nachvollziehbarkeit erhalten. Ein 
 - **Status:** Abgeschlossen
 - **Abschlusskriterien:** Die neuen Werte und Regeln greifen in Spiel und Shop. Gezielte Balancing-Prüfungen bestanden unter Godot headless und mit Windows-Anzeige. Linux-Abnahme und vollständige Bosskämpfe bleiben offen.
 - **GitHub Issue:** Keines bekannt.
+
+### ABILITIES-EVENT-01 – Passive Fähigkeiten, PNGs und Ereignismagnet
+
+- **Beschreibung:** Sieben gewöhnliche Fähigkeiten, das Apfelantrieb-Icon, Ereignismagnet und Event-Marathon integrieren.
+- **Priorität:** Hoch
+- **Zuständig:** Nicht zugeordnet. Ausführung durch Codex.
+- **Status:** Abgeschlossen
+- **Abschlusskriterien:** Acht transparente PNGs, stufengerechte Effekte, Shop sowie Run- und Profilfortschritt mit gezieltem Godot-Test geprüft. Visuelle Abnahme im regulären Spiel und Linux-Prüfung bleiben offen.
+- **GitHub Issue:** Keines bekannt.

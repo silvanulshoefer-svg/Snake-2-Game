@@ -91,4 +91,4 @@ func _shoot_web(rules) -> void:
 				best = patch
 				best_score = score
 	for spot in best:
-		_add_field(spot, "web", Balance.WEB_FIELD_WARNING_SECONDS, Balance.WEB_FIELD_SECONDS, Balance.WEB_MAX_FIELDS)
+		_add_field(spot, "web", (Balance.WEB_FIELD_WARNING_SECONDS + warning_bonus), Balance.WEB_FIELD_SECONDS, Balance.WEB_MAX_FIELDS)

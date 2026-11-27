@@ -40,10 +40,10 @@ func capture(name: String) -> void:
 
 func run() -> void:
 	await instance()
-	check(Catalog.DEFINITIONS.size() == 14 and app.selected_character_id == "classic", "all characters and default selection")
+	check(Catalog.DEFINITIONS.size() == 15 and app.selected_character_id == "classic", "all characters and default selection")
 	app.menus.action_buttons["characters"].pressed.emit()
 	await process_frame
-	check(app.screen == "characters" and app.menus._character_cards.size() == 14, "character menu")
+	check(app.screen == "characters" and app.menus._character_cards.size() == 15, "character menu")
 	app.menus.action_buttons["character_card:legend"].pressed.emit()
 	check(app.menus.action_buttons["select_character"].disabled, "locked cannot be selected")
 	app.activate("character:legend")
@@ -118,6 +118,7 @@ func run() -> void:
 	check(app.selected_character_id == "legend" and app.background_id == "lagoon", "selection independent of world")
 	await capture("characters-selected.png")
 	app.activate("main")
+	app.risk_events.rng.seed = 1
 	app._start_roguelike_run()
 	check(app.run_character_id == "legend" and app.run_statistics.data.character_id == "legend", "run identity recorded")
 	check(is_equal_approx(app.step_seconds(), 0.12 / 1.15), "legend speed")
@@ -143,6 +144,7 @@ func run() -> void:
 	manager = app.power_up_manager
 	check(manager.ability_snapshot().portal_charges == 0 and manager.ability_snapshot().phoenix.charges == 1, "spent charges not regranted")
 	app._main_menu()
+	app.risk_events.rng.seed = 1
 	app._start_roguelike_run()
 	app._select_appearance("underwater_comic", "lagoon")
 	check(app.rules.snake.cells.size() == 1 and app.rules.apple_growth == 2 and app.background_id == "lagoon", "one segment plus independent skin")
@@ -159,7 +161,9 @@ func run() -> void:
 	app._main_menu()
 	app.activate("characters")
 	app.activate("character:shadow")
+	app.risk_events.rng.seed = 1
 	app._start_roguelike_run()
+	if app.screen == "event_selection": app.activate("event:-1")
 	app._on_burrow()
 	check(app.burrow.remaining_cells == 4 and app.burrow.max_uses == 3, "shadow range and uses")
 	app._main_menu()

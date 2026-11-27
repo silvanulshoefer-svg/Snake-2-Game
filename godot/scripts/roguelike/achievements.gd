@@ -35,6 +35,7 @@ const RULES := [
 	["full_throttle", "Vollgas!", "Sprinte insgesamt 120 Sekunden über mehrere Roguelike-Runs hinweg.", 3, "sprint_time", "total.sprint_ms", 120000],
 	["apple_diet", "Apfeldiät", "Gewinne einen Run, ohne einen Apfel einzusammeln.", 3, "run_completed", "", 1, {"won": true, "apples": 0, "complete_history": true}],
 	["perfect_run", "Perfekter Durchlauf", "Gewinne auf Extrem, ohne Schutzschild, Phönix oder Rückspulung einzusetzen.", 3, "run_completed", "", 1, {"won": true, "difficulty": "extreme", "protected_uses": 0, "complete_history": true}],
+	["event_marathon", "Event-Marathon", "Schaffe in einem einzigen Roguelike-Run 5 freiwillig gespielte Events.", 3, "risk_event_completed", "events_completed", 5],
 	["thrill_only", "Nur für den Nervenkitzel", "Schliesse ein freiwilliges Event erfolgreich ab, obwohl keine Belohnung angeboten wurde.", 3, "event_for_thrill", "", 1],
 	["exterminator", "Kammerjäger", "Besiege insgesamt 50 normale Gegner.", 4, "enemy_defeated", "total.enemies", 50],
 	["mass_destruction", "Massenvernichtung", "Besiege in einem Run 5 normale Gegner.", 4, "enemy_defeated", "run.enemies", 5],
@@ -151,6 +152,7 @@ func _count(key: String, amount: int = 1) -> void:
 func observe(event: StringName, details: Dictionary) -> void:
 	if _run_id.is_empty(): return
 	match event:
+		&"risk_event_completed": _count("events_completed")
 		&"round_started":
 			run.round = int(details.round)
 		&"apple_collected":
@@ -185,7 +187,9 @@ func observe(event: StringName, details: Dictionary) -> void:
 			var seconds: float = float(run.get("sprint_seconds", 0.0)) + float(details.seconds)
 			run["sprint_seconds"] = seconds
 			_count("sprint_ms", floori(seconds * 1000.0 + 0.000001) - int(run.get("sprint_ms", 0)))
-		&"player_died": run["early_death"] = float(details.get("round_seconds", INF)) <= 5.0
+		&"player_died":
+			run["early_death"] = float(details.get("round_seconds", INF)) <= 5.0
+			run.erase("events_completed")
 		&"run_completed":
 			run["won"] = details.won
 			_count("runs")

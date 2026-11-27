@@ -44,7 +44,7 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 			attack_cells = _all_firing_lanes(rules)
 			attack_axis = _shot_direction(rules.enemy_target())
 			phase = "attack_warning"
-			phase_left = Balance.PROJECTILE_HUNTER_WARNING_SECONDS
+			phase_left = (Balance.PROJECTILE_HUNTER_WARNING_SECONDS + warning_bonus)
 			return
 		if _countdown(delta):
 			if _move_mobile(rules):

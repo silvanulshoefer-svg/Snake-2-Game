@@ -24,7 +24,7 @@ func _spawn_area(candidate: Vector2i) -> Array[Vector2i]:
 
 func _activate(_rules) -> void:
 	phase = "countdown"
-	phase_left = Balance.BOMB_COUNTDOWN_SECONDS
+	phase_left = (Balance.BOMB_COUNTDOWN_SECONDS + warning_bonus)
 	next_cell = cell
 
 

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SnakePowerUpDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/powerups/ability_icons/energieschub_icon.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"energieschub"
+display_name = "Energieschub"
+description = "Sprint-Ausdauer regeneriert 10 % schneller."
+rarity = "common"
+price = 3
+max_level = 3
+permanent = true
+icon = ExtResource("2")
+level_prices = Array[int]([3, 5, 7])
+level_descriptions = PackedStringArray("Sprint-Ausdauer regeneriert 10 % schneller.", "Sprint-Ausdauer regeneriert 20 % schneller.", "Sprint-Ausdauer regeneriert 30 % schneller.")

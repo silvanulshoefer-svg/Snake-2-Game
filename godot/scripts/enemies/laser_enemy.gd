@@ -25,7 +25,7 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 			attack_cells = _line(rules)
 			_attack_retries = 0
 			phase = "attack_warning"
-			phase_left = Balance.LASER_WARNING_SECONDS
+			phase_left = (Balance.LASER_WARNING_SECONDS + warning_bonus)
 		"attack_warning":
 			if _safe_new_hazard(attack_cells, rules):
 				phase = "attack_active"

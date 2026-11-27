@@ -25,7 +25,7 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 			attack_cells = _charge_ring(rules)
 			next_cell = cell
 			phase = "attack_warning"
-			phase_left = Balance.ELECTRIC_BEETLE_WARNING_SECONDS
+			phase_left = (Balance.ELECTRIC_BEETLE_WARNING_SECONDS + warning_bonus)
 			return
 		if _countdown(delta):
 			if next_cell != cell and _pursuit_edge_clear(next_cell, rules):

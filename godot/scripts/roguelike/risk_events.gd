@@ -29,6 +29,7 @@ var speed := 1.0
 var speed_at := 0.0
 var speed_changed_at := 0.0
 var selected_reward := -1
+var warning_bonus := 0.0
 var cracking: Dictionary = {}
 var holes: Dictionary = {}
 var rebuilt: Dictionary = {}
@@ -49,7 +50,7 @@ func reset() -> void:
 	clear_active()
 
 
-func prepare(number: int, mandatory: bool = false) -> void:
+func prepare(number: int, mandatory: bool = false, chance: float = 0.20) -> void:
 	if number == planned_round and (not mandatory or offers.size() == 2):
 		if mandatory and choice == -1: choice = -2
 		return
@@ -58,7 +59,7 @@ func prepare(number: int, mandatory: bool = false) -> void:
 	choice = -2
 	presented = false
 	var boss := Schedule.is_boss_round(number)
-	if not mandatory and (boss or rng.randf() >= 0.20): return
+	if not mandatory and (boss or rng.randf() >= chance): return
 	var ids: Array = ["speed", "ice", "psyche"] if boss else EVENTS.keys()
 	for index in range(2):
 		var chosen: String = ids.pop_at(rng.randi_range(0, ids.size() - 1))
@@ -156,7 +157,7 @@ func _lava_step_delay(line_length: int, snake_length: int, interval: float) -> f
 
 func departed(cell: Vector2i, rules, underground: bool) -> void:
 	if event_id != "holes" or underground or not rules.board.contains(cell) or holes.has(cell): return
-	cracking[cell] = age + 0.24
+	cracking[cell] = age + 0.24 + warning_bonus
 	_open_vacant(rules.snake.cells)
 
 
