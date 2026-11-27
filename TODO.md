@@ -2910,3 +2910,14 @@ Die folgenden früheren Einträge bleiben zur Nachvollziehbarkeit erhalten. Ein 
 - **Priorität:** Hoch. **Zuständig:** Nicht zugeordnet. **Umsetzung:** Codex. **GitHub Issue:** Keines bekannt.
 - **Status:** In Bearbeitung. Zeichenaufwand und Framezeiten in Runde 7 messbar verbessert und Lasermechaniken gezielt geprüft. Für den Maschinenwurm und kombinierte Last fehlen stabile Verbesserungsnachweise.
 - **Abschlusskriterien:** Reproduzierbare Messungen unter hoher Last und bestandene gezielte Regressionen. Shop-Übergänge bleiben separat zu prüfen. Messgrenzen stehen im Journal.
+
+### UI-SKIN-LABEL-01 – Skin-Namen kürzen
+
+- **Priorität:** Normal. **Zuständig:** Nicht zugeordnet. **GitHub Issue:** Keines bekannt. **Umsetzung:** Codex.
+- **Status:** Abgeschlossen. **Abschlusskriterium:** Der Katalog gibt die modularen Skin-Namen ohne Zusatz aus. Headless-Kurzstart durchgeführt. Visuelle Abnahme offen.
+
+### ROGUE-APPLE-UI-01 – Extrem-Bosse, Ereignisse und Apfelfähigkeiten
+
+- **Priorität:** Hoch. **Zuständigkeit:** Nicht zugeordnet. **Codex-Ausführung:** Umsetzung und Tests. **GitHub Issue:** Keines bekannt.
+- **Status:** In Bearbeitung. Bossbewegung, Dialoge, Eventkarten, Vulkan und Fähigkeiten implementiert und gezielt getestet.
+- **Abschlusskriterien:** Sichere Bossbewegung am Rand, lesbare Dialoge und Eventkarten, korrekte Apfelboni und ladbare alte Shopstände. Manuelle Sichtprüfung in mehreren Auflösungen und längere Bossrunden offen. Testdetails im Journal.

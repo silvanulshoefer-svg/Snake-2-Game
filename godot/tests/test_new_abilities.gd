@@ -29,12 +29,14 @@ func run() -> void:
 	root.add_child(app)
 	await process_frame
 	var manager: SnakePowerUpManager = app.power_up_manager
+	check(not manager._definitions.has("energieschub"), "removed sprint passive is not offered")
 	for id in Manager.NEW_PASSIVES:
 		check(manager._definitions.has(id), id + " registered")
 		if not manager._definitions.has(id): continue
 		var definition = manager._definitions[id]
-		var expected: String = "apfelantrieb" if id == "apple_drive" else id
-		check(definition.rarity == ("epic" if id == "apple_drive" else "common"), id + " rarity")
+		var expected: String = {"apple_drive": "apfelantrieb", "zinseszins": "sparfuchs",
+			"verlaengerung": "kompakter_koerper", "apfelcombo": "apfelantrieb"}.get(id, id)
+		check(definition.rarity == ("epic" if id == "apple_drive" else "rare" if id == "zinseszins" else "common"), id + " rarity")
 		check(definition.icon != null and definition.icon.resource_path.ends_with("/" + expected + "_icon.png"), id + " icon")
 		if definition.icon != null:
 			var image: Image = definition.icon.get_image()
@@ -48,8 +50,8 @@ func run() -> void:
 		for level in range(1 if id == "apple_drive" else 3):
 			manager._apply_upgrade(id, 2)
 	app._sync_ability_pack()
-	check(is_equal_approx(manager.golden_apple_chance(), 0.03), "gold prospector")
-	check(app.extended.hud_snapshot(manager).products.size() == 8 and manager.owned_snapshot().size() == 8, "HUD and pause entries")
+	check(is_equal_approx(manager.golden_apple_chance(), 0.06), "gold prospector")
+	check(app.extended.hud_snapshot(manager).products.size() == Manager.NEW_PASSIVES.size() and manager.owned_snapshot().size() == Manager.NEW_PASSIVES.size(), "HUD and pause entries")
 	app.rules.start_round(4)
 	var head: Vector2i = app.rules.snake.head
 	for index in 3: app._credit_real_apple(5)
@@ -73,7 +75,7 @@ func run() -> void:
 	var capacity: float = app.extended.sprint_capacity
 	app.extended.stamina = 0.0
 	app.extended.advance(1.0, manager, app.rules, app.enemy_director)
-	check(is_equal_approx(app.extended.stamina, capacity * 1.3 / 8.0) and app.extended.sprint_capacity == capacity, "only sprint regeneration boosted")
+	check(is_equal_approx(app.extended.stamina, capacity / 8.0) and app.extended.sprint_capacity == capacity, "sprint regeneration uses its regular rate")
 	var worm := Worm.new()
 	worm.warning_bonus = 0.4
 	var cells: Array[Vector2i] = [Vector2i(1, 1)]

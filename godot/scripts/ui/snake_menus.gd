@@ -1276,7 +1276,11 @@ func _pause_abilities(items: Array) -> void:
 			if detail.text != description:
 				detail.text = description
 				detail_scroll.scroll_vertical = 0
-		row.pressed.connect(show_description)
+		row.pressed.connect(func() -> void:
+			if not _content.has_node("PausedAbilityDetails"):
+				var dialog := preload("res://scripts/ui/comic_modal.gd").new()
+				dialog.name = "PausedAbilityDetails"
+				dialog.show_ability(_content, item))
 		row.mouse_entered.connect(show_description)
 		row.focus_entered.connect(show_description)
 		if detail.text.is_empty():
@@ -1322,11 +1326,24 @@ func _event_selection_menu() -> void:
 		symbol.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card.add_child(symbol)
 		_place(symbol, Rect2(134, 12, 48, 48))
-		_label(card, entry[0], Rect2(10, 67, 296, 36), 21, entry[3], true, HORIZONTAL_ALIGNMENT_CENTER)
-		var summary := _label(card, entry[1], Rect2(18, 109, 280, 65), 15, TEXT, false, HORIZONTAL_ALIGNMENT_CENTER)
-		summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		var reward := _label(card, events.REWARDS[int(offer.reward)], Rect2(16, 177, 284, 45), 15, MINT, true, HORIZONTAL_ALIGNMENT_CENTER)
-		reward.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var copy := ScrollContainer.new()
+		copy.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		copy.focus_mode = Control.FOCUS_ALL
+		card.add_child(copy)
+		_place(copy, Rect2(25, 66, 266, 155))
+		var lines := VBoxContainer.new()
+		lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lines.add_theme_constant_override("separation", 6)
+		copy.add_child(lines)
+		for line in [[entry[0], 20, entry[3]], [entry[1], 15, TEXT],
+				[events.REWARDS[int(offer.reward)], 15, MINT]]:
+			var label := Label.new()
+			label.text = line[0]
+			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			label.add_theme_font_size_override("font_size", line[1])
+			label.add_theme_color_override("font_color", line[2])
+			lines.add_child(label)
 		_button(_vbox(Rect2(x + 18, 462, 280, 39), 0), "event:%d" % index, "Event wählen", 39, true)
 	if _data.get("difficulty") != "extreme":
 		_button(_vbox(Rect2(153, 536, 430, 46), 0), "event:-1", "Ohne Event starten", 46)
@@ -2282,22 +2299,12 @@ func pulse_round_time() -> void:
 
 func confirm_new_run() -> void:
 	if has_node("ConfirmNewRun"): return
-	var dialog := ConfirmationDialog.new()
+	var dialog := preload("res://scripts/ui/comic_modal.gd").new()
 	dialog.name = "ConfirmNewRun"
-	dialog.title = "Neuen Run starten?"
-	dialog.dialog_text = "Ein gespeicherter Run existiert bereits. Möchtest du wirklich einen neuen Run starten? Der bisherige Fortschritt geht verloren."
-	dialog.get_label().autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dialog.get_label().custom_minimum_size = Vector2(420,90)
-	dialog.ok_button_text = "Neuen Run starten"
-	dialog.cancel_button_text = "Abbrechen"
-	add_child(dialog)
-	dialog.confirmed.connect(func() -> void:
-		action_requested.emit.call_deferred("confirm_new_run")
-		dialog.queue_free())
-	dialog.canceled.connect(func() -> void:
-		action_requested.emit.call_deferred("cancel_new_run")
-		dialog.queue_free())
-	dialog.popup_centered(Vector2i(620,180))
+	dialog.show_confirmation(self,
+		func() -> void: action_requested.emit.call_deferred("confirm_new_run"),
+		func() -> void: action_requested.emit.call_deferred("cancel_new_run"))
+
 
 
 func confirm_profile_reset() -> void:

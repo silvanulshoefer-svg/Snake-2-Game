@@ -7,7 +7,7 @@ const EVENTS := {
 	"holes": ["Zerfallende Plattformen", "Verlassene Felder brechen auf, sobald dein Schwanz vorbei ist.", "burrow", Color("edbb87")],
 	"inverted": ["Verkehrte Welt", "Links wird rechts, oben wird unten! Überlebe eine Runde mit invertierter Steuerung.", "rewind", Color("ca8dff")],
 	"psyche": ["Psychedelisches Chaos", "Regenbogenwellen und Muster verändern das Spielfeldbild.", "cosmic_suction", Color("f1a4ff")],
-	"lava": ["Vulkanausbruch", "Nach zehn Sekunden teilt eine Lavafront das Feld. Auch dein Schwanz ist gefährdet.", "fire_tail", Color("ff9564")],
+	"lava": ["Vulkanausbruch", "Eine Lavafront teilt das Feld nach 4 Sekunden in kurzen Runden, sonst nach 10. Auch dein Schwanz ist gefährdet.", "fire_tail", Color("ff9564")],
 }
 const REWARDS := ["+20 Äpfel", "Gratisangebot im Shop", "Vorhandene Fähigkeit +1 Stufe",
 	"Zufällige Fähigkeit", "Ein Phönix-Schutz für zwei Runden", "Keine Belohnung"]
@@ -40,6 +40,7 @@ var holes: Dictionary = {}
 var rebuilt: Dictionary = {}
 var lava: Dictionary = {}
 var fault: Array[Vector2i] = []
+var lava_start := 10.0
 var next_lava := 10.0
 var horizontal := false
 var split := 0
@@ -68,13 +69,15 @@ func prepare(number: int, chance: float = 0.20) -> void:
 		offers.append({"id": chosen, "reward": rng.randi_range(0, REWARDS.size() - 1)})
 
 
-func start(id: String, reward: int, rules, interval: float = 0.12, extreme: bool = false) -> void:
+func start(id: String, reward: int, rules, interval: float = 0.12, extreme: bool = false, round_seconds: float = INF) -> void:
 	clear_active()
 	event_id = id
 	extreme_speed = extreme
 	selected_reward = reward
 	if id == "speed": _change_speed()
 	if id != "lava": return
+	lava_start = 4.0 if round_seconds <= 20.0 else 10.0
+	next_lava = lava_start
 	var best_score := -INF
 	var occupied := {}
 	var length: int = rules.snake.cells.size()
@@ -94,7 +97,7 @@ func start(id: String, reward: int, rules, interval: float = 0.12, extreme: bool
 					var tile := Vector2i(coordinate, axis) if across_rows else Vector2i(axis, coordinate)
 					path.append(tile)
 					if occupied.has(tile):
-						clearance = minf(clearance, 10.0 + delay * index - float(occupied[tile]))
+						clearance = minf(clearance, lava_start + delay * index - float(occupied[tile]))
 				# Prefer routes the current body can clear before the front arrives.
 				# Randomize among safe choices and keep the best fallback on a crowded board.
 				var score := minf(clearance, 2.0) + rng.randf() * 0.5
@@ -116,7 +119,8 @@ func clear_active() -> void:
 	rebuilt.clear()
 	lava.clear()
 	fault.clear()
-	next_lava = 10.0
+	lava_start = 10.0
+	next_lava = lava_start
 
 
 func _change_speed() -> void:
@@ -200,7 +204,7 @@ func hud() -> String:
 		"inverted": text += " · ↑↔↓  ←↔→"
 		"speed": text += " · %.2f×" % speed
 		"lava":
-			text += " · Ausbruch in %d s" % ceili(10.0 - age) if age < 10.0 else " · Lavafront %d/%d" % [lava.size(), fault.size()]
+			text += " · Ausbruch in %d s" % ceili(lava_start - age) if age < lava_start else " · Lavafront %d/%d" % [lava.size(), fault.size()]
 	if selected_reward >= 0: text += "   |   " + REWARDS[selected_reward]
 	return text
 

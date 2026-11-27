@@ -205,7 +205,7 @@ static func skin(identifier: String, base_color: Color = DEFAULT_SNAKE_COLOR) ->
 		var modular: Dictionary = SKINS[spec[0]].duplicate()
 		modular.erase("comic_source")
 		modular["modular_source"] = spec[1]
-		modular["label"] = spec[2] + " – Modular"
+		modular["label"] = spec[2]
 		return modular
 	var result: Dictionary = SKINS.get(identifier, SKINS["classic"]).duplicate()
 	var opaque_color := Color(base_color, 1.0)

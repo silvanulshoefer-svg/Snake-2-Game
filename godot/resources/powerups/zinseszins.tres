@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SnakePowerUpDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/powerups/ability_icons/sparfuchs_icon.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"zinseszins"
+display_name = "Zinseszins"
+rarity = "rare"
+description = "Dein gespartes Apfelguthaben vermehrt sich zu Beginn jeder Runde."
+price = 7
+level_prices = Array[int]([7, 9, 16])
+level_descriptions = PackedStringArray("Dein gespartes Apfelguthaben vermehrt sich zu Beginn jeder Runde. +10 %", "Dein gespartes Apfelguthaben vermehrt sich zu Beginn jeder Runde. +20 %", "Dein gespartes Apfelguthaben vermehrt sich zu Beginn jeder Runde. +33 %")
+max_level = 3
+permanent = true
+icon = ExtResource("2")

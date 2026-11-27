@@ -97,6 +97,15 @@ static func draw(v, head: Vector2, angle: float, state: Dictionary, events: Arra
 							sparks.append(points[edge - 1])
 							sparks.append(points[edge])
 				if not sparks.is_empty(): v.draw_multiline(sparks, Color(tint, 1.0 - fraction), 1.0 if kind == "frost_wave" else 1.3, true)
+			"combo_ready":
+				_ring(v, center, 13.0 + fraction * 13.0, Color(GOLD, (1.0 - fraction) * 0.45), 1.5)
+			"apple_combo":
+				preload("res://scripts/presentation/impact_art.gd").burst(v, center, fraction, 30.0, GOLD, mini(6, particle_budget))
+				var text_at := center + Vector2(-38.0, -13.0 - fraction * 15.0)
+				text_at.x = clampf(text_at.x, Layout.BOARD_RECT.position.x + 3.0, Layout.BOARD_RECT.end.x - 90.0)
+				text_at.y = maxf(text_at.y, Layout.BOARD_RECT.position.y + 16.0)
+				v.draw_string(ThemeDB.fallback_font, text_at, "COMBO +%d" % int(event.bonus),
+					HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(GOLD, 1.0 - fraction))
 			"phoenix": _phoenix(v, center, fraction, seconds, mini(20, particle_budget))
 			"thaw", "projectile_destroyed", "enemy_destroyed", "ghost_summon", "ghost_dissolve", "doppelganger", "rewind":
 				var tint: Color = FROST if kind == "thaw" else Color("ff8166") if kind == "enemy_destroyed" else VIOLET

@@ -110,7 +110,7 @@ func advance(seconds: float, manager, rules, director) -> Array[Dictionary]:
 		stamina = maxf(0, stamina - seconds)
 		if stamina <= 0.000000001: exhausted = true
 	else:
-		stamina = minf(sprint_capacity, stamina + sprint_capacity * seconds * (1.0 + 0.1 * manager.ability_level("energieschub")) / 8.0)
+		stamina = minf(sprint_capacity, stamina + sprint_capacity * seconds / 8.0)
 	# Clocks consume full active time; spawning is bounded by real board capacity.
 	var interval: float = float(manager.more_config("apple_breeder").get("interval", 0.0))
 	if interval > 0:
