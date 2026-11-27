@@ -4,6 +4,7 @@ extends Node2D
 ## Animations never advance model movement, warnings or collision phases.
 
 const Catalog = preload("res://scripts/data/enemy_appearance_catalog.gd")
+const LaserBeam = preload("res://scripts/presentation/laser_beam_art.gd")
 const Layout = preload("res://scripts/presentation/board_layout.gd")
 const Balance = preload("res://scripts/enemies/enemy_balance.gd")
 const ComicAssets = preload("res://scripts/presentation/enemy_comic_assets.gd")
@@ -22,6 +23,21 @@ const DANGER := Color("ff8c91")
 const FRIENDLY := Color("8de2cd")
 const INK := Color("101923")
 const RIM := Color("f0ece3")
+# Four 42-unit tiles: fixed warning ink/diamond, pulse-tinted corners, danger and
+# directional dashes. Supersample once; every field shares the same texture.
+const WARNING_ATLAS_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="168" height="42" viewBox="0 0 168 42">
+<defs><path id="corners" d="M7.2 2.2H2.2V7.2 M34.8 2.2H39.8V7.2 M7.2 39.8H2.2V34.8 M34.8 39.8H39.8V34.8"/>
+<path id="dashes" d="M8.4 21h4.2 M15.4 21h4.2 M22.4 21h4.2 M29.4 21h4.2"/></defs>
+<g fill="none" xmlns:xlink="http://www.w3.org/1999/xlink">
+<use xlink:href="#corners" stroke="#101923" stroke-opacity=".95" stroke-width="3.1"/>
+<path d="M21 17l4 4-4 4-4-4Z" stroke="#f8d181" stroke-opacity=".7"/>
+<use xlink:href="#corners" transform="translate(42)" stroke="white" stroke-width="1.3"/>
+<g transform="translate(84)"><use xlink:href="#dashes" stroke="#101923" stroke-width="3.5"/>
+<use xlink:href="#dashes" stroke="#f8d181" stroke-width="1.4"/></g></g>
+<rect x="128" y="2" width="38" height="38" fill="#ff8c91" fill-opacity=".13" stroke="#101923" stroke-width="2.5"/>
+<rect x="128" y="2" width="38" height="38" fill="none" stroke="#ff8c91"/></svg>"""
+const WARNING_TILE_PX := 168.0
+static var _warning_atlas: ImageTexture
 ## Conservative local artwork bounds before VISUAL_SCALE. Each box unions the
 ## analytic shape envelope with native alpha bounds at all four cardinal angles
 ## and both sin(time * 6) animation extrema. Sharp polyline joins project beyond
@@ -133,6 +149,19 @@ const EXTREME_CHASER_BOUNDS := Rect2(-67.5, -25.5, 135.0, 51.0)
 func _init() -> void:
 	z_index = 1
 	_appearance = Catalog.appearance("", "classic")
+
+
+func _ready() -> void:
+	if _warning_atlas == null:
+		var image := Image.new()
+		image.load_svg_from_string(WARNING_ATLAS_SVG, 4.0)
+		image.generate_mipmaps()
+		_warning_atlas = ImageTexture.create_from_image(image)
+
+
+func _draw_warning_tile(rect: Rect2, tile: int, tint: Color = Color.WHITE, transpose: bool = false) -> void:
+	var source := Rect2(tile * WARNING_TILE_PX, 0, WARNING_TILE_PX, WARNING_TILE_PX)
+	draw_texture_rect_region(_warning_atlas, rect, source, tint, transpose)
 
 
 func _ensure_machine_worm_pipe() -> void:
@@ -502,7 +531,8 @@ func _apply_visual_poses(regions: Array[Dictionary]) -> void:
 			region["visual_angle"] = _boss_angle(int(region.segment_index))
 		elif bool(region.get("hydra_part", false)) and String(region.role) != "core":
 			region["visual_angle"] = _hydra_angle(int(region.part_id))
-		var pose: Dictionary = _motion.sample(String(region.get("visual_key", "")))
+		if not region.has("visual_key"): continue
+		var pose: Dictionary = _motion.sample(String(region.visual_key))
 		if pose.is_empty():
 			continue
 		region["visual_center"] = pose.center
@@ -918,10 +948,7 @@ func _draw() -> void:
 		var rect: Rect2 = region["rect"]
 		match String(region["kind"]):
 			"warning":
-				var urgent: bool = false
-				for state in states:
-					urgent = urgent or (region["cell"] in state.get("warning_cells", []) and bool(state.get("urgent", false)))
-				_draw_warning(rect, pulse, urgent)
+				_draw_warning(rect, pulse)
 				for state in states:
 					if region["cell"] in state.get("warning_cells", []):
 						_draw_attack_mark(rect, region["cell"], false, pulse, state)
@@ -1176,20 +1203,11 @@ func _draw_attack_mark(rect: Rect2, cell: Vector2i, active: bool, pulse: float, 
 		return
 	if enemy_id == "laser" and phase in ["attack_warning", "attack_active"]:
 		var axis: Vector2i = state.get("attack_axis", Vector2i.RIGHT)
-		var along: Vector2 = Vector2(axis).normalized()
-		if along == Vector2.ZERO:
-			along = Vector2.RIGHT
-		var center: Vector2 = rect.get_center()
 		if active:
 			var beam: Color = _effect_color("laser").lerp(DANGER, 0.30)
-			draw_line(center - along * 13.3, center + along * 13.3, INK, 8.0, true)
-			draw_line(center - along * 13.3, center + along * 13.3, beam, 5.4, true)
-			draw_line(center - along * 13.3, center + along * 13.3, RIM, 1.8, true)
+			LaserBeam.draw(self, rect, axis, LaserBeam.TURRET_ACTIVE, beam)
 		else:
-			for distance in [-10.5, -3.5, 3.5, 10.5]:
-				var start: Vector2 = center + along * float(distance)
-				draw_line(start - along * 2.1, start + along * 2.1, INK, 3.5, true)
-				draw_line(start - along * 2.1, start + along * 2.1, WARNING, 1.4, true)
+			_draw_warning_tile(rect, 2, Color.WHITE, axis.y != 0)
 	elif enemy_id == "teleport" and not active and phase == "teleport_warning":
 		var center: Vector2 = rect.get_center()
 		var color: Color = WARNING
@@ -1306,7 +1324,7 @@ func _draw_effect(region: Dictionary, pulse: float) -> void:
 	AnimationArt.draw_effect(self, region, _appearance, _animations.seconds)
 
 
-func _draw_warning(rect: Rect2, pulse: float, urgent: bool) -> void:
+func _draw_warning(rect: Rect2, pulse: float) -> void:
 	if String(_appearance.get("enemy_id", "")) == "gravity_core":
 		EndgameArt.draw_gravity_warning(self, rect, pulse)
 		return
@@ -1314,12 +1332,8 @@ func _draw_warning(rect: Rect2, pulse: float, urgent: bool) -> void:
 	# Allow for the dark stroke and antialias fringe even on edge cells.
 	var inner: Rect2 = rect.grow(-2.2)
 	draw_rect(inner, Color(color, 0.09 + pulse * 0.035))
-	_draw_warning_frame(rect, pulse, urgent)
-	# A hollow diamond/exclamation is a future threat, never an active body.
-	var center: Vector2 = rect.get_center()
-	draw_polyline(PackedVector2Array([center + Vector2(0, -4), center + Vector2(4, 0),
-		center + Vector2(0, 4), center + Vector2(-4, 0), center + Vector2(0, -4)]),
-		Color(color, 0.7), 1.0, true)
+	_draw_warning_tile(rect, 0)
+	_draw_warning_tile(rect, 1, Color(color, 0.72 + pulse * 0.28))
 
 
 func _draw_warning_frame(rect: Rect2, pulse: float, _urgent: bool) -> void:
@@ -1330,16 +1344,18 @@ func _draw_warning_frame(rect: Rect2, pulse: float, _urgent: bool) -> void:
 
 
 func _draw_danger(rect: Rect2, explosion: bool, pulse: float) -> void:
+	if not explosion:
+		_draw_warning_tile(rect, 3)
+		return
 	var inner: Rect2 = rect.grow(-2.0)
-	draw_rect(inner, Color(DANGER, 0.13 if not explosion else 0.30 + pulse * 0.08))
+	draw_rect(inner, Color(DANGER, 0.30 + pulse * 0.08))
 	_draw_danger_frame(rect)
-	if explosion:
-		var center: Vector2 = rect.get_center()
-		var flash: Color = (_appearance["accent"] as Color).lerp(DANGER, pulse * 0.35)
-		draw_set_transform(center)
-		_poly(_star(10.0, 4.0, 6, _animations.seconds * 0.7), flash)
-		_disc(Vector2.ZERO, 3.1, Color("fff2c8"))
-		draw_set_transform(Vector2.ZERO)
+	var center: Vector2 = rect.get_center()
+	var flash: Color = (_appearance["accent"] as Color).lerp(DANGER, pulse * 0.35)
+	draw_set_transform(center)
+	_poly(_star(10.0, 4.0, 6, _animations.seconds * 0.7), flash)
+	_disc(Vector2.ZERO, 3.1, Color("fff2c8"))
+	draw_set_transform(Vector2.ZERO)
 
 
 func _draw_danger_frame(rect: Rect2) -> void:

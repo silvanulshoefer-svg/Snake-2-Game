@@ -119,7 +119,9 @@ func snapshot() -> Dictionary:
 	for mushroom in mushrooms:
 		var warning: bool = mushroom.phase == "warning"
 		result.effect_cells.append({"cell": mushroom.cell, "kind": "mushroom",
-			"phase": "warning" if warning else "active", "remaining": mushroom.remaining})
+			"phase": "warning" if warning else "active", "remaining": mushroom.remaining,
+			"duration": Balance.POISON_SPAWN_WARNING + warning_bonus if warning else (
+				Balance.POISON_CLOUD_WARNING + warning_bonus if mushroom.phase == "cloud_warning" else Balance.POISON_GROWTH_SECONDS)})
 		if mushroom.phase == "cloud_warning":
 			for spot: Vector2i in mushroom.cloud:
 				result.effect_cells.append({"cell": spot, "kind": "poison", "phase": "warning",

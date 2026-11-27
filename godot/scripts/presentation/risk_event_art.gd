@@ -6,10 +6,18 @@ static func draw(canvas: CanvasItem, event) -> void:
 	var time: float = event.age
 	var board := Layout.BOARD_RECT
 	match event.event_id:
+		"inverted":
+			var pulse := maxf(0.0, 1.0 - time / 0.6)
+			for index in range(6):
+				var y := board.position.y + board.size.y * (index + 1) / 7.0
+				var shift := sin(time * 14.0 + index) * (5.0 + pulse * 18.0)
+				canvas.draw_line(Vector2(board.position.x + absf(shift), y),
+					Vector2(board.end.x - absf(shift), y + shift), Color(0.72, 0.39, 1.0, 0.06 + pulse * 0.20), 2.0)
 		"speed":
 			var progress: float = time - event.speed_changed_at
 			if progress < 0.34:
-				var tint := Color(1.0, 0.68, 0.30, (1.0 - progress / 0.34) * 0.65)
+				var tint := Color("ffad4d") if event.accelerating else Color("7dd8ff")
+				tint.a = (1.0 - progress / 0.34) * 0.65
 				canvas.draw_rect(board.grow(-3.0), tint, false, 4.0)
 		"ice":
 			canvas.draw_rect(board, Color(0.38, 0.76, 1.0, 0.10))

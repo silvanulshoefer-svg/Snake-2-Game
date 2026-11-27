@@ -3,6 +3,7 @@ extends RefCounted
 ## Hybrid artwork follows the interpolated trail independently of collision geometry.
 
 const Balance = preload("res://scripts/enemies/boss_balance.gd")
+const LaserBeam = preload("res://scripts/presentation/laser_beam_art.gd")
 const Layout = preload("res://scripts/presentation/board_layout.gd")
 const ComicAssets = preload("res://scripts/presentation/boss_comic_assets.gd")
 const INK := Color("111923")
@@ -270,17 +271,7 @@ static func draw_hazard(v, region: Dictionary, a: Dictionary, seconds: float) ->
 	v.draw_rect(rect.grow(-2.5), Color(color, 0.30 + pulse * 0.12 if active else 0.10 + pulse * 0.07))
 	if kind == "boss_laser":
 		var axis: Vector2i = region.get("axis", Vector2i.RIGHT)
-		var along: Vector2 = Vector2(axis).normalized()
-		if along == Vector2.ZERO: along = Vector2.RIGHT
-		var reach: float = Layout.CELL_SIZE * 0.5 - 1.5
-		var side: Vector2 = along.orthogonal()
-		v.draw_line(center - along * reach, center + along * reach, INK, 9.0 if active else 4.0, true)
-		v.draw_line(center - along * reach, center + along * reach, color, 6.0 if active else 1.6, true)
-		if active:
-			v.draw_line(center - along * reach, center + along * reach, RIM, 2.0, true)
-		else:
-			for sign_value in [-1.0, 1.0]:
-				v.draw_line(center + side * sign_value * 8 - along * 4, center + side * sign_value * 8 + along * 4, Color(color, 0.65), 1.0, true)
+		LaserBeam.draw(v, rect, axis, LaserBeam.WORM_ACTIVE if active else LaserBeam.WORM_WARNING, color)
 	else:
 		v.draw_rect(rect.grow(-3.5), color, false, 1.4, true)
 		if active:

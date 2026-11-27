@@ -4,6 +4,8 @@ extends SceneTree
 const Main=preload("res://scenes/main.tscn")
 const Probe=preload("res://tests/benchmark_controller_probe.gd")
 const CASES: Array[String]=["normal","snake100","snake200","enemies","projectiles","flames","black_hole","cosmic","ghosts","boss10","boss20","gravity","passives","extreme","beat"]
+# Opt-in controlled rows. Use -- case=laser1, case=laser2 or case=active2.
+const LASER_CASES := ["laser1", "laser2", "active2"]
 const STEP: float=1.0/120.0
 var viewport: SubViewport
 var app
@@ -87,6 +89,7 @@ func _scenario(name: String) -> void:
 		"passives","beat": powers={"sprint":3,"static_field":3,"apple_breeder":3,"fire_tail":3,"snake_king":3,"black_hole":1,"cosmic_suction":1,"shield":3,"apple_magnet":3,"wall_portal":4,"rewind":3,"phoenix":3,"burrow":4}
 	for id: String in powers: app.activate("sandbox:level:%s:%d"%[id,int(powers[id])])
 	var round_number: int=10 if name=="boss10" else 20 if name=="boss20" else 18 if name=="gravity" else 2
+	if name in LASER_CASES: round_number = 7
 	app.activate("sandbox:round:%d"%round_number)
 	if app.screen=="boss_intro": app._begin_boss_fight()
 	app.activate("sandbox:open")
@@ -97,6 +100,21 @@ func _scenario(name: String) -> void:
 		if name in ["enemies","projectiles","black_hole","passives","beat"]:
 			app.enemy_director.spawn_existing("projectile_hunter" if name=="projectiles" else "beetle",8,app.rules)
 			for actor in app.enemy_director.actors: actor._activate(app.rules)
+	if name in LASER_CASES:
+		# Fix the model phase for the sample window. Real attack transition
+		# and safety tests run separately from this rendering comparison.
+		app.enemy_director.clear()
+		var count := 1 if name == "laser1" else 2
+		app.enemy_director.spawn_existing("laser", count, app.rules)
+		check(app.enemy_director.actors.size() == count, "laser fixture count")
+		var row_index := 2
+		for turret in app.enemy_director.actors:
+			turret.cell = Vector2i(6, row_index)
+			row_index += 4
+			turret._activate(app.rules)
+			turret.attack_cells = turret._line(app.rules)
+			turret.phase = "attack_active" if name == "active2" else "attack_warning"
+			turret.phase_left = maxf(20.0, (samples + 21) * STEP)
 	if name=="projectiles":
 		for actor in app.enemy_director.actors:
 			for index in range(6): actor.projectiles.append({"cell":Vector2i(index*3+1,8),"direction":Vector2i.DOWN,"remaining":actor.projectile_seconds(actor.Balance.PROJECTILE_STEP_SECONDS)})
@@ -167,7 +185,7 @@ func stats(values: Array[float]) -> Dictionary:
 	sorted.sort()
 	var mean: float=0
 	for value in sorted: mean+=value/sorted.size()
-	return {"mean_ms":mean,"fps":1000.0/mean if mean>0 else 0.0,"median_ms":sorted[sorted.size()/2],"p99_ms":sorted[mini(sorted.size()-1,ceili(sorted.size()*.99)-1)],"max_ms":sorted[-1]}
+	return {"mean_ms":mean,"fps":1000.0/mean if mean>0 else 0.0,"median_ms":sorted[sorted.size()/2],"p95_ms":sorted[ceili(sorted.size() * 0.95) - 1],"p99_ms":sorted[mini(sorted.size()-1,ceili(sorted.size()*.99)-1)],"max_ms":sorted[-1]}
 
 func model_state() -> Dictionary:
 	var actors: Array=[]

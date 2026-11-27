@@ -698,12 +698,19 @@ func body_is_lethal() -> bool:
 
 
 func warning_cells() -> Array[Vector2i]:
+	var body: Array[Vector2i] = []
+	var upcoming: Array[Vector2i] = []
+	if phase in ["intro", "spawn_warning", "active"]: body = body_cells_at(cell)
+	if phase == "active": upcoming = _cells_for_segments(next_segments)
+	return _warning_from_body(body, upcoming)
+
+
+func _warning_from_body(current: Array[Vector2i], upcoming: Array[Vector2i]) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	if phase in ["intro", "spawn_warning"]:
-		result.assign(body_cells_at(cell))
+		result.assign(current)
 	elif phase == "active":
-		var current: Array[Vector2i] = body_cells_at(cell)
-		for spot: Vector2i in _cells_for_segments(next_segments):
+		for spot in upcoming:
 			if not current.has(spot):
 				result.append(spot)
 	for attack: Dictionary in attacks:
@@ -713,9 +720,14 @@ func warning_cells() -> Array[Vector2i]:
 
 
 func danger_cells() -> Array[Vector2i]:
+	var body: Array[Vector2i] = []
+	if body_is_lethal(): body = body_cells_at(cell)
+	return _danger_from_body(body)
+
+
+func _danger_from_body(body: Array[Vector2i]) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
-	if body_is_lethal():
-		result.assign(body_cells_at(cell))
+	if body_is_lethal(): result.assign(body)
 	if phase != "active":
 		return result
 	for attack: Dictionary in attacks:
@@ -779,13 +791,15 @@ func snapshot() -> Dictionary:
 				"remaining": attack["remaining"], "duration": attack["duration"],
 				"warning_duration": attack["warning_duration"], "origin": attack["origin"],
 				"axis": attack["axis"], "id": attack["id"]})
+	var body := body_cells_at(cell)
+	var upcoming := _cells_for_segments(next_segments)
 	return {"extreme": extreme, "segment_count": segment_count, "segment_size": body_size, "body_size": body_size, "enemy_id": enemy_id, "phase": "finished" if phase == "retreating" else phase, "boss_phase": boss_phase,
 		"cell": cell, "next_cell": next_cell, "heading": heading,
 		"next_heading": next_cell - cell if next_cell != cell else heading,
 		"time": time, "round_elapsed_seconds": round_elapsed_seconds,
 		"phase_changed_at": _phase_changed_at, "phase_left": phase_left,
-		"body_lethal": body_is_lethal(), "body_cells": body_cells_at(cell),
-		"body_cells_union": body_cells_at(cell), "next_body_cells": _cells_for_segments(next_segments),
+		"body_lethal": body_is_lethal(), "body_cells": body,
+		"body_cells_union": body.duplicate(), "next_body_cells": upcoming,
 		"footprint_size": body_size, "head_path": head_path.duplicate(),
 		"segments": segments.duplicate(true), "previous_segments": previous_segments.duplicate(true),
 		"next_segments": next_segments.duplicate(true), "attacks": attacks.duplicate(true),
@@ -796,7 +810,7 @@ func snapshot() -> Dictionary:
 		"navigation_expanded": _navigation_expanded, "navigation_failed_steps": _failed_steps,
 		"recovery_count": _recovery_count, "recovery_active": phase == "retreating",
 		"finish_progress": clampf(1.0 - _retreat_left / Balance.RECOVERY_RETREAT_SECONDS, 0.0, 1.0) if phase == "retreating" else 0.0,
-		"warning_cells": warning_cells(), "danger_cells": danger_cells(),
+		"warning_cells": _warning_from_body(body, upcoming), "danger_cells": _danger_from_body(body),
 		"teleport_target": NO_CELL, "attack_axis": heading}
 
 

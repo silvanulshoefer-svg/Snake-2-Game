@@ -2228,3 +2228,25 @@ Der Nutzer hat den aktuellen Stand mit «commit push and merge» zur Veröffentl
 ### 2026-11-27 – Freigabe für passive Fähigkeiten und Ereignismagnet / ABILITIES-EVENT-01
 
 - Der Nutzer gab den Stand mit «commit push and merge» zur Veröffentlichung frei. Die Umsetzung stammt von Codex. Der lokale Sicherungsordner für Skriptduplikate bleibt lokal.
+
+### 2026-11-27 – Laufzeit- und Ressourcenprüfung / AUDIT-RUNTIME-01
+
+- Zuständigkeit nicht zugeordnet. Codex reproduzierte den Argumentfehler beim Zeitupdate auf allen drei Wurmlochstufen. Der Alternativzweig lieferte ein untypisiertes Array. Der Controller verwendet jetzt das typisierte Standardargument von AbilityPackState und sammelt Eventzellen erst bei einer fälligen Portalplatzierung. Der Regressionstest prüft das Ablaufen der Sperrzeit während des tatsächlichen Controllerupdates.
+- Godot 4.7.2 --verbose identifizierte beim Prozessende aktive OGG-/WAV-Wiedergaben samt PacketSequence. AudioManager stoppt seine Stimmen, löst Streamreferenzen und gibt beim regulären Beenden dem Mixer Zeit. Menü-Beenden und Fensterschliessen teilen diesen Ablauf. Der Achievement-Test verwendet ihn vor dem unmittelbaren Testende ebenfalls.
+- Weitere Korrekturen betreffen die Rücksetzung von Kompakter Körper beim Moduswechsel und die fehlende Phasendauer im Giftpilz-Snapshot.
+- Headless-Prüfungen mit test_gameplay_balancing, test_quit, test_new_abilities, test_ability_pack, test_risk_events, test_profiles, test_characters und test_achievements bestanden. Nativer Windows-Test für Balancing und Fensterschliessen bei laufender Musik/Effekt bestanden. Im geprüften regulären Quit-Pfad keine Audio-Leckmeldung. Alle 105 versionierten Laufzeitskripte geladen. Separater Kurztest auf dem 40×20-Feld simulierte jede Runde je zehn Sekunden auf Normal und Extrem mit begrenzten Gefahrenzellen und anschließendem Actor-Cleanup.
+- Ältere Modelltests für Basis-, fortgeschrittene, späte und Extrem-Gegner, Gegner-Balancing sowie beide Bosse melden weiterhin Abweichungen, unter anderem bei 24×20-Fixtures, erwarteten Bossflächen, Verstärkungen und Schrittzeiten. Nicht alle Differenzen einzeln geklärt. Linux, vollständige UI-Sichtprüfung, Langzeit-Speicherverlauf und FPS-Vergleich offen.
+- 59 lokale nummerierte Skriptkopien wurden unter .tools/audit-duplicates-20261127-100709 gesichert. Während der Prüfung erschienen weitere unversionierte Konfliktkopien im iCloud-Arbeitsordner. Keine Änderung am Speicherformat.
+
+### 2026-11-27 – Verkehrte Welt und Tempo / EVENTS-TEMPO-01
+
+- Zuständigkeit nicht zugeordnet. Codex ergänzte das invertierte Event, die Eventchance ab Runde 2 und die Tempoboni. Bossrunden ziehen aus den vier kompatiblen Events. Gespeicherte Erstrunden-Eventstände starten bei Fortsetzung als eventfreie Erstrunde. Laufende gewählte Events beginnen bei Fortsetzung erneut am Rundenanfang.
+- Extrem verwendet 5 ms weniger Basis-Schrittzeit und eine effektive Untergrenze von 50 ms im regulären Spiel. Blitzschlange erhält Faktor 1,10. Die beiden neuen Boni bleiben aus der Referenzzeit für Gegner heraus.
+- Godot 4.7.2: test_risk_events.gd bestand mit 53 Prüfungen. test_new_abilities.gd und test_gameplay_balancing.gd bestanden headless. Der Balancing-Test bestand auch mit nativer Windows-Anzeige. Linux, visuelle Detailabnahme und vollständige Runs offen.
+
+### 2026-11-27 – Laser-Performance und Freigabe / PERF-LASER-01
+
+- Zuständigkeit nicht zugeordnet. Codex bündelte Warnfelder und Strahlen in wiederverwendbaren Texturen und reduzierte Kopien von Gegnerzuständen. Der Nutzer gab den lokalen Stand mit «commit push and merge» zur Veröffentlichung frei.
+- Windows, Godot 4.7.2, RTX 3060 Laptop GPU, 1280 × 720: Bei zwei Laserwarnungen sanken die Draw Calls von 2398 auf 238 und die mittlere Framezeit von 80,65 auf 16,66 ms. Messung mit benchmark_comprehensive.gd und 120 Frames. Für Maschinenwurm und kombinierte Last ist kein stabiler FPS-Gewinn belegt.
+- Gezielte Headless-Prüfungen für Laser-Verstärkung, Maschinenwurm-Wartephase, Hydra-Angriff, Fähigkeiten und Events bestanden. Ältere Gegner- und Boss-Fixtures melden auch am Ausgangsstand Abweichungen. Shop-Übergangstests bleiben wechselhaft. Linux und Langzeitmessung offen.
+- Betroffen sind EnemyView, LaserBeamArt, MachineWormArt, EnemyDirector, MachineWormBoss und der Performance-Benchmark. Die bereits lokal vorliegenden Laufzeit- und Eventänderungen gehören ebenfalls zum freigegebenen Stand.

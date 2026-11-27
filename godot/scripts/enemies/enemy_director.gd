@@ -623,7 +623,7 @@ func snapshot(for_forecast: bool = false) -> Dictionary:
 		for key in ["creatures", "summons"]:
 			for unit: Dictionary in state.get(key, []):
 				unit.merge(ability_status.flags(actor, false, int(unit["id"])), true)
-		if not for_forecast and snapshots.is_empty():
+		if not for_forecast and snapshots.is_empty() and not _detached_fields.is_empty():
 			state["effect_cells"] = state.get("effect_cells", []).duplicate(true)
 			state["effect_cells"].append_array(_detached_fields.duplicate(true))
 			for field: Dictionary in _detached_fields:
@@ -637,7 +637,13 @@ func snapshot(for_forecast: bool = false) -> Dictionary:
 		"next_cell": Vector2i(-1,-1), "heading": Vector2i.ZERO, "phase_left": 0.0,
 		"time": 0.0, "body_lethal": false, "effect_cells": [], "teleport_target": Vector2i(-1,-1), "attack_axis": Vector2i.ZERO}
 	if not snapshots.is_empty():
-		result = snapshots[0].duplicate(true)
+		# These three aggregate arrays are replaced below. Omit them before
+		# deep-copying the public snapshot, especially long boss laser fields.
+		var first := snapshots[0].duplicate(false)
+		first.erase("warning_cells")
+		first.erase("danger_cells")
+		first.erase("effect_cells")
+		result = first.duplicate(true)
 	result["actors"] = snapshots
 	result["warning_cells"] = empty_cells.duplicate()
 	result["danger_cells"] = empty_cells.duplicate()

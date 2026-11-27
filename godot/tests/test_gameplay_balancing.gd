@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Events := preload("res://scripts/roguelike/risk_events.gd")
 const Main := preload("res://scenes/main.tscn")
 const Manager := preload("res://scripts/powerups/power_up_manager.gd")
 const Wallet := preload("res://scripts/roguelike/apple_wallet.gd")
@@ -35,11 +36,41 @@ func run() -> void:
 		check(Input.get_mouse_mode() == Input.MOUSE_MODE_VISIBLE, "visible cursor in main menu")
 	app.difficulty = "extreme"
 	app._start_roguelike_run()
-	check(app.screen == "event_selection" and app.risk_events.offers.size() == 2, "mandatory first selection")
-	app.activate("event:skip")
-	check(app.screen == "event_selection", "cannot skip mandatory event")
-	app.activate("event:0")
-	check(app.screen == "playing", "selecting event starts gameplay")
+	check(app.screen == "playing" and app.risk_events.offers.is_empty(), "Extreme starts round one directly")
+	check(is_equal_approx(app.step_seconds(), app.STEP_SECONDS.hard - 0.005), "Extreme reduces interval by 5 ms")
+	app.risk_events.start("inverted", 0, app.rules)
+	app.rules.snake.direction = Vector2i.RIGHT
+	app._on_direction(Vector2i.RIGHT)
+	check(app.rules._turn_queue.is_empty(), "inverted 180 degree turn rejected")
+	app._on_direction(Vector2i.UP)
+	app._on_direction(Vector2i.RIGHT)
+	app._on_direction(Vector2i.DOWN)
+	app._on_direction(Vector2i.LEFT)
+	check(app.rules._turn_queue == [Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP], "inverts before validating three queued turns")
+	app._clear_active_event()
+	app.rules.clear_turns()
+	app._on_direction(Vector2i.UP)
+	check(app.rules._turn_queue == [Vector2i.UP], "normal controls return")
+	app.rules.clear_turns()
+	app.risk_events.start("speed", 0, app.rules, 0.1, true)
+	check(app.risk_events.speed in Events.EXTREME_SPEEDS, "Extreme speed factors")
+	app._clear_active_event()
+	var previous_character: Dictionary = app.power_up_manager.character
+	app.power_up_manager.character = app.Characters.get_character("lightning")
+	check(is_equal_approx(app.step_seconds(), app.STEP_SECONDS.hard / 1.10 - 0.005), "lightning combines with absolute Extreme bonus")
+	app.power_up_manager._owned.sprint = {"level": 1, "charges": -1, "active": true}
+	app._hold_sprint(true)
+	app.risk_events.start("speed", 0, app.rules, 0.1, true)
+	app.risk_events.speed = 1.55
+	check(is_equal_approx(app.movement_step_seconds(), 0.05), "sprint and speed event respect the interval floor")
+	app._hold_sprint(false)
+	app.power_up_manager._owned.erase("sprint")
+	app.power_up_manager.character = previous_character
+	app._clear_active_event()
+	app._open_screen("event_selection")
+	app.activate("event:-1")
+	check(app.screen == "event_selection", "Extreme cannot skip an offered event")
+	app._open_screen("playing")
 	if DisplayServer.get_name() != "headless":
 		check(Input.get_mouse_mode() == Input.MOUSE_MODE_HIDDEN, "hidden cursor during gameplay")
 		app._open_screen("pause")
@@ -49,11 +80,11 @@ func run() -> void:
 		app.get_window().focus_entered.emit()
 		check(Input.get_mouse_mode() == Input.MOUSE_MODE_HIDDEN, "focus restores hidden cursor")
 	for round_number in range(2, 21):
-		app.risk_events.prepare(round_number, true)
+		app.risk_events.prepare(round_number, 1.0)
 		var offers: Array[Dictionary] = app.risk_events.offers
 		check(offers.size() == 2 and offers[0].id != offers[1].id, "distinct event choices")
 		if round_number in [10, 20]:
-			check(offers.all(func(offer: Dictionary) -> bool: return offer.id in ["speed", "ice", "psyche"]), "boss-compatible events")
+			check(offers.all(func(offer: Dictionary) -> bool: return offer.id in Events.BOSS_EVENTS), "boss-compatible events")
 	# The first source apple is golden, but its wallet value is separate from its count.
 	app.power_up_manager._apply_upgrade("apple_drive", 1)
 	app._sync_ability_pack()
@@ -74,6 +105,9 @@ func run() -> void:
 		app._sync_ability_pack()
 		app.ability_pack.gate_retry = 0.0
 		app.ability_pack.prepare_gates(app.rules, app.enemy_director)
+		app.ability_pack.gate_cooldown = 0.1
+		app._advance_power_up_time(0.1)
+		check(is_zero_approx(app.ability_pack.gate_cooldown), "running ability timers after portal placement")
 		var gates: Array[Vector2i] = app.ability_pack.gates
 		check(gates.size() == 2, "two portals")
 		if gates.size() != 2: continue
@@ -112,6 +146,7 @@ func run() -> void:
 	anchor.x -= 1
 	check(not hydra._geometry_is_valid(hydra._part(anchor, hydra.core_size), hydra._initial_heads(anchor), app.rules), "extreme hydra cannot leave board")
 	test_predator(app)
+	await app.audio_manager.finish_playback()
 	root.remove_child(app)
 	app.free()
 	await process_frame
