@@ -7,7 +7,7 @@ const CHAIN := [0.0, 12.0, 10.0, 8.0]
 const BOMB := [0.0, 15.0, 12.0, 9.0]
 const DRONE := [0.0, 15.0, 12.0, 10.0]
 const HARVEST := [0, 12, 9, 6]
-const WORM_USES := [0, 1, 2, -1]
+const WORM_USES := [0, 1, 3, -1]
 const DUPLICATION := [0.0, 0.75, 0.8, 0.85]
 const MAX_DUPLICATES := 8
 signal activated(id: String)
@@ -19,6 +19,7 @@ var drone_charges := 0
 var bombs: Array[Dictionary] = []
 var gates: Array[Vector2i] = []
 var gate_retry := 0.0
+var gate_layout_level := 0
 var gate_used := 0
 var gate_cooldown := 0.0
 var shedding_grace := 0.0
@@ -41,6 +42,7 @@ func configure(manager) -> void:
 			"chain_lightning": _configure_clock(id, previous, CHAIN[level])
 			"bomb_tail": _configure_clock(id, previous, BOMB[level])
 			"wormhole":
+				gate_retry = 0.0
 				if level == 0: gates.clear()
 			"golden_harvest":
 				harvested = mini(harvested, HARVEST[level] - 1) if level > 0 else 0
@@ -73,7 +75,7 @@ func clear_transients() -> void:
 	effects.clear()
 
 
-func advance(seconds: float, rules, director) -> void:
+func advance(seconds: float, rules, director, event_cells: Array[Vector2i] = []) -> void:
 	if seconds <= 0.0: return
 	shedding_grace = maxf(0.0, shedding_grace - seconds)
 	for id in clocks:
@@ -111,23 +113,66 @@ func advance(seconds: float, rules, director) -> void:
 		bombs.remove_at(index)
 	gate_cooldown = maxf(0.0, gate_cooldown - seconds)
 	gate_retry -= seconds
-	prepare_gates(rules, director)
+	prepare_gates(rules, director, event_cells)
 
 
-func prepare_gates(rules, director) -> void:
-	if gates.is_empty() and levels.has("wormhole") and gate_retry <= 0.0:
-		gate_retry = 0.5
-		var free := free_cells(rules, director)
-		free = free.filter(func(cell: Vector2i) -> bool:
-			return cell.x >= 1 and cell.y >= 1 and cell.x < rules.board.columns - 1 and cell.y < rules.board.rows - 1)
-		if free.size() < 2: return
-		var offset := rng.randi_range(0, free.size() - 1)
-		for i in range(free.size()):
-			var first: Vector2i = free[(offset + i) % free.size()]
-			for second in free:
-				if first.distance_squared_to(second) < 16: continue
-				gates.assign([first, second])
-				return
+func gate_size() -> Vector2i:
+	return [Vector2i.ONE, Vector2i.ONE, Vector2i(2, 1), Vector2i(2, 2)][int(levels.get("wormhole", 0))]
+
+
+func gate_cells(anchor: Vector2i) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for y in gate_size().y:
+		for x in gate_size().x:
+			cells.append(anchor + Vector2i(x, y))
+	return cells
+
+
+func gate_index(cell: Vector2i) -> int:
+	for index in gates.size():
+		if Rect2i(gates[index], gate_size()).has_point(cell): return index
+	return -1
+
+
+func _safe_gate(anchor: Vector2i, bounds: Rect2i, blocked: Dictionary) -> bool:
+	for cell in gate_cells(anchor):
+		if not bounds.has_point(cell) or blocked.has(cell): return false
+	return true
+
+
+func prepare_gates(rules, director, event_cells: Array[Vector2i] = []) -> void:
+	var level := int(levels.get("wormhole", 0))
+	if level == 0 or (gates.size() == 2 and gate_layout_level == level) or gate_retry > 0.0: return
+	gate_retry = 0.5
+	var blocked := {}
+	for occupied in [director.reserved_cells(), director.danger_cells(), event_cells]:
+		for cell: Vector2i in occupied:
+			blocked[cell] = true
+			for direction in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+				blocked[cell + direction] = true
+	for cell: Vector2i in rules.snake.cells: blocked[cell] = true
+	blocked[rules.food] = true
+	for apple in rules.extra_food: blocked[apple.cell] = true
+	var middle: int = rules.board.columns >> 1
+	var bounds := [
+		Rect2i(3, 3, middle - 3, rules.board.rows - 6),
+		Rect2i(middle, 3, rules.board.columns - middle - 3, rules.board.rows - 6),
+	]
+	if gates.size() == 2 and _safe_gate(gates[0], bounds[0], blocked) and _safe_gate(gates[1], bounds[1], blocked):
+		gate_layout_level = level
+		return
+	gates.clear()
+	var replacements: Array[Vector2i] = []
+	for half: Rect2i in bounds:
+		var candidates: Array[Vector2i] = []
+		for y in range(half.position.y, half.end.y):
+			for x in range(half.position.x, half.end.x):
+				var anchor := Vector2i(x, y)
+				if _safe_gate(anchor, half, blocked): candidates.append(anchor)
+		if candidates.is_empty(): return
+		replacements.append(candidates[rng.randi_range(0, candidates.size() - 1)])
+	gates.assign(replacements)
+	gate_layout_level = level
 
 
 func gate_available() -> bool:
@@ -188,7 +233,7 @@ func duplicate_apple(rules, director) -> void:
 	if count >= MAX_DUPLICATES: return
 	var excluded: Array[Vector2i] = director.reserved_cells()
 	excluded.append_array(director.danger_cells())
-	excluded.append_array(gates)
+	for anchor in gates: excluded.append_array(gate_cells(anchor))
 	var apple: Dictionary = rules.spawn_extra(excluded, true)
 	if not apple.is_empty():
 		effect("apple_duplicator_effect", apple.cell, 58.0)
@@ -205,9 +250,10 @@ func free_cells(rules, director) -> Array[Vector2i]:
 
 
 func exit_for(entry: Vector2i, heading: Vector2i, rules, director) -> Vector2i:
-	var index := gates.find(entry)
+	if gates.size() != 2: return entry
+	var index := gate_index(entry)
 	if index < 0 or not gate_available() or gate_cooldown > 0.0: return entry
-	var exit: Vector2i = gates[1 - index]
+	var exit: Vector2i = gates[1 - index] + entry - gates[index]
 	var onward: Vector2i = exit + heading
 	if exit == rules.snake.head or onward == entry or not rules.board.contains(onward): return entry
 	if rules.snake.cells.has(exit) or rules.snake.cells.has(onward): return entry
@@ -231,10 +277,12 @@ func hud_state() -> Dictionary:
 
 
 func checkpoint() -> Dictionary:
-	return {"clocks": clocks.duplicate(), "harvested": harvested, "drone": drone_charges, "rng": str(rng.state)}
+	return {"clocks": clocks.duplicate(), "harvested": harvested, "gate_used": gate_used, "drone": drone_charges, "rng": str(rng.state)}
 
 
 func restore(data: Dictionary) -> void:
+	var uses: Variant = data.get("gate_used", 0)
+	if uses is int or (uses is float and is_finite(uses)): gate_used = clampi(int(uses), 0, 1000000)
 	if data.get("clocks") is Dictionary:
 		for id in clocks:
 			var value: Variant = data.clocks.get(id)

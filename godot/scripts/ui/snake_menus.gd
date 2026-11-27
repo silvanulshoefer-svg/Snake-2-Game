@@ -310,7 +310,7 @@ func show_screen(screen: String, data: Dictionary) -> void:
 		"modes":
 			initial = "mode:" + _selected_mode()
 		"event_selection":
-			initial = "event:-1"
+			initial = "event:0" if _data.get("difficulty") == "extreme" else "event:-1"
 		"sandbox_menu":
 			initial = "sandbox:resume" if bool(_data.get("sandbox", {}).get("can_resume", false)) else "sandbox:round:1"
 		"sandbox_death", "sandbox_complete":
@@ -1328,7 +1328,8 @@ func _event_selection_menu() -> void:
 		var reward := _label(card, events.REWARDS[int(offer.reward)], Rect2(16, 177, 284, 45), 15, MINT, true, HORIZONTAL_ALIGNMENT_CENTER)
 		reward.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_button(_vbox(Rect2(x + 18, 462, 280, 39), 0), "event:%d" % index, "Event wählen", 39, true)
-	_button(_vbox(Rect2(153, 536, 430, 46), 0), "event:-1", "Ohne Event starten", 46)
+	if _data.get("difficulty") != "extreme":
+		_button(_vbox(Rect2(153, 536, 430, 46), 0), "event:-1", "Ohne Event starten", 46)
 	var save_error := str(_data.get("checkpoint_error", ""))
 	if not save_error.is_empty():
 		_label(_content, save_error, Rect2(54, 578, 628, 24), 13, CORAL, false, HORIZONTAL_ALIGNMENT_CENTER)

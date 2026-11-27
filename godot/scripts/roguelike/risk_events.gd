@@ -49,14 +49,17 @@ func reset() -> void:
 	clear_active()
 
 
-func prepare(number: int) -> void:
-	if number == planned_round: return
+func prepare(number: int, mandatory: bool = false) -> void:
+	if number == planned_round and (not mandatory or offers.size() == 2):
+		if mandatory and choice == -1: choice = -2
+		return
 	planned_round = number
 	offers.clear()
 	choice = -2
 	presented = false
-	if Schedule.is_boss_round(number) or rng.randf() >= 0.20: return
-	var ids := EVENTS.keys()
+	var boss := Schedule.is_boss_round(number)
+	if not mandatory and (boss or rng.randf() >= 0.20): return
+	var ids: Array = ["speed", "ice", "psyche"] if boss else EVENTS.keys()
 	for index in range(2):
 		var chosen: String = ids.pop_at(rng.randi_range(0, ids.size() - 1))
 		offers.append({"id": chosen, "reward": rng.randi_range(0, REWARDS.size() - 1)})
@@ -207,10 +210,11 @@ static func valid_checkpoint(data: Variant, next_round: int) -> bool:
 	if not Checkpoint.integer(data.get("phoenix"), 0, 20): return false
 	var entries: Array = data.offers
 	if entries.size() not in [0, 2] or not Checkpoint.integer(data.get("choice"), -2, entries.size() - 1): return false
-	if not entries.is_empty() and (int(data.round) == 0 or Schedule.is_boss_round(next_round)): return false
+	if not entries.is_empty() and int(data.round) == 0: return false
 	var seen := {}
 	for offer: Variant in entries:
 		if not offer is Dictionary or not EVENTS.has(offer.get("id")) or seen.has(offer.id): return false
+		if Schedule.is_boss_round(next_round) and offer.id not in ["speed", "ice", "psyche"]: return false
 		if not Checkpoint.integer(offer.get("reward"), 0, REWARDS.size() - 1): return false
 		seen[offer.id] = true
 	return true

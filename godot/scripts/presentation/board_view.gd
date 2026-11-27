@@ -209,7 +209,7 @@ func advance_step(previous: Array[Vector2i], rules, apple_value: int = 1) -> voi
 	for index in range(mini(_current.size(), previous.size())):
 		if _wrap_direction(previous[index], _current[index]) != Vector2i.ZERO:
 			play_portal(previous[index], _current[index], _wrap_direction(previous[index], _current[index]))
-	if _current.size() > previous.size():
+	if apple_value > 0:
 		# Logical food vanishes immediately; its non-colliding ghost fades.
 		# The new head is the authoritative eaten cell even when food changed
 		# since the last visual snapshot (for example after loading a fixture).
@@ -222,6 +222,7 @@ func advance_step(previous: Array[Vector2i], rules, apple_value: int = 1) -> voi
 			food_ghosts.append({"center": _center(eaten_cell), "age": 0.0})
 			if food_ghosts.size() > MAX_FOOD_GHOSTS:
 				food_ghosts.pop_front()
+	if _current.size() > previous.size():
 		growth_effects.append({"index": _current.size() - 1, "age": 0.0})
 		if growth_effects.size() > MAX_GROWTH_EFFECTS:
 			growth_effects.pop_front()

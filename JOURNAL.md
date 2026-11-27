@@ -2196,3 +2196,23 @@ Der Nutzer hat den aktuellen Stand mit «commit push and merge» zur Veröffentl
 ### 2026-11-25 – Freigabe für Risk-&-Reward und Shop-/Pausen-UI
 
 - Der Nutzer hat den aktuellen Stand mit «commit push and merge» freigegeben. Codex implementierte fünf Events, sechs Belohnungen, das Achievement und die UI-Änderungen für Shop und Pause. Die gezielten Event-, Shop-, Checkpoint- und Achievement-Prüfungen bestanden. Eine gewählte Event-Runde wird beim Laden ab ihrem Anfang wiederhergestellt.
+
+### 2026-11-25 – Linux-Export des Spielstands 864409a / DIST-LINUX-02
+
+- Zuständigkeit nicht zugeordnet. Codex exportierte die saubere Godot-Kopie mit dem offiziellen Linux-x86-64-Template 4.7.2 und passte die Ressourcenerkennung für Shop-Icons in der Exportkopie an.
+- ZIP im Downloads-Ordner mit Linux-Binary, PCK, SQLite, Startanleitung und Lizenzhinweisen. ZIP-Integrität, Ausführungsrechte und ELF-Architektur geprüft. Windows-Headless-Smoke ohne Lade- oder Skriptfehler, mit Ressourcenwarnung beim Beenden. Lauf auf Linux offen.
+
+### 2026-11-26 – Importierbares ZIP für Godot / DIST-LINUX-02
+
+- Codex erstellte auf Rückmeldung ein separates Projekt-ZIP aus Spielstand 864409a. Es enthält project.godot auf oberster Ebene und die SQLite-Bibliothek für Linux x86-64. ZIP-Integrität und frischen Godot-Import unter Windows geprüft. Linux-Lauf weiterhin offen.
+
+### 2026-11-27 – Gameplay-Balancing, Apfelantrieb und Extrem / BALANCE-EXTREME-01
+
+- Zuständigkeit nicht zugeordnet. Codex beschleunigte den Verfolger, implementierte Apfelantrieb, vergrösserte und platzierte Wurmlöcher neu, ergänzte die verpflichtende Extrem-Eventauswahl und aktualisierte die Mauszeigersteuerung, die galaktischen Seltenheitsgewichte sowie Raubtiers Ladungs- und Preislogik.
+- Apfelantrieb kostet 12 Äpfel als Grundpreis und begrenzt die Basis-Schrittzeit auf mindestens 50 ms. Raubtiers Preiskette speichert den letzten Preis vor Zusatzrabatten und verwendet im Shop die Nummer der abgeschlossenen Runde. Die bestehenden Boss-Grenzprüfungen erlauben bereits vollen Randkontakt und blieben erhalten.
+- Godot 4.7.2: `--headless --path godot -s res://tests/test_gameplay_balancing.gd` und derselbe Test mit nativer Windows-Anzeige bestanden. Geprüft wurden Apfeltakt und Schrittzeit, Portalflächen und Zähler, Extrem-Events, Randgeometrie beider Bosse, galaktische Tickets, Raubtierpreise und Checkpoint sowie nativ der Mausmodus in Menü, Spiel, Pause und nach Fokus. Die fokussierten Event- und Pack8-Tests bestanden ebenfalls. Ein separater Start mit erzwungenem Beenden meldete Ressourcenwarnungen beim Exit.
+- Linux-Anzeige, visuelle Portalabnahme und vollständige Bosskämpfe blieben offen. Die bereits vor der Aufgabe lokal fehlende TODO.md wurde aus Git gelesen und nicht neu angelegt. Kein Commit und kein GitHub-Issue.
+
+### 2026-11-27 – Freigabe für Gameplay-Balancing / BALANCE-EXTREME-01
+
+- Der Nutzer gab den Balancing-Stand mit «commit push and merge» frei. Codex stellte die lokal fehlende TODO.md aus dem versionierten Stand wieder her und ergänzte den Balancing-Eintrag. Lokale Dateiduplikate blieben ausserhalb der Veröffentlichung.

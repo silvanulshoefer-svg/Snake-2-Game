@@ -13,4 +13,4 @@ max_level = 3
 permanent = true
 consumable = false
 level_prices = Array[int]([7, 9, 16])
-level_descriptions = PackedStringArray("Jede Stufe erhöht die Chance auf seltenere Shopangebote. 10 % Goldchance. Shop: Selten 32,5 %, Episch 15 %, Legendär 4,5 %, Galaktisch 0,05 %.", "Jede Stufe erhöht die Chance auf seltenere Shopangebote. 10 % Goldchance. Shop: Selten 35 %, Episch 18 %, Legendär 6 %, Galaktisch 0,1 %.", "Jede Stufe erhöht die Chance auf seltenere Shopangebote. 20 % Goldchance. Shop: Selten 38 %, Episch 23 %, Legendär 8 %, Galaktisch 0,2 %.")
+level_descriptions = PackedStringArray("Jede Stufe erhöht die Chance auf seltenere Shopangebote. 10 % Goldchance. Shop: Selten 32,5 %, Episch 15 %, Legendär 4,5 %, Galaktisch 0,01 %.", "Jede Stufe erhöht die Chance auf seltenere Shopangebote. 10 % Goldchance. Shop: Selten 35 %, Episch 18 %, Legendär 6 %, Galaktisch 0,01 %.", "Jede Stufe erhöht die Chance auf seltenere Shopangebote. 20 % Goldchance. Shop: Selten 38 %, Episch 23 %, Legendär 8 %, Galaktisch 0,01 %.")
