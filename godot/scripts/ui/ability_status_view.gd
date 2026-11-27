@@ -136,6 +136,11 @@ func present(value: Dictionary) -> void:
 		elif bool(slot.get("active", false)): status = "S%d · Aktiv %.1f s" % [level, float(slot.get("remaining", 0.0))]
 		elif float(slot.get("cooldown", 0.0)) > 0.0: status = "S%d · Lädt %.1f s" % [level, float(slot.cooldown)]
 		elif String(slot.get("id", "")) == "time_slow" and level > 0: status = "St.%d · Bereit" % level
+		if String(slot.get("id", "")) == "predator" and level > 0:
+			var charges: int = int(slot.get("charges", 0))
+			status = "Raubtier: %d/1" % charges
+			if bool(slot.get("active", false)): status += " · %.1f s" % float(slot.get("remaining", 0.0))
+			elif charges == 0: status += " · Upgrade nötig"
 		_slot_status[index].text = status
 		if animate_feedback and level > 0 and index < previous_slots.size():
 			var prior: Dictionary = previous_slots[index]

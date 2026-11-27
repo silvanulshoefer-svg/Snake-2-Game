@@ -2871,3 +2871,12 @@ Die folgenden früheren Einträge bleiben zur Nachvollziehbarkeit erhalten. Ein 
 - **Abschlusskriterien und Nachweise** – Pickups, Sprint, Gegner, Bossgrafiken, Fähigkeiten, Shop und Freischaltungen auf Darstellung und begrenzte Laufzeiten prüfen. Prüfergebnisse und Vergleichsmessungen unter VFX-POLISH-01 im Journal. Vier bereits im Vergleichsstand reproduzierte Assertions zur Bedienung und HUD-Beschriftung sind offen.
 - **Offen** – Angenehme Intensität, Lesbarkeit der Warnungen und Spielfluss im persönlichen Spieltest beurteilen. Für eine belastbare Performance-Abnahme insbesondere kurze und lange Schlangen unter reproduzierbaren Hardwarebedingungen vergleichen.
 - **GitHub Issue** – Keines bekannt.
+
+### BALANCE-EXTREME-01 – Gameplay-Balancing, Apfelantrieb und Extrem
+
+- **Beschreibung:** Verfolger, Apfelantrieb, Wurmloch, Extrem-Events, Mauszeiger, galaktische Seltenheit und Raubtier gemäss Auftrag anpassen.
+- **Priorität:** Hoch
+- **Zuständig:** Nicht zugeordnet. Ausführung durch Codex.
+- **Status:** Abgeschlossen
+- **Abschlusskriterien:** Die neuen Werte und Regeln greifen in Spiel und Shop. Gezielte Balancing-Prüfungen bestanden unter Godot headless und mit Windows-Anzeige. Linux-Abnahme und vollständige Bosskämpfe bleiben offen.
+- **GitHub Issue:** Keines bekannt.

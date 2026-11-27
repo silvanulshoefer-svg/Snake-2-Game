@@ -79,7 +79,7 @@ func register_definition(definition: Resource) -> bool:
 	# Callers cannot edit prices/requirements after registration through aliases.
 	var registered: Definition = definition.duplicate(true) as Definition
 	var icon_path := Comic.ROOT + "icons/powerups/" + String(definition.id) + ".png"
-	if FileAccess.file_exists(icon_path):
+	if ResourceLoader.exists(icon_path):
 		registered.icon = Comic.powerup_icon(String(definition.id))
 	_definitions[String(definition.id)] = registered
 	return true
@@ -96,7 +96,7 @@ func registered_ids() -> PackedStringArray:
 func register_run_power_ups() -> void:
 	for path in ["res://resources/powerups/shield.tres", "res://resources/powerups/wall_portal.tres",
 		"res://resources/powerups/luck.tres", "res://resources/powerups/apple_magnet.tres",
-		"res://resources/powerups/burrow.tres", "res://resources/powerups/frost_wave.tres",
+		"res://resources/powerups/apple_drive.tres", "res://resources/powerups/burrow.tres", "res://resources/powerups/frost_wave.tres",
 		"res://resources/powerups/time_slow.tres", "res://resources/powerups/shock_wave.tres",
 		"res://resources/powerups/rewind.tres", "res://resources/powerups/phoenix.tres",
 		"res://resources/powerups/predator.tres", "res://resources/powerups/doppelganger.tres",
@@ -136,12 +136,12 @@ func _generate_offers() -> void:
 			continue
 		var definition = _definitions[selected]
 		var upgrade_level := mini(ability_level(selected) + 1, _level_limit(definition, character))
-		var base_price: int = definition.price_for_level(upgrade_level)
 		var upcoming_round := _completed_round + 1
+		var base_price := _base_price(definition, upgrade_level, upcoming_round)
 		var discount: int = DISCOUNTS[ability_level("discount_hunter")]
 		var free := event_voucher and not _sandbox_shop and slot == 0
 		_offers.append({"slot": slot, "id": selected, "purchased": false, "discount": discount,
-			"base_price": base_price, "price": 0 if free else _character_price(definition, base_price, upcoming_round, character, discount),
+			"base_price": base_price, "price": 0 if free else _offer_price(definition, upgrade_level, base_price, upcoming_round, character, discount),
 			"upgrade_level": upgrade_level, "upcoming_round": upcoming_round,
 			"description": definition.description_for_level(upgrade_level)})
 		if free: _offers[-1]["event_free"] = true
@@ -172,21 +172,27 @@ func event_candidates(owned_only: bool = false) -> Array[String]:
 	return candidates
 
 
-func grant_event_upgrade(random: RandomNumberGenerator, owned_only: bool) -> String:
+func grant_event_upgrade(random: RandomNumberGenerator, owned_only: bool, round_number: int = 0) -> String:
 	if _busy or _active or _checking_requirement: return ""
 	var candidates := event_candidates(owned_only)
 	if candidates.is_empty(): return ""
-	var id := candidates[random.randi_range(0, candidates.size() - 1)] if owned_only else _weighted_candidate(candidates, random)
-	_apply_upgrade(id)
+	var id := _weighted_candidate(candidates, random)
+	if id.is_empty(): return ""
+	_apply_upgrade(id, round_number if round_number > 0 else _completed_round + 1)
 	return "%s · Stufe %d" % [_definitions[id].display_name, ability_level(id)]
 
 
-func _apply_upgrade(id: String) -> void:
+func _apply_upgrade(id: String, round_number: int) -> void:
 	var definition = _definitions[id]
 	var state: Dictionary = _owned.get(id, {"level": 0, "charges": -1, "active": false})
 	state.level = mini(int(state.level) + 1, _level_limit(definition, character))
 	state.charges = _character_charges(definition, int(state.level), int(state.charges), character)
-	if definition.charge_scope == "run":
+	if id == PREDATOR:
+		var base := _base_price(definition, int(state.level), round_number)
+		state.predator_price = _offer_price(definition, int(state.level), base, round_number, character)
+		state.charges = 1
+		state.spent = 0
+	elif definition.charge_scope == "run":
 		state.charges = maxi(0, int(state.charges) - int(state.get("spent", 0)))
 	if id == SHIELD: state.recharge_remaining = 0.0
 	_owned[id] = state
@@ -285,7 +291,7 @@ func purchase(session_id: int, slot: int) -> Dictionary:
 	if not _spend_shop(int(_offers[slot].price)):
 		_busy = false
 		return _purchase_result(false, "insufficient_balance")
-	_apply_upgrade(id)
+	_apply_upgrade(id, int(_offers[slot].upcoming_round))
 	if _offers[slot].get("event_free", false): event_voucher = false
 	_offers[slot].purchased = true
 	if id == "discount_hunter":
@@ -293,7 +299,7 @@ func purchase(session_id: int, slot: int) -> Dictionary:
 			if not quote.has("id") or quote.purchased: continue
 			quote.discount = DISCOUNTS[int(_owned[id].level)]
 			if not quote.get("event_free", false):
-				quote.price = _character_price(_definitions[quote.id], quote.base_price, quote.upcoming_round, character, quote.discount)
+				quote.price = _offer_price(_definitions[quote.id], quote.upgrade_level, quote.base_price, quote.upcoming_round, character, quote.discount)
 	var all_bought: bool = true
 	for offer in _offers:
 		if offer.has("id") and not bool(offer.get("purchased", false)): all_bought = false
@@ -371,6 +377,12 @@ func restore_checkpoint(data: Dictionary, wallet, character_id: String = Charact
 		var maximum: int = _sandbox_max_charges(definition,int(state.level))
 		if id == PORTAL and maximum >= 0: maximum += int(modifiers.get("portal_extra", 0))
 		if state.charges > maximum or state.charges < (-1 if maximum == -1 else 0): return false
+		if id == PREDATOR:
+			var fallback := _character_price(definition, definition.price_for_level(int(state.level)), int(data.completed_round) + 1, modifiers)
+			var last_price: Variant = source.get("predator_price", fallback)
+			if not Checkpoint.integer(last_price, 1, 9007199254740991): return false
+			state.predator_price = int(last_price)
+			if not source.has("predator_price"): state.spent = 1 - int(state.charges)
 		if definition.charge_scope == "run" and (state.spent > maximum or state.charges != maximum-state.spent): return false
 		# A shop is a round boundary: active effects cannot be resumed mid-cast.
 		if state.effect_remaining != 0: return false
@@ -392,13 +404,16 @@ func restore_checkpoint(data: Dictionary, wallet, character_id: String = Charact
 		var expected_level: int = int(owned.get(id,{}).get("level",0)) + (0 if offer.purchased else 1)
 		if target != expected_level: return false
 		var base: int = definition.price_for_level(target)
+		if id == PREDATOR and target > 3:
+			var last_price: int = owned[id].predator_price
+			base = last_price if offer.purchased else last_price + 30 + int(data.completed_round)
 		var discount: Variant = offer.get("discount", 0)
 		var owned_discount: int = DISCOUNTS[int(owned.get("discount_hunter", {}).get("level", 0))]
 		if not Checkpoint.integer(discount, 0, owned_discount) or int(discount) not in DISCOUNTS: return false
 		if not offer.purchased and int(discount) != owned_discount: return false
 		var free: Variant = offer.get("event_free", false)
 		if not free is bool or (free and (slot != 0 or (not offer.purchased and not data.get("event_voucher", false)))): return false
-		var quote: int = 0 if free else _character_price(definition, base, int(data.completed_round) + 1, modifiers, int(discount))
+		var quote: int = 0 if free else _offer_price(definition, target, base, int(data.completed_round) + 1, modifiers, int(discount))
 		if not Checkpoint.integer(offer.get("base_price"), base, base) or not Checkpoint.integer(offer.get("price"), quote, quote): return false
 		if not Checkpoint.integer(offer.get("upcoming_round"),int(data.completed_round)+1,int(data.completed_round)+1): return false
 		var restored: Dictionary = offer.duplicate(true)
@@ -458,7 +473,7 @@ func owned_snapshot() -> Array[Dictionary]:
 	for id in ids:
 		var item := _definition_snapshot(String(id))
 		var descriptions := PackedStringArray()
-		for level in range(1, int(item.max_level) + 1):
+		for level in range(1, mini(int(item.max_level), int(_definitions[id].max_level) + 1) + 1):
 			descriptions.append(_definitions[id].description_for_level(level))
 		item["level_details"] = descriptions
 		result.append(item)
@@ -555,10 +570,12 @@ func sandbox_catalog(round_number: int) -> Array[Dictionary]:
 			var state: Dictionary = _owned.get(id, {})
 			var current: int = int(data.level)
 			var next: int = mini(current + 1, _level_limit(definition, character))
-			var base_price: int = definition.price_for_level(next)
+			var base_price := _base_price(definition, next, round_number)
+			var price := _offer_price(definition, next, base_price, round_number, character)
+			if id == PREDATOR: data.max_level = maxi(4, current)
 			data.merge({"current_description": definition.description_for_level(current) if current > 0 else "Nicht gekauft.",
 				"next_description": definition.description_for_level(next), "next_level": next,
-				"next_price": Prices.for_round(base_price, round_number), "price": Prices.for_round(base_price, round_number),
+				"next_price": price if id == PREDATOR else Prices.for_round(base_price, round_number), "price": price if id == PREDATOR else Prices.for_round(base_price, round_number),
 				"base_price": base_price, "icon_glyph": definition.icon_glyph, "key": definition.activation_key,
 				"activation_key": definition.activation_key, "max_charges": _sandbox_max_charges(definition, maxi(1, current)),
 				"active_remaining": float(state.get("effect_remaining", 0.0)),
@@ -583,7 +600,11 @@ func sandbox_set_level(id: String, level: int) -> bool:
 		var state: Dictionary = _owned.get(id, {"level": 0, "charges": -1, "active": false})
 		state.level = level
 		state.charges = definition.charges_after_purchase(level, int(state.get("charges", -1)))
-		if definition.charge_scope == "run":
+		if id == PREDATOR:
+			state.charges = 1
+			state.spent = 0
+			state.predator_price = _character_price(definition, definition.price_for_level(level), maxi(1, _started_round), character)
+		elif definition.charge_scope == "run":
 			state.charges = maxi(0, int(state.charges) - int(state.get("spent", 0)))
 		state.active = _started_round > 0 and _started_round != _ended_round
 		state.effect_remaining = 0.0
@@ -901,12 +922,27 @@ func _cooldown_duration(id: String) -> float:
 	return float(definition.cooldown_seconds) * (float(character.get("cooldown", 1.0)) if Characters.active_ability(id, definition) else 1.0)
 
 
+func _base_price(definition, level: int, round_number: int) -> int:
+	if String(definition.id) == PREDATOR and level > 3:
+		var fallback := _character_price(definition, definition.price_for_level(3), round_number, character)
+		return int(_owned.get(PREDATOR, {}).get("predator_price", fallback)) + 30 + maxi(1, round_number - 1)
+	return definition.price_for_level(level)
+
+
+static func _offer_price(definition, level: int, base: int, round_number: int, modifiers: Dictionary, discount: int = 0) -> int:
+	if String(definition.id) == PREDATOR and level > 3:
+		@warning_ignore("integer_division")
+		return maxi(1, (base * (100 - discount) + 99) / 100)
+	return _character_price(definition, base, round_number, modifiers, discount)
+
+
 static func _character_price(definition, base: int, round_number: int, modifiers: Dictionary, discount: int = 0) -> int:
 	var markup: int = int(modifiers.get("active_price_percent", 100)) if Characters.active_ability(String(definition.id), definition) else 100
 	return Prices.for_round(base, round_number, markup, discount)
 
 
 static func _level_limit(definition, modifiers: Dictionary) -> int:
+	if String(definition.id) == PREDATOR: return 2147483647
 	return int(modifiers.get("sprint_max", 3)) if String(definition.id) == "sprint" else int(definition.max_level)
 
 

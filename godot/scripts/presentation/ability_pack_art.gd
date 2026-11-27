@@ -11,9 +11,10 @@ static func draw(canvas: CanvasItem, state, head: Vector2, seconds: float) -> vo
 		canvas.draw_arc(head, 23.0 + pulse * 3.0, 0.0, TAU, 24,
 			Color(0.55, 1.0, 0.72, 0.55 + 0.35 * pulse), 2.2, true)
 	for index in state.gates.size():
-		var diameter := 54.0 + 5.0 * sin(seconds * 5.0 + index * PI)
-		_sprite(canvas, "wormhole_portal_a" if index == 0 else "wormhole_portal_b",
-			Layout.cell_center(state.gates[index]), Vector2.ONE * diameter, seconds * (1.0 if index == 0 else -1.0), 1.0 if state.gate_available() else 0.35)
+		var asset := "wormhole_portal_a" if index == 0 else "wormhole_portal_b"
+		var alpha := 1.0 if state.gate_available() else 0.35
+		for cell: Vector2i in state.gate_cells(state.gates[index]):
+			_sprite(canvas, asset, Layout.cell_center(cell), Vector2.ONE * Layout.CELL_SIZE, seconds * (1.0 if index == 0 else -1.0), alpha)
 	for bomb in state.bombs:
 		var diameter := 34.0 + 5.0 * sin((0.9 - bomb.left) * 22.0)
 		_sprite(canvas, "bomb_tail_bomb", Layout.cell_center(bomb.cell), Vector2.ONE * diameter)

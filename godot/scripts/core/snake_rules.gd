@@ -22,6 +22,8 @@ var _extra_generation: int = 0
 var enemy_lure: Vector2i = Vector2i(-1, -1)
 var golden_chance: float = 0.0
 var apple_growth: int = 1
+var apple_drive_enabled := false
+var apple_drive_count := 0
 var apple_promotion: Callable
 var projectile_intercept: Callable
 var food_filter: Callable
@@ -133,7 +135,7 @@ func step(allow_turn: bool = true, abilities: Dictionary = {}) -> Dictionary:
 		next = Vector2i(posmod(next.x, board.columns), posmod(next.y, board.rows))
 	# Galactic self-contact wins before debug immortality, shield or revival.
 	if bool(abilities.get("lethal_self", false)):
-		var would_grow: bool = _pending_growth > 0 or ((next == food and not food_in_flight or extra_at(next) >= 0) and not bool(abilities.get("underground", false)))
+		var would_grow: bool = _pending_growth > 0 or (_next_apple_grows() and (next == food and not food_in_flight or extra_at(next) >= 0) and not bool(abilities.get("underground", false)))
 		if _body_contains(next,would_grow):
 			phase = Phase.GAME_OVER
 			clear_turns()
@@ -168,7 +170,8 @@ func step(allow_turn: bool = true, abilities: Dictionary = {}) -> Dictionary:
 			result["to"] = next
 	var extra_index: int = extra_at(next) if not underground else -1
 	var eating: bool = (next == food and not food_in_flight or extra_index >= 0) and not underground
-	var growing: bool = eating or _pending_growth > 0
+	var grows_from_apple := eating and _next_apple_grows()
+	var growing: bool = grows_from_apple or _pending_growth > 0
 	var self_collision: bool = _body_contains(next,growing)
 	var protected_self: bool = (bool(abilities.get("self_protection", false)) and not underground) or bool(abilities.get("revival_protection", false))
 	var shedding: Callable = abilities.get("try_shedding", Callable())
@@ -196,29 +199,29 @@ func step(allow_turn: bool = true, abilities: Dictionary = {}) -> Dictionary:
 		clear_turns()
 		return result
 	snake.cells.push_front(next)
-	if growing:
-		if eating:
-			var apple: Dictionary = extra_food[extra_index] if extra_index >= 0 else {"golden": food_golden}
-			result["apple_value"] = _collected_value(apple, next)
-			result["apple_duplicate"] = last_apple_duplicate
-			score += 1
-			if apple_growth > 1: _queue_apple_growth(board.columns * board.rows, apple_growth - 1)
-			if extra_index >= 0: extra_food.remove_at(extra_index)
-			else: _spawn_food()
-		else:
-			_pending_growth -= 1
-			result["deferred_growth"] = true
-		if snake.cells.size() == board.columns * board.rows:
-			phase = Phase.WON
-			clear_turns()
-	else:
+	if not growing:
 		snake.cells.pop_back()
+	elif not grows_from_apple:
+		_pending_growth -= 1
+		result["deferred_growth"] = true
+	if eating:
+		var apple: Dictionary = extra_food[extra_index] if extra_index >= 0 else {"golden": food_golden}
+		var allows_growth := _record_player_apple()
+		result["apple_value"] = _collected_value(apple, next)
+		result["apple_duplicate"] = last_apple_duplicate
+		score += 1
+		if allows_growth and apple_growth > 1: _queue_apple_growth(board.columns * board.rows, apple_growth - 1)
+		if extra_index >= 0: extra_food.remove_at(extra_index)
+		else: _spawn_food()
+	if growing and snake.cells.size() == board.columns * board.rows:
+		phase = Phase.WON
+		clear_turns()
 	return result
 
 
 func _test_step_is_valid(next: Vector2i, underground: bool) -> bool:
 	if not board.contains(next): return false
-	var growing: bool = _pending_growth > 0 or (next == food and not food_in_flight and not underground)
+	var growing: bool = _pending_growth > 0 or (_next_apple_grows() and (next == food and not food_in_flight or extra_at(next) >= 0) and not underground)
 	return not _body_contains(next,growing)
 
 
@@ -302,7 +305,7 @@ func collect_claimed_food(maximum_length: int = 0) -> int:
 	score += 1
 	# Growth retains the tail on the next legal grid step. Appending a duplicate
 	# tail at a sub-cell arrival would create an invalid collision footprint.
-	_queue_apple_growth(maximum_length)
+	if _record_player_apple(): _queue_apple_growth(maximum_length)
 	_spawn_food()
 	return value
 
@@ -359,9 +362,19 @@ func collect_extra(id: int, growth: bool = true, maximum_length: int = 0) -> int
 		var value: int = _collected_value(extra_food[index], snake.head)
 		extra_food.remove_at(index)
 		score += 1
-		if growth: _queue_apple_growth(maximum_length)
+		if growth and _record_player_apple(): _queue_apple_growth(maximum_length)
 		return value
 	return 0
+
+
+func _next_apple_grows() -> bool:
+	return not apple_drive_enabled or apple_drive_count % 2 == 1
+
+
+func _record_player_apple() -> bool:
+	var grows := _next_apple_grows()
+	if apple_drive_enabled: apple_drive_count += 1
+	return grows
 
 
 func _collected_value(apple: Dictionary, at: Vector2i) -> int:
