@@ -7,7 +7,7 @@
 script = ExtResource("1")
 id = &"apple_drive"
 display_name = "Apfelantrieb"
-description = "Du wächst nur noch bei jedem zweiten eingesammelten Apfel. Jeder selbst gesammelte Apfel verkürzt deine Schrittzeit im aktuellen Run um 2 ms, bis mindestens 50 ms vor Tempoeffekten."
+description = "Du wächst nur noch bei jedem zweiten eingesammelten Apfel. Jeder selbst gesammelte Apfel verkürzt deine Schrittzeit in der laufenden Runde um 2 ms, bis mindestens 50 ms vor Tempoeffekten."
 rarity = "epic"
 price = 12
 max_level = 1

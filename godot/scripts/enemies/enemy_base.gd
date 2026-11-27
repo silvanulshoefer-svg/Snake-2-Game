@@ -29,26 +29,28 @@ var ability_status: RefCounted = null
 var ability_defeated: bool = false
 var projectile_time: float = 0.0
 var warning_bonus := 0.0
-var extreme: bool = false
+var extreme: bool = false # Enlarged geometry, shared by Schwer and Extrem.
+var fast_profile: bool = false
 var _normal_body_size: Vector2i = Vector2i.ZERO
 
 
 func configure_difficulty(id: String) -> void:
 	if _normal_body_size == Vector2i.ZERO: _normal_body_size = body_size
-	extreme = id == "extreme"
+	fast_profile = id == "extreme"
+	extreme = Difficulty.enlarged(id)
 	body_size = Difficulty.normal_size(_normal_body_size) if extreme else _normal_body_size
 
 
 func movement_seconds(seconds: float) -> float:
-	return Difficulty.movement(seconds, extreme)
+	return Difficulty.movement(seconds, fast_profile)
 
 
 func attack_seconds(seconds: float) -> float:
-	return Difficulty.attack(seconds, extreme)
+	return Difficulty.attack(seconds, fast_profile)
 
 
 func projectile_seconds(seconds: float) -> float:
-	return Difficulty.projectile(seconds, extreme)
+	return Difficulty.projectile(seconds, fast_profile)
 
 func unit_size() -> Vector2i:
 	return Vector2i(2, 1) if extreme else Vector2i.ONE

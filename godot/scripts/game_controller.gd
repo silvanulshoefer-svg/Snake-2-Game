@@ -97,6 +97,10 @@ var skin_page: String = "gallery"
 var keybind_message: String = ""
 var screen: String = "main"
 var difficulty: String = "normal"
+var _new_run_select_difficulty := false
+var _pending_run_difficulty := "normal"
+var _hud_owned_levels: Dictionary = {}
+var _hud_owned_items: Dictionary = {}
 var _ghost_steps_in_frame: int = 2
 var _magnet_seconds_in_frame: float = 0.10
 var _sandbox_previous_difficulty: String = ""
@@ -291,13 +295,14 @@ func _sandbox_immortal() -> bool:
 	return mode == "sandbox" and sandbox.active and sandbox.immortal
 
 func step_seconds() -> float:
-	return _step_seconds_for_apples(rules.apple_drive_count)
+	return _step_seconds_for_apples(rules.apple_drive_round_count)
 
 
 func _step_seconds_for_apples(count: int, player_bonus: bool = true) -> float:
 	# Extrem deliberately aliases the existing hard interval instead of defining
 	# a second value that could accidentally drift from the requested speed.
 	var interval: float = STEP_SECONDS.get("hard" if difficulty == "extreme" else difficulty, 0.12)
+	if _uses_round_gameplay() and difficulty == "hard": interval = STEP_SECONDS.normal
 	if mode == "roguelike":
 		if player_bonus or run_character_id != "lightning":
 			interval /= float(power_up_manager.character.get("speed", 1.0))
@@ -467,6 +472,7 @@ func context(include_details: bool = true) -> Dictionary:
 		data["audio"] = audio_manager.settings_snapshot()
 		data["audio"]["error"] = audio_manager.last_error
 	data.merge(round_manager.snapshot())
+	data["pending_run_difficulty"] = _pending_run_difficulty
 	if screen == "event_selection":
 		data["event_offers"] = risk_events.offers
 		data["event_round"] = risk_events.planned_round
@@ -528,7 +534,7 @@ func context(include_details: bool = true) -> Dictionary:
 	if _uses_round_gameplay():
 		if include_details: data["shop"] = power_up_manager.shop_snapshot()
 		data["shop_entry_locked"] = _shop_entry_locked()
-		data["abilities"] = _ability_snapshot(not include_details)
+		data["abilities"] = _ability_snapshot(true)
 	if _is_boss_round():
 		data.merge(_boss_hud_context())
 	if is_instance_valid(display_manager):
@@ -641,6 +647,7 @@ func _start_roguelike_run() -> void:
 	_start_roguelike_round()
 
 func _start_roguelike_round() -> void:
+	rules.apple_drive_round_count = 0
 	_combo_left = 0.0
 	ability_pack.clear_transients()
 	_sync_ability_pack()
@@ -665,7 +672,7 @@ func _start_roguelike_round() -> void:
 	extended.configure(power_up_manager)
 	burrow.reset(power_up_manager.burrow_level(), rules.snake.cells.size())
 	_sync_burrow_rules()
-	enemy_director.player_step_seconds = _step_seconds_for_apples(rules.apple_drive_count, false)
+	enemy_director.player_step_seconds = _step_seconds_for_apples(rules.apple_drive_round_count, false)
 	enemy_director.set_difficulty(difficulty)
 	enemy_director.start_round(round_manager.round_number, rules)
 	power_up_manager.on_round_started(round_manager.round_number)
@@ -744,6 +751,7 @@ func _reset_power_up_run() -> void:
 	rules.apple_drive_enabled = false
 	rules.compact_level = 0
 	rules.apple_drive_count = 0
+	rules.apple_drive_round_count = 0
 	rules.own_apple_sequence = 0
 	_shrink_apple_count = 0
 	_extension_apples = 0
@@ -926,7 +934,7 @@ func activate(action: String) -> void:
 	if action in ["confirm_new_run", "cancel_new_run"]:
 		if not _new_run_confirmation_pending: return
 		_new_run_confirmation_pending = false
-		if action == "confirm_new_run": _start_roguelike_run()
+		if action == "confirm_new_run": _choose_or_start_new_run()
 		return
 	if action.begins_with("profile:"):
 		_switch_profile(action.trim_prefix("profile:"))
@@ -950,11 +958,20 @@ func activate(action: String) -> void:
 				_begin_boss_fight()
 			elif action == "pause":
 				_on_pause()
+		"run_difficulty":
+			if action == "back":
+				_open_screen("main")
+			elif action == "start_selected_run":
+				difficulty = _pending_run_difficulty
+				_start_roguelike_run()
+			elif action in ["run:normal", "run:hard", "run:extreme"]:
+				_pending_run_difficulty = action.trim_prefix("run:")
+				_open_screen("run_difficulty")
 		"main":
 			match action:
 				"play":
 					if selected_mode == "roguelike":
-						_request_new_run()
+						_request_new_run(true)
 					else:
 						_start_round()
 				"continue_run": _continue_saved_run()
@@ -1289,12 +1306,12 @@ func _on_back() -> void:
 		_open_screen("settings")
 	elif screen == "profiles" and not _profile_reset_pending:
 		_main_menu()
-	elif screen in ["modes", "settings", "highscores", "achievements", "characters", "game_over", "round_complete", "shop", "event_selection", "victory"]:
+	elif screen in ["modes", "settings", "highscores", "achievements", "characters", "game_over", "round_complete", "shop", "event_selection", "victory", "run_difficulty"]:
 		_main_menu()
 
 func _sync_mouse_mode() -> void:
 	if DisplayServer.get_name() != "headless":
-		Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN if screen == "playing" else Input.MOUSE_MODE_VISIBLE)
+		Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN if screen == "playing" and not _uses_round_gameplay() else Input.MOUSE_MODE_VISIBLE)
 
 
 func _on_focus_exited() -> void:
@@ -1423,7 +1440,7 @@ func _advance_roguelike(seconds: float) -> void:
 				elapsed += slice * movement_step_seconds() / movement_interval_before
 			if was_rewinding: moved = true
 			_advance_enemy_status(slice)
-			enemy_director.player_step_seconds = _step_seconds_for_apples(rules.apple_drive_count, false)
+			enemy_director.player_step_seconds = _step_seconds_for_apples(rules.apple_drive_round_count, false)
 			var previous_food: Vector2i = rules.food
 			enemy_director.set_predator(power_up_manager.ability_active(PowerUpManager.PREDATOR))
 			var protected: bool = _unstoppable() or _sandbox_immortal() or ability_pack.shedding_grace > 0.0 or power_up_manager.can_absorb("enemy") or movement_history.rewinding or was_rewinding or power_up_manager.phoenix_protected()
@@ -1860,6 +1877,19 @@ func _ability_snapshot(hud_only: bool = false) -> Dictionary:
 			var definition = power_up_manager._definitions[id]
 			result.extended.products.append({"id": id, "icon": definition.icon, "name": definition.display_name,
 				"level": ability_pack.levels[id], "rarity": definition.rarity, "status": status.get(id, "")})
+	if hud_only:
+		var levels := {}
+		for id in power_up_manager._owned:
+			levels[id] = power_up_manager._owned[id].level
+		if levels != _hud_owned_levels:
+			_hud_owned_levels = levels
+			_hud_owned_items = {}
+			for item in power_up_manager.owned_snapshot():
+				item.description = power_up_manager._definitions[item.id].description_for_level(int(item.level))
+				_hud_owned_items[item.id] = item
+		result.hud_owned = _hud_owned_items
+		result.wormhole_cooldown = ability_pack.gate_cooldown
+		result.event_phoenix_rounds = maxi(0, risk_events.phoenix_until - round_manager.round_number + 1)
 	result.merge(burrow.hud_snapshot(), true)
 	return result
 
@@ -2437,7 +2467,7 @@ func _sandbox_spawn_apple(golden: bool) -> void:
 
 
 func _extreme_saved_apples() -> int:
-	if difficulty != "extreme" or not _uses_round_gameplay(): return 0
+	if difficulty not in ["hard", "extreme"] or not _uses_round_gameplay(): return 0
 	return maxi(0, sandbox.saved_apple_test_balance if sandbox.active else round_manager.wallet.balance)
 
 
@@ -2573,13 +2603,22 @@ func _set_audio_option(action: String) -> void:
 	menus.update_audio_context(context())
 
 
-func _request_new_run() -> void:
+func _request_new_run(select_difficulty: bool = false) -> void:
+	_new_run_select_difficulty = select_difficulty
 	_refresh_checkpoint()
 	var unreadable_file: bool = not _checkpoint_error.is_empty() and run_checkpoint != null and (FileAccess.file_exists(run_checkpoint.path) or FileAccess.file_exists(run_checkpoint.path + ".bak"))
 	if not _checkpoint_preview.is_empty() or unreadable_file:
 		_new_run_confirmation_pending = true
 		menus.confirm_new_run()
-	else: _start_roguelike_run()
+	else: _choose_or_start_new_run()
+
+
+func _choose_or_start_new_run() -> void:
+	if _new_run_select_difficulty:
+		_pending_run_difficulty = difficulty if difficulty in ["normal", "hard", "extreme"] else "normal"
+		_open_screen("run_difficulty")
+	else:
+		_start_roguelike_run()
 
 
 func _valid_checkpoint(data: Dictionary) -> bool:

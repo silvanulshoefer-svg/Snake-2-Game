@@ -8,6 +8,14 @@ const PROJECTILES: float = 1.20
 const BOSS_MOVEMENT: float = 1.20
 const ATTACKS: float = 1.15
 
+static func enlarged(id: String) -> bool:
+	return id in ["hard", "extreme"]
+
+
+static func chaser_step(base: float, fast: bool) -> float:
+	return base / (1.50 if fast else 1.33)
+
+
 static func movement(seconds: float, extreme: bool, boss: bool = false) -> float:
 	var speed: float = BOSS_SPEED if boss else NORMAL_SPEED
 	if extreme: speed *= BOSS_MOVEMENT if boss else NORMAL_MOVEMENT

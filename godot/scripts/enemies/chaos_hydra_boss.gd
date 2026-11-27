@@ -11,22 +11,24 @@ const ROLES: Array[String] = ["destruction", "projectile", "summon"]
 const EPSILON: float = Balance.TIME_EPSILON_SECONDS
 
 var warning_bonus := 0.0
-var extreme: bool = false
+var extreme: bool = false # Enlarged geometry, shared by Schwer and Extrem.
+var fast_profile: bool = false
 var core_size: Vector2i = Vector2i(Balance.CORE_SIZE, Balance.CORE_SIZE)
 
 func configure_difficulty(id: String) -> void:
-	extreme = id == "extreme"
+	fast_profile = id == "extreme"
+	extreme = Difficulty.enlarged(id)
 	core_size = Balance.EXTREME_CORE_SIZE if extreme else Vector2i(Balance.CORE_SIZE, Balance.CORE_SIZE)
 	body_size = core_size
 
 func movement_seconds(seconds: float) -> float:
-	return Difficulty.movement(seconds, extreme, true)
+	return Difficulty.movement(seconds, fast_profile, true)
 
 func attack_seconds(seconds: float) -> float:
-	return Difficulty.attack(seconds, extreme)
+	return Difficulty.attack(seconds, fast_profile)
 
 func projectile_seconds(seconds: float) -> float:
-	return Difficulty.projectile(seconds, extreme)
+	return Difficulty.projectile(seconds, fast_profile)
 
 var enemy_id: String = "chaos_hydra"
 var phase: String = "waiting"
@@ -598,7 +600,7 @@ func _plan_summon(rules) -> bool:
 	attack["spawn_cells"] = creatures.duplicate()
 	attack["blocks"] = blocks.duplicate()
 	attack["block_left"] = Balance.BLOCK_ACTIVE_SECONDS
-	attack["summon_seconds"] = Difficulty.movement(Balance.SUMMON_STEP_SECONDS[boss_phase - 1], extreme)
+	attack["summon_seconds"] = Difficulty.movement(Balance.SUMMON_STEP_SECONDS[boss_phase - 1], fast_profile)
 	return true
 
 

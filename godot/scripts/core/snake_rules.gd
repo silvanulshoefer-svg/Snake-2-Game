@@ -24,6 +24,7 @@ var golden_chance: float = 0.0
 var apple_growth: int = 1
 var apple_drive_enabled := false
 var apple_drive_count := 0
+var apple_drive_round_count := 0
 var compact_level := 0
 var own_apple_sequence := 0
 var apple_promotion: Callable
@@ -379,7 +380,9 @@ func _next_apple_grows() -> bool:
 func _record_player_apple() -> bool:
 	var grows := _next_apple_grows()
 	own_apple_sequence += 1
-	if apple_drive_enabled: apple_drive_count += 1
+	if apple_drive_enabled:
+		apple_drive_count += 1
+		apple_drive_round_count += 1
 	return grows
 
 
