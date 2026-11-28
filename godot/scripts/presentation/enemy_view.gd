@@ -1305,12 +1305,21 @@ func _draw_effect(region: Dictionary, pulse: float) -> void:
 		draw_circle(center - Vector2(0, 4), 7.0, Color(tint, alpha), true, -1.0, true)
 		draw_circle(center - Vector2(2, 6), 2.0, Color(RIM, alpha))
 		return
-	if kind in ["projectile", "fake_apple"]:
+	if kind == "gravity_destination":
+		var charge := 1.0 - clampf(float(region.remaining) / float(region.duration), 0.0, 1.0)
+		Ink.stamp(self, center, 38.0 + 9.0 * charge, Ink.GATE, _animations.seconds, Color("a7dcff"))
+		draw_arc(center, 19.0, -PI / 2.0, -PI / 2.0 + TAU * charge, 48, Color("faeeff"), 3.0, true)
+		return
+	if kind == "fake_apple":
+		var texture := preload("res://scripts/ui/comic_ui_assets.gd").scaled_texture("collectibles/apple_red.png", roundi(Layout.CELL_SIZE))
+		if texture != null:
+			draw_texture_rect(texture, rect, false, Color(0.91, 1.0, 0.88))
+		var glint := 0.5 + 0.5 * sin(_animations.seconds * 3.0 + center.x)
+		draw_arc(center + Vector2(-3, -2), 9.0, PI + glint * 0.35, PI * 1.53 + glint * 0.35, 12, Color(0.65, 1.0, 0.51, 0.35 + glint * 0.4), 2.0, true)
+		return
+	if kind == "projectile":
 		var target: Vector2 = Rect2(region.get("visual_rect", rect)).get_center()
-		if kind == "projectile":
-			Ink.wake(self,target,Vector2(region.get("heading",Vector2i.RIGHT)),39.,_animations.seconds,Color("ffc8d9"))
-		else:
-			Ink.stamp(self,target,34.,Ink.GATE,_animations.seconds*.53,Color("e59bff",.72))
+		Ink.wake(self,target,Vector2(region.get("heading",Vector2i.RIGHT)),39.,_animations.seconds,Color("ffc8d9"))
 		LateArt.draw_effect(self, region, pulse, _appearance, _animations.seconds)
 		AnimationArt.draw_effect(self, region, _appearance, _animations.seconds)
 		return

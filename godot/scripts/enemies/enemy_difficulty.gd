@@ -13,8 +13,17 @@ static func enlarged(id: String) -> bool:
 	return id in ["hard", "extreme"]
 
 
-static func chaser_step(base: float, fast: bool) -> float:
-	return base / (1.50 if fast else 1.33)
+static func chaser_step(base: float, _fast: bool) -> float:
+	return base / 1.50
+
+
+static func actor_step(enemy_id: String, seconds: float, fast_profile: bool) -> float:
+	match enemy_id:
+		"thief":
+			if fast_profile: return movement(seconds, false) / 1.50
+		"spider": return movement(seconds, false) / (1.40 if fast_profile else 1.20)
+		"rammer": return movement(seconds, fast_profile) / (2.0 if fast_profile else 1.0)
+	return movement(seconds, fast_profile)
 
 
 static func movement(seconds: float, extreme: bool, boss: bool = false) -> float:
@@ -24,6 +33,10 @@ static func movement(seconds: float, extreme: bool, boss: bool = false) -> float
 
 static func projectile(seconds: float, extreme: bool) -> float:
 	return seconds / (PROJECTILE_SPEED * (PROJECTILES if extreme else 1.0))
+
+static func snowball_step(seconds: float, fast: bool) -> float:
+	return projectile(seconds, false) / (1.75 if fast else 1.25)
+
 
 static func attack(seconds: float, extreme: bool) -> float:
 	return seconds / ATTACKS if extreme else seconds

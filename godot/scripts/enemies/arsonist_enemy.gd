@@ -71,7 +71,7 @@ func _tick_fire(delta: float, rules) -> void:
 func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 	_attack_left = maxf(0.0, _attack_left - delta)
 	if _attack_left <= TIME_EPSILON_SECONDS:
-		for index in range(Balance.ARSONIST_PATCHES_PER_ATTACK):
+		for index in range(Balance.ARSONIST_PATCHES_PER_ATTACK * (2 if fast_profile else 1)):
 			_warn_fire_patch(rules)
 		_attack_left = attack_seconds(Balance.ARSONIST_ATTACK_INTERVAL_SECONDS)
 	if _countdown(delta):
@@ -82,11 +82,11 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 
 
 func _warn_fire_patch(rules) -> void:
-	if effects.size() >= Balance.ARSONIST_MAX_FIELDS:
+	if effects.size() >= Balance.ARSONIST_MAX_FIELDS * (2 if fast_profile else 1):
 		return
 	var occupied: Array[Vector2i] = reserved_cells()
 	for attempt in range(Balance.ARSONIST_PATTERN_ATTEMPTS):
-		var anchor := cell + Vector2i(_random.randi_range(-Balance.ARSONIST_PATTERN_RADIUS, Balance.ARSONIST_PATTERN_RADIUS),
+		var anchor: Vector2i = rules.snake.head + Vector2i(_random.randi_range(-Balance.ARSONIST_PATTERN_RADIUS, Balance.ARSONIST_PATTERN_RADIUS),
 			_random.randi_range(-Balance.ARSONIST_PATTERN_RADIUS, Balance.ARSONIST_PATTERN_RADIUS))
 		var proposed: Array[Vector2i] = []
 		if _random.randi_range(0, 1) == 0:
@@ -95,7 +95,7 @@ func _warn_fire_patch(rules) -> void:
 				proposed.append(anchor + direction * distance)
 		else:
 			proposed.assign([anchor, anchor + Vector2i.RIGHT, anchor + Vector2i.DOWN, anchor + Vector2i.ONE])
-		if effects.size() + proposed.size() > Balance.ARSONIST_MAX_FIELDS:
+		if effects.size() + proposed.size() > Balance.ARSONIST_MAX_FIELDS * (2 if fast_profile else 1):
 			continue
 		var available: bool = true
 		for spot: Vector2i in proposed:

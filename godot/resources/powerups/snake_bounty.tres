@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SnakePowerUpDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/comic/Snake_Comic_UI_v2/icons/powerups/snake_king.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"snake_bounty"
+display_name = "Schlangenprämie"
+description = "Deine Körperlänge wird am Ende jeder überlebten Runde mit zusätzlichem Apfelguthaben belohnt."
+rarity = "rare"
+price = 8
+max_level = 3
+permanent = true
+icon = ExtResource("2")
+level_prices = Array[int]([8, 12, 16])
+level_descriptions = PackedStringArray("Am Ende jeder überlebten Runde: +1 Guthabenapfel je 5 Körpersegmente. Der Kopf zählt nicht.", "Am Ende jeder überlebten Runde: +1 Guthabenapfel je 4 Körpersegmente. Der Kopf zählt nicht.", "Am Ende jeder überlebten Runde: +1 Guthabenapfel je 3 Körpersegmente. Der Kopf zählt nicht.")

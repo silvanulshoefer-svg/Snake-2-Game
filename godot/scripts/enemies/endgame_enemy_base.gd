@@ -10,6 +10,15 @@ func set_player_step_seconds(seconds: float) -> void:
 		_player_step_seconds = seconds
 
 
+func field_actor_reserves(at: Vector2i) -> bool:
+	# Arsonist and gravity core have only a body, planned body and field cells.
+	if cell != NO_CELL and Rect2i(cell, footprint_size_for_heading()).has_point(at): return true
+	if next_cell != NO_CELL and Rect2i(next_cell, footprint_size_for_heading(_heading_for_target(next_cell))).has_point(at): return true
+	for field in effects:
+		if field.cell == at: return true
+	return false
+
+
 func _spawn_is_safe(candidate: Vector2i, rules) -> bool:
 	return _spawn_area_is_available(candidate, rules) and _safe_new_hazard(body_cells_at(candidate), rules, false)
 

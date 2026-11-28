@@ -6,7 +6,7 @@ const EVENTS := {
 	"ice": ["Eissturm", "Richtungswechsel kommen 0,15 Sekunden später an.", "frost_wave", Color("a5eeff")],
 	"holes": ["Zerfallende Plattformen", "Verlassene Felder brechen auf, sobald dein Schwanz vorbei ist.", "burrow", Color("edbb87")],
 	"inverted": ["Verkehrte Welt", "Links wird rechts, oben wird unten! Überlebe eine Runde mit invertierter Steuerung.", "rewind", Color("ca8dff")],
-	"psyche": ["Psychedelisches Chaos", "Regenbogenwellen und Muster verändern das Spielfeldbild.", "cosmic_suction", Color("f1a4ff")],
+	"psyche": ["LSD", "Regenbogenwellen und Muster verändern das Spielfeldbild.", "cosmic_suction", Color("f1a4ff")],
 	"lava": ["Vulkanausbruch", "Eine Lavafront teilt das Feld nach 4 Sekunden in kurzen Runden, sonst nach 10. Auch dein Schwanz ist gefährdet.", "fire_tail", Color("ff9564")],
 }
 const REWARDS := ["+20 Äpfel", "Gratisangebot im Shop", "Vorhandene Fähigkeit +1 Stufe",

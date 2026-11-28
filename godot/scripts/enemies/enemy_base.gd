@@ -39,10 +39,12 @@ func configure_difficulty(id: String) -> void:
 	fast_profile = id == "extreme"
 	extreme = Difficulty.enlarged(id)
 	body_size = Difficulty.normal_size(_normal_body_size) if extreme else _normal_body_size
+	if extreme and enemy_id == "thief": body_size = Vector2i.ONE
+	if fast_profile and enemy_id == "mine": body_size += Vector2i(2, 2)
 
 
 func movement_seconds(seconds: float) -> float:
-	return Difficulty.movement(seconds, fast_profile)
+	return Difficulty.actor_step(enemy_id, seconds, fast_profile)
 
 
 func attack_seconds(seconds: float) -> float:
@@ -50,10 +52,11 @@ func attack_seconds(seconds: float) -> float:
 
 
 func projectile_seconds(seconds: float) -> float:
+	if enemy_id == "frost": return Difficulty.snowball_step(seconds, fast_profile)
 	return Difficulty.projectile(seconds, fast_profile)
 
 func unit_size() -> Vector2i:
-	return Vector2i(2, 1) if extreme else Vector2i.ONE
+	return Vector2i.ONE * (3 if fast_profile else 2)
 
 func unit_cells(unit: Dictionary, next: bool = false) -> Array[Vector2i]:
 	return Difficulty.cells(unit.get("next_cell" if next else "cell", NO_CELL), unit_size())

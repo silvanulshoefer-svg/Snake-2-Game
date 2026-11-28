@@ -439,22 +439,6 @@ static func draw_effect(v, region: Dictionary, pulse: float, a: Dictionary, seco
 				v._poly(points, shot)
 				v.draw_line(center - along * 8, center + along * 5, INK, 3.6, true)
 				v.draw_line(center - along * 8, center + along * 5, RIM, 1.4, true)
-	elif kind == "fake_apple":
-		# The fruit uses the real apple's lobes, stem and leaf proportions.
-		# Its compact violet halo and four fixed diamond sparks remain readable
-		# even at the end of its lifetime; it never receives a lethal red frame.
-		v.draw_circle(center, 11.0, Color(VIOLET, 0.15 + pulse * 0.06), true, -1, true)
-		v.draw_arc(center, 11.0, 0, TAU, 32, INK, 3.0, true)
-		v.draw_arc(center, 11.0, 0, TAU, 32, VIOLET, 1.4, true)
-		v.draw_circle(center + Vector2(0, 3), 7.4, Color("9d334f"), true, -1, true)
-		v.draw_circle(center + Vector2(-2.6, 1), 6.4, Color("ff7785"), true, -1, true)
-		v.draw_circle(center + Vector2(2.6, 1), 6.4, Color("f8687d"), true, -1, true)
-		v.draw_line(center + Vector2(-4, -2), center + Vector2(-4, 0), Color("ffcdc9"), 1.6, true)
-		v.draw_line(center + Vector2(0, -5), center + Vector2(1, -10), Color("c49369"), 1.7, true)
-		_poly(v, [center + Vector2(2, -9), center + Vector2(6, -11), center + Vector2(10, -9), center + Vector2(6, -7)], Color("7de5a2"), false)
-		for direction in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
-			var at: Vector2 = center + direction.rotated(sin(seconds * 2.0) * 0.08) * 11.0
-			v.draw_circle(at, 1.2, VIOLET, true, -1, true)
 
 
 static func _shadow_color(world: String) -> Color:

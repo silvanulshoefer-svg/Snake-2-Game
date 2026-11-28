@@ -13,6 +13,8 @@ var _case_name: String = ""
 
 func run() -> Dictionary:
 	for case_name in [
+		"test_folded_spawn_beside_vertical_snake",
+		"test_back_out_of_blocked_corner_during_laser_warning",
 		"test_upper_right_wall_remains_mobile_for_sixty_seconds",
 		"test_lower_left_self_body_deadlock_does_not_persist",
 		"test_upper_wall_corner_has_a_route_or_safe_recovery",
@@ -334,3 +336,41 @@ func test_finish_and_clear_discard_recovery_and_future_routes() -> void:
 	_expect(actor.snapshot() == state, "A completed recovery cannot later respawn a boss into an intermission.")
 	actor.clear()
 	_expect(actor.snapshot().body_cells.is_empty() and not bool(actor.snapshot().get("recovery_active", false)), "Full reset removes the old route and recovery flag.")
+
+
+func test_folded_spawn_beside_vertical_snake() -> void:
+	var rules = Rules.new(40, 20, 27)
+	rules.start_round()
+	rules.snake.cells.clear()
+	for y in range(20): rules.snake.cells.append(Vector2i(20, y))
+	rules.snake.direction = Vector2i.RIGHT
+	for tier in ["hard", "extreme"]:
+		var worm = Worm.new(27)
+		worm.configure_difficulty(tier)
+		worm.start(rules)
+		_expect(worm.phase == "intro", "A free room beside the snake supports a folded spawn.")
+		_expect(worm._spawn_path_is_safe(worm.head_path, rules), "All folded hulls are safe.")
+
+
+func test_back_out_of_blocked_corner_during_laser_warning() -> void:
+	var rules = Rules.new(40, 20, 28)
+	rules.start_round()
+	for tier in ["hard", "extreme"]:
+		var worm = Worm.new(28)
+		worm.configure_difficulty(tier)
+		worm.start(rules)
+		worm.begin_fight(rules)
+		var path: Array[Vector2i] = []
+		var length: int = 1 + (worm.segment_count - 1) * Balance.SEGMENT_PATH_SPACING
+		for x in range(length): path.append(Vector2i(36 - x, 0))
+		_expect(worm._accept_spawn(path, rules), "Corner fixture has valid continuous hulls.")
+		worm.phase = "active"
+		worm.set_round_elapsed_seconds(42)
+		worm.external_reserved.assign([Vector2i(39, 4)])
+		var laser_cells: Array[Vector2i] = [rules.snake.head]
+		worm._add_attack("boss_laser", laser_cells, worm.cell, Vector2i.LEFT, 0.05, 0.5)
+		worm._plan_step(rules)
+		_expect(worm.next_cell == Vector2i(35, 0), "Back up one cell with the tail leading.")
+		worm.advance_time(worm._move_seconds, rules)
+		_expect(worm.cell == Vector2i(35, 0) and worm.phase == "active", "Occupied laser did not hold movement.")
+		_expect(worm._path_geometry_is_valid(worm.head_path, rules), "All reversed hulls fit the board.")

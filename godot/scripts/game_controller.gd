@@ -80,6 +80,10 @@ var mode: String = "classic"
 var selected_mode: String = "classic"
 var _round_hud_signature: String = ""
 var skin_id: String = "classic"
+var _gravity_clock := 0.0
+var _gravity_turn := 0
+var _gravity_caster: SnakeGravityCoreEnemy
+var _run_background := ""
 var background_id: String = "classic"
 var snake_color: Color = Color("47ca91")
 var background_animations: bool = true
@@ -164,6 +168,7 @@ func _ready() -> void:
 	get_window().close_requested.connect(_request_quit)
 	ability_pack.rng.randomize()
 	board_view.ability_pack = ability_pack
+	ability_pack.enemy_blast_hit.connect(func(at: Vector2i): board_view.play_ability_effect("enemy_destroyed", at))
 	ability_pack.activated.connect(_on_pack_activated)
 	audio_manager = AudioManagerScript.new()
 	audio_manager.name = "AudioManager"
@@ -479,7 +484,7 @@ func context(include_details: bool = true) -> Dictionary:
 	if screen == "event_selection":
 		data["event_offers"] = risk_events.offers
 		data["event_round"] = risk_events.planned_round
-	if screen == "shop":
+	if screen in ["shop", "victory"]:
 		data["event_reward_notice"] = risk_events.reward_notice
 	if _uses_round_gameplay():
 		data["event_hud"] = _event_hud()
@@ -651,6 +656,9 @@ func _start_roguelike_run() -> void:
 	_start_roguelike_round()
 
 func _start_roguelike_round() -> void:
+	_gravity_clock = 0.0
+	_gravity_caster = null
+	_gravity_turn = 0
 	rules.apple_drive_round_count = 0
 	_combo_left = 0.0
 	ability_pack.clear_transients()
@@ -746,7 +754,15 @@ func _main_menu() -> void:
 	board_view.reset_visuals(rules)
 	_open_screen("main")
 
+func _apply_run_background(id: String) -> void:
+	_run_background = id
+	var world := id if not id.is_empty() else background_id
+	world_environment.set_design(world)
+	board_view.set_appearance(skin_id, world, snake_color)
+
+
 func _reset_power_up_run() -> void:
+	if not _run_background.is_empty(): _apply_run_background("")
 	_clear_active_event()
 	risk_events.reset()
 	_sandbox_event = ""
@@ -1417,6 +1433,9 @@ func _advance_roguelike(seconds: float) -> void:
 			slice = minf(slice, maxf(0.0, movement_step_seconds() - elapsed))
 		if enemy_director.enemy != null and (not sandbox.active or not sandbox.enemies_paused):
 			slice = minf(slice, maxf(0.000000001, enemy_director.next_update_boundary()))
+			if enemy_director.enemy is SnakeGravityCoreEnemy and not movement_history.rewinding:
+				var due := _gravity_period() - (SnakeGravityCoreEnemy.TARGET_WARNING if _gravity_caster == null else 0.0)
+				slice = minf(slice, maxf(0.000000001, due - _gravity_clock))
 		if frost_remaining > 0.0:
 			slice = minf(slice, frost_remaining)
 		if web_remaining > 0.0:
@@ -1452,6 +1471,7 @@ func _advance_roguelike(seconds: float) -> void:
 			var events: Dictionary = {}
 			if not sandbox.active or not sandbox.enemies_paused:
 				events = enemy_director.advance_time(slice, rules, _round_elapsed_seconds(), was_stopped or control_effects.movement_stopped(), protected)
+				if not movement_history.rewinding: _advance_gravity_jump(slice)
 			_play_galactic_destruction(events.get("galactic_destroyed", []))
 			for event in events.get("black_destroyed", []): board_view.play_ability_effect("black_implode", event.cell)
 			for defeated in events.get("defeated", []):
@@ -2086,6 +2106,9 @@ func _fail_from_enemy(ignore_shield: bool = false, event_hazard: String = "") ->
 	return true
 
 func _clear_enemies() -> void:
+	_gravity_clock = 0.0
+	_gravity_turn = 0
+	_gravity_caster = null
 	movement_history.reset()
 	ghost_snake.reset()
 	_rewind_trails.clear()
@@ -2133,12 +2156,20 @@ func _finish_timed_round() -> bool:
 	board_view.present(rules, 1.0)
 	power_up_manager.on_round_ended(round_manager.round_number)
 	if sandbox.active:
+		if not risk_events.event_id.is_empty(): _cycle_run_background()
 		_clear_active_event()
 		_open_screen("sandbox_complete")
 		return true
 	if _is_boss_round():
 		_run_event(&"boss_defeated", {"id": "chaos_hydra" if _is_hydra_round() else "machine_worm"})
+	var bounty_level: int = power_up_manager.ability_level("snake_bounty")
 	_complete_risk_event()
+	if bounty_level > 0:
+		@warning_ignore("integer_division")
+		var bonus: int = maxi(0, rules.snake.cells.size() - 1) / (6 - bounty_level)
+		round_manager.wallet.balance += bonus
+		var notice := "Schlangenprämie: +%d Äpfel" % bonus
+		risk_events.reward_notice = notice if risk_events.reward_notice.is_empty() else risk_events.reward_notice + " · " + notice
 	_clear_active_event()
 	_run_event(&"round_completed", {"round": round_manager.round_number})
 	if round_manager.state == RoundManagerScript.State.VICTORY: _finish_run_statistics(true)
@@ -2696,6 +2727,7 @@ func _save_shop_checkpoint() -> bool:
 	data["own_apple_sequence"] = rules.own_apple_sequence
 	data["shrink_apple_count"] = _shrink_apple_count
 	data["extension_apples"] = _extension_apples
+	data["run_background"] = background_id if _run_background.is_empty() else _run_background
 	data["risk_events"] = risk_events.checkpoint()
 	data["character_id"] = run_character_id
 	data["profile_generation"] = _profile_generation
@@ -2721,6 +2753,7 @@ func _continue_saved_run() -> void:
 		return
 	var data: Dictionary = _checkpoint_preview.duplicate(true)
 	_reset_power_up_run()
+	if AppearanceCatalog.valid_background(str(data.get("run_background", ""))): _apply_run_background(data.run_background)
 	mode = "roguelike"; difficulty = data.difficulty
 	if data.get("risk_events") is Dictionary: risk_events.restore(data.risk_events)
 	if data.get("first_event", false):
@@ -2825,6 +2858,91 @@ func _try_shedding() -> bool:
 	_record_ability("shedding", true)
 	_run_event(&"hit_received", {"protection": "shedding"})
 	return true
+
+
+func _gravity_pose(target: Vector2i, blocked: Dictionary) -> Array[Vector2i]:
+	var translated: Array[Vector2i] = []
+	if target == rules.snake.head: return translated
+	var offset: Vector2i = target - rules.snake.head
+	for cell in rules.snake.cells:
+		var at: Vector2i = cell + offset
+		if not rules.board.contains(at) or blocked.has(at): return []
+		translated.append(at)
+	var forward: Vector2i = target
+	var queue: Array[Vector2i] = rules.queued_turns()
+	for step in range(2):
+		var heading: Vector2i = queue[mini(step, queue.size() - 1)] if not queue.is_empty() else rules.snake.direction
+		forward += heading
+		if not rules.board.contains(forward) or blocked.has(forward) or forward in translated: return []
+	return translated
+
+
+func _gravity_period() -> float:
+	return 4.0 if difficulty == "extreme" else 5.0
+
+
+func _advance_gravity_jump(seconds: float) -> void:
+	if _gravity_caster == null and enemy_director.enemy is not SnakeGravityCoreEnemy:
+		if not sandbox.active or not enemy_director.actors.any(func(actor): return actor is SnakeGravityCoreEnemy): return
+	var period := _gravity_period()
+	var warning := SnakeGravityCoreEnemy.TARGET_WARNING
+	if _gravity_caster != null and (_gravity_caster not in enemy_director.actors or _gravity_caster.ability_defeated):
+		_gravity_caster.player_target = Vector2i(-1, -1)
+		_gravity_caster = null
+		_gravity_clock = 0.0
+	_gravity_clock += seconds
+	if _gravity_clock < period - warning: return
+	if _gravity_caster != null:
+		_gravity_caster.target_warning_left = maxf(0.0, period - _gravity_clock)
+		if _gravity_clock < period: return
+	var cores: Array[SnakeGravityCoreEnemy] = []
+	for actor in enemy_director.actors:
+		if actor is SnakeGravityCoreEnemy and actor.phase in ["active", "teleport_warning"] and enemy_director.ability_status.factor(actor) > 0.0:
+			cores.append(actor)
+	if cores.is_empty():
+		_gravity_clock = 0.0
+		if _gravity_caster != null: _gravity_caster.player_target = Vector2i(-1,-1)
+		_gravity_caster = null
+		return
+	var blocked := {}
+	for at in enemy_director.reserved_cells(): blocked[at] = true
+	for at in _event_portal_hazards(): blocked[at] = true
+	for at in risk_events.cracking: blocked[at] = true
+	for at in risk_events.fault: blocked[at] = true
+	for at in rules.snake.cells: blocked[at] = true
+	blocked[rules.food] = true
+	for apple in rules.extra_food: blocked[apple.cell] = true
+	if _gravity_caster != null:
+		var target := _gravity_caster.player_target
+		var pose := _gravity_pose(target, blocked)
+		_gravity_caster.player_target = Vector2i(-1, -1)
+		var can_cast := _gravity_caster in cores
+		_gravity_caster = null
+		if not pose.is_empty() and can_cast:
+			var origin: Vector2i = rules.snake.head
+			rules.snake.cells.assign(pose)
+			_sync_burrow_rules()
+			movement_history.reset(rules, burrow)
+			board_view.hold_grid_pose(rules)
+			board_view.play_portal(origin, target, rules.snake.direction)
+			_gravity_turn += 1
+			_gravity_clock = 0.0
+			return
+	var interior := Vector2i(rules.board.columns - 6, rules.board.rows - 6)
+	if interior.x > 0 and interior.y > 0:
+		var count := interior.x * interior.y
+		var start := _enemy_food_random.randi_range(0, count - 1)
+		for i in range(count):
+			var index := (start + i) % count
+			@warning_ignore("integer_division")
+			var target := Vector2i(3 + index % interior.x, 3 + index / interior.x)
+			if _gravity_pose(target, blocked).is_empty(): continue
+			_gravity_caster = cores[_gravity_turn % cores.size()]
+			_gravity_caster.player_target = target
+			_gravity_caster.target_warning_left = warning
+			_gravity_clock = period - warning
+			return
+	_gravity_clock = period - warning - 0.5
 
 
 func _event_portal_hazards() -> Array[Vector2i]:
@@ -2981,9 +3099,16 @@ func _event_hud() -> String:
 	return result
 
 
+func _cycle_run_background() -> void:
+	var worlds: Array = AppearanceCatalog.BACKGROUND_IDS.duplicate()
+	worlds.erase(background_id if _run_background.is_empty() else _run_background)
+	_apply_run_background(str(worlds.pick_random()))
+
+
 func _complete_risk_event() -> void:
 	if risk_events.phoenix_until == round_manager.round_number: risk_events.phoenix_until = 0
 	if risk_events.event_id.is_empty() or risk_events.selected_reward < 0: return
+	_cycle_run_background()
 	_run_event(&"risk_event_completed")
 	var reward: int = risk_events.selected_reward
 	risk_events.selected_reward = -1

@@ -39,10 +39,10 @@ func advance_time(delta: float, rules) -> Dictionary:
 func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 	if not _countdown(delta): return
 	var pressure := clampf(round_elapsed_seconds / 30.0, 0.0, 1.0)
-	var limit := 2 if pressure < 0.5 else Balance.POISON_COLONY_LIMIT
+	var limit := Balance.POISON_COLONY_LIMIT * (2 if fast_profile else 1)
 	if not ability_defeated and colony_slots > 0 and mushrooms.size() < limit:
 		_seed_mushroom(rules)
-	phase_left = attack_seconds(lerpf(2.6, 1.3, pressure))
+	phase_left = attack_seconds(lerpf(1.1, 0.34, pressure) / (2.0 if fast_profile else 1.0))
 
 
 func _seed_mushroom(rules) -> void:
@@ -86,7 +86,7 @@ func _tick_colony(delta: float, rules, existing: int) -> void:
 				mushroom.remaining = (Balance.POISON_CLOUD_WARNING + warning_bonus)
 			"cloud_warning":
 				for spot: Vector2i in mushroom.cloud:
-					_add_field(spot, "poison", 0.0, Balance.POISON_FIELD_SECONDS, Balance.POISON_MAX_FIELDS)
+					_add_field(spot, "poison", 0.0, Balance.POISON_FIELD_SECONDS, Balance.POISON_MAX_FIELDS * (4 if fast_profile else 2))
 				mushrooms.remove_at(index)
 
 
