@@ -56,7 +56,7 @@ func _sandbox() -> Dictionary:
 
 func test_settings_keeps_old_choices_and_adds_extreme() -> void:
 	var menus = await _menu("settings", {"difficulty": "extreme"})
-	for entry in [["easy", "Einfach", "180"], ["normal", "Normal", "120"], ["hard", "Schwer", "75"], ["extreme", "Extrem", "75"]]:
+	for entry in [["easy", "Einfach", "180"], ["normal", "Normal", "120"], ["hard", "Schwer", "75"], ["extreme", "Extrem", "70"]]:
 		var button: Button = menus.action_buttons[entry[0]]
 		_expect(button.tooltip_text.contains(entry[1]) and button.tooltip_text.contains(entry[2]), "existing label and interval, plus Extrem")
 		for child in button.get_children():
@@ -149,7 +149,16 @@ func test_actual_enlarged_bodies_match_presentation_in_six_worlds() -> void:
 				_expect(Layout.BOARD_RECT.encloses(region.body_rect), "enlarged body stays on the board")
 				var pose: Dictionary = view.animated_actor_geometry(region)
 				_expect(Layout.BOARD_RECT.grow(0.01).encloses(pose.rect), "full actual artwork remains inside board in " + world)
-				if number != 15: _expect((pose.rect as Rect2).size.x >= (region.body_rect as Rect2).size.x - Layout.CELL_SIZE / 3.5 and (pose.rect as Rect2).size.y >= (region.body_rect as Rect2).size.y - Layout.CELL_SIZE / 3.5, "added carapace visually covers larger real body")
+				if state.enemy_id in view.ComicAssets.IDS:
+					var sprite: Sprite2D = view._comic_sprites[region.visual_key]
+					var ref: Vector2 = view.ComicAssets.display_size(state.enemy_id)
+					var src := sprite.texture.get_size()
+					var base := minf(ref.x / src.x, ref.y / src.y)
+					var factor := sqrt(region.body_rect.get_area() / (ref.x * ref.y))
+					_expect(sprite.scale.x / base >= factor * 0.95 and sprite.scale.x / base <= factor * 1.01
+						and is_equal_approx(sprite.scale.x, sprite.scale.y), "PNG follows the occupied area uniformly")
+					var bounds := sprite.transform * sprite.get_rect()
+					_expect(Layout.BOARD_RECT.grow(0.01).encloses(bounds), "visible PNG lies on board")
 			view.free()
 		_expect(state == before, "rendering never mutates authoritative collisions or clocks")
 
@@ -187,10 +196,14 @@ func test_extreme_boss_geometry_consumes_extra_segment_and_core_column() -> void
 			var actors := _actors(view)
 			if number == 10:
 				_expect(actors.size() == 8, "all eight worm segments are rendered")
-				for region in actors: _expect(region.body_cells.size() == 9 and region.body_rect.size == Vector2.ONE * Layout.CELL_SIZE * 3.0, "worm plates remain rigid 3x3")
+				for region in actors:
+					var footprint: Vector2i = state.body_size
+					_expect(region.body_cells.size() == footprint.x * footprint.y and region.body_rect.size == Vector2(footprint) * Layout.CELL_SIZE, "worm artwork uses the model segment size")
 			else:
 				_expect(actors.size() == 4, "hydra still has one core and three heads")
-				for region in actors: _expect(region.body_cells.size() == (20 if region.role == "core" else 4), "actual 5x4 core and unchanged 2x2 heads")
+				for region in actors:
+					var footprint: Vector2i = state.core_size if region.role == "core" else state.head_size
+					_expect(region.body_cells.size() == footprint.x * footprint.y and region.body_rect.size == Vector2(footprint) * Layout.CELL_SIZE, "Hydra artwork uses the model part size")
 			view.free()
 
 func test_large_summons_have_body_art_without_motion_warnings() -> void:

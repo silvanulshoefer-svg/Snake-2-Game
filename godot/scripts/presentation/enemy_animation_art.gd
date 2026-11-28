@@ -1,7 +1,9 @@
 extends RefCounted
+const Layout = preload("res://scripts/presentation/board_layout.gd")
 ## Small, authored motion details layered over the 108 existing silhouettes.
 ## These details stay inside their body's conservative artwork envelope.
 
+const Ink = preload("res://scripts/presentation/arcade_ink.gd")
 const INK := Color("101923")
 const LIGHT := Color("f4f5e9")
 const WARNING := Color("f8d181")
@@ -21,8 +23,10 @@ static func draw_actor(v, enemy_id: String, a: Dictionary, seconds: float, state
 	var world: String = String(a.background_id)
 	# Existing attack envelopes drive the light on the artwork itself.
 	detail = detail.lerp(LIGHT, 0.24 * maxf(attack, charge * charge))
+	var moving := float(motion.get("motion", 0.))
 	match enemy_id:
 		"mine":
+			Ink.stamp(v,Vector2.ZERO,18.+2.*gait,Ink.SIGHT,seconds*.43,Color(accent,.76))
 			# A living warning lamp, plus four separate mechanical/organic fuses.
 			v.draw_circle(Vector2.ZERO, 2.2 + 0.5 * gait, Color(detail, 0.55 + absf(gait) * 0.45), true, -1, true)
 			for index in range(4):
@@ -31,11 +35,15 @@ static func draw_actor(v, enemy_id: String, a: Dictionary, seconds: float, state
 				var end: Vector2 = direction * (7.1 + absf(gait) * 0.6)
 				v.draw_line(start, end, LIGHT if index == int(seconds * 2.0) % 4 else accent, 1.0, true)
 		"beetle":
+			if moving > .02:
+				Ink.stamp(v,Vector2(-6,4.*gait),10.+moving*5.,Ink.DUST,seconds*.85,Color(detail,.6*moving))
 			# The shell catches a travelling glint while the actual legs walk.
 			var x: float = -4.0 + fmod(seconds * 5.0, 8.0)
 			v.draw_line(Vector2(x, -3.3), Vector2(x + 1.8, -1.8), Color(LIGHT, 0.65), 0.9, true)
 			v.draw_circle(Vector2(6, gait * 0.4), 0.7, detail, true, -1, true)
 		"chaser":
+			if moving > .02:
+				Ink.stamp(v,Vector2(-9,0),14.+4.*moving,Ink.COMET,seconds,Color(accent,.66*moving))
 			# A wave passes down the existing long body; the head stays anchored.
 			if bool(state.get("compact_chaser", false)):
 				v.draw_arc(Vector2.ZERO, 14.0, -0.6 + gait * 0.1, 0.6 + gait * 0.1, 10, accent, 1.2, true)
@@ -50,33 +58,40 @@ static func draw_actor(v, enemy_id: String, a: Dictionary, seconds: float, state
 			var urgency: float = 1.0 - clampf(float(state.get("phase_left", 3.0)) / 3.0, 0.0, 1.0)
 			var intensity: float = 0.25 + 0.75 * pow(absf(gait), 3.0)
 			v.draw_arc(Vector2.ZERO, 6.4, -PI * 0.5, -PI * 0.5 + TAU * maxf(0.08, 1.0 - urgency), 24, Color(WARNING, intensity), 1.6, true)
+			Ink.stamp(v,Vector2.ZERO,21.+urgency*5.,Ink.SIGHT,seconds*.66,Color(WARNING,.5+urgency*.4))
 			_spark(v, Vector2(3.2, -6.2), world, detail, seconds * 3.0, 1.2)
 		"thief":
 			# The short mouth movement is driven only by the real food event.
 			if feeding > 0.0:
+				Ink.stamp(v,Vector2(6,-5),14.*feeding,Ink.GLINT,seconds,Color("ffcf9e"))
 				v.draw_arc(Vector2(4.8, 0), 2.7 + sin(feeding * PI * 5.0) * 0.4, -1.0, 1.0, 9, INK, 1.1, true)
 				for side in [-1, 1]:
 					_spark(v, Vector2(1.5, side * (2.5 + feeding)), world, WARNING, seconds, 0.6)
 			else:
 				v.draw_line(Vector2(-5, -3 + gait * 0.5), Vector2(-2, -3 + gait * 0.5), Color(LIGHT, 0.5), 0.9, true)
 		"frost":
+			Ink.stamp(v,Vector2(4.5,-1.5),11.+charge*10.,Ink.ICE,seconds*.52,Color(detail,.7))
 			# Six tiny ice motes travel on different paths, inside the ice silhouette.
 			for index in range(3):
 				var angle: float = float(index) * TAU / 3.0 + seconds * 0.7
 				var at: Vector2 = Vector2.from_angle(angle) * (6.0 + sin(seconds * 2.0 + index) * 0.7)
 				_spark(v, at, world, LIGHT, seconds + index, 0.65)
 		"laser":
+			if charge+attack>0.: Ink.stamp(v,Vector2(6,0),12.+6.*charge,Ink.SIGHT,seconds,Color(WARNING,.88))
 			var radius: float = 2.8 + charge * 2.0
 			for side in [-1, 1]:
 				v.draw_line(Vector2(-4, side * 4.0), Vector2(1.5 + gait * 0.7, side * 4.0), detail, 0.9, true)
 			v.draw_arc(Vector2(5.0, 0), radius, -1.2, 1.2, 14, LIGHT if phase == "attack_active" else accent, 1.2 + charge * 0.6, true)
 		"teleport":
+			Ink.stamp(v,Vector2.ZERO,20.,Ink.GATE,seconds*.37,Color(accent,.54+charge*.3))
 			# Broken scan fragments materialize around a fully opaque lethal body.
 			for index in range(4):
 				var progress: float = fmod(seconds * (1.4 if charge > 0.0 else 0.45) + index * 0.25, 1.0)
 				var at := Vector2(-7 + index * 4.0, 7.0 - progress * 13.0)
 				_spark(v, at, world, detail, seconds + index, 0.6 + charge * 0.4)
 		"spider":
+			if state.get("hunting", false):
+				for side: int in [-1,1]: Ink.stamp(v,Vector2(9,side*7),10.+2.*gait,Ink.GLINT,seconds,Color("ff8c99"))
 			# The abdomen spinneret draws actual short silk, independently of legs.
 			var silk := PackedVector2Array()
 			for index in range(7):
@@ -85,17 +100,20 @@ static func draw_actor(v, enemy_id: String, a: Dictionary, seconds: float, state
 			v.draw_polyline(silk, INK, 2.4, true)
 			v.draw_polyline(silk, Color(LIGHT, 0.82), 0.9, true)
 		"poison":
+			Ink.stamp(v,Vector2(0,-5),20.,Ink.SPORES,seconds*.55,Color(detail,.87))
 			for index in range(3):
 				var progress: float = fmod(seconds * 0.7 + index * 0.33, 1.0)
 				var at := Vector2(-5 + index * 4.5 + sin(seconds * 1.5 + index), 3 - progress * 9)
 				_spark(v, at, world, accent, seconds + index, 0.6 + progress * 0.6)
 		"electric_beetle":
+			if charge+attack>0.: Ink.stamp(v,Vector2.ZERO,32.,Ink.VOLTAGE,seconds*1.8,Color(detail,.94))
 			for side in [-1, 1]:
 				var y: float = side * 14.0
 				var points := PackedVector2Array([Vector2(-10, y), Vector2(-3, y + gait * 2), Vector2(2, y - gait * 2), Vector2(10, y)])
 				v.draw_polyline(points, INK, 3.3, true)
 				v.draw_polyline(points, Color(detail, 0.4 + charge * 0.5 + attack * 0.1), 1.2, true)
 		"projectile_hunter":
+			if charge>0.: Ink.stamp(v,Vector2(13,0),20.,Ink.SIGHT,seconds*.9,Color(WARNING,.84))
 			# Barrel rails visibly pull back on a confirmed shot, never in advance.
 			var recoil: float = attack * 3.0
 			for side in [-1, 1]:
@@ -103,6 +121,7 @@ static func draw_actor(v, enemy_id: String, a: Dictionary, seconds: float, state
 			if attack > 0.0:
 				_spark(v, Vector2(21.5, 0), world, LIGHT, seconds * 5.0, 1.2 + attack * 1.6)
 		"rammer":
+			if phase in ["charging","cooldown"]: Ink.stamp(v,Vector2(-16,5),26.,Ink.DUST,seconds*1.2)
 			# A braced shoulder during wind-up, then fast tread/hoof strokes.
 			for index in range(3):
 				var x: float = -23 + index * 15 + gait * (2.0 if phase == "charging" else 0.7)
@@ -111,11 +130,13 @@ static func draw_actor(v, enemy_id: String, a: Dictionary, seconds: float, state
 			if charge > 0.0:
 				v.draw_arc(Vector2(23, 0), 8, -1.0, 1.0, 12, Color(WARNING, 0.6 + charge * 0.4), 1.7, true)
 		"illusionist":
+			Ink.stamp(v,Vector2(-8,5),23.,Ink.GATE,seconds*.6,Color(accent,.66))
 			for side in [-1, 1]:
 				var at := Vector2(side * 18.0, -5 + sin(seconds * 3.0 + side) * 5)
 				_spark(v, at, world, detail, seconds + side, 1.2)
 			v.draw_arc(Vector2(0, 6), 11.0, seconds * 0.7, seconds * 0.7 + 1.0, 12, Color(accent, 0.7), 1.1, true)
 		"arsonist":
+			Ink.stamp(v,Vector2(-6,-6),16.,Ink.FLAME,seconds*1.4,Color(detail,.8))
 			# Three authored flame tongues flutter and shrink independently.
 			for index in range(3):
 				var at := Vector2(-10 + index * 7.0, -5)
@@ -123,6 +144,7 @@ static func draw_actor(v, enemy_id: String, a: Dictionary, seconds: float, state
 				var points := PackedVector2Array([at + Vector2(-2, 3), at + Vector2(-1, -flame), at + Vector2(1, -1), at + Vector2(2, 3)])
 				v.draw_colored_polygon(points, Color(detail, 0.8))
 		"gravity_core":
+			Ink.stamp(v,Vector2.ZERO,32.+3.*gait,Ink.VORTEX,-seconds*.56,Color(accent,.65))
 			# Opposing moving arcs belong to the energy core, not the hitbox.
 			for index in range(2):
 				var turn: float = seconds * (0.6 if index == 0 else -0.9)
@@ -131,6 +153,7 @@ static func draw_actor(v, enemy_id: String, a: Dictionary, seconds: float, state
 					v.draw_arc(Vector2.ZERO, radius, turn + side, turn + side + 1.1, 18, INK, 3.1, true)
 					v.draw_arc(Vector2.ZERO, radius, turn + side, turn + side + 1.1, 18, Color(detail, 0.85), 1.3, true)
 		"summoner":
+			Ink.stamp(v,Vector2.ZERO,26.,Ink.SIGIL,seconds*.38,Color(detail,.6+charge*.25))
 			var casting: float = maxf(charge, attack)
 			for index in range(3):
 				var at: Vector2 = Vector2.from_angle(float(index) * TAU / 3.0 - seconds * 0.65) * (15.0 + casting * 3.0)
@@ -185,12 +208,18 @@ static func draw_event(v, event: Dictionary, a: Dictionary) -> void:
 		return
 	var progress: float = clampf(float(event.age) / float(event.duration), 0.0, 1.0)
 	var center: Vector2 = bounds.get_center()
-	var radius: float = minf(bounds.size.x, bounds.size.y) * 0.34
+	var radius: float = sqrt(float(event.cells.size())) * Layout.CELL_SIZE * 0.34
 	var kind: String = event.kind
 	var color: Color = LIGHT if kind == "collision" else a.detail
 	var world: String = String(a.background_id)
 	# Departures use neutral, unframed wisps. They never retain a lethal actor
 	# or a red danger frame after its logical removal.
+	if kind in ["arrival", "departure", "cast", "burst"]:
+		var motif := Ink.DUST if kind=="departure" else Ink.SIGIL
+		if event.enemy_id == "teleport": motif = Ink.GATE
+		elif kind == "burst": motif = Ink.BLAST
+		var diameter := radius * (1.4 + 2.2*progress)
+		Ink.stamp(v,center,diameter,motif,progress,Color(color,(1.-progress)*.9))
 	if kind == "arrival":
 		preload("res://scripts/presentation/impact_art.gd").burst(v, center, progress, radius * 1.25, Color(color, 0.68), 4, PI * 0.25)
 	if kind in ["arrival", "departure"]:

@@ -24,6 +24,8 @@ static func draw(v, head: Vector2, state: Dictionary, events: Array[Dictionary],
 			var fade: float = 1.0 - fraction
 			v.draw_arc(head, 16.0 + fraction * 23.0, seconds, seconds + TAU, 32, Color(BLUE, fade * 0.7), 1.8, true)
 			if event.kind == "hit":
+				var ink = preload("res://scripts/presentation/arcade_ink.gd")
+				ink.stamp(v,head,41.+22.*fraction,ink.SIGIL,-fraction,Color(LIGHT,fade))
 				preload("res://scripts/presentation/impact_art.gd").burst(v, head, fraction, 40.0, LIGHT, 6)
 				v.draw_circle(head, 20.0, Color(LIGHT, fade * fade * 0.28), true, -1.0, true)
 			for i in range(8):

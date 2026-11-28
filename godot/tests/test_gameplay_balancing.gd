@@ -37,7 +37,7 @@ func run() -> void:
 	app.difficulty = "extreme"
 	app._start_roguelike_run()
 	check(app.screen == "playing" and app.risk_events.offers.is_empty(), "Extreme starts round one directly")
-	check(is_equal_approx(app.step_seconds(), app.STEP_SECONDS.hard - 0.005), "Extreme reduces interval by 5 ms")
+	check(is_equal_approx(app.step_seconds(), 0.070), "Extreme starts at 70 ms")
 	app.risk_events.start("inverted", 0, app.rules)
 	app.rules.snake.direction = Vector2i.RIGHT
 	app._on_direction(Vector2i.RIGHT)
@@ -57,7 +57,7 @@ func run() -> void:
 	app._clear_active_event()
 	var previous_character: Dictionary = app.power_up_manager.character
 	app.power_up_manager.character = app.Characters.get_character("lightning")
-	check(is_equal_approx(app.step_seconds(), app.STEP_SECONDS.hard / 1.10 - 0.005), "lightning combines with absolute Extreme bonus")
+	check(is_equal_approx(app.step_seconds(), 0.070 / 1.10), "lightning scales the 70 ms Extreme base")
 	app.power_up_manager._owned.sprint = {"level": 1, "charges": -1, "active": true}
 	app._hold_sprint(true)
 	app.risk_events.start("speed", 0, app.rules, 0.1, true)

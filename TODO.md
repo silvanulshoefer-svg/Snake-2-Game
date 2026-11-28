@@ -2932,3 +2932,9 @@ Die folgenden früheren Einträge bleiben zur Nachvollziehbarkeit erhalten. Ein 
 - **Priorität** Hoch. **Zuständig** Nicht zugeordnet. **Ausführung** Codex. **GitHub-Issue** Keines bekannt.
 - **Status** Abgeschlossen. Die technische Prüfung umfasst alle 20 Runden, alle 40 registrierten Fähigkeiten und sechs Events. Für jede Runde und für späte Bossangriffe gibt es wiederholbare kurze Messfälle im vorhandenen Benchmark.
 - **Abschlusskriterien und Ergebnis** Platzierungsreihenfolge, Zufallszustände, Modellverlauf, Bosskontakte, Pausieren und Aufräumen geprüft. Messwerte und Grenzen unter PERF-RUNDEN-01 im Journal. Unter kombinierter Hydra-Last liegt das 95. Perzentil weiterhin über dem 60-FPS-Budget. Menschliche Sichtprüfung und Messungen auf dem Linux-Zielgerät offen.
+
+### ART-DIFF-01 – Gegnergrösse, Gefahrenwarnungen und Schwierigkeitskarten
+
+- **Priorität** Hoch. **Zuständigkeit** Nicht zugeordnet. **Ausführung** Codex. **GitHub-Issue** Keines bekannt.
+- **Status** Abgeschlossen. Gegnerbilder und Begleiteffekte folgen der belegten Rasterfläche. Warnzonen verwenden farbige Konturen und Gefahrensymbole. Vier Karten starten Runs mit 180, 120, 75 und 70 ms Grundschrittzeit.
+- **Abschlusskriterien und Prüfungen** Alle 20 Gegnertypen auf Normal, Schwer und Extrem mit dem Modell verglichen. Zwölf Warnarten im GPU-Bild geprüft. Menü in drei Auflösungen, Auswahl, Rundengrenze und Checkpoint für alle vier Stufen geprüft. Testgrenzen und Befehle im Journal. Menschliche Spielbeurteilung und Linux-Sichtprüfung offen.

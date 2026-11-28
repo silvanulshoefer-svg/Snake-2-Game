@@ -146,7 +146,7 @@ func _build_rounds(parent: VBoxContainer) -> void:
 	var choices := _flow(parent)
 	for id in events.EVENTS:
 		_button(choices, "sandbox:event:" + id, events.EVENTS[id][0])
-	_heading(parent, "Schwierigkeit", "Eine Änderung startet die aktuelle Runde neu. Extrem bewegt die Schlange wie Schwer und macht Gegner schneller und grösser.")
+	_heading(parent, "Schwierigkeit", "Eine Änderung startet die aktuelle Runde neu. Schwer: 75 ms pro Feld. Extrem: 70 ms pro Feld und schnellere Gegner.")
 	_difficulty = OptionButton.new()
 	_difficulty.name = "SandboxDifficulty"
 	_difficulty.custom_minimum_size = Vector2(180, 42)

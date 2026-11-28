@@ -22,7 +22,7 @@ Robin und Silvan entwickeln als Zweiergruppe für den Informatikunterricht eine 
 
 ## Neue Schwierigkeit Extrem
 
-Unter **Einstellungen → Schwierigkeit → Extrem** wählen. Die bisherigen Stufen Einfach, Normal und Schwer behalten ihre Werte; Extrem verwendet direkt das Schlangentempo von Schwer: **75 ms pro Feld**. In Classic gilt nur dieses Tempo. Im Roguelike sind Gegner schneller und ihre tatsächlichen Rasterkörper grösser. Normale Bewegung läuft mit Faktor 1,30, Projektile und Bossbewegung mit 1,20; Angriffspausen werden durch 1,15 geteilt. Warn- und aktive Gefahrenzeiten bleiben erhalten.
+Beim Start eines neuen Roguelike-Runs eine der vier Karten wählen. Die Grundschrittzeit beträgt auf Einfach **180 ms**, auf Normal **120 ms**, auf Schwer **75 ms** und auf Extrem **70 ms pro Feld**. Ein gespeicherter Run übernimmt seine gewählte Stufe beim Fortsetzen. In Classic gilt nur dieses Tempo. Im Roguelike sind Gegner schneller und ihre tatsächlichen Rasterkörper grösser. Normale Bewegung läuft mit Faktor 1,30, Projektile und Bossbewegung mit 1,20; Angriffspausen werden durch 1,15 geteilt. Warn- und aktive Gefahrenzeiten bleiben erhalten.
 
 Zu Beginn jeder Roguelike-Runde erhält die Schlange **ein zusätzliches Körpersegment je gespartem Apfel**. Massgeblich ist das verbleibende Guthaben nach den Shopkäufen. Das Guthaben wird nicht verbraucht. Jede Runde startet erneut von der bisherigen Basislänge drei plus aktuellem Guthaben; Zusatzlängen werden nicht über Runden aufsummiert. Normale und goldene Äpfel wachsen während der Runde wie bisher.
 
@@ -65,7 +65,7 @@ Tod und Rundenende besitzen eigene Sandbox-Bildschirme mit Neustart und Rundenau
 
 ## Godot: Warnanzeigen, Elektrozone und Fake-Äpfel
 
-Anpassung vom **30.10.2026**: Gewöhnliche Gegner- und Bossbewegungen zeigen keine Zielraster, roten Körper-Kollisionsrahmen oder Richtungspfeile mehr. Gegner und flüssige Animationen bleiben sichtbar, Kollisionen unverändert. Spezialangriffe werden weiterhin gelb angekündigt, auch Rammbockbahnen, Projektile, Laser und Bossangriffe. Der Elektrokäfer entlädt eine maximal6×6 grosse Zone inklusive seines2×2-Körpers. Fake-Äpfel ziehen einmalig einen Guthabenapfel ab, minimal0, ohne Länge oder Punkte zu verändern. Details: [godot/ENEMIES.md](godot/ENEMIES.md); Prüfungen und Grenzen: [godot/TESTING.md](godot/TESTING.md).
+Anpassung vom **30.10.2026**: Gewöhnliche Gegner- und Bossbewegungen zeigen keine Zielraster, roten Körper-Kollisionsrahmen oder Richtungspfeile mehr. Gegner und flüssige Animationen bleiben sichtbar, Kollisionen unverändert. Spezialangriffe werden durch farblich passende Konturen und Symbole angekündigt, auch Rammbockbahnen, Projektile, Laser und Bossangriffe. Der Elektrokäfer entlädt eine maximal6×6 grosse Zone inklusive seines2×2-Körpers. Fake-Äpfel ziehen einmalig einen Guthabenapfel ab, minimal0, ohne Länge oder Punkte zu verändern. Details: [godot/ENEMIES.md](godot/ENEMIES.md); Prüfungen und Grenzen: [godot/TESTING.md](godot/TESTING.md).
 
 ## Roguelike später fortsetzen und weiter einkaufen
 
@@ -220,7 +220,7 @@ Alle Werte stehen in [enemy_balance.gd](godot/scripts/enemies/enemy_balance.gd).
 
 | Runde | Gegner | Verhalten |
 |---|---|---|
-| 12 | Elektrokäfer | Schneller 2×2-Körper. Hält beim Aufladen an und warnt 0,85 s gelb vor einer6×6-Entladung inklusive Körper (zwei zusätzliche Felder je Seite). Maximal36 Felder, am Brettrand abgeschnitten;0,45 s elektrisch gefährlich. |
+| 12 | Elektrokäfer | Schneller 2×2-Körper. Hält beim Aufladen an und warnt 0,85 s mit elektrischen Konturen vor einer 6×6-Entladung inklusive Körper (zwei zusätzliche Felder je Seite). Maximal36 Felder, am Brettrand abgeschnitten;0,45 s elektrisch gefährlich. |
 | 13 | Projektiljäger | Beweglicher 2×2-Jäger. Markiert während 0,7 s seine vier möglichen Schussbahnen und zielt auf den aktuellen Kopf. Beim Schuss wird eine Rasterrichtung festgelegt; bis zu fünf eigenständig fliegende Geschosse verlassen am Rand das Brett. |
 | 14 | Rammbock | Drei Felder lang, zwei breit. Warnt eine Sekunde vor seiner Drehung und gesamten Sturmspur; stürmt dann bis zu neun Zellen mit festgelegter Richtung und erholt sich kurz. |
 | 15 | Schatten-Schlange | Eigene fünf Startsegmente, erkennbarer Kopf und Schwanz. Sucht Äpfel ungefähr im Spielertempo, wächst beim Fressen und erzeugt neue Nahrung. Ihr gesamter Körper ist tödlich; ihre Äpfel zählen nicht für euch. |
@@ -292,7 +292,7 @@ Zum Öffnen im Editor:
 
 Bei einer anderswo installierten Godot-Version den Pfad zur EXE ersetzen. Für Godot braucht ihr **weder Python noch Pygame oder pip**. Die native SQLite-Erweiterung ist unter `godot/addons/godot-sqlite/` mitgeliefert; diesen Ordner mitkopieren. Nur Windows x64 wurde praktisch geprüft; Desktop-Bibliotheken für Linux x64 und macOS sind ebenfalls enthalten, andere Plattformen nicht. Versionen/Lizenzen: [godot/DEPENDENCIES.md](godot/DEPENDENCIES.md).
 
-Pfeiltasten/WASD bewegen, ESC/P pausieren, Menüs per Maus oder Tab/↑/↓ und Enter bedienen. Im Roguelike sind **1–6** (auch Num 1–6), **Shift** für Graben und **Leertaste** für Sprint die Standardtasten; alle acht aktiv auslösbaren Fähigkeiten lassen sich einzeln unter **Einstellungen → Tastenbelegung** ändern. **7** ist reserviert, Phönix passiv. Neu werden bis zu drei gültige Richtungswechsel nacheinander vorgemerkt, jeweils einer pro Raster-Schritt; eine volle Queue ignoriert weitere Eingaben. Direkte Umkehr und gleiche Folgerichtungen bleiben gesperrt. Pause leert den Puffer; pausierte Richtungstasten werden ignoriert. Schwierigkeiten: Einfach 180 ms, Normal 120 ms, Schwer und Extrem 75 ms pro Zelle; sie gelten nur während derselben App-Sitzung. Nach Game Over freiwillig einen gültigen Namen mit 1–16 Zeichen eingeben und speichern; Neustart/Hauptmenü ohne Speichern verwirft das Ergebnis. Es gibt weiterhin keinen Sound.
+Pfeiltasten/WASD bewegen, ESC/P pausieren, Menüs per Maus oder Tab/↑/↓ und Enter bedienen. Im Roguelike sind **1–6** (auch Num 1–6), **Shift** für Graben und **Leertaste** für Sprint die Standardtasten; alle acht aktiv auslösbaren Fähigkeiten lassen sich einzeln unter **Einstellungen → Tastenbelegung** ändern. **7** ist reserviert, Phönix passiv. Neu werden bis zu drei gültige Richtungswechsel nacheinander vorgemerkt, jeweils einer pro Raster-Schritt; eine volle Queue ignoriert weitere Eingaben. Direkte Umkehr und gleiche Folgerichtungen bleiben gesperrt. Pause leert den Puffer; pausierte Richtungstasten werden ignoriert. Schwierigkeiten: Einfach 180 ms, Normal 120 ms, Schwer 75 ms und Extrem 70 ms pro Zelle. Nach Game Over freiwillig einen gültigen Namen mit 1–16 Zeichen eingeben und speichern; Neustart/Hauptmenü ohne Speichern verwirft das Ergebnis. Es gibt weiterhin keinen Sound.
 
 ### Godot-Highscores
 

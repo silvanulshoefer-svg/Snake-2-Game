@@ -137,6 +137,9 @@ static func draw_holes(canvas: CanvasItem, state: Dictionary, world: String, sec
 			openness *= 1.0 - smoothstep(0.0, HOLE_FADE, float(hole.get("closing_age", 0.0)))
 		if openness < 0.001: continue
 		var center: Vector2 = Layout.cell_center(hole.cell)
+		if age < .44 or not bool(hole.get("open", false)):
+			var ink = preload("res://scripts/presentation/arcade_ink.gd")
+			ink.stamp(canvas,center,47.*openness,ink.DUST,seconds,Color(accent,openness))
 		canvas.draw_set_transform(center, -0.2, Vector2(1.0, 0.86) * openness)
 		canvas.draw_ellipse(Vector2.ZERO, 17, 17, Color(accent, 0.15), true, -1.0, true)
 		canvas.draw_ellipse(Vector2.ZERO, 14.5, 14.0, Color("090e1d"), true, -1.0, true)

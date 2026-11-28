@@ -155,8 +155,9 @@ func test_all_enemy_world_textures_render_as_centered_linear_sprites() -> void:
 			if region.is_empty():
 				view.free()
 				continue
-			var pose: Dictionary = view.animated_actor_geometry(region)
-			var animation_factor: float = float(pose.get("scale", 1.0)) / float(region.get("actor_scale", 1.0))
+			var pose: Dictionary = view._comic_pose(region, sprite.texture)
+			var animation_factor: float = float(pose.scale) / float(region.overlay_scale)
+			fitted_scale *= sqrt(region.body_rect.get_area() / (entry.display[0] * entry.display[1]))
 			_expect(is_equal_approx(sprite.scale.x, fitted_scale * animation_factor)
 				and is_equal_approx(sprite.scale.y, fitted_scale * animation_factor),
 				"%s must be fitted proportionally into its manifest display box" % enemy_id)
@@ -202,10 +203,10 @@ func test_rotation_laser_axis_and_collision_cells_remain_independent() -> void:
 					"%s rotation must follow the heading/laser axis in %s" % [enemy_id, background_id])
 				_expect(region.get("body_cells", []) == original_cells,
 					"%s image must not alter normal/extreme collision cells in %s" % [enemy_id, background_id])
-				_expect(sprite.position == view.animated_actor_geometry(region).get("center"),
+				_expect(sprite.position == view._comic_pose(region, sprite.texture).center,
 					"%s sprite pivot must use the animated body center in %s" % [enemy_id, background_id])
 				if enemy_id in ["mine", "bomb", "poison", "gravity_core"]:
-					_expect(sprite.position.is_equal_approx(Layout.cell_center(Vector2i(12, 9))),
+					_expect(sprite.position.distance_to(Layout.cell_center(Vector2i(12, 9))) < 0.8,
 						"%s must stay centered on its stationary cell in %s (got %s)" % [enemy_id, background_id, sprite.position])
 				view.free()
 

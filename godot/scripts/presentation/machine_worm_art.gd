@@ -3,12 +3,13 @@ extends RefCounted
 ## Hybrid artwork follows the interpolated trail independently of collision geometry.
 
 const Balance = preload("res://scripts/enemies/boss_balance.gd")
+const Ink = preload("res://scripts/presentation/arcade_ink.gd")
 const LaserBeam = preload("res://scripts/presentation/laser_beam_art.gd")
 const Layout = preload("res://scripts/presentation/board_layout.gd")
 const ComicAssets = preload("res://scripts/presentation/boss_comic_assets.gd")
 const INK := Color("111923")
 const RIM := Color("f2f4e8")
-const WARNING := Color("ffda86")
+const WARNING := Color("ff637a")
 const HOT := Color("ff886f")
 const TURN_SECONDS := 0.18
 const FINISH_SECONDS := 0.8
@@ -168,13 +169,27 @@ static func draw_boss(v, state: Dictionary, appearance: Dictionary, seconds: flo
 			_draw_part(v, world, "joint", _path_sample(path, (float(i) + 0.5) / spans), 0.0, fade)
 		for i in range(1, spans):
 			var fraction := float(i) / spans
-			var tangent := _path_sample(path, fraction - 0.2 / spans) - _path_sample(path, fraction + 0.2 / spans)
-			_draw_part(v, world, "armor", _path_sample(path, fraction), tangent.angle() + PI * 0.5, fade)
+			var tangent := _path_sample(path, fraction - 0.22 / spans) - _path_sample(path, fraction + 0.22 / spans)
+			var seam := _path_sample(path, fraction)
+			# The small piston travel is normal to the same spline as the armour.
+			seam += tangent.normalized().orthogonal() * sin(seconds*4.-i*.74) * .65 * build * fade
+			_draw_part(v, world, "armor", seam, tangent.angle() + PI * 0.5, fade)
+	var lasers: Array = state.get("lasers", [])
+	var live := not lasers.is_empty()
+	if path.size() > 1 and (live or stage >= 2):
+		# Packets follow the exact interpolated pipe, tail to head.
+		for packet in (4 if live else 2):
+			var travel := fposmod(seconds*(.92 if live else .39)+packet/(4. if live else 2.),1.)
+			var at := _path_sample(path,1.-travel)
+			Ink.stamp(v,at,18.+travel*12.,Ink.GLINT,travel,Color(energy,fade*.84))
 	for i in range(1, centers.size() - 1):
 		var glint := pow(maxf(0.0, cos(seconds * 5.0 - i * 0.85)), 6)
 		if glint > 0.18:
 			v.draw_circle(centers[i], 2.0 + 1.8 * glint, Color(energy, glint * fade * build))
 	if finishing:
+		for i in centers.size():
+			var f := clampf(amount*1.7-i*.10,0.,1.)
+			if f>0. and f<1.: Ink.stamp(v,centers[i],42.+55.*f,Ink.DUST,f,Color(Color.WHITE,sin(PI*f)))
 		preload("res://scripts/presentation/impact_art.gd").burst(v, centers[0], amount, 60.0, energy, 10)
 	for index in [actors.size() - 1, 0]:
 		var region: Dictionary = actors[index]
@@ -207,10 +222,11 @@ static func draw_boss(v, state: Dictionary, appearance: Dictionary, seconds: flo
 	if phase_age < 0.55 and not intro and not finishing:
 		for region in actors:
 			var pulse_fade: float = (1.0 - phase_age / 0.55) * 0.7
-			var offset: Vector2 = centers[int(region.segment_index)] - Vector2(region.actor_center)
-			var pulse_rect := Rect2((region.body_rect as Rect2).position + offset,
-				(region.body_rect as Rect2).size)
-			v.draw_rect(pulse_rect.grow(-5.0), Color(energy, pulse_fade), false, 2.0, true)
+			var sweep := phase_age / .55 - float(region.segment_index)*.055
+			if sweep > 0. and sweep < .65:
+				Ink.stamp(v,centers[int(region.segment_index)],35.+sweep*52.,Ink.VOLTAGE,sweep,Color(energy,sin(PI*sweep/.65)))
+			v.draw_arc(centers[int(region.segment_index)], region.body_rect.size.x * 0.39,
+				seconds * 2.0, seconds * 2.0 + PI * 1.5, 24, Color(energy, pulse_fade), 2.0, true)
 	_draw_emitters(v, state, energy, seconds)
 
 
@@ -232,6 +248,8 @@ static func _charge(v, state: Dictionary, energy: Color, time: float) -> void:
 		active = active or String(laser.get("phase", "")) == "active"
 	if not warning and not active:
 		return
+	Ink.stamp(v, Vector2(25, 0), 29.0 if warning else 37.0,
+		Ink.SIGHT if warning else Ink.BLAST, time * 1.4)
 	var radius: float = 8.0 + sin(time * 15) * 1.3
 	v.draw_arc(Vector2(24, 0), radius, -1.6, 1.6, 18, RIM if active else WARNING, 2.0, true)
 	for side in [-1.0, 1.0]:
@@ -267,12 +285,21 @@ static func draw_hazard(v, region: Dictionary, a: Dictionary, seconds: float) ->
 	var kind: String = String(region.get("effect_kind", ""))
 	var pulse: float = 0.5 + 0.5 * sin(seconds * (19.0 if active else 8.0))
 	var color: Color = HOT.lerp(a.detail, 0.12) if active else WARNING
-	v.draw_rect(rect.grow(-1.5), Color(INK, 0.75))
-	v.draw_rect(rect.grow(-2.5), Color(color, 0.30 + pulse * 0.12 if active else 0.10 + pulse * 0.07))
 	if kind == "boss_laser":
+		if active: v.draw_rect(rect, Color(color, 0.16))
+		else: v._draw_warning_frame(rect, pulse, color)
 		var axis: Vector2i = region.get("axis", Vector2i.RIGHT)
-		LaserBeam.draw(v, rect, axis, LaserBeam.WORM_ACTIVE if active else LaserBeam.WORM_WARNING, color)
+		var charge := 1.0 - smoothstep(.06,maxf(.08,float(region.get("warning_duration",1.))),float(region.get("remaining",0.)))
+		LaserBeam.draw(v, rect, axis, LaserBeam.WORM_ACTIVE if active else LaserBeam.WARNING,
+			color, seconds, 1.0 if active else charge)
+		return
 	else:
+		if active:
+			v.draw_rect(rect.grow(-1.5), Color(INK, 0.75))
+			v.draw_rect(rect.grow(-2.5), Color(color, 0.30 + pulse * 0.12))
+		else:
+			color = Color("ff9b72")
+		Ink.tile(v, rect, Ink.FRACTURE if active else Ink.SIGHT, seconds * 0.65, Color(color, 0.65))
 		v.draw_rect(rect.grow(-3.5), color, false, 1.4, true)
 		if active:
 			var block := PackedVector2Array([center + Vector2(-8, -6), center + Vector2(-3, -10), center + Vector2(8, -6), center + Vector2(10, 5), center + Vector2(3, 10), center + Vector2(-8, 7)])
@@ -294,6 +321,9 @@ static func _draw_emitters(v, state: Dictionary, energy: Color, seconds: float) 
 			continue
 		var active: bool = String(laser.get("phase", "warning")) == "active"
 		var center: Vector2 = Layout.cell_center(origin)
+		var cells: Array = laser.get("cells", [])
+		if not cells.is_empty() and not active:
+			Ink.stamp(v, Layout.cell_center(cells.back()), 36.0, Ink.SIGHT, seconds * 0.65, WARNING)
 		v.draw_circle(center, 9.0, INK, true, -1, true)
 		v.draw_arc(center, 7.0, seconds * 3, seconds * 3 + PI * 1.6, 18, energy if active else WARNING, 2.0, true)
 		v.draw_circle(center, 3.5, RIM if active else WARNING, true, -1, true)

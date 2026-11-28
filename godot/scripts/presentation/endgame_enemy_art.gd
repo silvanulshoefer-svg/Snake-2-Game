@@ -4,6 +4,7 @@ extends RefCounted
 ## The view supplies a separate, pauseable visual clock; the snapshot alone
 ## decides which cells and phases may be drawn as hazardous.
 
+const Ink = preload("res://scripts/presentation/arcade_ink.gd")
 const Layout = preload("res://scripts/presentation/board_layout.gd")
 const IDS := ["arsonist", "gravity_core", "summoner"]
 const BODY_BOUNDS := Rect2(-34, -34, 68, 68)
@@ -97,23 +98,6 @@ static func _gravity_chevron_mesh(v) -> ArrayMesh:
 	for y in [-3, 3]:
 		paths.append(PackedVector2Array([Vector2(-3, y - 2), Vector2(0, y), Vector2(3, y - 2)]))
 	return _gravity_stroke_mesh(v, "chevrons", paths, 1.2)
-
-
-static func draw_gravity_warning(v, rect: Rect2, pulse: float) -> void:
-	## Only the gravity actor delegates its generic yellow cell marker here.
-	## Attack-mark dispatch still runs afterwards, including relocation rings.
-	v.draw_rect(rect.grow(-2.2), Color(WARNING, 0.09 + pulse * 0.035))
-	var at := Transform2D(0.0, rect.get_center())
-	v.draw_mesh(_gravity_corner_mesh(v, 2.2, 5.0, 3.1), null, at, Color(INK, 0.95))
-	v.draw_mesh(_gravity_corner_mesh(v, 2.2, 5.0, 1.3), null, at, Color(WARNING, 0.72 + pulse * 0.28))
-	var cache: Dictionary = v.get_meta("_gravity_meshes", {})
-	var diamond: ArrayMesh
-	if cache.has("diamond"):
-		diamond = cache.diamond
-	else:
-		var paths: Array[PackedVector2Array] = [PackedVector2Array([Vector2(0, -4), Vector2(4, 0), Vector2(0, 4), Vector2(-4, 0), Vector2(0, -4)])]
-		diamond = _gravity_stroke_mesh(v, "diamond", paths, 1.0)
-	v.draw_mesh(diamond, null, at, Color(WARNING, 0.7))
 
 
 static func draw_gravity_spark(v, region: Dictionary, seconds: float) -> void:
@@ -376,8 +360,9 @@ static func draw_effect(v, region: Dictionary, pulse: float, a: Dictionary, seco
 	if kind == "gravity":
 		# Open violet/teal arcs and inward chevrons indicate a speed status,
 		# never a lethal red frame. Phase is distinct even without animation.
-		var color: Color = GRAVITY.lerp(a.accent, 0.2) if active else WARNING
-		v.draw_rect(rect.grow(-2.3), Color(color, 0.12 if active else 0.04))
+		var color: Color = GRAVITY.lerp(a.accent, 0.2) if active else GRAVITY
+		if active: v.draw_rect(rect.grow(-2.3), Color(color, 0.12))
+		if active: Ink.tile(v,rect,Ink.VORTEX,seconds*.48+float(region.cell.x+region.cell.y)*.13,Color(color,.64))
 		var turn: float = seconds * 1.4 + float(region.cell.x + region.cell.y) * 0.45
 		var transform := Transform2D(turn, center)
 		v.draw_mesh(_gravity_arc_mesh(v, 3.0), null, transform, INK)
@@ -388,16 +373,18 @@ static func draw_effect(v, region: Dictionary, pulse: float, a: Dictionary, seco
 			v.draw_mesh(_gravity_corner_mesh(v, 3.5, 4.0, 1.1), null, Transform2D(0.0, center), color)
 		return
 	if kind != "fire": return
+	var cycle: float = seconds*.9 + region.cell.x*.13+region.cell.y*.21
+	Ink.tile(v,rect,Ink.FLAME if active else Ink.SIGHT,cycle,Color(Color.WHITE,.85) if active else FIRE)
 	var color: Color = FIRE.lerp(a.detail, 0.25)
 	if a.background_id == "starlight": color = Color("d6a0ff")
 	elif a.background_id == "garden": color = Color("ffc85d")
 	elif a.background_id == "lagoon": color = Color("ffac88")
 	if not active:
-		v._draw_warning_frame(rect, pulse, false)
+		v._draw_warning_frame(rect, pulse, FIRE)
 		v.draw_arc(center, 6.6, 0, TAU, 24, INK, 3.3, true)
-		v.draw_arc(center, 6.6, 0, TAU, 24, WARNING, 1.2, true)
-		v.draw_line(center + Vector2(0, -4), center + Vector2(0, 1), WARNING, 1.7, true)
-		v.draw_circle(center + Vector2(0, 4), 0.9, WARNING)
+		v.draw_arc(center, 6.6, 0, TAU, 24, FIRE, 1.2, true)
+		v.draw_line(center + Vector2(0, -4), center + Vector2(0, 1), FIRE, 1.7, true)
+		v.draw_circle(center + Vector2(0, 4), 0.9, FIRE)
 		return
 	var opacity: float = clampf(float(region.get("remaining", 2.0)) / 0.6, 0.35, 1.0)
 	v.draw_rect(rect.grow(-2.0), Color(color, 0.19 * opacity))
@@ -424,10 +411,10 @@ static func draw_attack(v, rect: Rect2, cell: Vector2i, active: bool, pulse: flo
 	if cell.x < target.x or cell.y < target.y or cell.x >= target.x + 3 or cell.y >= target.y + 3: return
 	var center: Vector2 = rect.get_center()
 	v.draw_arc(center, 8.0 + pulse, 0, TAU, 24, INK, 3.2, true)
-	v.draw_arc(center, 8.0 + pulse, 0, TAU, 24, WARNING, 1.5, true)
+	v.draw_arc(center, 8.0 + pulse, 0, TAU, 24, GRAVITY, 1.5, true)
 	if cell == target:
 		var target_rect := Rect2(rect.position, Vector2.ONE * Layout.CELL_SIZE * 3)
-		v._draw_warning_frame(target_rect, pulse, false)
+		v._draw_warning_frame(target_rect, pulse, GRAVITY)
 
 
 static func draw_creature(v, region: Dictionary, a: Dictionary, seconds: float) -> void:
@@ -436,21 +423,31 @@ static func draw_creature(v, region: Dictionary, a: Dictionary, seconds: float) 
 	var visual_rect: Rect2 = region.get("visual_rect", rect)
 	var active: bool = String(creature.get("phase", "warning")) == "active"
 	if not active:
-		v._draw_warning(rect, 0.5 + 0.5 * sin(seconds * 7))
+		Ink.tile(v,rect,Ink.SIGIL,seconds*.8,GRAVITY)
+		v._draw_warning(rect, 0.5 + 0.5 * sin(seconds * 7), 0.0, GRAVITY)
 		v.draw_arc(rect.get_center(), 8.5, 0.0, TAU, 24, INK, 3.4, true)
-		v.draw_arc(rect.get_center(), 8.5, 0.0, TAU, 24, WARNING, 1.5, true)
+		v.draw_arc(rect.get_center(), 8.5, 0.0, TAU, 24, GRAVITY, 1.5, true)
 		return
+	var scale := Layout.footprint_scale(rect.size, Vector2.ONE * Layout.CELL_SIZE)
+	var age := float(region.get("animation", {}).get("age",1.0))
+	if age < .34: Ink.stamp(v,visual_rect.get_center(),(26.+30.*age/.34)*scale,Ink.SIGIL,age*2.,Color(a.detail,1.-age/.34))
 	var heading: Vector2i = creature.get("heading", Vector2i.RIGHT)
 	var angle: float = float(region.get("visual_angle", Vector2(heading).angle() if heading != Vector2i.ZERO else 0.0))
 	var gait: float = sin(seconds * 11.0 + float(creature.get("id", 0)) * 1.7)
 	# Gait follows the interpolated body. Ordinary movement has no separate
 	# current-cell frame, destination marker or direction arrow.
 	var body_scale: float = 0.94 + absf(gait) * 0.035
-	v.draw_set_transform(visual_rect.get_center(), angle, Vector2.ONE * body_scale)
+	v.draw_set_transform(visual_rect.get_center(), angle, Vector2.ONE * body_scale * scale)
 	var body: Color = a.body
 	var shade: Color = a.shade
 	var accent: Color = a.accent
 	var detail: Color = a.detail
+	# Hinged fins flank the six existing little silhouettes.
+	for side: int in [-1,1]:
+		var tip := Vector2(-8.+gait*1.5,side*(11.+gait*1.6))
+		var limb := PackedVector2Array([Vector2(1,side*4),tip,Vector2(-9,side*5),Vector2(-5,side*3)])
+		v._poly(limb,shade)
+		v.draw_line(tip,Vector2(-4,side*5),accent,1.25,true)
 	match String(a.background_id):
 		"classic":
 			v._box(Rect2(-6, -5, 11, 10), body)

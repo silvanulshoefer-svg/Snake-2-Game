@@ -2,10 +2,11 @@ extends RefCounted
 ## Cosmetic only: fixed-size procedural drawings, no nodes or gameplay state.
 
 const COLLECTION_SECONDS := 0.72
-const NORMAL_COLLECTION_SECONDS := 0.26
+const NORMAL_COLLECTION_SECONDS := 0.43
 const GOLD := Color("f6c644")
 const GOLD_LIGHT := Color("fff6c1")
 const MAGNET := Color("a7e9ef")
+const Ink = preload("res://scripts/presentation/arcade_ink.gd")
 const Comic = preload("res://scripts/ui/comic_ui_assets.gd")
 
 
@@ -51,7 +52,7 @@ static func magnet(canvas: Node2D, apple: Vector2, head: Vector2, cell_size: flo
 
 
 static func collection(canvas: Node2D, center: Vector2, cell_size: float, age: float,
-		golden: bool) -> void:
+		golden: bool, chain := 0) -> void:
 	var duration := COLLECTION_SECONDS if golden else NORMAL_COLLECTION_SECONDS
 	if age < 0.0 or age >= duration or cell_size <= 0.0:
 		return
@@ -66,12 +67,26 @@ static func collection(canvas: Node2D, center: Vector2, cell_size: float, age: f
 		var dimensions := Vector2.ONE * texture_size
 		canvas.draw_texture_rect(texture, Rect2(center - dimensions * 0.5, dimensions),
 			false, Color(1.0, 1.0, 1.0, fade))
-	if golden:
+	var pop := 1.0 - pow(1.0-progress,3.)
+	var tint := GOLD_LIGHT if golden else Color("ffb98e")
+	var spread := cell_size*(0.45+0.055*chain)*(1.48 if golden else 1.0)
+	for i in (6 if golden else 3):
+		var dir := Vector2.from_angle(i*2.4+0.4)
+		var at := center+dir*spread*(0.42+pop)+Vector2.DOWN*progress*progress*7.
+		Ink.stamp(canvas,at,(17. if golden else 10.)*(1.-progress*.65),Ink.GLINT,progress,Color(tint,fade))
+	if progress < 0.65:
+		canvas.draw_arc(center, maxf(1.,spread*pop),-.8,4.6,32,Color(tint,(1.-progress/.65)*.75),1.8,true)
+	var credit := "+5" if golden else "+1"
+	if fade > 0.01:
 		var font: Font = ThemeDB.fallback_font
-		var font_size: int = maxi(8, roundi(16.0 * cell_size / 28.0))
-		var text_size: Vector2 = font.get_string_size("+5", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+		var font_size: int = maxi(8, roundi((16.0 if golden else 11.0) * cell_size / 28.0))
+		var text_size: Vector2 = font.get_string_size(credit, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
 		var text_at: Vector2 = center + Vector2(-text_size.x * 0.5, -14.0 - (1.0 - pow(1.0 - progress, 2)) * 24.0)
-		canvas.draw_string_outline(font, text_at, "+5", HORIZONTAL_ALIGNMENT_LEFT, -1,
+		var bounds := preload("res://scripts/presentation/board_layout.gd").BOARD_RECT
+		text_at.x = clampf(text_at.x,bounds.position.x+3.,bounds.end.x-text_size.x-3.)
+		if text_at.y < bounds.position.y + font_size:
+			text_at.y = center.y + font_size + 8. + pop*8.
+		canvas.draw_string_outline(font, text_at, credit, HORIZONTAL_ALIGNMENT_LEFT, -1,
 			font_size, maxi(2, roundi(3.0 * cell_size / 28.0)), Color(Color("352b1a"), fade * 0.95))
-		canvas.draw_string(font, text_at, "+5", HORIZONTAL_ALIGNMENT_LEFT, -1,
+		canvas.draw_string(font, text_at, credit, HORIZONTAL_ALIGNMENT_LEFT, -1,
 			font_size, Color(GOLD_LIGHT, fade))

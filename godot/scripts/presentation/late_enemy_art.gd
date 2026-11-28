@@ -3,6 +3,7 @@ extends RefCounted
 ## EnemyView uniformly fits bodies into the model's occupied grid cells.
 
 const Layout = preload("res://scripts/presentation/board_layout.gd")
+const Ink = preload("res://scripts/presentation/arcade_ink.gd")
 const IDS := ["electric_beetle", "projectile_hunter", "rammer", "shadow_snake", "illusionist"]
 const INK := Color("101923")
 const RIM := Color("f0ece3")
@@ -294,6 +295,10 @@ static func draw_shadow(v, state: Dictionary, a: Dictionary) -> void:
 		for cell in segments: centers.append(Layout.cell_center(cell))
 	var path := PackedVector2Array(state.get("_visual_segment_path", centers))
 	var angles: Array = state.get("_visual_segment_angles", [])
+	if path.size() > 1:
+		v.draw_polyline(path,Color(accent,.17),25.+2.*sin(seconds*3.),true)
+		Ink.stamp(v,centers[-1],33.,Ink.DUST,seconds*.48,Color(accent,.72))
+		if feeding>0.: Ink.stamp(v,centers[0],42.*feeding,Ink.GLINT,seconds,Color("ffbded"))
 	# Follow the same actual grid corners as the player snake, including a
 	# corner between moving centres. Geometry and collision cells stay intact.
 	for index in range(path.size() - 1):
@@ -376,7 +381,8 @@ static func draw_attack(v, rect: Rect2, cell: Vector2i, active: bool, pulse: flo
 	var center: Vector2 = rect.get_center()
 	var accent: Color = a.accent
 	if enemy_id == "electric_beetle" and cell in state.get("attack_cells", []):
-		var bolt: Color = Color("fff2ad").lerp(accent, 0.25) if active else WARNING
+		var bolt: Color = Color("fff2ad").lerp(accent, 0.25) if active else Color("a4dfff")
+		Ink.tile(v,rect,Ink.VOLTAGE,float(state.get("time",0.))*1.3+cell.y*.17,Color(bolt,.85))
 		var points := PackedVector2Array([center + Vector2(-7, -6), center + Vector2(-2, -1), center + Vector2(3, -5), center + Vector2(0, 2), center + Vector2(7, 6)])
 		v.draw_polyline(points, INK, 4.4 if active else 3.4, true)
 		v.draw_polyline(points, bolt, 2.0 if active else 1.2, true)
@@ -389,12 +395,12 @@ static func draw_attack(v, rect: Rect2, cell: Vector2i, active: bool, pulse: flo
 			for offset in [-8.5, 0.0, 8.5]:
 				var at: Vector2 = center + along * offset
 				v.draw_line(at - along * 2.5, at + along * 2.5, INK, 3.3, true)
-				v.draw_line(at - along * 2.5, at + along * 2.5, WARNING, 1.2, true)
+				v.draw_line(at - along * 2.5, at + along * 2.5, Color("ff85ad"), 1.2, true)
 		else:
 			# Chevrons fill the entire announced two-cell-wide swept corridor.
 			var chevron := PackedVector2Array([center - along * 4 + side * 5, center + along * 3, center - along * 4 - side * 5])
 			v.draw_polyline(chevron, INK, 4.0, true)
-			v.draw_polyline(chevron, accent if active else WARNING, 1.8, true)
+			v.draw_polyline(chevron, accent if active else Color("ff936a"), 1.8, true)
 
 
 static func draw_effect(v, region: Dictionary, pulse: float, a: Dictionary, seconds: float = 0.0) -> void:

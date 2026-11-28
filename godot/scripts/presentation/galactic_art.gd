@@ -22,6 +22,8 @@ static func body(v, paths: Array[PackedVector2Array], active: bool, seconds: flo
 
 static func head(v, at: Vector2, suction: bool, flight: Dictionary, events: Array[Dictionary], seconds: float, rhythm: Vector2 = Vector2.ZERO) -> void:
 	if suction:
+		var ink = preload("res://scripts/presentation/arcade_ink.gd")
+		ink.stamp(v,at,48.,ink.GATE,-seconds*.64,Color(CYAN,.62))
 		var beat: float = clampf(rhythm.x * 0.7 + rhythm.y * 0.3, 0.0, 1.0)
 		for ring in range(2):
 			v.draw_arc(at, 17.0 + ring * 4.0 + beat * 0.8, seconds * 2 + ring * PI, seconds * 2 + ring * PI + 3.9, 24, Color(CYAN if ring == 0 else VIOLET, 0.48 + beat * 0.08), 1.3 + beat * 0.15, true)
