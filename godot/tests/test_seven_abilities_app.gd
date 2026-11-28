@@ -76,6 +76,7 @@ func _app(number: int = 17):
 
 
 func _dispose(app) -> void:
+	await app.audio_manager.finish_playback()
 	app.queue_free()
 	await _tree.process_frame
 	await _tree.process_frame

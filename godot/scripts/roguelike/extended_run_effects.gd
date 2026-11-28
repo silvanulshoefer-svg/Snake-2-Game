@@ -189,9 +189,9 @@ func _products(manager) -> Array:
 			products.append({"id": id, "icon": definition.icon, "name": definition.display_name, "level": manager.ability_level(id), "rarity": definition.rarity})
 	return products
 
-func snapshot(manager, rules) -> Dictionary:
+func snapshot(manager, rules, include_products: bool = true) -> Dictionary:
 	configure(manager)
 	var result := {"stamina": stamina, "sprint_capacity": sprint_capacity, "sprint_unlimited": sprint_unlimited, "sprinting": sprinting(), "extra_food": rules.extra_food.duplicate(true), "flames": flames.duplicate(true), "decoys": decoys.duplicate(true), "static_radius": float(manager.more_config("static_field").get("radius", 0)), "black_hole": manager.passive_owned("black_hole"), "extra_flights": [], "products": []}
 	for flight in flights.values(): result.extra_flights.append(flight.snapshot())
-	result.products = _products(manager)
+	if include_products: result.products = _products(manager)
 	return result

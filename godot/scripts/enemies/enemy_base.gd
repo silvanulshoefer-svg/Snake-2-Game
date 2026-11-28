@@ -203,12 +203,7 @@ func hits_snake(cells: Array[Vector2i]) -> bool:
 
 
 func _try_spawn(rules) -> void:
-	var candidates: Array[Vector2i] = []
-	for y in range(rules.board.rows):
-		for x in range(rules.board.columns):
-			var candidate := Vector2i(x, y)
-			if candidate != _last_spawn and _spawn_is_safe(candidate, rules):
-				candidates.append(candidate)
+	var candidates := _spawn_candidates(rules)
 	if candidates.is_empty():
 		_hide("waiting", Balance.SPAWN_RETRY_SECONDS)
 		return
@@ -218,6 +213,54 @@ func _try_spawn(rules) -> void:
 	phase = "warning"
 	phase_left = Balance.SPAWN_WARNING_SECONDS + warning_bonus
 	_after_spawn(rules)
+
+
+func _spawn_candidates(rules) -> Array[Vector2i]:
+	return _placement_candidates(rules, body_cells_at(Vector2i.ZERO), _last_spawn)
+
+
+## Translate the footprint once. A blocked tile excludes exactly the anchors
+## which would place a body (or a clipped blast margin) over that tile.
+func _placement_candidates(rules, offsets: Array[Vector2i], excluded: Vector2i, extra_blocked: Array[Vector2i] = [],
+		border: int = 0, blast_margin: int = 0) -> Array[Vector2i]:
+	var board_size := Vector2i(rules.board.columns, rules.board.rows)
+	var first := Vector2i.ONE * border
+	var end := board_size - first
+	for offset in offsets:
+		first = first.max(Vector2i.ONE * border - offset)
+		end = end.min(board_size - Vector2i.ONE * border - offset)
+	var candidates: Array[Vector2i] = []
+	if offsets.is_empty() or first.x >= end.x or first.y >= end.y: return candidates
+	if blast_margin > 0:
+		offsets.clear()
+		for y in range(-blast_margin, body_size.y + blast_margin):
+			for x in range(-blast_margin, body_size.x + blast_margin):
+				offsets.append(Vector2i(x, y))
+	var blocked: Array[Vector2i] = rules.snake.cells.duplicate()
+	blocked.append(rules.food)
+	blocked.append_array(external_reserved)
+	blocked.append_array(extra_blocked)
+	var head: Vector2i = rules.snake.head
+	var clearance := Balance.SAFE_HEAD_DISTANCE - 1
+	for dy in range(-clearance, clearance + 1):
+		var width := clearance - absi(dy)
+		for dx in range(-width, width + 1):
+			blocked.append(head + Vector2i(dx, dy))
+	for step in range(1, Balance.SAFE_FORWARD_CELLS + 1):
+		blocked.append(head + rules.snake.direction * step)
+	var unavailable := PackedByteArray()
+	unavailable.resize(board_size.x * board_size.y)
+	var bounds := Rect2i(first, end - first)
+	for spot in blocked:
+		if not rules.board.contains(spot): continue
+		for offset in offsets:
+			var anchor := spot - offset
+			if bounds.has_point(anchor): unavailable[anchor.y * board_size.x + anchor.x] = 1
+	if bounds.has_point(excluded): unavailable[excluded.y * board_size.x + excluded.x] = 1
+	for y in range(first.y, end.y):
+		for x in range(first.x, end.x):
+			if unavailable[y * board_size.x + x] == 0: candidates.append(Vector2i(x, y))
+	return candidates
 
 
 func _spawn_is_safe(candidate: Vector2i, rules) -> bool:

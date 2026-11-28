@@ -68,12 +68,12 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 func _warn_creature(rules) -> void:
 	if creatures.size() >= creature_limit() or creatures.size() >= Balance.SUMMONER_MAX_CREATURES:
 		return
-	var candidates: Array[Vector2i] = []
-	for y in range(rules.board.rows):
-		for x in range(rules.board.columns):
-			var spot := Vector2i(x, y)
-			if _creature_spawn_is_safe(spot, rules, -1, false):
-				candidates.append(spot)
+	var occupied := body_cells_at(cell)
+	occupied.append_array(body_cells_at(next_cell))
+	for creature in creatures:
+		occupied.append_array(unit_cells(creature))
+		occupied.append_array(unit_cells(creature, true))
+	var candidates := _placement_candidates(rules, Difficulty.cells(Vector2i.ZERO, unit_size()), NO_CELL, occupied)
 	for attempt in range(Balance.ENDGAME_PLACEMENT_ATTEMPTS):
 		if candidates.is_empty():
 			return

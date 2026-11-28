@@ -4,6 +4,7 @@ extends SceneTree
 const Main=preload("res://scenes/main.tscn")
 const Probe=preload("res://tests/benchmark_controller_probe.gd")
 const CASES: Array[String]=["normal","snake100","snake200","enemies","projectiles","flames","black_hole","cosmic","ghosts","boss10","boss20","gravity","passives","extreme","beat"]
+# Realistic matrix: -- case=rounds frames=100 or -- case=attacks frames=170.
 # Opt-in controlled rows. Use -- case=laser1, case=laser2 or case=active2.
 const LASER_CASES := ["laser1", "laser2", "active2"]
 const STEP: float=1.0/120.0
@@ -34,6 +35,11 @@ func _run() -> void:
 		if argument=="profile_draw": profile_draw=true
 		if argument.begins_with("frames="): samples=maxi(20,int(argument.trim_prefix("frames=")))
 		if argument.begins_with("case="): selected.assign([argument.trim_prefix("case=")])
+	if selected == ["rounds"]:
+		selected.clear()
+		for number in range(1, 21): selected.append("round_%d" % number)
+	elif selected == ["attacks"]:
+		selected.assign(["attack_4", "attack_7", "attack_10", "attack_20"])
 	viewport=SubViewport.new()
 	viewport.size=Vector2i(1280,720)
 	viewport.gui_embed_subwindows=true
@@ -77,6 +83,85 @@ func _scenario(name: String) -> void:
 	app.board_view._random.seed=9876
 	app.activate("sandbox:open")
 	if not app.sandbox.immortal: app.activate("sandbox:immortal")
+	var realistic := name.begins_with("round_") or name.begins_with("attack_")
+	var step := 1.0 / 30.0 if realistic else STEP
+	if realistic:
+		_prepare_round_sample(name)
+	else:
+		_prepare_legacy_sample(name)
+	app._configure_extended_enemies()
+	app._present_enemies()
+	app._present_power_ups()
+	app.automatic_ticks=true
+	app.audio_manager.automatic_processing=true
+	app.audio_manager.set_process(true)
+	app._ignore_frame_time=false
+	check(app.screen=="playing" and app.database_error.is_empty(),name+" initializes actual Main")
+	print("PERF3 READY ",name)
+	for frame in range(75 if realistic else 20):
+		app._process(step)
+		await settle_frame()
+	app.profile_us.clear()
+	app.profile_calls.clear()
+	if profile_draw: app.enemy_view.draw_costs.clear()
+	print("PERF3 SAMPLE ",name)
+	var node_start: int=get_node_count()
+	var audio_nodes: int = app.audio_manager.get_child_count()
+	var audio_loads: int = app.audio_manager._asset_loads
+	var memory_start: float=Performance.get_monitor(Performance.MEMORY_STATIC)
+	var times: Array[float]=[]
+	var logic: Array[float]=[]
+	var render_cpu: Array[float]=[]
+	var render_gpu: Array[float]=[]
+	var traces: Array[String]=[]
+	for frame in range(samples):
+		var begin: int=Time.get_ticks_usec()
+		app._process(step)
+		logic.append((Time.get_ticks_usec()-begin)/1000.0)
+		if frame%20==0: traces.append(str(hash(model_state())) if realistic else JSON.stringify(model_state()))
+		await settle_frame()
+		times.append((Time.get_ticks_usec()-begin)/1000.0)
+		render_cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(viewport.get_viewport_rid()))
+		render_gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(viewport.get_viewport_rid()))
+	check(app.screen=="playing",name+" remains active")
+	if not realistic: check(get_node_count()==node_start,name+" fixed nodes")
+	check(app.audio_manager.get_child_count()==audio_nodes and app.audio_manager._asset_loads==audio_loads,name+" stable audio pool/cache")
+	if not realistic: check(audio_nodes==10 and audio_loads==45,name+" configured audio pool/cache")
+	var profile: Dictionary={}
+	for key: String in app.profile_us: profile[key]={"ms_per_frame":float(app.profile_us[key])/1000.0/samples,"calls":app.profile_calls[key]}
+	var row: Dictionary={"case":name,"frames":samples,"frame":stats(times),"logic":stats(logic),"render_cpu":stats(render_cpu),"render_gpu":stats(render_gpu),"static_start":memory_start,"static_end":Performance.get_monitor(Performance.MEMORY_STATIC),"nodes":get_node_count(),"orphans":Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT),"resources":Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT),"draw_calls":Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),"video_memory":Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED),"profile":profile,"trace":traces,"model":model_state()}
+	row["node_delta"] = get_node_count() - node_start
+	row["physics_sample_ms"] = Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
+	if realistic: row.erase("model")
+	results.append(row)
+	if profile_draw and not app.enemy_view.draw_costs.is_empty():
+		row["enemy_draw"]=stats(app.enemy_view.draw_costs)
+		print("PROFILE enemy_draw_ms ",JSON.stringify(row.enemy_draw))
+	print("PERF3 CASE ",name," ",JSON.stringify({"frame":row.frame,"logic":row.logic,"profile":profile,"nodes":row.nodes}))
+	app.queue_free()
+	await settle()
+	app=null
+
+func _prepare_round_sample(name: String) -> void:
+	var number := int(name.get_slice("_", 1))
+	var tier := (number - 1) % 3
+	app.difficulty = ["normal", "hard", "extreme"][tier]
+	app.ability_pack.rng.seed = 15673
+	var ids: PackedStringArray = app.power_up_manager.registered_ids()
+	for index in range(ids.size()):
+		if index % 8 == (number - 1) % 8:
+			app._sandbox_set_level(ids[index], 1)
+	app._start_sandbox_round(number)
+	if app.screen == "boss_intro": app._begin_boss_fight()
+	var length: int = [6, 16, 32][tier]
+	app._sandbox_set_length(length)
+	if name.begins_with("attack_") and number in [7, 10, 20]:
+		app.round_manager.remaining_seconds = 14.0
+		app.enemy_director.synchronize_round_time(app._round_elapsed_seconds(), app.rules)
+	check(app.rules.snake.cells.size() == length and app.enemy_director.enemy != null, name + " live fixture")
+
+
+func _prepare_legacy_sample(name: String) -> void:
 	if name=="extreme":
 		app.activate("sandbox:difficulty:extreme")
 		app.activate("sandbox:saved_apples:197")
@@ -129,52 +214,6 @@ func _scenario(name: String) -> void:
 		for index in range(30): app.extended.collected(app.power_up_manager,app.rules,app.enemy_director)
 	if name=="ghosts": app._on_ability(&"doppelganger")
 	if name in ["passives","beat"]: app.extended.hold(true)
-	app._configure_extended_enemies()
-	app._present_enemies()
-	app._present_power_ups()
-	app.automatic_ticks=true
-	app.audio_manager.automatic_processing=true
-	app.audio_manager.set_process(true)
-	app._ignore_frame_time=false
-	check(app.screen=="playing" and app.database_error.is_empty(),name+" initializes actual Main")
-	print("PERF3 READY ",name)
-	for frame in range(20):
-		app._process(STEP)
-		await settle_frame()
-	app.profile_us.clear()
-	app.profile_calls.clear()
-	if profile_draw: app.enemy_view.draw_costs.clear()
-	print("PERF3 SAMPLE ",name)
-	var node_start: int=get_node_count()
-	var memory_start: float=Performance.get_monitor(Performance.MEMORY_STATIC)
-	var times: Array[float]=[]
-	var logic: Array[float]=[]
-	var render_cpu: Array[float]=[]
-	var render_gpu: Array[float]=[]
-	var traces: Array[String]=[]
-	for frame in range(samples):
-		var begin: int=Time.get_ticks_usec()
-		app._process(STEP)
-		logic.append((Time.get_ticks_usec()-begin)/1000.0)
-		if frame%20==0: traces.append(JSON.stringify(model_state()))
-		await settle_frame()
-		times.append((Time.get_ticks_usec()-begin)/1000.0)
-		render_cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(viewport.get_viewport_rid()))
-		render_gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(viewport.get_viewport_rid()))
-	check(app.screen=="playing",name+" remains active")
-	check(get_node_count()==node_start,name+" fixed nodes")
-	check(app.audio_manager.get_child_count()==10 and app.audio_manager._asset_loads==45,name+" bounded audio pool/cache")
-	var profile: Dictionary={}
-	for key: String in app.profile_us: profile[key]={"ms_per_frame":float(app.profile_us[key])/1000.0/samples,"calls":app.profile_calls[key]}
-	var row: Dictionary={"case":name,"frames":samples,"frame":stats(times),"logic":stats(logic),"render_cpu":stats(render_cpu),"render_gpu":stats(render_gpu),"static_start":memory_start,"static_end":Performance.get_monitor(Performance.MEMORY_STATIC),"nodes":get_node_count(),"orphans":Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT),"resources":Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT),"draw_calls":Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),"video_memory":Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED),"profile":profile,"trace":traces,"model":model_state()}
-	results.append(row)
-	if profile_draw and not app.enemy_view.draw_costs.is_empty():
-		row["enemy_draw"]=stats(app.enemy_view.draw_costs)
-		print("PROFILE enemy_draw_ms ",JSON.stringify(row.enemy_draw))
-	print("PERF3 CASE ",name," ",JSON.stringify({"frame":row.frame,"logic":row.logic,"profile":profile,"nodes":row.nodes}))
-	app.queue_free()
-	await settle()
-	app=null
 
 func settle_frame() -> void:
 	if DisplayServer.get_name()=="headless": await process_frame

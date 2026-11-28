@@ -82,37 +82,7 @@ func _choose_destination(rules) -> Vector2i:
 
 
 func _relocation_candidates(rules) -> Array[Vector2i]:
-	# Mark unavailable 3x3 anchors once instead of allocating/checking two body
-	# arrays for every board cell. This is the same placement filter as before;
-	# the random candidate order and bounded escape searches remain unchanged.
-	var columns: int = rules.board.columns
-	var rows: int = rules.board.rows
-	var anchor_columns: int = maxi(0, columns - body_size.x + 1)
-	var anchor_rows: int = maxi(0, rows - body_size.y + 1)
-	var unavailable := PackedByteArray()
-	unavailable.resize(anchor_columns * anchor_rows)
-	unavailable.fill(0)
-	var blocked: Array[Vector2i] = rules.snake.cells.duplicate()
-	blocked.append(rules.food)
-	blocked.append_array(external_reserved)
-	blocked.append_array(body_cells_at(cell))
-	var head: Vector2i = rules.snake.head
-	for dy in range(-Balance.SAFE_HEAD_DISTANCE + 1, Balance.SAFE_HEAD_DISTANCE):
-		for dx in range(-Balance.SAFE_HEAD_DISTANCE + 1, Balance.SAFE_HEAD_DISTANCE):
-			if absi(dx) + absi(dy) < Balance.SAFE_HEAD_DISTANCE:
-				blocked.append(head + Vector2i(dx, dy))
-	for distance in range(1, Balance.SAFE_FORWARD_CELLS + 1):
-		blocked.append(head + rules.snake.direction * distance)
-	for spot: Vector2i in blocked:
-		for y in range(maxi(0, spot.y - body_size.y + 1), mini(anchor_rows - 1, spot.y) + 1):
-			for x in range(maxi(0, spot.x - body_size.x + 1), mini(anchor_columns - 1, spot.x) + 1):
-				unavailable[y * anchor_columns + x] = 1
-	var candidates: Array[Vector2i] = []
-	for y in range(anchor_rows):
-		for x in range(anchor_columns):
-			if unavailable[y * anchor_columns + x] == 0:
-				candidates.append(Vector2i(x, y))
-	return candidates
+	return _placement_candidates(rules, Difficulty.cells(Vector2i.ZERO, body_size), cell, body_cells_at(cell))
 
 
 func _relocation_is_safe(target: Vector2i, rules) -> bool:

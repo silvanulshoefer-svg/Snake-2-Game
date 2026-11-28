@@ -112,6 +112,7 @@ func run() -> void:
 		check(risk.offers.is_empty(), "zero probability never offers an event")
 	test_shop(manager)
 	app._main_menu()
+	await app.audio_manager.finish_playback()
 	root.remove_child(app)
 	app.free()
 	await process_frame

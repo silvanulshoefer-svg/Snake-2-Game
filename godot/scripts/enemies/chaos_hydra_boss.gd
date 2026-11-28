@@ -5,6 +5,7 @@ extends RefCounted
 
 const Difficulty = preload("res://scripts/enemies/enemy_difficulty.gd")
 const Balance = preload("res://scripts/enemies/hydra_balance.gd")
+const HAZARD_FOOD_RADIUS_SQUARED := 4
 const NO_CELL: Vector2i = Vector2i(-1, -1)
 const CARDINALS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
 const ROLES: Array[String] = ["destruction", "projectile", "summon"]
@@ -966,12 +967,15 @@ func body_is_lethal() -> bool:
 
 
 func warning_cells() -> Array[Vector2i]:
+	return _warnings_from_body(_geometry_cells(core, heads), _geometry_cells(next_core, next_heads))
+
+
+func _warnings_from_body(occupied: Array[Vector2i], upcoming: Array[Vector2i]) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	if phase in ["intro", "spawn_warning"]:
-		result.assign(_geometry_cells(core, heads))
+		result.assign(occupied)
 	elif phase == "active":
-		var occupied: Array[Vector2i] = _geometry_cells(core, heads)
-		for spot: Vector2i in _geometry_cells(next_core, next_heads):
+		for spot: Vector2i in upcoming:
 			if not occupied.has(spot):
 				_append_cell(result, spot)
 	if phase != "active":
@@ -989,9 +993,14 @@ func warning_cells() -> Array[Vector2i]:
 
 
 func danger_cells() -> Array[Vector2i]:
+	if phase != "active": return []
+	return _dangers_from_body(_geometry_cells(core, heads))
+
+
+func _dangers_from_body(body: Array[Vector2i]) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	if body_is_lethal():
-		result.assign(_geometry_cells(core, heads))
+		result.assign(body)
 	if phase == "active":
 		_append_cells(result, _active_attack_cells())
 	return result
@@ -1007,7 +1016,16 @@ func reserved_cells() -> Array[Vector2i]:
 
 
 func hits_snake(cells: Array[Vector2i]) -> bool:
-	for spot: Vector2i in danger_cells():
+	if phase != "active" or cells.is_empty(): return false
+	if body_is_lethal():
+		var core_bounds := Rect2i(core.cell, core_size)
+		for spot in cells:
+			if core_bounds.has_point(spot): return true
+		for head in heads:
+			var bounds := Rect2i(head.cell, Vector2i.ONE * Balance.HEAD_SIZE)
+			for spot in cells:
+				if bounds.has_point(spot): return true
+	for spot in _active_attack_cells():
 		if cells.has(spot):
 			return true
 	return false
@@ -1102,14 +1120,16 @@ func snapshot() -> Dictionary:
 		for part: Dictionary in heads:
 			necks.append({"head_id": part["id"], "from": Vector2(core["cell"]) + Vector2(core_size) * 0.5,
 				"to": Vector2(part["cell"]) + Vector2.ONE, "lethal": false})
+	var body := _geometry_cells(core, heads)
+	var upcoming := _geometry_cells(next_core, next_heads)
 	return {"extreme": extreme, "core_size": core_size, "head_size": Vector2i(Balance.HEAD_SIZE, Balance.HEAD_SIZE), "body_size": body_size, "enemy_id": enemy_id, "phase": phase, "boss_phase": boss_phase, "phase_left": phase_left,
 		"cell": cell, "next_cell": next_cell, "heading": heading, "next_heading": next_cell - cell if next_cell != cell else heading,
 		"core": core.duplicate(true), "previous_core": previous_core.duplicate(true), "next_core": next_core.duplicate(true),
 		"heads": displayed_heads, "previous_heads": previous_heads.duplicate(true), "next_heads": next_heads.duplicate(true),
-		"decorative_necks": necks, "body_lethal": body_is_lethal(), "body_cells": _geometry_cells(core, heads),
-		"body_cells_union": _geometry_cells(core, heads), "next_body_cells": _geometry_cells(next_core, next_heads),
+		"decorative_necks": necks, "body_lethal": body_is_lethal(), "body_cells": body,
+		"body_cells_union": body.duplicate(), "next_body_cells": upcoming,
 		"footprint_size": body_size, "attacks": attacks.duplicate(true), "projectiles": displayed_shots, "summons": displayed_summons,
-		"blocks": blocks, "effect_cells": effects, "warning_cells": warning_cells(), "danger_cells": danger_cells(),
+		"blocks": blocks, "effect_cells": effects, "warning_cells": _warnings_from_body(body, upcoming), "danger_cells": _dangers_from_body(body),
 		"time": time, "round_elapsed_seconds": round_elapsed_seconds, "phase_changed_at": _phase_changed_at,
 		"move_seconds": movement_seconds(Balance.CORE_STEP_SECONDS[boss_phase - 1]), "step_seconds": movement_seconds(Balance.CORE_STEP_SECONDS[boss_phase - 1]),
 		"move_progress": clampf(1.0 - _core_left / movement_seconds(Balance.CORE_STEP_SECONDS[boss_phase - 1]), 0.0, 1.0),

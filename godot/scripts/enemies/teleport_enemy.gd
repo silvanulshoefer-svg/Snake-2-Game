@@ -41,17 +41,18 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 func _choose_destination(rules) -> Vector2i:
 	var candidates: Array[Vector2i] = []
 	var best_distance: int = 1000000
-	for y in range(rules.board.rows):
-		for x in range(rules.board.columns):
-			var target := Vector2i(x, y)
-			if target == cell or not _destination_clear(target, rules):
-				continue
-			var score: int = absi(_manhattan(target, rules.snake.head) - Balance.TELEPORT_PREFERRED_DISTANCE)
-			if score < best_distance:
-				best_distance = score
-				candidates.clear()
-			if score == best_distance:
-				candidates.append(target)
+	var blocked := body_cells_at(cell)
+	blocked.append_array(external_danger)
+	for segment: Vector2i in rules.snake.cells:
+		for direction in CARDINALS:
+			blocked.append(segment + direction)
+	for target in _placement_candidates(rules, body_cells_at(Vector2i.ZERO), cell, blocked, 1):
+		var score := absi(_manhattan(target, rules.snake.head) - Balance.TELEPORT_PREFERRED_DISTANCE)
+		if score < best_distance:
+			best_distance = score
+			candidates.clear()
+		if score == best_distance:
+			candidates.append(target)
 	while not candidates.is_empty():
 		var index: int = _random.randi_range(0, candidates.size() - 1)
 		var target: Vector2i = candidates[index]
