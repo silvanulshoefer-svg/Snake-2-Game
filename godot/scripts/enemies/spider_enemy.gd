@@ -21,6 +21,7 @@ func start(rules) -> void:
 
 func snapshot() -> Dictionary:
 	var result := super.snapshot()
+	result["move_seconds"] = movement_seconds(Balance.SPIDER_STEP_SECONDS)
 	result["hunting"] = _snake_stopped
 	return result
 

@@ -2,6 +2,8 @@ class_name SnakeElectricBeetleEnemy
 extends "res://scripts/enemies/advanced_enemy_base.gd"
 ## A mobile 2x2 body centered in a fully announced, clipped 6x6 pulse.
 
+var partner_charging := false
+var first_pulse_delay := 0.0
 var _step_seconds := 0.0
 var _attack_left: float = 0.0
 
@@ -15,12 +17,15 @@ func _init(random_seed: int = -1) -> void:
 func _activate(rules) -> void:
 	phase = "active"
 	_attack_left = attack_seconds(Balance.ELECTRIC_BEETLE_ATTACK_INTERVAL_SECONDS)
+	_attack_left += first_pulse_delay
+	first_pulse_delay = 0.0
 	_plan_pursuit(rules)
 
 
 func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 	if phase == "active":
 		_attack_left = maxf(0.0, _attack_left - delta)
+		if _attack_left <= TIME_EPSILON_SECONDS and partner_charging: _attack_left = 0.15
 		if _attack_left <= TIME_EPSILON_SECONDS:
 			attack_cells = _charge_ring(rules)
 			next_cell = cell

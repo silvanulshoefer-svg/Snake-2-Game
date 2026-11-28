@@ -189,7 +189,7 @@ func _independent_delta(delta: float) -> float:
 
 func advance_time(delta: float, rules, protected_contact: bool = false) -> Dictionary:
 	var result: Dictionary = {"lethal": false, "food_stolen": false}
-	if not _fight_started or phase == "finished" or not is_finite(delta) or delta <= 0.0:
+	if not _fight_started or phase == "finished" or not is_finite(delta) or (delta <= 0.0 and _ability_independent_delta <= 0.0):
 		return result
 	# A later expiry must never erase contact already present at this boundary.
 	if hits_snake(rules.enemy_contact_cells()):
@@ -220,11 +220,11 @@ func advance_time(delta: float, rules, protected_contact: bool = false) -> Dicti
 		result["lethal"] = _tick_summons(_independent_delta(delta), rules) or bool(result["lethal"])
 		if not bool(result["lethal"]) or protected_contact:
 			_tick_attacks(delta, rules)
-			_tick_movement(delta, rules)
+			if delta > 0.0: _tick_movement(delta, rules)
 			result["lethal"] = hits_snake(rules.enemy_contact_cells()) or bool(result["lethal"])
 		if not bool(result["lethal"]) or protected_contact:
 			_attack_left = maxf(0.0, _attack_left - delta)
-			if _attack_left <= EPSILON:
+			if delta > 0.0 and _attack_left <= EPSILON:
 				_coordinate_attack(rules)
 	set_round_elapsed_seconds(slice_end)
 	_refresh_boundary()
@@ -551,7 +551,7 @@ func _projectile_ray(origin: Vector2i, target: Vector2i, rules) -> Array[Vector2
 
 
 func unit_size() -> Vector2i:
-	return Vector2i(2, 1) if extreme else Vector2i.ONE
+	return Vector2i.ONE * (3 if fast_profile else 2)
 
 func unit_cells(unit: Dictionary, next: bool = false) -> Array[Vector2i]:
 	return Difficulty.cells(unit.get("next_cell" if next else "cell", NO_CELL), unit_size())
@@ -661,7 +661,7 @@ func _tick_attacks(delta: float, rules) -> void:
 		match String(attack["kind"]):
 			"hydra_projectile":
 				attack["volley_left"] = maxf(0.0, float(attack.get("volley_left", 0.0)) - delta)
-				if int(attack.get("shots_left", 0)) > 0 and float(attack["volley_left"]) <= EPSILON:
+				if delta > 0.0 and int(attack.get("shots_left", 0)) > 0 and float(attack["volley_left"]) <= EPSILON:
 					_fire_projectile(attack, rules)
 				if int(attack.get("shots_left", 0)) == 0 and not _group_has_projectiles(int(attack["id"])):
 					attacks.remove_at(index)
@@ -682,6 +682,9 @@ func _activate_attack(attack: Dictionary, rules) -> bool:
 	var is_projectile: bool = attack["kind"] == "hydra_projectile"
 	if not _safe_new_hazard(proposed, rules, int(attack["id"]), is_projectile):
 		return false
+	if attack.kind == "hydra_summon":
+		for anchor: Vector2i in attack.get("spawn_cells", []):
+			if not _summon_target_available(anchor, -1, rules): return false
 	if not is_projectile and _active_attack_cells().size() + proposed.size() > Balance.MAX_ATTACK_DANGER_CELLS:
 		return false
 	attack["phase"] = "active"
@@ -796,10 +799,12 @@ func _plan_summon_step(creature: Dictionary, rules) -> Vector2i:
 
 
 func _summon_target_available(target: Vector2i, own_id: int, rules, allow_snake: bool = false) -> bool:
+	var body := _geometry_cells(core, heads)
+	var planned := _geometry_cells(next_core, next_heads)
 	for at: Vector2i in Difficulty.cells(target, unit_size()):
 		if not rules.board.contains(at) or external_reserved.has(at) or at == rules.food: return false
 		if not allow_snake and rules.snake.cells.has(at): return false
-		if _geometry_cells(core, heads).has(at) or _geometry_cells(next_core, next_heads).has(at): return false
+		if at in body or at in planned: return false
 		for other: Dictionary in summons:
 			if int(other["id"]) != own_id and (at in unit_cells(other) or at in unit_cells(other, true)): return false
 		for attack: Dictionary in attacks:

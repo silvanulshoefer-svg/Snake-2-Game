@@ -7,12 +7,12 @@
 script = ExtResource("1")
 id = &"chain_lightning"
 display_name = "Kettenblitz"
-rarity = "rare"
-price = 8
+rarity = "epic"
+price = 11
 max_level = 3
 permanent = true
 consumable = false
 icon = ExtResource("2")
 description = "Alle 12 s: 1 normaler Gegner im Radius 4, 1,5 s Betäubung."
-level_prices = Array[int]([8, 12, 16])
+level_prices = Array[int]([11, 15, 20])
 level_descriptions = PackedStringArray("Alle 12 s: 1 normaler Gegner im Radius 4, 1,5 s Betäubung.", "Alle 10 s: bis zu 2 normale Gegner im Radius 4, 1,5 s Betäubung.", "Alle 8 s: bis zu 3 normale Gegner im Radius 4, 1,5 s Betäubung.")

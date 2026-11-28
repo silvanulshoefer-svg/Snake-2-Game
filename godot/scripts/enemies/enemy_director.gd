@@ -94,11 +94,12 @@ func start_round(number: int, rules) -> void:
 		actors.append(enemy)
 		_configure_actor(enemy)
 		enemy.start(rules)
-		if number in [2, 4]:
+		if number in [2, 4] or (difficulty == "extreme" and number in [3, 8, 12, 18]):
 			var second = _create_actor(enemy.enemy_id)
 			_configure_actor(second)
 			_set_other_occupancy(second)
 			actors.append(second)
+			if number == 12: second.first_pulse_delay = second.attack_seconds(Balance.ELECTRIC_BEETLE_ATTACK_INTERVAL_SECONDS) * 0.5 + (Balance.ELECTRIC_BEETLE_WARNING_SECONDS + warning_bonus + Balance.ELECTRIC_BEETLE_ACTIVE_SECONDS) * 0.5
 			second.start(rules)
 
 var warning_bonus := 0.0
@@ -188,6 +189,9 @@ func begin_boss_fight(rules) -> bool:
 
 func _other_cells(actor, danger_only: bool = false, occupancy: Dictionary = {}) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
+	if actors.size() == 2 and actor is SnakeGravityCoreEnemy and actor in actors and occupancy.is_empty():
+		var other = actors[1] if actors[0] == actor else actors[0]
+		return other.danger_cells() if danger_only else other.reserved_cells()
 	var seen: Dictionary = {}
 	for other in actors:
 		if other == actor:
@@ -256,8 +260,14 @@ func advance_time(delta: float, rules, round_elapsed_seconds: float = -1.0,
 		rules.enemy_lure = _lure_for(actor.cell)
 		_set_other_occupancy(actor, occupancy)
 		_configure_actor(actor)
+		if actor is SnakeElectricBeetleEnemy and actor.fast_profile:
+			actor.partner_charging = false
+			for other in actors:
+				if other != actor and other is SnakeElectricBeetleEnemy and other.phase in ["attack_warning", "attack_active"]:
+					actor.partner_charging = true
+					break
 		if actor is SnakePoisonEnemy:
-			actor.colony_slots = Balance.POISON_COLONY_LIMIT
+			actor.colony_slots = Balance.POISON_COLONY_LIMIT * (2 if actor.fast_profile else 1)
 			for other in actors:
 				if other is SnakePoisonEnemy:
 					actor.colony_slots -= other.mushrooms.size()
@@ -384,6 +394,24 @@ func _add_chain_target(candidates: Array[Dictionary], actor, unit: int, cells: A
 		candidates.append({"actor": actor, "unit": unit, "cell": closest, "distance": distance})
 
 
+func resolve_bomb_blast(area: Array[Vector2i]) -> Array[Dictionary]:
+	var defeated := resolve_predator_contact(area, "bomb_tail")
+	for actor in actors:
+		if actor.has_method("begin_fight") and actor.phase == "active":
+			for at in _target_body(actor):
+				if at in area:
+					ability_status.apply(actor, "stun", 1.0)
+					break
+		if actor is SnakePoisonEnemy:
+			for i in range(actor.mushrooms.size() - 1, -1, -1):
+				if actor.mushrooms[i].cell in area:
+					defeated.append({"cell": actor.mushrooms[i].cell, "enemy_id": "mushroom"})
+					actor.mushrooms.remove_at(i)
+					enemy_defeated.emit("mushroom", "bomb_tail")
+	if not _advancing: _retire_empty_defeated()
+	return defeated
+
+
 func stun_survivors(area: Array[Vector2i], duration: float) -> void:
 	for actor in actors:
 		if actor.has_method("begin_fight"): continue
@@ -481,6 +509,9 @@ func resolve_predator_contact(surface_cells: Array[Vector2i], source: String = "
 				if surface_cells.has(at): touching_unit = true
 			if unit.get("phase", "") == "active" and touching_unit:
 				defeated.append({"cell": unit["cell"], "enemy_id": "summon"})
+				var key: String = ability_status.key_for(actor, int(unit.id))
+				ability_status.records.erase(key)
+				ability_status.movement.erase(key)
 				units.remove_at(index)
 				enemy_defeated.emit("summon", source)
 		if actor.has_method("begin_fight") or actor.ability_defeated: continue
@@ -513,7 +544,7 @@ func _retire_empty_defeated() -> void:
 		var actor = actors[index]
 		if actor.has_method("begin_fight") or not actor.ability_defeated: continue
 		var occupied: bool = false
-		for property in ["effects", "projectiles", "fake_apples", "creatures"]:
+		for property in ["effects", "projectiles", "fake_apples", "creatures", "mushrooms"]:
 			if property in actor and not actor.get(property).is_empty(): occupied = true; break
 		if occupied: continue
 		ability_status.forget(actor)
@@ -588,6 +619,9 @@ func resolve_head_contact(rules) -> Dictionary:
 
 func is_cell_reserved(cell: Vector2i, hydra_food_clearance: bool = false) -> bool:
 	for actor in actors:
+		if actor is SnakeGravityCoreEnemy or actor is SnakeArsonistEnemy:
+			if actor.field_actor_reserves(cell): return true
+			continue
 		var reserved: Array[Vector2i] = actor.reserved_cells()
 		if hydra_food_clearance and actor is SnakeChaosHydraBoss:
 			for hazard in reserved:

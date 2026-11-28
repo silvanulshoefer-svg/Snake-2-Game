@@ -436,7 +436,7 @@ static func draw_creature(v, region: Dictionary, a: Dictionary, seconds: float) 
 	var gait: float = sin(seconds * 11.0 + float(creature.get("id", 0)) * 1.7)
 	# Gait follows the interpolated body. Ordinary movement has no separate
 	# current-cell frame, destination marker or direction arrow.
-	var body_scale: float = 0.94 + absf(gait) * 0.035
+	var body_scale: float = 1.52 + absf(gait) * 0.045
 	v.draw_set_transform(visual_rect.get_center(), angle, Vector2.ONE * body_scale * scale)
 	var body: Color = a.body
 	var shade: Color = a.shade

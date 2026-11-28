@@ -34,8 +34,8 @@ func summon_interval_seconds() -> float:
 
 func creature_limit() -> int:
 	var progress: float = clampf(_round_elapsed_seconds / Balance.SUMMONER_RAMP_SECONDS, 0.0, 1.0)
-	return mini(Balance.SUMMONER_MAX_CREATURES, Balance.SUMMONER_INITIAL_MAX_CREATURES +
-		floori(progress * (Balance.SUMMONER_MAX_CREATURES - Balance.SUMMONER_INITIAL_MAX_CREATURES)))
+	return Balance.SUMMONER_INITIAL_MAX_CREATURES + (2 if fast_profile else 0) + floori(
+		progress * (Balance.SUMMONER_MAX_CREATURES - Balance.SUMMONER_INITIAL_MAX_CREATURES))
 
 
 func _activate(rules) -> void:
@@ -66,7 +66,7 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 
 
 func _warn_creature(rules) -> void:
-	if creatures.size() >= creature_limit() or creatures.size() >= Balance.SUMMONER_MAX_CREATURES:
+	if creatures.size() >= creature_limit():
 		return
 	var occupied := body_cells_at(cell)
 	occupied.append_array(body_cells_at(next_cell))

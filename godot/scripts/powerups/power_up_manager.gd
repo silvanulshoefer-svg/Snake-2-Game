@@ -25,7 +25,7 @@ const REROLL_COSTS := [5, 3, 1]
 const MAGNET := "apple_magnet"
 const BURROW := "burrow"
 const MORE_IDS := ["sprint", "static_field", "apple_breeder", "fire_tail", "snake_king", "time_thief", "black_hole"]
-const NEW_PASSIVES := ["apple_drive", "goldsucher", "schrumpfkur", "sparfuchs", "fruehwarnsystem", "kompakter_koerper", "schutzinstinkt", "zinseszins", "verlaengerung", "apfelcombo"]
+const NEW_PASSIVES := ["apple_drive", "goldsucher", "schrumpfkur", "sparfuchs", "fruehwarnsystem", "kompakter_koerper", "snake_bounty", "zinseszins", "verlaengerung", "apfelcombo"]
 const PASSIVE_MORE := ["static_field", "apple_breeder", "fire_tail", "snake_king", "time_thief", "black_hole"]
 const COSMIC := "cosmic_suction"
 const COSMIC_MAX_LENGTH: int = 20 # Includes the head; only suction growth is capped.
@@ -106,7 +106,7 @@ func register_run_power_ups() -> void:
 		"res://resources/powerups/zinseszins.tres",
 		"res://resources/powerups/verlaengerung.tres",
 		"res://resources/powerups/apfelcombo.tres",
-		"res://resources/powerups/schutzinstinkt.tres",
+		"res://resources/powerups/snake_bounty.tres",
 		"res://resources/powerups/apple_drive.tres", "res://resources/powerups/burrow.tres", "res://resources/powerups/frost_wave.tres",
 		"res://resources/powerups/time_slow.tres", "res://resources/powerups/shock_wave.tres",
 		"res://resources/powerups/rewind.tres", "res://resources/powerups/phoenix.tres",
@@ -378,8 +378,8 @@ func checkpoint_state() -> Dictionary:
 
 func restore_checkpoint(data: Dictionary, wallet, character_id: String = Characters.DEFAULT) -> bool:
 	if _busy or _checking_requirement or _sandbox_enabled or not wallet is Wallet: return false
-	data = _migrate_shop_checkpoint(data)
 	var modifiers: Dictionary = Characters.get_character(character_id)
+	data = _migrate_shop_checkpoint(data, modifiers)
 	if data.is_empty(): return false
 	if not Checkpoint.integer(data.get("completed_round"),1,19) or not Checkpoint.integer(data.get("rerolls_used"),0,1000000000) or not Checkpoint.rng_text(data.get("random_state")): return false
 	if not data.get("owned") is Dictionary or not data.get("offers") is Array or data.offers.size() != OFFER_COUNT: return false
@@ -472,14 +472,38 @@ func restore_checkpoint(data: Dictionary, wallet, character_id: String = Charact
 	return true
 
 
-func _migrate_shop_checkpoint(source: Dictionary) -> Dictionary:
+func _migrate_shop_checkpoint(source: Dictionary, modifiers: Dictionary) -> Dictionary:
 	if source.get("owned") is Dictionary and source.get("offers") is Array:
 		source = source.duplicate(true)
+		var retired: bool = source.owned.erase("schutzinstinkt")
 		source.owned.erase("energieschub")
 		for slot in range(source.offers.size()):
 			var offer: Variant = source.offers[slot]
-			if offer is Dictionary and offer.get("id") == "energieschub":
+			if not offer is Dictionary or not offer.has("id"): continue
+			if not offer.id is String: return {}
+			if offer.id in ["energieschub", "schutzinstinkt"]:
 				source.offers[slot] = {"slot": slot}
+				continue
+			if not retired and offer.id != "chain_lightning": continue
+			if not Checkpoint.integer(offer.get("upgrade_level"), 1, 1000000): return {}
+			var level: int = int(offer.upgrade_level)
+			var old_chain: bool = offer.id == "chain_lightning" and level in [1, 2, 3] and offer.get("base_price") == [8, 12, 16][level - 1]
+			if not old_chain and not retired: continue
+			if not _definitions.has(offer.id) or not offer.has("base_price"): return {}
+			if old_chain: offer.base_price = _definitions[offer.id].price_for_level(level)
+			var count: int = int(offer.get("owned_at_quote", -1))
+			if retired and count >= 0:
+				count = mini(count, source.owned.size()) if offer.get("purchased", false) else source.owned.size()
+				offer.owned_at_quote = count
+			if not source.has("shop_version"):
+				offer.price = ceili(float(offer.base_price) * (1.0 + 0.04 * int(source.completed_round)))
+				continue
+			var quote := 0 if offer.get("event_free", false) else _offer_price(_definitions[offer.id], level, int(offer.base_price), int(source.completed_round) + 1, modifiers, int(offer.get("discount", 0)), count)
+			var thrift := mini(quote, int(offer.get("thrift", 0)))
+			if not offer.get("purchased", false) and not source.get("thrift_used", false):
+				thrift = mini(quote, 2 * int(source.owned.get("sparfuchs", {}).get("level", 0)))
+			offer.thrift = thrift
+			offer.price = quote - thrift
 	var version: Variant = source.get("shop_version", 1)
 	if version == 2 or version == 3: return source
 	if source.has("shop_version"): return {}
@@ -778,7 +802,7 @@ func absorb_collision(kind: String) -> Dictionary:
 		return {"blocked": true, "consumed": false}
 	if not consume_charge(SHIELD):
 		return {"blocked": false, "consumed": false}
-	_shield_grace = SHIELD_GRACE_SECONDS + 0.15 * ability_level("schutzinstinkt")
+	_shield_grace = SHIELD_GRACE_SECONDS
 	if int(_owned[SHIELD].level) == 3:
 		_owned[SHIELD].recharge_remaining = SHIELD_RECHARGE_SECONDS
 	return {"blocked": true, "consumed": true}

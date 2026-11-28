@@ -36,9 +36,9 @@ func flags(actor, boss: bool = false, unit_id: int = -1) -> Dictionary:
 	var key: String = key_for(actor, unit_id)
 	var state: Dictionary = records.get(key, {})
 	var frost: bool = float(state.get("frost", 0.0)) > EPSILON
-	var stun: bool = not boss and float(state.get("stun", 0.0)) > EPSILON
+	var stun: bool = float(state.get("stun", 0.0)) > EPSILON
 	var speed: float = 0.5 if time_slow else 1.0
-	if not boss and (frost or stun): speed = 0.0
+	if stun or (not boss and frost): speed = 0.0
 	elif frost: speed *= 0.75
 	if boss and float(state.get("heat", 0.0)) > EPSILON: speed *= 0.7
 	var movement_factor: float = float(movement.get(key, 1.0))
@@ -50,7 +50,7 @@ func factor(actor, boss: bool = false, unit_id: int = -1) -> float:
 	var state: Dictionary = records.get(key_for(actor, unit_id), {})
 	var frost: bool = float(state.get("frost",0.0)) > EPSILON
 	var speed: float = 0.5 if time_slow else 1.0
-	if not boss and (frost or float(state.get("stun",0.0)) > EPSILON): return 0.0
+	if (not boss and frost) or float(state.get("stun",0.0)) > EPSILON: return 0.0
 	if frost: speed *= 0.75
 	if boss and float(state.get("heat",0.0)) > EPSILON: speed *= 0.7
 	return speed

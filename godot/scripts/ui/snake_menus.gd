@@ -1593,7 +1593,9 @@ func _run_summary(won: bool) -> void:
 	var cause: String = {"wall": "Wand", "self": "Selbstkollision", "enemy_hazard": "Gegnerangriff",
 		"enemy": "Gegner"}.get(stats.cause, str(stats.cause).replace("_", " ").capitalize())
 	var status: String = str(_data.get("statistics_error", ""))
-	if status.is_empty(): status = "Alle 20 Runden überlebt" if won else "Todesursache: " + cause
+	if status.is_empty():
+		status = "Alle 20 Runden überlebt" if won else "Todesursache: " + cause
+		if won and not str(_data.get("event_reward_notice", "")).is_empty(): status = _data.event_reward_notice
 	_label(_content, status, Rect2(104, 460, 528, 26), 15, accent, true, HORIZONTAL_ALIGNMENT_CENTER)
 	if bool(stats.get("partial", false)):
 		_label(_content, "Statistik ab Fortsetzung des älteren Spielstands", Rect2(104, 612, 528, 22),

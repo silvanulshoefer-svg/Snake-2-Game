@@ -2,6 +2,9 @@ class_name SnakeGravityCoreEnemy
 extends "res://scripts/enemies/endgame_enemy_base.gd"
 ## A lethal 3x3 core; nonlethal, finite fields only affect the current head cell.
 
+var player_target := NO_CELL
+var target_warning_left := 0.0
+const TARGET_WARNING := 1.15
 var _field_left: float = 0.0
 var _relocate_left: float = 0.0
 
@@ -99,6 +102,27 @@ func _overlaps_current_body(target: Vector2i) -> bool:
 	return false
 
 
+func hits_snake(cells: Array[Vector2i]) -> bool:
+	if not body_is_lethal(): return false
+	var bounds := Rect2i(cell, footprint_size_for_heading())
+	for at in cells:
+		if bounds.has_point(at): return true
+	return false
+
+
+func reserved_cells() -> Array[Vector2i]:
+	# Field tiles already exclude the body when created. A pull may move it
+	# later, so deduplicate the union with the live body and relocation target.
+	var reserved := {}
+	for at in body_cells_at(cell): reserved[at] = true
+	if next_cell != cell:
+		for at in body_cells_at(next_cell, _heading_for_target(next_cell)): reserved[at] = true
+	for field in effects: reserved[field.cell] = true
+	var result: Array[Vector2i] = []
+	result.assign(reserved.keys())
+	return result
+
+
 func status_at(head: Vector2i) -> Dictionary:
 	for effect: Dictionary in effects:
 		if effect.get("kind", "") == "gravity" and effect.get("phase", "") == "active" and effect.get("cell", NO_CELL) == head and float(effect.get("remaining", 0.0)) > 0.0:
@@ -108,6 +132,8 @@ func status_at(head: Vector2i) -> Dictionary:
 
 func snapshot() -> Dictionary:
 	var result: Dictionary = super.snapshot()
+	if player_target != NO_CELL:
+		result.effect_cells.append({"kind": "gravity_destination", "phase": "warning", "cell": player_target, "remaining": target_warning_left, "duration": TARGET_WARNING})
 	result["gravity_field_radius"] = Balance.GRAVITY_FIELD_RADIUS
 	if phase == "active":
 		result["phase_left"] = _earliest_boundary(float(result["phase_left"]), minf(_field_left, _relocate_left))

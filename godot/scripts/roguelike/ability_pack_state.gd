@@ -10,6 +10,7 @@ const HARVEST := [0, 12, 9, 6]
 const WORM_USES := [0, 1, 3, -1]
 const DUPLICATION := [0.0, 0.75, 0.8, 0.85]
 const MAX_DUPLICATES := 8
+signal enemy_blast_hit(cell: Vector2i)
 signal activated(id: String)
 
 var levels: Dictionary = {}
@@ -107,7 +108,7 @@ func advance(seconds: float, rules, director, event_cells: Array[Vector2i] = [])
 				var offset := Vector2i(x, y)
 				if offset.length_squared() <= bomb.radius * bomb.radius and rules.board.contains(bomb.cell + offset):
 					area.append(bomb.cell + offset)
-		director.resolve_predator_contact(area, "bomb_tail")
+		for hit in director.resolve_bomb_blast(area): enemy_blast_hit.emit(hit.cell)
 		if bomb.stun: director.stun_survivors(area, 2.0)
 		effect("bomb_tail_explosion", bomb.cell, (2.0 * bomb.radius + 1.0) * Layout.CELL_SIZE, Vector2i(-1, -1), 0.42)
 		bombs.remove_at(index)

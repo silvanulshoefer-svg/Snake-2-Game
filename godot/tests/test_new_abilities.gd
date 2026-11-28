@@ -36,11 +36,12 @@ func run() -> void:
 		var definition = manager._definitions[id]
 		var expected: String = {"apple_drive": "apfelantrieb", "zinseszins": "sparfuchs",
 			"verlaengerung": "kompakter_koerper", "apfelcombo": "apfelantrieb"}.get(id, id)
-		check(definition.rarity == ("epic" if id == "apple_drive" else "rare" if id == "zinseszins" else "common"), id + " rarity")
-		check(definition.icon != null and definition.icon.resource_path.ends_with("/" + expected + "_icon.png"), id + " icon")
+		check(definition.rarity == ("epic" if id == "apple_drive" else "rare" if id in ["zinseszins", "snake_bounty"] else "common"), id + " rarity")
+		var icon_suffix := "/snake_king.png" if id == "snake_bounty" else "/" + expected + "_icon.png"
+		check(definition.icon != null and definition.icon.resource_path.ends_with(icon_suffix), id + " icon")
 		if definition.icon != null:
 			var image: Image = definition.icon.get_image()
-			check(image != null and image.get_size() == Vector2i(256, 256) and image.detect_alpha() != Image.ALPHA_NONE, id + " alpha")
+			check(image != null and (image.get_size() == Vector2i(256, 256) or (id == "snake_bounty" and image.get_width() > 0)) and image.detect_alpha() != Image.ALPHA_NONE, id + " alpha")
 	check(not Roles.available(Roles.EVENT_MAGNET, app.achievements), "event character initially locked")
 	app.difficulty = "normal"
 	app.risk_events.rng.seed = 1
@@ -69,7 +70,7 @@ func run() -> void:
 	app.rules.apple_drive_count = 0
 	check(not app.rules._next_apple_grows(), "apple drive still denies first growth")
 	manager._apply_upgrade("shield", 2)
-	check(manager.absorb_collision("enemy").blocked and is_equal_approx(manager._shield_grace, Manager.SHIELD_GRACE_SECONDS + 0.45), "shield aftercare")
+	check(manager.absorb_collision("enemy").blocked and is_equal_approx(manager._shield_grace, Manager.SHIELD_GRACE_SECONDS), "shield aftercare")
 	manager._apply_upgrade("sprint", 2)
 	app.extended.configure(manager)
 	var capacity: float = app.extended.sprint_capacity
@@ -125,7 +126,7 @@ func run() -> void:
 
 func test_shop(source: SnakePowerUpManager) -> void:
 	var manager := Manager.new(5)
-	for id in ["sparfuchs", "goldsucher", "schrumpfkur", "schutzinstinkt"]:
+	for id in ["sparfuchs", "goldsucher", "schrumpfkur", "snake_bounty"]:
 		manager._definitions[id] = source._definitions[id]
 	manager.start_character(Roles.EVENT_MAGNET)
 	manager._apply_upgrade("sparfuchs", 2)

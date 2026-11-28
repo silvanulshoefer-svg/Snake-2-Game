@@ -2938,3 +2938,9 @@ Die folgenden früheren Einträge bleiben zur Nachvollziehbarkeit erhalten. Ein 
 - **Priorität** Hoch. **Zuständigkeit** Nicht zugeordnet. **Ausführung** Codex. **GitHub-Issue** Keines bekannt.
 - **Status** Abgeschlossen. Gegnerbilder und Begleiteffekte folgen der belegten Rasterfläche. Warnzonen verwenden farbige Konturen und Gefahrensymbole. Vier Karten starten Runs mit 180, 120, 75 und 70 ms Grundschrittzeit.
 - **Abschlusskriterien und Prüfungen** Alle 20 Gegnertypen auf Normal, Schwer und Extrem mit dem Modell verglichen. Zwölf Warnarten im GPU-Bild geprüft. Menü in drei Auflösungen, Auswahl, Rundengrenze und Checkpoint für alle vier Stufen geprüft. Testgrenzen und Befehle im Journal. Menschliche Spielbeurteilung und Linux-Sichtprüfung offen.
+
+### BALANCE-EXTREM-02 – Gegner, Bossnavigation, Schlangenprämie und Eventwelten
+
+- **Priorität** Hoch. **Zuständigkeit** Nicht zugeordnet. **Ausführung** Codex. **GitHub-Issue** Keines bekannt.
+- **Status** In Bearbeitung. Spielregeln, Darstellung und Checkpoint-Migration sind implementiert und gezielt geprüft. Die Beurteilung der Spielhärte und stabiler Framezeiten auf den Zielgeräten ist offen.
+- **Abschlusskriterien und Nachweis** Geschwindigkeiten, Grössen, Spawnzahlen, getrennte Angriffstakte, sichere Ganzkörper-Teleportation, Prämie und Bossbewegung gemäss Auftrag. 756 Prüfungen im gezielten Godot-Lauf. Die beiden zusätzlichen reproduzierbaren Eck-/Startfälle stehen in `godot/tests/test_worm_navigation.gd`. Messgrenzen und Ergebnisse im Journal vom 29.11.2026.

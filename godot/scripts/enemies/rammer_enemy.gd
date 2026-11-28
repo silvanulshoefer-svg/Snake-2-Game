@@ -60,7 +60,7 @@ func _prepare_charge(rules) -> void:
 			continue
 		var proposed: Array[Vector2i] = body_cells_at(cell, direction)
 		var steps: int = 0
-		for distance in range(1, Balance.RAMMER_CHARGE_CELLS + 1):
+		for distance in range(1, Balance.RAMMER_CHARGE_CELLS * (2 if fast_profile else 1) + 1):
 			var target: Vector2i = cell + direction * distance
 			if not _charge_fits(target, direction, rules):
 				break
@@ -130,6 +130,7 @@ func warning_cells() -> Array[Vector2i]:
 func snapshot() -> Dictionary:
 	var result: Dictionary = super.snapshot()
 	result["attack_cells"] = attack_cells.duplicate()
+	result["move_seconds"] = movement_seconds(Balance.RAMMER_CHARGE_STEP_SECONDS)
 	result["charge_direction"] = charge_direction
 	result["charge_steps_left"] = charge_steps_left
 	return result

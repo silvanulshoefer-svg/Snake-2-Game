@@ -471,7 +471,7 @@ static func _draw_unit(v, region: Dictionary, a: Dictionary, time: float) -> voi
 	# the true occupied tile remains fixed, including all warning/collision data.
 	if region.kind == "projectile": Ink.wake(v,center,Vector2.from_angle(angle),40.,time*1.4,Color("ffc5ff"))
 	else: Ink.stamp(v,center,38.*scale,Ink.SIGIL,time*.46,Color(a.accent,.72))
-	v.draw_set_transform(center, angle, Vector2.ONE * 0.84 * scale)
+	v.draw_set_transform(center, angle, Vector2.ONE * (0.84 if region.kind == "projectile" else 1.85) * scale)
 	var world: String = String(a.background_id)
 	var e: Color = (a.accent as Color).lerp(HOT, 0.48)
 	if String(region.kind) == "projectile":

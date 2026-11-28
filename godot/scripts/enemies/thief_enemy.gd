@@ -47,3 +47,9 @@ func reserved_cells() -> Array[Vector2i]:
 	if cell != NO_CELL:
 		result.assign(body_cells_at(cell))
 	return result
+
+
+func snapshot() -> Dictionary:
+	var state := super.snapshot()
+	state["move_seconds"] = movement_seconds(Balance.THIEF_STEP_SECONDS)
+	return state

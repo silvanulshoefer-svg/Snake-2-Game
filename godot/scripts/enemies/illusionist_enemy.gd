@@ -50,8 +50,11 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 
 func _create_fake_apples(rules) -> void:
 	var footprint: Array[Vector2i] = [Vector2i.ZERO]
-	var free := _placement_candidates(rules, footprint, NO_CELL, reserved_cells())
-	var count: int = mini(Balance.FAKE_APPLE_BATCH_COUNT, Balance.FAKE_APPLE_MAX_COUNT - fake_apples.size())
+	var blocked := reserved_cells()
+	for apple in rules.extra_food: blocked.append(apple.cell)
+	var free := _placement_candidates(rules, footprint, NO_CELL, blocked)
+	var factor := 2 if fast_profile else 1
+	var count := mini(Balance.FAKE_APPLE_BATCH_COUNT * factor, Balance.FAKE_APPLE_MAX_COUNT * factor - fake_apples.size())
 	for index in range(count):
 		if free.is_empty():
 			break
