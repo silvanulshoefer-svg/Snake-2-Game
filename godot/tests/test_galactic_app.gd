@@ -361,7 +361,7 @@ func test_both_together_and_unchanged_difficulties() -> void:
 		value.difficulty = difficulty
 		var interval: float = value.step_seconds()
 		value.advance(0.01)
-		expect(value._cosmic() and value._unstoppable() and interval == float({"easy": 0.18, "normal": 0.12, "hard": 0.075, "extreme": 0.075}[difficulty]), "both passives coexist without changing difficulty speed")
+		expect(value._cosmic() and value._unstoppable() and interval == float({"easy": 0.18, "normal": 0.12, "hard": 0.075, "extreme": 0.070}[difficulty]), "both passives coexist without changing difficulty speed")
 	await dispose(value)
 
 func test_suction_during_both_bosses() -> void:

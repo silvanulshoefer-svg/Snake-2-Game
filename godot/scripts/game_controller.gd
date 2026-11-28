@@ -42,7 +42,7 @@ const BurrowState = preload("res://scripts/roguelike/burrow_state.gd")
 const MovementHistory = preload("res://scripts/roguelike/movement_history.gd")
 const GhostSnake = preload("res://scripts/roguelike/ghost_snake.gd")
 const SandboxState = preload("res://scripts/dev/sandbox_state.gd")
-const STEP_SECONDS := {"easy": 0.18, "normal": 0.12, "hard": 0.075}
+const STEP_SECONDS := preload("res://scripts/enemies/enemy_difficulty.gd").PLAYER_STEP_SECONDS
 
 @export var run_checkpoint_path: String = ""
 @export var audio_preferences_path: String = ""
@@ -265,6 +265,9 @@ func _input(event: InputEvent) -> void:
 			_display_focus_guard_until = Time.get_ticks_msec() + 300
 			display_manager.toggle_fullscreen()
 		get_viewport().set_input_as_handled()
+	elif screen == "dying" and event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
+		get_viewport().set_input_as_handled()
+		board_view.skip_death()
 	elif screen in ["boss_intro", "boss_finish", "final_boss_finish"] and event is InputEventKey and event.pressed and not event.echo:
 		if screen == "boss_intro" and event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
 			activate("skip_boss_intro")
@@ -299,14 +302,14 @@ func step_seconds() -> float:
 
 
 func _step_seconds_for_apples(count: int, player_bonus: bool = true) -> float:
-	# Extrem deliberately aliases the existing hard interval instead of defining
-	# a second value that could accidentally drift from the requested speed.
-	var interval: float = STEP_SECONDS.get("hard" if difficulty == "extreme" else difficulty, 0.12)
-	if _uses_round_gameplay() and difficulty == "hard": interval = STEP_SECONDS.normal
+	var interval: float = STEP_SECONDS.get(difficulty, STEP_SECONDS.normal)
+	# The shadow snake and worm use their historical pacing reference.
+	if not player_bonus and _uses_round_gameplay():
+		if difficulty == "hard": interval = STEP_SECONDS.normal
+		elif difficulty == "extreme": interval = STEP_SECONDS.hard
 	if mode == "roguelike":
 		if player_bonus or run_character_id != "lightning":
 			interval /= float(power_up_manager.character.get("speed", 1.0))
-	if player_bonus and difficulty == "extreme": interval -= 0.005
 	if rules.apple_drive_enabled: interval = maxf(0.05, interval - count * 0.002)
 	return interval
 
@@ -318,7 +321,7 @@ func movement_step_seconds() -> float:
 	if _uses_round_gameplay() and extended.sprinting(): interval /= 1.5
 	interval /= risk_events.speed
 	if sandbox.active: interval /= sandbox.player_speed
-	return maxf(0.05, interval) if difficulty == "extreme" and not sandbox.active else interval
+	return maxf(0.05, interval) if difficulty in ["hard", "extreme"] and _uses_round_gameplay() else interval
 
 func _set_gravity_active(active: bool) -> void:
 	if gravity_active == active:
@@ -599,6 +602,7 @@ func _open_screen(next: String, preserve_motion: bool = false) -> void:
 	router.paused = screen == "pause"
 	router.sandbox_enabled = sandbox.active
 	board_view.visible = screen in ["playing", "boss_intro", "boss_finish", "final_boss_finish", "pause", "dying", "game_over", "round_complete", "victory", "sandbox_menu", "sandbox_death", "sandbox_complete"]
+	board_view.floor_animation_enabled = background_animations
 	board_view.animate_effects = screen in ["playing", "dying"]
 	board_view.set_animations_paused(screen not in ["playing", "dying"])
 	enemy_view.set_animations_paused(screen not in ["playing", "boss_intro", "boss_finish", "final_boss_finish", "dying"] or (sandbox.active and sandbox.enemies_paused))
@@ -749,6 +753,7 @@ func _reset_power_up_run() -> void:
 	ability_pack.reset()
 	rules.apple_promotion = Callable()
 	rules.apple_drive_enabled = false
+	board_view.apple_drive_enabled = false
 	rules.compact_level = 0
 	rules.apple_drive_count = 0
 	rules.apple_drive_round_count = 0
@@ -964,7 +969,7 @@ func activate(action: String) -> void:
 			elif action == "start_selected_run":
 				difficulty = _pending_run_difficulty
 				_start_roguelike_run()
-			elif action in ["run:normal", "run:hard", "run:extreme"]:
+			elif action.begins_with("run:") and STEP_SECONDS.has(action.trim_prefix("run:")):
 				_pending_run_difficulty = action.trim_prefix("run:")
 				_open_screen("run_difficulty")
 		"main":
@@ -2076,7 +2081,8 @@ func _fail_from_enemy(ignore_shield: bool = false, event_hazard: String = "") ->
 	_open_screen("dying")
 	enemy_view.play_collision_feedback(impacts)
 	board_view.present(rules, 1.0)
-	board_view.start_death(death_duration)
+	var material: String = enemy_view.impact_material(impacts[0], cause) if event_hazard.is_empty() else event_hazard
+	board_view.start_death(death_duration, material, impacts[0])
 	return true
 
 func _clear_enemies() -> void:
@@ -2619,7 +2625,7 @@ func _request_new_run(select_difficulty: bool = false) -> void:
 
 func _choose_or_start_new_run() -> void:
 	if _new_run_select_difficulty:
-		_pending_run_difficulty = difficulty if difficulty in ["normal", "hard", "extreme"] else "normal"
+		_pending_run_difficulty = difficulty if STEP_SECONDS.has(difficulty) else "normal"
 		_open_screen("run_difficulty")
 	else:
 		_start_roguelike_run()
@@ -2769,6 +2775,7 @@ func _run_event(event: StringName, details: Dictionary = {}) -> void:
 
 func _sync_ability_pack() -> void:
 	rules.apple_drive_enabled = power_up_manager.ability_level("apple_drive") > 0
+	board_view.apple_drive_enabled = rules.apple_drive_enabled
 	rules.compact_level = power_up_manager.ability_level("kompakter_koerper")
 	rules.golden_chance = power_up_manager.golden_apple_chance()
 	var warning: float = [0.0, 0.15, 0.25, 0.40][power_up_manager.ability_level("fruehwarnsystem")]
@@ -2917,6 +2924,7 @@ func _start_selected_event() -> void:
 	risk_events.start(id, reward, rules, movement_step_seconds(), difficulty == "extreme", round_manager.remaining_seconds)
 	control_effects.event_turn_delay = 0.15 if id == "ice" else 0.0
 	if id in ["lava", "holes"]: rules.food_filter = _event_food_allowed
+	board_view.event_remaining = round_manager.remaining_seconds
 	board_view.risk_event = risk_events
 
 
@@ -2936,6 +2944,7 @@ func _advance_risk_event(seconds: float) -> void:
 	if risk_events.event_id.is_empty(): return
 	var old_speed: float = risk_events.speed
 	risk_events.advance(seconds, rules, movement_step_seconds())
+	board_view.event_remaining = round_manager.remaining_seconds
 	if old_speed != risk_events.speed:
 		elapsed *= old_speed / risk_events.speed
 	if risk_events.event_id == "lava" and background_animations and responsive_geometry.has("board_transform"):

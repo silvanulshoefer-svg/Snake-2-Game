@@ -299,7 +299,7 @@ func test_extreme_all_levels() -> void:
 	value.difficulty="extreme"
 	for level in range(1,4):
 		for id in Manager.MORE_IDS:grant(value,id,1 if id=="black_hole" else level)
-		expect(value.step_seconds()==0.075,"extreme base speed retained")
+		expect(value.step_seconds()==0.070,"extreme base speed retained")
 		key(value,true)
 		expect(is_equal_approx(value.movement_step_seconds(),0.05),"extreme sprint exact once")
 		key(value,false)

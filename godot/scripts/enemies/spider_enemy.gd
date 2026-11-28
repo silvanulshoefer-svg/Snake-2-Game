@@ -19,6 +19,12 @@ func start(rules) -> void:
 	super.start(rules)
 
 
+func snapshot() -> Dictionary:
+	var result := super.snapshot()
+	result["hunting"] = _snake_stopped
+	return result
+
+
 func set_snake_stopped(value: bool) -> void:
 	# Only the controller's active-play status enables attacks on a stuck body.
 	# No separate clock can keep this alive through pause or a round change.
@@ -90,5 +96,9 @@ func _shoot_web(rules) -> void:
 			if score < best_score:
 				best = patch
 				best_score = score
+	var flight_seconds := Balance.WEB_FIELD_WARNING_SECONDS + warning_bonus
 	for spot in best:
-		_add_field(spot, "web", (Balance.WEB_FIELD_WARNING_SECONDS + warning_bonus), Balance.WEB_FIELD_SECONDS, Balance.WEB_MAX_FIELDS)
+		_add_field(spot, "web", flight_seconds, Balance.WEB_FIELD_SECONDS, Balance.WEB_MAX_FIELDS)
+		# The projectile is decorative. Its landing uses the real patch timer.
+		effects.back()["cast_cell"] = cell
+		effects.back()["cast_seconds"] = flight_seconds

@@ -1,5 +1,6 @@
 extends RefCounted
 ## Fixed geometry budgets, no nodes, textures, shaders or gameplay timers.
+const Ink = preload("res://scripts/presentation/arcade_ink.gd")
 const Layout = preload("res://scripts/presentation/board_layout.gd")
 const MAX_EVENTS := 12
 const MAX_GHOST_SEGMENTS := 32
@@ -39,6 +40,11 @@ static func state_for(state: Dictionary, id: String) -> Dictionary:
 
 static func draw_underlay(v, state: Dictionary, seconds: float) -> void:
 	if bool(state_for(state, "time_slow").get("active", false)):
+		var center := Layout.BOARD_RECT.get_center()
+		for i in 12:
+			var axis := Vector2.from_angle(i*TAU/12.-PI*.5)
+			var at := center + axis * Layout.BOARD_RECT.size * .47
+			v.draw_line(at,at-axis*(11. if i%3==0 else 6.),Color(VIOLET,.43),2.,true)
 		v.draw_rect(Layout.BOARD_RECT, Color(0.35, 0.30, 0.75, 0.075))
 		for index in range(14):
 			var at := Layout.BOARD_RECT.position + Vector2(fposmod(index * 73.2 + seconds * 8, Layout.BOARD_RECT.size.x), fposmod(index * 43.7 - seconds * 12, Layout.BOARD_RECT.size.y))
@@ -50,6 +56,7 @@ static func draw_underlay(v, state: Dictionary, seconds: float) -> void:
 			var points := PackedVector2Array()
 			for item in trail:
 				points.append(Layout.cell_center(item) if item is Vector2i else Vector2(item))
+			if not points.is_empty(): Ink.stamp(v,points[0],31.,Ink.GATE,-seconds,Color(VIOLET,.38))
 			_draw_ghost_path(v, points, 0.10 + index * 0.035, 7.0, seconds, false)
 	draw_ghost(v, state.get("ghost", {}), seconds)
 
@@ -86,6 +93,7 @@ static func draw(v, head: Vector2, angle: float, state: Dictionary, events: Arra
 				for particle in range(count):
 					var at: Vector2 = center + Vector2.from_angle(particle * TAU / count + 0.1 * sin(particle)) * radius
 					if not Layout.BOARD_RECT.grow(-5).has_point(at): continue
+					Ink.stamp(v,at,12.+9.*(1.-fraction),Ink.ICE if kind=="frost_wave" else Ink.VOLTAGE,fraction+particle*.17,Color(tint,1.-fraction))
 					if kind == "frost_wave":
 						for arm in range(3):
 							var along: Vector2 = Vector2.from_angle(arm * PI / 3.0) * 3.0
@@ -101,6 +109,7 @@ static func draw(v, head: Vector2, angle: float, state: Dictionary, events: Arra
 				_ring(v, center, 13.0 + fraction * 13.0, Color(GOLD, (1.0 - fraction) * 0.45), 1.5)
 			"apple_combo":
 				preload("res://scripts/presentation/impact_art.gd").burst(v, center, fraction, 30.0, GOLD, mini(6, particle_budget))
+				Ink.stamp(v,center,40.+18.*fraction,Ink.GLINT,fraction,Color(GOLD,1.-fraction))
 				var text_at := center + Vector2(-38.0, -13.0 - fraction * 15.0)
 				text_at.x = clampf(text_at.x, Layout.BOARD_RECT.position.x + 3.0, Layout.BOARD_RECT.end.x - 90.0)
 				text_at.y = maxf(text_at.y, Layout.BOARD_RECT.position.y + 16.0)
@@ -109,6 +118,7 @@ static func draw(v, head: Vector2, angle: float, state: Dictionary, events: Arra
 			"phoenix": _phoenix(v, center, fraction, seconds, mini(20, particle_budget))
 			"thaw", "projectile_destroyed", "enemy_destroyed", "ghost_summon", "ghost_dissolve", "doppelganger", "rewind":
 				var tint: Color = FROST if kind == "thaw" else Color("ff8166") if kind == "enemy_destroyed" else VIOLET
+				if kind in ["doppelganger","ghost_summon","rewind"]: Ink.stamp(v,center,48.+fraction*22.,Ink.GATE if kind=="rewind" else Ink.SIGIL,-fraction,Color(tint,1.-fraction))
 				if kind == "enemy_destroyed":
 					var chain := int(event.get("chain", 0))
 					tint = tint.lerp(GOLD, chain * 0.22)
@@ -240,6 +250,7 @@ static func _phoenix(v, center: Vector2, fraction: float, seconds: float, count:
 		var size: float = (5 + sin(index * 2.3 + seconds * 7) * 2) * fade
 		v.draw_colored_polygon(PackedVector2Array([at + Vector2(-size, 3), at + Vector2(0, -size * 2.5), at + Vector2(size, 3)]), Color("ff8546", fade * 0.8))
 		v.draw_circle(at, maxf(0.1, size * 0.5), Color(GOLD, fade), true, -1.0, true)
+	Ink.stamp(v,center,70.+32.*fraction,Ink.FLAME,fraction,Color(GOLD,fade*.84))
 	var bird: Vector2 = center + Vector2(0, -28 - fraction * 22)
 	if not Layout.BOARD_RECT.grow(-38).has_point(bird): bird = center
 	var stretch: float = sin(fraction * PI) * 1.2 + 0.5

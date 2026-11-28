@@ -35,6 +35,7 @@ const AudioSettingsView = preload("res://scripts/ui/audio_settings_view.gd")
 const AbilityCatalog = preload("res://scripts/powerups/active_ability_catalog.gd")
 const EnvironmentArt = preload("res://scripts/presentation/world_environment.gd")
 const Layout = preload("res://scripts/presentation/board_layout.gd")
+const Difficulty = preload("res://scripts/enemies/enemy_difficulty.gd")
 const MENU_BACKGROUND_FILES := {
 	"main": "01_hauptmenue.png", "highscores": "01_hauptmenue.png",
 	"achievements": "01_hauptmenue.png",
@@ -42,6 +43,7 @@ const MENU_BACKGROUND_FILES := {
 	"profiles": "01_hauptmenue.png",
 	"settings": "02_einstellungen.png", "ability_keys": "02_einstellungen.png",
 	"graphics": "02_einstellungen.png", "audio": "02_einstellungen.png",
+	"run_difficulty": "03_spielmodus_auswahl.png",
 	"modes": "03_spielmodus_auswahl.png", "sandbox_menu": "03_spielmodus_auswahl.png",
 	"skins": "04_skin_auswahl.png", "shop": "05_shop.png", "round_complete": "05_shop.png",
 	"pause": "06_pause.png", "game_over": "07_game_over.png", "sandbox_death": "07_game_over.png",
@@ -311,6 +313,8 @@ func show_screen(screen: String, data: Dictionary) -> void:
 				_: initial = "skin:" + str(_data.get("skin_id", "classic"))
 		"modes":
 			initial = "mode:" + _selected_mode()
+		"run_difficulty":
+			initial = "run:" + str(_data.get("pending_run_difficulty", "normal"))
 		"event_selection":
 			initial = "event:0" if _data.get("difficulty") == "extreme" else "event:-1"
 		"sandbox_menu":
@@ -375,6 +379,8 @@ func set_rhythm_state(state: Dictionary) -> void:
 
 
 func _draw() -> void:
+	if _screen == "run_difficulty":
+		draw_rect(_canvas_rect, Color("101122"))
 	if _screen in MENU_BACKGROUND_FILES or _screen == "event_selection":
 		_draw_menu_backdrop()
 	if _screen in ["playing", "boss_intro", "boss_finish", "final_boss_finish", "dying", "pause", "game_over", "round_complete", "victory", "sandbox_death", "sandbox_complete"]:
@@ -405,6 +411,17 @@ func _animate_screen_entry() -> void:
 	_transition_tween = create_tween().set_parallel(true)
 	_transition_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_transition_tween.tween_property(_content, "modulate:a", 1.0, 0.18)
+	if _screen not in ["game_over", "sandbox_death", "victory"] or not bool(_data.get("background_animations", true)): return
+	for item in _overlay_nodes:
+		if not (item is Label or item is VBoxContainer): continue
+		var title: bool = item is Label and item.get_theme_font_size("font_size") >= 30
+		var delay := 0.025 if title else (0.13 if item is VBoxContainer else clampf(item.position.y/3600.,0.03,0.12))
+		item.pivot_offset = item.size * 0.5
+		item.modulate.a = 0.
+		_transition_tween.tween_property(item, "modulate:a", 1., 0.18).set_delay(delay)
+		if title:
+			item.scale = Vector2(1.12,0.86)
+			_transition_tween.tween_property(item,"scale",Vector2.ONE,0.26).set_delay(delay).set_trans(Tween.TRANS_BACK)
 
 
 func _draw_menu_backdrop() -> void:
@@ -1027,7 +1044,24 @@ func _apply_viewport_layout() -> void:
 	if shop_view != null and is_instance_valid(shop_view):
 		_place(shop_view, _canvas_rect)
 		return
-	if _screen in ["event_selection", "run_difficulty"]:
+	if _screen == "run_difficulty":
+		var panel := _content.get_node("RunDifficultyPanel") as Panel
+		var grid := panel.get_node("Cards") as GridContainer
+		var pixel_scale := get_global_transform_with_canvas().get_scale().x
+		var wide := _canvas_rect.size.x >= 960.0 and _canvas_rect.size.x * pixel_scale >= 960.0
+		grid.columns = 4 if wide else 2
+		var card_font_scale := clampf(1.0 / pixel_scale, 1.0, 1.45) if not wide else 1.0
+		for card: Button in grid.get_children():
+			card.custom_minimum_size.y = 142 if wide else 178
+			for line: Label in card.get_node("Copy").get_children():
+				line.add_theme_font_size_override("font_size", roundi(int(line.get_meta("base_size")) * card_font_scale))
+		var extent := Vector2(minf(_canvas_rect.size.x - 48.0, 1112.0 if wide else 920.0), 348.0 if wide else 574.0)
+		_place(panel, Rect2(_canvas_rect.get_center() - extent * 0.5, extent))
+		_place(panel.get_node("Title"), Rect2(18, 24, extent.x - 36, 56))
+		_place(grid, Rect2(28, 99, extent.x - 56, 142 if wide else 368))
+		_place(panel.get_node("Actions"), Rect2(extent.x * 0.5 - 208, extent.y - 80, 416, 48))
+		return
+	if _screen == "event_selection":
 		var center := _canvas_rect.get_center() - WINDOW_SIZE * 0.5
 		for node in _overlay_nodes:
 			node.position = Vector2(node.get_meta("menu_base_position")) + center
@@ -1117,7 +1151,11 @@ func update_round_hud(data: Dictionary) -> void:
 		ability_hud.present(_data.get("abilities", {}))
 		_layout_ability_hud()
 	if is_instance_valid(_event_hud_label):
-		_event_hud_label.text = str(_data.get("event_hud", ""))
+		var event_text := str(_data.get("event_hud", ""))
+		if _event_hud_label.text != event_text and event_text.contains("↑↔↓") and bool(_data.get("background_animations", true)):
+			_event_hud_label.modulate = Color("d39aff")
+			_event_hud_label.create_tween().tween_property(_event_hud_label, "modulate", Color.WHITE, .38)
+		_event_hud_label.text = event_text
 		_event_hud_label.visible = not _event_hud_label.text.is_empty()
 	var values: Dictionary = {
 		"round": "%d / %d" % [int(_data.get("round_number", 1)), int(_data.get("round_count", 20))],
@@ -1130,6 +1168,8 @@ func update_round_hud(data: Dictionary) -> void:
 		var label: Label = _round_hud_labels[identifier]
 		if is_instance_valid(label) and label.text != values[identifier]:
 			label.text = values[identifier]
+			if identifier == "balance" and bool(_data.get("background_animations", true)):
+				pulse_score()
 			if (identifier == "round" or (identifier == "time" and urgent)) and bool(_data.get("background_animations", true)):
 				label.pivot_offset = label.size * 0.5
 				label.scale = Vector2.ONE * 1.06
@@ -1199,7 +1239,8 @@ func _apply_score_feedback() -> void:
 	var wallet: Label = _round_hud_labels.get("balance")
 	if is_instance_valid(wallet):
 		wallet.pivot_offset = wallet.size * 0.5
-		wallet.scale = Vector2.ONE * (1.0 + score_feedback * 0.10)
+		wallet.scale = Vector2(1.0 + score_feedback * 0.12, 1.0 + score_feedback * 0.17)
+		wallet.add_theme_color_override("font_color", MINT.lerp(Color("fff2b1"), score_feedback))
 	if _score_label != null and is_instance_valid(_score_label):
 		_score_label.pivot_offset = Vector2(0, 16)
 		_score_label.scale = Vector2.ONE * (1.0 + score_feedback * 0.16)
@@ -1311,25 +1352,45 @@ func _round_complete_menu() -> void:
 
 
 func _run_difficulty_menu() -> void:
-	_panel(Rect2(85, 117, 566, 480))
-	_label(_content, "Schwierigkeit wählen", Rect2(110, 143, 516, 50),
-		32, TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
-	var choices := [
-		["normal", "Normal", "Normale Gegnergrössen und normales Tempo.", MINT],
-		["hard", "Schwer", "Grössere Gegner und Bosse bei normalem Tempo.", CYAN],
-		["extreme", "Extrem", "Grössere und schnellere Gegner. Events sind Pflicht.", CORAL],
-	]
+	var panel := _panel(Rect2())
+	panel.name = "RunDifficultyPanel"
+	var title := _label(panel, "Schwierigkeit wählen", Rect2(), 32, TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
+	title.name = "Title"
+	var grid := GridContainer.new()
+	grid.name = "Cards"
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
+	panel.add_child(grid)
 	var selected: String = _data.get("pending_run_difficulty", "normal")
-	for i in range(choices.size()):
-		var choice: Array = choices[i]
-		var y := 211.0 + i * 92.0
-		var button := _button(_vbox(Rect2(116, y, 504, 48), 0),
-			"run:" + String(choice[0]), String(choice[1]), 48, true)
-		button.set_selected(choice[0] == selected)
-		_label(_content, choice[2], Rect2(120, y + 51, 496, 25), 15,
-			choice[3], false, HORIZONTAL_ALIGNMENT_CENTER)
-	_button(_vbox(Rect2(116, 505, 236, 48), 0), "back", "Abbrechen", 48)
-	_button(_vbox(Rect2(366, 505, 254, 48), 0), "start_selected_run", "Run starten", 48, true)
+	var choices := [
+		["easy", "Einfach", "Mehr Zeit zum Lenken. Normale Gegnergrösse.", MINT],
+		["normal", "Normal", "Klassisches Tempo und normale Gegnergrösse.", CYAN],
+		["hard", "Schwer", "Grössere Gegner. Gesparte Äpfel verlängern die Schlange.", Color("ffcc78")],
+		["extreme", "Extrem", "Grössere, schnellere Gegner. Events sind Pflicht.", CORAL],
+	]
+	for choice: Array in choices:
+		var id: String = choice[0]
+		var card := _button(grid, "run:" + id, "", 142)
+		card.set_selected(id == selected)
+		var copy := VBoxContainer.new()
+		copy.name = "Copy"
+		copy.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		copy.alignment = BoxContainer.ALIGNMENT_CENTER
+		card.add_child(copy)
+		copy.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		copy.offset_left = 12
+		copy.offset_right = -12
+		var heading := str(choice[1]) + ("  ✓" if selected == id else "")
+		for line in [[heading, 20, choice[3]], ["%d ms / Feld" % roundi(Difficulty.PLAYER_STEP_SECONDS[id] * 1000), 15, TEXT], [choice[2], 13, TEXT]]:
+			var label := _label(copy, line[0], Rect2(), line[1], line[2], true, HORIZONTAL_ALIGNMENT_CENTER)
+			label.set_meta("base_size", line[1])
+			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var actions := HBoxContainer.new()
+	actions.name = "Actions"
+	actions.add_theme_constant_override("separation", 16)
+	panel.add_child(actions)
+	_button(actions, "back", "Abbrechen", 48)
+	_button(actions, "start_selected_run", "Run starten", 48, true)
 
 
 func _event_selection_menu() -> void:
@@ -1525,7 +1586,7 @@ func _run_summary(won: bool) -> void:
 	_label(_content, "Fähigkeiten: %d manuell · %d automatisch    |    Treffer: %d" %
 		[int(stats.manual), int(stats.automatic), int(stats.hits)], Rect2(104, 401, 528, 26),
 		15, TEXT, false, HORIZONTAL_ALIGNMENT_CENTER)
-	var difficulty_label: String = {"easy": "Leicht", "normal": "Normal", "hard": "Schwer", "extreme": "Extrem"}.get(stats.difficulty, "")
+	var difficulty_label: String = {"easy": "Einfach", "normal": "Normal", "hard": "Schwer", "extreme": "Extrem"}.get(stats.difficulty, "")
 	_label(_content, "%s · %s    |    %d Äpfel verdient" %
 		[difficulty_label, Catalog.background(str(stats.world)).label, int(stats.earned)], Rect2(104, 430, 528, 24),
 		14, MUTED, false, HORIZONTAL_ALIGNMENT_CENTER)
@@ -1703,10 +1764,10 @@ func _settings_menu() -> void:
 	_section_title("EINSTELLUNGEN", "Dein Spiel. Dein Tempo.",
 		"Passe Schwierigkeit, Effekte, Anzeige und Steuerung an.")
 	var choices: Array = [
-		["easy", "Einfach", "180 ms / Feld"],
-		["normal", "Normal", "120 ms / Feld"],
-		["hard", "Schwer", "75 ms / Feld"],
-		["extreme", "Extrem", "75 ms / Feld"],
+		["easy", "Einfach"],
+		["normal", "Normal"],
+		["hard", "Schwer"],
+		["extreme", "Extrem"],
 	]
 	_settings_heading("SCHWIERIGKEIT", _difficulty_label(), 226)
 	var row := HBoxContainer.new()
@@ -1717,12 +1778,13 @@ func _settings_menu() -> void:
 		var identifier: String = str(choice[0])
 		var active: bool = str(_data.get("difficulty", "normal")) == identifier
 		var button: Button = _button(row, identifier, "", 48)
-		button.tooltip_text = "%s · %s" % [choice[1], choice[2]]
+		var tempo := "%d ms / Feld" % roundi(Difficulty.PLAYER_STEP_SECONDS[identifier] * 1000)
+		button.tooltip_text = "%s · %s" % [choice[1], tempo]
 		_selection_style(button, active)
 		var content_width: float = (672.0 - 12.0 * (choices.size() - 1)) / choices.size() - 16.0
 		_label(button, str(choice[1]) + ("  ●" if active else ""), Rect2(8, 4, content_width, 23),
 			15, MINT if active else TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
-		_label(button, str(choice[2]), Rect2(8, 26, content_width, 17), 11, MUTED, false, HORIZONTAL_ALIGNMENT_CENTER)
+		_label(button, tempo, Rect2(8, 26, content_width, 17), 11, MUTED, false, HORIZONTAL_ALIGNMENT_CENTER)
 	var animation_row := HBoxContainer.new()
 	animation_row.add_theme_constant_override("separation", 12)
 	_content.add_child(animation_row)

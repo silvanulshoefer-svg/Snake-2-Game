@@ -13,7 +13,7 @@ var _paths: Array[String] = []
 
 func run(tree: SceneTree) -> Dictionary:
 	_tree = tree
-	for method in ["test_settings_exposes_and_selects_extreme", "test_extreme_uses_hard_player_speed_in_all_modes", "test_previous_difficulty_intervals_are_unchanged", "test_classic_extreme_does_not_start_round_mechanics", "test_direct_round_entries_install_larger_enemies", "test_wallet_start_examples", "test_recalculation_never_accumulates", "test_shop_preview_and_purchase", "test_no_extra_time_even_for_bosses", "test_other_modes_keep_base_body", "test_sandbox_finite_values", "test_sandbox_value_waits_for_restart", "test_full_capacity_first_step", "test_normal_gold_reward", "test_sandbox_isolation", "test_extreme_frame_budgets"]:
+	for method in ["test_run_difficulty_cards_and_checkpoint", "test_settings_exposes_and_selects_extreme", "test_extreme_uses_70_ms_in_all_modes", "test_previous_difficulty_intervals_are_unchanged", "test_classic_extreme_does_not_start_round_mechanics", "test_direct_round_entries_install_larger_enemies", "test_wallet_start_examples", "test_recalculation_never_accumulates", "test_shop_preview_and_purchase", "test_no_extra_time_even_for_bosses", "test_other_modes_keep_base_body", "test_sandbox_finite_values", "test_sandbox_value_waits_for_restart", "test_full_capacity_first_step", "test_normal_gold_reward", "test_sandbox_isolation", "test_extreme_frame_budgets"]:
 		_case = method
 		var before: int = _failures.size()
 		await call(method)
@@ -132,18 +132,46 @@ func test_settings_exposes_and_selects_extreme() -> void:
 	await _dispose(app)
 
 
-func test_extreme_uses_hard_player_speed_in_all_modes() -> void:
+func test_run_difficulty_cards_and_checkpoint() -> void:
+	var app = await _app()
+	var expected := {"easy": 0.180, "normal": 0.120, "hard": 0.075, "extreme": 0.070}
+	var enemy_pace := {"easy": 0.180, "normal": 0.120, "hard": 0.120, "extreme": 0.075}
+	for id: String in expected:
+		app._main_menu()
+		app.selected_mode = "roguelike"
+		app.activate("play")
+		if app._new_run_confirmation_pending: app.activate("confirm_new_run")
+		_expect(app.screen == "run_difficulty" and app.menus.action_buttons.has("run:" + id), "difficulty card " + id)
+		app.menus.action_buttons["run:" + id].pressed.emit()
+		app.menus.action_buttons.start_selected_run.pressed.emit()
+		_expect(app.screen == "playing" and app.difficulty == id and is_equal_approx(app.step_seconds(), expected[id]), "selection starts the run with its base interval")
+		_expect(is_equal_approx(app.enemy_director.player_step_seconds, enemy_pace[id]), "independent enemy interval")
+		app.round_manager.advance_time(app.round_manager.remaining_seconds)
+		app._finish_timed_round()
+		_expect(app.screen == "shop" and app.run_checkpoint.load_checkpoint().get("difficulty") == id, "checkpoint records selection")
+		app._main_menu()
+		app.difficulty = "normal"
+		app.activate("continue_run")
+		_expect(app.screen == "shop" and app.difficulty == id, "continued run restores selection")
+		app._enter_event_round()
+		if app.screen == "event_selection": app.activate("event:0")
+		_expect(app.screen == "playing" and app.round_manager.round_number == 2 and app.difficulty == id, "round two keeps difficulty")
+	await _dispose(app)
+
+
+func test_extreme_uses_70_ms_in_all_modes() -> void:
 	var app = await _app()
 	_choose(app, "hard")
-	var interval: float = app.step_seconds()
+	_expect(app.step_seconds() == 0.075, "Schwer base step")
+	var interval := 0.070
 	_choose(app, "extreme")
-	_expect(app.step_seconds() == interval, "exact hard step reused, not a second faster value")
+	_expect(app.step_seconds() == interval, "Extrem base step")
 	app.activate("play")
-	_expect(app.movement_step_seconds() == interval, "classic extreme uses hard movement")
+	_expect(app.movement_step_seconds() == interval, "classic extreme uses 70 ms")
 	_rogue(app)
-	_expect(app.movement_step_seconds() == interval, "roguelike extreme uses hard movement")
+	_expect(app.movement_step_seconds() == interval, "roguelike extreme uses 70 ms")
 	_sandbox(app)
-	_expect(app.movement_step_seconds() == interval, "sandbox default player multiplier preserves hard movement")
+	_expect(app.movement_step_seconds() == interval, "sandbox default player multiplier preserves 70 ms")
 	await _dispose(app)
 
 

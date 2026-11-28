@@ -20,6 +20,12 @@ static func cell_center(cell: Vector2i) -> Vector2:
 	return BOARD_ORIGIN + (Vector2(cell) + Vector2(0.5, 0.5)) * CELL_SIZE
 
 
+## Uniform linear scale for artwork whose occupied area follows a grid footprint.
+## Using area also enlarges square art when only the long axis gains a cell.
+static func footprint_scale(size: Vector2, reference: Vector2) -> float:
+	return sqrt(size.x * size.y / (reference.x * reference.y))
+
+
 static func grid_segments(rect: Rect2 = BOARD_RECT) -> PackedVector2Array:
 	var points := PackedVector2Array()
 	if rect.size.x <= 0.0 or rect.size.y <= 0.0:

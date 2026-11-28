@@ -1,6 +1,7 @@
 extends RefCounted
 const Layout = preload("res://scripts/presentation/board_layout.gd")
 const Apple = preload("res://scripts/presentation/collectible_apple_art.gd")
+const Ink = preload("res://scripts/presentation/arcade_ink.gd")
 const CYAN := Color("65fff4")
 const GOLD := Color("ffd36b")
 static var _apple_template_vertices := PackedVector2Array()
@@ -24,6 +25,7 @@ static func draw(v, state: Dictionary, head: Vector2, path: PackedVector2Array, 
 		v.draw_arc(head, radius, 0, TAU, 64, Color("68aaff", 0.25 + accent * 0.11), 1.4 + accent * 0.25, true)
 	if sprint_strength < 0.0: sprint_strength = float(bool(state.get("sprinting", false)))
 	if sprint_strength > 0.001:
+		Ink.wake(v,head,Vector2.from_angle(heading_angle),48.,seconds*1.8,Color(CYAN,.76*sprint_strength))
 		if v._has_portal_history():
 			for part in v.portal_paths():
 				flame_vertices.append_array(_ribbon(part))
@@ -50,6 +52,7 @@ static func draw(v, state: Dictionary, head: Vector2, path: PackedVector2Array, 
 	for flame in flames:
 		var at: Vector2 = Layout.cell_center(flame.cell)
 		var alpha: float = minf(1, float(flame.remaining) * 2)
+		Ink.stamp(v,at,29.,Ink.FLAME,seconds*.92+float(flame.cell.x)*.11,Color(Color.WHITE,alpha*.86))
 		var base_left := Color("e74722", alpha * (0.7 + fire.y * 0.06))
 		var peak := Color(tip_tint, alpha * (0.8 + fire.y * 0.1))
 		var base_right := Color("f57b2c", alpha * (0.7 + fire.y * 0.06))
@@ -68,6 +71,7 @@ static func draw(v, state: Dictionary, head: Vector2, path: PackedVector2Array, 
 	for flight in state.get("extra_flights", []):
 		if not flight.golden: _append_apple(flight.position, flame_vertices, flame_colors)
 	if bool(state.get("black_hole", false)):
+		Ink.stamp(v,head,54.,Ink.VORTEX,-seconds*.8,Color("c6a5ff",.83))
 		v.draw_circle(head, 26 + accent * 1.4, Color("170d2f", 0.24 + accent * 0.025), true, -1, true)
 		for index in range(3):
 			var points := PackedVector2Array()

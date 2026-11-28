@@ -3,6 +3,7 @@ extends RefCounted
 ## animated necks are explicitly decorative, and never enlarge those hitboxes.
 ## No particles are spawned as Nodes. Every accent has a fixed bounded budget.
 
+const Ink = preload("res://scripts/presentation/arcade_ink.gd")
 const Layout = preload("res://scripts/presentation/board_layout.gd")
 const ComicAssets = preload("res://scripts/presentation/boss_comic_assets.gd")
 const INK := Color("101826")
@@ -32,7 +33,7 @@ static func part_rect(part: Dictionary, size: Vector2i) -> Rect2:
 
 
 static func core_art_scale(rect: Rect2) -> float:
-	return minf(rect.size.x, rect.size.y) / (Layout.CELL_SIZE * CORE_REFERENCE_CELLS)
+	return Layout.footprint_scale(rect.size, Vector2.ONE * Layout.CELL_SIZE * CORE_REFERENCE_CELLS)
 
 
 static func geometry(state: Dictionary) -> Array[Dictionary]:
@@ -118,19 +119,15 @@ static func draw_boss(v, state: Dictionary, a: Dictionary, seconds: float,
 	var dissolve: float = clampf(float(state.get("finish_progress", 0.0)), 0.0, 1.0) if finish else 0.0
 	# Heads materialise one after another, then the central silhouette appears.
 	var core_alpha: float = smoothstep(0.40, 0.78, build) * (1.0 - smoothstep(0.58, 1.0, dissolve))
-	if bool(state.get("body_lethal", false)):
-		_ground_danger(v, core_rect, HOT, true)
-		for head in heads:
-			_ground_danger(v, head.body_rect, HOT.lerp(energy, 0.25), false)
 	for head in heads:
 		var id: int = int(head.part_id)
 		var alpha: float = smoothstep(float(id - 1) * 0.14, float(id - 1) * 0.14 + 0.20, build)
 		alpha *= 1.0 - smoothstep(float(id - 1) * 0.19, float(id - 1) * 0.19 + 0.30, dissolve) if finish else 1.0
 		if alpha > 0.001: _neck(v, core_center, head.get("visual_center", head.actor_center), id, a, energy, seconds, stage, alpha)
 	if core_alpha > 0.001:
+		Ink.stamp(v,core_center,core_rect.size.x*1.04,Ink.SIGIL,seconds*(.19+.07*stage),Color(energy,.67*core_alpha))
 		v.draw_set_transform(core_center, 0.0, Vector2.ONE * core_scale)
-		_core(v, a, energy, seconds, stage, core_alpha,
-			core_rect.size * (0.5 / core_scale) + Vector2.ONE, core_scale)
+		_core(v, a, energy, seconds, stage, core_alpha)
 		v.draw_set_transform(Vector2.ZERO)
 	for head in heads:
 		var id: int = int(head.part_id)
@@ -140,7 +137,9 @@ static func draw_boss(v, state: Dictionary, a: Dictionary, seconds: float,
 		var head_center: Vector2 = head.get("visual_center", head.actor_center)
 		var head_factor: float = head.body_rect.size.x / (2.0 * Layout.CELL_SIZE)
 		# Uniformly enlarge head details to match the two-cell collision hull.
-		v.draw_set_transform(head_center, float(head.get("visual_angle", head.actor_angle)),
+		var charge := clampf(float(head.part.get("charge_progress",0.)),0.,1.)
+		var breathe := sin(seconds*(1.65+.23*id)+id)*.024*(1.-charge)
+		v.draw_set_transform(head_center, float(head.get("visual_angle", head.actor_angle))+breathe,
 			Vector2.ONE * HEAD_ART_SCALE * head_factor)
 		var role: String = String(head.role)
 		var head_part: String = "summoning_head" if role == "summon" else "%s_head" % role
@@ -156,9 +155,18 @@ static func draw_boss(v, state: Dictionary, a: Dictionary, seconds: float,
 					var overlay_size: Vector2 = ComicAssets.display_size("phase", "segment") / HEAD_ART_SCALE
 					v.draw_texture_rect(overlay, Rect2(-overlay_size * 0.5, overlay_size), false,
 						Color(1.0, 1.0, 1.0, alpha * 0.9))
+		var emblem := Ink.SIGIL if role=="summon" else (Ink.SIGHT if role=="projectile" else Ink.BLAST)
+		Ink.stamp(v,Vector2(10,0),15.+stage*1.8,emblem,seconds*(.73+.09*id),Color(energy,alpha*.82))
 		_head(v, head.part, String(head.role), a, energy, seconds, stage, alpha)
 		v.draw_set_transform(Vector2.ZERO)
 	if finish:
+		for head in heads:
+			var f := clampf((dissolve-(int(head.part_id)-1)*.14)/.67,0.,1.)
+			if f>0. and f<1.:
+				var at: Vector2 = head.get("visual_center",head.actor_center)
+				Ink.stamp(v,at.lerp(core_center,f*f),54.*sin(PI*f),Ink.COMET,f,Color(energy,1.-f*.4))
+		var release := clampf((dissolve-.5)*2.,0.,1.)
+		Ink.stamp(v,core_center,190.*sin(PI*release),Ink.GLINT,release,Color(Color.WHITE,1.-release))
 		preload("res://scripts/presentation/impact_art.gd").burst(v, core_center, dissolve, 85.0, energy, 12, 0.3)
 	if phase_age < 0.65 and not intro and not finish:
 		var ratio: float = clampf(phase_age / 0.65, 0.0, 1.0)
@@ -173,19 +181,6 @@ static func draw_boss(v, state: Dictionary, a: Dictionary, seconds: float,
 			var opacity: float = (1.0 - amount) * (1.0 - dissolve if finish else build) * 0.6
 			v.draw_line(at, at + Vector2.from_angle(index * 2.4) * 4.0 * core_scale,
 				Color(energy, opacity), 1.5 * core_scale, world != "paper")
-
-
-static func _ground_danger(v, rect: Rect2, tint: Color, core: bool) -> void:
-	# A translucent floor wash marks the committed collision cells while the
-	# sprites interpolate. Feather into the interior without a hard outline.
-	var inner := rect.grow(-15.0 if core else -9.0)
-	var outer_points := PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)])
-	var inner_points := PackedVector2Array([inner.position, Vector2(inner.end.x, inner.position.y), inner.end, Vector2(inner.position.x, inner.end.y)])
-	v.draw_rect(rect, Color(tint, 0.13 if core else 0.10))
-	for i in range(4):
-		var j := (i + 1) % 4
-		v.draw_polygon(PackedVector2Array([outer_points[i], outer_points[j], inner_points[j], inner_points[i]]),
-			PackedColorArray([Color(tint, 0.28), Color(tint, 0.28), Color(tint, 0.0), Color(tint, 0.0)]))
 
 
 static func _neck(v, from: Vector2, to: Vector2, id: int, a: Dictionary, energy: Color,
@@ -224,6 +219,9 @@ static func _neck(v, from: Vector2, to: Vector2, id: int, a: Dictionary, energy:
 					v.draw_set_transform(Vector2.ZERO)
 					break
 				traversed += length
+	var travel := fposmod(time*(.48+.09*id)+id*.31,1.)*(points.size()-1)
+	var k := mini(floori(travel),points.size()-2)
+	Ink.stamp(v,points[k].lerp(points[k+1],travel-k),14.+stage*1.5,Ink.GLINT,time,Color(energy,alpha*.82))
 	for index in range(2, 15):
 		var normal: Vector2 = (points[index + 1] - points[index - 1]).normalized().orthogonal()
 		if index % 4 == 1:
@@ -254,26 +252,16 @@ static func neck_leaf_polygon(at: Vector2, normal: Vector2, sign_value: float) -
 	return PackedVector2Array([at,leaf-tangent*4.0,leaf+direction*3.0,leaf+tangent*3.0])
 
 
-static func _core(v, a: Dictionary, energy: Color, time: float, stage: int, alpha: float,
-		half: Vector2 = Vector2(56, 56), scale: float = 1.0) -> void:
-	if half.x > 56.0:
-		# Real additional core plates, not a stretched version of its motifs.
-		for side in [-1.0, 1.0]:
-			var outer: float = half.x - 2.0
-			var points := PackedVector2Array([Vector2(side * 50.0, -44), Vector2(side * outer, -35), Vector2(side * outer, 35), Vector2(side * 50.0, 44)])
-			v.draw_colored_polygon(points, Color(a.shade, alpha))
-			v.draw_polyline(PackedVector2Array([points[0], points[1], points[2], points[3]]), Color(energy, alpha), 1.4, String(a.background_id) != "paper")
-			for y in [-27.0, 0.0, 27.0]:
-				v.draw_circle(Vector2(side * (half.x - 7), y), 2.4, Color(a.detail, alpha), true, -1, true)
+static func _core(v, a: Dictionary, energy: Color, time: float, stage: int, alpha: float) -> void:
 	var core_texture := ComicAssets.boss_texture("chaos_hydra", String(a.background_id), "core")
 	if core_texture != null:
-		var local_size: Vector2 = ComicAssets.display_size("chaos_hydra", "core") / scale
+		var local_size: Vector2 = ComicAssets.display_size("chaos_hydra", "core")
 		v.draw_texture_rect(core_texture, Rect2(-local_size * 0.5, local_size), false,
 			Color(1.0, 1.0, 1.0, alpha))
 		if stage >= 2:
 			var overlay := ComicAssets.phase_texture(stage, "core")
 			if overlay != null:
-				var overlay_size: Vector2 = ComicAssets.display_size("phase", "core") / scale
+				var overlay_size: Vector2 = ComicAssets.display_size("phase", "core")
 				v.draw_texture_rect(overlay, Rect2(-overlay_size * 0.5, overlay_size), false,
 					Color(1.0, 1.0, 1.0, alpha * 0.9))
 	var e: Color = Color(energy, alpha)
@@ -418,10 +406,20 @@ static func _draw_hazard(v, region: Dictionary, a: Dictionary, time: float) -> v
 	var active: bool = String(region.kind) == "danger"
 	var kind: String = String(region.get("effect_kind", ""))
 	var pulse: float = 0.5 + 0.5 * sin(time * (15.0 if active else 7.0))
-	var tint: Color = HOT.lerp(a.detail, 0.12) if active else WARN
-	v.draw_rect(rect.grow(-1.4), Color(INK, 0.85))
-	v.draw_rect(rect.grow(-2.4), Color(tint, (0.27 if active else 0.08) + pulse * 0.08))
+	var tint := HOT.lerp(a.detail, 0.12)
+	if active:
+		v.draw_rect(rect.grow(-1.4), Color(INK, 0.85))
+		v.draw_rect(rect.grow(-2.4), Color(tint, 0.27 + pulse * 0.08))
+	else:
+		match kind:
+			"hydra_summon": tint = Color("d49cff")
+			"hydra_projectile": tint = Color("ff7aaa")
+			_: tint = Color("ff976e")
+		v._draw_warning_frame(rect, pulse, tint)
 	var world: String = String(a.background_id)
+	var motif := Ink.SIGIL if kind=="hydra_summon" else (Ink.FRACTURE if kind=="hydra_block" else Ink.BLAST)
+	if kind!="hydra_projectile":
+		Ink.tile(v,rect,motif if active or kind=="hydra_summon" else Ink.SIGHT,time*.8,Color(tint,.8))
 	if kind == "hydra_projectile":
 		var axis: Vector2 = Vector2(region.get("axis", Vector2.RIGHT)).normalized()
 		if axis == Vector2.ZERO: axis = Vector2.RIGHT
@@ -466,13 +464,14 @@ static func _draw_hazard(v, region: Dictionary, a: Dictionary, time: float) -> v
 static func _draw_unit(v, region: Dictionary, a: Dictionary, time: float) -> void:
 	var center: Vector2 = (region.get("visual_rect", region.rect) as Rect2).get_center()
 	var state: Dictionary = region.state
-	if String(region.kind) == "creature" and Vector2i(state.get("size", Vector2i.ONE)) != Vector2i.ONE:
-		v._draw_extreme_hull_world(region.get("visual_rect", region.rect))
+	var scale := Layout.footprint_scale(region.rect.size, Vector2.ONE * Layout.CELL_SIZE)
 	var heading: Vector2 = Vector2(state.get("heading", Vector2i.RIGHT))
 	var angle: float = float(region.get("visual_angle", heading.angle() if heading != Vector2.ZERO else 0.0))
 	# The 0.84 inner fit includes sharp polygon joins at diagonal headings;
 	# the true occupied tile remains fixed, including all warning/collision data.
-	v.draw_set_transform(center, angle, Vector2.ONE * 0.84)
+	if region.kind == "projectile": Ink.wake(v,center,Vector2.from_angle(angle),40.,time*1.4,Color("ffc5ff"))
+	else: Ink.stamp(v,center,38.*scale,Ink.SIGIL,time*.46,Color(a.accent,.72))
+	v.draw_set_transform(center, angle, Vector2.ONE * 0.84 * scale)
 	var world: String = String(a.background_id)
 	var e: Color = (a.accent as Color).lerp(HOT, 0.48)
 	if String(region.kind) == "projectile":

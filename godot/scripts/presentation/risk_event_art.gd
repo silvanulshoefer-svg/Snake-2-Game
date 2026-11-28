@@ -1,95 +1,70 @@
 extends RefCounted
 const Layout = preload("res://scripts/presentation/board_layout.gd")
+const Ink = preload("res://scripts/presentation/arcade_ink.gd")
 
-
-static func draw(canvas: CanvasItem, event) -> void:
-	var time: float = event.age
-	var board := Layout.BOARD_RECT
+static func draw(canvas, event) -> void:
+	var t: float = event.age
 	match event.event_id:
 		"inverted":
-			var pulse := maxf(0.0, 1.0 - time / 0.6)
-			for index in range(6):
-				var y := board.position.y + board.size.y * (index + 1) / 7.0
-				var shift := sin(time * 14.0 + index) * (5.0 + pulse * 18.0)
-				canvas.draw_line(Vector2(board.position.x + absf(shift), y),
-					Vector2(board.end.x - absf(shift), y + shift), Color(0.72, 0.39, 1.0, 0.06 + pulse * 0.20), 2.0)
+			var onset := 1.0 - smoothstep(0.15,1.3,t)
+			for side: int in [-1,1]:
+				var rect := Layout.BOARD_RECT
+				var at := rect.get_center()+Vector2(side*(rect.size.x*.5-28.-onset*11.),0.)
+				var color := Color("e5a4ff",.33+onset*.44)
+				canvas.draw_set_transform(at,PI if side<0 else 0.)
+				var bend := PackedVector2Array([Vector2(-9,-10),Vector2(3,-10),Vector2(9,-5),Vector2(9,2),Vector2(5,7),Vector2(-9,7)])
+				canvas.draw_polyline(bend,Color("281938",color.a),4.5,true)
+				canvas.draw_polyline(bend,color,2.2,true)
+				canvas.draw_colored_polygon(PackedVector2Array([Vector2(-13,7),Vector2(-5,2),Vector2(-5,12)]),color)
+				canvas.draw_set_transform(Vector2.ZERO)
 		"speed":
-			var progress: float = time - event.speed_changed_at
-			if progress < 0.34:
-				var tint := Color("ffad4d") if event.accelerating else Color("7dd8ff")
-				tint.a = (1.0 - progress / 0.34) * 0.65
-				canvas.draw_rect(board.grow(-3.0), tint, false, 4.0)
-		"ice":
-			canvas.draw_rect(board, Color(0.38, 0.76, 1.0, 0.10))
-			for i in range(36):
-				var at := board.position + Vector2(fposmod(i * 223.3 + time * 118, board.size.x),
-					fposmod(i * 171.7 + time * 51, board.size.y))
-				canvas.draw_line(at, at + Vector2(5.0 + i % 5 * 4.0, 3.0), Color(0.75, 0.92, 1.0, 0.30), 1.6, true)
-			for i in range(4):
-				var y := fposmod(time * 30 + i * 207, board.size.y)
-				var wind_y := board.position.y + y
-				canvas.draw_line(Vector2(board.position.x, wind_y), Vector2(board.end.x, wind_y + 5.0),
-					Color(0.58, 0.85, 1.0, 0.12 + 0.06 * sin(time * 2 + i)), 5.0)
+			var hit := 1.0 - smoothstep(0.0, 0.44, t - float(event.speed_changed_at))
+			if hit > 0.0:
+				var tint := Color("ffae4c") if event.accelerating else Color("8ae3ff")
+				var head: Vector2 = canvas.visual_head_position()
+				if head.is_finite():
+					Ink.wake(canvas, head, Vector2.from_angle(canvas.head_angle()), 49.0,
+						t * 2.0, Color(tint, hit * 0.85))
 		"holes":
 			for cell: Vector2i in event.cracking:
 				var at := Layout.cell_center(cell)
-				canvas.draw_polyline(PackedVector2Array([at + Vector2(-14, -13), at + Vector2(2, -1),
-					at + Vector2(-5, 6), at + Vector2(15, 14)]), Color("d99a65"), 2.0, true)
+				Ink.stamp(canvas, at, Layout.CELL_SIZE, Ink.FRACTURE, t * 0.6)
 			for cell: Vector2i in event.holes:
 				var at := Layout.cell_center(cell)
-				_tile(canvas, at, Color("12101c"), Color("e28c5d"))
-				canvas.draw_circle(at, 12, Color("08070e"), true, -1, true)
-				var progress: float = (time + 4.0 - event.holes[cell]) / 0.26
-				if progress < 1.0:
-					for edge in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2.ONE]:
-						var fragment: Vector2 = at + edge * (6.0 + progress * 11.0)
-						canvas.draw_rect(Rect2(fragment, Vector2(5, 3)), Color(0.87, 0.62, 0.44, 1.0 - progress))
+				var depth := Rect2(at - Vector2.ONE * 20.5, Vector2.ONE * 41)
+				canvas.draw_rect(depth, Color("2f1d32"))
+				canvas.draw_rect(depth.grow(-3), Color("100c19"))
+				canvas.draw_line(depth.position, Vector2(depth.end.x, depth.position.y), Color("e79868"), 1.5)
+				var age: float = t + 4.0 - event.holes[cell]
+				for i in 4:
+					var f := clampf(age * 2.5 - i * .04, 0., 1.)
+					if f >= 1.: continue
+					var chip := at + Vector2.from_angle(i*1.57+.5)*(15.-7.*f) + Vector2.DOWN*6.*f
+					Ink.stamp(canvas,chip,13.*(1.-f),Ink.FRACTURE,f,Color("ffc797",1.-f))
 			for cell: Vector2i in event.rebuilt:
-				var alpha: float = clampf((event.rebuilt[cell] - time) / 0.24, 0.0, 1.0)
-				_tile(canvas, Layout.cell_center(cell), Color(0.48, 0.83, 0.75, alpha * 0.35), Color(0.5, 1, 0.8, alpha))
-		"psyche":
-			for band in range(8):
-				var tint := Color.from_hsv(fposmod(time * 0.12 + band / 8.0, 1.0), 0.83, 1.0, 0.24)
-				var points := PackedVector2Array()
-				for step in range(21):
-					var y := (band + 0.5) * board.size.y / 8.0 + sin(step * 0.58 + time * 1.7 + band) * 32.0
-					points.append(board.position + Vector2(step * board.size.x / 20.0, y))
-				canvas.draw_polyline(points, tint, 12.0, true)
-			for i in range(6):
-				var at := board.position + Vector2(board.size.x * (i + 0.5) / 6.0,
-					board.size.y * (0.5 + 0.24 * sin(time * 0.46 + i)))
-				var tint := Color.from_hsv(fposmod(time * 0.14 + i / 6.0, 1.0), 0.86, 1.0, 0.22)
-				canvas.draw_arc(at, 35 + 17 * sin(time * 1.2 + i), time * 0.8, time * 0.8 + 5.2, 23, tint, 5.0, true)
+				var left := clampf((float(event.rebuilt[cell]) - t) / 0.24, 0., 1.)
+				var at := Layout.cell_center(cell)
+				for i in 4:
+					var axis := Vector2.from_angle(i*PI*.5 + PI*.25)
+					var tip := at + axis*(6.+9.*left)
+					var side := axis.orthogonal()*5.
+					canvas.draw_colored_polygon(PackedVector2Array([tip+side,tip+axis*6.,tip-side,tip-axis*4.]),Color("8ad9bd",left*.68))
+				Ink.stamp(canvas,at,42.,Ink.FRACTURE,t,Color("9affd4",left))
 		"lava":
-			_draw_lava(canvas, event, time)
-
-
-static func _draw_lava(canvas: CanvasItem, event, time: float) -> void:
-	var tremor := Vector2(sin(time * 19.0), cos(time * 17.0)) * minf(time * 0.23, 2.3)
-	var glow := 0.65 + 0.35 * sin(time * 5.0)
-	for cell: Vector2i in event.fault:
-		var at := Layout.cell_center(cell)
-		if event.lava.has(cell):
-			_tile(canvas, at, Color("a62b15").lerp(Color("ed5a22"), 0.32 + 0.26 * sin(time * 5.0 + cell.x + cell.y)), Color("ff9e43"))
-			canvas.draw_line(at + Vector2(-15, sin(time * 4 + cell.x) * 6),
-				at + Vector2(14, sin(time * 4 + cell.y) * 5), Color("ffc16c"), 2.0, true)
-		else:
-			var axis := Vector2.RIGHT if event.horizontal else Vector2.DOWN
-			var start := at - axis * 20.0 + tremor
-			var end := at + axis * 20.0 + tremor
-			canvas.draw_polyline(PackedVector2Array([start, at + tremor + axis.orthogonal() * 5.0,
-				at + tremor - axis.orthogonal() * 4.0, end]), Color(1.0, 0.66, 0.23, glow), 2.0, true)
-	if event.lava.size() >= event.fault.size() or event.fault.is_empty(): return
-	var front := Layout.cell_center(event.fault[event.lava.size()])
-	var count := 11 if time >= event.lava_start else 5
-	for i in range(count):
-		var travel := fposmod(time * 1.35 + i / float(count), 1.0)
-		var offset := Vector2(sin(i * 2.8 + travel) * 25.0, -travel * 34.0)
-		canvas.draw_circle(front + offset, (2.0 + travel * 4.0) if time < event.lava_start else 3.0,
-			Color(1.0, 0.63, 0.32, (1.0 - travel) * 0.66), true, -1, true)
-
-
-static func _tile(canvas: CanvasItem, at: Vector2, fill: Color, edge: Color) -> void:
-	var rect := Rect2(at - Vector2.ONE * 20, Vector2.ONE * 40)
-	canvas.draw_rect(rect, fill)
-	canvas.draw_rect(rect, edge, false, 2.0)
+			for cell: Vector2i in event.fault:
+				var at := Layout.cell_center(cell)
+				var hot: bool = event.lava.has(cell)
+				var cycle := t * (0.68 if hot else 0.95) + cell.x*.09 + cell.y*.16
+				var tile := Rect2(at-Vector2.ONE*Layout.CELL_SIZE*.5,Vector2.ONE*Layout.CELL_SIZE)
+				Ink.tile(canvas,tile,Ink.LAVA if hot else Ink.FRACTURE,cycle,Color.WHITE,not event.horizontal)
+			if event.lava.size() < event.fault.size():
+				var first := Layout.cell_center(event.fault[event.lava.size()])
+				var last := Layout.cell_center(event.fault.back())
+				var margin := Vector2.ONE * (Layout.CELL_SIZE * 0.5 - 1.0)
+				var outline := Rect2(first.min(last) - margin, (last - first).abs() + margin * 2.0)
+				canvas.draw_rect(outline, Color("ff8247", 0.60 + 0.27 * sin(t * 6.0)), false, 2.0)
+				var erupt: bool = not event.lava.is_empty()
+				var tip_index := maxi(0, event.lava.size()-1)
+				var front := Layout.cell_center(event.fault[tip_index])
+				Ink.stamp(canvas,front-Vector2(0,10),57. if erupt else 34.,Ink.DUST,t*.8)
+				if erupt: Ink.stamp(canvas,front,46.,Ink.BLAST,t*1.3,Color(Color.WHITE,.8))

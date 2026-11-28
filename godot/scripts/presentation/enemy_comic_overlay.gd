@@ -50,15 +50,15 @@ func _draw() -> void:
 
 		AbilityArt.draw_enemy_status(self, actor.visual_rect, state, _seconds)
 		if enemy_id == "thief":
-			draw_set_transform(actor.visual_center + Vector2(7, 7))
+			draw_set_transform(pose.center + Vector2(7, 7) * float(actor.actor_scale), 0.0, Vector2.ONE * float(actor.actor_scale))
 			draw_apple_badge(self)
 			draw_set_transform(Vector2.ZERO)
 		elif enemy_id == "bomb" and String(state.get("phase", "")) == "countdown":
 			draw_set_transform(actor.actor_center, 0.0,
-				Vector2.ONE * minf(2.2, float(actor.actor_scale)))
+				Vector2.ONE * 2.2 * float(actor.actor_scale))
 			draw_countdown(self, float(state.get("phase_left", 0.0)))
 			draw_set_transform(Vector2.ZERO)
-		_draw_extended_status(state, actor.body_center)
+		_draw_extended_status(state, pose.center, actor.actor_scale)
 
 	if not _draw_global_effects:
 		return
@@ -67,20 +67,23 @@ func _draw() -> void:
 	AbilityArt.draw(self, Layout.BOARD_RECT.get_center(), 0.0, {}, _thaw_events, _seconds)
 
 
-func _draw_extended_status(state: Dictionary, center: Vector2) -> void:
+func _draw_extended_status(state: Dictionary, center: Vector2, scale_factor: float) -> void:
 	if String(state.get("phase", "")) in ["waiting", "warning", "spawn_warning", "defeated", "galactic_respawn"]:
 		return
+	if not state.get("static_slow", false) and not state.get("black_pulled", false): return
+	draw_set_transform(center, 0.0, Vector2.ONE * scale_factor)
 	if bool(state.get("static_slow", false)):
 		for index in range(3):
-			var at: Vector2 = center + Vector2.from_angle(_seconds * 2.0 + index * TAU / 3.0) * 19.0
+			var at: Vector2 = Vector2.from_angle(_seconds * 2.0 + index * TAU / 3.0) * 19.0
 			draw_polyline(PackedVector2Array([at + Vector2(-3, -4), at + Vector2(2, 0),
 				at + Vector2(-1, 1), at + Vector2(3, 5)]), Color("72b8ff"), 1.3, true)
 	if bool(state.get("black_pulled", false)):
 		var away: Vector2 = (center - Layout.cell_center(state.get("pull_target", Vector2i.ZERO))).normalized()
 		for index in range(3):
 			var side := Vector2(-away.y, away.x) * (index - 1) * 7.0
-			draw_line(center + side + away * 12.0, center + side + away * 38.0,
+			draw_line(side + away * 12.0, side + away * 38.0,
 				Color("ac85ff", 0.35), 2.0, true)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _valid_cell(cell: Vector2i) -> bool:

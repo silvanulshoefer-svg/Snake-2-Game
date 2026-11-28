@@ -180,6 +180,16 @@ func run() -> void:
 		if button == null: continue
 		button.pressed.emit()
 		check(app.screen == "playing" and app.risk_events.event_id == id and app.risk_events.selected_reward == -1, "sandbox event " + id)
+		if id == "psyche":
+			var board = app.board_view
+			app._advance_risk_event(0.4)
+			board._process(0.01)
+			check(board._event_floor.visible and board._event_floor.z_index < 0, "mandala stays below the actors")
+			var age: float = board._floor_material.get_shader_parameter("age")
+			board.set_animations_paused(true)
+			board._process(1.0)
+			check(is_equal_approx(age,board._floor_material.get_shader_parameter("age")), "pause holds the shader clock")
+			board.set_animations_paused(false)
 		if DisplayServer.get_name() != "headless":
 			app._advance_risk_event(0.05)
 			await RenderingServer.frame_post_draw

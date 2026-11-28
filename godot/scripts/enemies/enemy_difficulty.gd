@@ -1,5 +1,6 @@
 extends RefCounted
 ## Shared movement balance applied once, followed by the existing difficulty profile.
+const PLAYER_STEP_SECONDS := {"easy": 0.180, "normal": 0.120, "hard": 0.075, "extreme": 0.070}
 const NORMAL_SPEED: float = 0.90
 const PROJECTILE_SPEED: float = 0.95
 const BOSS_SPEED: float = 0.95

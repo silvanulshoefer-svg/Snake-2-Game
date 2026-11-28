@@ -15,6 +15,7 @@ func run(tree: SceneTree) -> Dictionary:
 	await test_crunches_in_all_modes()
 	await test_true_death_in_all_modes()
 	await test_shield_and_phoenix_prevent_death()
+	await test_shedding_prevents_final_animation()
 	await test_duck_and_pool()
 	for path in _paths:
 		for suffix in ["", "-wal", "-shm", ".bak", ".tmp"]:
@@ -100,13 +101,18 @@ func test_crunches_in_all_modes() -> void:
 func test_true_death_in_all_modes() -> void:
 	for mode in ["classic","roguelike","sandbox"]:
 		var value = await app(mode)
-		pose(value,Vector2i(23,10))
+		pose(value,Vector2i(value.rules.board.columns - 1,10))
 		value.advance(value.step_seconds())
 		check(value.screen == "dying" and played(value,"death") == 1, "actual wall death plays once: " + mode)
 		check(is_equal_approx(value.audio_manager._sfx_streams.death.get_length(),1.62), "death has dramatic 1.62s duration")
 		value.audio_manager.advance(.2)
 		check(value.audio_manager.snapshot().music_duck_gain < .02, "death fades the background music: " + mode)
-		value._on_death_finished()
+		var skip := InputEventKey.new()
+		skip.keycode = KEY_SPACE
+		skip.pressed = true
+		value._input(skip)
+		check(value.screen == ("sandbox_death" if mode == "sandbox" else "game_over"), "skip finishes actual death: " + mode)
+		value.board_view.skip_death()
 		value._open_screen("dying",true)
 		value._sync_audio_screen("sandbox_menu")
 		check(played(value,"death") == 1 and int(value.audio_manager.snapshot().attempted.death) == 1, "animation/menu re-entry cannot replay same death: " + mode)
@@ -115,7 +121,7 @@ func test_true_death_in_all_modes() -> void:
 		else: value._start_sandbox_round(2)
 		value.enemy_director.clear()
 		check(value.audio_manager.snapshot().music_duck_gain == 1.0, "fresh life resets old music duck: " + mode)
-		pose(value,Vector2i(23,10))
+		pose(value,Vector2i(value.rules.board.columns - 1,10))
 		value.advance(value.step_seconds())
 		check(played(value,"death") == 2, "next real death is not suppressed by previous life: " + mode)
 		value.queue_free()
@@ -134,17 +140,30 @@ func test_shield_and_phoenix_prevent_death() -> void:
 		value.enemy_director.enemy = mine
 		value.enemy_director.actors.assign([mine])
 		check(not value._fail_from_enemy() and played(value,"shield") == 1, "actual enemy contact absorbed by shield: " + mode)
-		check(played(value,"death") == 0 and value.audio_manager.snapshot().music_duck_gain == 1, "shield does not emit death or duck: " + mode)
+		check(not value.board_view.is_dying() and played(value,"death") == 0 and value.audio_manager.snapshot().music_duck_gain == 1, "shield prevents final animation and sound: " + mode)
 		value.enemy_director.clear()
 		value.power_up_manager._owned.erase(Manager.SHIELD)
 		value.power_up_manager._shield_grace = 0.0
 		grant(value,Manager.PHOENIX)
-		pose(value,Vector2i(23,10))
+		pose(value,Vector2i(value.rules.board.columns - 1,10))
 		value.advance(value.step_seconds())
 		check(value.screen == "playing" and played(value,"phoenix") == 1, "actual lethal wall step revives through Phoenix: " + mode)
-		check(played(value,"death") == 0 and value.audio_manager.snapshot().music_duck_gain == 1, "Phoenix prevents normal death cue and music duck: " + mode)
+		check(not value.board_view.is_dying() and played(value,"death") == 0 and value.audio_manager.snapshot().music_duck_gain == 1, "Phoenix prevents final animation and sound: " + mode)
 		value.queue_free()
 		await settle()
+
+func test_shedding_prevents_final_animation() -> void:
+	var value = await app("sandbox")
+	value._sandbox_set_level("shedding", 1)
+	value._sync_ability_pack()
+	value._sandbox_set_length(15)
+	var original: int = value.rules.snake.cells.size()
+	value._fail_from_enemy()
+	check(value.rules.snake.cells.size() < original and value.ability_pack.shedding_grace > 0.0, "an enemy hit sheds real segments")
+	check(value.screen == "playing" and not value.board_view.is_dying() and played(value,"death") == 0, "shedding keeps the death transition dormant")
+	value.queue_free()
+	await settle()
+
 
 func test_duck_and_pool() -> void:
 	var value = await app("classic")

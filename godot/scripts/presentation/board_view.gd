@@ -10,6 +10,7 @@ const Background = preload("res://scripts/presentation/board_background.gd")
 const Art = preload("res://scripts/presentation/snake_art.gd")
 const ModularArt = preload("res://scripts/presentation/modular_snake_art.gd")
 const AbilityArt = preload("res://scripts/presentation/ability_art.gd")
+const Ink = preload("res://scripts/presentation/arcade_ink.gd")
 const AppleArt = preload("res://scripts/presentation/collectible_apple_art.gd")
 const BurrowArt = preload("res://scripts/presentation/burrow_art.gd")
 const ActiveArt = preload("res://scripts/presentation/active_ability_art.gd")
@@ -40,7 +41,27 @@ var food_ghosts: Array[Dictionary] = []
 var growth_effects: Array[Dictionary] = []
 var digestion_effects: Array[Dictionary] = []
 var skin_id: String = "classic"
-var risk_event
+const DeathShader = preload("res://scripts/presentation/segment_dissolve.gdshader")
+const DeathArt = preload("res://scripts/presentation/death_art.gd")
+const FloorShader = preload("res://scripts/presentation/event_floor.gdshader")
+const FLOOR_STYLES := {"psyche": 0, "ice": 1, "speed": 2, "inverted": 3, "lava": 4}
+var _event_floor: ColorRect
+var _floor_material: ShaderMaterial
+var _floor_style := -1
+var event_remaining := INF
+var floor_animation_enabled := true
+var risk_event:
+	set(value):
+		risk_event = value
+		_sync_event_floor()
+var _dissolve_material: ShaderMaterial
+var _segment_order: ImageTexture
+var _death_cause := ""
+var _death_origin := Vector2.ZERO
+var _camera_kick := Vector2.ZERO
+var _last_bite := -100.0
+var _bite_chain := 0
+var apple_drive_enabled := false
 var background_id: String = "classic"
 var skin: Dictionary = {}
 var snake_color := Color("47ca91")
@@ -114,6 +135,39 @@ func _init() -> void:
 	set_appearance("classic", "classic")
 
 
+func _create_event_floor() -> void:
+	_floor_material = ShaderMaterial.new()
+	_floor_material.shader = FloorShader
+	_event_floor = ColorRect.new()
+	_event_floor.name = "EventFloor"
+	_event_floor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_event_floor.position = BOARD_RECT.position
+	_event_floor.size = BOARD_RECT.size
+	_event_floor.z_index = -1
+	_event_floor.material = _floor_material
+	_event_floor.hide()
+	add_child(_event_floor)
+
+func _sync_event_floor() -> void:
+	var id: String = risk_event.event_id if risk_event != null else ""
+	if not FLOOR_STYLES.has(id):
+		if _event_floor != null: _event_floor.hide()
+		return
+	if _event_floor == null: _create_event_floor()
+	_event_floor.show()
+	var t: float = risk_event.age
+	var style: int = FLOOR_STYLES[id]
+	if _floor_style != style:
+		_floor_style = style
+		_floor_material.set_shader_parameter("event_style", style)
+	_floor_material.set_shader_parameter("age", t if floor_animation_enabled else 0.5)
+	var envelope := smoothstep(0.0, 1.35, t) * smoothstep(0.0, 1.25, event_remaining)
+	_floor_material.set_shader_parameter("strength", envelope if floor_animation_enabled else 0.42)
+	if id == "speed":
+		_floor_material.set_shader_parameter("tempo", risk_event.speed)
+		_floor_material.set_shader_parameter("change_age", t - risk_event.speed_changed_at)
+
+
 func set_appearance(selected_skin: String, selected_background: String,
 		selected_color: Color = Color("47ca91")) -> void:
 	skin_id = Catalog.canonical_skin_id(selected_skin) if Catalog.valid_skin(selected_skin) else "classic"
@@ -158,6 +212,8 @@ func set_display_scale(value: float) -> void:
 func reset_visuals(rules) -> void:
 	# One reset owns every effect. A killed death tween cannot finish a new round.
 	_kill_tweens()
+	_set_camera_kick(Vector2.ZERO)
+	material = null
 	_previous.assign(rules.snake.cells)
 	_current.assign(rules.snake.cells)
 	_cells.assign(rules.snake.cells)
@@ -174,6 +230,7 @@ func reset_visuals(rules) -> void:
 	_death_emitted = false
 	_animations_paused = false
 	self_modulate = Color.WHITE
+	_backdrop.modulate = Color.WHITE
 	particles.clear()
 	food_ghosts.clear()
 	growth_effects.clear()
@@ -187,6 +244,8 @@ func reset_visuals(rules) -> void:
 	_ability_seconds = 0.0
 	_apple_flight.clear()
 	_apple_collections.clear()
+	_last_bite = -100.0
+	_bite_chain = 0
 	_burrow_state.clear()
 	_burrow_depths.clear()
 	_burrow_profile.clear()
@@ -300,7 +359,9 @@ func play_apple_collection(golden: bool, center: Vector2 = Vector2.INF) -> void:
 		var positions: PackedVector2Array = visual_positions()
 		if positions.is_empty(): return
 		center = positions[0]
-	_apple_collections.append({"center": center, "age": 0.0, "golden": golden})
+	_bite_chain = mini(_bite_chain + 1, 3) if _ability_seconds - _last_bite < 0.65 else 0
+	_last_bite = _ability_seconds
+	_apple_collections.append({"center": center, "age": 0.0, "golden": golden, "chain": _bite_chain})
 	if _apple_collections.size() > 4: _apple_collections.pop_front()
 	_pulse_head(1.25 if golden else 1.0)
 	queue_redraw()
@@ -362,10 +423,13 @@ func _pulse_head(strength: float = 1.0) -> void:
 	_update_tween_pause()
 
 
-func start_death(duration: float = 1.0) -> void:
+func start_death(duration: float = 1.0, cause: String = "", impact_cell := Vector2i(-1, -1)) -> void:
 	if _dying:
 		return
 	_dying = true
+	_death_cause = cause
+	_death_origin = _center(impact_cell) if impact_cell.x >= 0 else visual_head_position()
+	_prepare_segment_dissolve()
 	_death_emitted = false
 	_death_progress = 0.0
 	_alpha = 1.0
@@ -384,11 +448,57 @@ func start_death(duration: float = 1.0) -> void:
 	queue_redraw()
 
 
+func _prepare_segment_dissolve() -> void:
+	var order := Image.create_empty(Layout.COLUMNS, Layout.ROWS, false, Image.FORMAT_RGBA8)
+	for i in _current.size():
+		var cell := _current[i]
+		if Rect2i(0, 0, Layout.COLUMNS, Layout.ROWS).has_point(cell):
+			order.set_pixelv(cell, Color(float(i) / maxi(1, _current.size() - 1), 0.0, 0.0, 1.0))
+	if _dissolve_material == null:
+		_dissolve_material = ShaderMaterial.new()
+		_dissolve_material.shader = DeathShader
+		_segment_order = ImageTexture.create_from_image(order)
+		_dissolve_material.set_shader_parameter("segment_order", _segment_order)
+	else:
+		_segment_order.update(order)
+	_dissolve_material.set_shader_parameter("rim", DeathArt.color_for(_death_cause))
+	material = _dissolve_material
+	_update_dissolve_uniforms(0.0)
+
+
+func _update_dissolve_uniforms(amount: float) -> void:
+	var inv := global_transform.affine_inverse()
+	var origin := inv.origin - Layout.BOARD_ORIGIN
+	_dissolve_material.set_shader_parameter("grid_x", Vector3(inv.x.x, inv.y.x, origin.x) / CELL_SIZE)
+	_dissolve_material.set_shader_parameter("grid_y", Vector3(inv.x.y, inv.y.y, origin.y) / CELL_SIZE)
+	_dissolve_material.set_shader_parameter("progress", amount)
+
+
 func _set_death_progress(amount: float) -> void:
 	_death_progress = amount
+	_update_dissolve_uniforms(amount)
+	var impact := 1.0 - smoothstep(0.0, 0.19, amount)
+	var next_kick := Vector2(sin(amount * 90.0), sin(amount * 73.0)) * 3.0 * impact
+	if not floor_animation_enabled: next_kick = Vector2.ZERO
+	# Use the shared world canvas so every gameplay layer moves together. HUD is independent.
+	_set_camera_kick(next_kick)
+	_backdrop.modulate = Color.WHITE.lerp(Color("51405b"), smoothstep(0.05, 0.90, amount))
 	# self_modulate affects this CanvasItem, not the static background child.
-	self_modulate = Color(1, 1, 1, 1.0 - smoothstep(0.2, 1.0, amount) * 0.90)
+	self_modulate = Color(1, 1, 1, 1.0 - smoothstep(0.50, 1.0, amount))
 	queue_redraw()
+
+
+func _set_camera_kick(offset: Vector2) -> void:
+	if offset == _camera_kick or not is_inside_tree(): return
+	var viewport := get_viewport()
+	var camera := viewport.canvas_transform
+	camera.origin += offset - _camera_kick
+	viewport.canvas_transform = camera
+	_camera_kick = offset
+
+
+func _exit_tree() -> void:
+	_set_camera_kick(Vector2.ZERO)
 
 
 func _finish_death() -> void:
@@ -399,6 +509,13 @@ func _finish_death() -> void:
 	death_finished.emit()
 
 
+func skip_death() -> void:
+	if not is_dying(): return
+	if _death_tween != null: _death_tween.kill()
+	_set_death_progress(1.0)
+	_finish_death()
+
+
 func is_dying() -> bool:
 	return _dying and not _death_emitted
 
@@ -406,6 +523,7 @@ func is_dying() -> bool:
 func _process(delta: float) -> void:
 	if not animate_effects or _animations_paused:
 		return
+	if risk_event != null: _sync_event_floor()
 	delta *= animation_speed
 	_ability_seconds += delta
 	var sprinting := bool(_ability_state.get("extended", {}).get("sprinting", false))
@@ -497,6 +615,9 @@ func _draw() -> void:
 		ActiveArt.draw(self, head_positions[0], head_angle(), _new_ability_state, _new_ability_events, _ability_seconds)
 		_draw_comic_powerup_effects()
 		GalacticArt.head(self, head_positions[0], bool(_ability_state.get("cosmic_suction", false)), _apple_flight, _new_ability_events, _ability_seconds, rhythm)
+		if _eat_pulse > .02:
+			Ink.stamp(self, head_positions[0] + Vector2(3, -6).rotated(head_angle()),
+				13.0 * _eat_pulse, Ink.GLINT, _ability_seconds)
 		if bool(_apple_flight.get("active", false)):
 			var apple: Vector2 = _apple_flight.position
 			AppleArt.magnet(self, apple, head_positions[0], CELL_SIZE, _ability_seconds)
@@ -505,7 +626,10 @@ func _draw() -> void:
 			else:
 				_draw_apple(apple)
 	for collection in _apple_collections:
-		AppleArt.collection(self, collection.center, CELL_SIZE, float(collection.age), bool(collection.golden))
+		if apple_drive_enabled and collection.age < .28:
+			Ink.wake(self, visual_head_position(), Vector2.from_angle(head_angle()), 48.0,
+				collection.age * 2.0, Color("ffa84c", 1.0 - collection.age / 0.28))
+		AppleArt.collection(self, collection.center, CELL_SIZE, float(collection.age), bool(collection.golden), collection.chain)
 	for particle in particles:
 		var fraction: float = float(particle["life"]) / float(particle["duration"])
 		var color := Color(1.0, 0.47 + 0.31 * fraction, 0.54 + 0.21 * fraction, fraction)
@@ -518,8 +642,8 @@ func _draw() -> void:
 				center + side * 0.7]), color)
 		else:
 			draw_circle(Vector2(particle["position"]), radius, color, true, -1.0, true)
-	if _dying and _death_progress < 0.3:
-		draw_rect(BOARD_RECT, Color(1.0, 0.35, 0.42, 0.11 * (1.0 - _death_progress / 0.3)))
+	if _dying:
+		DeathArt.draw(self, points, _death_origin, _death_cause, _death_progress)
 	if ability_pack != null and not ability_pack.levels.is_empty():
 		preload("res://scripts/presentation/ability_pack_art.gd").draw(self, ability_pack, visual_head_position(), _ability_seconds)
 	_drawing_geometry = false

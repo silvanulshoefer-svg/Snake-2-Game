@@ -27,6 +27,9 @@ class Recorder extends RefCounted:
 		geometry.append(["line",from,to,width,antialiased]);tint(color)
 	func draw_polyline(points,color,width=1.0,antialiased=false):
 		geometry.append(["polyline",points.duplicate(),width,antialiased]);tint(color)
+	func draw_polygon(points, colors):
+		geometry.append(["polygon",points.duplicate()])
+		for color in colors: tint(color)
 	func draw_colored_polygon(points,color):
 		geometry.append(["polygon",points.duplicate()]);tint(color)
 	func draw_rect(rect,color,filled=true,width=-1.0,antialiased=false):
@@ -34,6 +37,10 @@ class Recorder extends RefCounted:
 	func draw_texture_rect(texture: Texture2D, rect: Rect2, tile: bool = false,
 			modulate: Color = Color(1, 1, 1, 1), transpose: bool = false) -> void:
 		geometry.append(["texture", texture, rect, tile, transpose])
+		textured_draws += 1
+		tint(modulate)
+	func draw_texture_rect_region(texture, rect, source, modulate=Color.WHITE, transpose=false):
+		geometry.append(["atlas",texture,rect,source,transpose])
 		textured_draws += 1
 		tint(modulate)
 	func draw_set_transform(at,angle=0.0,scale=Vector2.ONE):
@@ -137,8 +144,12 @@ func test_boss_poses_and_hazards_unchanged() -> void:
 			var a = Recorder.new();var b = Recorder.new()
 			var appearance: Dictionary = Catalog.appearance(id,world)
 			var regions: Array[Dictionary] = art.geometry(state)
-			art.draw_boss(a,state,appearance,.2,regions,60.0,0.0)
-			art.draw_boss(b,state,appearance,.2,regions,60.0,1.0)
+			if id == "machine_worm":
+				art.draw_boss(a,state,appearance,.2,regions,60.0,0.0,PackedVector2Array())
+				art.draw_boss(b,state,appearance,.2,regions,60.0,1.0,PackedVector2Array())
+			else:
+				art.draw_boss(a,state,appearance,.2,regions,60.0,0.0)
+				art.draw_boss(b,state,appearance,.2,regions,60.0,1.0)
 			check(a.geometry==b.geometry and b.light>a.light,"only luminous boss colours react, not silhouette or warnings: "+id+"/"+world)
 			check(a.textured_draws > 0 and a.textured_draws == b.textured_draws,
 				"comic boss textures are recorded consistently: "+id+"/"+world)
