@@ -744,9 +744,15 @@ func reserved_cells() -> Array[Vector2i]:
 
 
 func hits_snake(cells: Array[Vector2i]) -> bool:
-	for spot: Vector2i in danger_cells():
-		if cells.has(spot):
-			return true
+	if phase != "active" or cells.is_empty(): return false
+	for segment in segments:
+		var bounds := Rect2i(segment.cell, Vector2i.ONE * Balance.SEGMENT_SIZE)
+		for spot in cells:
+			if bounds.has_point(spot): return true
+	for attack in attacks:
+		if attack.phase == "active":
+			for spot in cells:
+				if attack.cells.has(spot): return true
 	return false
 
 

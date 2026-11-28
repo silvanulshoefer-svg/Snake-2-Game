@@ -436,7 +436,7 @@ static func draw_creature(v, region: Dictionary, a: Dictionary, seconds: float) 
 	var visual_rect: Rect2 = region.get("visual_rect", rect)
 	var active: bool = String(creature.get("phase", "warning")) == "active"
 	if not active:
-		v._draw_warning(rect, 0.5 + 0.5 * sin(seconds * 7), false)
+		v._draw_warning(rect, 0.5 + 0.5 * sin(seconds * 7))
 		v.draw_arc(rect.get_center(), 8.5, 0.0, TAU, 24, INK, 3.4, true)
 		v.draw_arc(rect.get_center(), 8.5, 0.0, TAU, 24, WARNING, 1.5, true)
 		return

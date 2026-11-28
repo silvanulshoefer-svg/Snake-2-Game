@@ -14,6 +14,8 @@ var animate_feedback := true
 var _cards: Dictionary = {}
 var _rows: Array[Dictionary] = []
 var _last_layout: Array = []
+var _layout_width := -1.0
+var _rects: Array[Rect2] = []
 var _scroll := 0.0
 var _panel := Comic.stylebox("ui/panels/glass.png")
 
@@ -28,6 +30,7 @@ func _ready() -> void:
 func present(value: Dictionary) -> void:
 	if state == value and not _cards.is_empty(): return
 	state = value
+	_layout_width = -1.0
 	_rows.clear()
 	var owned: Dictionary = value.get("hud_owned", {})
 	var mapped: Dictionary = {}
@@ -105,7 +108,9 @@ func _add(id: String, item: Dictionary, info: String, status: String) -> void:
 
 
 func _layout_rows(width: float) -> Array[Rect2]:
-	var result: Array[Rect2] = []
+	if _layout_width == width: return _rects
+	_layout_width = width
+	_rects.clear()
 	var x := 4.0
 	var y := 3.0
 	for row in _rows:
@@ -113,9 +118,9 @@ func _layout_rows(width: float) -> Array[Rect2]:
 		if x > 4.0 and x + cell + 4.0 > width:
 			x = 4.0
 			y += ROW
-		result.append(Rect2(x, y, cell, ROW - 4.0))
+		_rects.append(Rect2(x, y, cell, ROW - 4.0))
 		x += cell + 4.0
-	return result
+	return _rects
 
 
 func preferred_height(width: float = -1.0) -> float:

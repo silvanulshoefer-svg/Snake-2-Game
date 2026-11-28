@@ -21,12 +21,7 @@ func _spawn_area_is_available(candidate: Vector2i, rules) -> bool:
 func _try_spawn(rules) -> void:
 	# Cheap full-board filtering comes before a bounded number of complete
 	# escape searches, rather than copying long bodies for every grid anchor.
-	var candidates: Array[Vector2i] = []
-	for y in range(rules.board.rows):
-		for x in range(rules.board.columns):
-			var candidate := Vector2i(x, y)
-			if candidate != _last_spawn and _spawn_area_is_available(candidate, rules):
-				candidates.append(candidate)
+	var candidates := _spawn_candidates(rules)
 	for attempt in range(Balance.ENDGAME_PLACEMENT_ATTEMPTS):
 		if candidates.is_empty():
 			break

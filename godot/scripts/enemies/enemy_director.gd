@@ -586,9 +586,13 @@ func resolve_head_contact(rules) -> Dictionary:
 			result["apple_penalty"] += actor.consume_head_contact(rules.snake.head)
 	return result
 
-func is_cell_reserved(cell: Vector2i) -> bool:
+func is_cell_reserved(cell: Vector2i, hydra_food_clearance: bool = false) -> bool:
 	for actor in actors:
-		if actor.reserved_cells().has(cell): return true
+		var reserved: Array[Vector2i] = actor.reserved_cells()
+		if hydra_food_clearance and actor is SnakeChaosHydraBoss:
+			for hazard in reserved:
+				if cell.distance_squared_to(hazard) <= ChaosHydra.HAZARD_FOOD_RADIUS_SQUARED: return true
+		elif reserved.has(cell): return true
 	for field: Dictionary in _detached_fields:
 		if field["cell"] == cell: return true
 	return false
@@ -608,7 +612,7 @@ func reserved_cells() -> Array[Vector2i]:
 			result.append(field["cell"])
 	return result
 
-func snapshot(for_forecast: bool = false) -> Dictionary:
+func snapshot(for_forecast: bool = false, for_view: bool = false) -> Dictionary:
 	var snapshots: Array[Dictionary] = []
 	for actor in actors:
 		var state: Dictionary = actor.snapshot()
@@ -643,7 +647,9 @@ func snapshot(for_forecast: bool = false) -> Dictionary:
 		first.erase("warning_cells")
 		first.erase("danger_cells")
 		first.erase("effect_cells")
-		result = first.duplicate(true)
+		# The renderer owns this fresh snapshot. Its aggregate and per-actor
+		# lists may share nested artwork data, detached from the model.
+		result = first if for_view else first.duplicate(true)
 	result["actors"] = snapshots
 	result["warning_cells"] = empty_cells.duplicate()
 	result["danger_cells"] = empty_cells.duplicate()
@@ -659,7 +665,8 @@ func snapshot(for_forecast: bool = false) -> Dictionary:
 				if not seen_cells[key].has(spot):
 					seen_cells[key][spot] = true
 					result[key].append(spot)
-		result["effect_cells"].append_array(state.get("effect_cells", []).duplicate(true))
+		var effects: Array = state.get("effect_cells", [])
+		result["effect_cells"].append_array(effects if for_view else effects.duplicate(true))
 	for field: Dictionary in _detached_fields:
 		if not seen_cells.danger_cells.has(field["cell"]):
 			seen_cells.danger_cells[field["cell"]] = true

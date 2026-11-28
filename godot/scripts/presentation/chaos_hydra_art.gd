@@ -425,9 +425,9 @@ static func _draw_hazard(v, region: Dictionary, a: Dictionary, time: float) -> v
 	if kind == "hydra_projectile":
 		var axis: Vector2 = Vector2(region.get("axis", Vector2.RIGHT)).normalized()
 		if axis == Vector2.ZERO: axis = Vector2.RIGHT
-		var side: Vector2 = axis.orthogonal()
-		v.draw_line(center - axis * 9, center + axis * 9, tint, 1.1, true)
-		v.draw_polyline(PackedVector2Array([center + axis * 2 + side * 4, center + axis * 7, center + axis * 2 - side * 4]), tint, 1.2, true)
+		v.draw_set_transform(center, axis.angle())
+		v._draw_warning_tile(Rect2(-rect.size * 0.5, rect.size), 5, tint)
+		v.draw_set_transform(Vector2.ZERO)
 	elif kind == "hydra_summon":
 		v.draw_arc(center, 9.0, time * 2, time * 2 + TAU * 0.8, 20, tint, 1.3, world != "paper")
 		_poly(v, _star(center, 6, 3, 3), Color(a.shade, 0.9), tint, 1.0)
@@ -455,8 +455,7 @@ static func _draw_hazard(v, region: Dictionary, a: Dictionary, time: float) -> v
 					var at := center + Vector2(-6 + index * 6, 3)
 					v.draw_polyline(PackedVector2Array([at + Vector2(0, 6), at + Vector2(sin(time * 3 + index) * 3, -2), at + Vector2(1, -8)]), tint, 2.1, true)
 	else:
-		v.draw_rect(rect.grow(-4), tint, false, 1.1, true)
-		for side in [-1.0, 1.0]: v.draw_line(center + Vector2(-5, side * 5), center + Vector2(5, -side * 5), tint, 1.3, true)
+		v._draw_warning_tile(rect, 4, tint)
 	var duration: float = maxf(0.001, float(region.get("duration", 1.0)))
 	var ratio: float = clampf(float(region.get("remaining", duration)) / duration, 0.0, 1.0)
 	v.draw_rect(Rect2(rect.position + Vector2(5, 23), Vector2(18 * ratio, 1.3)), tint)

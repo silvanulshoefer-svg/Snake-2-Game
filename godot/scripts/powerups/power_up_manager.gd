@@ -821,7 +821,8 @@ func next_effect_boundary() -> float:
 	var left: float = float(_owned.get(SHIELD, {}).get("recharge_remaining", 0.0))
 	if left > TIME_EPSILON: result = minf(result, left)
 	for id in Abilities.ALL_IDS:
-		var state: Dictionary = _owned.get(id, {})
+		if not _owned.has(id): continue
+		var state: Dictionary = _owned[id]
 		for field in ["effect_remaining", "cooldown_remaining"]:
 			left = float(state.get(field, 0.0))
 			if left > TIME_EPSILON: result = minf(result, left)
@@ -1013,6 +1014,16 @@ func burrow_level() -> int:
 
 func shop_rarity_configuration() -> Array[Dictionary]:
 	return Rarities.configuration(int(_owned.get(LUCK, {}).get("level", 0)))
+
+
+## Only fields consumed by board artwork. Inventory descriptions, slot bindings
+## and cooldown readouts belong to the HUD and are built by ability_snapshot.
+func board_effects_snapshot() -> Dictionary:
+	return {"shield_charges": maxi(0, int(_owned.get(SHIELD, {}).get("charges", 0))),
+		"shield_grace": _shield_grace, "cosmic_suction": passive_owned(COSMIC),
+		"unstoppable": passive_owned(UNSTOPPABLE),
+		"abilities": {SLOW: {"active": ability_active(SLOW)}, PREDATOR: {"active": ability_active(PREDATOR)},
+			PHOENIX: {"active": ability_active(PHOENIX)}}}
 
 
 func ability_snapshot() -> Dictionary:

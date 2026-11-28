@@ -49,13 +49,8 @@ func _active_tick(delta: float, rules, _result: Dictionary) -> void:
 
 
 func _create_fake_apples(rules) -> void:
-	var free: Array[Vector2i] = []
-	var reserved: Array[Vector2i] = reserved_cells()
-	for y in range(rules.board.rows):
-		for x in range(rules.board.columns):
-			var spot := Vector2i(x, y)
-			if not rules.snake.cells.has(spot) and spot != rules.food and not reserved.has(spot) and not external_reserved.has(spot) and _fake_spawn_has_warning_distance(spot, rules):
-				free.append(spot)
+	var footprint: Array[Vector2i] = [Vector2i.ZERO]
+	var free := _placement_candidates(rules, footprint, NO_CELL, reserved_cells())
 	var count: int = mini(Balance.FAKE_APPLE_BATCH_COUNT, Balance.FAKE_APPLE_MAX_COUNT - fake_apples.size())
 	for index in range(count):
 		if free.is_empty():
@@ -64,15 +59,6 @@ func _create_fake_apples(rules) -> void:
 		fake_apples.append({"cell": free[selected], "remaining": Balance.FAKE_APPLE_LIFETIME_SECONDS,
 			"duration": Balance.FAKE_APPLE_LIFETIME_SECONDS})
 		free.remove_at(selected)
-
-
-func _fake_spawn_has_warning_distance(spot: Vector2i, rules) -> bool:
-	if _manhattan(spot, rules.snake.head) < Balance.SAFE_HEAD_DISTANCE:
-		return false
-	for distance in range(1, Balance.SAFE_FORWARD_CELLS + 1):
-		if spot == rules.snake.head + rules.snake.direction * distance:
-			return false
-	return true
 
 
 func consume_head_contact(head: Vector2i) -> int:

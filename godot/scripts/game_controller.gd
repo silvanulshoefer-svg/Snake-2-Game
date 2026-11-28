@@ -1854,7 +1854,10 @@ func _try_phoenix() -> bool:
 
 
 func _present_power_ups() -> void:
-	var state: Dictionary = _ability_snapshot() if _uses_round_gameplay() else {}
+	var state: Dictionary = {}
+	if _uses_round_gameplay():
+		state = power_up_manager.board_effects_snapshot()
+		state["extended"] = extended.snapshot(power_up_manager, rules, false)
 	board_view.set_burrow_state(burrow.snapshot() if _uses_round_gameplay() else {})
 	board_view.set_power_up_state(state)
 	if _uses_round_gameplay():
@@ -1996,32 +1999,31 @@ func _apply_enemy_pickups() -> void:
 func _ensure_enemy_safe_food() -> void:
 	if rules.phase == RulesScript.Phase.WON or rules.food_in_flight:
 		return
-	if rules.food == Vector2i(-1, -1) or not _event_food_allowed(rules.food) or enemy_director.is_cell_reserved(rules.food):
+	var hydra_round := _is_hydra_round()
+	if rules.food == Vector2i(-1, -1) or not _event_food_allowed(rules.food) or enemy_director.is_cell_reserved(rules.food, hydra_round):
 		_relocate_enemy_food()
-	elif _uses_round_gameplay() and round_manager.round_number == HydraBalance.ROUND_NUMBER:
-		for actor in enemy_director.actors:
-			if actor is SnakeChaosHydraBoss and _near_hydra_food_hazard(rules.food, actor.reserved_cells()):
-				_relocate_enemy_food()
-				break
 
-func _near_hydra_food_hazard(at: Vector2i, hazards: Array[Vector2i]) -> bool:
-	for hazard in hazards:
-		if at.distance_squared_to(hazard) <= 4:
-			return true
-	return false
 
 func _relocate_enemy_food(new_apple: bool = false) -> void:
 	if rules.food_in_flight: return
 	var occupied: Array[Vector2i] = rules.snake.cells.duplicate()
-	occupied.append_array(enemy_director.reserved_cells())
+	var reserved: Array[Vector2i] = enemy_director.reserved_cells()
+	occupied.append_array(reserved)
 	if ghost_snake.active: occupied.append_array(ghost_snake.cells)
 	var free: Array[Vector2i] = rules.board.free_cells(occupied)
 	if _uses_round_gameplay() and round_manager.round_number == HydraBalance.ROUND_NUMBER:
 		for actor in enemy_director.actors:
 			if not actor is SnakeChaosHydraBoss: continue
 			var hazards: Array[Vector2i] = actor.reserved_cells()
+			var near_hazards := {}
+			for hazard in hazards:
+				for dy in range(-2, 3):
+					for dx in range(-2, 3):
+						var offset := Vector2i(dx, dy)
+						if offset.length_squared() <= SnakeChaosHydraBoss.HAZARD_FOOD_RADIUS_SQUARED:
+							near_hazards[hazard + offset] = true
 			var blocked := {}
-			for spot in enemy_director.reserved_cells():
+			for spot in reserved:
 				blocked[spot] = true
 			blocked.erase(rules.snake.head)
 			var reachable := {}
@@ -2029,7 +2031,7 @@ func _relocate_enemy_food(new_apple: bool = false) -> void:
 					rules.snake.head, blocked, rules.board.columns, rules.board.rows):
 				reachable[spot] = true
 			free = free.filter(func(spot: Vector2i) -> bool:
-				return reachable.has(spot) and not _near_hydra_food_hazard(spot, hazards))
+				return reachable.has(spot) and not near_hazards.has(spot))
 			break
 	# If an almost full board has no safe food cell, wait for a free cell on
 	# the next active tick. Enemy occupancy never grants a false full-board win.
@@ -2099,7 +2101,7 @@ func _present_enemies() -> void:
 			actor["finish_progress"] = snapshot["finish_progress"]
 		enemy_view.present(snapshot, background_id, true)
 	elif _uses_round_gameplay() and screen in ["playing", "boss_intro", "pause", "sandbox_menu"]:
-		var snapshot: Dictionary = enemy_director.snapshot()
+		var snapshot: Dictionary = enemy_director.snapshot(false, true)
 		# Public phase_left is the earliest attack/field boundary. Presentation
 		# needs the actor's movement clock, without changing that scheduling API.
 		var actor_states: Array = snapshot.get("actors", [])
@@ -2192,7 +2194,9 @@ func _process(delta: float) -> void:
 	var alpha: float = elapsed / movement_step_seconds() if screen in ["playing", "pause", "sandbox_menu"] and rules.phase != RulesScript.Phase.WON else 1.0
 	if movement_history.rewinding: _present_rewind()
 	else: board_view.present(rules, alpha)
-	if presented_before == _enemy_presentation_serial: _present_enemies()
+	# Screen transitions and Sandbox edits present their own frozen pose.
+	if presented_before == _enemy_presentation_serial and screen in ["playing", "boss_intro"] and _uses_round_gameplay():
+		_present_enemies()
 
 func _update_music_visuals() -> void:
 	if not is_instance_valid(audio_manager): return

@@ -25,7 +25,7 @@ const INK := Color("101923")
 const RIM := Color("f0ece3")
 # Four 42-unit tiles: fixed warning ink/diamond, pulse-tinted corners, danger and
 # directional dashes. Supersample once; every field shares the same texture.
-const WARNING_ATLAS_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="168" height="42" viewBox="0 0 168 42">
+const WARNING_ATLAS_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="336" height="42" viewBox="0 0 336 42">
 <defs><path id="corners" d="M7.2 2.2H2.2V7.2 M34.8 2.2H39.8V7.2 M7.2 39.8H2.2V34.8 M34.8 39.8H39.8V34.8"/>
 <path id="dashes" d="M8.4 21h4.2 M15.4 21h4.2 M22.4 21h4.2 M29.4 21h4.2"/></defs>
 <g fill="none" xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -35,7 +35,17 @@ const WARNING_ATLAS_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="168
 <g transform="translate(84)"><use xlink:href="#dashes" stroke="#101923" stroke-width="3.5"/>
 <use xlink:href="#dashes" stroke="#f8d181" stroke-width="1.4"/></g></g>
 <rect x="128" y="2" width="38" height="38" fill="#ff8c91" fill-opacity=".13" stroke="#101923" stroke-width="2.5"/>
-<rect x="128" y="2" width="38" height="38" fill="none" stroke="#ff8c91"/></svg>"""
+<rect x="128" y="2" width="38" height="38" fill="none" stroke="#ff8c91"/>
+<g transform="translate(168)" fill="none" stroke="white">
+<rect x="4" y="4" width="34" height="34" stroke-width="1.1"/><path d="M16 16l10 10m-10 0l10 -10" stroke-width="1.3"/></g>
+<g transform="translate(210)" fill="none" stroke="white"><path d="M12 21h18" stroke-width="1.1"/>
+<path d="M23 25l5 -4-5 -4" stroke-width="1.2"/></g>
+<defs><path id="blast" d="M31 21L24.464 23 26 29.660 21 25 16 29.660 17.536 23 11 21 17.536 19 16 12.340 21 17 26 12.340 24.464 19Z"/></defs>
+<g xmlns:xlink="http://www.w3.org/1999/xlink"><use xlink:href="#blast" transform="translate(252)" fill="white"/>
+<g transform="translate(294)"><use xlink:href="#blast" fill="none" stroke="#101923" stroke-width="2"/>
+<use xlink:href="#blast" fill="none" stroke="#f0ece3" stroke-opacity=".8" stroke-width=".65"/>
+<circle cx="21" cy="21" r="4.3" fill="#101923"/><circle cx="21" cy="21" r="3.55" fill="#f0ece3"/>
+<circle cx="21" cy="21" r="3.1" fill="#fff2c8"/></g></g></svg>"""
 const WARNING_TILE_PX := 168.0
 static var _warning_atlas: ImageTexture
 ## Conservative local artwork bounds before VISUAL_SCALE. Each box unions the
@@ -1352,9 +1362,10 @@ func _draw_danger(rect: Rect2, explosion: bool, pulse: float) -> void:
 	_draw_danger_frame(rect)
 	var center: Vector2 = rect.get_center()
 	var flash: Color = (_appearance["accent"] as Color).lerp(DANGER, pulse * 0.35)
-	draw_set_transform(center)
-	_poly(_star(10.0, 4.0, 6, _animations.seconds * 0.7), flash)
-	_disc(Vector2.ZERO, 3.1, Color("fff2c8"))
+	draw_set_transform(center, _animations.seconds * 0.7)
+	var local := Rect2(-rect.size * 0.5, rect.size)
+	_draw_warning_tile(local, 6, flash)
+	_draw_warning_tile(local, 7)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -2080,6 +2091,7 @@ func _draw_extended_status() -> void:
 	for actor in _actor_snapshots():
 		if String(actor.get("enemy_id", "")) in ComicAssets.IDS: continue
 		if actor.phase in ["waiting", "warning", "spawn_warning", "defeated", "galactic_respawn"]: continue
+		if not actor.get("static_slow", false) and not actor.get("black_pulled", false): continue
 		var center: Vector2 = _body_rect(actor).get_center()
 		if bool(actor.get("static_slow", false)):
 			for index in range(3):
