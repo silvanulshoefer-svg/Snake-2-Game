@@ -96,6 +96,12 @@ static func update_pipe(pipe: Line2D, state: Dictionary, appearance: Dictionary,
 			centers.append(Layout.cell_center(old_tail) + Vector2.ONE * Layout.CELL_SIZE * (Balance.SEGMENT_SIZE - 1) * 0.5)
 		if tail_index + 1 < centers.size():
 			start = 1.0 - float(actors[0].get("visual_progress", 1.0))
+	elif previous.size() == actors.size() and previous[1].cell != actors[1].segment.cell:
+		var old_head: Vector2i = previous[0].cell
+		var new_head: Vector2i = head_path[0]
+		if (old_head - new_head).length_squared() == 1 and old_head != head_path[1]:
+			centers.insert(0, Layout.cell_center(old_head) + Vector2.ONE * Layout.CELL_SIZE * (Balance.SEGMENT_SIZE - 1) * 0.5)
+			start = float(actors[0].get("visual_progress", 1.0))
 	# Submitting identical points also rebuilds the Line2D render mesh.
 	# Compare the small input trail and fractional step before sampling it.
 	var geometry_key := [centers, start, tail_index]

@@ -62,6 +62,8 @@ var _camera_kick := Vector2.ZERO
 var _last_bite := -100.0
 var _bite_chain := 0
 var lightning_runner := false
+var _gravity_portals := PackedVector2Array()
+var _gravity_portal_opacity := 0.0
 var _round_signal_at := Vector2.INF
 var bite_strength := 1.0
 var _cast_accents: Array[Dictionary] = []
@@ -270,6 +272,7 @@ func reset_visuals(rules) -> void:
 	_last_step_time = -10.0
 	_tail_echoes.clear()
 	_cast_accents.clear()
+	_gravity_portals.clear()
 	_burrow_state.clear()
 	_burrow_depths.clear()
 	_burrow_profile.clear()
@@ -634,6 +637,13 @@ func _draw() -> void:
 	_draw_path_valid = false
 	_drawing_geometry = true
 	var rhythm: Vector2 = rhythm_accent()
+	for i in _gravity_portals.size():
+		var at := _gravity_portals[i]
+		var turn := _ability_seconds * (2.3 if i == 0 else -2.3)
+		var shade := Color("bd91fa", _gravity_portal_opacity)
+		Ink.stamp(self, at, 57.0 * sqrt(_gravity_portal_opacity), Ink.VORTEX, turn * 0.4, shade)
+		for side in [0.0, PI]:
+			draw_arc(at, 16.0 + 2.0 * sin(turn), turn + side, turn + side + 1.7, 14, shade, 2.3, true)
 	BurrowArt.draw_holes(self, _burrow_state, background_id, _ability_seconds)
 	ActiveArt.draw_underlay(self, _new_ability_state, _ability_seconds)
 	if _food.x >= 0 and _food.y >= 0:
@@ -983,6 +993,15 @@ func set_power_up_state(state: Dictionary) -> void:
 
 func set_new_ability_state(state: Dictionary) -> void:
 	_new_ability_state = state.duplicate(true)
+	queue_redraw()
+
+
+func set_gravity_portals(entry: Vector2i, exit: Vector2i, opacity: float) -> void:
+	_gravity_portal_opacity = opacity
+	_gravity_portals.clear()
+	if opacity > 0.0:
+		_gravity_portals.append(_center(entry))
+		_gravity_portals.append(_center(exit))
 	queue_redraw()
 
 

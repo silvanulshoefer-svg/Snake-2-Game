@@ -89,6 +89,8 @@ func _update(key: String, state: Dictionary, seen: Dictionary, creature: bool = 
 		if phase in ["attack_active", "explosion", "charging", "spreading"]:
 			record.attack_age = 0.0
 			_event("burst" if phase == "explosion" else "cast", state, creature)
+		if phase == "cooldown" and record.phase == "charging" and state.get("enemy_id") == "rammer":
+			_event("burst", state, creature)
 		record.phase = phase
 	var effects: Dictionary = _effect_signatures(state)
 	for signature in effects:

@@ -85,11 +85,15 @@ func advance_web_time(seconds: float) -> void:
 	if web_immunity_remaining <= EPSILON:
 		web_immunity_remaining = 0.0
 
+func turn_ready() -> bool:
+	return web_remaining <= 0.0 and (_ready_in.is_empty() or _ready_in[0] <= EPSILON)
+
+
 func step(rules, abilities: Dictionary = {}) -> Dictionary:
 	if movement_stopped():
 		return {}
 	_sync(rules)
-	var consume: bool = web_remaining <= 0.0 and (_ready_in.is_empty() or _ready_in[0] <= EPSILON)
+	var consume := turn_ready()
 	var before: int = rules.queued_turns().size()
 	var result: Dictionary = rules.step(consume, abilities)
 	if consume and rules.queued_turns().size() < before and not _ready_in.is_empty():

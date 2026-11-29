@@ -457,9 +457,9 @@ func test_rammer_footprint_rotates_and_warning_contains_whole_charge() -> void:
 	_expect(actor.footprint_size_for_heading(Vector2i.RIGHT) == Vector2i(3, 2) and actor.footprint_size_for_heading(Vector2i.DOWN) == Vector2i(2, 3), "The six-cell rammer footprint must rotate with its movement direction.")
 	_expect(_until(actor, rules, ["attack_warning"]), "The rammer eventually announces a charge.")
 	var state: Dictionary = actor.snapshot()
-	_expect(state.charge_direction in [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP], "The charge axis must be cardinal.")
+	_expect(state.charge_direction.length_squared() in [1, 2], "A charge uses one of the eight neighbouring directions.")
 	for step in range(1, int(state.charge_steps_left) + 1):
-		for spot: Vector2i in actor.body_cells_at(actor.cell + state.charge_direction * step, state.charge_direction):
+		for spot: Vector2i in actor._step_sweep(actor.cell + state.charge_direction * (step - 1), state.charge_direction):
 			_expect(state.warning_cells.has(spot), "Every cell swept by all six body cells must be in the announced corridor.")
 
 

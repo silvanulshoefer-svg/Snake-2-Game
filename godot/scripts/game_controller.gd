@@ -4,6 +4,7 @@ extends Node
 
 const RulesScript = preload("res://scripts/core/snake_rules.gd")
 const AudioManagerScript = preload("res://scripts/audio/audio_manager.gd")
+const GravityCheckpoint = preload("res://scripts/roguelike/gravity_checkpoint.gd")
 const RunCheckpoint = preload("res://scripts/data/run_checkpoint_store.gd")
 const RunStatistics = preload("res://scripts/roguelike/run_statistics.gd")
 const Achievements = preload("res://scripts/roguelike/achievements.gd")
@@ -83,6 +84,12 @@ var skin_id: String = "classic"
 var _gravity_clock := 0.0
 var _gravity_turn := 0
 var _gravity_caster: SnakeGravityCoreEnemy
+enum GravityPhase { IDLE, WARNING, TRANSFERRING, CLOSING }
+var _gravity_phase := GravityPhase.IDLE
+var _gravity_target := Vector2i(-1, -1)
+var _gravity_entry := Vector2i(-1, -1)
+var _gravity_closing_left := 0.0
+var _gravity_retry_left := 0.0
 var _run_background := ""
 var background_id: String = "classic"
 var snake_color: Color = Color("47ca91")
@@ -285,6 +292,7 @@ func _input(event: InputEvent) -> void:
 func _request_quit() -> void:
 	if _quitting: return
 	_quitting = true
+	_save_gravity_checkpoint()
 	await audio_manager.finish_playback()
 	if is_inside_tree(): get_tree().quit()
 
@@ -588,6 +596,7 @@ func _open_screen(next: String, preserve_motion: bool = false) -> void:
 	if next in ["dying", "sandbox_death", "main", "shop", "victory", "sandbox_complete", "boss_finish", "final_boss_finish"]:
 		_clear_active_event()
 	if next in ["dying", "shop", "victory", "sandbox_complete", "boss_finish", "final_boss_finish"]:
+		_reset_gravity_transfer()
 		ability_pack.clear_transients()
 	var previous_screen: String = screen
 	if next == "shop" and previous_screen != "shop":
@@ -657,15 +666,13 @@ func _start_roguelike_run() -> void:
 	risk_events.prepare(1, _voluntary_event_chance())
 	_start_roguelike_round()
 
-func _start_roguelike_round() -> void:
-	_gravity_clock = 0.0
-	_gravity_caster = null
-	_gravity_turn = 0
+func _start_roguelike_round(restoring := false) -> void:
+	_reset_gravity_transfer()
 	rules.apple_drive_round_count = 0
 	_combo_left = 0.0
 	ability_pack.clear_transients()
 	_sync_ability_pack()
-	_run_event(&"round_started", {"round": round_manager.round_number})
+	if not restoring: _run_event(&"round_started", {"round": round_manager.round_number})
 	_reset_death_audio()
 	# Each fresh board starts from the existing base length, never last round's body.
 	_clear_enemy_status()
@@ -697,7 +704,7 @@ func _start_roguelike_round() -> void:
 	menus.reset_feedback()
 	board_view.reset_visuals(rules)
 	board_view.signal_round_start()
-	_start_selected_event()
+	if not restoring: _start_selected_event()
 	ability_pack.prepare_gates(rules, enemy_director, _event_portal_hazards())
 	_present_power_ups()
 	if _is_boss_round():
@@ -744,6 +751,7 @@ func _restart_current_mode() -> void:
 		_start_round()
 
 func _main_menu() -> void:
+	_save_gravity_checkpoint()
 	_save_shop_checkpoint()
 	achievements.flush()
 	_refresh_checkpoint()
@@ -1437,9 +1445,8 @@ func _advance_roguelike(seconds: float) -> void:
 			slice = minf(slice, maxf(0.0, movement_step_seconds() - elapsed))
 		if enemy_director.enemy != null and (not sandbox.active or not sandbox.enemies_paused):
 			slice = minf(slice, maxf(0.000000001, enemy_director.next_update_boundary()))
-			if enemy_director.enemy is SnakeGravityCoreEnemy and not movement_history.rewinding:
-				var due := _gravity_period() - (SnakeGravityCoreEnemy.TARGET_WARNING if _gravity_caster == null else 0.0)
-				slice = minf(slice, maxf(0.000000001, due - _gravity_clock))
+			if not movement_history.rewinding:
+				slice = minf(slice, _gravity_boundary())
 		if frost_remaining > 0.0:
 			slice = minf(slice, frost_remaining)
 		if web_remaining > 0.0:
@@ -1475,7 +1482,8 @@ func _advance_roguelike(seconds: float) -> void:
 			var events: Dictionary = {}
 			if not sandbox.active or not sandbox.enemies_paused:
 				events = enemy_director.advance_time(slice, rules, _round_elapsed_seconds(), was_stopped or control_effects.movement_stopped(), protected)
-				if not movement_history.rewinding: _advance_gravity_jump(slice)
+			if not movement_history.rewinding:
+				_advance_gravity_jump(slice, not sandbox.active or not sandbox.enemies_paused)
 			_play_galactic_destruction(events.get("galactic_destroyed", []))
 			for event in events.get("black_destroyed", []): board_view.play_ability_effect("black_implode", event.cell)
 			for defeated in events.get("defeated", []):
@@ -1509,7 +1517,8 @@ func _advance_roguelike(seconds: float) -> void:
 				"active_collision_protection": ability_pack.shedding_grace > 0.0 or power_up_manager.phoenix_protected()
 					or (not burrow.active and power_up_manager.shield_protects("self")),
 				"try_shedding": _try_shedding if not power_up_manager.phoenix_protected() and not power_up_manager.shield_protects("self") else Callable(),
-				"wormhole": _wormhole_exit if not ability_pack.gates.is_empty() else Callable(),
+				"gravity_exit": _gravity_step_exit(),
+				"wormhole": _wormhole_exit if not ability_pack.gates.is_empty() and _gravity_phase < GravityPhase.TRANSFERRING else Callable(),
 				"before_lethal": _try_auto_rewind})
 			if bool(step_result.get("rewind_started", false)):
 				_run_event(&"hit_received", {"protection": "rewind"})
@@ -1517,6 +1526,7 @@ func _advance_roguelike(seconds: float) -> void:
 			var emerged: bool = false
 			var blocked_step: bool = bool(step_result.get("self_blocked", false)) or bool(step_result.get("wall_blocked", false))
 			if bool(step_result.get("safe_repositioned", false)):
+				_update_gravity_transfer()
 				var surface_depths: Array[bool] = []
 				surface_depths.resize(rules.snake.cells.size())
 				burrow.restore_depth_pose(surface_depths, rules.snake.cells)
@@ -1543,6 +1553,10 @@ func _advance_roguelike(seconds: float) -> void:
 				board_view.hold_grid_pose(rules)
 			else:
 				board_view.advance_step(previous, rules, int(step_result.get("apple_value", 0)), movement_step_seconds())
+				if rules.phase != RulesScript.Phase.GAME_OVER:
+					if step_result.has("gravity_entry"):
+						_begin_gravity_transfer(step_result.gravity_entry)
+					_update_gravity_transfer()
 				if step_result.has("wormhole_entry") and rules.phase != RulesScript.Phase.GAME_OVER:
 					ability_pack.use_gate()
 					var aperture: String = "wormhole_portal_a" if ability_pack.gate_index(rules.snake.head) == 0 else "wormhole_portal_b"
@@ -1595,7 +1609,10 @@ func _advance_roguelike(seconds: float) -> void:
 	var remainder: float = round_manager.active_time_budget(maxf(0.0, seconds - consumed))
 	if run_statistics.active and not sandbox.active: run_statistics.data.seconds += remainder
 	var timed_emergence: bool = _advance_power_up_time(remainder)
-	if not sandbox.active or not sandbox.enemies_paused: enemy_director.advance_effect_time(remainder)
+	var enemies_running: bool = not sandbox.active or not sandbox.enemies_paused
+	if enemies_running: enemy_director.advance_effect_time(remainder)
+	if remainder > 0.0 and not movement_history.rewinding:
+		_advance_gravity_jump(remainder, enemies_running)
 	if not sandbox.active or (not sandbox.timer_paused and not sandbox.timer_disabled): round_manager.advance_time(maxf(0.0, seconds - consumed))
 	if _finish_timed_round(): return
 	if timed_emergence and _check_burrow_emergence(): return
@@ -1742,6 +1759,7 @@ func _advance_rewind(seconds: float) -> void:
 		control_effects.clear(rules)
 		elapsed = 0.0
 		board_view.hold_grid_pose(rules)
+		_update_gravity_transfer()
 		movement_history.reset(rules, burrow)
 		_rewind_trails.clear()
 
@@ -2111,9 +2129,7 @@ func _fail_from_enemy(ignore_shield: bool = false, event_hazard: String = "") ->
 	return true
 
 func _clear_enemies() -> void:
-	_gravity_clock = 0.0
-	_gravity_turn = 0
-	_gravity_caster = null
+	_reset_gravity_transfer()
 	movement_history.reset()
 	ghost_snake.reset()
 	_rewind_trails.clear()
@@ -2707,6 +2723,8 @@ func _refresh_checkpoint() -> void:
 	var data: Dictionary = run_checkpoint.load_checkpoint()
 	if not _checkpoint_matches_profile(data): data = {}
 	_checkpoint_preview = data if _valid_checkpoint(data) else {}
+	if _checkpoint_preview.has("gravity_runtime") and (int(data.next_round) != 18 or GravityCheckpoint.decode(data.gravity_runtime, rules.board).is_empty()):
+		_checkpoint_preview.erase("gravity_runtime")
 	_checkpoint_error = run_checkpoint.error_message
 	if not _checkpoint_preview.is_empty() and _store_ready and store.has_run_statistics(RunStatistics.checkpoint_id(data)):
 		_checkpoint_preview.clear()
@@ -2801,12 +2819,58 @@ func _continue_saved_run() -> void:
 	extended._random.state = data.extended_random.to_int()
 	_checkpoint_enabled_run = true
 	board_view.reset_visuals(rules)
+	if data.has("gravity_runtime"):
+		var runtime := GravityCheckpoint.decode(data.gravity_runtime, rules.board)
+		if not runtime.is_empty() and power_up_manager.close_shop(int(power_up_manager.shop_snapshot().session_id)) and round_manager.start_next_round():
+			_interest_round = 18
+			_start_roguelike_round(true)
+			_restore_gravity_runtime(runtime, data)
+			return
 	_open_screen("shop")
 	if risk_events.choice >= -1:
 		_enter_event_round()
 	elif risk_events.presented and not risk_events.offers.is_empty():
 		_open_screen("event_selection")
 
+
+
+func _save_gravity_checkpoint() -> bool:
+	if not _checkpoint_enabled_run or mode != "roguelike" or round_manager.round_number != 18:
+		return false
+	if screen not in ["playing", "pause", "audio"] or run_checkpoint == null: return false
+	var data: Dictionary = run_checkpoint.load_checkpoint()
+	if not _valid_checkpoint(data) or int(data.next_round) != 18: return false
+	data["gravity_runtime"] = GravityCheckpoint.encode(self)
+	data["statistics"] = run_statistics.data.duplicate(true)
+	data["achievement_run"] = achievements.run.duplicate(true)
+	return run_checkpoint.save(data)
+
+
+func _restore_gravity_runtime(runtime: Dictionary, data: Dictionary) -> void:
+	GravityCheckpoint.apply(self, runtime)
+	run_statistics.data = data.statistics.duplicate(true)
+	achievements.begin(run_statistics.data.id, difficulty, data.get("achievement_run", {}), true)
+	if _gravity_phase == GravityPhase.WARNING:
+		var owner: int = runtime.owner
+		if owner >= 0 and owner < enemy_director.actors.size():
+			_gravity_caster = enemy_director.actors[owner]
+			_gravity_caster.player_target = _gravity_target
+			_gravity_caster.target_warning_left = maxf(0.0, _gravity_period() - _gravity_clock)
+		else:
+			_gravity_phase = GravityPhase.IDLE
+	if risk_events.event_id in ["lava", "holes"]: rules.food_filter = _event_food_allowed
+	board_view.reset_visuals(rules)
+	board_view.event_remaining = round_manager.remaining_seconds
+	board_view.risk_event = risk_events if not risk_events.event_id.is_empty() else null
+	if _gravity_phase >= GravityPhase.TRANSFERRING:
+		var opacity := _gravity_closing_left / 0.25 if _gravity_phase == GravityPhase.CLOSING else 1.0
+		board_view.set_gravity_portals(_gravity_entry, _gravity_target, opacity)
+	board_view.set_apple_flight(apple_flight.snapshot())
+	_sync_burrow_rules()
+	_configure_extended_enemies()
+	_present_power_ups()
+	_present_enemies()
+	_refresh_ui()
 
 func _run_event(event: StringName, details: Dictionary = {}) -> void:
 	if mode == "roguelike" and not sandbox.active:
@@ -2867,91 +2931,182 @@ func _try_shedding() -> bool:
 	return true
 
 
-func _gravity_pose(target: Vector2i, blocked: Dictionary) -> Array[Vector2i]:
-	var translated: Array[Vector2i] = []
-	if target == rules.snake.head: return translated
-	var offset: Vector2i = target - rules.snake.head
-	for cell in rules.snake.cells:
-		var at: Vector2i = cell + offset
-		if not rules.board.contains(at) or blocked.has(at): return []
-		translated.append(at)
-	var forward: Vector2i = target
-	var queue: Array[Vector2i] = rules.queued_turns()
-	for step in range(2):
-		var heading: Vector2i = queue[mini(step, queue.size() - 1)] if not queue.is_empty() else rules.snake.direction
-		forward += heading
-		if not rules.board.contains(forward) or blocked.has(forward) or forward in translated: return []
-	return translated
-
-
 func _gravity_period() -> float:
 	return 4.0 if difficulty == "extreme" else 5.0
 
 
-func _advance_gravity_jump(seconds: float) -> void:
-	if _gravity_caster == null and enemy_director.enemy is not SnakeGravityCoreEnemy:
-		if not sandbox.active or not enemy_director.actors.any(func(actor): return actor is SnakeGravityCoreEnemy): return
-	var period := _gravity_period()
-	var warning := SnakeGravityCoreEnemy.TARGET_WARNING
-	if _gravity_caster != null and (_gravity_caster not in enemy_director.actors or _gravity_caster.ability_defeated):
-		_gravity_caster.player_target = Vector2i(-1, -1)
-		_gravity_caster = null
-		_gravity_clock = 0.0
-	_gravity_clock += seconds
-	if _gravity_clock < period - warning: return
+func _gravity_boundary() -> float:
+	if _gravity_retry_left > 0.0: return _gravity_retry_left
+	if _gravity_phase == GravityPhase.CLOSING: return maxf(0.000001, _gravity_closing_left)
+	if _gravity_phase == GravityPhase.TRANSFERRING or _gravity_clock >= _gravity_period(): return INF
+	if _gravity_phase == GravityPhase.WARNING: return _gravity_period() - _gravity_clock
+	var until_warning := _gravity_period() - SnakeGravityCoreEnemy.TARGET_WARNING - _gravity_clock
+	return until_warning if until_warning > 0.000001 else INF
+
+
+func _clear_gravity_warning() -> void:
 	if _gravity_caster != null:
-		_gravity_caster.target_warning_left = maxf(0.0, period - _gravity_clock)
-		if _gravity_clock < period: return
-	var cores: Array[SnakeGravityCoreEnemy] = []
-	for actor in enemy_director.actors:
-		if actor is SnakeGravityCoreEnemy and actor.phase in ["active", "teleport_warning"] and enemy_director.ability_status.factor(actor) > 0.0:
-			cores.append(actor)
-	if cores.is_empty():
-		_gravity_clock = 0.0
-		if _gravity_caster != null: _gravity_caster.player_target = Vector2i(-1,-1)
-		_gravity_caster = null
-		return
+		_gravity_caster.player_target = Vector2i(-1, -1)
+		_gravity_caster.target_warning_left = 0.0
+	_gravity_caster = null
+
+
+func _reset_gravity_transfer() -> void:
+	_clear_gravity_warning()
+	_gravity_phase = GravityPhase.IDLE
+	_gravity_clock = 0.0
+	_gravity_turn = 0
+	_gravity_retry_left = 0.0
+	_gravity_closing_left = 0.0
+	_gravity_target = Vector2i(-1, -1)
+	_gravity_entry = Vector2i(-1, -1)
+	if is_instance_valid(board_view):
+		board_view.set_gravity_portals(Vector2i(-1, -1), Vector2i(-1, -1), 0.0)
+
+
+func _gravity_obstacles() -> Dictionary:
 	var blocked := {}
 	for at in enemy_director.reserved_cells(): blocked[at] = true
+	for at in enemy_director.danger_cells(): blocked[at] = true
 	for at in _event_portal_hazards(): blocked[at] = true
 	for at in risk_events.cracking: blocked[at] = true
 	for at in risk_events.fault: blocked[at] = true
 	for at in rules.snake.cells: blocked[at] = true
 	blocked[rules.food] = true
 	for apple in rules.extra_food: blocked[apple.cell] = true
-	if _gravity_caster != null:
-		var target := _gravity_caster.player_target
-		var pose := _gravity_pose(target, blocked)
-		_gravity_caster.player_target = Vector2i(-1, -1)
-		var can_cast := _gravity_caster in cores
-		_gravity_caster = null
-		if not pose.is_empty() and can_cast:
-			var origin: Vector2i = rules.snake.head
-			rules.snake.cells.assign(pose)
-			_sync_burrow_rules()
-			movement_history.reset(rules, burrow)
-			board_view.hold_grid_pose(rules)
-			board_view.play_activation_accent("gravity_jump", origin)
-			board_view.play_activation_accent("gravity_arrive", target)
-			board_view.play_portal(origin, target, rules.snake.direction)
-			_gravity_turn += 1
-			_gravity_clock = 0.0
-			return
+	return blocked
+
+
+func _safe_gravity_destination(target: Vector2i, blocked: Dictionary) -> bool:
+	var head: Vector2i = rules.snake.head
+	var gap: Vector2i = (target - head).abs()
+	if gap.x + gap.y <= 1 or gap.x == rules.board.columns - 1 or gap.y == rules.board.rows - 1:
+		return false
+	if blocked.has(target): return false
+	var at := target
+	var queue: Array[Vector2i] = rules.queued_turns()
+	var facing: Vector2i = rules.snake.direction
+	var first_turn := 0
+	if not queue.is_empty():
+		if control_effects.turn_ready():
+			facing = queue[0]
+			first_turn = 1
+		elif blocked.has(target + facing):
+			return false
+	for i in range(first_turn, first_turn + 2):
+		if i < queue.size(): facing = queue[i]
+		at += facing
+		if not rules.board.contains(at) or blocked.has(at) or at == target: return false
+	return true
+
+
+func _advance_gravity_jump(seconds: float, enemies_running := true) -> void:
+	if _gravity_phase == GravityPhase.CLOSING:
+		_gravity_closing_left = maxf(0.0, _gravity_closing_left - seconds)
+		board_view.set_gravity_portals(_gravity_entry, _gravity_target, _gravity_closing_left / 0.25)
+		if _gravity_closing_left <= 0.000001:
+			_gravity_phase = GravityPhase.IDLE
+			_gravity_target = Vector2i(-1, -1)
+			_gravity_entry = Vector2i(-1, -1)
+	if not enemies_running: return
+	if _gravity_phase < GravityPhase.TRANSFERRING and round_manager.round_number != 18 and not sandbox.active: return
+	var cores: Array[SnakeGravityCoreEnemy] = []
+	for actor in enemy_director.actors:
+		if actor is SnakeGravityCoreEnemy:
+			cores.append(actor)
+	if cores.is_empty(): return
+	var period := _gravity_period()
+	_gravity_clock = minf(period, _gravity_clock + seconds)
+	if _gravity_phase >= GravityPhase.TRANSFERRING: return
+	if _gravity_phase == GravityPhase.WARNING:
+		# The owner only presents the marker. Its own movement, stun and
+		# relocation timers do not control the shared countdown.
+		if _gravity_caster not in cores:
+			_clear_gravity_warning()
+			_gravity_phase = GravityPhase.IDLE
+			_gravity_retry_left = 0.3
+		else:
+			_gravity_caster.target_warning_left = maxf(0.0, period - _gravity_clock)
+		return
+	_gravity_retry_left = maxf(0.0, _gravity_retry_left - seconds)
+	if _gravity_retry_left > 0.0 or _gravity_clock + 0.000001 < period - SnakeGravityCoreEnemy.TARGET_WARNING:
+		return
+	if burrow.active or _snake_has_portal_gap():
+		_gravity_retry_left = 0.12
+		return
+	var caster: SnakeGravityCoreEnemy
+	for offset in cores.size():
+		var candidate := cores[(_gravity_turn + offset) % cores.size()]
+		if candidate.phase in ["active", "teleport_warning"] and not candidate.ability_defeated and enemy_director.ability_status.factor(candidate) > 0.0:
+			caster = candidate
+			_gravity_turn += offset
+			break
+	if caster == null:
+		_gravity_retry_left = 0.3
+		return
+	var blocked := _gravity_obstacles()
 	var interior := Vector2i(rules.board.columns - 6, rules.board.rows - 6)
-	if interior.x > 0 and interior.y > 0:
-		var count := interior.x * interior.y
+	var count := interior.x * interior.y if interior.x > 0 and interior.y > 0 else 0
+	if count > 0:
 		var start := _enemy_food_random.randi_range(0, count - 1)
-		for i in range(count):
+		for i in count:
 			var index := (start + i) % count
 			@warning_ignore("integer_division")
 			var target := Vector2i(3 + index % interior.x, 3 + index / interior.x)
-			if _gravity_pose(target, blocked).is_empty(): continue
-			_gravity_caster = cores[_gravity_turn % cores.size()]
-			_gravity_caster.player_target = target
-			_gravity_caster.target_warning_left = warning
-			_gravity_clock = period - warning
+			if not _safe_gravity_destination(target, blocked): continue
+			_gravity_caster = caster
+			_gravity_target = target
+			_gravity_phase = GravityPhase.WARNING
+			_gravity_clock = period - SnakeGravityCoreEnemy.TARGET_WARNING
+			caster.player_target = target
+			caster.target_warning_left = SnakeGravityCoreEnemy.TARGET_WARNING
 			return
-	_gravity_clock = period - warning - 0.5
+	_gravity_retry_left = 0.5
+
+
+func _snake_has_portal_gap() -> bool:
+	var cells: Array[Vector2i] = rules.snake.cells
+	for i in range(1, cells.size()):
+		var gap := cells[i] - cells[i - 1]
+		if absi(gap.x) + absi(gap.y) > 1: return true
+	return false
+
+
+func _gravity_step_exit() -> Vector2i:
+	if _gravity_phase != GravityPhase.WARNING or _gravity_clock + 0.000001 < _gravity_period():
+		return Vector2i(-1,-1)
+	if sandbox.active and sandbox.enemies_paused or burrow.active or _snake_has_portal_gap():
+		return Vector2i(-1,-1)
+	if _safe_gravity_destination(_gravity_target, _gravity_obstacles()):
+		return _gravity_target
+	_clear_gravity_warning()
+	_gravity_target = Vector2i(-1,-1)
+	_gravity_phase = GravityPhase.IDLE
+	_gravity_retry_left = 0.3
+	return Vector2i(-1,-1)
+
+
+func _begin_gravity_transfer(origin: Vector2i) -> void:
+	_clear_gravity_warning()
+	_gravity_entry = origin
+	_gravity_phase = GravityPhase.TRANSFERRING
+	_gravity_turn += 1
+	_gravity_clock = 0.0
+	board_view.set_gravity_portals(origin, _gravity_target, 1.0)
+	board_view.play_activation_accent("gravity_jump", origin)
+	board_view.play_activation_accent("gravity_arrive", _gravity_target)
+
+
+func _update_gravity_transfer() -> void:
+	if _gravity_phase != GravityPhase.TRANSFERRING: return
+	var cells: Array[Vector2i] = rules.snake.cells
+	for i in range(1, cells.size()):
+		if cells[i - 1] == _gravity_target and cells[i] == _gravity_entry:
+			return
+	_gravity_phase = GravityPhase.CLOSING
+	_gravity_closing_left = 0.25
+	# History created while split must not reopen a completed portal on rewind.
+	movement_history.reset(rules, burrow)
 
 
 func _event_portal_hazards() -> Array[Vector2i]:

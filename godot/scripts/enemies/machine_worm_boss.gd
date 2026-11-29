@@ -1,6 +1,6 @@
 class_name SnakeMachineWormBoss
 extends RefCounted
-## A seven-part 3x3 creature following its actual one-cell head history.
+## A seven-part 4x4 creature following its actual one-cell head history.
 ## Pure grid logic: the controller owns intro, pause, round clock and death UI.
 
 const Balance = preload("res://scripts/enemies/boss_balance.gd")
@@ -18,7 +18,6 @@ var segment_count: int = Balance.SEGMENT_COUNT
 func configure_difficulty(id: String) -> void:
 	fast_profile = id == "extreme"
 	extreme = Difficulty.enlarged(id)
-	segment_count = Balance.SEGMENT_COUNT + (1 if extreme else 0)
 
 func movement_seconds(seconds: float) -> float:
 	return Difficulty.movement(seconds, fast_profile, true)
@@ -68,6 +67,7 @@ var _last_progress_round_seconds: float = 0.0
 var _retreat_left: float = 0.0
 var _recovery_count: int = 0
 var _navigation_expanded: int = 0
+var _navigation_block := ""
 var _escape_seen: Dictionary = {}
 
 
@@ -110,6 +110,7 @@ func clear() -> void:
 	_dead_end = NO_CELL
 	_avoid_dead_end_until = 0.0
 	_last_progress_round_seconds = 0.0
+	_navigation_block = ""
 	_retreat_left = 0.0
 	_recovery_count = 0
 	_navigation_expanded = 0
@@ -244,6 +245,7 @@ func advance_time(delta: float, rules, protected_contact: bool = false) -> Dicti
 		if delta > 0.0 and _move_left <= EPSILON:
 			if not _commit_step(rules):
 				_failed_steps += 1
+				_route.clear()
 			if hits_snake(rules.enemy_contact_cells()) and not protected_contact:
 				result["lethal"] = true
 				set_round_elapsed_seconds(slice_end)
@@ -275,7 +277,7 @@ func _forget_body() -> void:
 
 
 func _try_spawn(rules) -> void:
-	# Seven non-overlapping 3x3 parts fit a horizontal 21x3 strip on the 40x20 board.
+	# Try straight strips before looking for a folded spawn.
 	# Test every complete strip cheaply before bounded complete escape searches.
 	var candidates: Array[Dictionary] = []
 	var path_length: int = (segment_count - 1) * Balance.SEGMENT_PATH_SPACING + 1
@@ -313,8 +315,7 @@ func _try_spawn(rules) -> void:
 		for index in range(path_length):
 			proposed.append(selected["head"] - selected["heading"] * index)
 		if _accept_spawn(proposed, rules): return
-	# An eight-part worm needs a free 32-cell strip when straight. A folded,
-	# connected starting pose also fits rooms on either side of a long snake.
+	# A folded starting pose can fit on either side of a long player snake.
 	if _try_folded_spawn(path_length, forbidden, rules): return
 	_forget_body()
 	phase = "waiting"
@@ -415,7 +416,7 @@ func _candidate_path(direction: Vector2i, rules, allow_snake: bool = false) -> A
 		return []
 	var body: Array[Vector2i] = _cells_for_segments(_segments_for_path(proposed))
 	for attack in attacks:
-		if attack.kind == "boss_block":
+		if attack.kind == "boss_block" and attack.phase == "active":
 			for at in attack.cells:
 				if at in body: return []
 	for spot: Vector2i in body:
@@ -427,6 +428,7 @@ func _candidate_path(direction: Vector2i, rules, allow_snake: bool = false) -> A
 func _plan_step(rules) -> void:
 	if phase != "active":
 		return
+	_navigation_block = ""
 	if _manhattan(_route_target, rules.snake.head) > 3:
 		_route.clear()
 	if not _route.is_empty():
@@ -437,21 +439,18 @@ func _plan_step(rules) -> void:
 		_route.clear()
 	var choices: Array[Vector2i] = [heading, Vector2i(-heading.y, heading.x), Vector2i(heading.y, -heading.x)]
 	var first_directions: Array[Vector2i] = []
+	var feasible_pose := false
 	for direction: Vector2i in choices:
-		if time < _avoid_dead_end_until and cell + direction == _dead_end: continue
 		var proposed: Array[Vector2i] = _candidate_path(direction, rules)
-		if not proposed.is_empty() and _safe_new_hazard(_cells_for_segments(_segments_for_path(proposed)), rules, true):
-			first_directions.append(direction)
+		if not proposed.is_empty():
+			feasible_pose = true
+			if _safe_new_hazard(_cells_for_segments(_segments_for_path(proposed)), rules, true):
+				first_directions.append(direction)
 	if first_directions.size() > 1 and _recent_heads.size() >= 2:
 		var just_left: Vector2i = _recent_heads[-2] - cell
 		first_directions.erase(just_left)
 	if not first_directions.is_empty():
-		var blocked: Dictionary = {}
-		for spot: Vector2i in rules.snake.cells + external_reserved:
-			blocked[spot] = true
-		for attack in attacks:
-			if attack.kind == "boss_block":
-				for at in attack.cells: blocked[at] = true
+		var blocked := _movement_obstacles(rules)
 		var planned: Dictionary = Navigation.find_route(head_path, heading, rules.snake.head,
 			rules.board.columns, rules.board.rows, blocked, first_directions, _recent_heads, segment_count)
 		_navigation_expanded = int(planned["expanded"])
@@ -462,31 +461,43 @@ func _plan_step(rules) -> void:
 			if not selected.is_empty():
 				_announce_path(selected)
 				return
+	var tail_choices: Array[Vector2i] = []
 	for tail_direction in CARDINALS:
 		var backing := _backing_path(tail_direction, rules)
 		if not backing.is_empty() and _safe_new_hazard(_cells_for_segments(_segments_for_path(backing)), rules, true):
-			_route.clear()
-			if time >= _avoid_dead_end_until or _dead_end == NO_CELL:
-				_dead_end = cell
-				_avoid_dead_end_until = time + 6.0 * _move_seconds
-			_announce_path(backing)
+			tail_choices.append(tail_direction)
+	if not tail_choices.is_empty():
+		var reversed := head_path.duplicate()
+		reversed.reverse()
+		var retreat := Navigation.find_route(reversed, reversed[0] - reversed[1], rules.snake.head,
+			rules.board.columns, rules.board.rows, _movement_obstacles(rules), tail_choices, _recent_heads, segment_count)
+		var anchors: Array = retreat.route
+		if not anchors.is_empty():
+			_dead_end = cell
+			_avoid_dead_end_until = time + 6.0 * _move_seconds
+			_announce_path(_backing_path(anchors[0] - reversed[0], rules))
 			return
+	_navigation_block = "player_escape" if feasible_pose else "geometry_or_occupancy"
 	next_cell = cell
 	_next_head_path = head_path.duplicate()
 	next_segments = segments.duplicate(true)
-	_failed_steps += 1
 	_route.clear()
+
+
+func _movement_obstacles(rules) -> Dictionary:
+	var blocked := {}
+	for spot: Vector2i in rules.snake.cells + external_reserved:
+		blocked[spot] = true
+	for attack in attacks:
+		if attack.kind == "boss_block" and attack.phase == "active":
+			for at in attack.cells: blocked[at] = true
+	return blocked
 
 
 func _backing_path(tail_direction: Vector2i, rules) -> Array[Vector2i]:
 	var reversed := head_path.duplicate()
 	reversed.reverse()
-	var blocked := {}
-	for at in rules.snake.cells + external_reserved: blocked[at] = true
-	for attack in attacks:
-		if attack.kind == "boss_block":
-			for at in attack.cells: blocked[at] = true
-	var path := Navigation.candidate_path(reversed, tail_direction, rules.board.columns, rules.board.rows, blocked, true, segment_count)
+	var path := Navigation.candidate_path(reversed, tail_direction, rules.board.columns, rules.board.rows, _movement_obstacles(rules), true, segment_count)
 	path.reverse()
 	return path
 
@@ -641,6 +652,9 @@ func _tick_attacks(delta: float, rules) -> void:
 		proposed.assign(attack["cells"])
 		# Never move a telegraph to another row, activate beneath a newly arrived
 		# body or combine individually safe attacks into an inescapable enclosure.
+		if attack.kind == "boss_laser" and rules.snake.cells.any(func(at: Vector2i) -> bool: return proposed.has(at)):
+			attack["remaining"] = 0.12
+			continue
 		if not _safe_new_hazard(proposed, rules, false, int(attack["id"])):
 			attacks.remove_at(index)
 			continue
@@ -658,27 +672,49 @@ func _safe_new_hazard(proposed: Array[Vector2i], rules, moving_body: bool = fals
 	var horizon_seconds: float = maxf(Balance.LASER_WARNING_SECONDS + Balance.LASER_ACTIVE_SECONDS,
 		Balance.BLOCK_WARNING_SECONDS + Balance.BLOCK_ACTIVE_SECONDS)
 	for attack: Dictionary in attacks:
-		# This warning cannot activate under the player. Counting it as a
-		# present barrier would reject even a move away from the player.
-		var vetoed := false
-		if moving_body and attack.kind == "boss_laser" and attack.phase == "warning":
-			for at in rules.snake.cells:
-				if at in attack.cells:
-					vetoed = true
-					break
-		if int(attack["id"]) != own_attack_id and not vetoed:
+		# Future warnings are conditional. They are revalidated on activation
+		# and must not hold the articulated body in a geometric trap.
+		if int(attack["id"]) != own_attack_id and (not moving_body or attack.phase == "active"):
 			_append_cells(hazards, attack["cells"])
+		elif moving_body:
+			continue
 		var remaining: float = float(attack["remaining"])
 		if attack["phase"] == "warning":
 			remaining += float(attack["duration"])
 		horizon_seconds = maxf(horizon_seconds, remaining)
+	var before: Array[Vector2i] = hazards.duplicate()
 	for spot: Vector2i in proposed:
 		if not rules.board.contains(spot) or rules.snake.cells.has(spot) or external_reserved.has(spot):
 			return false
 		if not hazards.has(spot):
 			hazards.append(spot)
 	var horizon: int = maxi(Balance.ESCAPE_MIN_STEPS, ceili(horizon_seconds / _player_step_seconds))
-	return _has_escape_with(hazards, rules, horizon)
+	if _has_escape_with(hazards, rules, horizon):
+		return true
+	if moving_body:
+		# The old tail is no longer occupied after this commit.
+		var released: Array[Vector2i] = proposed.duplicate()
+		for attack in attacks:
+			if attack.phase == "active": _append_cells(released, attack.cells)
+		if _has_escape_with(released, rules, horizon): return true
+	# A bad queued turn or an existing hazard can already make the player
+	# escape search fail. Allow a physical move that adds no trapped route.
+	return moving_body and not _has_escape_with(before, rules, horizon) and _opens_escape_space(proposed, before, rules)
+
+
+func _opens_escape_space(proposed: Array[Vector2i], before: Array, rules) -> bool:
+	var old_body := body_cells_at(cell)
+	var old_blocked := {}
+	var new_blocked := {}
+	for at: Vector2i in before + external_danger:
+		old_blocked[at] = true
+		if not old_body.has(at): new_blocked[at] = true
+	for at in proposed: new_blocked[at] = true
+	var head: Vector2i = rules.snake.head
+	var cols: int = rules.board.columns
+	var rows: int = rules.board.rows
+	var old_reach := Navigation.flood(head, old_blocked, cols, rows).size()
+	return old_reach > 0 and Navigation.flood(head, new_blocked, cols, rows, old_reach).size() >= old_reach
 
 
 func _has_escape_with(hazards: Array[Vector2i], rules, steps: int) -> bool:
@@ -875,6 +911,7 @@ func snapshot() -> Dictionary:
 		"move_progress": clampf(1.0 - _move_left / _move_seconds, 0.0, 1.0),
 		"navigation_state": phase, "navigation_route": _route.duplicate(),
 		"navigation_expanded": _navigation_expanded, "navigation_failed_steps": _failed_steps,
+		"navigation_block": _navigation_block, "navigation_last_progress": _last_progress_round_seconds,
 		"recovery_count": _recovery_count, "recovery_active": phase == "retreating",
 		"finish_progress": clampf(1.0 - _retreat_left / Balance.RECOVERY_RETREAT_SECONDS, 0.0, 1.0) if phase == "retreating" else 0.0,
 		"warning_cells": _warning_from_body(body, upcoming), "danger_cells": _danger_from_body(body),

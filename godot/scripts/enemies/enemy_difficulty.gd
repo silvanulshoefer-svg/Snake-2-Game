@@ -22,7 +22,7 @@ static func actor_step(enemy_id: String, seconds: float, fast_profile: bool) -> 
 		"thief":
 			if fast_profile: return movement(seconds, false) / 1.50
 		"spider": return movement(seconds, false) / (1.40 if fast_profile else 1.20)
-		"rammer": return movement(seconds, fast_profile) / (2.0 if fast_profile else 1.0)
+		"rammer": return movement(seconds, false) / (2.0 if fast_profile else 1.0)
 	return movement(seconds, fast_profile)
 
 
