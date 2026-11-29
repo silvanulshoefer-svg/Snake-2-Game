@@ -30,9 +30,12 @@ func _active_tick(delta: float, rules, result: Dictionary) -> void:
 			_prepare_charge(rules)
 		"attack_warning":
 			# Rotation is part of the same announced footprint as the sweep.
+			if not _charge_fits(body_cells_at(cell, charge_direction), rules):
+				_finish_charge()
+				return
 			heading = charge_direction
 			phase = "charging"
-			phase_left = movement_seconds(Balance.RAMMER_CHARGE_STEP_SECONDS)
+			phase_left = _charge_step_seconds()
 			next_cell = cell + charge_direction
 		"cooldown":
 			phase = "active"
@@ -40,32 +43,27 @@ func _active_tick(delta: float, rules, result: Dictionary) -> void:
 
 
 func _prepare_charge(rules) -> void:
-	var difference: Vector2i = rules.snake.head - cell
-	var preferred: Array[Vector2i] = []
-	if absi(difference.x) >= absi(difference.y):
-		if difference.x != 0:
-			preferred.append(Vector2i(signi(difference.x), 0))
-		if difference.y != 0:
-			preferred.append(Vector2i(0, signi(difference.y)))
-	else:
-		if difference.y != 0:
-			preferred.append(Vector2i(0, signi(difference.y)))
-		if difference.x != 0:
-			preferred.append(Vector2i(signi(difference.x), 0))
-	for direction: Vector2i in CARDINALS:
-		if not preferred.has(direction):
-			preferred.append(direction)
-	for direction: Vector2i in preferred:
-		if not _charge_fits(cell, direction, rules):
+	var center := Vector2(cell) + (Vector2(footprint_size_for_heading()) - Vector2.ONE) * 0.5
+	var aim := (Vector2(rules.snake.head) - center).normalized()
+	var directions: Array[Vector2i] = [
+		Vector2i.RIGHT, Vector2i(1, 1), Vector2i.DOWN, Vector2i(-1, 1),
+		Vector2i.LEFT, Vector2i(-1, -1), Vector2i.UP, Vector2i(1, -1),
+	]
+	directions.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		return Vector2(a).normalized().dot(aim) > Vector2(b).normalized().dot(aim))
+	for direction: Vector2i in directions:
+		if not _charge_fits(body_cells_at(cell, direction), rules):
 			continue
 		var proposed: Array[Vector2i] = body_cells_at(cell, direction)
 		var steps: int = 0
-		for distance in range(1, Balance.RAMMER_CHARGE_CELLS * (2 if fast_profile else 1) + 1):
-			var target: Vector2i = cell + direction * distance
-			if not _charge_fits(target, direction, rules):
+		var max_steps := floori(Balance.RAMMER_CHARGE_CELLS / Vector2(direction).length())
+		if fast_profile: max_steps *= 2
+		for distance in range(1, max_steps + 1):
+			var sweep := _step_sweep(cell + direction * (distance - 1), direction)
+			if not _charge_fits(sweep, rules):
 				break
 			steps = distance
-			for spot: Vector2i in body_cells_at(target, direction):
+			for spot: Vector2i in sweep:
 				_append_unique(proposed, spot)
 		if steps == 0 or not _has_escape_with(proposed, rules):
 			continue
@@ -83,8 +81,26 @@ func _prepare_charge(rules) -> void:
 	next_cell = cell
 
 
-func _charge_fits(anchor: Vector2i, direction: Vector2i, rules) -> bool:
-	for spot: Vector2i in body_cells_at(anchor, direction):
+func _charge_step_seconds() -> float:
+	return movement_seconds(Balance.RAMMER_CHARGE_STEP_SECONDS) * Vector2(charge_direction).length()
+
+
+func _step_sweep(anchor: Vector2i, direction: Vector2i) -> Array[Vector2i]:
+	var cells := body_cells_at(anchor + direction, direction)
+	if direction.x != 0 and direction.y != 0:
+		# A diagonal corner crosses both side tiles during the interval.
+		for offset in [Vector2i(direction.x, 0), Vector2i(0, direction.y)]:
+			for spot in body_cells_at(anchor + offset, direction):
+				_append_unique(cells, spot)
+	return cells
+
+
+func _heading_for_target(target: Vector2i) -> Vector2i:
+	return charge_direction if phase == "charging" and target != cell else super._heading_for_target(target)
+
+
+func _charge_fits(cells: Array[Vector2i], rules) -> bool:
+	for spot: Vector2i in cells:
 		if not rules.board.contains(spot) or external_reserved.has(spot):
 			return false
 	return true
@@ -94,19 +110,21 @@ func _advance_charge(delta: float, rules, result: Dictionary) -> void:
 	if not _countdown(delta):
 		return
 	var target: Vector2i = cell + charge_direction
-	if charge_steps_left <= 0 or not _charge_fits(target, charge_direction, rules):
+	var sweep := _step_sweep(cell, charge_direction)
+	if charge_steps_left <= 0 or not _charge_fits(sweep, rules):
 		_finish_charge()
 		return
 	cell = target
 	heading = charge_direction
 	charge_steps_left -= 1
-	if hits_snake(rules.enemy_contact_cells()):
-		# Preserve the hit even when callers inspect an event after a phase change.
-		result["lethal"] = true
+	for spot in rules.enemy_contact_cells():
+		if sweep.has(spot):
+			result["lethal"] = true
+			break
 	if charge_steps_left <= 0:
 		_finish_charge()
 	else:
-		phase_left = movement_seconds(Balance.RAMMER_CHARGE_STEP_SECONDS)
+		phase_left = _charge_step_seconds()
 		next_cell = cell + charge_direction
 
 
@@ -122,7 +140,7 @@ func warning_cells() -> Array[Vector2i]:
 	var result: Array[Vector2i] = super.warning_cells()
 	if phase == "charging":
 		for distance in range(1, charge_steps_left + 1):
-			for spot: Vector2i in body_cells_at(cell + charge_direction * distance, charge_direction):
+			for spot: Vector2i in _step_sweep(cell + charge_direction * (distance - 1), charge_direction):
 				_append_unique(result, spot)
 	return result
 
@@ -130,7 +148,7 @@ func warning_cells() -> Array[Vector2i]:
 func snapshot() -> Dictionary:
 	var result: Dictionary = super.snapshot()
 	result["attack_cells"] = attack_cells.duplicate()
-	result["move_seconds"] = movement_seconds(Balance.RAMMER_CHARGE_STEP_SECONDS)
+	result["move_seconds"] = _charge_step_seconds()
 	result["charge_direction"] = charge_direction
 	result["charge_steps_left"] = charge_steps_left
 	return result

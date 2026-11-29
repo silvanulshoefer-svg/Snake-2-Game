@@ -132,6 +132,9 @@ func step(allow_turn: bool = true, abilities: Dictionary = {}) -> Dictionary:
 	if allow_turn and not _turn_queue.is_empty():
 		snake.direction = _turn_queue.pop_front()
 	var next: Vector2i = snake.head + snake.direction
+	var gravity_exit: Vector2i = abilities.get("gravity_exit", Vector2i(-1, -1))
+	var forced_transfer: bool = board.contains(gravity_exit) and gravity_exit != snake.head
+	if forced_transfer: next = gravity_exit
 	var portal: bool = not board.contains(next) and bool(abilities.get("wall_portal", false))
 	var result: Dictionary = {"portal_used": portal, "from": snake.head}
 	if portal:
@@ -145,7 +148,7 @@ func step(allow_turn: bool = true, abilities: Dictionary = {}) -> Dictionary:
 			result["self_collision"] = true
 			result["to"] = next
 			return result
-	if bool(abilities.get("safe_collision_movement", false)):
+	if not forced_transfer and bool(abilities.get("safe_collision_movement", false)):
 		# A test option changes only the response to an otherwise invalid step.
 		# The usual movement, food, growth and collision path below stays shared.
 		var safe: Dictionary = _safe_test_step(next, bool(abilities.get("underground", false)))
@@ -165,7 +168,9 @@ func step(allow_turn: bool = true, abilities: Dictionary = {}) -> Dictionary:
 		return {"wall_blocked": true, "portal_used": false}
 	var underground: bool = bool(abilities.get("underground", false))
 	var wormhole: Callable = abilities.get("wormhole", Callable())
-	if not underground and not portal and board.contains(next) and wormhole.is_valid():
+	if forced_transfer:
+		result["gravity_entry"] = snake.head
+	elif not underground and not portal and board.contains(next) and wormhole.is_valid():
 		var exit: Vector2i = wormhole.call(next, snake.direction)
 		if exit != next:
 			result["wormhole_entry"] = next

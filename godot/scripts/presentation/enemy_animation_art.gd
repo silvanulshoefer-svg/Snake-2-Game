@@ -157,6 +157,11 @@ static func draw_actor(v, enemy_id: String, a: Dictionary, seconds: float, state
 			if attack > 0.0:
 				_spark(v, Vector2(21.5, 0), world, LIGHT, seconds * 5.0, 1.2 + attack * 1.6)
 		"rammer":
+			if phase == "charging":
+				var progress := fposmod(seconds * 4.5, 1.0)
+				for i in 3:
+					var at := Vector2(-18.0 - 15.0 * progress - i * 4.0, (i - 1) * 7.0)
+					v.draw_line(at, at + Vector2(8.0, 0), Color(detail, (1.0 - progress) * 0.78), 1.6, true)
 			if phase in ["charging","cooldown"]: Ink.stamp(v,Vector2(-16,5),26.,Ink.DUST,seconds*1.2)
 			if phase == "cooldown":
 				var settle := clampf(float(motion.get("phase_age", 1.0)) / 0.32, 0.0, 1.0)

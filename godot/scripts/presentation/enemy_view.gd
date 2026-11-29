@@ -58,6 +58,7 @@ const WARNING_ATLAS_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="336
 const WARNING_TILE_PX := 168.0
 static var _warning_atlas: ImageTexture
 static var _chase_atlas: ImageTexture
+static var _poison_apple_texture: Texture2D
 const CHASE_FRAMES := 16
 ## Conservative local artwork bounds before VISUAL_SCALE. Each box unions the
 ## analytic shape envelope with native alpha bounds at all four cardinal angles
@@ -698,7 +699,7 @@ func _presentation_hazard_cells() -> Dictionary:
 				"beam": enemy_id == "laser" and phase == "attack_warning",
 				"urgency": 1.0 - smoothstep(0.0, 0.7, float(state.get("phase_left", 1.0)))}
 			# Touching blast cells form one shape. Cache the perimeter with the detached snapshot.
-			if enemy_id in ["bomb", "mine", "electric_beetle"] and warnings.size() >= 9:
+			if enemy_id in ["bomb", "mine", "electric_beetle", "rammer"] and warnings.size() >= 9:
 				source["outline"] = _warning_perimeter(warnings)
 				result.outlines.append(source)
 			for cell in warnings:
@@ -810,7 +811,7 @@ func _synchronize_motion() -> void:
 				continue
 			var source: Dictionary = _motion_source(key, key, region.cell, region.actor_center,
 				region.body_rect, float(region.actor_angle), duration, state)
-			if bool(state.get("compact_chaser", false)): source["diagonal"] = true
+			if bool(state.get("compact_chaser", false)) or enemy_id == "rammer": source["diagonal"] = true
 			if bool(region.get("boss_segment", false)):
 				_apply_progress_clock(source, state, state)
 				source["turn_seconds"] = BossArt.TURN_SECONDS
@@ -1421,11 +1422,7 @@ func _draw_effect(region: Dictionary, pulse: float) -> void:
 		draw_arc(center, 19.0, -PI / 2.0, -PI / 2.0 + TAU * charge, 48, Color("faeeff"), 3.0, true)
 		return
 	if kind == "fake_apple":
-		var texture := preload("res://scripts/ui/comic_ui_assets.gd").scaled_texture("collectibles/apple_red.png", roundi(Layout.CELL_SIZE))
-		if texture != null:
-			draw_texture_rect(texture, rect, false, Color(0.91, 1.0, 0.88))
-		var glint := 0.5 + 0.5 * sin(_animations.seconds * 3.0 + center.x)
-		draw_arc(center + Vector2(-3, -2), 9.0, PI + glint * 0.35, PI * 1.53 + glint * 0.35, 12, Color(0.65, 1.0, 0.51, 0.35 + glint * 0.4), 2.0, true)
+		_draw_poison_apple(center, rect.size.x, _animations.seconds + region.cell.x * 0.47 + region.cell.y * 0.31)
 		return
 	if kind == "projectile":
 		var target: Vector2 = Rect2(region.get("visual_rect", rect)).get_center()
@@ -1516,6 +1513,54 @@ func _draw_effect(region: Dictionary, pulse: float) -> void:
 				draw_circle(center + Vector2(0, 3.3), 0.9, color, true, -1.0, true)
 				_draw_warning_frame(rect, pulse, color)
 	AnimationArt.draw_effect(self, region, _appearance, _animations.seconds)
+
+
+func _poison_apple_sprite() -> Texture2D:
+	if _poison_apple_texture != null: return _poison_apple_texture
+	var original := preload("res://scripts/ui/comic_ui_assets.gd").scaled_texture("collectibles/apple_red.png", roundi(Layout.CELL_SIZE))
+	if original == null: return null
+	var image := original.get_image()
+	if image == null or image.is_empty(): return original
+	image.convert(Image.FORMAT_RGBA8)
+	for y in image.get_height():
+		for x in image.get_width():
+			var source := image.get_pixel(x, y)
+			if source.a <= 0.0: continue
+			var value := maxf(source.r, maxf(source.g, source.b))
+			var stain := smoothstep(-0.2, 0.8, sin(x * 0.31 + y * 0.19)) * 0.4
+			var pigment := Color("25321e").lerp(Color("c5ff5a"), value * (1.0 - stain))
+			image.set_pixel(x, y, Color(pigment, source.a))
+	_poison_apple_texture = ImageTexture.create_from_image(image)
+	return _poison_apple_texture
+
+
+func _draw_poison_apple(center: Vector2, diameter: float, clock: float) -> void:
+	var pulse := sin(clock * 4.2)
+	Ink.stamp(self, center, diameter * (0.95 + 0.08 * pulse), Ink.SPORES, clock * 0.32, Color("9bf848", 0.73))
+	var texture := _poison_apple_sprite()
+	if texture == null: return
+	var half := Vector2.ONE * diameter * 0.5
+	var at := center + Vector2(sin(clock * 2.3), pulse * 1.6)
+	draw_set_transform(at, 0.09 * sin(clock * 1.9), Vector2(1.0 - pulse * 0.04, 1.0 + pulse * 0.04))
+	draw_texture_rect(texture, Rect2(-half * 1.14, half * 2.28), false, Color("171126"))
+	draw_texture_rect(texture, Rect2(-half, half * 2.0), false)
+	# The source apple is red. An opaque green drawing over its flesh gives
+	# a real green pigment, while the texture still supplies the silhouette.
+	draw_colored_polygon(PackedVector2Array([Vector2(-11,-4),Vector2(-7,-10),Vector2(1,-8),
+		Vector2(8,-10),Vector2(13,-4),Vector2(12,4),Vector2(7,11),Vector2(0,12),
+		Vector2(-8,9),Vector2(-12,3)]), Color("77da39"))
+	draw_polyline(PackedVector2Array([Vector2(-10,0),Vector2(-5,-3),Vector2(-6,3),
+		Vector2(-1,6),Vector2(2,11)]), Color("62217e"), 2.6, true)
+	draw_arc(Vector2(4,-3), 6.5, -2.0, -0.3, 10, Color("ddff8a"), 1.7, true)
+	# A skull mark also identifies the decoy without colour.
+	draw_circle(Vector2(4, 1), 5.0, Color("2b163e"))
+	draw_rect(Rect2(1,3,6,4), Color("2b163e"))
+	for x in [2.0, 6.0]: draw_circle(Vector2(x,1), 1.05, Color("e2ffa4"))
+	draw_set_transform(Vector2.ZERO)
+	for i in 3:
+		var rise := fposmod(clock * 0.67 + i / 3.0, 1.0)
+		draw_circle(at + Vector2((i - 1) * 7 + sin(clock + i) * 2, -10.0 - 9.0 * rise),
+			1.65 - rise * 0.55, Color("d3ff5b", (1.0 - rise) * 0.84))
 
 
 func _draw_warning(rect: Rect2, pulse: float, urgency := 0.0, tint := FRIENDLY, motif := Ink.SIGHT) -> void:
