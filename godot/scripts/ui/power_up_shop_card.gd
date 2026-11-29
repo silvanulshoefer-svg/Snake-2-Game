@@ -262,6 +262,12 @@ func _draw() -> void:
 	if not _effect.is_empty() and _effect_delay <= 0.0:
 		var style := rarity_style()
 		var rank: int = style.rank
+		if rank >= 4:
+			var ink = preload("res://scripts/presentation/arcade_ink.gd")
+			var age := clampf(_effect_age / 0.5, 0.0, 1.0)
+			var at := Vector2(size.x * 0.5, 80)
+			ink.spiral(self, at, 44.0, age, 7 if rank == 5 else 4, style.color, rank == 5)
+			if rank == 5: ink.stamp(self, at, 86.0, ink.VORTEX, -age, Color(style.color, 1.0 - age))
 		if _effect == "purchase" or rank >= 4:
 			preload("res://scripts/presentation/impact_art.gd").burst(self, Vector2(size.x * 0.5, 80), _effect_age / 0.5, 31.0 + rank * 4.0, style.color, 3 + rank, -PI / 2)
 		var texture := Comic.effect_frame(_effect, mini(floori(_effect_age * 12.0), 5))

@@ -31,7 +31,7 @@ static func textures(world: String) -> Dictionary:
 
 
 func draw_pose(canvas: CanvasItem, chunks: Array[PackedVector2Array], skin: Dictionary, spacing: float,
-		head_angle: float, depths: PackedFloat32Array = PackedFloat32Array(), tint: Color = Color.WHITE, bite: float = 0.0, tail_growth: float = 1.0) -> void:
+		head_angle: float, depths: PackedFloat32Array = PackedFloat32Array(), tint: Color = Color.WHITE, bite: float = 0.0, tail_growth: float = 1.0, elongation := 1.0) -> void:
 	if chunks.is_empty() or chunks[0].is_empty() or spacing <= 0.0: return
 	var art := textures(str(skin.modular_source))
 	if art.is_empty(): return
@@ -87,7 +87,7 @@ func draw_pose(canvas: CanvasItem, chunks: Array[PackedVector2Array], skin: Dict
 	if armor_count > 0: canvas.draw_multimesh(_armor, art.armor)
 	if chunks.size() > 1 or chunks[0].size() > 1:
 		_draw_cap(canvas, art.tail, tail_position, tail_angle, cap_size * lerpf(0.74, 1.0, tail_growth), _depth_tint(depths, depth_offset - 1.0, tint))
-	_draw_cap(canvas, art.head, chunks[0][0], head_angle, cap_size * (1.0 + bite * 0.11), _depth_tint(depths, 0.0, tint))
+	_draw_cap(canvas, art.head, chunks[0][0], head_angle, cap_size * (1.0 + bite * 0.11), _depth_tint(depths, 0.0, tint), elongation)
 
 
 static func rounded_track(raw: PackedVector2Array, radius: float) -> Dictionary:
@@ -151,7 +151,7 @@ static func _instance(batch: MultiMesh, index: int, center: Vector2, angle: floa
 	batch.set_instance_color(index, tint)
 
 
-static func _draw_cap(canvas: CanvasItem, texture: Texture2D, center: Vector2, angle: float, size: float, tint: Color) -> void:
-	canvas.draw_set_transform(center, angle + PI * 0.5)
+static func _draw_cap(canvas: CanvasItem, texture: Texture2D, center: Vector2, angle: float, size: float, tint: Color, elongation := 1.0) -> void:
+	canvas.draw_set_transform(center, angle + PI * 0.5, Vector2(1.0 / elongation, elongation))
 	canvas.draw_texture_rect(texture, Rect2(Vector2.ONE * -size * 0.5, Vector2.ONE * size), false, tint)
 	canvas.draw_set_transform(Vector2.ZERO)

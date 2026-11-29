@@ -181,6 +181,7 @@ func _ready() -> void:
 	power_up_manager.register_run_power_ups()
 	enemy_view = EnemyViewScript.new()
 	enemy_view.name = "Enemies"
+	enemy_view.projectile_grazed.connect(board_view.floor_impact)
 	board_view.add_child(enemy_view)
 	router.direction_requested.connect(_on_direction)
 	router.burrow_requested.connect(_on_burrow)
@@ -634,6 +635,7 @@ func _start_round() -> void:
 	menus.reset_feedback()
 	board_view.reset_visuals(rules)
 	_open_screen("playing")
+	board_view.signal_round_start()
 	_sfx("round_start")
 
 func _start_roguelike_run() -> void:
@@ -694,6 +696,7 @@ func _start_roguelike_round() -> void:
 	saved = false
 	menus.reset_feedback()
 	board_view.reset_visuals(rules)
+	board_view.signal_round_start()
 	_start_selected_event()
 	ability_pack.prepare_gates(rules, enemy_director, _event_portal_hazards())
 	_present_power_ups()
@@ -1381,12 +1384,13 @@ func advance(seconds: float) -> void:
 		elapsed -= step_seconds()
 		var previous: Array[Vector2i] = rules.snake.cells.duplicate()
 		var old_score: int = rules.score
-		rules.step()
-		board_view.advance_step(previous, rules, int(rules.score > old_score))
+		var classic_step: Dictionary = rules.step()
+		board_view.advance_step(previous, rules, int(rules.score > old_score), step_seconds())
 		if rules.phase == RulesScript.Phase.GAME_OVER:
 			_open_screen("dying")
 			board_view.present(rules, 1.0)
-			board_view.start_death(death_duration)
+			var cause := "self" if rules.board.contains(classic_step.get("to", rules.snake.head)) else "wall"
+			board_view.start_death(death_duration, cause)
 		elif rules.phase == RulesScript.Phase.WON:
 			_sfx("round_complete")
 			_refresh_scores()
@@ -1395,7 +1399,7 @@ func advance(seconds: float) -> void:
 		elif rules.score != old_score:
 			_sfx("apple")
 			_refresh_ui()
-			menus.pulse_score()
+			menus.pulse_score(board_view.bite_strength)
 
 func _advance_roguelike(seconds: float) -> void:
 	ability_pack.chain_checked = false
@@ -1538,7 +1542,7 @@ func _advance_roguelike(seconds: float) -> void:
 			if blocked_step or bool(step_result.get("safe_repositioned", false)):
 				board_view.hold_grid_pose(rules)
 			else:
-				board_view.advance_step(previous, rules, int(step_result.get("apple_value", 0)))
+				board_view.advance_step(previous, rules, int(step_result.get("apple_value", 0)), movement_step_seconds())
 				if step_result.has("wormhole_entry") and rules.phase != RulesScript.Phase.GAME_OVER:
 					ability_pack.use_gate()
 					var aperture: String = "wormhole_portal_a" if ability_pack.gate_index(rules.snake.head) == 0 else "wormhole_portal_b"
@@ -1554,7 +1558,7 @@ func _advance_roguelike(seconds: float) -> void:
 			if rules.score == old_score + 1:
 				_credit_real_apple(int(step_result.get("apple_value", 1)), false, bool(step_result.get("apple_duplicate", false)))
 				if screen != "playing": return
-				menus.pulse_score()
+				menus.pulse_score(board_view.bite_strength)
 			if sandbox.active and rules.phase == RulesScript.Phase.WON:
 				# The shared full-board rule is a successful test outcome even
 				# when the user disabled the timer, never a permanently stuck run.
@@ -1572,7 +1576,7 @@ func _advance_roguelike(seconds: float) -> void:
 					power_up_manager.on_round_ended(round_manager.round_number)
 					_open_screen("dying")
 					board_view.present(rules, 1.0)
-					board_view.start_death(death_duration)
+					board_view.start_death(death_duration, cause)
 					return
 			if _check_event_contact(): return
 			if emerged and _check_burrow_emergence(): return
@@ -2004,6 +2008,7 @@ func _apply_enemy_status() -> void:
 		_set_gravity_active(bool(contacts.get("gravity", false)))
 		control_effects.apply_contacts(rules, contacts)
 		if not was_stopped and control_effects.movement_stopped():
+			board_view.floor_impact(Layout.cell_center(rules.snake.head), 0.95)
 			board_view.hold_grid_pose(rules)
 
 func _clear_enemy_status() -> void:
@@ -2122,6 +2127,7 @@ func _present_enemies() -> void:
 	_enemy_presentation_serial += 1
 	if not is_instance_valid(enemy_view):
 		return
+	enemy_view.player_cell = rules.snake.head if screen == "playing" else Vector2i(-100, -100)
 	var finish_visible: bool = screen in ["boss_finish", "final_boss_finish"] or (screen == "pause" and _pause_return_screen in ["boss_finish", "final_boss_finish"])
 	if finish_visible and _boss_finish_remaining > 0.0 and not _boss_finish_snapshot.is_empty():
 		var snapshot: Dictionary = _boss_finish_snapshot.duplicate(true)
@@ -2228,6 +2234,7 @@ func _process(delta: float) -> void:
 		advance(0.0 if _ignore_frame_time else delta)
 	_ignore_frame_time = false
 	_update_music_visuals()
+	board_view.lightning_runner = run_character_id == "lightning" and _uses_round_gameplay()
 	var alpha: float = elapsed / movement_step_seconds() if screen in ["playing", "pause", "sandbox_menu"] and rules.phase != RulesScript.Phase.WON else 1.0
 	if movement_history.rewinding: _present_rewind()
 	else: board_view.present(rules, alpha)
@@ -2924,6 +2931,8 @@ func _advance_gravity_jump(seconds: float) -> void:
 			_sync_burrow_rules()
 			movement_history.reset(rules, burrow)
 			board_view.hold_grid_pose(rules)
+			board_view.play_activation_accent("gravity_jump", origin)
+			board_view.play_activation_accent("gravity_arrive", target)
 			board_view.play_portal(origin, target, rules.snake.direction)
 			_gravity_turn += 1
 			_gravity_clock = 0.0
@@ -2964,6 +2973,7 @@ func _schedule_achievement_save() -> void:
 
 
 func _record_ability(id: String, automatic: bool = false) -> void:
+	board_view.play_activation_accent(id, rules.snake.head)
 	_run_event(&"ability_activated", {"id": id, "automatic": automatic})
 
 

@@ -61,6 +61,10 @@ var _death_origin := Vector2.ZERO
 var _camera_kick := Vector2.ZERO
 var _last_bite := -100.0
 var _bite_chain := 0
+var lightning_runner := false
+var _round_signal_at := Vector2.INF
+var bite_strength := 1.0
+var _cast_accents: Array[Dictionary] = []
 var apple_drive_enabled := false
 var background_id: String = "classic"
 var skin: Dictionary = {}
@@ -75,7 +79,17 @@ var _draw_positions_cache := PackedVector2Array()
 var _draw_path_cache := PackedVector2Array()
 var _draw_path_valid: bool = false
 var _direction := Vector2i.RIGHT
-var _food := Vector2i(-1, -1)
+var _last_step_time := -10.0
+var _move_interval := 0.16
+var _tail_echoes: Array[Dictionary] = []
+var _food_birth := 0.0
+var _floor_hit_time := -10.0
+var _floor_hit_uv := Vector2(0.5, 0.5)
+var _floor_hit_strength := 0.0
+var _food := Vector2i(-1, -1):
+	set(value):
+		if _food != value: _food_birth = _ability_seconds
+		_food = value
 var _food_golden: bool = false
 var _apple_flight: Dictionary = {}
 var _apple_collections: Array[Dictionary] = []
@@ -163,6 +177,9 @@ func _sync_event_floor() -> void:
 	_floor_material.set_shader_parameter("age", t if floor_animation_enabled else 0.5)
 	var envelope := smoothstep(0.0, 1.35, t) * smoothstep(0.0, 1.25, event_remaining)
 	_floor_material.set_shader_parameter("strength", envelope if floor_animation_enabled else 0.42)
+	if id == "psyche":
+		_floor_material.set_shader_parameter("impact", Vector4(_floor_hit_uv.x, _floor_hit_uv.y,
+			clampf(_ability_seconds - _floor_hit_time, 0.0, 2.0), _floor_hit_strength if floor_animation_enabled else 0.0))
 	if id == "speed":
 		_floor_material.set_shader_parameter("tempo", risk_event.speed)
 		_floor_material.set_shader_parameter("change_age", t - risk_event.speed_changed_at)
@@ -246,6 +263,13 @@ func reset_visuals(rules) -> void:
 	_apple_collections.clear()
 	_last_bite = -100.0
 	_bite_chain = 0
+	bite_strength = 1.0
+	_round_signal_at = Vector2.INF
+	_food_birth = 0.0
+	_floor_hit_time = -10.0
+	_last_step_time = -10.0
+	_tail_echoes.clear()
+	_cast_accents.clear()
 	_burrow_state.clear()
 	_burrow_depths.clear()
 	_burrow_profile.clear()
@@ -253,9 +277,13 @@ func reset_visuals(rules) -> void:
 	queue_redraw()
 
 
-func advance_step(previous: Array[Vector2i], rules, apple_value: int = 1) -> void:
+func advance_step(previous: Array[Vector2i], rules, apple_value: int = 1, interval := 0.16) -> void:
 	if _dying:
 		return
+	_move_interval = maxf(0.015, interval)
+	_last_step_time = _ability_seconds
+	if rules.snake.cells.size() < previous.size():
+		_retire_tail(previous, rules.snake.cells.size())
 	_previous.assign(previous)
 	_current.assign(rules.snake.cells)
 	_cells.assign(rules.snake.cells)
@@ -296,6 +324,7 @@ func sync_shrink(rules) -> void:
 	# Keep the head's current interpolation and active eating/death animation.
 	# Retired tail segments must disappear from both sides of that history.
 	var length: int = rules.snake.cells.size()
+	_retire_tail(_cells, length)
 	if _previous.size() > length:
 		_previous.resize(length)
 	_current.assign(rules.snake.cells)
@@ -304,6 +333,13 @@ func sync_shrink(rules) -> void:
 		if int(growth_effects[index]["index"]) >= length:
 			growth_effects.remove_at(index)
 	queue_redraw()
+
+
+func _retire_tail(cells: Array[Vector2i], length: int) -> void:
+	if not animate_effects: return
+	for i in range(length, cells.size(), maxi(1, ceili((cells.size() - length) / 8.0))):
+		if _tail_echoes.size() >= 8: _tail_echoes.pop_front()
+		_tail_echoes.append({"at": _center(cells[i]), "born": _ability_seconds, "angle": i * 2.4})
 
 
 func hold_grid_pose(rules) -> void:
@@ -360,11 +396,20 @@ func play_apple_collection(golden: bool, center: Vector2 = Vector2.INF) -> void:
 		if positions.is_empty(): return
 		center = positions[0]
 	_bite_chain = mini(_bite_chain + 1, 3) if _ability_seconds - _last_bite < 0.65 else 0
+	bite_strength = 1.0 + 0.09 * _bite_chain + (0.23 if golden else 0.0)
 	_last_bite = _ability_seconds
+	floor_impact(center, 1.0 if golden else 0.68)
 	_apple_collections.append({"center": center, "age": 0.0, "golden": golden, "chain": _bite_chain})
 	if _apple_collections.size() > 4: _apple_collections.pop_front()
 	_pulse_head(1.25 if golden else 1.0)
 	queue_redraw()
+
+
+func floor_impact(at: Vector2, strength: float) -> void:
+	if risk_event == null or risk_event.event_id != "psyche" or not at.is_finite(): return
+	_floor_hit_time = _ability_seconds
+	_floor_hit_uv = (at - BOARD_RECT.position) / BOARD_RECT.size
+	_floor_hit_strength = strength
 
 
 func set_animations_paused(paused: bool) -> void:
@@ -526,6 +571,10 @@ func _process(delta: float) -> void:
 	if risk_event != null: _sync_event_floor()
 	delta *= animation_speed
 	_ability_seconds += delta
+	while not _cast_accents.is_empty() and _ability_seconds - float(_cast_accents[0].born) >= 0.42:
+		_cast_accents.pop_front()
+	while not _tail_echoes.is_empty() and _ability_seconds - float(_tail_echoes[0].born) >= 0.4:
+		_tail_echoes.pop_front()
 	var sprinting := bool(_ability_state.get("extended", {}).get("sprinting", false))
 	_sprint_strength = move_toward(_sprint_strength, 1.0 if sprinting else 0.0, delta * (14.0 if sprinting else 6.0))
 	for index in range(_new_ability_events.size() - 1, -1, -1):
@@ -537,7 +586,7 @@ func _process(delta: float) -> void:
 		var lifetime := AppleArt.COLLECTION_SECONDS if _apple_collections[index].golden else AppleArt.NORMAL_COLLECTION_SECONDS
 		if float(_apple_collections[index].age) >= lifetime:
 			_apple_collections.remove_at(index)
-	if _food_golden or not _apple_collections.is_empty() or bool(_apple_flight.get("active", false)):
+	if _food.x >= 0 or not _tail_echoes.is_empty() or not _apple_collections.is_empty() or bool(_apple_flight.get("active", false)):
 		queue_redraw()
 	for index in range(_ability_events.size() - 1, -1, -1):
 		_ability_events[index].age += delta
@@ -573,6 +622,9 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if _round_signal_at.is_finite() and animate_effects and _ability_seconds < 0.48:
+		var phase := _ability_seconds / 0.48
+		Ink.spiral(self, _round_signal_at, 43.0, phase, 4, Color("aaf6d5"), true, 0.7)
 	if risk_event != null: preload("res://scripts/presentation/risk_event_art.gd").draw(self, risk_event)
 	# All layers in one draw use the same pose. Never cache across frames or
 	# explicit-alpha queries, so interpolation and external geometry stay live.
@@ -585,10 +637,22 @@ func _draw() -> void:
 	BurrowArt.draw_holes(self, _burrow_state, background_id, _ability_seconds)
 	ActiveArt.draw_underlay(self, _new_ability_state, _ability_seconds)
 	if _food.x >= 0 and _food.y >= 0:
+		var at := _center(_food)
+		var beat := _ability_seconds * 2.8 + _food.x * 1.3 + _food.y * 0.73
+		var birth := clampf((_ability_seconds - _food_birth) / 0.23, 0.0, 1.0)
+		var stretch := 1.0 + sin(PI * birth) * (0.24 - 0.42 * birth)
+		var bob := sin(beat) * 1.8
+		var body_at := at + Vector2(0, bob - sin(PI * birth) * 3.0)
+		var squash := Vector2(stretch, 1.0 / stretch)
 		if _food_golden:
-			AppleArt.gold(self, _center(_food), CELL_SIZE, _ability_seconds)
+			draw_set_transform(body_at, 0.0, squash)
+			AppleArt.gold(self, Vector2.ZERO, CELL_SIZE, _ability_seconds)
+			draw_set_transform(Vector2.ZERO)
 		else:
-			_draw_apple(_center(_food))
+			_draw_apple(body_at, 1.0, 1.0, squash)
+		var glint := maxf(0.0, cos(beat * 0.65))
+		if glint > 0.7:
+			Ink.stamp(self, at + Vector2(-9, bob - 9), 14.0 * glint, Ink.GLINT, beat * 0.16, Color(Color.WHITE, (glint - 0.7) * 2.7))
 	for ghost in food_ghosts:
 		var fraction: float = clampf(float(ghost["age"]) / FOOD_FADE_SECONDS, 0.0, 1.0)
 		_draw_apple(Vector2(ghost["center"]), 1.0 - fraction, 1.0 - fraction)
@@ -597,11 +661,28 @@ func _draw() -> void:
 		if _has_portal_history(): glow_paths.assign(portal_paths())
 		else: glow_paths.append(visual_path())
 		GalacticArt.body(self, glow_paths, true, _ability_seconds, rhythm)
+	for echo in _tail_echoes:
+		var age := clampf((_ability_seconds - float(echo.born)) / 0.4, 0.0, 1.0)
+		var drift := Vector2.from_angle(echo.angle) * age * 8.0
+		Ink.stamp(self, echo.at + drift, 28.0 * (1.0 - age), Ink.FRACTURE, age, Color(snake_color, 1.0 - age))
+		Ink.spiral(self, echo.at, 18.0, age, 3, snake_color)
 	_draw_snake()
+	if skin_effects_enabled and not _dying and _burrow_depths.is_empty():
+		_draw_motion_accents()
 	var extended_state: Dictionary = _ability_state.get("extended", {})
 	var points: PackedVector2Array = visual_positions()
 	if not points.is_empty():
 		preload("res://scripts/presentation/extended_ability_art.gd").draw(self, extended_state, points[0], visual_path(), _ability_seconds, _new_ability_events, rhythm, head_angle(), _sprint_strength)
+	if animate_effects and not points.is_empty() and _burrow_depths.is_empty():
+		for ripple in digestion_effects:
+			var phase := clampf(float(ripple.age) / 0.55, 0.0, 1.0)
+			var sample_at := phase * (points.size() - 1)
+			var i := floori(sample_at)
+			var at := points[i]
+			var next := points[mini(i + 1, points.size() - 1)]
+			if at.distance_squared_to(next) <= CELL_SIZE * CELL_SIZE * 1.1:
+				at = at.lerp(next, sample_at - i)
+			Ink.stamp(self, at, 24.0 + 9.0 * sin(PI * phase), Ink.GLINT, phase, Color("e7ffc3", sin(PI * phase) * 0.86))
 	var head_positions: PackedVector2Array = visual_positions()
 	if not head_positions.is_empty():
 		if not _burrow_depths.is_empty():
@@ -629,6 +710,12 @@ func _draw() -> void:
 		if apple_drive_enabled and collection.age < .28:
 			Ink.wake(self, visual_head_position(), Vector2.from_angle(head_angle()), 48.0,
 				collection.age * 2.0, Color("ffa84c", 1.0 - collection.age / 0.28))
+		var head := visual_head_position()
+		var origin: Vector2 = collection.center
+		var progress := clampf(float(collection.age) / 0.22, 0.0, 1.0)
+		if head.is_finite() and progress < 1.0 and head.distance_squared_to(origin) < CELL_SIZE * CELL_SIZE * 4.0:
+			var spark := origin.lerp(head, smoothstep(0.0, 1.0, progress)) + Vector2.UP * sin(PI * progress) * 9.0
+			Ink.stamp(self, spark, 17.0 * sin(PI * progress), Ink.GLINT, progress, Color("fff2ba"))
 		AppleArt.collection(self, collection.center, CELL_SIZE, float(collection.age), bool(collection.golden), collection.chain)
 	for particle in particles:
 		var fraction: float = float(particle["life"]) / float(particle["duration"])
@@ -642,6 +729,8 @@ func _draw() -> void:
 				center + side * 0.7]), color)
 		else:
 			draw_circle(Vector2(particle["position"]), radius, color, true, -1.0, true)
+	for cast in _cast_accents:
+		ActiveArt.activation(self, cast.id, cast.at, (_ability_seconds - float(cast.born)) / 0.42)
 	if _dying:
 		DeathArt.draw(self, points, _death_origin, _death_cause, _death_progress)
 	if ability_pack != null and not ability_pack.levels.is_empty():
@@ -726,26 +815,47 @@ func rendered_path(alpha: float = -1.0) -> PackedVector2Array:
 	return Art.skin_path(visual_path(alpha), skin, 9.0)
 
 
+func _moving_ribbon(path: PackedVector2Array) -> PackedVector2Array:
+	if not skin_effects_enabled or _dying or _has_portal_history() or not _burrow_depths.is_empty(): return path
+	var motion := 1.0 - smoothstep(_move_interval, _move_interval + 0.14, _ability_seconds - _last_step_time)
+	if motion <= 0.0: return path
+	# Keep the head fixed and offset at most two reference pixels at the tail.
+	var curved := path.duplicate()
+	# Limit secondary motion work on exceptionally long bodies.
+	var first := maxi(1, path.size() - 32)
+	for i in range(first, path.size()):
+		var axis := path[mini(i+1,path.size()-1)] - path[i-1]
+		var weight := float(i - first + 1) / (path.size() - first)
+		curved[i] += axis.normalized().orthogonal() * sin(_ability_seconds * 6.5 - i * 0.65) * weight * 1.9 * motion
+	return curved
+
+
 func _draw_snake() -> void:
 	var positions: PackedVector2Array = visual_positions()
 	if positions.is_empty():
 		return
+	var facing := head_angle()
+	var elongation := 1.0
+	if skin_effects_enabled and not _dying:
+		var active_step := 1.0 - smoothstep(_move_interval, _move_interval + 0.14, _ability_seconds - _last_step_time)
+		elongation += 0.075 * maxf(_sprint_strength, 1.0 - smoothstep(0.04, 0.12, _move_interval)) * active_step
+		facing += angle_difference(_heading_from, _heading_to) * sin(PI * _alpha) * _alpha * 0.17
 	_burrow_depths.clear()
 	_burrow_profile.clear()
 	if BurrowArt.has_depth(_burrow_state):
 		_burrow_depths = BurrowArt.segment_depths(_burrow_state, positions.size(), _alpha)
 	if skin.has("modular_source"):
 		if _modular_art == null: _modular_art = ModularArt.new()
-		var chunks: Array[PackedVector2Array] = [visual_path()]
+		var chunks: Array[PackedVector2Array] = [_moving_ribbon(visual_path())]
 		if _has_portal_history(): chunks = portal_paths()
 		var flash: float = maxf(0.0, 1.0 - _death_progress / 0.23) if _dying else 0.0
-		_modular_art.draw_pose(self, chunks, skin, CELL_SIZE, head_angle(), _burrow_depths,
+		_modular_art.draw_pose(self, chunks, skin, CELL_SIZE, facing, _burrow_depths,
 			Color(Color.WHITE.lerp(Color("ffb0b7"), flash), 1.0 - smoothstep(0.28, 0.96, _death_progress) if _dying else 1.0),
-			_eat_pulse, growth_scale(_cells.size() - 1))
+			_eat_pulse, growth_scale(_cells.size() - 1), elongation)
 		return
 	var paths: Array[PackedVector2Array] = []
 	if _has_portal_history(): paths = portal_paths()
-	var path: PackedVector2Array = rendered_path() if paths.size() <= 1 else PackedVector2Array()
+	var path: PackedVector2Array = _moving_ribbon(rendered_path()) if paths.size() <= 1 else PackedVector2Array()
 	if not _burrow_depths.is_empty():
 		if paths.size() > 1:
 			var sampled: Array[PackedVector2Array] = []
@@ -772,8 +882,8 @@ func _draw_snake() -> void:
 	var head_skin: Dictionary = drawn_skin if _burrow_depths.is_empty() else BurrowArt.head_skin(drawn_skin, _burrow_depths[0])
 	if paths.size() > 1:
 		_draw_portal_body(paths, contraction, drawn_skin, effects, shake)
-		Art.draw_skin_head(self, positions[0] + shake, head_angle(), head_skin,
-			11.0 * contraction, _eat_pulse, effects, _skin_phase)
+		Art.draw_skin_head(self, positions[0] + shake, facing, head_skin,
+			11.0 * contraction, _eat_pulse, effects, _skin_phase, elongation)
 		return
 	_portal_ribbon_meshes.clear()
 	_ribbon_mesh = Art.build_skin_ribbon(path, 10.5 * contraction, 68.0,
@@ -784,18 +894,44 @@ func _draw_snake() -> void:
 	Art.update_skin_pattern_batch(pattern_batch, path, 10.5 * contraction, 68.0,
 		skin, growth_scale(_cells.size() - 1), digestion_effects, 0.0, -1.0, false, _burrow_profile)
 	if pattern_batch.visible_instance_count > 0: draw_multimesh(pattern_batch, null)
-	Art.draw_skin_head(self, positions[0] + shake, head_angle(), head_skin,
-		11.0 * contraction, _eat_pulse, effects, _skin_phase)
+	Art.draw_skin_head(self, positions[0] + shake, facing, head_skin,
+		11.0 * contraction, _eat_pulse, effects, _skin_phase, elongation)
 
 
-func _draw_apple(center: Vector2, size_factor: float = 1.0, opacity: float = 1.0) -> void:
+func _draw_motion_accents() -> void:
+	var points := _draw_positions_cache
+	if points.size() < 2: return
+	var motion := 1.0 - smoothstep(_move_interval, _move_interval + 0.14, _ability_seconds - _last_step_time)
+	if motion <= 0.0: return
+	var fast := maxf(_sprint_strength, 1.0 - smoothstep(0.04, 0.12, _move_interval))
+	if lightning_runner and fast > 0.08:
+		Ink.stamp(self, points[-1], 31.0 + fast * 12.0, Ink.VOLTAGE, _ability_seconds * 1.7, Color("ffe188", fast * motion))
+	var turn := angle_difference(_heading_from, _heading_to)
+	if absf(turn) > 0.2:
+		var bend := sin(PI * _alpha) * motion
+		var normal := Vector2.from_angle(head_angle()).orthogonal() * signf(turn)
+		var at := points[0] - normal * (9.0 + bend * 3.0)
+		draw_arc(at, 5.0 + bend * 4.0, normal.angle() + 2.2, normal.angle() + 4.1, 10, Color(snake_color.lightened(0.4), bend * 0.85), 1.65, true)
+	var tail_axis := points[-1].direction_to(points[-2])
+	if fast > 0.04 and tail_axis != Vector2.ZERO:
+		Ink.wake(self, points[-1], tail_axis, 32.0 + fast * 25.0, _ability_seconds * 1.8, Color(snake_color.lightened(0.45), fast * motion))
+	var count := mini(5, points.size() - 1)
+	for i in count:
+		var k := 1 + floori(i * (points.size() - 1.0) / count)
+		var axis := points[k] - points[k-1]
+		if axis.length_squared() > CELL_SIZE * CELL_SIZE * 1.1 or axis.is_zero_approx(): continue
+		var wave := sin(_ability_seconds * (5.0 + fast * 4.0) - k * 0.86)
+		var at := points[k].lerp(points[k-1], 0.4) + axis.normalized().orthogonal() * (3.5 + wave * 2.0)
+		draw_line(at, at + axis.normalized() * (3.0 + fast * 4.0), Color(snake_color.lightened(0.65), motion * (0.21 + fast * 0.32)), 1.5, true)
+
+
+func _draw_apple(center: Vector2, size_factor: float = 1.0, opacity: float = 1.0, squash := Vector2.ONE) -> void:
 	if size_factor <= 0.01:
 		return
 	var texture := Comic.scaled_texture("collectibles/apple_red.png", roundi(CELL_SIZE))
 	if texture == null:
 		return
-	var scale_factor := size_factor
-	draw_set_transform(center, -0.13 * (1.0 - size_factor), Vector2.ONE * scale_factor)
+	draw_set_transform(center, -0.13 * (1.0 - size_factor), squash * size_factor)
 	var half_size := float(texture.get_width()) * 0.5
 	draw_texture_rect(texture, Rect2(-half_size, -half_size, half_size * 2.0, half_size * 2.0),
 		false, Color(1.0, 1.0, 1.0, opacity))
@@ -850,6 +986,17 @@ func set_new_ability_state(state: Dictionary) -> void:
 	queue_redraw()
 
 
+func signal_round_start() -> void:
+	_round_signal_at = visual_head_position()
+
+
+func play_activation_accent(id: String, cell: Vector2i) -> void:
+	if not animate_effects or not ActiveArt.CAST_STYLES.has(id): return
+	if _cast_accents.size() >= 4: _cast_accents.pop_front()
+	_cast_accents.append({"id": id, "at": _center(cell), "born": _ability_seconds})
+	queue_redraw()
+
+
 func play_ability_effect(kind: String, cell: Vector2i, radius_cells: float = 0.0, extra: Dictionary = {}) -> void:
 	audio_effect_requested.emit(kind)
 	var event: Dictionary = extra.duplicate(true)
@@ -867,7 +1014,9 @@ func play_ability_effect(kind: String, cell: Vector2i, radius_cells: float = 0.0
 
 
 func play_shield_effect(kind: String) -> void:
-	if kind == "hit": audio_effect_requested.emit("shield")
+	if kind == "hit":
+		audio_effect_requested.emit("shield")
+		floor_impact(visual_head_position(), 1.0)
 	_ability_events.append({"kind": kind, "age": 0.0, "duration": 0.45})
 	while _ability_events.size() > 8: _ability_events.pop_front()
 	queue_redraw()

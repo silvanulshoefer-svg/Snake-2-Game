@@ -67,7 +67,10 @@ static func draw(v, state: Dictionary, head: Vector2, path: PackedVector2Array, 
 			vertex_index += 3
 	# Extra ordinary apples share the exact circle/leaf geometry in one surface.
 	for apple in state.get("extra_food", []):
-		if not apple.claimed and not apple.golden: _append_apple(Layout.cell_center(apple.cell), flame_vertices, flame_colors)
+		if not apple.claimed and not apple.golden:
+			var at := Layout.cell_center(apple.cell)
+			at.y += sin(seconds * 2.8 + apple.cell.x * 1.3 + apple.cell.y * 0.73) * 1.8
+			_append_apple(at, flame_vertices, flame_colors)
 	for flight in state.get("extra_flights", []):
 		if not flight.golden: _append_apple(flight.position, flame_vertices, flame_colors)
 	if bool(state.get("black_hole", false)):
@@ -105,7 +108,9 @@ static func draw(v, state: Dictionary, head: Vector2, path: PackedVector2Array, 
 	for apple in state.get("extra_food", []):
 		if bool(apple.claimed): continue
 		var at: Vector2 = Layout.cell_center(apple.cell)
-		if apple.golden: Apple.gold(v, at, Layout.CELL_SIZE, seconds)
+		if apple.golden:
+			at.y += sin(seconds * 2.8 + apple.cell.x * 1.3 + apple.cell.y * 0.73) * 1.8
+			Apple.gold(v, at, Layout.CELL_SIZE, seconds)
 	for flight in state.get("extra_flights", []):
 		if flight.golden: Apple.gold(v, flight.position, Layout.CELL_SIZE, seconds)
 		v.draw_line(flight.position, flight.position + (flight.position-head).normalized()*24, Color(CYAN if flight.cosmic else GOLD, 0.55), 2, true)

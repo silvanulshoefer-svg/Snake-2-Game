@@ -76,6 +76,24 @@ static func geometry(state: Dictionary) -> Array[Dictionary]:
 	return regions
 
 
+## Successive shots can announce the same lane at once. Keep its most urgent timer.
+## Crossing lanes retain both direction symbols. Collision and model snapshots stay independent.
+static func merge_projectile_guides(regions: Array[Dictionary]) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var slots := {}
+	for region in regions:
+		if region.kind == "warning" and region.get("effect_kind") == "hydra_projectile":
+			var axis := Vector2i(region.get("axis", Vector2i.RIGHT))
+			var key := Vector4i(region.cell.x, region.cell.y, axis.x, axis.y)
+			if slots.has(key):
+				var i: int = slots[key]
+				if float(region.remaining) < float(result[i].remaining): result[i] = region
+				continue
+			slots[key] = result.size()
+		result.append(region)
+	return result
+
+
 static func _summon_body_or_movement_effect(effect: Dictionary, state: Dictionary) -> bool:
 	# Snapshot reservations are still used by the boss AI/collision model.
 	# Existing servants are drawn as sprites; their ordinary next tile is not
@@ -124,7 +142,14 @@ static func draw_boss(v, state: Dictionary, a: Dictionary, seconds: float,
 		var alpha: float = smoothstep(float(id - 1) * 0.14, float(id - 1) * 0.14 + 0.20, build)
 		alpha *= 1.0 - smoothstep(float(id - 1) * 0.19, float(id - 1) * 0.19 + 0.30, dissolve) if finish else 1.0
 		if alpha > 0.001: _neck(v, core_center, head.get("visual_center", head.actor_center), id, a, energy, seconds, stage, alpha)
+	var casting := 0
+	for head in heads:
+		if head.part.get("attack_phase", "idle") != "idle": casting += 1
 	if core_alpha > 0.001:
+		var orbit := core_rect.size.x * (0.27 + 0.035 * sin(seconds * 2.3))
+		for i in 3:
+			var angle := seconds * (0.8 + casting * 0.16) + i * TAU / 3.0
+			v.draw_arc(core_center, orbit, angle, angle + 0.55 + casting * 0.14, 12, Color(energy, core_alpha * (0.42 + casting * 0.12)), 2.4, true)
 		Ink.stamp(v,core_center,core_rect.size.x*1.04,Ink.SIGIL,seconds*(.19+.07*stage),Color(energy,.67*core_alpha))
 		v.draw_set_transform(core_center, 0.0, Vector2.ONE * core_scale)
 		_core(v, a, energy, seconds, stage, core_alpha)
@@ -157,6 +182,15 @@ static func draw_boss(v, state: Dictionary, a: Dictionary, seconds: float,
 						Color(1.0, 1.0, 1.0, alpha * 0.9))
 		var emblem := Ink.SIGIL if role=="summon" else (Ink.SIGHT if role=="projectile" else Ink.BLAST)
 		Ink.stamp(v,Vector2(10,0),15.+stage*1.8,emblem,seconds*(.73+.09*id),Color(energy,alpha*.82))
+		if charge > 0.01:
+			var mouth := Vector2(15.0, 0.0)
+			var reach := 8.0 + 9.0 * charge
+			match role:
+				"summon": Ink.spiral(v, mouth, reach, fposmod(seconds * 1.15, 1.0), 5, energy, true)
+				"projectile":
+					for side in [-1.0, 1.0]:
+						v.draw_line(mouth + Vector2(-reach, side * 7.0), mouth + Vector2(0.0, side * 2.2), Color(RIM, alpha * charge), 1.5, true)
+				_: v.draw_arc(mouth, reach, -1.2, 1.2, 12, Color(HOT, alpha * charge), 2.0, true)
 		_head(v, head.part, String(head.role), a, energy, seconds, stage, alpha)
 		v.draw_set_transform(Vector2.ZERO)
 	if finish:
@@ -174,6 +208,7 @@ static func draw_boss(v, state: Dictionary, a: Dictionary, seconds: float,
 		v.draw_arc(Vector2.ZERO, 34.0 + (1.0 - pow(1.0 - ratio, 3)) * 21.0, -PI, PI, 48, Color(energy, (1.0 - ratio) * 0.7), 2.1, world != "paper")
 		v.draw_set_transform(Vector2.ZERO)
 	if intro or finish:
+		Ink.spiral(v, core_center, core_rect.size.x * 0.63, build if intro else dissolve, 9, energy, intro, 2.2)
 		# Bounded scan shards stay within the physical core's footprint.
 		for index in range(10):
 			var amount: float = fmod(seconds * 0.7 + index * 0.137, 1.0)
@@ -203,12 +238,13 @@ static func _neck(v, from: Vector2, to: Vector2, id: int, a: Dictionary, energy:
 			total_length += points[index].distance_to(points[index + 1])
 		var display: float = ComicAssets.display_size("chaos_hydra", "neck").x
 		var tile_count: int = maxi(1, ceili(total_length / (display * 0.5)))
+		var edge := 0
+		var traversed := 0.0
 		for tile in range(tile_count):
 			var distance: float = (float(tile) + 0.5) * total_length / tile_count
-			var traversed: float = 0.0
-			for index in range(points.size() - 1):
-				var start: Vector2 = points[index]
-				var end: Vector2 = points[index + 1]
+			while edge < points.size() - 1:
+				var start: Vector2 = points[edge]
+				var end: Vector2 = points[edge + 1]
 				var length: float = start.distance_to(end)
 				if traversed + length >= distance and length > 0.001:
 					var fraction: float = (distance - traversed) / length
@@ -219,6 +255,7 @@ static func _neck(v, from: Vector2, to: Vector2, id: int, a: Dictionary, energy:
 					v.draw_set_transform(Vector2.ZERO)
 					break
 				traversed += length
+				edge += 1
 	var travel := fposmod(time*(.48+.09*id)+id*.31,1.)*(points.size()-1)
 	var k := mini(floori(travel),points.size()-2)
 	Ink.stamp(v,points[k].lerp(points[k+1],travel-k),14.+stage*1.5,Ink.GLINT,time,Color(energy,alpha*.82))

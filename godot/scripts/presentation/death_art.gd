@@ -5,6 +5,9 @@ const Impact = preload("res://scripts/presentation/impact_art.gd")
 
 static func color_for(cause: String) -> Color:
 	match cause:
+		"machine_worm", "chaos_hydra": return Color("fa8edc")
+		"explosion", "bomb", "wall": return Color("ffbe72")
+		"self": return Color("ff8ca5")
 		"holes", "gravity_core": return Color("ad90ff")
 		"electric_beetle", "laser", "boss_laser": return Color("a6eaff")
 		"lava", "arsonist", "fire": return Color("ff984e")
@@ -12,7 +15,7 @@ static func color_for(cause: String) -> Color:
 		"poison": return Color("bbf385")
 	return Color("ffad86")
 
-static func draw(v: CanvasItem, points: PackedVector2Array, origin: Vector2, cause: String, t: float) -> void:
+static func draw(v, points: PackedVector2Array, origin: Vector2, cause: String, t: float) -> void:
 	if points.is_empty() or not origin.is_finite(): return
 	var motif := Ink.BLAST
 	var tint := color_for(cause)
@@ -27,7 +30,20 @@ static func draw(v: CanvasItem, points: PackedVector2Array, origin: Vector2, cau
 			motif = Ink.ICE
 		"poison":
 			motif = Ink.SPORES
-	Impact.burst(v, origin, t*1.9, 68., tint, 12, .16)
+	var heavy := cause in ["explosion", "bomb", "machine_worm", "chaos_hydra"]
+	var burst_t := minf(1.0, t * 1.9)
+	Impact.burst(v, origin, burst_t, 94.0 if heavy else 68.0, tint, 12, .16)
+	if cause == "wall":
+		var axis := Vector2.from_angle(v.head_angle())
+		var contact := origin + axis * 17.0
+		for i in 5:
+			var ray := -axis.rotated((i - 2) * 0.48)
+			var tip := contact + ray * (5.0 + burst_t * 33.0)
+			v.draw_line(tip, tip + ray * 9.0 * (1.0 - burst_t), Color(tint, 1.0 - burst_t), 2.4, true)
+	elif heavy:
+		Ink.spiral(v, origin, 77.0, minf(1.0,t * 1.48), 10, tint)
+	else:
+		Ink.stamp(v, origin, 50.0 + burst_t * 31.0, motif, burst_t, Color(tint, 1.0 - burst_t))
 	# A travelling breakup wave. Sample long bodies evenly, keeping both ends.
 	var count := mini(points.size(), 36)
 	for i in count:

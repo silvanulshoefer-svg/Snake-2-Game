@@ -66,6 +66,12 @@ func theme_weights_snapshot() -> Dictionary:
 
 func _draw() -> void:
 	_draw_commands(self, _commands)
+	if _weights.size() > 1:
+		var fraction := float(_weights.get(design_id, 0.0))
+		var x := lerpf(BOARD_RECT.position.x + 14.0, BOARD_RECT.end.x - 14.0, fraction)
+		var tint := Color("bcf8e7", sin(PI * fraction) * 0.8)
+		for edge_y in [BOARD_RECT.position.y + 3.0, BOARD_RECT.end.y - 3.0]:
+			draw_line(Vector2(x - 13, edge_y), Vector2(x + 13, edge_y), tint, 2.0, true)
 
 
 static func preview_playfield(rect: Rect2) -> Rect2:

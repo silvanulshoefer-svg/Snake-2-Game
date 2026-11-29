@@ -2317,3 +2317,10 @@ Der Nutzer hat den aktuellen Stand mit «commit push and merge» zur Veröffentl
 - **Betroffene Dateien.** Gegnerklassen, Director, Schwierigkeits- und Statuslogik unter `godot/scripts/enemies/`, Hauptcontroller, Shopmanager, Ereignis- und Fähigkeitslogik, Gegnerdarstellung, Siegesmenü, Power-up-Ressourcen, `test_new_abilities.gd`, `test_worm_navigation.gd`, TODO und Journal. Kein GitHub-Issue zugeordnet.
 
 - Der Nutzer gab den Stand am 2026-11-29 mit «commit push and merge» zur Veröffentlichung frei.
+
+### 2026-11-29 – Game Feel V2 und Veröffentlichungsfreigabe / VFX-POLISH-02
+
+- **Verantwortung und Beiträge.** Nicht zugeordnet. Der Nutzer definierte den visuellen Auftrag und gab den aktuellen Stand mit «commit push and merge» zur Veröffentlichung frei. Codex implementierte die visuellen Anpassungen in Hauptcontroller, Präsentations- und UI-Skripten und ergänzte den vorhandenen Test-Recorder.
+- **Entscheidungen und Umsetzung.** Vorhandene Grafikassets und Zeitgeber tragen neue Bewegungs-, Apfel-, Angriffs-, Boss-, Event- und UI-Effekte. Wiederverwendete Warnkonturen und zusammengefasste Hydra-Projektillaufbahnen begrenzen den Renderaufwand.
+- **Prüfungen.** Godot 4.7.2, Headless-Start und natives Sandbox-Prüfskript für 20 Runden und sechs Events. 134 bestehende Prüfungen und 27 Szenenprüfungen bestanden. Ein separates älteres Graben-Prüfskript verwendet entfernte HUD-Felder und scheiterte. Im Hauptspiel wurde Shift erfolgreich geprüft.
+- **Offen.** Der Benchmark mit `case=attacks frames=55` bestand 17 funktionale Prüfungen. Die letzte Stichprobe ergab rund 51, 51, 34 und 27 FPS für Bombe, Laser, Maschinenwurm und Hydra. Stabile 60 FPS bei hoher Last sind nicht belegt. Kein GitHub-Issue zugeordnet.
