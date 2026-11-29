@@ -25,6 +25,9 @@ class Recorder extends RefCounted:
 		geometry.append(["arc",at,radius,from,to,points,width,antialiased]);tint(color)
 	func draw_line(from,to,color,width=1.0,antialiased=false):
 		geometry.append(["line",from,to,width,antialiased]);tint(color)
+	func draw_multiline(points,color,width=1.0,antialiased=false):
+		geometry.append(["multiline", points.duplicate(), width, antialiased])
+		tint(color)
 	func draw_polyline(points,color,width=1.0,antialiased=false):
 		geometry.append(["polyline",points.duplicate(),width,antialiased]);tint(color)
 	func draw_polygon(points, colors):

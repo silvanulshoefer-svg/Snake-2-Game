@@ -342,7 +342,7 @@ func _play_screen_feedback(screen: String) -> void:
 			effect = "boss_warning"
 		"round_complete", "victory":
 			effect = "completion"
-		"game_over":
+		"game_over", "sandbox_death":
 			effect = "game_over"
 	if not effect.is_empty():
 		var center := _canvas_rect.get_center()
@@ -413,12 +413,17 @@ func _animate_screen_entry() -> void:
 	_transition_tween.tween_property(_content, "modulate:a", 1.0, 0.18)
 	if _screen not in ["game_over", "sandbox_death", "victory"] or not bool(_data.get("background_animations", true)): return
 	for item in _overlay_nodes:
-		if not (item is Label or item is VBoxContainer): continue
+		var stat_piece := item is TextureRect or (item is Panel and item.size.y < 110.0)
+		if not (item is Label or item is VBoxContainer or stat_piece): continue
 		var title: bool = item is Label and item.get_theme_font_size("font_size") >= 30
-		var delay := 0.025 if title else (0.13 if item is VBoxContainer else clampf(item.position.y/3600.,0.03,0.12))
+		var base: Vector2 = item.get_meta("menu_base_position", item.position)
+		var delay := 0.025 if title else (0.21 if item is VBoxContainer else clampf(base.y / 3000.0 + base.x / 12000.0, 0.04, 0.21))
 		item.pivot_offset = item.size * 0.5
 		item.modulate.a = 0.
 		_transition_tween.tween_property(item, "modulate:a", 1., 0.18).set_delay(delay)
+		if item is VBoxContainer:
+			item.scale = Vector2(0.97, 0.96)
+			_transition_tween.tween_property(item, "scale", Vector2.ONE, 0.22).set_delay(delay).set_trans(Tween.TRANS_BACK)
 		if title:
 			item.scale = Vector2(1.12,0.86)
 			_transition_tween.tween_property(item,"scale",Vector2.ONE,0.26).set_delay(delay).set_trans(Tween.TRANS_BACK)
@@ -1167,12 +1172,14 @@ func update_round_hud(data: Dictionary) -> void:
 	for identifier in values:
 		var label: Label = _round_hud_labels[identifier]
 		if is_instance_valid(label) and label.text != values[identifier]:
+			var gain := str(values[identifier]).to_int() - label.text.to_int() if identifier == "balance" else 0
 			label.text = values[identifier]
 			if identifier == "balance" and bool(_data.get("background_animations", true)):
-				pulse_score()
+				pulse_score(1.3 if gain >= 5 else 1.0)
 			if (identifier == "round" or (identifier == "time" and urgent)) and bool(_data.get("background_animations", true)):
 				label.pivot_offset = label.size * 0.5
-				label.scale = Vector2.ONE * 1.06
+				var seconds_left := float(_data.get("remaining_seconds", 0.0))
+				label.scale = Vector2(1.16, 1.22) if identifier == "time" and seconds_left <= 3.0 else Vector2.ONE * 1.06
 				label.create_tween().tween_property(label, "scale", Vector2.ONE, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	var time_label: Label = _round_hud_labels["time"]
 	var time_color := CORAL if urgent else TEXT
@@ -1199,13 +1206,13 @@ func update_round_hud(data: Dictionary) -> void:
 			_boss_phase_number = phase
 
 
-func pulse_score() -> void:
+func pulse_score(strength := 1.0) -> void:
 	# One tween targets a persistent menu property, so replacing the HUD is safe.
 	if _score_tween != null and _score_tween.is_valid():
 		_score_tween.kill()
 	score_feedback = 0.0
 	_score_tween = create_tween()
-	_score_tween.tween_property(self, "score_feedback", 1.0, 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_score_tween.tween_property(self, "score_feedback", strength, 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_score_tween.tween_property(self, "score_feedback", 0.0, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_score_tween.tween_callback(func(): _score_tween = null)
 	if _animations_paused:

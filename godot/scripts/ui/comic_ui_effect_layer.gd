@@ -6,6 +6,8 @@ const FRAMES_PER_SECOND := 12.0
 const FRAME_COUNT := 6
 
 var animations_enabled: bool = true
+var _aftermath := false
+var _drift := 0.0
 var _effects: Array[Dictionary] = []
 
 
@@ -22,6 +24,9 @@ func play(effect: String, center: Vector2, dimensions: Vector2) -> void:
 	if effect not in ["boss_warning", "completion", "game_over", "purchase", "reroll"]:
 		push_error("Unsupported comic UI effect: " + effect)
 		return
+	if effect == "game_over":
+		_aftermath = true
+		_drift = 0.0
 	set_process(true)
 	_effects.append({"name": effect, "center": center, "size": dimensions, "age": 0.0})
 	if _effects.size() > 4:
@@ -31,24 +36,33 @@ func play(effect: String, center: Vector2, dimensions: Vector2) -> void:
 
 func clear() -> void:
 	_effects.clear()
+	_aftermath = false
 	set_process(false)
 	queue_redraw()
 
 
 func _process(delta: float) -> void:
 	if not animations_enabled:
-		if not _effects.is_empty():
+		if _aftermath or not _effects.is_empty():
 			clear()
 		return
+	if _aftermath: _drift = fmod(_drift + delta, 40.0)
 	for index in range(_effects.size() - 1, -1, -1):
 		_effects[index].age = float(_effects[index].age) + minf(maxf(delta, 0.0), 0.1)
 		if float(_effects[index].age) >= float(FRAME_COUNT) / FRAMES_PER_SECOND:
 			_effects.remove_at(index)
-	set_process(not _effects.is_empty())
+	set_process(_aftermath or not _effects.is_empty())
 	queue_redraw()
 
 
 func _draw() -> void:
+	if _aftermath:
+		for i in 12:
+			var rise := fposmod(_drift * 0.05 + i * 0.27, 1.0)
+			var x := size.x * (0.025 + fposmod(i * 0.618, 1.0) * 0.125)
+			if i % 2 == 0: x = size.x - x
+			var at := Vector2(x + sin(_drift * 0.7 + i) * 6.0, size.y * (0.96 - rise * 0.83))
+			draw_line(at, at + Vector2(1.5,-3.0), Color("ffba98", 0.38 * sin(PI * rise)), 1.5, true)
 	for effect in _effects:
 		var age := float(effect.age)
 		var frame := mini(floori(age * FRAMES_PER_SECOND), FRAME_COUNT - 1)

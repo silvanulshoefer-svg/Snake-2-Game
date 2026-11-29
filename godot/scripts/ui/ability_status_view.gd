@@ -168,10 +168,18 @@ func _layout() -> void:
 		body.visible = not row.small
 		body.add_theme_color_override("font_color", tint)
 		card.modulate = Color(0.68, 0.70, 0.76) if row.status == "spent" else Color.WHITE
-		if animate_feedback and row.status == "active" and card.get_meta("status", "") != "active":
+		var previous: String = card.get_meta("status", "")
+		var ready_again: bool = row.status == "ready" and previous in ["cooldown", "spent", "active"]
+		if animate_feedback and ((row.status == "active" and previous != "active") or ready_again):
 			icon.pivot_offset = icon.size * 0.5
-			icon.scale = Vector2.ONE * 1.16
-			card.create_tween().tween_property(icon, "scale", Vector2.ONE, 0.18)
+			var old: Tween = card.get_meta("pulse_tween") if card.has_meta("pulse_tween") else null
+			if old != null and old.is_valid(): old.kill()
+			icon.scale = Vector2(0.82, 1.16) if ready_again else Vector2.ONE * 1.16
+			icon.modulate = COLORS.ready if ready_again else Color.WHITE
+			var pulse := card.create_tween().set_parallel(true)
+			card.set_meta("pulse_tween", pulse)
+			pulse.tween_property(icon, "scale", Vector2.ONE, 0.23).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			pulse.tween_property(icon, "modulate", Color.WHITE, 0.28)
 		card.set_meta("status", row.status)
 	for id in _cards.keys():
 		if used.has(id): continue

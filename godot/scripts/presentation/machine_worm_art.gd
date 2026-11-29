@@ -212,6 +212,8 @@ static func draw_boss(v, state: Dictionary, appearance: Dictionary, seconds: flo
 		if index == 0:
 			_charge(v, state, energy, seconds)
 		if intro or finishing:
+			var assembly := delayed_build if intro else clampf(amount * 1.6 - index * 0.08, 0.0, 1.0)
+			Ink.spiral(v, Vector2.ZERO, 33.0, assembly, 6, energy, intro, 0.65)
 			var radius: float = 28.0 + sin((delayed_build if intro else amount) * PI) * 10.0
 			v.draw_arc(Vector2.ZERO, radius, seconds * 2.0 + index,
 				seconds * 2.0 + index + PI * 1.5, 26,
@@ -243,13 +245,20 @@ static func _draw_part(v, world: String, part: String, center: Vector2, angle: f
 static func _charge(v, state: Dictionary, energy: Color, time: float) -> void:
 	var warning: bool = false
 	var active: bool = false
+	var charge := 0.0
 	for laser in state.get("lasers", []):
 		warning = warning or String(laser.get("phase", "")) == "warning"
 		active = active or String(laser.get("phase", "")) == "active"
+		if laser.get("phase") == "warning":
+			charge = maxf(charge, 1.0 - clampf(float(laser.get("remaining", 0.0)) / maxf(0.01, float(laser.get("warning_duration", 1.0))), 0.0, 1.0))
 	if not warning and not active:
 		return
 	Ink.stamp(v, Vector2(25, 0), 29.0 if warning else 37.0,
 		Ink.SIGHT if warning else Ink.BLAST, time * 1.4)
+	# Capacitor vanes close around the aperture; the rotating highlight continues at full charge.
+	for i in 3:
+		var angle := time * 2.4 + i * TAU / 3
+		v.draw_arc(Vector2(24,0), 12.0 - charge * 4.0, angle, angle + 0.68, 7, Color(energy, 0.5 + charge * 0.45), 1.8, true)
 	var radius: float = 8.0 + sin(time * 15) * 1.3
 	v.draw_arc(Vector2(24, 0), radius, -1.6, 1.6, 18, RIM if active else WARNING, 2.0, true)
 	for side in [-1.0, 1.0]:
@@ -302,6 +311,8 @@ static func draw_hazard(v, region: Dictionary, a: Dictionary, seconds: float) ->
 		Ink.tile(v, rect, Ink.FRACTURE if active else Ink.SIGHT, seconds * 0.65, Color(color, 0.65))
 		v.draw_rect(rect.grow(-3.5), color, false, 1.4, true)
 		if active:
+			var pop := 1.0 - clampf((float(region.get("duration", 0.0)) - float(region.get("remaining", 0.0))) / 0.32, 0.0, 1.0)
+			if pop > 0.0: Ink.spiral(v, center, 20.0, 1.0 - pop, 4, color)
 			var block := PackedVector2Array([center + Vector2(-8, -6), center + Vector2(-3, -10), center + Vector2(8, -6), center + Vector2(10, 5), center + Vector2(3, 10), center + Vector2(-8, 7)])
 			_poly(v, block, (a.shade as Color).darkened(0.2), color, 1.1)
 			v.draw_line(center + Vector2(-5, -2), center + Vector2(4, 3), RIM, 1.4, true)

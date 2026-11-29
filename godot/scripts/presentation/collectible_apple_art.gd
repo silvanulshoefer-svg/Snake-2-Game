@@ -76,6 +76,15 @@ static func collection(canvas: Node2D, center: Vector2, cell_size: float, age: f
 		Ink.stamp(canvas,at,(17. if golden else 10.)*(1.-progress*.65),Ink.GLINT,progress,Color(tint,fade))
 	if progress < 0.65:
 		canvas.draw_arc(center, maxf(1.,spread*pop),-.8,4.6,32,Color(tint,(1.-progress/.65)*.75),1.8,true)
+	if golden:
+		var shaft := sin(PI * minf(1.0, progress * 2.8))
+		if shaft > 0.01:
+			var apex := center - Vector2(0, cell_size * (0.4 + shaft * 1.15))
+			canvas.draw_line(center, apex, Color(GOLD_LIGHT, shaft * 0.76), 2.0 + shaft * 1.5, true)
+			Ink.stamp(canvas, apex, 20.0 * shaft, Ink.GLINT, progress)
+		Ink.spiral(canvas, center, cell_size * 0.92, progress, 7, GOLD, false, -1.25)
+	elif chain > 0:
+		Ink.spiral(canvas, center, spread * 1.15, progress, 3 + chain, tint, false, 0.75 * chain)
 	var credit := "+5" if golden else "+1"
 	if fade > 0.01:
 		var font: Font = ThemeDB.fallback_font

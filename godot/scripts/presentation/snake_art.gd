@@ -320,10 +320,10 @@ static func _dot(data: MeshData, center: Vector2, radius: float, color: Color) -
 
 
 static func draw_head(canvas: CanvasItem, center: Vector2, angle: float, color: Color,
-		half_width: float = 11.0, mouth: float = 0.0) -> void:
+		half_width: float = 11.0, mouth: float = 0.0, elongation := 1.0) -> void:
 	var scale: float = half_width / 11.0
 	canvas.draw_set_transform(center, angle,
-		Vector2(scale * (1.0 + mouth * 0.10), scale * (1.0 - mouth * 0.06)))
+		Vector2(scale * elongation * (1.0 + mouth * 0.10), scale / elongation * (1.0 - mouth * 0.06)))
 	canvas.draw_ellipse(Vector2.ZERO, 13.0, 11.8, outline_color(color), true, -1.0, true)
 	canvas.draw_ellipse(Vector2.ZERO, 12.3, 11.1, color, true, -1.0, true)
 	for sign_value in [-1.0, 1.0]:
@@ -614,13 +614,13 @@ static func _depth_tint(color: Color, depth: float, outline: bool) -> Color:
 
 static func draw_skin_head(canvas: CanvasItem, center: Vector2, angle: float,
 		skin: Dictionary, half_width: float = 11.0, mouth: float = 0.0,
-		effects: bool = true, phase: float = 0.0) -> void:
+		effects: bool = true, phase: float = 0.0, elongation := 1.0) -> void:
 	if not bool(skin.get("themed", false)):
-		draw_head(canvas, center, angle, Color(skin["head"]), half_width, mouth)
+		draw_head(canvas, center, angle, Color(skin["head"]), half_width, mouth, elongation)
 		return
 	var scale: float = half_width / 11.0
 	canvas.draw_set_transform(center, angle,
-		Vector2(scale * (1.0 + mouth * 0.10), scale * (1.0 - mouth * 0.06)))
+		Vector2(scale * elongation * (1.0 + mouth * 0.10), scale / elongation * (1.0 - mouth * 0.06)))
 	var fill: Color = skin["head"]
 	var accent: Color = skin["accent"]
 	var secondary: Color = skin["secondary"]
@@ -634,12 +634,12 @@ static func draw_skin_head(canvas: CanvasItem, center: Vector2, angle: float,
 			Vector2(14, -4), Vector2(14, 4), Vector2(12, 4), Vector2(12, 8),
 			Vector2(6, 8), Vector2(6, 11), Vector2(-8, 11), Vector2(-8, 7), Vector2(-12, 7)])
 		canvas.draw_colored_polygon(shape, Color(skin["outline"]))
-		canvas.draw_set_transform(center, angle, Vector2.ONE * scale * 0.91)
+		canvas.draw_set_transform(center, angle, Vector2(elongation, 1.0 / elongation) * scale * 0.91)
 		canvas.draw_colored_polygon(shape, Color(skin["rim"]))
-		canvas.draw_set_transform(center, angle, Vector2.ONE * scale * 0.80)
+		canvas.draw_set_transform(center, angle, Vector2(elongation, 1.0 / elongation) * scale * 0.80)
 		canvas.draw_colored_polygon(shape, fill)
 		canvas.draw_set_transform(center, angle,
-			Vector2(scale * (1.0 + mouth * 0.10), scale * (1.0 - mouth * 0.06)))
+			Vector2(scale * elongation * (1.0 + mouth * 0.10), scale / elongation * (1.0 - mouth * 0.06)))
 		canvas.draw_rect(Rect2(-7, -7, 7, 4), ink)
 		canvas.draw_rect(Rect2(-9, 3, 6, 4), shadow)
 	else:

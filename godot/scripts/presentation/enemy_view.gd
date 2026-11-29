@@ -57,6 +57,8 @@ const WARNING_ATLAS_SVG := """<svg xmlns="http://www.w3.org/2000/svg" width="336
 <circle cx="21" cy="21" r="3.1" fill="#fff2c8"/></g></g></svg>"""
 const WARNING_TILE_PX := 168.0
 static var _warning_atlas: ImageTexture
+static var _chase_atlas: ImageTexture
+const CHASE_FRAMES := 16
 ## Conservative local artwork bounds before VISUAL_SCALE. Each box unions the
 ## analytic shape envelope with native alpha bounds at all four cardinal angles
 ## and both sin(time * 6) animation extrema. Sharp polyline joins project beyond
@@ -145,6 +147,11 @@ var _background_id: String = "classic"
 var _animations = Timeline.new()
 var _motion = Motion.new()
 var _cast_endpoints: Dictionary = {}
+var _beam_spans: Dictionary = {}
+signal projectile_grazed(at: Vector2, strength: float)
+var player_cell := Vector2i(-100, -100)
+var _graze_cooldown := 0.0
+var _contours: Array[Dictionary] = []
 var _afterglows: Array[Dictionary] = []
 var _projectile_visuals: Array[Dictionary] = []
 var _projectile_key_lookup: Dictionary = {}
@@ -178,6 +185,18 @@ func _ready() -> void:
 		image.load_svg_from_string(WARNING_ATLAS_SVG, 4.0)
 		image.generate_mipmaps()
 		_warning_atlas = ImageTexture.create_from_image(image)
+		# Bake corners and travelling dashes together once. Dense boss warnings still cost one quad per tile.
+		var chase := Image.create_empty(84 * CHASE_FRAMES, 84, false, Image.FORMAT_RGBA8)
+		var corners := image.get_region(Rect2i(168, 0, 168, 168))
+		corners.resize(84, 84, Image.INTERPOLATE_LANCZOS)
+		for i in CHASE_FRAMES:
+			var tile := corners.duplicate() as Image
+			var x := 9 + roundi(55.0 * i / (CHASE_FRAMES - 1))
+			tile.fill_rect(Rect2i(x, 3, 9, 3), Color.WHITE)
+			tile.fill_rect(Rect2i(84 - x - 9, 78, 9, 3), Color.WHITE)
+			chase.blit_rect(tile, Rect2i(0, 0, 84, 84), Vector2i(i * 84, 0))
+		chase.generate_mipmaps()
+		_chase_atlas = ImageTexture.create_from_image(chase)
 
 
 func _draw_warning_tile(rect: Rect2, tile: int, tint: Color = Color.WHITE, transpose: bool = false) -> void:
@@ -326,7 +345,11 @@ func clear() -> void:
 	_projectile_visuals.clear()
 	_projectile_key_lookup.clear()
 	_cast_endpoints.clear()
+	_beam_spans.clear()
 	_afterglows.clear()
+	_graze_cooldown = 0.0
+	_contours.clear()
+	player_cell = Vector2i(-100, -100)
 	_boss_turns.clear()
 	_boss_phase = 0
 	_boss_phase_age = 60.0
@@ -474,7 +497,9 @@ func impact_material(cell: Vector2i, source: String) -> String:
 		match str(region.get("effect_kind","")):
 			"boss_laser", "laser", "electric": return "laser"
 			"fire": return "fire"
-			"poison": return "poison"
+			"poison", "mushroom": return "poison"
+			"explosion", "hydra_block": return "explosion"
+			"snowball", "snow_hit": return "frost"
 	return source
 
 
@@ -512,6 +537,7 @@ func _process(delta: float) -> void:
 		return
 	delta *= animation_speed
 	_animations.advance(delta)
+	_graze_cooldown = maxf(0.0, _graze_cooldown - delta)
 	for i in range(_afterglows.size()-1,-1,-1):
 		_afterglows[i].age += delta
 		if _afterglows[i].age >= .25: _afterglows.remove_at(i)
@@ -628,7 +654,7 @@ func _presentation_hazard_cells() -> Dictionary:
 	## Only the view omits those movement cues and current-body raster frames.
 	## Build each actor's contribution separately so another actor's overlapping
 	## attack remains visible, even where a moving body currently stands.
-	var result: Dictionary = {"warning": [], "danger": [], "sources": {}}
+	var result: Dictionary = {"warning": [], "danger": [], "sources": {}, "outlines": []}
 	for state in _actor_snapshots():
 		var phase: String = String(state.get("phase", "waiting"))
 		var enemy_id: String = String(state.get("enemy_id", ""))
@@ -671,6 +697,10 @@ func _presentation_hazard_cells() -> Dictionary:
 			var source := {"state": state, "motif": motif, "tint": TELEGRAPH.get(enemy_id, FRIENDLY),
 				"beam": enemy_id == "laser" and phase == "attack_warning",
 				"urgency": 1.0 - smoothstep(0.0, 0.7, float(state.get("phase_left", 1.0)))}
+			# Touching blast cells form one shape. Cache the perimeter with the detached snapshot.
+			if enemy_id in ["bomb", "mine", "electric_beetle"] and warnings.size() >= 9:
+				source["outline"] = _warning_perimeter(warnings)
+				result.outlines.append(source)
 			for cell in warnings:
 				if not result.sources.has(cell):
 					result.warning.append(cell)
@@ -682,18 +712,57 @@ func _presentation_hazard_cells() -> Dictionary:
 	return result
 
 
+func _warning_perimeter(warnings: Array[Vector2i]) -> Dictionary:
+	for cached in _contours:
+		if cached.cells == warnings: return cached
+	var occupied := {}
+	for cell in warnings: occupied[cell] = true
+	var perimeter := PackedVector2Array()
+	var bounds := _cell_rect(warnings[0])
+	for cell in warnings:
+		var tile := _cell_rect(cell)
+		bounds = bounds.merge(tile)
+		var top_right := Vector2(tile.end.x, tile.position.y)
+		var bottom_left := Vector2(tile.position.x, tile.end.y)
+		if not occupied.has(cell + Vector2i.UP):
+			perimeter.append(tile.position)
+			perimeter.append(top_right)
+		if not occupied.has(cell + Vector2i.DOWN):
+			perimeter.append(bottom_left)
+			perimeter.append(tile.end)
+		if not occupied.has(cell + Vector2i.LEFT):
+			perimeter.append(tile.position)
+			perimeter.append(bottom_left)
+		if not occupied.has(cell + Vector2i.RIGHT):
+			perimeter.append(top_right)
+			perimeter.append(tile.end)
+	if _contours.size() >= 6: _contours.pop_front()
+	var shape := {"cells": warnings, "lines": perimeter, "bounds": bounds,
+		"rectangular": is_equal_approx(bounds.get_area(), warnings.size() * Layout.CELL_SIZE * Layout.CELL_SIZE)}
+	_contours.append(shape)
+	return shape
+
+
 func _synchronize_motion() -> void:
 	var sources: Array[Dictionary] = []
 	_projectile_visuals.clear()
 	_projectile_key_lookup.clear()
 	var endpoints := {}
+	var beams := {}
 	var actors: Array[Dictionary] = _actor_snapshots()
 	for index in range(actors.size()):
 		var state: Dictionary = actors[index]
 		if state.get("enemy_id") == "laser" and state.get("phase") == "attack_active":
-			endpoints["turret/%d"%index] = state.cell
+			var key := "turret/%d" % index
+			endpoints[key] = state.cell
+			var cells: Array = state.get("attack_cells", [])
+			if not cells.is_empty(): beams[key] = PackedVector2Array([Layout.cell_center(cells[0]), Layout.cell_center(cells[-1])])
 		for laser in state.get("lasers",[]):
-			if laser.get("phase") == "active": endpoints["emitter/%s"%laser.get("id",laser.origin)] = laser.origin
+			if laser.get("phase") == "active":
+				var key := "emitter/%s" % laser.get("id", laser.origin)
+				endpoints[key] = laser.origin
+				var cells: Array = laser.get("cells", [])
+				if not cells.is_empty(): beams[key] = PackedVector2Array([Layout.cell_center(cells[0]), Layout.cell_center(cells[-1])])
 		if String(state.get("enemy_id", "")) not in ["projectile_hunter", "frost"]:
 			continue
 		var shot_seconds: float = maxf(0.000000001, float(state.get("projectile_step_seconds", Balance.PROJECTILE_STEP_SECONDS)))
@@ -720,6 +789,8 @@ func _synchronize_motion() -> void:
 			# Keep the existing first-match rule for overlapping identical shots.
 			if not _projectile_key_lookup.has(lookup_key): _projectile_key_lookup[lookup_key]=keys[shot_index]
 	_render_regions = _grid_geometry_snapshot()
+	if not _hydra_state().is_empty():
+		_render_regions = HydraArt.merge_projectile_guides(_render_regions)
 	for region in _render_regions:
 		var kind: String = String(region.kind)
 		if kind == "actor":
@@ -771,8 +842,22 @@ func _synchronize_motion() -> void:
 	for key in _cast_endpoints:
 		if not endpoints.has(key):
 			if _afterglows.size() >= 12: _afterglows.pop_front()
-			_afterglows.append({"at": Layout.cell_center(_cast_endpoints[key]), "age": 0.})
+			var glow := {"at": Layout.cell_center(_cast_endpoints[key]), "age": 0.0}
+			if _beam_spans.has(key): glow.span = _beam_spans[key]
+			_afterglows.append(glow)
+		elif _graze_cooldown <= 0.0 and not _animations.paused:
+			var last: Vector2i = _cast_endpoints[key]
+			var next: Vector2i = endpoints[key]
+			var offset := last - player_cell
+			var step := next - last
+			if step.length_squared() in [1, 2] and offset.length_squared() == 1 and step.x * offset.x + step.y * offset.y == 0:
+				if _afterglows.size() >= 12: _afterglows.pop_front()
+				var at := Layout.cell_center(last).lerp(Layout.cell_center(player_cell), 0.35)
+				_afterglows.append({"at": at, "age": 0.0, "heading": Vector2(next - last)})
+				projectile_grazed.emit(at, 0.85)
+				_graze_cooldown = 0.32
 	_cast_endpoints = endpoints
+	_beam_spans = beams
 	_motion.synchronize(sources)
 
 
@@ -980,7 +1065,13 @@ func _draw() -> void:
 	_draw_extended_status()
 	for glow in _afterglows:
 		var f := clampf(float(glow.age)/.25,0.,1.)
-		Ink.stamp(self,glow.at,28.+10.*f,Ink.GLINT,f,Color("a8edff",1.-f))
+		if glow.has("heading"):
+			Ink.wake(self, glow.at, glow.heading, 28.0 + 13.0 * f, f, Color("d8f4ff", 1.0 - f))
+		else:
+			if glow.has("span"):
+				var span: PackedVector2Array = glow.span
+				draw_line(span[0].lerp(span[1], f * 0.43), span[1].lerp(span[0], f * 0.43), Color("a8edff", (1.0-f) * 0.42), 1.6, true)
+			Ink.stamp(self,glow.at,28.+10.*f,Ink.GLINT,f,Color("a8edff",1.-f))
 	var seconds: float = _animations.seconds
 	var hydra: Dictionary = _hydra_state()
 	if not hydra.is_empty():
@@ -999,13 +1090,30 @@ func _draw() -> void:
 		return
 	var pulse: float = 0.5 + 0.5 * sin(seconds * 7.0)
 	var states: Array[Dictionary] = _actor_snapshots()
+	for source: Dictionary in _hazard_cache.get("outlines", []):
+		draw_multiline(source.outline.lines, Color(INK, 0.9), 3.4)
+		draw_multiline(source.outline.lines, Color(source.tint, 0.66 + 0.3 * pulse), 1.7)
+		if source.outline.rectangular:
+			var box: Rect2 = source.outline.bounds
+			var travel := fposmod(seconds * 0.66, 1.0)
+			for i in 4:
+				var uv := Vector2(travel, 0.0)
+				match i:
+					1: uv = Vector2(1.0, travel)
+					2: uv = Vector2(1.0 - travel, 1.0)
+					3: uv = Vector2(0.0, 1.0 - travel)
+				var pip := box.position + uv * box.size
+				draw_circle(pip, 2.5 + 1.4 * source.urgency, Color(source.tint, 0.95), true, -1, true)
 	for region in _render_regions:
 		var rect: Rect2 = region["rect"]
 		match String(region["kind"]):
 			"warning":
 				for source: Dictionary in region.sources:
 					_draw_attack_mark(rect, region.cell, false, pulse, source.state)
-					if not source.beam:
+					if source.has("outline"):
+						if (region.cell.x + region.cell.y) % 3 == 0:
+							Ink.stamp(self, rect.get_center(), rect.size.x * (0.35 + source.urgency * 0.2), source.motif, seconds * 0.65, source.tint)
+					elif not source.beam:
 						_draw_warning(rect, pulse, source.urgency, source.tint, source.motif)
 			"danger":
 				var explosion := false
@@ -1288,6 +1396,8 @@ func _draw_effect(region: Dictionary, pulse: float) -> void:
 		Ink.wake(self, at, Vector2(region.get("heading", Vector2i.RIGHT)), 37., _animations.seconds, Color("bdeeff"))
 		draw_circle(at, 9.0, INK, true, -1.0, true)
 		draw_circle(at, 7.0, Color("a0e7ff"), true, -1.0, true)
+		var spin := Vector2.from_angle(_animations.seconds * 4.0) * 5.5
+		draw_line(at - spin, at + spin, Color("f5ffff"), 1.4, true)
 		Ink.stamp(self, at, 18., Ink.ICE, _animations.seconds*.8)
 		return
 	if kind == "snow_hit":
@@ -1357,7 +1467,11 @@ func _draw_effect(region: Dictionary, pulse: float) -> void:
 				var from := _cell_rect(region.cast_cell).get_center() + Vector2.ONE * Layout.CELL_SIZE*.5
 				var f := clampf(1.-float(region.remaining)/maxf(.001,region.cast_seconds),0.,1.)
 				var at := from.lerp(center,f) + Vector2.UP * (14.*sin(PI*f))
+				var lag := maxf(0.0, f - 0.10)
+				draw_line(from.lerp(center, lag) + Vector2.UP * (14.0 * sin(PI * lag)), at, Color("d5edff", 0.72), 1.7, true)
 				Ink.stamp(self, at, 12.+f*12., Ink.SILK, f, Color("e0f6ff"))
+			var unfolding := 1.0 - smoothstep(0.0, 0.28, duration - remaining) if active else 0.0
+			center += Vector2(sin(_animations.seconds * 8.0 + rect.position.y) * (0.85 + unfolding * 2.0), 0)
 			Ink.tile(self, rect, Ink.SILK, _animations.seconds*.45, Color(line, 0.72))
 			# Thick radial strands and polygonal rings cannot be mistaken for
 			# the board's thin square grid. Neighboring webs share edge strands.
@@ -1411,7 +1525,9 @@ func _draw_warning(rect: Rect2, pulse: float, urgency := 0.0, tint := FRIENDLY, 
 
 
 func _draw_warning_frame(rect: Rect2, pulse: float, tint: Color) -> void:
-	_draw_warning_tile(rect, 1, Color(tint, 0.72 + pulse * 0.28))
+	var travel := fposmod(_animations.seconds * 0.85 + rect.position.x * 0.002, 1.0)
+	var frame := floori(travel * CHASE_FRAMES)
+	draw_texture_rect_region(_chase_atlas, rect, Rect2(frame * 84, 0, 84, 84), Color(tint, 0.72 + pulse * 0.28))
 
 
 func _draw_danger(rect: Rect2, explosion: bool, pulse: float) -> void:

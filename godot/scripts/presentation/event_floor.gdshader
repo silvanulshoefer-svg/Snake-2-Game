@@ -5,6 +5,8 @@ render_mode unshaded;
 uniform float age = 0.0;
 uniform float strength : hint_range(0,1) = 1.0;
 uniform int event_style = 0;
+// UV origin, age since a bite or graze, and strength. The board clock freezes on pause.
+uniform vec4 impact = vec4(0.5, 0.5, 2., 0.);
 uniform float tempo = 1.0;
 uniform float change_age = 0.0;
 const float TAU_F = 6.2831853;
@@ -18,6 +20,12 @@ vec3 spectrum(float hue) {
 vec4 psyche(vec2 uv, float t) {
 	vec2 p = (uv - 0.5) * vec2(2.,1.);
 	p += 0.027 * vec2(sin(6.*p.y+t*.67),cos(5.*p.x-t*.41));
+	vec2 offset = (uv - impact.xy) * vec2(2.,1.);
+	float dist = length(offset);
+	float ripple = (1.-smoothstep(.014,.075,abs(dist-impact.z*.68))) * impact.w * max(0.,1.-impact.z);
+	p += offset / max(.04,dist) * ripple * .042;
+	float glitch = smoothstep(.93,.995,sin(t*.81)) * smoothstep(.4,.8,abs(p.x));
+	p.x += sin(floor(uv.y*18.)*8.2+t*.4) * glitch * .018;
 	p -= vec2(.12*sin(t*.23),.09*cos(t*.31));
 	float r = length(p);
 	float a = atan(p.y,p.x + 0.00001);
@@ -45,6 +53,8 @@ vec4 psyche(vec2 uv, float t) {
 	vec2 d=fract(motes)-.5;
 	float pin = 1.-smoothstep(.018,.07,abs(d.x)+abs(d.y)*.66);
 	col += pin*(.5+.5*cos(dot(floor(motes),vec2(4.7,7.1))+t))*vec3(.82,.91,1.);
+	float iris = line(sin(18.*r - t*.75 + 2.*cos(8.*a-t*.38)), .045);
+	col += spectrum(hue+.38) * (iris*(.11+.25*crest) + ripple*.65);
 	return vec4(col, .31 + .22*etched + .08*crest);
 }
 float hash21(vec2 p) {
@@ -65,13 +75,15 @@ vec4 weather(vec2 uv,float t){
 			snow+= (1.-smoothstep(.02,.10,flake))*(.5+.5*hash21(cell+1.));
 		}
 		float gust=pow(.5+.5*sin(uv.y*22.+sin(uv.x*5.+t)+t*1.3),12.);
-		return vec4(.62,.88,1.,.04+snow*.6+gust*.14*edges);
+		float rim = min(min(uv.y,1.-uv.y),2.*min(uv.x,1.-uv.x));
+		float frost = (1.-smoothstep(.0,.048,rim)) * pow(.5+.5*cos(70.*p.x+58.*p.y+sin(t*.4)),3.);
+		return vec4(.62,.88,1.,.04+snow*.6+gust*.14*edges+frost*.30);
 	}
 	if(event_style==2){
 		float drift=t*(tempo>1.?-2.:1.);
 		float streak=pow(.5+.5*cos(uv.y*117.+uv.x*6.),22.);
 		float dash=smoothstep(.36,.9,sin(uv.x*19.+drift*5.+floor(uv.y*19.)));
-		return vec4(tempo>1.?vec3(1.,.63,.21):vec3(.41,.83,1.), edges*streak*dash*(.14+.42*exp(-change_age*3.)));
+		return vec4(tempo>1.?vec3(1.,.63,.21):vec3(.41,.83,1.), edges*(streak*dash*.18 + line(abs(p.x)-change_age*1.8-.06,.012)*.3*exp(-change_age*3.)));
 	}
 	if(event_style==3){
 		float strip=pow(.5+.5*cos(uv.y*157.+sin(t)*4.),16.);
@@ -80,7 +92,9 @@ vec4 weather(vec2 uv,float t){
 		return vec4(.69,.49,.97,edges*(strip*.10+mirror*.25)*(.55+.45*exp(-t*1.6)));
 	}
 	float heat=pow(.5+.5*sin(p.y*31.+sin(p.x*19.+t)*1.2-t*2.),9.);
-	return vec4(.97,.29,.12,edges*heat*.11);
+	vec2 ash = p*vec2(34.,23.) + vec2(sin(t*.8)*.4,t*.75);
+	float ember = 1.-smoothstep(.02,.095,length(fract(ash)-.5));
+	return vec4(1.,.37+.25*ember,.12,edges*(heat*.11+ember*.42));
 }
 void fragment() {
 	vec4 ink = event_style==0 ? psyche(UV,age) : weather(UV,age);

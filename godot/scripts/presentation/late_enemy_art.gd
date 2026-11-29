@@ -298,6 +298,10 @@ static func draw_shadow(v, state: Dictionary, a: Dictionary) -> void:
 	if path.size() > 1:
 		v.draw_polyline(path,Color(accent,.17),25.+2.*sin(seconds*3.),true)
 		Ink.stamp(v,centers[-1],33.,Ink.DUST,seconds*.48,Color(accent,.72))
+		var drift := fposmod(seconds * 0.67, 1.0) * (path.size() - 1)
+		var edge := mini(floori(drift), path.size() - 2)
+		var wisp := path[edge].lerp(path[edge + 1], drift - edge) + Vector2.UP * (8.0 + sin(seconds * 3.0) * 2.0)
+		Ink.stamp(v, wisp, 15.0, Ink.GATE, -seconds * 0.6, Color(accent, 0.75))
 		if feeding>0.: Ink.stamp(v,centers[0],42.*feeding,Ink.GLINT,seconds,Color("ffbded"))
 	# Follow the same actual grid corners as the player snake, including a
 	# corner between moving centres. Geometry and collision cells stay intact.
@@ -387,6 +391,8 @@ static func draw_attack(v, rect: Rect2, cell: Vector2i, active: bool, pulse: flo
 		v.draw_polyline(points, INK, 4.4 if active else 3.4, true)
 		v.draw_polyline(points, bolt, 2.0 if active else 1.2, true)
 		if active:
+			var branch := Vector2(6.0, -3.0 - pulse * 3.0)
+			v.draw_line(center + Vector2(3,-5), center + branch, Color(bolt, 0.9), 1.15, true)
 			v.draw_circle(center + Vector2(0, 2), 1.5 + pulse, RIM, true, -1, true)
 	elif enemy_id in ["projectile_hunter", "rammer"] and cell in state.get("attack_cells", []):
 		var along := Vector2(state.get("attack_axis", Vector2i.RIGHT)).normalized()

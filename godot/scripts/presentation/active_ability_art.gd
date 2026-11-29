@@ -34,6 +34,29 @@ const UNIT_RING: Array[Vector2] = [
 ]
 
 
+const CAST_STYLES := {
+	"frost_wave": [Ink.ICE, FROST], "shock_wave": [Ink.BLAST, VIOLET],
+	"time_slow": [Ink.SIGHT, VIOLET], "rewind": [Ink.GATE, Color("82ebef")],
+	"predator": [Ink.COMET, Color("ff775f")], "doppelganger": [Ink.SILK, VIOLET],
+	"phoenix": [Ink.FLAME, GOLD], "burrow": [Ink.DUST, Color("deb58c")],
+	"sprint": [Ink.COMET, FROST], "shield": [Ink.SIGIL, FROST],
+	"shedding": [Ink.FRACTURE, Color("91ecb1")], "wall_portal": [Ink.GATE, FROST],
+	"wormhole": [Ink.VORTEX, VIOLET], "shield_drone": [Ink.SIGHT, Color("82ebef")],
+	"chain_lightning": [Ink.VOLTAGE, FROST], "bomb_tail": [Ink.BLAST, GOLD],
+	"gravity_jump": [Ink.VORTEX, VIOLET], "gravity_arrive": [Ink.GATE, FROST],
+	"golden_harvest": [Ink.GLINT, GOLD], "apple_duplicator": [Ink.SPORES, Color("ffcdb0")],
+}
+
+
+static func activation(v: CanvasItem, id: String, at: Vector2, t: float) -> void:
+	var style: Array = CAST_STYLES[id]
+	var tint: Color = style[1]
+	var inward := id in ["gravity_jump", "rewind", "time_slow", "burrow", "wormhole", "doppelganger"]
+	var kick := sin(PI * clampf(t * 2.6, 0.0, 1.0))
+	Ink.stamp(v, at, 26.0 + kick * 15.0, style[0], -t if inward else t, Color(tint, 0.8 * (1.0 - t)))
+	Ink.spiral(v, at, 38.0 if id == "phoenix" else 24.0, t, 3 + int(style[0]) % 4, tint, inward)
+
+
 static func state_for(state: Dictionary, id: String) -> Dictionary:
 	return state.get("abilities", {}).get(id, {})
 

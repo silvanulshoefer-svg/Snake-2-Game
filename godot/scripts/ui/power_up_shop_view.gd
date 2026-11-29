@@ -287,6 +287,9 @@ func _request_purchase(slot: int) -> void:
 
 func play_reward_notice() -> void:
 	if not str(data.get("event_reward_notice", "")).is_empty() and _feedback.animations_enabled:
+		var reward_center := _round_label.get_global_rect().get_center()
+		var local_center: Vector2 = _feedback.get_global_transform().affine_inverse() * reward_center
+		_feedback.play("completion", local_center + Vector2(_round_label.size.x * 0.38, 0), Vector2(48, 48))
 		_round_label.pivot_offset = _round_label.size * 0.5
 		_round_label.scale = Vector2.ONE * 0.90
 		_round_label.create_tween().tween_property(_round_label, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

@@ -2,11 +2,21 @@ extends RefCounted
 const Layout = preload("res://scripts/presentation/board_layout.gd")
 const Ink = preload("res://scripts/presentation/arcade_ink.gd")
 
+const INTRO_MARK := {"speed": Ink.COMET, "ice": Ink.ICE, "holes": Ink.FRACTURE,
+	"inverted": Ink.GATE, "lava": Ink.FLAME, "psyche": Ink.VORTEX}
+
+
 static func draw(canvas, event) -> void:
 	var t: float = event.age
+	if t < 1.0 and canvas.floor_animation_enabled and INTRO_MARK.has(event.event_id):
+		var tint: Color = event.EVENTS[event.event_id][3]
+		var sweep := 1.0 - pow(1.0 - t, 3.0)
+		for side in [-1.0, 1.0]:
+			var at := Layout.BOARD_RECT.get_center() + Vector2(side * Layout.BOARD_RECT.size.x * (0.47 - 0.12 * sweep), -Layout.BOARD_RECT.size.y * 0.44)
+			Ink.stamp(canvas, at, 44.0 + 16.0 * sweep, INTRO_MARK[event.event_id], sweep, Color(tint, sin(PI * t)))
 	match event.event_id:
 		"inverted":
-			var onset := 1.0 - smoothstep(0.15,1.3,t)
+			var onset := maxf(1.0 - smoothstep(0.15,1.3,t), 0.45 * pow(maxf(0.0, cos(t * 2.2)), 6))
 			for side: int in [-1,1]:
 				var rect := Layout.BOARD_RECT
 				var at := rect.get_center()+Vector2(side*(rect.size.x*.5-28.-onset*11.),0.)
@@ -28,7 +38,11 @@ static func draw(canvas, event) -> void:
 		"holes":
 			for cell: Vector2i in event.cracking:
 				var at := Layout.cell_center(cell)
+				var opening := 1.0 - smoothstep(0.0, 0.24, float(event.cracking[cell]) - t)
 				Ink.stamp(canvas, at, Layout.CELL_SIZE, Ink.FRACTURE, t * 0.6)
+				for side in [-1.0, 1.0]:
+					var seam: Vector2 = Vector2(5, -2) * side
+					canvas.draw_line(at + seam, at + seam * (1.0 + opening * 2.1), Color("ffcb9f", 0.38 + opening * 0.48), 1.5, true)
 			for cell: Vector2i in event.holes:
 				var at := Layout.cell_center(cell)
 				var depth := Rect2(at - Vector2.ONE * 20.5, Vector2.ONE * 41)
@@ -67,4 +81,9 @@ static func draw(canvas, event) -> void:
 				var tip_index := maxi(0, event.lava.size()-1)
 				var front := Layout.cell_center(event.fault[tip_index])
 				Ink.stamp(canvas,front-Vector2(0,10),57. if erupt else 34.,Ink.DUST,t*.8)
-				if erupt: Ink.stamp(canvas,front,46.,Ink.BLAST,t*1.3,Color(Color.WHITE,.8))
+				if erupt:
+					Ink.stamp(canvas,front,46.,Ink.BLAST,t*1.3,Color(Color.WHITE,.8))
+					for i in 4:
+						var f := fposmod(t * 1.12 + i * 0.25, 1.0)
+						var drop := front + Vector2((i - 1.5) * 12.0 * f, -32.0 * sin(PI * f))
+						canvas.draw_circle(drop, 1.4 + (1.0 - f) * 1.3, Color("ffdc8a", sin(PI * f)))

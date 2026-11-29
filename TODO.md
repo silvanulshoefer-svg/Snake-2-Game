@@ -2944,3 +2944,10 @@ Die folgenden früheren Einträge bleiben zur Nachvollziehbarkeit erhalten. Ein 
 - **Priorität** Hoch. **Zuständigkeit** Nicht zugeordnet. **Ausführung** Codex. **GitHub-Issue** Keines bekannt.
 - **Status** In Bearbeitung. Spielregeln, Darstellung und Checkpoint-Migration sind implementiert und gezielt geprüft. Die Beurteilung der Spielhärte und stabiler Framezeiten auf den Zielgeräten ist offen.
 - **Abschlusskriterien und Nachweis** Geschwindigkeiten, Grössen, Spawnzahlen, getrennte Angriffstakte, sichere Ganzkörper-Teleportation, Prämie und Bossbewegung gemäss Auftrag. 756 Prüfungen im gezielten Godot-Lauf. Die beiden zusätzlichen reproduzierbaren Eck-/Startfälle stehen in `godot/tests/test_worm_navigation.gd`. Messgrenzen und Ergebnisse im Journal vom 29.11.2026.
+
+### VFX-POLISH-02 – Game Feel V2
+
+- **Beschreibung und Priorität** – Gameplay-Animationen für Schlange, Äpfel, Gegner, Bosse und Events erweitern. Gameplay-Darstellung hat Vorrang.
+- **Zuständigkeit und Status** – Nicht zugeordnet. Umsetzung durch Codex. In Bearbeitung.
+- **Abschlusskriterien und Prüfungen** – Warnfelder und Spiellogik unverändert lassen. Kurze Szenenprüfungen für alle Runden und sechs Events bestanden. Leistung bei hoher Last bleibt offen. Details im Journal.
+- **GitHub Issue** – Keines zugeordnet.
