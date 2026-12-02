@@ -37,6 +37,7 @@ var ability_status = AbilityStatus.new()
 var predator_active: bool = false
 var pull_target: Vector2i = Vector2i.ZERO
 var black_hole: bool = false
+var _static_slow: bool = false # Only a gate for _movement_scale; the multipliers live in ability_status.movement.
 var _pull_left: float = 0.0
 var _boss_pull_left: float = 0.0
 var lure_cells: Array[Vector2i] = []
@@ -719,11 +720,18 @@ func next_update_boundary() -> float:
 	var detached: bool = false
 	for actor in actors:
 		if actor.phase == "defeated": detached = true
-		else: boundary = minf(boundary, float(actor.phase_left))
+		else: boundary = minf(boundary, float(actor.phase_left) / _movement_scale(actor))
 	if _round == 7 and not _reinforced:
 		boundary = minf(boundary,maxf(0.000000001,Balance.SECOND_ACTOR_AFTER_SECONDS-_round_elapsed))
 	var result: float = minf(boundary,next_effect_boundary()) if not detached and not ability_status.time_slow and ability_status.records.is_empty() else next_effect_boundary()
 	return result if is_finite(result) else 0.0
+
+
+# Mirrors EnemyBase._countdown; without it a static-field slow made boundaries
+# shrink geometrically and one frame ran ~17 full enemy ticks.
+func _movement_scale(actor) -> float:
+	if not _static_slow or actor.has_method("begin_fight") or not ((actor.phase == "active" and actor.enemy_id != "rammer") or actor.phase == "charging"): return 1.0
+	return maxf(AbilityStatus.EPSILON, float(ability_status.movement.get(ability_status.key_for(actor), 1.0)))
 
 
 func _deadline(current: float, seconds: float, factor: float) -> float:
@@ -750,7 +758,7 @@ func next_effect_boundary() -> float:
 					for remaining: float in actor._head_left: boundary = _deadline(boundary, remaining, factor)
 				else: boundary = _deadline(boundary, actor._move_left, factor)
 		else:
-			boundary = _deadline(boundary, actor.phase_left, independent if actor.phase in ["attack_active", "explosion"] else factor)
+			boundary = _deadline(boundary, actor.phase_left, independent if actor.phase in ["attack_active", "explosion"] else factor * _movement_scale(actor))
 		for property in ["_attack_left", "_field_left", "_relocate_left", "_summon_left", "_create_left", "_laser_left", "_block_left"]:
 			if property in actor and actor.phase == "active": boundary = _deadline(boundary, float(actor.get(property)), factor)
 		for effect: Dictionary in actor.get("effects") if "effects" in actor else []:
@@ -859,6 +867,7 @@ func _advance_galactic_respawn(actor, seconds: float, rules) -> void:
 
 func configure_extended(rules, radius: float, slow: float, flames: Array[Dictionary], stun: float, decoys: Array[Dictionary], pull: bool) -> void:
 	black_hole = pull
+	_static_slow = radius > 0 and slow > 0
 	pull_target = rules.snake.head
 	lure_cells.clear()
 	for decoy in decoys: lure_cells.append(decoy.cells[0])

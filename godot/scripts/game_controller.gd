@@ -44,6 +44,7 @@ const MovementHistory = preload("res://scripts/roguelike/movement_history.gd")
 const GhostSnake = preload("res://scripts/roguelike/ghost_snake.gd")
 const SandboxState = preload("res://scripts/dev/sandbox_state.gd")
 const STEP_SECONDS := preload("res://scripts/enemies/enemy_difficulty.gd").PLAYER_STEP_SECONDS
+const EXTREME_PLAYER_SPEED: float = 1.30 # Own factor; multiplies with sprint, gravity, events.
 
 @export var run_checkpoint_path: String = ""
 @export var audio_preferences_path: String = ""
@@ -333,6 +334,7 @@ func movement_step_seconds() -> float:
 	var interval: float = step_seconds() / EnemyBalance.GRAVITY_SPEED_FACTOR if _uses_round_gameplay() and gravity_active else step_seconds()
 	extended.configure(power_up_manager)
 	if _uses_round_gameplay() and extended.sprinting(): interval /= 1.5
+	if difficulty == "extreme": interval /= EXTREME_PLAYER_SPEED
 	interval /= risk_events.speed
 	if sandbox.active: interval /= sandbox.player_speed
 	return maxf(0.05, interval) if difficulty in ["hard", "extreme"] and _uses_round_gameplay() else interval
@@ -1961,11 +1963,16 @@ func _try_claim_magnet_food() -> void:
 	if (burrow.active or movement_history.rewinding) and not _cosmic(): return
 	if apple_flight.active or rules.food_in_flight or rules.food == Vector2i(-1, -1): return
 	var radius: float = power_up_manager.magnet_radius()
-	if not _cosmic() and (radius <= 0.0 or Vector2(rules.food).distance_to(Vector2(rules.snake.head)) > radius): return
+	var segment: int = 0
+	if not _cosmic() and (radius <= 0.0 or Vector2(rules.food).distance_to(Vector2(rules.snake.head)) > radius):
+		# The head stays the main collector; only otherwise may a segment pull.
+		segment = AppleFlight.segment_magnet_target(rules, power_up_manager.segment_magnet_radius(), rules.food)
+		if segment <= 0: return
 	var claimed: Dictionary = rules.claim_food()
 	if claimed.is_empty(): return
 	var origin: Vector2 = Layout.BOARD_RECT.position + (Vector2(claimed.cell) + Vector2(0.5, 0.5)) * Layout.CELL_SIZE
 	apple_flight.start(origin, bool(claimed.golden), _cosmic())
+	apple_flight.segment = segment
 	board_view.set_apple_flight(apple_flight.snapshot())
 
 
@@ -1984,7 +1991,7 @@ func _advance_magnet(seconds: float) -> void:
 	_try_claim_magnet_food()
 	if not apple_flight.active: return
 	apple_flight.cosmic = _cosmic()
-	var head: Vector2 = board_view.visual_head_position()
+	var head: Vector2 = AppleFlight.magnet_target_position(rules, apple_flight.segment, board_view.visual_head_position())
 	if apple_flight.advance(seconds, head, Layout.CELL_SIZE, movement_step_seconds()):
 		var before_claim := step_seconds()
 		var value: int = rules.collect_claimed_food(power_up_manager.COSMIC_MAX_LENGTH if _cosmic() else 0)
@@ -2487,7 +2494,7 @@ func _sandbox_end_runtime(id: String = "") -> void:
 		_rewind_trails.clear()
 		board_view.hold_grid_pose(rules)
 	if id.is_empty() or id == PowerUpManager.DOUBLE: ghost_snake.reset()
-	if id.is_empty() or id == PowerUpManager.MAGNET: _cancel_apple_flight()
+	if id.is_empty() or id in [PowerUpManager.MAGNET, PowerUpManager.SEGMENT_MAGNET]: _cancel_apple_flight()
 
 
 func _sandbox_activate(id: String) -> void:
@@ -2881,6 +2888,7 @@ func _sync_ability_pack() -> void:
 	rules.apple_drive_enabled = power_up_manager.ability_level("apple_drive") > 0
 	board_view.apple_drive_enabled = rules.apple_drive_enabled
 	rules.compact_level = power_up_manager.ability_level("kompakter_koerper")
+	rules.growth_boost_level = power_up_manager.ability_level("wachstumsschub")
 	rules.golden_chance = power_up_manager.golden_apple_chance()
 	var warning: float = [0.0, 0.15, 0.25, 0.40][power_up_manager.ability_level("fruehwarnsystem")]
 	enemy_director.set_warning_bonus(warning)

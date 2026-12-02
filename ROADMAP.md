@@ -1,5 +1,9 @@
 # Roadmap – Snake
 
+## Beschlossen: Boss-Stuck, Spinne/Extrem-Tempo, Wachstum, Glück, Segmentmagnet, Apfeldieb – 02.12.2026
+
+Ausdrücklicher Nutzerauftrag: Maschinenwurm darf in keiner Stufe dauerhaft stecken bleiben (kein Teleport/Reset). Spinne in Normal 10 % langsamer, Netzschuss 20 % langsamer; Schlange in Extrem 30 % schneller. Fähigkeiten innerhalb einer Seltenheit nach Grösse gewichtet (vergrössernd 1, neutral 2, verkleinernd 3); Seltenheitsverteilung unverändert. Neue Fähigkeiten «Wachstumsschub» (Gewöhnlich, 10/20/30 % Zusatzsegment) und «Segmentmagnet» (Selten, Stufen 1–4). Glück: Goldäpfel 5/10/20 %. Apfeldieb-Runde 5 dauert 30 s. Umsetzung und offene Punkte: TODO BAL-04, POW-NEW-01, WORM-STUCK-01.
+
 ## Folgeauftrag: Comic-Redesign mit festem 16:9 – 04.11.2026
 
 Ausdrücklicher Nutzerauftrag: die vorhandenen sechs Comic-Weltbilder in Hauptmenü, vorhandenen Menüs und Spiel verwenden; bestehende Comic-Schlangenskins, Spiel-/Menüfunktionen, Audio, Spielregeln und Speicherstände beibehalten. Godot 4 verwendet als Canvas-Referenz1920×1080, `canvas_items/keep`, dunkle Letterbox-Ränder und proportional vollständige Einpassung der 1322×1190-Weltbilder ohne Raster im Asset. Das programmatische 24×20-Raster bleibt exakt quadratisch, auf das leere Innenfeld der Bilder begrenzt und bleibt einzige Rasterquelle. UI erhält gemeinsame Comic-Konturen/Farben; native Ansichten und gezielte Regressionen unter COMIC16-01 in TODO/TESTING. Der native Readback bei angeforderter 3440×1440 lieferte auf dem aktuellen Gerät2560×1440; 3440-Geometrie ist automatisiert geprüft, reale Ultrawide-Anzeige und menschliche DPI-/Vollbildbeurteilung bleiben COMIC16-02 offen. Keine Spielmechanik und keine neuen Grafiken.

@@ -25,7 +25,12 @@ const REROLL_COSTS := [5, 3, 1]
 const MAGNET := "apple_magnet"
 const BURROW := "burrow"
 const MORE_IDS := ["sprint", "static_field", "apple_breeder", "fire_tail", "snake_king", "time_thief", "black_hole"]
-const NEW_PASSIVES := ["apple_drive", "goldsucher", "schrumpfkur", "sparfuchs", "fruehwarnsystem", "kompakter_koerper", "snake_bounty", "zinseszins", "verlaengerung", "apfelcombo"]
+const NEW_PASSIVES := ["apple_drive", "goldsucher", "schrumpfkur", "sparfuchs", "fruehwarnsystem", "kompakter_koerper", "snake_bounty", "zinseszins", "verlaengerung", "apfelcombo", "wachstumsschub", "segment_magnet"]
+# Integer pick factor within one rarity: growing 1, neutral 2 (default), shrinking 3.
+const SIZE_FACTORS := {"wachstumsschub": 1, "apple_duplicator": 1, "verlaengerung": 1,
+	"kompakter_koerper": 3, "schrumpfkur": 3, "apple_drive": 3}
+const NEUTRAL_SIZE_FACTOR: int = 2
+const SEGMENT_MAGNET := "segment_magnet"
 const PASSIVE_MORE := ["static_field", "apple_breeder", "fire_tail", "snake_king", "time_thief", "black_hole"]
 const COSMIC := "cosmic_suction"
 const COSMIC_MAX_LENGTH: int = 20 # Includes the head; only suction growth is capped.
@@ -103,6 +108,8 @@ func register_run_power_ups() -> void:
 		"res://resources/powerups/sparfuchs.tres",
 		"res://resources/powerups/fruehwarnsystem.tres",
 		"res://resources/powerups/kompakter_koerper.tres",
+		"res://resources/powerups/wachstumsschub.tres",
+		"res://resources/powerups/segment_magnet.tres",
 		"res://resources/powerups/zinseszins.tres",
 		"res://resources/powerups/verlaengerung.tres",
 		"res://resources/powerups/apfelcombo.tres",
@@ -183,8 +190,13 @@ func _weighted_candidate(candidates: Array[String], random: RandomNumberGenerato
 	var weights: Dictionary = character.get("weights", {})
 	for id in candidates:
 		if _definitions[id].rarity == rolled:
-			for weight in range(int(weights.get(id, 1))): tier.append(id)
+			for weight in range(pick_tickets(id, weights)): tier.append(id)
 	return tier[random.randi_range(0, tier.size() - 1)]
+
+
+## Central pick weight used by shop offers, rerolls and event rewards alike.
+static func pick_tickets(id: String, character_weights: Dictionary = {}) -> int:
+	return int(character_weights.get(id, 1)) * int(SIZE_FACTORS.get(id, NEUTRAL_SIZE_FACTOR))
 
 
 func event_candidates(owned_only: bool = false) -> Array[String]:
@@ -965,7 +977,7 @@ func _ability_state_snapshot(id: String) -> Dictionary:
 
 func golden_apple_chance() -> float:
 	var luck_level: int = int(_owned.get(LUCK, {}).get("level", 0))
-	var chance: float = 0.20 if luck_level >= 3 else (0.10 if luck_level >= 1 else 0.0)
+	var chance: float = [0.0, 0.05, 0.10, 0.20][clampi(luck_level, 0, 3)]
 	if int(_owned.get(MAGNET, {}).get("level", 0)) >= 3:
 		chance += 0.02
 	return minf(1.0, chance + float(character.get("gold", 0.0)) + 0.02 * ability_level("goldsucher"))
@@ -974,6 +986,11 @@ func golden_apple_chance() -> float:
 func magnet_radius() -> float:
 	var level: int = clampi(int(_owned.get(MAGNET, {}).get("level", 0)), 0, 3)
 	return level + float(character.get("magnet_extra", 0.0)) if level > 0 else 0.0
+
+
+# Same radius rule as the apple magnet, measured to any body segment instead.
+func segment_magnet_radius() -> float:
+	return float(clampi(ability_level(SEGMENT_MAGNET), 0, 4))
 
 
 func start_character(character_id: String) -> void:

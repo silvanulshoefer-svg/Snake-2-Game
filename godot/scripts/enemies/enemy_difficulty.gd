@@ -8,6 +8,9 @@ const NORMAL_MOVEMENT: float = 1.30
 const PROJECTILES: float = 1.20
 const BOSS_MOVEMENT: float = 1.20
 const ATTACKS: float = 1.15
+# Normal only: the spider walks ~10 % slower and its web shot flies 20 % slower.
+const NORMAL_SPIDER_MOVEMENT: float = 0.90
+const NORMAL_SPIDER_WEB_SPEED: float = 0.80
 
 static func enlarged(id: String) -> bool:
 	return id in ["hard", "extreme"]

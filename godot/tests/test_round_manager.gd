@@ -60,14 +60,14 @@ func _reach_round(number: int):
 
 
 func test_all_twenty_durations() -> void:
-	var expected: Array[float] = [20, 20, 20, 20, 20, 40, 40, 40, 40, 60,
+	var expected: Array[float] = [20, 20, 20, 20, 30, 40, 40, 40, 40, 60,
 		40, 40, 40, 40, 40, 40, 40, 40, 40, 60]
 	_expect(Schedule.ROUND_COUNT == 20, "A run must contain exactly twenty rounds.")
 	for index in range(20):
 		_expect(Schedule.duration_for(index + 1) == expected[index],
 			"Incorrect duration for round %d." % (index + 1))
-	_expect(is_equal_approx(expected.reduce(func(total, value): return total + value, 0.0), 740.0),
-		"The central twenty-round schedule must sum to twelve minutes and twenty seconds.")
+	_expect(is_equal_approx(expected.reduce(func(total, value): return total + value, 0.0), 750.0),
+		"The central twenty-round schedule must sum to twelve minutes and thirty seconds.")
 
 
 func test_only_ten_and_twenty_are_boss_rounds() -> void:

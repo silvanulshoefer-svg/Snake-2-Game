@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SnakePowerUpDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/comic/Snake_Comic_UI_v2/icons/powerups/apple_magnet.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"segment_magnet"
+display_name = "Segmentmagnet"
+description = "Zieht echte Äpfel sanft zum nächsten Körpersegment."
+rarity = "rare"
+price = 7
+max_level = 4
+permanent = true
+icon = ExtResource("2")
+level_prices = Array[int]([7, 10, 14, 19])
+level_descriptions = PackedStringArray("Echte Äpfel innerhalb von 1 Rasterfeld um ein Körpersegment schweben zu diesem Segment. Belohnung erst bei Berührung.", "Ersetzt die Reichweite durch 2 Rasterfelder um jedes Körpersegment.", "3 Rasterfelder Reichweite um jedes Körpersegment. Fake-Äpfel bleiben liegen.", "4 Rasterfelder Reichweite um jedes Körpersegment. Der Kopf bleibt der Hauptsammler.")

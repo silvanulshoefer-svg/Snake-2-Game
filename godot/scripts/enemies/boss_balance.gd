@@ -46,6 +46,14 @@ const NAVIGATION_VISIT_PENALTY: float = 4.0
 const STUCK_FAILED_STEPS: int = 3
 const STUCK_SECONDS: float = 1.25
 const RECOVERY_RETREAT_SECONDS: float = 0.6
+# Anti-stuck head turn: the former tail becomes the head in place. Collision
+# cells never move; only the end artwork turns during this many seconds.
+const HEAD_TURN_SECONDS: float = 0.45
+const HEAD_TURN_COOLDOWN_STEPS: int = 8
+const OSCILLATION_WINDOW: int = 8
+const OSCILLATION_MAX_CELLS: int = 3
+# Own block attacks keep this many free cells around the whole body hull.
+const BLOCK_BODY_CLEARANCE: int = 1
 const ESCAPE_MIN_REGION_CELLS: int = 24
 const ESCAPE_LENGTH_MARGIN_CELLS: int = 12
 const ESCAPE_TERMINAL_FREE_CELLS: int = 12

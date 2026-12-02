@@ -118,7 +118,15 @@ func _mobility(target: Vector2i) -> void:
 		ticks += 1
 		var after: Dictionary = actor.snapshot()
 		_expect(not event.lethal, "Navigation cannot spawn or plan beneath the unchanged player fixture.")
-		if before.phase == "active" and after.phase == "active" and before.cell != after.cell:
+		var head_turned: bool = int(after.get("head_turn_count", 0)) > int(before.get("head_turn_count", 0))
+		if head_turned:
+			# A head turn swaps the leading end in place (a regular step may
+			# precede it within the same tick). Collision invariance of the turn
+			# itself is asserted in test_worm_stuck.gd.
+			moves += 1
+			last_move_at = time
+			active_still = 0.0
+		elif before.phase == "active" and after.phase == "active" and before.cell != after.cell:
 			moves += 1
 			last_move_at = time
 			active_still = 0.0

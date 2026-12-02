@@ -44,6 +44,19 @@ Nach drei fehlgeschlagenen Schritten beziehungsweise1,25s ohne Fortschritt wird 
 
 Neue zentrale Werte in `boss_balance.gd`: Planungstiefe14, Auswahlbreite6, maximal260 Kandidaten, Routecache4 Schritte und48 zuletzt besuchte Kopfpositionen; Stillstandsschwellen, Rückzugsdauer und Fluchtraumgrenzen sind dort ebenfalls konfigurierbar. Technische Nachweise und alte Fehlreproduktionen in [TESTING.md](TESTING.md), menschliche Reparaturbeurteilung WORM-03 offen. Die begrenzte Vorausschau verhindert nachgewiesene Boss-Einschlüsse; sie schliesst eigene spätere Selbst-/Wandkollisionen durch Spielerentscheidungen nicht aus.
 
+## Festfahr-Korrektur und Kopfdreher vom 30.11.2026
+
+Stand des Codes: Der oben beschriebene Rückzug (`_begin_recovery`) wird seit einer früheren Änderung nicht mehr aufgerufen. Belegte Festfahr-Ursache auf dem 40×20-Brett: Der Kopf rollt sich an Wand oder Ecke ein, und ein **eigener 2×2-Block** liegt direkt neben der Hülle. Vorwärts-, Rückwärts- und Drehbewegungen schieben jedes 4×4-Segment um einen Pfadindex, deshalb überdeckt immer ein Segment den Block. Ohne Eskalation blieb der Wurm bis Blockende oder Rundenende stehen.
+
+Korrektur in `machine_worm_boss.gd`/`worm_navigation.gd` (gleiche Regeln für Normal, Schwer und Extrem):
+- Blöcke halten einen freien Ring von `BLOCK_BODY_CLEARANCE` Zellen um die aktuelle und die angekündigte Hülle. Laser laufen nicht durch die eigene Hülle und lassen mindestens eine Vorwärtslage frei.
+- Der Körper betritt keine eigenen Warn-, Laser- oder Blockzellen und keine neuen Spielerzellen. Bereits überdeckte Zellen sperren nicht, z. B. bei einem geschützten Spieler im Körper.
+- Stirbt die gemeinsame Strahlsuche vor Tiefe 14, wird jede erste Richtung einzeln mit geteiltem Knotenbudget bewertet. Gewählt wird der Zug, mit dem der ganze Körper am längsten überlebt.
+- **Kopfdreher:** Bei `STUCK_FAILED_STEPS` abgelehnten Schritten, bei Pendeln (höchstens `OSCILLATION_MAX_CELLS` Kopffelder in `OSCILLATION_WINDOW` Zügen, Abklingzeit `HEAD_TURN_COOLDOWN_STEPS`) oder wenn weder Vorwärts- noch Rückwärtszug existiert, wird der Pfad umgekehrt. Kollisionszellen bleiben identisch, nur die Enden drehen in `HEAD_TURN_SECONDS` (0,45 s) per Überblendung. Ist kein Kopfdreher möglich, wird es beim nächsten Bewegungstakt erneut versucht.
+- Weiterhin unvermeidbar: Wenn Spielerkörper eine Verschiebung blockieren, wartet der Wurm, bis der Spieler weiterfährt. Er fährt nie in den Spieler.
+
+Nachweise: `tests/test_worm_stuck.gd`, Einträge im Journal vom 30.11.2026 (WORM-STUCK-01).
+
 ## Sechs eigene Darstellungen
 
 | Welt | Gestalt |

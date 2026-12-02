@@ -4,7 +4,7 @@ extends RefCounted
 
 const ROUND_COUNT: int = 20
 const ROUND_DURATIONS: Array[float] = [
-	20.0, 20.0, 20.0, 20.0, 20.0,
+	20.0, 20.0, 20.0, 20.0, 30.0, # Round 5 (apple thief): 30 s in every tier.
 	40.0, 40.0, 40.0, 40.0, 60.0,
 	40.0, 40.0, 40.0, 40.0, 40.0,
 	40.0, 40.0, 40.0, 40.0, 60.0,

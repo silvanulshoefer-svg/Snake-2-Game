@@ -28,6 +28,7 @@ func run(_tree: SceneTree) -> Dictionary:
 		"test_bomb_countdown_and_explosion_keep_the_complete_square",
 		"test_lingering_attack_fields_survive_normal_body_filtering",
 		"test_one_actor_cannot_hide_another_actors_warning",
+		"test_overlapping_danger_fields_keep_all_source_states",
 		"test_active_summoner_creatures_have_no_body_or_next_overlay",
 		"test_creature_spawn_warning_survives_coincident_next_reservation",
 		"test_hydra_servant_body_and_next_effects_are_not_attack_fields",
@@ -247,6 +248,22 @@ func test_one_actor_cannot_hide_another_actors_warning() -> void:
 	for actors in [[body, attack], [attack, body]]:
 		view.present({"actors": actors}, "classic")
 		_expect(_same(_cells(view, "warning"), body.body_cells), "union is independent of actor order and overlapping body reservations")
+	view.free()
+
+
+func test_overlapping_danger_fields_keep_all_source_states() -> void:
+	var view = View.new()
+	var first: Dictionary = _state("electric_beetle", Vector2i(8, 8))
+	var second: Dictionary = _state("electric_beetle", Vector2i(9, 8))
+	for state in [first, second]:
+		state.phase = "attack_active"
+		state.attack_cells = _square(state.cell - Vector2i(2, 2), 6)
+		state.danger_cells = state.attack_cells.duplicate()
+	view.present({"actors": [first, second]}, "classic")
+	var overlap := Vector2i(7, 7)
+	var sources: Array = view._presentation_hazard_cells().danger_sources[overlap]
+	_expect(sources.size() == 2 and sources[0] == first and sources[1] == second,
+		"overlapping danger cells retain each source in actor order")
 	view.free()
 
 

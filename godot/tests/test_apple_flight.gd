@@ -94,7 +94,7 @@ func test_spawn_has_single_seeded_decision() -> void:
 	var free: Array[Vector2i] = [Vector2i.ZERO, Vector2i(1, 1), Vector2i(2, 2)]
 	for index in range(1000):
 		var cell: Vector2i = free[expected.randi_range(0, free.size() - 1)]
-		var gold: bool = expected.randf() < 0.22
+		var gold: bool = expected.randi_range(1, 100) <= 22 # Integer percent ticket.
 		rules.place_food(free, true)
 		_expect(rules.food == cell and rules.food_golden == gold, "one position draw and one combined kind decision")
 

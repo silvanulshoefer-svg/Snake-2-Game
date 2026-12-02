@@ -534,7 +534,7 @@ func test_spider_shot_covers_a_connected_four_cell_patch() -> void:
 	actor.next_cell = actor.cell
 	actor.phase_left = 100.0
 	if not fields.is_empty(): rules.snake.cells[0] = fields[0].cell
-	actor.advance_time(Balance.WEB_FIELD_WARNING_SECONDS,rules)
+	actor.advance_time(actor.web_flight_seconds(),rules)
 	for field: Dictionary in actor.effects:
 		_expect(field.phase == "active", "Every announced patch cell must become active after the warning.")
 	actor.advance_time(Balance.WEB_FIELD_SECONDS,rules)

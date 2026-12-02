@@ -73,6 +73,27 @@ static func geometry(state: Dictionary) -> Array[Dictionary]:
 	return regions
 
 
+## The real collision hull. The sprites/pipe are narrower than the 4x4 parts,
+## so without this plate a lethal edge lane could look free (Randlücke).
+static func hull_plate(state: Dictionary) -> Dictionary:
+	var cells: Dictionary = {}
+	if not bool(state.get("body_lethal", false)):
+		return {"cells": [], "edges": []}
+	for spot in state.get("body_cells", []):
+		if spot is Vector2i and spot.x >= 0 and spot.y >= 0 and spot.x < Layout.COLUMNS and spot.y < Layout.ROWS:
+			cells[spot] = true
+	var edges: Array[PackedVector2Array] = []
+	var half := Layout.CELL_SIZE * 0.5
+	for spot: Vector2i in cells:
+		var center := Layout.cell_center(spot)
+		for side: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+			if cells.has(spot + side): continue
+			var normal := Vector2(side) * half
+			var along := Vector2(-side.y, side.x) * half
+			edges.append(PackedVector2Array([center + normal - along, center + normal + along]))
+	return {"cells": cells.keys(), "edges": edges}
+
+
 static func update_pipe(pipe: Line2D, state: Dictionary, appearance: Dictionary,
 		actors: Array[Dictionary]) -> void:
 	if actors.size() < 2:
@@ -154,6 +175,11 @@ static func draw_boss(v, state: Dictionary, appearance: Dictionary, seconds: flo
 			draw_hazard(v, region, appearance, seconds)
 	if actors.is_empty():
 		return
+	var plate: Dictionary = hull_plate(state)
+	for spot: Vector2i in plate.cells:
+		v.draw_rect(Rect2(Layout.cell_center(spot) - Vector2.ONE * Layout.CELL_SIZE * 0.5, Vector2.ONE * Layout.CELL_SIZE), Color(WARNING, 0.10))
+	for edge: PackedVector2Array in plate.edges:
+		v.draw_line(edge[0], edge[1], Color(WARNING, 0.55), 2.0, true)
 	var stage: int = clampi(int(state.get("boss_phase", 1)), 1, 3)
 	var energy: Color = (appearance.accent as Color).lerp(HOT, [0.0, 0.2, 0.78][stage - 1])
 	# Only luminous detail colours change; hull geometry and attack warnings do not.
@@ -197,11 +223,25 @@ static func draw_boss(v, state: Dictionary, appearance: Dictionary, seconds: flo
 			var f := clampf(amount*1.7-i*.10,0.,1.)
 			if f>0. and f<1.: Ink.stamp(v,centers[i],42.+55.*f,Ink.DUST,f,Color(Color.WHITE,sin(PI*f)))
 		preload("res://scripts/presentation/impact_art.gd").burst(v, centers[0], amount, 60.0, energy, 10)
+	# "Kopfdreher": the model already swapped head and tail in place. During
+	# the turn each end cross-fades its old part into its new one while it
+	# spins half a turn; collision cells are untouched by this drawing.
+	var turning: bool = bool(state.get("head_turn_active", false)) and not finishing
+	var turn: float = smoothstep(0.0, 1.0, clampf(float(state.get("head_turn_progress", 1.0)), 0.0, 1.0)) if turning else 1.0
 	for index in [actors.size() - 1, 0]:
 		var region: Dictionary = actors[index]
 		var angle := float(region.get("visual_angle", region.actor_angle))
 		var part := "head" if index == 0 else "tail"
-		_draw_part(v, world, part, centers[index], angle + PI * 0.5, fade)
+		if turning:
+			var old_part := "tail" if index == 0 else "head"
+			var spin: float = PI * (1.0 - turn)
+			_draw_part(v, world, old_part, centers[index], angle + PI * 0.5 + spin, fade * (1.0 - turn))
+			_draw_part(v, world, part, centers[index], angle + PI * 0.5 + spin, fade * turn)
+			Ink.stamp(v, centers[index], 30.0 + 24.0 * turn, Ink.VOLTAGE, turn, Color(energy, sin(PI * turn) * fade))
+			v.draw_arc(centers[index], 34.0 * ART_SIZE_FACTOR, spin, spin + PI * 1.4, 24,
+				Color(RIM, sin(PI * turn) * 0.85 * fade), 2.0, true)
+		else:
+			_draw_part(v, world, part, centers[index], angle + PI * 0.5, fade)
 	for index in range(actors.size() - 1, -1, -1):
 		var region: Dictionary = actors[index]
 		var angle := float(region.get("visual_angle", region.actor_angle))

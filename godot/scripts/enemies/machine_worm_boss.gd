@@ -69,6 +69,11 @@ var _recovery_count: int = 0
 var _navigation_expanded: int = 0
 var _navigation_block := ""
 var _escape_seen: Dictionary = {}
+# Anti-stuck head turn ("Kopfdreher"): the collision cells stay in place while
+# the end artwork turns; afterwards the former tail leads.
+var _head_turn_left: float = 0.0
+var _head_turn_count: int = 0
+var _moves_since_turn: int = 1000
 
 
 func _init(random_seed: int = -1) -> void:
@@ -115,6 +120,9 @@ func clear() -> void:
 	_recovery_count = 0
 	_navigation_expanded = 0
 	_escape_seen.clear()
+	_head_turn_left = 0.0
+	_head_turn_count = 0
+	_moves_since_turn = 1000
 
 
 func start(rules) -> void:
@@ -153,6 +161,7 @@ func finish() -> void:
 	_fight_started = false
 	_route.clear()
 	_retreat_left = 0.0
+	_head_turn_left = 0.0
 
 
 func set_player_step_seconds(seconds: float) -> void:
@@ -241,8 +250,17 @@ func advance_time(delta: float, rules, protected_contact: bool = false) -> Dicti
 				_spawn_left = Balance.SPAWN_RETRY_SECONDS
 	elif phase == "active":
 		_tick_attacks(delta, rules)
-		_move_left = maxf(0.0, _move_left - delta * (float(ability_status.movement.get(ability_status.key_for(self), 1.0)) if ability_status != null else 1.0))
-		if delta > 0.0 and _move_left <= EPSILON:
+		var movement_factor: float = float(ability_status.movement.get(ability_status.key_for(self), 1.0)) if ability_status != null else 1.0
+		if _head_turn_left > 0.0:
+			# The turn only animates the ends; collision cells never move here.
+			_head_turn_left = maxf(0.0, _head_turn_left - delta * movement_factor)
+			if delta > 0.0 and _head_turn_left <= EPSILON:
+				_head_turn_left = 0.0
+				_plan_step(rules)
+				_move_left = _move_seconds
+		else:
+			_move_left = maxf(0.0, _move_left - delta * movement_factor)
+		if _head_turn_left <= 0.0 and delta > 0.0 and _move_left <= EPSILON:
 			if not _commit_step(rules):
 				_failed_steps += 1
 				_route.clear()
@@ -253,6 +271,12 @@ func advance_time(delta: float, rules, protected_contact: bool = false) -> Dicti
 				return result
 			_plan_step(rules)
 			_move_left = _move_seconds
+			# Anti-stuck escalation with explicit triggers: repeated rejected
+			# arrivals or a back-and-forth loop. A failed attempt is retried on
+			# the next movement interval, so the mechanism is never latched off.
+			if _head_turn_left <= 0.0 and (_failed_steps >= Balance.STUCK_FAILED_STEPS
+					or (_moves_since_turn >= Balance.HEAD_TURN_COOLDOWN_STEPS and _is_oscillating())):
+				_try_head_turn(rules)
 		if phase == "active" and delta > 0.0:
 			_tick_attack_planning(delta, rules)
 	# The interval ending at a phase boundary still uses the previous phase's
@@ -415,14 +439,36 @@ func _candidate_path(direction: Vector2i, rules, allow_snake: bool = false) -> A
 	if not _path_geometry_is_valid(proposed, rules):
 		return []
 	var body: Array[Vector2i] = _cells_for_segments(_segments_for_path(proposed))
-	for attack in attacks:
-		if attack.kind == "boss_block" and attack.phase == "active":
-			for at in attack.cells:
-				if at in body: return []
+	var own_attacks: Dictionary = _own_attack_obstacles()
+	var current: Dictionary = _hull_lookup()
 	for spot: Vector2i in body:
-		if external_reserved.has(spot) or (not allow_snake and rules.snake.cells.has(spot)):
+		# A protected player already inside the hull does not freeze it; the
+		# body still never enters a player cell it does not already cover.
+		if own_attacks.has(spot) or external_reserved.has(spot) or (not allow_snake and rules.snake.cells.has(spot) and not current.has(spot)):
 			return []
 	return proposed
+
+
+func _hull_lookup() -> Dictionary:
+	var result: Dictionary = {}
+	for spot: Vector2i in _cells_for_segments(segments):
+		result[spot] = true
+	return result
+
+
+func _own_attack_obstacles() -> Dictionary:
+	# The body never drives into its own warned or active laser/block cells.
+	# Cells it already covers stay passable so an older attack line cannot
+	# freeze the body that is merely leaving it.
+	var result: Dictionary = {}
+	if attacks.is_empty():
+		return result
+	var current: Dictionary = _hull_lookup()
+	for attack: Dictionary in attacks:
+		for at: Vector2i in attack["cells"]:
+			if not current.has(at):
+				result[at] = true
+	return result
 
 
 func _plan_step(rules) -> void:
@@ -453,6 +499,11 @@ func _plan_step(rules) -> void:
 		var blocked := _movement_obstacles(rules)
 		var planned: Dictionary = Navigation.find_route(head_path, heading, rules.snake.head,
 			rules.board.columns, rules.board.rows, blocked, first_directions, _recent_heads, segment_count)
+		if int(planned["depth"]) < Balance.NAVIGATION_DEPTH and first_directions.size() > 1:
+			# The joint beam died early: every kept candidate ran the complete
+			# seven-part body into a pocket. Compare each first move on its own
+			# and prefer the one whose whole body survives longest.
+			planned = _deepest_first_move(first_directions, blocked, rules, planned)
 		_navigation_expanded = int(planned["expanded"])
 		_route.assign(planned["route"].slice(0, Balance.NAVIGATION_CACHE_STEPS))
 		_route_target = rules.snake.head
@@ -477,6 +528,10 @@ func _plan_step(rules) -> void:
 			_avoid_dead_end_until = time + 6.0 * _move_seconds
 			_announce_path(_backing_path(anchors[0] - reversed[0], rules))
 			return
+	# Last resort: neither a forward nor a backing pose exists. Swap head and
+	# tail in place when the former tail has a legal, safe forward move.
+	if _try_head_turn(rules):
+		return
 	_navigation_block = "player_escape" if feasible_pose else "geometry_or_occupancy"
 	next_cell = cell
 	_next_head_path = head_path.duplicate()
@@ -486,11 +541,13 @@ func _plan_step(rules) -> void:
 
 func _movement_obstacles(rules) -> Dictionary:
 	var blocked := {}
-	for spot: Vector2i in rules.snake.cells + external_reserved:
+	var current: Dictionary = _hull_lookup()
+	for spot: Vector2i in rules.snake.cells:
+		if not current.has(spot):
+			blocked[spot] = true
+	for spot: Vector2i in external_reserved:
 		blocked[spot] = true
-	for attack in attacks:
-		if attack.kind == "boss_block" and attack.phase == "active":
-			for at in attack.cells: blocked[at] = true
+	blocked.merge(_own_attack_obstacles())
 	return blocked
 
 
@@ -528,6 +585,7 @@ func _commit_step(rules) -> bool:
 	heading = head_path[0] - head_path[1]
 	cell = head_path[0]
 	_failed_steps = 0
+	_moves_since_turn += 1
 	_last_progress_round_seconds = round_elapsed_seconds
 	_recent_heads.append(cell)
 	while _recent_heads.size() > Balance.NAVIGATION_RECENT_CELLS:
@@ -536,6 +594,84 @@ func _commit_step(rules) -> bool:
 		_route.pop_front()
 	else:
 		_route.clear()
+	return true
+
+
+func _deepest_first_move(first_directions: Array[Vector2i], blocked: Dictionary, rules, fallback: Dictionary) -> Dictionary:
+	# Same total node budget as one ordinary search, split per first move.
+	@warning_ignore("integer_division")
+	var budget: int = maxi(Balance.NAVIGATION_NODE_LIMIT / first_directions.size(), 90)
+	var best: Dictionary = fallback
+	var expanded: int = int(fallback["expanded"])
+	for direction: Vector2i in first_directions:
+		var single: Array[Vector2i] = [direction]
+		var option: Dictionary = Navigation.find_route(head_path, heading, rules.snake.head,
+			rules.board.columns, rules.board.rows, blocked, single, _recent_heads, segment_count, budget)
+		expanded += int(option["expanded"])
+		if int(option["depth"]) > int(best["depth"]) or (int(option["depth"]) == int(best["depth"])
+				and float(option["score"]) < float(best["score"])):
+			best = option
+	best = best.duplicate()
+	best["expanded"] = expanded
+	return best
+
+
+func _is_oscillating() -> bool:
+	# Backing and forward steps record their head cell. A real chase visits new
+	# cells; a ping-pong between a pocket and its entrance revisits two or three.
+	if _recent_heads.size() < Balance.OSCILLATION_WINDOW:
+		return false
+	var seen: Dictionary = {}
+	for index in range(_recent_heads.size() - Balance.OSCILLATION_WINDOW, _recent_heads.size()):
+		seen[_recent_heads[index]] = true
+	return seen.size() <= Balance.OSCILLATION_MAX_CELLS
+
+
+func _try_head_turn(rules) -> bool:
+	# The seven anchors sit at path indices 0, 4, ... 24, so the reversed path
+	# covers exactly the same collision cells. Nothing is teleported, removed or
+	# respawned; only the leading end changes.
+	if phase != "active" or head_path.size() < 2 or segments.is_empty():
+		return false
+	var reversed: Array[Vector2i] = head_path.duplicate()
+	reversed.reverse()
+	if not _path_geometry_is_valid(reversed, rules):
+		return false
+	var new_heading: Vector2i = reversed[0] - reversed[1]
+	var blocked: Dictionary = _movement_obstacles(rules)
+	var usable: bool = false
+	for direction: Vector2i in [new_heading, Vector2i(-new_heading.y, new_heading.x), Vector2i(new_heading.y, -new_heading.x)]:
+		var proposed: Array[Vector2i] = Navigation.candidate_path(reversed, direction,
+			rules.board.columns, rules.board.rows, blocked, false, segment_count)
+		if proposed.is_empty():
+			continue
+		if _safe_new_hazard(_cells_for_segments(_segments_for_path(proposed)), rules, true):
+			usable = true
+			break
+	if not usable:
+		return false
+	var old_segments: Array[Dictionary] = segments.duplicate(true)
+	head_path = reversed
+	heading = new_heading
+	cell = head_path[0]
+	segments = _segments_for_path(head_path)
+	for index in range(segments.size()):
+		# Same footprint: no slide. The view turns each part by its heading.
+		segments[index]["previous_cell"] = segments[index]["cell"]
+		segments[index]["previous_heading"] = old_segments[segments.size() - 1 - index]["heading"]
+	previous_segments = segments.duplicate(true)
+	next_segments = segments.duplicate(true)
+	_next_head_path = head_path.duplicate()
+	next_cell = cell
+	_route.clear()
+	_recent_heads.assign([cell])
+	_dead_end = NO_CELL
+	_failed_steps = 0
+	_moves_since_turn = 0
+	_head_turn_count += 1
+	_head_turn_left = Balance.HEAD_TURN_SECONDS
+	_navigation_block = "head_turn"
+	_refresh_boundary()
 	return true
 
 
@@ -585,11 +721,36 @@ func _plan_laser(rules) -> bool:
 		while rules.board.contains(cursor):
 			proposed.append(cursor)
 			cursor += direction
-		if proposed.is_empty() or not _attack_cells_available(proposed, rules) or not _safe_new_hazard(proposed, rules):
+		# A beam never runs through the worm's own hull.
+		if proposed.is_empty() or not _attack_cells_available(proposed, rules, 0) or not _safe_new_hazard(proposed, rules):
+			continue
+		# Nor may it close every forward pose the body could take next.
+		if not _keeps_a_forward_pose(proposed, rules):
 			continue
 		_add_attack("boss_laser", proposed, origin, direction, Balance.LASER_WARNING_SECONDS, Balance.LASER_ACTIVE_SECONDS)
 		return true
 	return false
+
+
+func _keeps_a_forward_pose(proposed: Array[Vector2i], rules) -> bool:
+	var had_pose: bool = false
+	var lookup: Dictionary = {}
+	for spot: Vector2i in proposed:
+		lookup[spot] = true
+	for direction: Vector2i in [heading, Vector2i(-heading.y, heading.x), Vector2i(heading.y, -heading.x)]:
+		var pose: Array[Vector2i] = _candidate_path(direction, rules)
+		if pose.is_empty():
+			continue
+		had_pose = true
+		var free: bool = true
+		for spot: Vector2i in _cells_for_segments(_segments_for_path(pose)):
+			if lookup.has(spot):
+				free = false
+				break
+		if free:
+			return true
+	# Without any forward pose the beam takes nothing away from the body.
+	return not had_pose
 
 
 func _plan_blocks(rules) -> bool:
@@ -608,7 +769,8 @@ func _plan_blocks(rules) -> bool:
 		for y in range(Balance.BLOCK_PATCH_SIZE):
 			for x in range(Balance.BLOCK_PATCH_SIZE):
 				proposed.append(anchor + Vector2i(x, y))
-		if not _attack_cells_available(proposed, rules, true) or not _safe_new_hazard(proposed, rules):
+		# Blocks keep a free ring around the hull so the body can still shift.
+		if not _attack_cells_available(proposed, rules, Balance.BLOCK_BODY_CLEARANCE) or not _safe_new_hazard(proposed, rules):
 			continue
 		_add_attack("boss_block", proposed, cell + Vector2i.ONE, Vector2i.ZERO,
 			Balance.BLOCK_WARNING_SECONDS, Balance.BLOCK_ACTIVE_SECONDS)
@@ -616,10 +778,19 @@ func _plan_blocks(rules) -> bool:
 	return false
 
 
-func _attack_cells_available(proposed: Array[Vector2i], rules, exclude_body: bool = false) -> bool:
-	var own_body: Array[Vector2i] = []
-	if exclude_body:
-		own_body.assign(body_cells_at(cell))
+func _attack_cells_available(proposed: Array[Vector2i], rules, body_clearance: int = -1) -> bool:
+	# body_clearance < 0 ignores the hull, 0 excludes it, n also excludes a
+	# ring of n cells around it.
+	var own_body: Dictionary = {}
+	if body_clearance >= 0:
+		# The announced next pose counts as body too: a new attack must not
+		# invalidate the step that was already promised.
+		var hull: Array[Vector2i] = body_cells_at(cell)
+		_append_cells(hull, _cells_for_segments(next_segments))
+		for spot: Vector2i in hull:
+			for dy in range(-body_clearance, body_clearance + 1):
+				for dx in range(-body_clearance, body_clearance + 1):
+					own_body[spot + Vector2i(dx, dy)] = true
 	for spot: Vector2i in proposed:
 		if not rules.board.contains(spot) or rules.snake.cells.has(spot) or spot == rules.food or external_reserved.has(spot) or own_body.has(spot):
 			return false
@@ -683,11 +854,18 @@ func _safe_new_hazard(proposed: Array[Vector2i], rules, moving_body: bool = fals
 			remaining += float(attack["duration"])
 		horizon_seconds = maxf(horizon_seconds, remaining)
 	var before: Array[Vector2i] = hazards.duplicate()
+	var current: Dictionary = _hull_lookup() if moving_body else {}
 	for spot: Vector2i in proposed:
-		if not rules.board.contains(spot) or rules.snake.cells.has(spot) or external_reserved.has(spot):
+		if not rules.board.contains(spot) or external_reserved.has(spot):
+			return false
+		if rules.snake.cells.has(spot) and not current.has(spot):
 			return false
 		if not hazards.has(spot):
 			hazards.append(spot)
+	# A protected player whose head is already inside the moving hull has no
+	# escape route through it to preserve; new player cells were rejected above.
+	if moving_body and current.has(rules.snake.head):
+		return true
 	var horizon: int = maxi(Balance.ESCAPE_MIN_STEPS, ceili(horizon_seconds / _player_step_seconds))
 	if _has_escape_with(hazards, rules, horizon):
 		return true
@@ -867,7 +1045,7 @@ func _refresh_boundary() -> void:
 	elif phase == "retreating":
 		boundary = maxf(EPSILON, _retreat_left)
 	elif phase == "active":
-		boundary = maxf(EPSILON, _move_left)
+		boundary = maxf(EPSILON, _head_turn_left if _head_turn_left > 0.0 else _move_left)
 		if boss_phase >= 2:
 			boundary = minf(boundary, maxf(EPSILON, _laser_left))
 		if boss_phase == 3:
@@ -913,6 +1091,8 @@ func snapshot() -> Dictionary:
 		"navigation_expanded": _navigation_expanded, "navigation_failed_steps": _failed_steps,
 		"navigation_block": _navigation_block, "navigation_last_progress": _last_progress_round_seconds,
 		"recovery_count": _recovery_count, "recovery_active": phase == "retreating",
+		"head_turn_active": _head_turn_left > 0.0, "head_turn_count": _head_turn_count,
+		"head_turn_progress": clampf(1.0 - _head_turn_left / Balance.HEAD_TURN_SECONDS, 0.0, 1.0) if _head_turn_left > 0.0 else 1.0,
 		"finish_progress": clampf(1.0 - _retreat_left / Balance.RECOVERY_RETREAT_SECONDS, 0.0, 1.0) if phase == "retreating" else 0.0,
 		"warning_cells": _warning_from_body(body, upcoming), "danger_cells": _danger_from_body(body),
 		"teleport_target": NO_CELL, "attack_axis": heading}

@@ -26,6 +26,15 @@ func snapshot() -> Dictionary:
 	return result
 
 
+func movement_seconds(seconds: float) -> float:
+	return super(seconds) / (Difficulty.NORMAL_SPIDER_MOVEMENT if difficulty_id == "normal" else 1.0)
+
+
+func web_flight_seconds() -> float:
+	var speed: float = Difficulty.NORMAL_SPIDER_WEB_SPEED if difficulty_id == "normal" else 1.0
+	return Balance.WEB_FIELD_WARNING_SECONDS / speed + warning_bonus
+
+
 func set_snake_stopped(value: bool) -> void:
 	# Only the controller's active-play status enables attacks on a stuck body.
 	# No separate clock can keep this alive through pause or a round change.
@@ -97,7 +106,7 @@ func _shoot_web(rules) -> void:
 			if score < best_score:
 				best = patch
 				best_score = score
-	var flight_seconds := Balance.WEB_FIELD_WARNING_SECONDS + warning_bonus
+	var flight_seconds := web_flight_seconds()
 	for spot in best:
 		_add_field(spot, "web", flight_seconds, Balance.WEB_FIELD_SECONDS, Balance.WEB_MAX_FIELDS)
 		# The projectile is decorative. Its landing uses the real patch timer.

@@ -25,7 +25,7 @@ func _run() -> void:
 			"res://tests/test_enemy_animation.gd", "res://tests/test_machine_worm.gd",
 			"res://tests/test_boss_app.gd", "res://tests/test_machine_worm_art.gd",
 			"res://tests/test_chaos_hydra.gd", "res://tests/test_hydra_app.gd",
-			"res://tests/test_chaos_hydra_art.gd", "res://tests/test_worm_navigation.gd",
+			"res://tests/test_chaos_hydra_art.gd", "res://tests/test_worm_navigation.gd", "res://tests/test_worm_stuck.gd", "res://tests/test_growth_luck_magnet.gd", "res://tests/test_director_boundary.gd",
 			"res://tests/test_worm_recovery_app.gd", "res://tests/test_enemy_motion.gd",
 			"res://tests/test_enemy_motion_app.gd", "res://tests/test_runtime_performance.gd", "res://tests/test_run_checkpoints.gd", "res://tests/test_fate_dice_app.gd", "res://tests/test_fate_dice.gd", "res://tests/test_power_up_shop.gd",
 			"res://tests/test_shop_ui.gd", "res://tests/test_shop_app.gd",

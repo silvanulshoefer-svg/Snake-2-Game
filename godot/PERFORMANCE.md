@@ -1,5 +1,7 @@
 # Laufzeitoptimierung vom03.11.2026
 
+> **Historisch:** Alle Messwerte dieser Datei stammen vom 03.11.2026 und sind veraltet. Aktuelle Messungen und die Änderung vom 02.12.2026 stehen im JOURNAL (Eintrag «Gesamtoptimierung … OPT-05/OPT-06»).
+
 Die Optimierung senkt die gemessenen CPU-Kosten bei unveränderten Modellverläufen. Dichtere Szenen bleiben teilweise durch Zeichenskripte und Renderer begrenzt. Keine Grafik-/Audioqualität, Preise, Wahrscheinlichkeiten, Geschwindigkeiten oder Wirkungsdauern wurden zur FPS-Steigerung reduziert. Die vorherige uncommittierte Musik-Synchronisation ist vollständig Teil des Ausgangsstands.
 
 ## Gefundene Kosten und Änderungen

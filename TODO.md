@@ -306,6 +306,16 @@
 - **Status:** Geplant.
 - **Abschlusskriterien:** Ursprüngliche/zusätzliche Referenzen isoliert zugeordnet; Produktions- und Testbereinigung unterscheiden, keine pauschale Freigabe lebender Ressourcen.
 - **Tests / Probleme:**4518 Assertions erfolgreich, aber Hinweise bleiben ausdrücklich offen. Nächster technischer Schritt: gezielte Aufteilung/verbose-Ressourcenausgabe der vollständigen Testfolge. Keine neue Funktion beschlossen.
+- **Stand 02.12.2026:** Für den Spielstart (`--quit-after 300`) belegt: `--verbose` nennt genau die laufende Menümusik (`menu.ogg`: AudioStreamOggVorbis, OggPacketSequence und zwei Wiedergabeobjekte). Tritt nur auf, wenn die Engine hart beendet, bevor der Mixer gestoppte Stimmen freigibt; der reguläre Beenden-Pfad wartet dafür mit `finish_playback()`. Kein Produktionsleck nachgewiesen, nichts geändert. Hinweise der Gesamtsuite selbst nicht einzeln zugeordnet; Status bleibt Geplant.
+- **GitHub Issue:** Keiner verknüpft.
+
+### OPT-06 – Gegner-Zeitgrenze mit Statikfeld korrigieren
+
+- **Beschreibung:** `next_update_boundary()`/`next_effect_boundary()` im Gegnerdirektor ignorierten die Statikfeld-Verlangsamung, die `_countdown` anwendet. Die Simulationsschritte schrumpften dadurch geometrisch; ein Frame lief bis zu ~17-mal durch alle Gegner (Logikspitzen 72–88 ms). Korrektur nur für normale Gegner, Bosse unverändert.
+- **Priorität / zuständige Person:** Hoch / Nicht zugeordnet; Claude-Code-Messung und -Umsetzung.
+- **Status:** Implementiert, aber ungetestet (menschliche Spielprüfung mit Statikfeld offen).
+- **Abschlusskriterien:** Logik-p99 passive Kombination ≥ 5 % besser ohne Regression (erfüllt: 80,5 → 23,8 ms; Beat 82,8 → 19,9 ms); Modelle identisch bis auf vom Nutzer freigegebene Restzeitabweichungen < 1 ns (erfüllt); `test_director_boundary.gd` 2/0, auf HEAD 1/2 (erfüllt).
+- **Offen:** Bosse mit Statikfeld (eigene Uhren) nicht geprüft; Projektilszene (Frame-p99 59–64 ms, `enemy_view._synchronize_motion`) und Wurm-Fluchtwegsuche bleiben teuer.
 - **GitHub Issue:** Keiner verknüpft.
 
 ## Musik und visuelle Akzente synchronisieren – 02.–03.11.2026
@@ -2951,3 +2961,44 @@ Die folgenden früheren Einträge bleiben zur Nachvollziehbarkeit erhalten. Ein 
 - **Zuständigkeit und Status** – Nicht zugeordnet. Umsetzung durch Codex. In Bearbeitung.
 - **Abschlusskriterien und Prüfungen** – Warnfelder und Spiellogik unverändert lassen. Kurze Szenenprüfungen für alle Runden und sechs Events bestanden. Leistung bei hoher Last bleibt offen. Details im Journal.
 - **GitHub Issue** – Keines zugeordnet.
+
+### REPAIR-ICLOUD-01 – Spielstart nach iCloud-Duplikaten wiederherstellen
+
+- **Beschreibung** iCloud-Duplikate («Name 2.gd» usw.) in `godot/` überdeckten globale Skriptklassen; das Spiel startete nicht. Duplikate nach `.artifacts/icloud_duplicates_2026-11-30/` verschoben, Godot-Klassencache neu aufgebaut.
+- **Priorität** Hoch. **Zuständigkeit** Nicht zugeordnet. **Ausführung** Claude Code (KI). **GitHub-Issue** Keines bekannt.
+- **Status** Implementiert, aber ungetestet (menschlicher Start mit Fenster offen). Headless-Start über 300 Frames fehlerfrei.
+- **Abschlusskriterien** Spiel startet ohne Skriptfehler (headless erfüllt); Start mit Fenster und kurzes Spielen durch das Team (offen).
+- **Offene Teilaufgaben** Git-Referenz «main 2» → main klären (Entscheidung nötig). 41 veraltete Erwartungen in `run_controls_tests.gd` separat prüfen.
+
+### WORM-STUCK-01 – Maschinenwurm bleibt nicht mehr stecken
+
+- **Beschreibung** Festfahren des Bosses in Runde 10 im Bewegungs- und Zustandssystem beheben: Blockabstand zur Hülle, Angriffsfelder als Hindernis, Tiefenvergleich der ersten Züge, Kopfdreher mit Animation. Kein Teleport/Reset.
+- **Priorität** Hoch. **Zuständigkeit** Nicht zugeordnet. **Ausführung** Claude Code (KI). **GitHub-Issue** Keines bekannt.
+- **Status** Implementiert, aber ungetestet (menschliche Sichtprüfung offen). Automatisierte Tests siehe Journal 30.11.2026 und 02.12.2026.
+- **Abschlusskriterien** `test_worm_stuck.gd` 7/0 inkl. Wand in Extrem und Randlücke in Einfach (erfüllt, 02.12.2026); keine neue Fehlerart in den Wurm-Suiten (erfüllt); Rumpfplatte zeigt exakt die Hitbox (erfüllt, Test); Sichtprüfung der Kopfdreher-Animation und der Rumpfplatte in Einfach/Normal/Extrem (offen); kurzer Spieltest Runde 10 durch das Team (offen).
+- **Offene Teilaufgaben** Veraltete Suiten `test_worm_navigation.gd`/`test_machine_worm.gd` an 40×20 und 4×4 anpassen (nur nach Freigabe). Git-Index nach iCloud-Umbenennung klären (Entscheidung nötig).
+
+### MOVE-LOCAL-01 – Projekt ausserhalb von iCloud führen
+
+- **Beschreibung** Projekt nach `D:\Informatik Game - Robin & Silvan` kopiert, iCloud-Duplikate archiviert, Git-Referenzen und Index repariert.
+- **Priorität** Hoch. **Zuständigkeit** Nicht zugeordnet. **Ausführung** Claude Code (KI). **GitHub-Issue** Keines bekannt.
+- **Status** Abgeschlossen (technisch); Start mit Fenster durch das Team offen.
+- **Abschlusskriterien** Git konsistent auf d6ad179 (erfüllt); Import und Headless-Start fehlerfrei (erfüllt); Team arbeitet nur noch am neuen Ort (offen).
+
+## Balance und neue Fähigkeiten – 02.12.2026
+
+### BAL-04 – Spinne, Extrem-Tempo, Glück, Grössengewichtung, Runde 5
+
+- **Beschreibung** Spinne in Normal 10 % langsamer und Netzschuss 20 % langsamer; Schlange in Extrem als eigener Faktor 30 % schneller (Mindestschrittzeit 50 ms bleibt); Goldäpfel durch Glück 5/10/20 % als ganzzahlige Prozent-Tickets; Auswahlgewicht innerhalb einer Seltenheit nach Grösse (1/2/3) in der zentralen Ziehung für Shop, Reroll und Ereignisbelohnung; Apfeldieb-Runde 5 dauert 30 s.
+- **Priorität** Hoch. **Zuständigkeit** Nicht zugeordnet. **Ausführung** Claude Code (KI). **GitHub-Issue** Keines bekannt.
+- **Status** Implementiert, aber ungetestet (menschlicher Spieltest offen).
+- **Abschlusskriterien** Gezielte Tests `test_growth_luck_magnet.gd` 13/0 und angepasste Erwartungen in `test_extreme_app.gd`, `test_luck_powerups.gd`, `test_round_manager.gd`, `test_apple_flight.gd`, `test_advanced_enemies.gd`, `test_fate_dice.gd` ohne neue Fehlschläge gegenüber HEAD (erfüllt); Spieltest Runde 5 und 9 sowie Extrem durch das Team (offen).
+- **Offene Teilaufgaben / Entscheidungen** Spinne in «Einfach» ist jetzt schneller als in «Normal» (Einfach blieb laut Auftrag unverändert) – Teamentscheidung nötig. Segmentmagnet übernimmt den Reichweitenbonus des Magnet-Charakters nicht – Entscheidung offen.
+
+### POW-NEW-01 – Wachstumsschub und Segmentmagnet
+
+- **Beschreibung** «Wachstumsschub» (Gewöhnlich, Stufen 1–3, Preise 4/6/8, 10/20/30 % Zusatzsegment nur bei Äpfeln mit echtem Wachstum; Kompakter Körper und Apfelantrieb haben Vorrang). «Segmentmagnet» (Selten, Stufen 1–4, Preise 7/10/14/19, Reichweite 1/2/3/4 Felder um jedes Körpersegment; der Kopf bleibt Hauptsammler, nur echte Äpfel, Kollisionszellen unverändert).
+- **Priorität** Mittel. **Zuständigkeit** Nicht zugeordnet. **Ausführung** Claude Code (KI). **GitHub-Issue** Keines bekannt.
+- **Status** Implementiert, aber ungetestet (menschliche Sichtprüfung offen).
+- **Abschlusskriterien** Stufenwerte, Vorrang, Anziehung, Ausschluss von Nicht-Äpfeln, HUD/Übersicht und Laden alter Checkpoints per Test (erfüllt); Sichtprüfung Segmentmagnet-Flug und Platzhalter-Icons im Spiel (offen).
+- **Offene Teilaufgaben** Eigene Icons fehlen; Platzhalter: Kompakter Körper bzw. Apfelmagnet. Abweichung: Der Auftrag nannte für den Apfelmagnet «+2/+4/+6 %»; diese Werte gehören zu Goldsucher. Umgesetzt wurde die Apfelmagnet-Mechanik (Reichweite in Feldern), Stufe 4 = 4 Felder.

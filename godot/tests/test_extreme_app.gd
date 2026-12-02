@@ -163,15 +163,16 @@ func test_extreme_uses_70_ms_in_all_modes() -> void:
 	var app = await _app()
 	_choose(app, "hard")
 	_expect(app.step_seconds() == 0.075, "Schwer base step")
-	var interval := 0.070
+	# Base stays 70 ms; the Snake moves 30 % faster through its own factor.
+	var interval := 0.070 / 1.30
 	_choose(app, "extreme")
-	_expect(app.step_seconds() == interval, "Extrem base step")
+	_expect(app.step_seconds() == 0.070, "Extrem base step")
 	app.activate("play")
-	_expect(app.movement_step_seconds() == interval, "classic extreme uses 70 ms")
+	_expect(is_equal_approx(app.movement_step_seconds(), interval), "classic extreme moves 30 % faster")
 	_rogue(app)
-	_expect(app.movement_step_seconds() == interval, "roguelike extreme uses 70 ms")
+	_expect(is_equal_approx(app.movement_step_seconds(), interval), "roguelike extreme moves 30 % faster")
 	_sandbox(app)
-	_expect(app.movement_step_seconds() == interval, "sandbox default player multiplier preserves 70 ms")
+	_expect(is_equal_approx(app.movement_step_seconds(), interval), "sandbox default player multiplier keeps the factor")
 	await _dispose(app)
 
 
