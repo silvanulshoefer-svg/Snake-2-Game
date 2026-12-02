@@ -102,7 +102,7 @@ func test_all_gold_chance_combinations() -> void:
 			var wallet = _wallet()
 			for i in range(luck): _buy(manager, wallet, "luck")
 			for i in range(magnet): _buy(manager, wallet, "apple_magnet")
-			var expected: float = (0.20 if luck == 3 else (0.10 if luck > 0 else 0.0)) + (0.02 if magnet == 3 else 0.0)
+			var expected: float = [0.0, 0.05, 0.10, 0.20][luck] + (0.02 if magnet == 3 else 0.0)
 			_expect(is_equal_approx(manager.golden_apple_chance(), expected), "one central chance for all sixteen combinations")
 			_expect(is_equal_approx(float(manager.ability_snapshot().golden_apple_chance), expected), "HUD snapshot uses same chance")
 
@@ -391,7 +391,7 @@ func test_sandbox_profiles_and_descriptions() -> void:
 		manager.sandbox_set_level("luck",level)
 		_expect(manager.ability_level("luck")==level,"sandbox selects each actual Luck level including already-empty zero")
 		_expect(manager.shop_rarity_configuration()==Rarities.configuration(level),"sandbox ownership uses same central profile")
-		_expect(is_equal_approx(manager.golden_apple_chance(),[0.0,0.1,0.1,0.2][level]),"gold chance unchanged")
+		_expect(is_equal_approx(manager.golden_apple_chance(),[0.0,0.05,0.10,0.20][level]),"gold chance 5/10/20 percent")
 		if level>0:
 			var rows: Array[Dictionary] = manager.sandbox_catalog(1)
 			_expect(rows[0].current_description.contains("Jede Stufe"),"every level explains shop improvement")

@@ -26,6 +26,8 @@ var apple_drive_enabled := false
 var apple_drive_count := 0
 var apple_drive_round_count := 0
 var compact_level := 0
+var growth_boost_level := 0
+var _growth_bonus := 0 # Extra segment drawn by the last recorded own apple.
 var own_apple_sequence := 0
 var apple_promotion: Callable
 var projectile_intercept: Callable
@@ -218,7 +220,7 @@ func step(allow_turn: bool = true, abilities: Dictionary = {}) -> Dictionary:
 		result["apple_value"] = _collected_value(apple, next)
 		result["apple_duplicate"] = last_apple_duplicate
 		score += 1
-		if allows_growth and apple_growth > 1: _queue_apple_growth(board.columns * board.rows, apple_growth - 1)
+		if allows_growth and apple_growth - 1 + _growth_bonus > 0: _queue_apple_growth(board.columns * board.rows, apple_growth - 1 + _growth_bonus)
 		if extra_index >= 0: extra_food.remove_at(extra_index)
 		else: _spawn_food()
 	if growing and snake.cells.size() == board.columns * board.rows:
@@ -295,7 +297,12 @@ func place_food(candidates: Array[Vector2i], new_apple: bool = false) -> void:
 	# spawn makes one independent decision, never one decision per power-up.
 	if new_apple and food != Vector2i(-1, -1):
 		food_generation += 1
-		food_golden = golden_chance > 0.0 and _random.randf() < clampf(golden_chance, 0.0, 1.0)
+		food_golden = golden_chance > 0.0 and _golden_ticket()
+
+
+# Integer percent tickets (1..100); golden_chance carries whole percentage points.
+func _golden_ticket() -> bool:
+	return _random.randi_range(1, 100) <= clampi(roundi(golden_chance * 100.0), 0, 100)
 
 
 func claim_food() -> Dictionary:
@@ -313,7 +320,7 @@ func collect_claimed_food(maximum_length: int = 0) -> int:
 	score += 1
 	# Growth retains the tail on the next legal grid step. Appending a duplicate
 	# tail at a sub-cell arrival would create an invalid collision footprint.
-	if _record_player_apple(): _queue_apple_growth(maximum_length)
+	if _record_player_apple(): _queue_apple_growth(maximum_length, apple_growth + _growth_bonus)
 	_spawn_food()
 	return value
 
@@ -358,7 +365,7 @@ func spawn_extra(occupied: Array[Vector2i], duplicate: bool = false) -> Dictiona
 	if food_filter.is_valid(): free = free.filter(food_filter)
 	if free.is_empty(): return {}
 	_extra_generation += 1
-	var apple := {"id": _extra_generation, "cell": free[_random.randi_range(0, free.size()-1)], "golden": _random.randf() < golden_chance, "claimed": false}
+	var apple := {"id": _extra_generation, "cell": free[_random.randi_range(0, free.size()-1)], "golden": _golden_ticket(), "claimed": false}
 	extra_food.append(apple)
 	if duplicate: apple["duplicate"] = true
 	return apple.duplicate()
@@ -370,7 +377,7 @@ func collect_extra(id: int, growth: bool = true, maximum_length: int = 0) -> int
 		var value: int = _collected_value(extra_food[index], snake.head)
 		extra_food.remove_at(index)
 		score += 1
-		if growth and _record_player_apple(): _queue_apple_growth(maximum_length)
+		if growth and _record_player_apple(): _queue_apple_growth(maximum_length, apple_growth + _growth_bonus)
 		return value
 	return 0
 
@@ -384,6 +391,9 @@ func _next_apple_grows() -> bool:
 
 func _record_player_apple() -> bool:
 	var grows := _next_apple_grows()
+	# Wachstumsschub only adds to an apple that really grows (compact body and
+	# apple drive win first). Own salt keeps it independent of the compact ticket.
+	_growth_bonus = 1 if grows and posmod(hash([_random.state, own_apple_sequence, "growth_boost"]), 100) < 10 * growth_boost_level else 0
 	own_apple_sequence += 1
 	if apple_drive_enabled:
 		apple_drive_count += 1

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SnakePowerUpDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powerups/power_up_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/powerups/ability_icons/kompakter_koerper_icon.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"wachstumsschub"
+display_name = "Wachstumsschub"
+description = "Bei einem echten Apfel wächst du mit 10 % Wahrscheinlichkeit um ein zusätzliches Segment."
+rarity = "common"
+price = 4
+max_level = 3
+permanent = true
+icon = ExtResource("2")
+level_prices = Array[int]([4, 6, 8])
+level_descriptions = PackedStringArray("Bei einem echten Apfel, der Wachstum auslöst, wächst du mit 10 % Wahrscheinlichkeit um ein zusätzliches Segment.", "Bei einem echten Apfel, der Wachstum auslöst, wächst du mit 20 % Wahrscheinlichkeit um ein zusätzliches Segment.", "Bei einem echten Apfel, der Wachstum auslöst, wächst du mit 30 % Wahrscheinlichkeit um ein zusätzliches Segment.")

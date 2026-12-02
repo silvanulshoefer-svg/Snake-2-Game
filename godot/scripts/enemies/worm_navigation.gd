@@ -60,10 +60,11 @@ static func _parts_do_not_overlap(path: Array[Vector2i], segment_count: int = Ba
 
 static func find_route(path: Array[Vector2i], heading: Vector2i, target: Vector2i,
 		columns: int, rows: int, blocked: Dictionary, first_directions: Array[Vector2i],
-		recent: Array[Vector2i], segment_count: int = Balance.SEGMENT_COUNT) -> Dictionary:
+		recent: Array[Vector2i], segment_count: int = Balance.SEGMENT_COUNT,
+		node_limit: int = Balance.NAVIGATION_NODE_LIMIT) -> Dictionary:
 	var visits: Dictionary = {}
 	if not geometry_is_valid(path, columns, rows, segment_count):
-		return {"route": [], "expanded": 0, "depth": 0}
+		return {"route": [], "expanded": 0, "depth": 0, "score": INF}
 	for at: Vector2i in recent:
 		visits[at] = int(visits.get(at, 0)) + 1
 	var beam: Array[Dictionary] = [{"path": path, "heading": heading,
@@ -80,7 +81,7 @@ static func find_route(path: Array[Vector2i], heading: Vector2i, target: Vector2
 			if depth == 0:
 				choices = first_directions
 			for direction: Vector2i in choices:
-				if expanded >= Balance.NAVIGATION_NODE_LIMIT:
+				if expanded >= node_limit:
 					break
 				expanded += 1
 				var next: Array[Vector2i] = candidate_path(node["path"], direction, columns, rows, blocked, true, segment_count)
@@ -105,10 +106,10 @@ static func find_route(path: Array[Vector2i], heading: Vector2i, target: Vector2
 		following.sort_custom(func(a: Dictionary, b: Dictionary): return float(a["score"]) < float(b["score"]))
 		beam = following.slice(0, Balance.NAVIGATION_BEAM_WIDTH)
 		best = beam[0]
-		if expanded >= Balance.NAVIGATION_NODE_LIMIT:
+		if expanded >= node_limit:
 			break
 	return {"route": best.get("route", []).duplicate(), "expanded": expanded,
-		"depth": best.get("route", []).size()}
+		"depth": best.get("route", []).size(), "score": float(best.get("score", INF))}
 
 
 static func escape_region_is_open(head: Vector2i, length: int, hazards: Dictionary,

@@ -160,18 +160,23 @@ func advance_extra_apples(seconds: float, manager, rules, head: Vector2, disable
 	var collected_apples: Array[Dictionary] = []
 	var cosmic: bool = manager.passive_owned(manager.COSMIC)
 	var radius: float = manager.magnet_radius()
+	var segment_radius: float = manager.segment_magnet_radius()
 	for apple in rules.extra_food:
 		if apple.claimed or (disabled and not cosmic): continue
-		if not cosmic and (radius <= 0 or Vector2(apple.cell-rules.snake.head).length() > radius): continue
+		var segment: int = 0
+		if not cosmic and (radius <= 0 or Vector2(apple.cell-rules.snake.head).length() > radius):
+			segment = Flight.segment_magnet_target(rules, segment_radius, apple.cell)
+			if segment <= 0: continue
 		var flight = Flight.new()
 		flight.start(Layout.cell_center(apple.cell), bool(apple.golden), cosmic)
+		flight.segment = segment
 		flights[int(apple.id)] = flight
 		apple.claimed = true
 	for id in flights.keys():
 		var flight = flights[id]
 		if disabled and not cosmic: continue
 		flight.cosmic = cosmic
-		if flight.advance(seconds, head, Layout.CELL_SIZE, 0.12):
+		if flight.advance(seconds, Flight.magnet_target_position(rules, flight.segment, head), Layout.CELL_SIZE, 0.12):
 			var value: int = rules.collect_extra(int(id), true, manager.COSMIC_MAX_LENGTH if cosmic else 0)
 			if value > 0: collected_apples.append({"value": value, "golden": value == 5, "duplicate": rules.last_apple_duplicate})
 			flights.erase(id)

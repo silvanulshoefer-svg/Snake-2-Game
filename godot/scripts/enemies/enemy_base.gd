@@ -31,11 +31,13 @@ var projectile_time: float = 0.0
 var warning_bonus := 0.0
 var extreme: bool = false # Enlarged geometry, shared by Schwer and Extrem.
 var fast_profile: bool = false
+var difficulty_id: String = "" # Empty until the director configures a tier.
 var _normal_body_size: Vector2i = Vector2i.ZERO
 
 
 func configure_difficulty(id: String) -> void:
 	if _normal_body_size == Vector2i.ZERO: _normal_body_size = body_size
+	difficulty_id = id
 	fast_profile = id == "extreme"
 	extreme = Difficulty.enlarged(id)
 	body_size = Difficulty.normal_size(_normal_body_size) if extreme else _normal_body_size

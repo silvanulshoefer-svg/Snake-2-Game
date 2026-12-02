@@ -90,7 +90,8 @@ func run() -> Dictionary:
 				var rarity: String = Rarities.roll(reference,tiers,luck)
 				var pool: Array[String] = []
 				for id in candidates:
-					if m._definitions[id].rarity == rarity: pool.append(id)
+					if m._definitions[id].rarity == rarity:
+						for ticket in range(Manager.pick_tickets(id)): pool.append(id)
 				var id: String = pool[reference.randi_range(0,pool.size()-1)]
 				expected.append(id); candidates.erase(id)
 			m.reroll(session(m))

@@ -15,6 +15,7 @@ var results: Array[Dictionary]=[]
 var failures: Array[String]=[]
 var checks: int=0
 var profile_draw: bool=false
+var difficulty_override: String=""
 
 func _initialize() -> void:
 	root.hide()
@@ -35,6 +36,9 @@ func _run() -> void:
 		if argument=="profile_draw": profile_draw=true
 		if argument.begins_with("frames="): samples=maxi(20,int(argument.trim_prefix("frames=")))
 		if argument.begins_with("case="): selected.assign([argument.trim_prefix("case=")])
+		if argument.begins_with("difficulty="): difficulty_override=argument.trim_prefix("difficulty=")
+	if not difficulty_override.is_empty() and difficulty_override not in ["normal","hard","extreme"]:
+		failures.append("unsupported difficulty override: "+difficulty_override)
 	if selected == ["rounds"]:
 		selected.clear()
 		for number in range(1, 21): selected.append("round_%d" % number)
@@ -145,7 +149,8 @@ func _scenario(name: String) -> void:
 func _prepare_round_sample(name: String) -> void:
 	var number := int(name.get_slice("_", 1))
 	var tier := (number - 1) % 3
-	app.difficulty = ["normal", "hard", "extreme"][tier]
+	app.difficulty = difficulty_override if not difficulty_override.is_empty() else ["normal", "hard", "extreme"][tier]
+	if not difficulty_override.is_empty(): check(app.difficulty == difficulty_override, name+" difficulty override")
 	app.ability_pack.rng.seed = 15673
 	var ids: PackedStringArray = app.power_up_manager.registered_ids()
 	for index in range(ids.size()):
